@@ -3356,6 +3356,7 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
   .dr-top .lg>span{max-width:none}
   .dr-top .acts{flex:0 1 auto}
   .dr-top .otc{padding:4px 12px 4px 6px;gap:10px}
+  .dr-top .otc .who{flex:1}
   .otc .who .otc-ov{display:none}
   .ticker{padding:4px 8px}
   .tk:not(.wide){display:flex;align-items:center;gap:7px;width:auto;padding:5px 9px;white-space:nowrap}
