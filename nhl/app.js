@@ -103,8 +103,8 @@
   function render() {
     parse();
     // Three sections, as in the NBA Hub; grouped pages get a sub-tab row, and a section tab returns to the page last used in it
-    var r = state.route, GROUP = { tonight: "tonight", game: "tonight", standings: "standings", teams: "teams", team: "teams", contracts: "teams", players: "players", stats: "players", edge: "players" };
-    var SUBS = { teams: [["teams", "Teams"], ["contracts", "Contracts"]], players: [["players", "Player ratings"], ["stats", "Stats"], ["edge", "Edge tracking"], ["", "Fantasy NHL ↗", "../fantasy/nhl/"]] };
+    var r = state.route, GROUP = { tonight: "tonight", game: "tonight", standings: "standings", teams: "teams", team: "teams", contracts: "teams", fa: "teams", draft: "teams", players: "players", stats: "players", edge: "players" };
+    var SUBS = { teams: [["teams", "Teams"], ["contracts", "Contracts"], ["fa", "Free agents"], ["draft", "Draft lottery"]], players: [["players", "Player ratings"], ["stats", "Stats"], ["edge", "Edge tracking"], ["", "Fantasy NHL ↗", "../fantasy/nhl/"]] };
     var group = GROUP[r] || "standings", cur = r === "team" ? "teams" : r, subs = SUBS[group];
     if (subs && subs.some(function (x) { return x[0] === cur; })) { try { localStorage.setItem("nhl.sub." + group, cur); } catch (e) { /* private mode */ } }
     document.querySelectorAll(".tabs a").forEach(function (a) {
@@ -122,9 +122,11 @@
     else if (r === "stats") view.innerHTML = statsView();
     else if (r === "edge") view.innerHTML = edgeView();
     else if (r === "contracts") view.innerHTML = contractsView();
+    else if (r === "fa") view.innerHTML = faView();
+    else if (r === "draft") view.innerHTML = draftView();
     else if (r === "method") view.innerHTML = methodView();
     else view.innerHTML = standingsView();
-    var k = { tonight: "Tonight", game: "Game preview", standings: "Standings", teams: "Teams", team: TEAMS[state.arg] ? TEAMS[state.arg].name : "Teams", players: "Player Ratings", stats: "Stats", edge: "Edge tracking", contracts: "Contracts", method: "How it works" }[r] || "Standings";
+    var k = { tonight: "Tonight", game: "Game preview", standings: "Standings", teams: "Teams", team: TEAMS[state.arg] ? TEAMS[state.arg].name : "Teams", players: "Player Ratings", stats: "Stats", edge: "Edge tracking", contracts: "Contracts", fa: "Free agents", draft: "Draft lottery", method: "How it works" }[r] || "Standings";
     document.title = k + " · NHL Hub | David Solar";
     yoursSlot();
   }
@@ -374,6 +376,80 @@
     if (pages > 1) h += '<div class="pager">' + (page * per + 1) + "–" + Math.min(list.length, page * per + per) + " of " + list.length +
       ' <button class="btn" data-pg="' + (page - 1) + '"' + (page ? "" : " disabled") + '>Previous</button><button class="btn" data-pg="' + (page + 1) + '"' + (page < pages - 1 ? "" : " disabled") + ">Next</button></div>";
     h += '<p class="note">Players are listed with their current team. Save percentage and GAA need 5 games, shooting percentage 20 shots, and faceoffs are for centers.</p>';
+    return h;
+  }
+
+
+  // ---------- free agents: every contract that runs out after this season (the contract years in data/hub.json) ----------
+  // The open contract data lists who is unrestricted or restricted for about a third of them. For the rest the status is
+  // worked out the way the league does for most players: 27 or older on June 30 is unrestricted, an entry-level deal or a
+  // younger player is restricted. Those are marked "by age" (it doesn't know the seven-seasons rule).
+  function faStatus(p, yr) {
+    var k = p.k;
+    if (k.exp === "UFA" || k.exp === "RFA") return { s: k.exp, est: false };
+    var b = p.born ? new Date(p.born + "T12:00:00Z") : null, cut = Date.UTC(yr + 1, 5, 30, 12);
+    var age = b ? (cut - b) / (365.2425 * 864e5) : p.age + 0.5;
+    return { s: k.type !== "ELC" && age >= 27 ? "UFA" : "RFA", est: true };
+  }
+  function faList() {
+    var yr = +String(H.season).slice(0, 4);
+    return H.players.filter(function (p) { return p.k && p.k.end === yr; }).map(function (p) { return { p: p, st: faStatus(p, yr), yr: yr }; });
+  }
+  function faView() {
+    if (!H.money) return '<p class="loading">Contract data didn\'t load today.</p>';
+    var q = state.q, g = q.g || "", f = q.f || "", team = q.t || "", s = q.s || "war", page = +(q.p || 0), per = 50;
+    var all = faList(), yr = all.length ? all[0].yr : +String(H.season).slice(0, 4);
+    var list = all.filter(function (x) { return (!g || x.p.grp === g) && (!f || x.st.s === f) && (!team || x.p.team === team); });
+    var val = { war: function (x) { return x.p.war; }, cap: function (x) { return x.p.k.cap; }, worth: function (x) { return x.p.k.val; }, age: function (x) { return x.p.age; } }[s] || function (x) { return x.p.war; };
+    var asc = s === "age";
+    list.sort(function (a, b) { var x = val(a), y = val(b); if (x == null) return 1; if (y == null) return -1; return asc ? x - y : y - x; });
+    var pages = Math.max(1, Math.ceil(list.length / per)); page = Math.min(page, pages - 1);
+    var shown = list.slice(page * per, page * per + per);
+    var n = function (st) { return all.filter(function (x) { return x.st.s === st; }).length; };
+    var h = '<h2 class="sec">' + (yr + 1) + " free agents</h2><p class=\"lede\">Every player whose contract runs out after this season: " + all.length + " of them, " + n("UFA") + " unrestricted and " + n("RFA") +
+      " restricted. WAR is this season's rating, and Worth is what that play costs on the open market (" + m(H.money.dpw, 2) + " a win for skaters, " + m(H.money.dpwG, 2) + " for goalies). Click a column to sort.</p>";
+    var seg = function (attr, cur, opts) { return '<span class="seg" role="group">' + opts.map(function (x) { return '<button type="button" data-' + attr + '="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</span>"; };
+    h += '<div class="controls"><label>Position' + seg("fg", g, [["", "All"], ["F", "Forwards"], ["D", "Defense"], ["G", "Goalies"]]) + "</label><label>Status" + seg("fs", f, [["", "All"], ["UFA", "UFA"], ["RFA", "RFA"]]) +
+      '</label><label>Team<select id="pteam"><option value="">All teams</option>' +
+      H.teams.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; }).map(function (t) { return '<option value="' + t.abbr + '"' + (t.abbr === team ? " selected" : "") + ">" + esc(t.name) + "</option>"; }).join("") + "</select></label></div>";
+    var th = function (k, label, cls, tip) { return '<th class="sort' + (s === k ? " on" : "") + (cls ? " " + cls : "") + '" data-s="' + k + '"' + (tip ? ' title="' + tip + '"' : "") + ">" + label + (s === k ? (asc ? " ▴" : " ▾") : "") + "</th>"; };
+    if (!shown.length) return h + '<p class="note">No one fits those filters.</p>';
+    h += '<div class="div"><table class="t ptab"><thead><tr><th>#</th><th>Player</th><th class="hide-m">Team</th><th>Pos</th>' + th("age", "Age") + "<th>Status</th>" +
+      th("cap", "Cap hit", "", "This season's cap hit") + th("war", "WAR") + th("worth", "Worth", "hide-m", "What this season's play costs on the open market") + '<th class="hide-m">Clause</th></tr></thead><tbody>' +
+      shown.map(function (x, i) {
+        var p = x.p, k = p.k, b = function (key, v) { return s === key ? "<b>" + v + "</b>" : v; };
+        return "<tr><td>" + (page * per + i + 1) + "</td><td>" + pname(p) + '</td><td class="hide-m"><a href="#/contracts?t=' + p.team + '" style="display:inline-flex;gap:5px;align-items:center;color:inherit;text-decoration:none">' + logo(TEAMS[p.team], 18) + p.team + "</a></td><td>" +
+          posLabel(p) + "</td><td>" + b("age", p.age) + '</td><td title="' + (x.st.est ? "Worked out from his age and contract type" : "From the contract data") + '">' + x.st.s + (x.st.est ? '<span style="color:var(--muted)">*</span>' : "") + "</td><td>" + b("cap", m(k.cap)) + "</td><td>" + b("war", f1(p.war)) +
+          '</td><td class="hide-m">' + b("worth", m(k.val)) + '</td><td class="hide-m">' + esc(k.clause || "—") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    if (pages > 1) h += '<div class="pager">' + (page * per + 1) + "–" + Math.min(list.length, page * per + per) + " of " + list.length +
+      ' <button class="btn" data-pg="' + (page - 1) + '"' + (page ? "" : " disabled") + '>Previous</button><button class="btn" data-pg="' + (page + 1) + '"' + (page < pages - 1 ? "" : " disabled") + ">Next</button></div>";
+    h += '<p class="note">* Status worked out from age and contract type where the open data doesn\'t list it: 27 or older on June 30 is unrestricted, entry-level deals and younger players are restricted. It can\'t see the seven-seasons rule, so a few veterans under 27 may be unrestricted. Contracts from the open <a href="https://github.com/ehlersio/nhl-contracts" rel="noopener">nhl-contracts</a> dataset.</p>';
+    return h;
+  }
+
+  // ---------- draft lottery: where the 16 teams most likely to miss the playoffs would pick, and their odds ----------
+  // The league's odds for the first draw, fewest points to most. A winner moves up at most 10 spots, so seeds 12 to 16 can't
+  // pick first: when one of them wins the draw the first pick stays with seed 1 (18.5% becomes 25.5%).
+  var LOTTERY = [18.5, 13.5, 11.5, 9.5, 8.5, 7.5, 6.5, 6.0, 5.0, 3.5, 3.0, 2.5, 2.0, 1.5, 0.5, 0.5];
+  function lotteryOrder() {
+    var out = H.teams.slice().sort(function (a, b) { return a.odds.po - b.odds.po || a.projPts - b.projPts; }).slice(0, 16);
+    out.sort(function (a, b) { return a.projPts - b.projPts || a.rec.pointPctg - b.rec.pointPctg; });
+    var spill = LOTTERY.slice(11).reduce(function (x, y) { return x + y; }, 0);
+    return out.map(function (t, i) { return { t: t, seed: i + 1, draw: LOTTERY[i], first: i === 0 ? LOTTERY[0] + spill : i < 11 ? LOTTERY[i] : 0 }; });
+  }
+  function draftView() {
+    var rows = lotteryOrder(), yr = +String(H.season).slice(0, 4) + 1, one = function (x) { return x ? x.toFixed(1) + "%" : "—"; };
+    var h = '<h2 class="sec">' + yr + ' draft lottery</h2><p class="lede">The 16 teams the model has most likely to miss the playoffs, in the order they would pick if the season ends on its projection, with the league\'s lottery odds for each spot. Through ' + fmtDate(H.asOf) + ".</p>";
+    h += '<div class="div"><table class="t"><thead><tr><th>Seed</th><th>Team</th><th class="hide-m">Record</th><th title="Projected points at the end of the season">Proj pts</th><th title="How often the team misses the playoffs in the simulations">Miss playoffs</th>' +
+      '<th class="hide-m" title="How often the team finishes with the fewest points in the league">Finish last</th><th class="hide-m" title="Chance to win the first lottery draw">Win the draw</th><th title="Chance to pick first">No. 1 pick</th></tr></thead><tbody>' +
+      rows.map(function (x) {
+        var t = x.t;
+        return '<tr class="go" data-team="' + t.abbr + '"><td>' + x.seed + '</td><td class="tm">' + logo(t) + '<span class="nm">' + esc(t.common) + '</span></td><td class="hide-m">' + rec(t) + "</td><td>" + f1(t.projPts) + "</td><td>" + pct(1 - t.odds.po) +
+          '</td><td class="hide-m">' + (t.odds.last ? pct(t.odds.last) : "—") + '</td><td class="hide-m">' + one(x.draw) + "</td><td><b>" + one(x.first) + "</b></td></tr>";
+      }).join("") + "</tbody></table></div>";
+    h += '<p class="note">Two draws set the first two picks. A winner moves up 10 spots at most, so only seeds 1 to 11 can pick first, and when a team seeded 12 to 16 wins the first draw the top pick stays with seed 1 (which is why its chance is ' + one(rows[0].first) +
+      ", not " + one(rows[0].draw) + "). The odds go with the pick: traded first-round picks aren't tracked here, so a pick may belong to another team. The other 16 picks go by playoff results.</p>";
     return h;
   }
 
@@ -704,6 +780,8 @@
     if ((el = e.target.closest("[data-pg]"))) { setQ({ p: el.dataset.pg }); window.scrollTo({ top: view.offsetTop - 10 }); return; }
     if ((el = e.target.closest("[data-cv]"))) { go("contracts", null, { v: el.dataset.cv }); return; }
     if ((el = e.target.closest("[data-kg]"))) { setQ({ g: el.dataset.kg, p: "" }); return; }
+    if ((el = e.target.closest("[data-fs]"))) { setQ({ f: el.dataset.fs, p: "" }); return; }
+    if ((el = e.target.closest("[data-fg]"))) { setQ({ g: el.dataset.fg, p: "" }); return; }
     if ((el = e.target.closest("tr[data-capteam]"))) { go("contracts", null, { t: el.dataset.capteam }); }
   });
   view.addEventListener("change", function (e) { if (e.target.id === "pteam") setQ({ t: e.target.value, p: "" }); });
