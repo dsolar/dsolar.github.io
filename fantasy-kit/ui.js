@@ -838,6 +838,8 @@
   const NG_ESPN = { nba: { BKN: "BRK", CHA: "CHO", GS: "GSW", NO: "NOP", NY: "NYK", PHX: "PHO", SA: "SAS", WSH: "WAS", UTAH: "UTA" }, nhl: { LA: "LAK", NJ: "NJD", SJ: "SJS", TB: "TBL" }, nfl: {} };
   const NG_HUB = { nba: "NBA", nhl: "NHL", nfl: "NFL" };
   const nextSlot = (sport, p) => (NG_ESPN[sport.key] && p && p.t && p.t !== "FA" ? `<div class="pc-next" data-ng="${sport.key}" data-t="${esc(p.t)}" hidden></div>` : "");
+  // the latest headlines that name him: the shared slot (assets/pcard.js fills it from data/news-<sport>.json)
+  const newsSlotOf = (sport, p) => (window.PCard && window.PCard.newsSlot && p && p.id != null ? window.PCard.newsSlot(sport.key, p.id, true) : "");
   const ngLoad = {};
   // { team: { at, when, a, h, line, ou, href } } for each team's next game that hasn't started
   function nextGames(k) {
@@ -971,7 +973,7 @@
       sample && `<p class="small">Small sample · ${sample.g} of ${sample.of} games played</p>`,
       details.length && `<div class="stat-row pc-stats">${details.join("")}</div>`,
       // opts.recent === false: the card already shows his games its own way (a baseball league's splits and game log)
-      nextSlot(sport, p), opts.recent !== false && gameLogSlot(sport, p), zsFold].filter(Boolean).join("");
+      nextSlot(sport, p), newsSlotOf(sport, p), opts.recent !== false && gameLogSlot(sport, p), zsFold].filter(Boolean).join("");
     const tracking = trackSlot(sport, p), hub = hubLink(sport, p);
     const color = S.teamColor && S.teamColor(sport.key, p.t);
     const logo = opts.logo && p.t && p.t !== "FA" && S.teamLogo && S.teamLogo(sport.key, p.t, 32);
