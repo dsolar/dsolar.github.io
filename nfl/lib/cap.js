@@ -147,7 +147,13 @@
   C.newWorld = (league, teamcap, rating) => {
     const W = { season: league.season, players: league.players, depth: league.depth || {}, teamcap: teamcap || null, byId: {},
       stats: league.stats || null, games: league.games || [], rating: rating || null };
-    for (const p of W.players) W.byId[p.id] = p;
+    for (const p of W.players) {
+      W.byId[p.id] = p;
+      // A practice-squad player's last contract with another club ended when that club let him go, so it isn't on his new
+      // team's books: it is set aside here (kept as c0). Left on, a receiver on Washington's practice squad with his old
+      // 49ers extension attached put $40M on Washington's 2027 cap that Over The Cap doesn't count.
+      if (p.st === "DEV" && p.c && p.c.otcTeam && String(p.c.otcTeam).split("/").indexOf(p.t) < 0) { p.c0 = p.c; delete p.c; }
+    }
     return W;
   };
 
