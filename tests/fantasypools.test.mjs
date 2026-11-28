@@ -195,7 +195,33 @@ test('bowls: numbers once each; auto-rank gives the surest pick the biggest numb
   const prob = (g, t) => ({ x: 0.55, q: 0.9, m: 0.7 })[t];
   const out = P.autoRank(games, { 1: { team: 'x', pts: 4 }, 2: { team: 'q' }, 3: { team: 'm' } }, prob, '2026-12-15T00:00:00Z');
   assert.equal(out[1].pts, 4);                                      // game 1 has kicked off: it keeps 4
-  assert.deepEqual([out[2].pts, out[3].pts, out[4].pts], [3, 2, 1]); // 90% gets 3, 70% gets 2, the unpicked title game 1
+  assert.deepEqual([out[2].pts, out[3].pts, out[4].pts], [2, 1, 3]); // the title game, not set yet, holds the biggest free number; then 90%, then 70%
+});
+
+test('bowls: the playoff from the quarterfinals on holds the biggest numbers, tap by tap, unless one is set by hand', () => {
+  // 36 bowls and 4 first-round games with teams, then 4 quarterfinals, 2 semifinals and the title game still to be set
+  const games = [];
+  for (let i = 0; i < 40; i++) games.push(bg('b' + i, i < 36 ? 0 : 1, 15 + (i % 14), 'a' + i, 'h' + i));
+  for (let i = 0; i < 4; i++) games.push(bg('q' + i, 2, 31, null, null));
+  for (let i = 0; i < 2; i++) games.push(bg('s' + i, 3, 31, null, null));
+  games.push(bg('t', 4, 31, null, null));
+  const prob = () => 0.6, now = '2026-12-07T00:00:00Z';
+  // one tap: that game is numbered, and the seven late games already hold 47 down to 41
+  let out = P.autoRank(games, { b0: { team: 'a0' } }, prob, now, {}, true);
+  assert.equal(out.t.pts, 47);
+  assert.deepEqual([out.s0.pts, out.s1.pts].sort(), [45, 46]);
+  assert.deepEqual(['q0', 'q1', 'q2', 'q3'].map((id) => out[id].pts).sort(), [41, 42, 43, 44]);
+  assert.equal(out.b0.pts, 40, 'the first pick gets the biggest number left');
+  assert.equal(out.b1, undefined, 'a bowl not picked yet stays blank');
+  // every game picked and numbered by confidence: bowls and the first round share 40 to 1
+  const all = {}; games.slice(0, 40).forEach((g) => { all[g.id] = { team: g.a }; });
+  out = P.autoRank(games, all, prob, now);
+  assert.deepEqual(games.slice(0, 40).map((g) => out[g.id].pts).sort((x, y) => x - y), Array.from({ length: 40 }, (_, i) => i + 1));
+  assert.equal(P.bowlsCheck(out, 47).ok, true);
+  // a number set by hand on the title game stays, and 47 goes to the next game in line (a semifinal)
+  out = P.autoRank(games, Object.assign({}, all, { t: { pts: 5 } }), prob, now, { t: true }, true);
+  assert.equal(out.t.pts, 5);
+  assert.ok([out.s0.pts, out.s1.pts].includes(47));
 });
 
 // ---------- NFL bracket ----------

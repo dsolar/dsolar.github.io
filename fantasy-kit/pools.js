@@ -111,7 +111,7 @@
       <li>Pick the winner of <b>every bowl and College Football Playoff game</b>.</li>
       <li>Give each game a <b>confidence number</b>, from 1 up to the number of games, each number once. Your surest pick gets the biggest.</li>
       <li>A right pick scores its number. Each game's pick and number lock at its kickoff and show to everyone then.</li>
-      <li>Playoff games fill in as teams advance: pick them once they're set, any time before kickoff.</li>
+      <li>Playoff games fill in as teams advance: pick them once they're set, any time before kickoff. The automatic numbering saves the biggest numbers for the quarterfinals on, the title game most of all; change any of them by hand.</li>
       <li>Most points wins. Ties go to <b>more right picks</b>, then the closest guess at the <b>title game's total points</b>.</li></ul>`
     : kind === "cfpo" ? `<ul class="pl-rules">
       <li>Fill out the <b>whole College Football Playoff bracket</b>, 12 teams, before the first first-round kickoff.</li>
@@ -798,7 +798,7 @@
     const bar = `<div class="card pl-bar pl-bbar"><div class="bd">
       <div class="pl-bstat"><span><b>${picked}</b> of ${n} picked</span><span><b>${numbered}</b> of ${n} numbered</span>${place}</div>
       ${toPick ? `<p class="pl-bhint">Tap the team you think wins. Each pick gets a number right away, the biggest going to your surest picks; change any number with its menu.</p>` : ""}
-      ${later ? `<p class="pl-bhint">${later} playoff ${later === 1 ? "game fills" : "games fill"} in as teams advance. Come back to pick ${later === 1 ? "it" : "them"} then; ${st.remind ? "you'll get an email about 3 hours before each one is due" : `<a href="#" data-bremind>email me before they're due</a>`}.</p>` : ""}
+      ${later ? `<p class="pl-bhint">${later} playoff ${later === 1 ? "game fills" : "games fill"} in as teams advance, and the biggest numbers are held for ${later === 1 ? "it" : "them"}. Come back to pick ${later === 1 ? "it" : "them"} then; ${st.remind ? "you'll get an email about 3 hours before each one is due" : `<a href="#" data-bremind>email me before they're due</a>`}.</p>` : ""}
       ${anyOpen ? `<label class="pl-tb">Title game total points<input type="number" inputmode="numeric" min="0" max="200" data-btb value="${esc(st.btb || "")}" placeholder="e.g. 48"${tbLocked ? " disabled" : ""}></label>
       <div class="pl-save">${toPick ? `<button type="button" class="btn sm" data-bfav title="Pick the team the college hub favors in every game you haven't picked">Pick the favorites</button>` : ""}<button type="button" class="btn sm" data-bauto title="Give the biggest numbers to your surest picks">Number by confidence</button><span class="ps">${say}</span><button type="button" class="btn go" data-bsave${chk.ok && dirty ? "" : " disabled"}>Save picks</button></div>` : `<p class="pl-bhint">Every game has kicked off, so picks are locked.${st.btb ? ` Your title game guess: <b>${esc(st.btb)}</b> points.` : ""}</p>`}</div></div>`;
     const card = (g, lastDay) => {

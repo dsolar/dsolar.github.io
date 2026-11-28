@@ -300,6 +300,9 @@
   // give the open games' numbers out again, the surest pick getting the biggest: locked games keep theirs
   // keep: {gameId: true} for games numbered by hand, which keep their numbers too. pickedOnly: number just the games
   // with a pick (a tap as you go), leaving the rest blank
+  // The playoff from the quarterfinals on (round 2 and up) holds the biggest free numbers, the title game the biggest of
+  // all, picked or not: those teams aren't known when most numbers go out, and numbered last they would be left with the
+  // scraps (1 to 7 of 47), so the pool would be settled before the playoff. A number set by hand still wins.
   function autoRank(games, picks, prob, now, keep, pickedOnly) {
     now = now == null ? Date.now() : ms(now);
     keep = keep || {};
@@ -308,7 +311,7 @@
       var k = picks[g.id];
       if (ms(g.kickoff) <= now || (keep[g.id] && k && k.pts)) { if (k && k.pts) locked[k.pts] = 1; return; }
       var p = k && k.team ? prob(g, k.team) : null;
-      open.push({ id: g.id, sure: p == null ? 0.5 : p, picked: !!(k && k.team), kick: ms(g.kickoff) });
+      open.push({ id: g.id, sure: p == null ? 0.5 : p, picked: !!(k && k.team), kick: ms(g.kickoff), round: g.round || 0 });
     });
     var free = [];
     for (var v = games.length; v >= 1; v--) if (!locked[v]) free.push(v);
@@ -316,8 +319,10 @@
     open.sort(function (a, b) { return (b.picked - a.picked) || (b.sure - a.sure) || (a.kick - b.kick); });
     var out = {};
     Object.keys(picks).forEach(function (id) { out[id] = Object.assign({}, picks[id]); });
+    var late = open.filter(function (o) { return o.round >= 2; }).sort(function (a, b) { return (b.round - a.round) || (b.picked - a.picked) || (b.sure - a.sure) || (a.kick - b.kick); });
+    open = open.filter(function (o) { return !(o.round >= 2); });
     if (pickedOnly) open = open.filter(function (o) { if (!o.picked && out[o.id]) out[o.id].pts = null; return o.picked; });
-    open.forEach(function (o, i) { out[o.id] = Object.assign({}, out[o.id] || {}, { pts: free[i] }); });
+    late.concat(open).forEach(function (o, i) { out[o.id] = Object.assign({}, out[o.id] || {}, { pts: free[i] }); });
     return out;
   }
 
