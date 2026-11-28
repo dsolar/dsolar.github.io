@@ -81,7 +81,7 @@
       var H = cfg.team(g.h.ab, g.h.n), A = cfg.team(g.a.ab, g.a.n), done = g.st === "post", live = g.st === "in";
       var side = function (t, x, won) { return window.PCard.slateSide({ won: won, logo: t.logo, name: '<a class="nm" href="' + t.link + '">' + esc(t.short) + "</a>", sub: x.rec || "", right: done || live ? '<b class="sc">' + (x.s == null ? "" : x.s) + "</b>" : "" }); };
       var pr = !done && !live && cfg.prob ? probRow(cfg.prob(g, H, A), H.code, A.code, cfg.probNote) : "";
-      var inj = done ? "" : [[A, g.a], [H, g.h]].map(function (p) { var s = injSummary(p[1].n); return s ? "<span>" + esc(p[0].code) + ": " + s + "</span>" : ""; }).filter(Boolean).join("");
+      var inj = done ? "" : [[A, g.a], [H, g.h]].map(function (p) { var s = injSummary(p[1].n); return s ? '<a href="' + cfg.href(cfg.preview + "/" + g.id, { tab: "injuries" }) + '" title="Who is on the injury report">' + esc(p[0].code) + ": " + s + "</a>" : ""; }).filter(Boolean).join("");
       // the shared slate card (assets/pcard.js)
       return window.PCard.slateCard({ live: live,
         status: (done ? "<b>Final</b>" : live ? '<b class="live">' + esc(g.detail || "Live") + "</b>" : tipTxt(g)) + (g.tv && g.tv.length ? " · " + esc(g.tv.join(", ")) : ""),
