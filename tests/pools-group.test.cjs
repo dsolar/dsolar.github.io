@@ -37,7 +37,7 @@ test("the owner starts the next game: the card offers the season's other games a
   const { w, errs, calls, nav, app } = await boot("https://davidsolar.dev/pools/bowls/?p=BOWL26", "bowls");
   try {
     button(app, "Settings").click(); await pause(30);
-    const card = app.querySelector(".pl-next");
+    const card = app.querySelector(".pl-nextg");
     assert.ok(card, "the next-game card");
     assert.match(card.textContent, /All 2 other members get an invite/);
     const kinds = [...card.querySelectorAll("select[name=kind] option")].map((o) => o.value);
@@ -66,7 +66,7 @@ test("a member's pool page shows the group's other games: open the one you're in
     strip.querySelector("[data-inv]").click(); await pause(40);
     assert.deepEqual(calls.find((c) => c[0] === "mm_invite_answer")[1], { p_pool: "CFP26", p_yes: true });
     assert.equal(nav.length, 1);
-    assert.equal(app.querySelector(".pl-next"), null, "only the owner gets the next-game card");
+    assert.equal(app.querySelector(".pl-nextg"), null, "only the owner gets the next-game card");
     assert.deepEqual(errs, []);
   } finally { w.close(); }
 });

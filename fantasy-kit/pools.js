@@ -173,7 +173,7 @@
 
   // ---------- sign in ----------
   function signinCard(lead) {
-    return `<div class="card pl-signin" id="pl-signin"><div class="bd"><h2>${esc(lead || "Sign in to play")}</h2><p class="ps">Same account as your Draft Lab leagues.</p>
+    return `<div class="card pl-signin" id="pl-signin"><div class="bd"><h2>${esc(lead || "Sign in to play")}</h2><p class="ps">No password needed: we email you a link. It is the same account as Draft Lab.</p>
       <form id="pl-link" class="pl-row"><label class="sr" for="pl-email">Email</label><input id="pl-email" type="email" required autocomplete="email" placeholder="you@example.com" value="${esc(C.lastEmail())}"><button class="btn go">Email me a sign-in link</button></form>
       <details class="pl-pw"><summary>Use a password instead</summary><form id="pl-pass" class="pl-row"><label class="sr" for="pl-login">Email or username</label><input id="pl-login" autocomplete="username" placeholder="Email or username" required><label class="sr" for="pl-password">Password</label><input id="pl-password" type="password" autocomplete="current-password" placeholder="Password" required><button class="btn">Sign in</button></form></details>
       <p class="pl-msg" role="status">${esc(st.msg)}</p></div></div>`;
@@ -205,7 +205,7 @@
   /* The season's dates, Eastern. Each game is "live" from open to end, and the list puts live games first, then the
      rest by when they open. Roll these forward each summer. */
   const CAL = {
-    nflWeek1: "2026-09-10", nbaTip: "2026-10-20", nbaEnd: "2027-04-11", bowlsSet: "2026-12-06", bowls: "2026-12-12", cfpR1: "2026-12-18", nflField: "2027-01-10", wildCard: "2027-01-16",
+    nflWeek1: "2026-09-10", nbaTip: "2026-10-20", nbaEnd: "2027-04-11", bowlsSet: "2026-12-06", bowls: "2026-12-15", cfpR1: "2026-12-18", nflField: "2027-01-10", wildCard: "2027-01-16",
     cfpTitle: "2027-01-25", oscarNoms: "2027-01-21", superBowl: "2027-02-14", selection: "2027-03-14", oscars: "2027-03-14", mmTitle: "2027-04-05",
   };
   const day0 = (d) => Date.parse(d + "T05:00:00Z");
@@ -243,7 +243,7 @@
   const UP_NEXT = [
     { key: "bowls", from: "2026-11-15", until: CAL.bowlsSet, title: "Bowl pick'em", text: `Matchups come out ${shortDate(CAL.bowlsSet)} and the games start ${shortDate(CAL.bowls)}. Make your pool now so everyone's in before picks open.` },
     { key: "bowls", from: CAL.bowlsSet, until: CAL.bowls, title: "Bowl pick'em", text: `The matchups are out and the first bowl kicks off ${shortDate(CAL.bowls)}. Get a pool going before it does.` },
-    { key: "cfpo", from: CAL.bowls, until: CAL.cfpR1, title: "College Football Playoff bracket", text: `The 12-team bracket is set and locks at the first kickoff, ${shortDate(CAL.cfpR1)}. Get a pool going alongside your bowl pick'em.` },
+    { key: "cfpo", from: CAL.bowlsSet, until: CAL.cfpR1, title: "College Football Playoff bracket", text: `The 12-team bracket is set and locks at the first kickoff, ${shortDate(CAL.cfpR1)}. Get a pool going alongside your bowl pick'em.` },
     { key: "nflpo", from: CAL.cfpR1, until: CAL.nflField, title: "NFL playoff bracket", text: `The field is set ${shortDate(CAL.nflField)} and brackets lock at the first Wild Card kickoff. Practice on the projected field until then.` },
     { key: "nflpo", from: CAL.nflField, until: CAL.wildCard, title: "NFL playoff bracket", text: `The field is set. Brackets lock at the first Wild Card kickoff, ${shortDate(CAL.wildCard)} weekend.` },
     { key: "props", from: CAL.wildCard, until: CAL.superBowl, title: "Super Bowl prop sheet", text: `Nineteen questions on the Super Bowl, ${shortDate(CAL.superBowl)}: the coin toss to the Gatorade. Make a sheet for your party; it locks at kickoff.` },
@@ -317,7 +317,7 @@
       .sort((x, y) => (x.k[3] - y.k[3]) || (x.k[0] - y.k[0]) || (x.k[1] - y.k[1]) || x.k[2].localeCompare(y.k[2])).map((x) => x.g);
     if (!opts.length) return "";
     const others = b.members.length - 1;
-    return `<section class="card pl-set pl-next"><div class="mod-h"><h2>Next game for this group</h2></div><div class="bd pl-setb">
+    return `<section class="card pl-set pl-nextg"><div class="mod-h"><h2>Next game for this group</h2></div><div class="bd pl-setb">
       <p class="ps">Start another game for these people. ${others ? `${others === 1 ? "The other member gets" : `All ${others} other members get`} an invite to join with one tap, by email and on their Pools page.` : "Anyone who joins this pool later can find it here too."} Buy-in, payouts and past champions carry over.</p>
       <form id="pl-spawn" class="pl-setf"><label>Game<select name="kind">${opts.map((g) => `<option value="${g.key}">${esc(kindName(g.key))}${have[g.key] ? " (started)" : ""}</option>`).join("")}</select></label>
         <label>Name<input name="name" maxlength="40" value="${esc(p.name)}"></label>
@@ -527,7 +527,7 @@
     const you = `<section class="card pl-set"><div class="mod-h"><h2>You</h2></div><div class="bd pl-setb">
       <form id="pl-entry" class="pl-row"><label>Your name in this pool<input name="entry" maxlength="28" value="${esc(mine.name || "")}"></label><button class="btn sm">Save</button></form>
       ${remindable(b) ? `<label class="pl-remind"><input type="checkbox" data-remind${st.remind ? " checked" : ""}><span><b>Email me before a pick is due</b> <span class="ps">About 3 hours ahead, only if I haven't made it</span></span></label>` : ""}
-      ${p.kind !== "squares" ? `<label class="pl-remind"><input type="checkbox" data-recap${st.recap ? " checked" : ""}><span><b>Email me a weekly recap</b> <span class="ps">Tuesday mornings: who went out, the standings and what's due</span></span></label>` : ""}
+      ${p.kind !== "squares" ? `<label class="pl-remind"><input type="checkbox" data-recap${st.recap ? " checked" : ""}><span><b>Email me a weekly recap</b> <span class="ps">Tuesday mornings: ${p.kind === "nfl" || p.kind === "survivor" ? "who went out, the standings" : "the week's results, the standings"} and what's due</span></span></label>` : ""}
       <div class="pl-row"><button type="button" class="btn sm go" data-invite>Invite people</button>${owner ? "" : `<button type="button" class="btn sm ghost${st.leave ? " danger" : ""}" data-leave>${st.leave ? "Tap again to leave. Your picks go too" : "Leave this pool"}</button>`}</div></div></section>`;
     const members = `<section class="card pl-set"><div class="mod-h"><h2>Members</h2><span class="grow"></span><span class="ps">${b.members.length}</span></div>
       <ul class="pl-mem">${b.members.map((m) => `<li><b>${esc(m.name)}</b>${m.me ? ` <span class="ps">you</span>` : ""}${m.owner ? ` <span class="tag">Owner</span>` : ""}
@@ -1484,7 +1484,7 @@
     }
     if (k === "bowls") {
       const games = (b.games || []).filter((g) => g.a || g.b);
-      if (!games.length) return `<div class="pl-note">The matchups are set on Sunday, Dec 6.</div>`;
+      if (!games.length) return `<div class="pl-note">${Date.now() < Date.parse(CAL.bowlsSet + "T23:59:00-05:00") ? `The matchups are set on ${new Date(day0(CAL.bowlsSet) + 12 * 3600e3).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "America/New_York" })}.` : "The matchups are on the way."}</div>`;
       const days = [...new Set(games.map((g) => dayOf(g.kickoff)))];
       const next = games.find((g) => !g.final), cur = st.gsel && st.gsel.k === "b" ? st.gsel.v : next ? dayOf(next.kickoff) : days[days.length - 1];
       const blocks = games.filter((g) => dayOf(g.kickoff) === cur).map((g) => {
@@ -1672,7 +1672,7 @@
       if (!st.user) { const f = document.querySelector(".pl-signin"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
       st.panel = "make"; await render();
       const f = document.getElementById("pl-new");
-      if (f) { f.scrollIntoView({ behavior: "smooth", block: "start" }); const n = f.querySelector("input[name=name]"); if (n) n.focus({ preventScroll: true }); }
+      if (f) { f.scrollIntoView({ behavior: "smooth", block: "center" }); const n = f.querySelector("input[name=name]"); if (n) n.focus({ preventScroll: true }); }
       return;
     }
     if (t.dataset.ffcard) { ffCard(t.dataset.ffcard, st.board); return; }
@@ -1903,7 +1903,7 @@
       }
       if (f.id === "pl-new") {
         const r = ok(await C.rpc("mm_pool_create", { p_name: v("name"), p_kind: (f.querySelector("input[name=kind]:checked") || f.querySelector("input[name=kind][type=hidden]") || {}).value, p_entry: v("entry") || null }));
-        history.replaceState(null, "", poolUrl(r.id, r.kind)); st.code = r.id; st.tab = "picks"; st.invite = true; st.msg = "Your pool is ready. Invite people below."; return render();
+        history.replaceState(null, "", poolUrl(r.id, r.kind)); st.code = r.id; st.tab = "picks"; st.invite = true; st.msg = "Your pool is ready. Send the invite link to get people in."; return render();
       }
       if (f.id === "pl-join") {
         const raw = await C.rpc("mm_pool_join", { p_code: v("code"), p_entry: v("entry") || null });
