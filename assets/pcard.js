@@ -194,15 +194,41 @@
         }
         el.innerHTML = '<span class="pc-fan-l">Fantasy</span>' + bits.join("") + '<a href="/fantasy/rankings/?s=' + encodeURIComponent(s) + "&p=" + encodeURIComponent(r[1]) + '">Open in Draft Lab <span aria-hidden="true">→</span></a>';
         el.hidden = false;
+        // his Draft Lab id is the one the news files use, so the hub card's headlines hang off this line
+        if (!(el.nextElementSibling && el.nextElementSibling.classList.contains("pc-newsl"))) el.insertAdjacentHTML("afterend", newsSlot(s, r[1]));
         return r;
       });
     }));
   }
+  // ---------- news: the latest headlines that name a player ----------
+  // fantasy-kit/data/news-<sport>.json is refreshed through the day (ESPN, MLB.com) and lists the Draft Lab ids each
+  // story names. A card shows the two newest from the last two weeks, or nothing. newsSlot(sport, id) is the slot: the hub
+  // cards get one under their Fantasy line, Draft Lab's card writes its own (class "in": inside a tab's padding).
+  var NEWS = { nba: 1, nfl: 1, nhl: 1, mlb: 1 }, newsWait = {};
+  function newsFile(s) {
+    return newsWait[s] || (newsWait[s] = fetch("/fantasy-kit/data/news-" + s + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return (d && d.items) || []; }).catch(function () { return []; }));
+  }
+  function ago(at) { var h = (Date.now() - Date.parse(at)) / 36e5; return h < 1 ? "just now" : h < 24 ? Math.round(h) + "h ago" : Math.round(h / 24) + "d ago"; }
+  function newsSlot(s, id, inPane) { return NEWS[s] && id != null && id !== "" ? '<div class="pc-newsl' + (inPane ? " in" : "") + '" data-nw="' + esc(s) + '" data-nid="' + esc(id) + '" hidden></div>' : ""; }
+  function newsFill(el) {
+    if (el._news) return el._news;
+    var s = el.getAttribute("data-nw"), id = String(el.getAttribute("data-nid"));
+    return (el._news = newsFile(s).then(function (items) {
+      var now = Date.now(), mine = items.filter(function (x) { return x && x.t && /^https?:\/\//.test(x.u || "") && (x.ids || []).map(String).indexOf(id) >= 0 && now - Date.parse(x.at) < 14 * 864e5; })
+        .sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); }).slice(0, 2);
+      if (!mine.length) { el.remove(); return 0; }
+      el.innerHTML = '<span class="pc-fan-l">News</span>' + mine.map(function (x) { return '<p><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + "</a> <small>" + esc(x.src || "") + (x.src ? " · " : "") + ago(x.at) + "</small></p>"; }).join("");
+      el.hidden = false;
+      return mine.length;
+    }));
+  }
+  function newsHydrate(root) { return Promise.all(Array.prototype.map.call((root || document).querySelectorAll(".pc-newsl[data-nw]"), newsFill)); }
+
   // cards are written into the page whole (and rewritten as late data lands), so the line fills whenever one appears
-  function fanHydrate(root) { return Promise.all(Array.prototype.map.call((root || document).querySelectorAll(".pc-fan[data-fs]"), fanFill)); }
+  function fanHydrate(root) { return Promise.all(Array.prototype.map.call((root || document).querySelectorAll(".pc-fan[data-fs]"), fanFill)).then(function (r) { return newsHydrate(root).then(function () { return r; }); }); }
   if (typeof MutationObserver !== "undefined" && typeof document !== "undefined" && document.documentElement) {
     var fanQueued = false;
-    new MutationObserver(function () { if (fanQueued) return; fanQueued = true; setTimeout(function () { fanQueued = false; fanHydrate(); }, 0); }).observe(document.documentElement, { childList: true, subtree: true });
+    new MutationObserver(function () { if (fanQueued) return; fanQueued = true; setTimeout(function () { fanQueued = false; fanHydrate(); newsHydrate(); }, 0); }).observe(document.documentElement, { childList: true, subtree: true });
   }
 
   // ---------- one game card for every hub's slate (Tonight, the NFL week, the college day and week) ----------
@@ -225,5 +251,5 @@
     return '<div class="' + (o.cls || "wgt") + (o.won ? " won" : "") + '">' + (o.logo || "") + (o.rank || "") + (o.name || "") + (o.star || "") + "<small>" + (o.subHtml ? o.sub : esc(o.sub || "")) + "</small>" + (o.right || "") + "</div>";
   }
 
-  window.PCard = { html: html, sec: sec, bars: bars, line: line, facts: facts, spec: spec, table: table, color: color, esc: esc, teamHead: teamHead, teamPicker: teamPicker, game: game, fantasy: fanHydrate, slateCard: slateCard, slateSide: slateSide };
+  window.PCard = { html: html, sec: sec, bars: bars, line: line, facts: facts, spec: spec, table: table, color: color, esc: esc, teamHead: teamHead, teamPicker: teamPicker, game: game, fantasy: fanHydrate, slateCard: slateCard, slateSide: slateSide, newsSlot: newsSlot, news: newsHydrate };
 })();

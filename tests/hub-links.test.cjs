@@ -369,3 +369,44 @@ test("the shared slate card: one frame and one team row, used by all five slates
     assert.doesNotMatch(src, /<article class="(wg|gm)/, f + " keeps no copy of the frame");
   }
 });
+
+// Player news (fantasy-kit/data/news-<sport>.json) on the cards: under the Fantasy line on a hub card, in Overview on Draft Lab's
+test("player news: a hub card and Draft Lab's card show the newest headlines that name the player, or nothing", async () => {
+  const market = JSON.parse(read("fantasy-kit/data/market-nba.json")).players, id = Object.keys(market).find((k) => market[k].adp != null);
+  const hrs = (h) => new Date(Date.now() - h * 36e5).toISOString();
+  const items = [{ t: "Old news", u: "https://www.espn.com/old", at: hrs(24 * 20), src: "ESPN", ids: [id] }, { t: "Out two weeks <b>", u: "https://www.espn.com/a", at: hrs(3), src: "ESPN", ids: [id, "BOS"] },
+    { t: "Someone else", u: "https://www.espn.com/b", at: hrs(1), src: "ESPN", ids: ["nobody"] }, { t: "Back at practice", u: "https://www.espn.com/c", at: hrs(30), src: "ESPN", ids: [id] },
+    { t: "Third and oldest", u: "https://www.espn.com/d", at: hrs(72), src: "ESPN", ids: [id] }, { t: "Bad link", u: "javascript:alert(1)", at: hrs(2), src: "x", ids: [id] }];
+  const feed = (w) => { const real = w.fetch; w.fetch = async (url) => (/news-nba\.json/.test(String(url)) ? { ok: true, json: async () => ({ items }) } : /news-/.test(String(url)) ? { ok: true, json: async () => ({ items: [] }) } : real(url)); };
+  // a hub card: the slot is added under the Fantasy line once his Draft Lab id is known
+  const { w, card } = hubPage(); feed(w);
+  const d = card({ sport: "nba", id });
+  await w.PCard.fantasy(d);
+  const box = d.querySelector(".pc-fan + .pc-newsl");
+  assert.ok(box && !box.hidden, "under the Fantasy line");
+  assert.deepEqual([...box.querySelectorAll("a")].map((a) => a.textContent), ["Out two weeks <b>", "Back at practice"], "the two newest from the last two weeks, newest first");
+  assert.equal(box.querySelector("a").getAttribute("href"), "https://www.espn.com/a"); assert.equal(box.querySelector("a").target, "_blank");
+  assert.match(box.querySelector("small").textContent, /ESPN · 3h ago/);
+  assert.equal(box.querySelector("b"), null, "a headline is text, never markup");
+  await w.PCard.fantasy(d);
+  assert.equal(d.querySelectorAll(".pc-newsl").length, 1, "filled once");
+  // a player nobody wrote about: no empty box
+  const quiet = Object.keys(market).find((k) => k !== id && market[k].adp != null), d2 = card({ sport: "nba", id: quiet });
+  await w.PCard.fantasy(d2);
+  assert.equal(d2.querySelector(".pc-newsl"), null);
+  // Draft Lab's card writes the slot itself, inside Overview; the college sports have no news file
+  const lab = page("https://davidsolar.dev/fantasy/mock/");
+  lab.fetch = async (url) => { const f = String(url).replace(/^\//, "").replace(/\?.*$/, ""); return fs.existsSync(path.join(ROOT, f)) ? { ok: true, json: async () => JSON.parse(read(f)) } : { ok: false }; };
+  feed(lab);
+  for (const f of ["fantasy-kit/nav.js", "fantasy-kit/sports.js", "fantasy-kit/value.js", "fantasy-kit/draft.js", "assets/faces.js", "assets/pcard.js", "fantasy-kit/ui.js"]) lab.eval(read(f));
+  const { sports: S, value: V, ui: U } = lab.FK;
+  const load = (key) => { const data = JSON.parse(read(`fantasy-kit/data/${key}.json`)), sport = S.attach(Object.assign({}, S[key]), data), players = data.players.map((p) => ({ ...p })); V.evaluate(sport, players, { teams: 10, lineup: sport.lineup }); return { sport, players }; };
+  const nba = load("nba"), p = nba.players.find((x) => String(x.id) === String(id)), host = lab.document.createElement("div");
+  host.innerHTML = U.playerCard(nba.sport, p, {}); lab.document.body.appendChild(host);
+  const slot = host.querySelector('[data-pane="overview"] .pc-newsl.in');
+  assert.ok(slot && slot.hidden && slot.dataset.nid === String(id));
+  await lab.PCard.news(host);
+  assert.ok(!slot.hidden); assert.equal(slot.querySelectorAll("a").length, 2);
+  const cbb = load("cbb");
+  assert.doesNotMatch(U.playerCard(cbb.sport, cbb.players[0], {}), /pc-newsl/);
+});
