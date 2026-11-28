@@ -128,3 +128,18 @@ test("a game being played stays at the top of the list, out of the fold; a tap r
     assert.deepEqual(errs, []);
   } finally { w.close(); }
 });
+
+test("bowl pool settings: the recap line has nobody going out, and the next-game card keeps its own layout class", async () => {
+  const { w, errs } = await boot(Date.parse("2026-12-23T12:00:00Z"), "settings");
+  try {
+    const app = w.document.getElementById("app"), t = app.textContent;
+    assert.match(t, /Email me a weekly recap\s*Tuesday mornings: the week's results, the standings and what's due/);
+    assert.doesNotMatch(t, /went out/);
+    assert.equal(app.querySelector(".pl-next"), null, "the home page's Up next grid stays off the settings card");
+    assert.deepEqual(errs, []);
+  } finally { w.close(); }
+});
+
+test("the calendar's first bowl is the first game the pool covers (Dec 15, not the FCS Celebration Bowl's Dec 12)", () => {
+  assert.match(src("fantasy-kit/pools.js"), /bowlsSet: "2026-12-06", bowls: "2026-12-15", cfpR1: "2026-12-18"/);
+});
