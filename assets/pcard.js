@@ -145,7 +145,7 @@
     var opt = function (t) { return '<option value="' + esc(t.href) + '"' + (t.on ? " selected" : "") + ">" + esc(t.name) + "</option>"; };
     var menu = !groups.length ? "" : '<select class="allteams" data-tpick aria-label="Go to another team"><option value="">' + esc(o.all || "All teams…") + "</option>" +
       (groups.length === 1 && !groups[0].label ? groups[0].teams.map(opt).join("") : groups.map(function (g) { return '<optgroup label="' + esc(g.label || "") + '">' + g.teams.map(opt).join("") + "</optgroup>"; }).join("")) + "</select>";
-    return '<div class="teampick tpk">' + (o.label && rivals.length ? '<span class="tpk-l">' + esc(o.label) + "</span>" : "") +
+    return '<div class="teampick teamsw">' + (o.label && rivals.length ? '<span class="teamsw-l">' + esc(o.label) + "</span>" : "") +
       rivals.map(function (r) { return '<a href="' + esc(r.href) + '">' + (r.logo || "") + esc(r.name) + "</a>"; }).join("") + menu + "</div>";
   }
   if (typeof document !== "undefined") document.addEventListener("change", function (e) {

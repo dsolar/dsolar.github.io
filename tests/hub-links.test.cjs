@@ -210,7 +210,7 @@ test("team switcher: division rivals as chips, every team in a grouped menu, and
     groups: [{ label: "Atlantic", teams: [{ name: "Boston Celtics", href: "#/team/BOS", on: true }, { name: "New York Knicks", href: "#/team/NYK" }] }, { label: "Central", teams: [{ name: "Chicago Bulls", href: "#/team/CHI" }] }, { label: "Empty", teams: [] }] });
   w.document.body.innerHTML = html;
   const d = w.document;
-  assert.equal(d.querySelector(".tpk-l").textContent, "Atlantic");
+  assert.equal(d.querySelector(".teamsw-l").textContent, "Atlantic");
   assert.deepEqual([...d.querySelectorAll(".teampick > a")].map((a) => a.getAttribute("href")), ["#/team/NYK", "#/team/BRK"]);
   assert.deepEqual([...d.querySelectorAll("optgroup")].map((g) => g.label), ["Atlantic", "Central"], "a group with no teams is left out");
   const sel = d.querySelector("select[data-tpick]");
@@ -220,7 +220,7 @@ test("team switcher: division rivals as chips, every team in a grouped menu, and
   assert.equal(w.PCard.teamPicker({}), "");
   const one = w.PCard.teamPicker({ all: "ACC teams…", groups: [{ teams: [{ name: "Duke", href: "#/team?id=150" }] }] });
   assert.match(one, /<option value="">ACC teams…<\/option><option value="#\/team\?id=150">Duke<\/option>/, "one unnamed group is a flat menu, with no chips or label");
-  assert.doesNotMatch(one, /tpk-l|optgroup/);
+  assert.doesNotMatch(one, /teamsw-l|optgroup/);
 });
 
 test("team switcher: the NBA's division list covers the hub's 30 teams once each", () => {
