@@ -69,6 +69,41 @@ function hubPage() {
   return { w, card };
 }
 
+test("Draft Lab's card: the team's next game and its line, from the hubs' own schedule files", async () => {
+  const w = page("https://davidsolar.dev/fantasy/mock/");
+  w.fetch = async (url) => { const f = String(url).replace(/^\//, "").replace(/\?.*$/, ""); return fs.existsSync(path.join(ROOT, f)) ? { ok: true, json: async () => JSON.parse(read(f)) } : { ok: false }; };
+  for (const f of ["fantasy-kit/nav.js", "fantasy-kit/sports.js", "fantasy-kit/value.js", "fantasy-kit/draft.js", "assets/faces.js", "assets/pcard.js", "fantasy-kit/ui.js"]) w.eval(read(f));
+  const { sports: S, value: V, ui: U } = w.FK;
+  const load = (key) => { const data = JSON.parse(read(`fantasy-kit/data/${key}.json`)), sport = S.attach(Object.assign({}, S[key]), data), players = data.players.map((p) => ({ ...p }));
+    V.evaluate(sport, players, { teams: 10, lineup: sport.lineup }); return { sport, players }; };
+  // only the three sports with a line get a slot, and a free agent gets none
+  for (const key of ["mlb", "cbb", "cfb"]) { const { sport, players } = load(key); assert.doesNotMatch(U.playerCard(sport, players[0], {}), /pc-next/, key); }
+  for (const key of ["nba", "nhl", "nfl"]) {
+    const { sport, players } = load(key), teams = new Set(players.map((p) => p.t).filter((t) => t && t !== "FA"));
+    assert.doesNotMatch(U.playerCard(sport, Object.assign({}, players[0], { t: "FA" }), {}), /pc-next/, key + ": no team, no slot");
+    const by = await U.nextGames(key);
+    // every team in a game is a team Draft Lab knows by that code (the hubs' ESPN codes are mapped)
+    for (const t of Object.keys(by)) assert.ok(teams.has(t), `${key}: ${t} is one of Draft Lab's team codes`);
+    const t = Object.keys(by)[0];
+    if (!t) continue;                                   // the season is over: nothing upcoming in the hub's file
+    const g = by[t], p = players.find((x) => x.t === t), box = w.document.createElement("div");
+    box.innerHTML = U.playerCard(sport, p, {}); w.document.body.appendChild(box);
+    const el = box.querySelector(".pc-next");
+    assert.ok(el && el.hidden, `${key}: hidden until the schedule is in`);
+    U.fillNext(box); await new Promise((r) => setTimeout(r, 20));
+    assert.ok(!el.hidden);
+    assert.match(el.textContent, new RegExp(`Next game(vs|at) ${t === g.h ? g.a : g.h}, `));
+    if (g.line) assert.ok(el.textContent.includes(g.line), key + ": the line");
+    const a = el.querySelector("a");
+    assert.equal(a.target, "_blank"); assert.match(a.getAttribute("href"), new RegExp(`^/${key}/#/game/`));
+    assert.match(a.textContent, new RegExp(`Preview in the ${key.toUpperCase()} Hub`));
+    // a team with nothing upcoming: the slot goes away instead of sitting empty
+    const none = w.document.createElement("div"); none.innerHTML = '<div class="pc-next" data-ng="' + key + '" data-t="ZZZ" hidden></div>'; w.document.body.appendChild(none);
+    U.fillNext(none); await new Promise((r) => setTimeout(r, 20));
+    assert.equal(none.querySelector(".pc-next"), null);
+  }
+});
+
 test("a hub card's fantasy line: the market's numbers and a link to his Draft Lab card", async () => {
   const { w, card } = hubPage();
   const market = JSON.parse(read("fantasy-kit/data/market-nba.json")).players, id = Object.keys(market).find((k) => market[k].adp != null && market[k].own != null);

@@ -51,7 +51,7 @@
       if (keep !== false) D.close();
     });
     if (!D.open) D.showModal();
-    fillTrack(D); fillGameLog(D);
+    fillTrack(D); fillGameLog(D); fillNext(D);
     return D;
   }
   /* ---------- manager profiles: one name and photo for every league ---------- */
@@ -833,6 +833,57 @@
   const GL_LEAGUE = { nba: "nba", nfl: "nfl", mlb: "mlb", nhl: "nhl", cbb: "ncaab", cfb: "ncaaf" };
   const realPlayer = (p) => !!(p && p.n && p.id) && !S.positions(p).some((x) => x === "DEF");   // a team defense has no card of its own elsewhere
   const gameLogSlot = (sport, p) => (GL_LEAGUE[sport.key] && realPlayer(p) ? `<div class="pc-glslot" data-gl="${GL_LEAGUE[sport.key]}" data-espn="${esc(p.espn || "")}" data-name="${esc(p.n)}"></div>` : "");
+  // His team's next game and its line, read from the hubs' own schedule files (the NBA and NHL Hubs' tonight.json, the
+  // NFL Hub's games.json and betting.json), so the card and the hub can't disagree. Other sports have no line to show.
+  const NG_ESPN = { nba: { BKN: "BRK", CHA: "CHO", GS: "GSW", NO: "NOP", NY: "NYK", PHX: "PHO", SA: "SAS", WSH: "WAS", UTAH: "UTA" }, nhl: { LA: "LAK", NJ: "NJD", SJ: "SJS", TB: "TBL" }, nfl: {} };
+  const NG_HUB = { nba: "NBA", nhl: "NHL", nfl: "NFL" };
+  const nextSlot = (sport, p) => (NG_ESPN[sport.key] && p && p.t && p.t !== "FA" ? `<div class="pc-next" data-ng="${sport.key}" data-t="${esc(p.t)}" hidden></div>` : "");
+  const ngLoad = {};
+  // { team: { at, when, a, h, line, ou, href } } for each team's next game that hasn't started
+  function nextGames(k) {
+    return (ngLoad[k] = ngLoad[k] || (async () => {
+      const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const by = {}, now = Date.now(), put = (t, g) => { if (!by[t] || g.at < by[t].at) by[t] = g; };
+      if (k === "nfl") {
+        const [G, B] = await Promise.all([get("/nfl/data/games.json"), get("/nfl/data/betting.json")]);
+        // a game: [type, week, date, away, home, away score, home score, the home team's line, neutral, , kickoff Eastern]
+        ((G && G.games) || []).forEach((g) => {
+          if (g[5] != null) return;
+          const time = g[10] || "13:00", at = Date.parse(`${g[2]}T${time}:00-05:00`);
+          if (!(at > now - 36e5)) return;
+          const d = new Date(`${g[2]}T12:00:00Z`), hm = time.split(":").map(Number);
+          const when = `${d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}, ${((hm[0] + 11) % 12) + 1}:${String(hm[1]).padStart(2, "0")} ${hm[0] < 12 ? "AM" : "PM"} ET`;
+          const bet = B && B.games && B.games[`${g[2]}|${g[3]}|${g[4]}`], tot = bet && bet.an && bet.an.tot ? bet.an.tot[0] : null;
+          const v = g[7] != null ? g[7] : bet && bet.an && bet.an.sp && bet.an.sp[0] != null ? -bet.an.sp[0] : null;   // as the NFL Hub does: the betting feed's line until nflverse posts one
+          const o = { at, when, a: g[3], h: g[4], line: v == null ? "" : Math.abs(v) < 0.25 ? "Pick'em" : `${v > 0 ? g[4] : g[3]} -${Math.abs(v)}`, ou: tot, href: `/nfl/#/game/${g[3]}-${g[4]}?w=${g[1]}` };
+          put(g[3], o); put(g[4], o);
+        });
+      } else {
+        const T = await get(`/${k}/data/tonight.json`), map = NG_ESPN[k], code = (ab) => map[ab] || ab;
+        ((T && T.games) || []).forEach((g) => {
+          const at = Date.parse(g.at);
+          if (g.st !== "pre" || !(at > now - 36e5) || !g.a || !g.h) return;
+          const line = g.line ? String(g.line).replace(/^\S+/, (ab) => code(ab)) : "";
+          const o = { at, when: new Date(at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), a: code(g.a.ab), h: code(g.h.ab), line, ou: g.ou, href: `/${k}/#/game/${g.id}` };
+          put(o.a, o); put(o.h, o);
+        });
+      }
+      return by;
+    })());
+  }
+  function fillNext(root) {
+    $$(".pc-next[data-ng]", root).forEach((el) => {
+      const k = el.dataset.ng, t = el.dataset.t;
+      nextGames(k).then((by) => {
+        const g = by[t];
+        if (!el.isConnected) return;
+        if (!g) return el.remove();
+        el.removeAttribute("data-ng");
+        el.innerHTML = `<b>Next game</b><span>${t === g.h ? "vs" : "at"} ${esc(t === g.h ? g.a : g.h)}, ${esc(g.when)}</span>${g.line ? `<span>${esc(g.line)}</span>` : ""}${g.ou != null ? `<span>O/U ${esc(g.ou)}</span>` : ""}<a href="${esc(g.href)}" target="_blank" rel="noopener">Preview in the ${NG_HUB[k]} Hub &rarr;</a>`;
+        el.hidden = false;
+      });
+    });
+  }
   let glLoad = null;
   function fillGameLog(root) {
     const slots = $$(".pc-glslot[data-gl]", root);
@@ -920,7 +971,7 @@
       sample && `<p class="small">Small sample · ${sample.g} of ${sample.of} games played</p>`,
       details.length && `<div class="stat-row pc-stats">${details.join("")}</div>`,
       // opts.recent === false: the card already shows his games its own way (a baseball league's splits and game log)
-      opts.recent !== false && gameLogSlot(sport, p), zsFold].filter(Boolean).join("");
+      nextSlot(sport, p), opts.recent !== false && gameLogSlot(sport, p), zsFold].filter(Boolean).join("");
     const tracking = trackSlot(sport, p), hub = hubLink(sport, p);
     const color = S.teamColor && S.teamColor(sport.key, p.t);
     const logo = opts.logo && p.t && p.t !== "FA" && S.teamLogo && S.teamLogo(sport.key, p.t, 32);
@@ -2963,7 +3014,7 @@
     const start = () => { new MutationObserver(kick).observe(document.body, { childList: true, subtree: true }); window.addEventListener("resize", kick); kick(); };
     if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
   }
-  FK.ui = { leagueBrand, leagueCrest, brandC, statSwitch, setView, setSwitch, setStatSet, statSet, sampleOf, prevStat, hasPrev, pushBox, botSpeed, startIn, faceAv, squarePhoto, profileDialog, statColumns, LINEUP_PRESETS: PRESETS, lineupBuilder, orderLineup, lineupStep, slotDesc, esc, $, $$, store, toast, dialog, dialogOpen, focusKey, refocus, keyboardPlayers, confirm, theme, fmtLeft, money, ord, last, initials, ago,
+  FK.ui = { nextGames, fillNext, leagueBrand, leagueCrest, brandC, statSwitch, setView, setSwitch, setStatSet, statSet, sampleOf, prevStat, hasPrev, pushBox, botSpeed, startIn, faceAv, squarePhoto, profileDialog, statColumns, LINEUP_PRESETS: PRESETS, lineupBuilder, orderLineup, lineupStep, slotDesc, esc, $, $$, store, toast, dialog, dialogOpen, focusKey, refocus, keyboardPlayers, confirm, theme, fmtLeft, money, ord, last, initials, ago,
     teamAv, SHAPES, GLYPHS, logoSvg, glyphOf, shapeOf, playerAv, pname, teamName, posChip, posChips, colorOf, injTag,
     proTeam, shell, switcher, route, table, sortRows, nextSort, poolColumns, posFilter, search, passes, groupOf, statCell, label, isPoints,
     groupLabel, playerGroup, slotGroup, contractPanel, capMoney, playerCard, trackColumns, scoreboard, versus, vsTable, standingsTable, feed, txLine, tradeCard, tradeWindow, room, board: myBoard, viewSelect, setView, initView, hasProj, lineOf };

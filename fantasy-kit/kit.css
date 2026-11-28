@@ -968,6 +968,12 @@ ol.ord{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap
 .pc-hub{font-weight:750;color:var(--accent);text-decoration:none}
 .pc-hub:hover,.pc-hub:focus-visible{text-decoration:underline}
 .pc-glslot:empty{display:none}
+.pc-next{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;margin:10px 0 2px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:13px}
+.pc-next[hidden]{display:none}
+.pc-next b{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pc-next span{font-weight:650;font-variant-numeric:tabular-nums}
+.pc-next a{margin-left:auto;font-weight:750;color:var(--accent);text-decoration:none}
+.pc-next a:hover,.pc-next a:focus-visible{text-decoration:underline}
 :root[data-theme="dark"] .su{--sp-t:#74D184;--sp-soft:rgba(116,209,132,.12)}
 :root[data-theme="dark"] .su.sp-nba{--sp-t:#FF9A5E;--sp-soft:rgba(255,154,94,.12)}
 :root[data-theme="dark"] .su.sp-cbb{--sp-t:#BFA8FF;--sp-soft:rgba(191,168,255,.12)}
