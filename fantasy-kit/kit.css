@@ -3344,3 +3344,25 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 @media (max-width:560px){.bet-r{flex-direction:column;align-items:flex-start}.bet-l{padding:4px 12px 10px}}
 /* a hidden label inside a sideways-scrolling strip stays inside it, rather than widening the page on a phone */
 .chips,.table-wrap,.ticker,.subs,.seg{position:relative}
+/* the draft room on a phone: the title shares a row with the buttons and the pick ticker is one line, so the
+   player list starts about 120px higher (four rows on screen instead of two) */
+.ring.held{--rc:rgba(255,255,255,.5)}
+.otc.me .ring.held{--rc:rgba(0,0,0,.4)}
+.otc .who i{font-style:normal}
+@media (max-width:600px){
+  .dr-top{gap:6px 8px;padding:6px 10px}
+  .dr-top .lg{flex:1 1 60px;overflow:hidden}
+  .dr-top .lg img{display:none}
+  .dr-top .lg>span{max-width:none}
+  .dr-top .acts{flex:0 1 auto}
+  .dr-top .otc{padding:4px 12px 4px 6px;gap:10px}
+  .dr-top .otc .who{flex:1}
+  .otc .who .otc-ov{display:none}
+  .ticker{padding:4px 8px}
+  .tk:not(.wide){display:flex;align-items:center;gap:7px;width:auto;padding:5px 9px;white-space:nowrap}
+  .tk:not(.wide) b{overflow:visible}
+  .tk:not(.wide) small{overflow:visible}
+  .dr-left{gap:6px}
+  .dr-left .pf-now{padding-top:2px}
+  .dr-left .psort{padding-bottom:2px}
+}
