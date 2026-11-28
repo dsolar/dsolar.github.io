@@ -461,3 +461,8 @@ test("My teams has the search box, across every hub", async () => {
   assert.match(went[0], /^\/nfl\/\?card=/);
   type("zz"); assert.match(dlg.querySelector(".ds-sr-empty").textContent, /three letters/);
 });
+
+test("one sport order: the hubs' bar runs in the order Draft Lab uses", () => {
+  const hubs = Function("return " + read("assets/hubswitch.js").match(/var HUBS = (\[[^\]]+\])/)[1])(), lab = Function("return " + read("fantasy/hub.js").match(/var ORDER = (\[[^\]]+\])/)[1])();
+  assert.deepEqual(hubs, lab);
+});
