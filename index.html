@@ -50,6 +50,8 @@
 <link rel="stylesheet" href="assets/navigation.css?v=20261125pr">
 <link rel="stylesheet" href="assets/catalog.css?v=20261122-fit">
 <script src="assets/navigation.js?v=20261128mt" defer></script>
+<link rel="stylesheet" href="assets/mine.css?v=20261128hm">
+<script src="assets/mine.js?v=20261128hm"></script>
 </head>
 <body>
 
@@ -79,6 +81,15 @@
 
 
 <main>
+  <!-- For someone signed in: their leagues and pools first (assets/mine.js). Hidden for everyone else. -->
+  <section class="mine" id="mine" aria-label="Your leagues and pools" hidden>
+    <div class="wrap">
+      <p class="mine-kick"><span>Welcome back</span><a href="my-teams/">My teams &rarr;</a></p>
+      <div id="mine-leagues" hidden></div>
+      <div id="mine-pools" hidden></div>
+    </div>
+  </section>
+  <script>if (window.Mine) Mine.mount({ wrap: document.getElementById("mine"), leagues: document.getElementById("mine-leagues"), pools: document.getElementById("mine-pools"), max: 4, cache: "home" });</script>
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap">
       <div class="hero-text">

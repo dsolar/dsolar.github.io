@@ -255,41 +255,10 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 </script>
+<script src="../assets/mine.js?v=20261128hm"></script>
 <script>
-/* Your Draft Lab leagues and your pools, under your teams, for someone signed in (the site's one account).
-   The leagues strip is Draft Lab's own (fantasy-kit/home.js: this week's score, and what's waiting on you), so the two
-   pages can't drift; it needs the kit's sports and value files, loaded here only once there's a session.
-   The pools are a plain list: every bracket, survivor and pick'em pool, the pick'em group and the wins pools. */
-(function () {
-  "use strict";
-  var on = false; try { on = !!JSON.parse(localStorage.getItem("fk-auth:session") || "null"); } catch (e) { /* private mode */ }
-  if (!on) return;
-  var KIT = "../fantasy-kit/";
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var script = function (src) { return new Promise(function (ok, bad) { var s = document.createElement("script"); s.src = KIT + src; s.onload = ok; s.onerror = function () { bad(new Error(src)); }; document.head.appendChild(s); }); };
-  // each pool game's name and address, as fantasy-kit/pools.js has them (KIND, SPORT and SLUG there: keep these in step)
-  var GAME = { bowls: ["Bowl pick'em", "bowls"], cfpo: ["College Football Playoff bracket", "cfp-bracket"], nflpo: ["NFL playoff bracket", "nfl-bracket"], nflff: ["NFL playoff fantasy", "nfl-playoff-fantasy"],
-    squares: ["Super Bowl squares", "squares"], props: ["Super Bowl prop sheet", "props"], oscars: ["Oscars ballot", "oscars"], bracket: ["March Madness bracket", "march-madness"],
-    survivor: ["March Madness survivor", "march-madness-survivor"], five: ["March Madness 5 teams", "five-teams"], nfl: ["NFL survivor", "nfl-survivor"], mmff: ["March Madness fantasy", "march-madness-fantasy"] };
-  var count = function (n, one, many) { return n == null ? "" : n + " " + (n === 1 ? one : many); };
-  function pools() {
-    var C = window.FK && window.FK.cloud, el = document.getElementById("mt-pools");
-    if (!C || !C.user || !C.user() || !el) return;
-    var list = function (name) { return C.rpc(name).then(function (r) { return Array.isArray(r) ? r : []; }).catch(function () { return []; }); };
-    return Promise.all([list("mm_pools_mine"), list("pk_groups_mine"), list("wn_mine")]).then(function (r) {
-      var rows = r[0].map(function (p) { var g = GAME[p.kind] || ["Pool", ""]; return [g[1] ? "/pools/" + g[1] + "/?p=" + encodeURIComponent(p.id) : "/pools/", p.name, [g[0], count(p.members, "entry", "entries")]]; })
-        .concat(r[1].map(function (g) { return ["/pickem/", g.name, ["NFL pick'em group", count(g.members, "member", "members")]]; }))
-        .concat(r[2].map(function (p) { return ["/pools/wins/?p=" + encodeURIComponent(p.id), p.name, [(p.sport === "nba" ? "NBA" : "NFL") + (p.mode === "ou" ? " over/under pool" : " wins pool"), count(p.members, "entry", "entries")]]; }));
-      if (!rows.length) return;
-      el.innerHTML = '<div class="sec-h"><div><h2 id="mt-poolh">Your pools</h2><p>Brackets, survivor, pick\'em and wins pools you\'re in.</p></div><a href="/pools/">All pools &rarr;</a></div><div class="mt-plist">' +
-        rows.map(function (x) { return '<a class="mt-pool" href="' + esc(x[0]) + '"><span><b>' + esc(x[1] || "Pool") + "</b><small>" + esc(x[2].filter(Boolean).join(" · ")) + '</small></span><i aria-hidden="true">&rsaquo;</i></a>'; }).join("") + "</div>";
-      el.hidden = false;
-    });
-  }
-  script("sports.js?v=20261121lg").then(function () { return script("value.js?v=20261124ij"); }).then(function () { return script("home.js?v=20261124manager"); })
-    .then(function () { return window.FK && window.FK.home ? window.FK.home.mount(document.getElementById("mt-leagues")) : null; })
-    .then(pools).catch(function () { /* the leagues and pools are extras here: the page stands without them */ });
-})();
+/* Your Draft Lab leagues and your pools, under your teams, for someone signed in (assets/mine.js, shared with the home page). */
+if (window.Mine) Mine.mount({ leagues: document.getElementById("mt-leagues"), pools: document.getElementById("mt-pools") });
 </script>
 </body>
 </html>
