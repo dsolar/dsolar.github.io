@@ -204,15 +204,16 @@
     html += '<div class="leagues stack">';
     ["E", "W"].forEach(function (conf) {
       var d = rows.filter(function (r) { return r.conf === conf; });
-      html += '<div class="div"><h3>' + (conf === "E" ? "Eastern" : "Western") + ' Conference</h3><div class="scroll"><table class="t tstand' + (first ? " now" : "") + '"><thead><tr><th>Team</th>' + (first ? "<th>Now</th>" : "") + "<th>Proj</th><th>Net</th>" + (bp ? '<th title="ESPN Basketball Power Index: points per game better than an average team, and ESPN\'s projected record">ESPN BPI</th>' : "") + "<th>Playoffs</th><th>Play-in</th><th>Conf</th><th>Title</th>" + (first ? "<th>Avg pick</th>" : "") + "</tr></thead><tbody>";
+      html += '<div class="div"><h3>' + (conf === "E" ? "Eastern" : "Western") + ' Conference</h3><div class="scroll"><table class="t tstand' + (first ? " now" : "") + '"><thead><tr><th>Team</th>' + (first ? "<th>Now</th>" : "") + '<th>Proj</th><th class="xs">Net</th>' + (bp ? '<th class="xs" title="ESPN Basketball Power Index: points per game better than an average team, and ESPN\'s projected record">ESPN BPI</th>' : "") + '<th>Playoffs</th><th class="xs">Play-in</th><th class="xs">Conf</th><th>Title</th>' + (first ? '<th class="xs">Avg pick</th>' : "") + "</tr></thead><tbody>";
       d.forEach(function (r, k) {
         var w = Math.round(r.projW);
         html += '<tr class="go' + (k === 6 || k === 10 ? " cut" : "") + '" data-team="' + r.code + '"><td class="tm"><span class="srk">' + (k + 1) + ".</span>" + logo(r.code) + '<span class="nm"><span class="nmf">' + esc(r.name) + '</span><span class="nms">' + esc(team(r.code).short) + "</span></span></td>" +
-          (first ? "<td>" + r.w + "-" + r.l + "</td>" : "") + "<td><b>" + w + "-" + (82 - w) + '</b></td><td class="' + (r.net >= 0 ? "pos" : "neg") + '">' + rt(r.net) + "</td>" +
-          (bp ? (bp[r.code] ? '<td title="BPI rank ' + bp[r.code].rank + "; ESPN title odds " + (bp[r.code].title != null ? bp[r.code].title.toFixed(1) + "%" : "—") + '">' + (bp[r.code].bpi >= 0 ? "+" : "") + bp[r.code].bpi.toFixed(1) + ' <small class="bpw">' + Math.round(bp[r.code].projW) + "-" + Math.round(bp[r.code].projL) + "</small></td>" : "<td>—</td>") : "") +
+          // class xs: the columns a phone leaves out (it keeps Now, Proj, Playoffs and Title)
+          (first ? "<td>" + r.w + "-" + r.l + "</td>" : "") + "<td><b>" + w + "-" + (82 - w) + '</b></td><td class="xs ' + (r.net >= 0 ? "pos" : "neg") + '">' + rt(r.net) + "</td>" +
+          (bp ? (bp[r.code] ? '<td class="xs" title="BPI rank ' + bp[r.code].rank + "; ESPN title odds " + (bp[r.code].title != null ? bp[r.code].title.toFixed(1) + "%" : "—") + '">' + (bp[r.code].bpi >= 0 ? "+" : "") + bp[r.code].bpi.toFixed(1) + ' <small class="bpw">' + Math.round(bp[r.code].projW) + "-" + Math.round(bp[r.code].projL) + "</small></td>" : '<td class="xs">—</td>') : "") +
           '<td><span class="bar">' + pct(r.playoffs) + '<i><b style="width:' + (r.playoffs * 100).toFixed(0) + '%"></b></i></span></td>' +
-          "<td>" + pct(r.playin) + "</td><td>" + pct(r.confW) + "</td><td><b>" + pct(r.title) + "</b></td>" +
-          (first ? '<td title="Chance of a top-4 pick: ' + pct(r.top4) + '">' + (r.avgPick <= 16 ? f1(r.avgPick) : "—") + "</td>" : "") + "</tr>";
+          '<td class="xs">' + pct(r.playin) + '</td><td class="xs">' + pct(r.confW) + "</td><td><b>" + pct(r.title) + "</b></td>" +
+          (first ? '<td class="xs" title="Chance of a top-4 pick: ' + pct(r.top4) + '">' + (r.avgPick <= 16 ? f1(r.avgPick) : "—") + "</td>" : "") + "</tr>";
       });
       html += "</tbody></table></div></div>";
     });
