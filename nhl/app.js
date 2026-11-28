@@ -57,6 +57,14 @@
   }
   function tierDot(p) { var t = tier(p); return '<i class="tierdot t' + t.i + '" title="' + esc(t.label) + '"></i>'; }
 
+  // the shared switcher (PCard.teamPicker): the division's other teams, then every team by division
+  function teamSwitch(t, to) {
+    var byName = function (a, b) { return (a.common || a.name).localeCompare(b.common || b.name); }, divs = [];
+    H.teams.forEach(function (x) { if (x.div && divs.indexOf(x.div) < 0) divs.push(x.div); });
+    return window.PCard.teamPicker({ label: t.div, rivals: H.teams.filter(function (x) { return x.div === t.div && x !== t; }).sort(byName).map(function (x) { return { logo: logo(x, 18), name: x.common || x.abbr, href: to(x) }; }),
+      groups: divs.sort().map(function (d) { return { label: d, teams: H.teams.filter(function (x) { return x.div === d; }).sort(byName).map(function (x) { return { name: x.name, href: to(x), on: x === t }; }) }; }) });
+  }
+
   // ---------- one game ----------
   function pois(l, k) { var f = 1; for (var i = 2; i <= k; i++) f *= i; return Math.exp(-l) * Math.pow(l, k) / f; }
   // home margin in goals -> chance the home team wins (in regulation, or in overtime and the shootout)
@@ -246,9 +254,7 @@
       chips: [["Last 10: " + r.l10Wins + "-" + r.l10Losses + "-" + r.l10OtLosses, ""], r.streakCode ? [r.streakCode + r.streakCount + " streak", r.streakCode === "W" ? "tag" : ""] : null, ["Strength " + sgn(t.rating, 2) + ", " + ord(rank), t.rating >= 0 ? "tag" : ""], t.cap ? [m(t.cap.space, 1) + " cap space", t.cap.space >= 0 ? "" : "inj"] : null],
       head: [{ v: Math.round(t.projPts), l: "Projected points" }, { v: pct(t.odds.po), l: "Playoffs" }, { v: pct(t.odds.div), l: "Division" }, { v: pct(t.odds.cup), l: "Stanley Cup" }],
       tabs: [{ label: "Lines and odds", href: "#/team/" + t.abbr, on: true }, { label: "Players", href: "#/players?t=" + t.abbr }, t.cap ? { label: "Contracts", href: "#/contracts?t=" + t.abbr } : null].filter(Boolean) });
-    h += '<div class="teampick">' + H.teams.slice().sort(function (a, b) { return a.abbr < b.abbr ? -1 : 1; }).map(function (x) {
-      return '<a href="#/team/' + x.abbr + '"' + (x === t ? ' style="border-color:var(--ink)"' : "") + ">" + logo(x, 18) + x.abbr + "</a>";
-    }).join("") + "</div>";
+    h += teamSwitch(t, function (x) { return "#/team/" + x.abbr; });
     // the road through the playoffs, round by round, and the Presidents' Trophy
     var o = t.odds, path = [["Playoffs", o.po], ["Win a round", o.r2], ["Conference final", o.cf], ["Cup final", o.final], ["Stanley Cup", o.cup]].filter(function (x) { return x[1] != null; });
     h += '<p class="note">Round by round: ' + path.map(function (x) { return x[0] + " " + pct(x[1]); }).join(", ") + (o.pres != null ? ". Presidents' Trophy (best record): " + pct(o.pres) : "") + ".</p>";
@@ -396,9 +402,7 @@
   function capSheet(t) {
     var c = t.cap, ps = (ROSTER[t.abbr] || []).slice();
     var h = '<div class="thead">' + logo(t, 46) + "<div><h2>" + esc(t.name) + ' cap sheet</h2><div class="meta">2026-27 · ' + ps.length + ' players on the roster</div></div><a class="back" href="#/contracts">All teams</a></div>';
-    h += '<div class="teampick">' + H.teams.slice().sort(function (a, b) { return a.abbr < b.abbr ? -1 : 1; }).map(function (x) {
-      return '<a href="#/contracts?t=' + x.abbr + '"' + (x === t ? ' style="border-color:var(--ink)"' : "") + ">" + logo(x, 18) + x.abbr + "</a>";
-    }).join("") + "</div>";
+    h += teamSwitch(t, function (x) { return "#/contracts?t=" + x.abbr; });
     h += '<div class="stats"><div class="stat"><b>' + m(c.hit, 1) + '</b><span>Roster cap hit</span></div><div class="stat"><b>' + (c.dead ? m(c.dead, 1) : "$0") + '</b><span>Dead cap</span></div>' +
       '<div class="stat"><b class="' + (c.space < 0 ? "neg" : "") + '">' + m(c.space, 1) + "</b><span>Space under " + m(c.ceiling, 0) + "</span></div>" +
       c.years.slice(1, 4).map(function (y) { return '<div class="stat"><b>' + m(y[1] + y[2], 1) + "</b><span>" + slab(y[0]) + " committed · " + y[4] + " players</span></div>"; }).join("") + "</div>";

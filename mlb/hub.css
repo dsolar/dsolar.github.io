@@ -89,6 +89,12 @@ table.t th.on{color:var(--ink)}
 .teampick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .teampick a{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--card);text-decoration:none;color:var(--ink);font-weight:600;font-size:13.5px}
 .teampick a:hover{border-color:var(--ink)}
+/* the shared switcher (PCard.teamPicker): the division's name, its other teams, then a menu of every team */
+.teampick.tpk{align-items:center}
+.teampick .tpk-l{font:700 11px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-right:2px;white-space:nowrap}
+.teampick select.allteams{border:1px solid var(--rule);border-radius:999px;background:var(--card);padding:7px 12px;font:600 13px/1.2 var(--body);color:var(--ink);max-width:100%}
+.teampick select.allteams:hover{border-color:var(--ink)}
+@media (max-width:640px){.teampick.tpk .tpk-l{flex:none}.teampick.tpk select.allteams{order:-1;flex:none}}
 .teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:12px}
 .teamgrid a{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--card);text-decoration:none;color:var(--ink)}
 .teamgrid a:hover{border-color:var(--ink)}

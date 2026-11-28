@@ -201,3 +201,32 @@ test("game cards: an upcoming game carries the hub's chance, a finished one does
     assert.doesNotMatch(w.Tonight.list(Object.assign({}, cfg, { prob: undefined }), {}), /wg-prob/, "a hub with no chance to give shows none");
   }
 });
+
+// The team switcher every hub's team page shares (PCard.teamPicker)
+test("team switcher: division rivals as chips, every team in a grouped menu, and the menu navigates", () => {
+  const w = page("https://davidsolar.dev/nba/");
+  w.eval(read("assets/pcard.js"));
+  const html = w.PCard.teamPicker({ label: "Atlantic", rivals: [{ logo: "<i></i>", name: "Knicks", href: "#/team/NYK" }, { name: "Nets", href: "#/team/BRK" }],
+    groups: [{ label: "Atlantic", teams: [{ name: "Boston Celtics", href: "#/team/BOS", on: true }, { name: "New York Knicks", href: "#/team/NYK" }] }, { label: "Central", teams: [{ name: "Chicago Bulls", href: "#/team/CHI" }] }, { label: "Empty", teams: [] }] });
+  w.document.body.innerHTML = html;
+  const d = w.document;
+  assert.equal(d.querySelector(".tpk-l").textContent, "Atlantic");
+  assert.deepEqual([...d.querySelectorAll(".teampick > a")].map((a) => a.getAttribute("href")), ["#/team/NYK", "#/team/BRK"]);
+  assert.deepEqual([...d.querySelectorAll("optgroup")].map((g) => g.label), ["Atlantic", "Central"], "a group with no teams is left out");
+  const sel = d.querySelector("select[data-tpick]");
+  assert.equal(sel.value, "#/team/BOS", "the team you're on is the one selected");
+  sel.value = "#/team/CHI"; sel.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.equal(w.location.hash, "#/team/CHI");
+  assert.equal(w.PCard.teamPicker({}), "");
+  const one = w.PCard.teamPicker({ all: "ACC teams…", groups: [{ teams: [{ name: "Duke", href: "#/team?id=150" }] }] });
+  assert.match(one, /<option value="">ACC teams…<\/option><option value="#\/team\?id=150">Duke<\/option>/, "one unnamed group is a flat menu, with no chips or label");
+  assert.doesNotMatch(one, /tpk-l|optgroup/);
+});
+
+test("team switcher: the NBA's division list covers the hub's 30 teams once each", () => {
+  const src = read("nba/app.js"), div = Function("return (" + src.match(/var NBA_DIV = (\{[\s\S]*?\});/)[1] + ")")();
+  const all = Object.values(div).flat(), teams = Object.keys(JSON.parse(read("celtics/data.json")).teams);
+  assert.equal(all.length, 30); assert.equal(new Set(all).size, 30);
+  assert.deepEqual(all.slice().sort(), teams.filter((c) => all.includes(c)).sort());
+  assert.deepEqual(teams.filter((c) => !all.includes(c)), [], "every team in the data has a division");
+});

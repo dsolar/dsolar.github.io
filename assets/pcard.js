@@ -135,6 +135,24 @@
       "</section>" + (o.after || "");
   }
 
+  // ---------- the team switcher under a team page's header ----------
+  // One pattern for every hub: the team's division (or conference) rivals as chips, then a menu of every team, grouped
+  // the same way. o: {label (the division's name), rivals: [{logo (markup), name, href}], groups: [{label, teams:
+  // [{name, href, on}]}], all (the menu's first line, "All teams…")}. Picking from the menu goes to that team's href.
+  function teamPicker(o) {
+    var rivals = (o.rivals || []).filter(Boolean), groups = (o.groups || []).filter(function (g) { return g && g.teams && g.teams.length; });
+    if (!rivals.length && !groups.length) return "";
+    var opt = function (t) { return '<option value="' + esc(t.href) + '"' + (t.on ? " selected" : "") + ">" + esc(t.name) + "</option>"; };
+    var menu = !groups.length ? "" : '<select class="allteams" data-tpick aria-label="Go to another team"><option value="">' + esc(o.all || "All teams…") + "</option>" +
+      (groups.length === 1 && !groups[0].label ? groups[0].teams.map(opt).join("") : groups.map(function (g) { return '<optgroup label="' + esc(g.label || "") + '">' + g.teams.map(opt).join("") + "</optgroup>"; }).join("")) + "</select>";
+    return '<div class="teampick tpk">' + (o.label && rivals.length ? '<span class="tpk-l">' + esc(o.label) + "</span>" : "") +
+      rivals.map(function (r) { return '<a href="' + esc(r.href) + '">' + (r.logo || "") + esc(r.name) + "</a>"; }).join("") + menu + "</div>";
+  }
+  if (typeof document !== "undefined") document.addEventListener("change", function (e) {
+    var s = e.target && e.target.closest && e.target.closest("select[data-tpick]");
+    if (s && s.value) location.href = s.value;
+  });
+
   // ---------- the fantasy line on a hub's player card (o.fantasy) ----------
   // Draft Lab's player index (fantasy-kit/data/search.json: [sport, id, name, team, pos]) says whether it has him, so
   // the line never links to nothing: a lineman, a minor leaguer or a walk-on gets no line. He's found by id where the
@@ -187,5 +205,5 @@
     new MutationObserver(function () { if (fanQueued) return; fanQueued = true; setTimeout(function () { fanQueued = false; fanHydrate(); }, 0); }).observe(document.documentElement, { childList: true, subtree: true });
   }
 
-  window.PCard = { html: html, sec: sec, bars: bars, line: line, facts: facts, spec: spec, table: table, color: color, esc: esc, teamHead: teamHead, game: game, fantasy: fanHydrate };
+  window.PCard = { html: html, sec: sec, bars: bars, line: line, facts: facts, spec: spec, table: table, color: color, esc: esc, teamHead: teamHead, teamPicker: teamPicker, game: game, fantasy: fanHydrate };
 })();

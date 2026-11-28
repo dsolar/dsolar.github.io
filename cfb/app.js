@@ -521,7 +521,9 @@ function teamPage(q) {
     chips: [t.polls.cfp ? ["CFP No. " + t.polls.cfp.rank, "tag"] : null, t.polls.ap ? ["AP No. " + t.polls.ap.rank, "tag"] : null, ["ESPN FPI #" + int(t.fpi.rank) + ", hub résumé #" + r.resRank + ", schedule #" + r.sosRank, ""]],
     head: [{ v: "#" + r.rank, l: "Hub power " + sg(r.power) }, { v: f1(X.base + r.o), l: "Points scored, #" + r.oRank }, { v: f1(X.base + r.d), l: "Points allowed, #" + r.dRank }, { v: o ? pct(o.cfp) : "—", l: "Make the playoff" }],
     tabs: [["overview", "Overview"], ["schedule", "Schedule"], ["outlook", "Outlook and leaders"]].map(([k, l]) => ({ label: l, href: tab(k), on: v === k })),
-    after: '<p class="pt-ext"><a href="' + safe(t.links && t.links.clubhouse) + '" target="_blank" rel="noopener">ESPN team page ↗</a></p>' });
+    // the shared switcher (PCard.teamPicker): with hundreds of teams, the menu is his conference's
+    after: window.PCard.teamPicker({ all: (t.conference || "Conference") + " teams…", groups: [{ teams: D.teams.filter(x => x.conference && x.conference === t.conference && !x.fcs).sort((a, b) => String(a.short).localeCompare(String(b.short))).map(x => ({ name: x.short, href: "#/team?id=" + encodeURIComponent(x.id), on: x.id === t.id })) }] }) +
+      '<p class="pt-ext"><a href="' + safe(t.links && t.links.clubhouse) + '" target="_blank" rel="noopener">ESPN team page ↗</a></p>' });
   if (v === "schedule") return head +
     '<div class="panel"><h3>Schedule <small>hub line, book line and win % · result and its résumé value</small></h3><div class="scroll"><table class="t"><thead><tr><th>Week</th><th class=l>Opponent</th><th>Hub</th><th>Book</th><th>Win</th><th>Bets</th><th>Result</th></tr></thead><tbody>' + schedRows + "</tbody></table></div></div>";
   if (v === "outlook") return head +
