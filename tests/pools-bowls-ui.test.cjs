@@ -63,7 +63,9 @@ test("a tap picks and numbers only that game; the favorites button fills the res
     const nums = () => [...app.querySelectorAll("select[data-bpts]")].map((s) => s.value);
     assert.match(app.textContent, /Tap a team to pick it\./, "no 'Saved.' before any pick");
     app.querySelector('[data-bteam="g1|A1"]').click(); await pause(20);
-    assert.deepEqual(nums().filter(Boolean).length, 1, "only the picked game gets a number");
+    assert.deepEqual(nums().filter(Boolean).length, 2, "the picked game gets a number, and the title game holds one");
+    assert.equal(app.querySelector('select[data-bpts="g5"]').value, "6", "the title game, not set yet, holds the biggest");
+    assert.match(app.textContent, /the biggest numbers are held for it/);
     // set one by hand, then let the favorites fill the rest: the hand-set number survives
     const sel = app.querySelector('select[data-bpts="g1"]'); sel.value = "2"; sel.dispatchEvent(new w.Event("change", { bubbles: true })); await pause(20);
     app.querySelector("[data-bfav]") && app.querySelector("[data-bfav]").click(); await pause(20);
