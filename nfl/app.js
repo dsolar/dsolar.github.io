@@ -177,7 +177,8 @@
     if (x && x.sp && x.sp[0] != null && betOk(x.sp[1])) { var hs = x.sp[1] >= 50; bits.push("<b>" + Math.round(hs ? x.sp[1] : 100 - x.sp[1]) + "%</b> " + esc(hs ? g[4] : g[3]) + " " + sgn(hs ? x.sp[0] : -x.sp[0])); }
     else if (x && x.ml && betOk(x.ml[2])) { var hm = x.ml[2] >= 50; bits.push("<b>" + Math.round(hm ? x.ml[2] : 100 - x.ml[2]) + "%</b> " + esc(hm ? g[4] : g[3]) + " to win"); }
     if (x && x.tot && x.tot[0] != null && betOk(x.tot[1])) bits.push("<b>" + Math.round(Math.max(x.tot[1], 100 - x.tot[1])) + "%</b> " + (x.tot[1] >= 50 ? "over" : "under") + " " + x.tot[0]);
-    var out = bits.length ? '<span title="Share of bets across the books Action Network tracks' + (x.n ? ", " + x.n.toLocaleString() + " bets" : "") + '">Bets ' + bits.join(" · ") + (x.n ? " <small>" + kfmt(x.n) + " bets</small>" : "") + "</span>" : "";
+    // where the line opened, when it has moved (the row the NBA and NHL cards show: assets/tonight.js)
+    var out = (window.Tonight && Tonight.openTxt ? Tonight.openTxt(x, g[4], g[3]) : "") + (bits.length ? '<span title="Share of bets across the books Action Network tracks' + (x.n ? ", " + x.n.toLocaleString() + " bets" : "") + '">Bets ' + bits.join(" · ") + (x.n ? " <small>" + kfmt(x.n) + " bets</small>" : "") + "</span>" : "");
     if (k && k.h != null && k.a != null && (k.v || 0) >= 500) { var hf = k.h >= k.a; out += '<span title="Kalshi price on each team\'s wins market, ' + Math.round(k.v).toLocaleString() + ' contracts traded">Kalshi <b>' + esc(hf ? g[4] : g[3]) + " " + Math.round(100 * (hf ? k.h : k.a)) + "¢</b> <small>" + kfmt(k.v) + " traded</small></span>"; }
     return out ? '<div class="' + (big ? "bets big" : "bets") + '">' + out + "</div>" : "";
   }
@@ -193,6 +194,8 @@
       return '<article class="wg"><header><span>' + (done ? "<b>Final</b>" : kickTxt(g)) + (g[8] ? " · Neutral" : "") + (g[9] ? ' · <span class="pill">Division</span>' : "") + "</span></header>" +
         side(a, g[5], done && g[5] > g[6]) + side(h, g[6], done && g[6] > g[5]) +
         "<footer><span>Line <b>" + lineOf(g) + '</b></span><a href="' + href("game/" + a + "-" + h, { w: wk }) + '">Preview →</a></footer>' +
+        // the hub's chance for the game, from the season simulation's game odds (the row the other hubs' cards show)
+        (!done && window.Tonight && Tonight.probRow && SIM && SIM.winP ? Tonight.probRow(SIM.winP.get(g), h, a) : "") +
         (inj ? '<div class="injline">' + inj + "</div>" : "") + betLine(g) + "</article>";
     }).join("");
     view.innerHTML = '<h2 class="sec">This week</h2><p class="lede">Every game with the line, the public betting split, the injury report and a preview: each side\'s offense against the other\'s defense, ranked against all 32 teams.</p>' + nav +

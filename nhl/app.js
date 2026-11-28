@@ -130,6 +130,8 @@
     var byName = function (name) { var n = norm(name); return Object.keys(TEAMS).filter(function (c) { return norm(TEAMS[c].name) === n; })[0]; };
     return {
       base: "tonight", preview: "game", word: "attacking", sides: ["attack", "defense"],
+      // the hub's chance for a game, the same one a team page's next ten games show
+      prob: function (g, hm, aw) { var h = TEAMS[hm.code], a = TEAMS[aw.code]; return h && a && isFinite(h.rating) && isFinite(a.rating) ? (g.neutral ? homeWin(h.rating - a.rating) : winVs(h, a, true)) : null; },
       href: function (route, q) { var k = Object.keys(q || {}).filter(function (x) { return q[x]; }); return "#/" + route + (k.length ? "?" + k.map(function (x) { return x + "=" + encodeURIComponent(q[x]); }).join("&") : ""); },
       team: function (ab, name) { var c = TEAMS[ab] ? ab : TEAMS[ESPN_NHL[ab]] ? ESPN_NHL[ab] : byName(name) || ab, t = TEAMS[c]; return t ? { code: c, short: t.common, name: t.name, logo: logo(t, 24), link: "#/team/" + c, color: NHL_COLOR[c] } : { code: ab, short: name, name: name, logo: "", link: "#/teams" }; },
       rows: [["Goals a game", "avgGoals", "avgGoalsAgainst", 1, f2], ["Shots a game", function (t) { return t.o.games ? t.o.shotsTotal / t.o.games : null; }, function (t) { return t.o.games ? t.o.shotsAgainst / t.o.games : null; }, 1, f1],
