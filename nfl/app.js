@@ -911,7 +911,12 @@
       chips: [[m(base[0].space) + " cap space in 2026", ""], [m(plan[1].space) + " in 2027" + (ms.length ? " with your plan" : ""), plan[1].space >= 0 ? "" : "inj"], base[0].dead > 1 ? [m(base[0].dead) + " dead money", ""] : null, cc.voids > 0.05 ? [m(cc.voids) + " in void years", ""] : null],
       head: [{ v: Math.round(o.wins) + "-" + (17 - Math.round(o.wins)), l: "Projected" }, { v: pctTxt(o.div), l: "Division" }, { v: pctTxt(o.playoffs), l: "Playoffs" }, { v: pctTxt(o.sb), l: "Super Bowl" }],
       tabs: TABS.map(function (x) { return { label: x[1], href: href("team/" + code, Object.assign({}, state.q, { v: x[0] })), on: v === x[0] }; }),
-      after: '<select class="allteams pt-pick" data-goteam aria-label="Team">' + codes().map(function (c) { return '<option value="' + c + '"' + (c === code ? " selected" : "") + ">" + esc(team(c).name) + "</option>"; }).join("") + "</select>" });
+      // the shared switcher (PCard.teamPicker): the division's other teams, then every team by division, on the same tab
+      after: (function () {
+        var to = function (c) { return href("team/" + c, { v: state.q.v, y: state.q.y }); }, byName = function (a, b) { return team(a).name.localeCompare(team(b).name); }, dv = S.divOf[code];
+        return window.PCard.teamPicker({ label: dv, rivals: (S.DIV[dv] || []).filter(function (c) { return c !== code; }).sort(byName).map(function (c) { return { logo: logo(c, 18), name: team(c).short, href: to(c) }; }),
+          groups: Object.keys(S.DIV).map(function (d) { return { label: d, teams: S.DIV[d].slice().sort(byName).map(function (c) { return { name: team(c).name, href: to(c), on: c === code }; }) }; }) });
+      })() });
     if (v === "sheet") html += capSheet(code, ms);
     else if (v === "depth") html += depthChart(code);
     else if (v === "draft") html += draftTab(code);

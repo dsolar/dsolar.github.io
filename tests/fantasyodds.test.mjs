@@ -52,7 +52,9 @@ test('playoff odds: shares add up to the playoff spots, and the marks are certai
 
 test('playoff odds: Clinched and Out hold in every way the last week can go', () => {
   let marks = 0;
-  for (const seed of [1, 2, 3, 4, 5, 6]) {
+  // 40 seasons, not 6: which ones end with a team already in or out depends on the player pool, and after the pool's
+  // Nov 28, 2026 update none of the first six did (so "some team was marked" failed with nothing wrong in the odds)
+  for (const seed of Array.from({ length: 40 }, (_, k) => k + 1)) {
     const { L, ctx } = league({ weeks: 3, playoffTeams: 2 }, 4);
     L.seed = seed;
     Z.catchUp(L, ctx, L.start + 2 * WEEK + 1);

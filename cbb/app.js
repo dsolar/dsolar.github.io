@@ -345,7 +345,9 @@ function teamPage(q) {
     chips: [t.rank ? ["AP No. " + t.rank, "tag"] : null, ["Haslametrics #" + int(t.haslamRank) + ", BPI #" + int(t.bpiRank) + ", SOR #" + int(t.sorRank) + (netOf(t) ? ", NET #" + netOf(t).rank : ""), ""]],
     head: [{ v: sg(M.em(t)), l: "Net rating" }, { v: f1(m.adjO), l: "Offense, #" + (rankO[t.id] || "—") }, { v: f1(m.adjD), l: "Defense, #" + (rankD[t.id] || "—") }, { v: od ? pct(od.in) : "—", l: "Make the NCAA" + (od && od.mode ? ", " + od.mode + " seed" : "") }],
     tabs: [["overview", "Overview"], ["schedule", "Schedule"], ["roster", "Roster"]].map(([k, l]) => ({ label: l, href: tab(k), on: v === k })),
-    after: '<p class="pt-ext"><a href="' + safe(t.links && t.links.clubhouse) + '" target="_blank" rel="noopener">ESPN team page ↗</a></p>' });
+    // the shared switcher (PCard.teamPicker): with hundreds of teams, the menu is his conference's
+    after: window.PCard.teamPicker({ all: (t.conference || "Conference") + " teams…", groups: [{ teams: D.teams.filter(x => x.conference && x.conference === t.conference && !x.fcs).sort((a, b) => String(a.short).localeCompare(String(b.short))).map(x => ({ name: x.short, href: "#/team?id=" + encodeURIComponent(x.id), on: x.id === t.id })) }] }) +
+      '<p class="pt-ext"><a href="' + safe(t.links && t.links.clubhouse) + '" target="_blank" rel="noopener">ESPN team page ↗</a></p>' });
   if (v === "schedule") return head +
     '<div class="two"><div class="panel"><h3>Schedule <small>' + (odds(t.id) && fin(odds(t.id).w) ? "projected " + Math.round(odds(t.id).w) + "-" + Math.round(odds(t.id).l) + " · " : "") + 'hub line and win %</small></h3><div class="scroll sched"><table class="t"><thead><tr><th>Date</th><th class=l>Opponent</th><th>Line</th><th>Win</th><th>Bets</th><th></th></tr></thead><tbody>' + (schedRows || '<tr><td colspan="6" class="note">Schedule loading…</td></tr>') + "</tbody></table></div></div>" + "</div>";
   if (v === "roster") return head +

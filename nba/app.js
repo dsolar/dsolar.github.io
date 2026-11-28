@@ -341,11 +341,18 @@
       head: [{ v: w + "-" + (82 - w), l: "Projected" }, { v: ordinal(seed), l: (t.conf === "E" ? "East" : "West") + " seed" }, { v: pct(st.playoffs), l: "Playoffs" }, { v: pct(st.title), l: "Title" }],
       tabs: [{ label: "Rotation", href: href("team/" + code, { y: yq(i) }), on: route === "team" }, { label: "Contracts", href: href("contracts/" + code, { y: yq(i) }), on: route === "contracts" }, { label: "Style", href: href("style/" + code), on: route === "style" }] });
   }
+  // The NBA's six divisions (the data carries conferences only)
+  var NBA_DIV = { Atlantic: ["BOS", "BRK", "NYK", "PHI", "TOR"], Central: ["CHI", "CLE", "DET", "IND", "MIL"], Southeast: ["ATL", "CHO", "MIA", "ORL", "WAS"],
+    Northwest: ["DEN", "MIN", "OKC", "POR", "UTA"], Pacific: ["GSW", "LAC", "LAL", "PHO", "SAC"], Southwest: ["DAL", "HOU", "MEM", "NOP", "SAS"] };
+  // the shared switcher (PCard.teamPicker): his division's other teams, then every team by division
   function teamPicker(code, i, route) {
-    var t = team(code);
-    return '<div class="teampick">' + H.codes.filter(function (c) { return team(c).conf === t.conf && c !== code; }).sort(function (a, b) { return team(a).name.localeCompare(team(b).name); }).map(function (c) {
-      return '<a href="' + href(route + "/" + c, { y: yq(i) }) + '">' + logo(c, 18) + esc(team(c).short) + "</a>";
-    }).join("") + '<select class="allteams" data-goteam="' + route + '" aria-label="Any team"><option value="">Other team…</option>' + H.codes.filter(function (c) { return team(c).conf !== t.conf; }).sort(function (a, b) { return team(a).name.localeCompare(team(b).name); }).map(function (c) { return '<option value="' + c + '">' + esc(team(c).name) + "</option>"; }).join("") + "</select></div>";
+    var to = function (c) { return href(route + "/" + c, { y: yq(i) }); }, have = function (c) { return H.codes.indexOf(c) >= 0; };
+    var mine = Object.keys(NBA_DIV).filter(function (d) { return NBA_DIV[d].indexOf(code) >= 0; })[0];
+    var byName = function (a, b) { return team(a).name.localeCompare(team(b).name); };
+    var groups = Object.keys(NBA_DIV).map(function (d) { return { label: d, teams: NBA_DIV[d].filter(have).sort(byName).map(function (c) { return { name: team(c).name, href: to(c), on: c === code }; }) }; });
+    // a team the list above doesn't know (an expansion code): fall back to one flat menu
+    if (!mine) groups = [{ teams: H.codes.slice().sort(byName).map(function (c) { return { name: team(c).name, href: to(c), on: c === code }; }) }];
+    return window.PCard.teamPicker({ label: mine, rivals: mine ? NBA_DIV[mine].filter(function (c) { return c !== code && have(c); }).sort(byName).map(function (c) { return { logo: logo(c, 18), name: team(c).short, href: to(c) }; }) : [], groups: groups });
   }
   view.addEventListener("change", function (e) {
     var s = e.target.closest("select[data-goteam]");

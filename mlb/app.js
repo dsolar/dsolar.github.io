@@ -243,9 +243,10 @@
       chips: [[money(H.payroll(abbr, y), 0) + " payroll", ""], [f1(tm.war) + " team WAR", ""], ["Hitting " + ordinal(H.rank(y, "bat", tm.bat)) + ", pitching " + ordinal(H.rank(y, "pit", tm.pit)), ""]],
       head: [{ v: w + "-" + (162 - w), l: "Projected" }, { v: pct(st.playoff), l: "Playoffs" }, { v: pct(st.ws), l: "World Series" }],
       tabs: [{ label: "Depth chart", href: subHref("depth"), on: sub === "depth" }, { label: "Contracts and cap", href: subHref("money"), on: sub === "money" }, { label: "Farm system", href: subHref("farm"), on: sub === "farm" }, { label: "Statcast", href: subHref("statcast"), on: sub === "statcast" }] });
-    html += '<div class="teampick">' + H.teams.filter(function (x) { return x.lg === t.lg && x.div === t.div && x.abbr !== abbr; }).map(function (x) {
-      return '<a href="' + href("team/" + x.abbr, { y: y === H.season ? null : y }) + '">' + logo(x.abbr, 18) + esc(x.name) + "</a>";
-    }).join("") + "</div>";
+    // the shared switcher (PCard.teamPicker): the division's other teams, then every team by division
+    var toTeam = function (x) { return href("team/" + x.abbr, { y: y === H.season ? null : y }); }, byName = function (a, b) { return a.name.localeCompare(b.name); };
+    var divs = []; ["AL", "NL"].forEach(function (lg) { ["East", "Central", "West"].forEach(function (dv) { divs.push({ label: lg + " " + dv, teams: H.teams.filter(function (x) { return x.lg === lg && x.div === dv; }).sort(byName).map(function (x) { return { name: x.name, href: toTeam(x), on: x.abbr === abbr }; }) }); }); });
+    html += window.PCard.teamPicker({ label: t.lg + " " + t.div, rivals: H.teams.filter(function (x) { return x.lg === t.lg && x.div === t.div && x.abbr !== abbr; }).sort(byName).map(function (x) { return { logo: logo(x.abbr, 18), name: x.name, href: toTeam(x) }; }), groups: divs });
     if (sub === "money") { view.innerHTML = html + moneyView(abbr, y); return; }
     if (sub === "farm") { view.innerHTML = html + farmPanel(abbr, true); return; }
     if (sub === "statcast") { view.innerHTML = html + teamStatcast(abbr); return; }
