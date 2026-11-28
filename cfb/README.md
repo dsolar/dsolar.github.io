@@ -1,5 +1,5 @@
 # CFB Hub
-FBS college football at /cfb/. A buildless hub on the shared hub styles (../mlb/hub.css) like the MLB, NBA, NFL, NHL and CBB hubs.
+FBS college football at /cfb/. A buildless hub on the shared hub styles (../assets/hub.css) like the MLB, NBA, NFL, NHL and CBB hubs.
 
 Sections: This week (hub spread, total and win probability on every game next to the sportsbook line, watchability, where the hub disagrees with the book), Playoff (12-team odds, projected bracket, last in / first out, the committee's current top 25), Ratings (table plus an offense-vs-defense chart), Matchup (spread machine), Conferences, Teams, Players, Heisman, Prospects (NFL Big Board) and How it works.
 

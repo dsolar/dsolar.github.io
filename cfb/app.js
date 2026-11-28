@@ -1,5 +1,5 @@
 /* CFB Hub: lines against the sportsbook, power ratings, 12-team playoff odds, the Heisman ladder and the NFL Big Board's
-   college prospects. Built on the MLB hub's styles (../mlb/hub.css) like the other hubs. Data: data/hub.json (teams, FPI,
+   college prospects. Built on the MLB hub's styles (../assets/hub.css) like the other hubs. Data: data/hub.json (teams, FPI,
    polls, conferences, every game, sportsbook lines), data/players.json (season stats, NFL Big Board matches) and
    data/extras.json (hub ratings, logged lines and record, the season simulation, Heisman ladder), refreshed by GitHub Actions. */
 (function () {

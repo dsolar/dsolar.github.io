@@ -6,7 +6,6 @@
 .tl:hover .nm{text-decoration:underline}
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg button{border:0;background:none;padding:6px 12px;border-radius:999px;font:700 13px/1 var(--cond);letter-spacing:.04em;color:var(--muted)}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .controls label .seg{margin-top:0}
 .controls .switch{flex-direction:row;font-size:13.5px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted);align-self:center}
 .controls .note{align-self:center}
@@ -113,10 +112,6 @@ td.ng{font-size:12.5px;color:var(--muted)}
 
 /* tournament odds */
 .cupstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:10px 0 14px}
-.cupstrip a{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none}
-.cupstrip a:hover{border-color:var(--ink)}
-.cupstrip b{display:block;font:700 18px/1 var(--cond)}
-.cupstrip span{font-size:12px;color:var(--muted)}
 .panel .body .cupstrip{margin:0}
 table.odds td.heat{background:color-mix(in srgb,var(--t-elite) calc(var(--p) * 100%),transparent);color:var(--ink)}
 table.odds td.hot{background:var(--t-elite);color:var(--t-elite-i);font-weight:700}
@@ -199,13 +194,6 @@ td.ln{font-size:12.5px;color:var(--muted);text-align:left!important;white-space:
 .mv.up{color:var(--up)} .mv.dn{color:var(--down)}
 @media (max-width:640px){.gm footer{flex-wrap:wrap}.gm footer a{margin-left:0}}
 /* sub-tabs under a grouped section (as in the NBA and CBB hubs) */
-.subtabs{display:flex;width:max-content;max-width:100%;overflow-x:auto;flex-wrap:nowrap;margin:10px 0 2px}
-.subtabs a{white-space:nowrap}
-.subtabs[hidden]{display:none}
-@media (max-width:760px){
-  .tabs{gap:0;justify-content:space-between}
-  .tabs a{padding:9px 6px 8px;font-size:13px;letter-spacing:0;text-transform:none}
-}
 
 /* Standings (Teams tab): one table per conference */
 .st-conf{margin-bottom:14px}

@@ -1,5 +1,5 @@
 /* CBB Hub: lines, ratings, matchups, Naismith Watch and the NBA Big Board's college prospects.
-   Built on the MLB hub's styles (../mlb/hub.css) like the other hubs. Data: data/hub.json (ratings, rosters, games)
+   Built on the MLB hub's styles (../assets/hub.css) like the other hubs. Data: data/hub.json (ratings, rosters, games)
    and data/extras.json (Naismith ladder, the hub's logged pregame lines and its record), both refreshed by GitHub Actions. */
 (function () {
 "use strict";
