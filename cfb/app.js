@@ -175,8 +175,9 @@ function gameCard(g) {
   const side = (t, isHome, score) => {
     const p = l ? (isHome ? l.prob : 1 - l.prob) : null, fav = l && (isHome ? l.spread > 0 : l.spread < 0);
     const won = done && fin(g.hs) && (isHome ? g.hs > g.as : g.as > g.hs);
-    return '<div class="gt' + (won ? " won" : "") + '">' + logo(t) + rk(t) + (t.fcs ? '<span class="nm nd1">' + esc(t.short) + "</span>" : '<a class="nm" href="#/team?id=' + esc(t.id) + '">' + esc(t.short) + "</a>") + (faves.has(t.id) ? '<span class="fv" title="Following">★</span>' : "") +
-      "<small>" + (t.fcs ? "FCS" : rec(t)) + "</small>" + (fin(score) ? '<b class="sc">' + int(score) + "</b>" : '<span class="pr' + (fav ? " fav" : "") + '">' + (p === null ? "" : pct(p)) + "</span>") + "</div>";
+    return window.PCard.slateSide({ cls: "gt", won, logo: logo(t), rank: rk(t), name: t.fcs ? '<span class="nm nd1">' + esc(t.short) + "</span>" : '<a class="nm" href="#/team?id=' + esc(t.id) + '">' + esc(t.short) + "</a>",
+      star: faves.has(t.id) ? '<span class="fv" title="Following">★</span>' : "", sub: t.fcs ? "FCS" : rec(t), subHtml: true,
+      right: fin(score) ? '<b class="sc">' + int(score) + "</b>" : '<span class="pr' + (fav ? " fav" : "") + '">' + (p === null ? "" : pct(p)) + "</span>" });
   };
   const status = live ? '<span class="live">● ' + esc(g.detail || "Live") + "</span>" : done ? "<b>" + esc(g.detail || "Final") + "</b>" : g.state === "off" ? esc(g.detail || "Postponed") : kick(g);
   let tag = "";
@@ -187,10 +188,12 @@ function gameCard(g) {
   else if (w >= 72 && !done) tag = '<span class="pill new">Must watch</span>';
   if (done && lg && lg.final) tag = lg.ats === "win" ? '<span class="pill up">Hub ✓ ATS</span>' : lg.ats === "loss" ? '<span class="pill">Hub ✗ ATS</span>' : lg.correct ? '<span class="pill up">Hub ✓</span>' : lg.upset ? '<span class="pill fill">Upset</span>' : "";
   const foot = l ? "<span>Hub <b>" + favText(l.spread, h, a) + "</b></span><span>O/U <b>" + half(l.total) + "</b></span>" + (mk && fin(mk.spread) ? '<span class="mkt" title="' + esc(mk.book || "Sportsbook") + ' line shown by ESPN">Book ' + favText(mk.spread, h, a) + (BOOK(g.id) && fin(BOOK(g.id).open) && BOOK(g.id).open !== mk.spread ? " · opened " + favText(BOOK(g.id).open, h, a) : "") + "</span>" : "") : '<span class="note">No line: FCS opponent without a rating</span>';
-  return '<article class="gm' + (live ? " is-live" : "") + '" data-watch="' + w + '"><header><span>' + status + (g.tv ? " · " + esc(g.tv) : "") + (g.neutral ? " · Neutral" : "") + "</span>" + oneTag(tag, valuePills(g, l, h, a), done) + "</header>" +
-    (g.note ? '<div class="note2">' + esc(g.note) + "</div>" : "") +
-    side(a, false, g.as) + side(h, true, g.hs) +
-    '<footer>' + foot + '<span class="wi" title="Watchability: team quality, how close the line is, playoff stakes and polls">' + w + "</span>" + (h.fcs || a.fcs ? "" : '<a href="#/matchup?a=' + esc(a.id) + "&b=" + esc(h.id) + "&site=" + (g.neutral ? "n" : "b") + '">Matchup →</a>') + "</footer>" + betRow(g, h, a) + "</article>";
+  // the shared slate card (assets/pcard.js)
+  return window.PCard.slateCard({ cls: "gm", live, attrs: 'data-watch="' + w + '"', status: status + (g.tv ? " · " + esc(g.tv) : "") + (g.neutral ? " · Neutral" : ""), tag: oneTag(tag, valuePills(g, l, h, a), done),
+    note: g.note ? '<div class="note2">' + esc(g.note) + "</div>" : "",
+    sides: [side(a, false, g.as), side(h, true, g.hs)],
+    foot: foot + '<span class="wi" title="Watchability: team quality, how close the line is, playoff stakes and polls">' + w + "</span>" + (h.fcs || a.fcs ? "" : '<a href="#/matchup?a=' + esc(a.id) + "&b=" + esc(h.id) + "&site=" + (g.neutral ? "n" : "b") + '">Matchup →</a>'),
+    after: betRow(g, h, a) });
 }
 
 /* ---------- weeks ---------- */

@@ -284,7 +284,7 @@ test("home page: the block stays hidden for someone signed out, and for an accou
 function tonightPage(hub) {
   const w = page(`https://davidsolar.dev/${hub}/`), files = { "data/tonight.json": read(`${hub}/data/tonight.json`), "data/betting.json": read(`${hub}/data/betting.json`) };
   w.fetch = async (url) => (files[String(url)] ? { ok: true, json: async () => JSON.parse(files[String(url)]) } : { ok: false });
-  w.eval(read("assets/tonight.js"));
+  w.eval(read("assets/tonight.js")); w.eval(read("assets/pcard.js"));   // the slate's cards are drawn by PCard.slateCard
   return w;
 }
 
@@ -349,4 +349,23 @@ test("team switcher: the NBA's division list covers the hub's 30 teams once each
   assert.equal(all.length, 30); assert.equal(new Set(all).size, 30);
   assert.deepEqual(all.slice().sort(), teams.filter((c) => all.includes(c)).sort());
   assert.deepEqual(teams.filter((c) => !all.includes(c)), [], "every team in the data has a division");
+});
+
+// One game card for every hub's slate: the frame and the team row live in assets/pcard.js, and each hub passes its rows
+test("the shared slate card: one frame and one team row, used by all five slates", () => {
+  const w = page("https://davidsolar.dev/nba/"); w.eval(read("assets/pcard.js"));
+  const P = w.PCard, side = P.slateSide({ won: true, logo: "<img>", name: '<a class="nm" href="#/team/BOS">Celtics</a>', sub: "12-7 & rolling", right: '<b class="sc">108</b>' });
+  assert.equal(side, '<div class="wgt won"><img><a class="nm" href="#/team/BOS">Celtics</a><small>12-7 &amp; rolling</small><b class="sc">108</b></div>');
+  assert.equal(P.slateSide({ cls: "gt", rank: "<i>7</i>", name: "<span>x</span>", star: "<s>*</s>", sub: "<b>9-3</b>", subHtml: true }), '<div class="gt"><i>7</i><span>x</span><s>*</s><small><b>9-3</b></small></div>');
+  const d = new w.DOMParser().parseFromString(P.slateCard({ cls: "gm", live: true, attrs: 'data-watch="81"', status: "7:00 PM ET", tag: '<span class="pill">Upset alert</span>', note: '<div class="note2">Rose Bowl</div>', sides: [side, side], foot: "<span>Line</span>", after: '<div class="bets">x</div>' }), "text/html");
+  const card = d.querySelector("article");
+  assert.equal(card.className, "gm is-live"); assert.equal(card.dataset.watch, "81");
+  assert.deepEqual([...card.children].map((c) => c.tagName + (c.className ? "." + c.className.split(" ")[0] : "")), ["HEADER", "DIV.note2", "DIV.wgt", "DIV.wgt", "FOOTER", "DIV.bets"]);
+  assert.equal(card.querySelector("header").children.length, 2, "status on the left, one tag on the right");
+  for (const f of ["assets/tonight.js", "nfl/app.js", "cbb/app.js", "cfb/app.js"]) {
+    const src = read(f);
+    assert.match(src, /PCard\.slateCard\(/, f + " draws its cards with the shared frame");
+    assert.match(src, /PCard\.slateSide\(/, f + " draws its team rows with the shared row");
+    assert.doesNotMatch(src, /<article class="(wg|gm)/, f + " keeps no copy of the frame");
+  }
 });

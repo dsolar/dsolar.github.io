@@ -189,14 +189,16 @@
     var nav = '<div class="wknav">' + (wk > 1 ? '<a href="' + href("week", { w: wk - 1 }) + '">← Week ' + (wk - 1) + "</a>" : "<span></span>") + "<b>Week " + wk + (wk === up ? " · this week" : "") + "</b>" + (wk < maxW ? '<a href="' + href("week", { w: wk + 1 }) + '">Week ' + (wk + 1) + " →</a>" : "<span></span>") + "</div>";
     var cards = gs.map(function (g) {
       var done = g[5] != null, a = g[3], h = g[4];
-      var side = function (c, sc, won) { return '<div class="wgt' + (won ? " won" : "") + '">' + logo(c, 24) + '<a class="nm" href="' + href("team/" + c, {}) + '">' + esc(team(c).short) + "</a><small>" + recordOf(c) + "</small>" + (done ? '<b class="sc">' + sc + "</b>" : "") + "</div>"; };
+      var side = function (c, sc, won) { return window.PCard.slateSide({ won: won, logo: logo(c, 24), name: '<a class="nm" href="' + href("team/" + c, {}) + '">' + esc(team(c).short) + "</a>", sub: recordOf(c), subHtml: true, right: done ? '<b class="sc">' + sc + "</b>" : "" }); };
       var inj = done ? "" : [a, h].map(function (c) { var s = injSummary(c, wk); return s ? '<span title="This week\'s injury report">' + esc(c) + ": " + s + "</span>" : ""; }).filter(Boolean).join("");
-      return '<article class="wg"><header><span>' + (done ? "<b>Final</b>" : kickTxt(g)) + (g[8] ? " · Neutral" : "") + (g[9] ? ' · <span class="pill">Division</span>' : "") + "</span></header>" +
-        side(a, g[5], done && g[5] > g[6]) + side(h, g[6], done && g[6] > g[5]) +
-        "<footer><span>Line <b>" + lineOf(g) + '</b></span><a href="' + href("game/" + a + "-" + h, { w: wk }) + '">Preview →</a></footer>' +
+      // the shared slate card (assets/pcard.js)
+      return window.PCard.slateCard({
+        status: (done ? "<b>Final</b>" : kickTxt(g)) + (g[8] ? " · Neutral" : "") + (g[9] ? ' · <span class="pill">Division</span>' : ""),
+        sides: [side(a, g[5], done && g[5] > g[6]), side(h, g[6], done && g[6] > g[5])],
+        foot: "<span>Line <b>" + lineOf(g) + '</b></span><a href="' + href("game/" + a + "-" + h, { w: wk }) + '">Preview →</a>',
         // the hub's chance for the game, from the season simulation's game odds (the row the other hubs' cards show)
-        (!done && window.Tonight && Tonight.probRow && SIM && SIM.winP ? Tonight.probRow(SIM.winP.get(g), h, a) : "") +
-        (inj ? '<div class="injline">' + inj + "</div>" : "") + betLine(g) + "</article>";
+        after: (!done && window.Tonight && Tonight.probRow && SIM && SIM.winP ? Tonight.probRow(SIM.winP.get(g), h, a) : "") +
+          (inj ? '<div class="injline">' + inj + "</div>" : "") + betLine(g) });
     }).join("");
     view.innerHTML = '<h2 class="sec">This week</h2><p class="lede">Every game with the line, the public betting split, the injury report and a preview: each side\'s offense against the other\'s defense, ranked against all 32 teams.</p>' + nav +
       (cards ? '<div class="wkgames">' + cards + "</div>" : '<p class="note">No games this week.</p>') +
