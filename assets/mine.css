@@ -1,0 +1,37 @@
+/* The home page's block for someone signed in: your leagues (Draft Lab's strip) and your pools, above the hero.
+   assets/mine.js fills it; the markup is the same one My teams draws, dressed here in the home page's own tokens. */
+.mine{border-bottom:2px solid var(--ink);padding-block:clamp(18px,3vw,30px)}
+.mine .wrap{display:grid;gap:18px}
+.mine-kick{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:700 .78rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.mine-kick a{font:600 .9rem/1.2 var(--f-body);letter-spacing:0;text-transform:none;color:var(--red);text-decoration:none}
+.mine-kick a:hover,.mine .sec-h a:hover{text-decoration:underline}
+.mine .sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.mine .sec-h h2{margin:0;font:700 1.35rem/1.15 var(--f-display);letter-spacing:-.01em}
+.mine .sec-h p{display:none}
+.mine .sec-h a{font:600 .9rem/1.2 var(--f-body);color:var(--red);text-decoration:none}
+.mine .ym{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.mine .ym-item{min-width:0;background:var(--paper-2);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.mine .ym-item:hover{border-color:var(--ink)}
+.mine .ym-c{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;text-decoration:none;color:var(--ink)}
+.mine .ym-lg{width:30px;height:30px;object-fit:contain;flex:none}
+.mine .ym-sp{display:grid;place-items:center;font:700 10px/1 var(--f-body);border:1px solid var(--rule);border-radius:7px;color:var(--muted)}
+.mine .ym-m{display:flex;flex-direction:column;min-width:0;gap:3px}
+.mine .ym-m b{font:700 1rem/1.2 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mine .ym-m small{color:var(--muted);font-size:.82rem}
+.mine .ym-s{display:flex;flex-direction:column;margin-top:6px}
+.mine .ym-s:empty{display:none}
+.mine .ym-sc{font:700 1.35rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.mine .ym-sc i{font-style:normal;color:var(--muted);margin:0 5px}
+.mine .ym-sc.up{color:#1F8A55}.mine .ym-sc.down{color:var(--red)}
+.mine .ym-vs{font-size:.82rem;color:var(--muted);margin-top:3px}
+.mine .ym-attention{display:block;padding:9px 14px;border-top:1px solid var(--rule);font:600 .85rem/1.25 var(--f-body);color:var(--red);text-decoration:none}
+.mine .ym-attention:hover{text-decoration:underline}
+.mine .mt-plist{display:flex;flex-wrap:wrap;gap:8px}
+.mine .mt-pool{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--paper-2);color:var(--ink);text-decoration:none}
+.mine .mt-pool:hover{border-color:var(--ink)}
+.mine .mt-pool b{display:block;font:700 .95rem/1.2 var(--f-body)}
+.mine .mt-pool small{display:block;margin-top:2px;color:var(--muted);font-size:.8rem}
+.mine .mt-pool i{font-style:normal;color:var(--muted);font-size:1.2rem;line-height:1}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mine .ym-sc.up{color:#4CC38A}}
+:root[data-theme="dark"] .mine .ym-sc.up{color:#4CC38A}
+@media (max-width:640px){.mine .ym{grid-template-columns:1fr}.mine .mt-pool{flex:1 1 100%;justify-content:space-between}}

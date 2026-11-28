@@ -124,6 +124,7 @@ function myTeams(session, fixtures) {
     setTimeout(() => el.onload && el.onload(), 0);
     return el;
   };
+  w.eval(read("assets/mine.js"));
   w.eval(scripts[scripts.length - 1]);
   return { w, asked, settle: () => new Promise((r) => setTimeout(r, 60)) };
 }
@@ -133,7 +134,7 @@ test("My teams lists your leagues and every kind of pool when you're signed in",
     mm_pools_mine: [{ id: "AB12", kind: "bowls", name: "Bowl season", members: 6 }, { id: "ZZ9", kind: "oscars", name: "Oscar night", members: 1 }],
     pk_groups_mine: [{ name: "The guys", members: 8 }], wn_mine: [{ id: "W7", sport: "nba", mode: "ou", name: "Overs", members: 4 }] });
   await t.settle();
-  assert.deepEqual(t.asked, ["../fantasy-kit/sports.js", "../fantasy-kit/value.js", "../fantasy-kit/home.js"]);
+  assert.deepEqual(t.asked, ["/fantasy-kit/sports.js", "/fantasy-kit/value.js", "/fantasy-kit/home.js"]);
   assert.ok(!t.w.document.getElementById("mt-leagues").hidden);
   const el = t.w.document.getElementById("mt-pools"), rows = [...el.querySelectorAll("a.mt-pool")];
   assert.ok(!el.hidden);
@@ -155,9 +156,59 @@ test("My teams: no pools section without pools, and nothing loads for someone si
 
 test("the pool games on My teams match the Pools page's own list", () => {
   const src = read("fantasy-kit/pools.js"), slug = Function("return (" + src.match(/const SLUG = (\{[^}]+\})/)[1] + ")")();
-  const mine = Function("return (" + read("my-teams/index.html").match(/var GAME = (\{[\s\S]*?\});/)[1] + ")")();
+  const mine = Function("return (" + read("assets/mine.js").match(/var GAME = (\{[\s\S]*?\});/)[1] + ")")();
   assert.deepEqual(Object.keys(mine).sort(), Object.keys(slug).sort());
   for (const k of Object.keys(slug)) assert.equal(mine[k][1], slug[k], k);
+});
+
+// The home page's block for someone signed in: the same leagues and pools (assets/mine.js), above the hero
+function homeMine(session, fixtures, before) {
+  const html = read("index.html"), w = page("https://davidsolar.dev/");
+  w.document.body.innerHTML = html.match(/<section class="mine"[\s\S]*?<\/section>/)[0];
+  if (session) w.localStorage.setItem("fk-auth:session", JSON.stringify({ user: { id: "u1" } }));
+  if (before) before(w);
+  const add = w.document.head.appendChild.bind(w.document.head);
+  w.document.head.appendChild = (el) => {
+    if (el.tagName !== "SCRIPT") return add(el);
+    if (/home\.js/.test(el.src)) w.FK = { home: { mount: async (box) => { if (!fixtures.leagues) return; box.innerHTML = '<a class="ym-c"><b>The Challenge</b><span data-ys>101.2</span></a><a class="ym-attention">1 trade offer</a>'; box.hidden = false; } },
+      cloud: { user: () => ({ id: "u1" }), rpc: async (name) => { if (!(name in fixtures)) throw new Error(name); return fixtures[name]; } } };
+    setTimeout(() => el.onload && el.onload(), 0);
+    return el;
+  };
+  w.eval(read("assets/mine.js"));
+  w.eval(html.match(/<script>(if \(window\.Mine\)[\s\S]*?)<\/script>/)[1]);
+  return { w, $: (id) => w.document.getElementById(id), settle: () => new Promise((r) => setTimeout(r, 60)) };
+}
+
+test("home page: someone signed in gets their leagues and up to four pools above the hero", async () => {
+  const many = [1, 2, 3, 4, 5, 6].map((i) => ({ id: "P" + i, kind: "bowls", name: "Pool " + i, members: i }));
+  const h = homeMine(true, { leagues: true, mm_pools_mine: many, pk_groups_mine: [], wn_mine: [] });
+  assert.ok(h.$("mine").hidden, "nothing shows until there is something to show");
+  await h.settle();
+  assert.ok(!h.$("mine").hidden && !h.$("mine-leagues").hidden && !h.$("mine-pools").hidden);
+  assert.equal(h.$("mine-pools").querySelectorAll("a.mt-pool").length, 4);
+  assert.match(h.$("mine-pools").querySelector(".sec-h a").textContent, /All 6 pools/);
+  assert.ok(read("index.html").indexOf('<section class="mine"') < read("index.html").indexOf('<section class="hero"'), "it sits above the hero");
+  // the next visit paints the same block at once, without the scores or the to-do line (those are worked out fresh)
+  const saved = h.w.localStorage.getItem("ds-mine:home:u1");
+  assert.ok(saved && !/101\.2|trade offer/.test(saved));
+  const again = homeMine(true, { leagues: true, mm_pools_mine: many, pk_groups_mine: [], wn_mine: [] }, (w) => w.localStorage.setItem("ds-mine:home:u1", saved));
+  assert.ok(!again.$("mine").hidden, "painted from the last visit before anything loads");
+  assert.match(again.$("mine-leagues").textContent, /The Challenge/);
+  // an account that has since left every league and pool: the remembered block goes away once the fresh answer is in
+  const gone = homeMine(true, { mm_pools_mine: [], pk_groups_mine: [], wn_mine: [] }, (w) => w.localStorage.setItem("ds-mine:home:u1", saved));
+  assert.ok(!gone.$("mine").hidden);
+  await gone.settle();
+  assert.ok(gone.$("mine").hidden && gone.$("mine-leagues").hidden);
+});
+
+test("home page: the block stays hidden for someone signed out, and for an account with no leagues or pools", async () => {
+  const out = homeMine(false, {});
+  await out.settle();
+  assert.ok(out.$("mine").hidden);
+  const none = homeMine(true, { mm_pools_mine: [], pk_groups_mine: [], wn_mine: [] });
+  await none.settle();
+  assert.ok(none.$("mine").hidden);
 });
 
 // The game cards' shared rows (assets/tonight.js): where the line opened, and the hub's chance
