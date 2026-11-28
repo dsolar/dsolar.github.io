@@ -105,7 +105,9 @@
     };
     var head = (o.head || []).filter(function (x) { return x && x.v != null && x.v !== ""; }).slice(0, 4);
     var tabs = (o.tabs || []).filter(function (t) { return t && t.html; });
-    var want = o.tab || gameLast, cur = tabs.some(function (t) { return t.id === want; }) ? want : tabs.length ? tabs[0].id : null;
+    // a link can name the tab to open (#/game/<id>?tab=injuries, from the slate's injury counts)
+    var named = /(?:^|&)tab=([a-z]+)/.exec(typeof location !== "undefined" ? (location.hash || "").split("?").slice(1).join("&") : "");
+    var want = o.tab || (named && named[1]) || gameLast, cur = tabs.some(function (t) { return t.id === want; }) ? want : tabs.length ? tabs[0].id : null;
     var pr = o.prob && o.prob.away != null && isFinite(o.prob.away) ? Math.max(0, Math.min(1, o.prob.away)) : null;
     var pc = function (x) { return x >= 0.995 ? ">99%" : x <= 0.005 ? "<1%" : Math.round(x * 100) + "%"; };
     var h = (o.before || "") + '<div class="pgw"><section class="pg">' +

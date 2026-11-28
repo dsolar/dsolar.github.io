@@ -410,3 +410,20 @@ test("player news: a hub card and Draft Lab's card show the newest headlines tha
   const cbb = load("cbb");
   assert.doesNotMatch(U.playerCard(cbb.sport, cbb.players[0], {}), /pc-newsl/);
 });
+
+// Small fixes from the audit's last group
+test("a slate's injury counts link to the game's injury list, and a game page opens on the tab its link names", () => {
+  const src = read("assets/tonight.js"), nfl = read("nfl/app.js");
+  assert.match(src, /cfg\.href\(cfg\.preview \+ "\/" \+ g\.id, \{ tab: "injuries" \}\)/);
+  assert.match(nfl, /href\("game\/" \+ a \+ "-" \+ h, \{ w: wk, tab: "injuries" \}\)/);
+  const mk = (hash) => { const w = page("https://davidsolar.dev/nba/" + hash); w.eval(read("assets/pcard.js"));
+    const d = new w.DOMParser().parseFromString(w.PCard.game({ away: { name: "A" }, home: { name: "H" }, tabs: [{ id: "matchup", label: "Matchup", html: "<p>m</p>" }, { id: "injuries", label: "Injuries", html: "<p>i</p>" }] }), "text/html");
+    return [...d.querySelectorAll("[aria-selected=true], [aria-current=page]")].map((x) => x.textContent.trim())[0]; };
+  assert.equal(mk("#/game/401?tab=injuries"), "Injuries");
+  assert.equal(mk("#/game/401"), "Matchup");
+  assert.equal(mk("#/game/401?w=12&tab=nonsense"), "Matchup", "a tab the page doesn't have falls back to the first");
+});
+
+test("every hub's footer links to the Status page", () => {
+  for (const hub of ["nba", "nfl", "nhl", "mlb", "cbb", "cfb"]) assert.match(read(hub + "/index.html"), /<p class="foot foot-status"><a href="\/status\/">Data status<\/a>/, hub);
+});

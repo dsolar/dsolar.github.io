@@ -190,7 +190,7 @@
     var cards = gs.map(function (g) {
       var done = g[5] != null, a = g[3], h = g[4];
       var side = function (c, sc, won) { return window.PCard.slateSide({ won: won, logo: logo(c, 24), name: '<a class="nm" href="' + href("team/" + c, {}) + '">' + esc(team(c).short) + "</a>", sub: recordOf(c), subHtml: true, right: done ? '<b class="sc">' + sc + "</b>" : "" }); };
-      var inj = done ? "" : [a, h].map(function (c) { var s = injSummary(c, wk); return s ? '<span title="This week\'s injury report">' + esc(c) + ": " + s + "</span>" : ""; }).filter(Boolean).join("");
+      var inj = done ? "" : [a, h].map(function (c) { var s = injSummary(c, wk); return s ? '<a href="' + href("game/" + a + "-" + h, { w: wk, tab: "injuries" }) + '" title="Who is on this week\'s injury report">' + esc(c) + ": " + s + "</a>" : ""; }).filter(Boolean).join("");
       // the shared slate card (assets/pcard.js)
       return window.PCard.slateCard({
         status: (done ? "<b>Final</b>" : kickTxt(g)) + (g[8] ? " · Neutral" : "") + (g[9] ? ' · <span class="pill">Division</span>' : ""),

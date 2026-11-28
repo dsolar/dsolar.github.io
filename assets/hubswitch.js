@@ -57,6 +57,10 @@
   var css = ".hubswitch{background:var(--card,#fff);border-bottom:1px solid var(--rule,#e1e5eb);box-shadow:0 1px 2px rgba(16,24,40,.05)}" +
     ".hubswitch .hs-in{display:flex;align-items:center;gap:4px;max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left));min-height:58px;overflow-x:auto;scrollbar-width:none}" +
     ".hubswitch .hs-in::-webkit-scrollbar{display:none}" +
+    // a fade on the side that has more sports to scroll to (place() sets the classes), so a phone shows the strip goes on
+    ".hubswitch .hs-in.hs-more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}" +
+    ".hubswitch .hs-in.hs-less{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 40px),transparent)}" +
+    ".hubswitch .hs-in.hs-more.hs-less{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}" +
     ".hubswitch a{--sp:#002244;flex:none;display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;font:800 14.5px/1 Barlow,var(--body,system-ui),sans-serif;color:#566273!important;text-decoration:none!important;white-space:nowrap;border:1px solid transparent;transition:background .12s,color .12s}" +
     ".hubswitch a svg{width:18px!important;height:18px!important;flex:none;color:var(--sp)!important;display:block}" +
     ".hubswitch a:hover{background:#ECEFF3;color:#0E1621!important}" +
@@ -119,6 +123,11 @@
     // on a phone the strip scrolls: start it with your sport in view
     var on = nav.querySelector("[aria-current]"), row = nav.querySelector(".hs-in");
     if (on && row && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+    if (row) {
+      var edges = function () { row.classList.toggle("hs-more", row.scrollLeft + row.clientWidth < row.scrollWidth - 4); row.classList.toggle("hs-less", row.scrollLeft > 4); };
+      row.addEventListener("scroll", edges, { passive: true }); window.addEventListener("resize", edges);
+      edges();
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", place); else place();
 })();
