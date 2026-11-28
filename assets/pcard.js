@@ -205,5 +205,25 @@
     new MutationObserver(function () { if (fanQueued) return; fanQueued = true; setTimeout(function () { fanQueued = false; fanHydrate(); }, 0); }).observe(document.documentElement, { childList: true, subtree: true });
   }
 
-  window.PCard = { html: html, sec: sec, bars: bars, line: line, facts: facts, spec: spec, table: table, color: color, esc: esc, teamHead: teamHead, teamPicker: teamPicker, game: game, fantasy: fanHydrate };
+  // ---------- one game card for every hub's slate (Tonight, the NFL week, the college day and week) ----------
+  // The frame and the team row are the same everywhere; each hub passes what goes in them. Styles: assets/hub.css.
+  //   slateCard({ cls, live, attrs, status, tag, note, sides, foot, after })
+  //     cls     "wg" (the pro hubs) or "gm" (the college hubs)       live    true while the game is being played
+  //     attrs   extra attributes for the card (the college hubs' watch score)
+  //     status  markup, the header's left: start time or "Final", TV      tag   markup, the header's right: one pill
+  //     note    markup under the header (a bowl's name)                    sides [away, home], each from slateSide
+  //     foot    markup inside the footer (the line, a link to the preview)
+  //     after   markup under the footer (the hub's chance, injuries, bets)
+  //   slateSide({ cls, won, logo, rank, name, star, sub, right })
+  //     cls "wgt" or "gt"; logo, rank, name (a link or a span), star and right (the score, or a chance) are markup; sub is
+  //     the record, plain text unless subHtml is set
+  function slateCard(o) {
+    return '<article class="' + (o.cls || "wg") + (o.live ? " is-live" : "") + '"' + (o.attrs ? " " + o.attrs : "") + "><header><span>" + (o.status || "") + "</span>" + (o.tag || "") + "</header>" +
+      (o.note || "") + (o.sides || []).join("") + "<footer>" + (o.foot || "") + "</footer>" + (o.after || "") + "</article>";
+  }
+  function slateSide(o) {
+    return '<div class="' + (o.cls || "wgt") + (o.won ? " won" : "") + '">' + (o.logo || "") + (o.rank || "") + (o.name || "") + (o.star || "") + "<small>" + (o.subHtml ? o.sub : esc(o.sub || "")) + "</small>" + (o.right || "") + "</div>";
+  }
+
+  window.PCard = { html: html, sec: sec, bars: bars, line: line, facts: facts, spec: spec, table: table, color: color, esc: esc, teamHead: teamHead, teamPicker: teamPicker, game: game, fantasy: fanHydrate, slateCard: slateCard, slateSide: slateSide };
 })();

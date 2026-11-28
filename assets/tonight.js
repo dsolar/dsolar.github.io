@@ -79,13 +79,15 @@
     var nav = '<div class="wknav">' + (i > 0 ? '<a href="' + cfg.href(cfg.base, { d: days[i - 1] }) + '">← ' + esc(dayLabel(days[i - 1]).split(",")[0]) + "</a>" : "<span></span>") + "<b>" + esc(dayLabel(day)) + (day === today ? " · tonight" : "") + "</b>" + (i < days.length - 1 ? '<a href="' + cfg.href(cfg.base, { d: days[i + 1] }) + '">' + esc(dayLabel(days[i + 1]).split(",")[0]) + " →</a>" : "<span></span>") + "</div>";
     var cards = gs.map(function (g) {
       var H = cfg.team(g.h.ab, g.h.n), A = cfg.team(g.a.ab, g.a.n), done = g.st === "post", live = g.st === "in";
-      var side = function (t, x, won) { return '<div class="wgt' + (won ? " won" : "") + '">' + t.logo + '<a class="nm" href="' + t.link + '">' + esc(t.short) + "</a><small>" + esc(x.rec || "") + "</small>" + (done || live ? '<b class="sc">' + (x.s == null ? "" : x.s) + "</b>" : "") + "</div>"; };
+      var side = function (t, x, won) { return window.PCard.slateSide({ won: won, logo: t.logo, name: '<a class="nm" href="' + t.link + '">' + esc(t.short) + "</a>", sub: x.rec || "", right: done || live ? '<b class="sc">' + (x.s == null ? "" : x.s) + "</b>" : "" }); };
       var pr = !done && !live && cfg.prob ? probRow(cfg.prob(g, H, A), H.code, A.code, cfg.probNote) : "";
       var inj = done ? "" : [[A, g.a], [H, g.h]].map(function (p) { var s = injSummary(p[1].n); return s ? "<span>" + esc(p[0].code) + ": " + s + "</span>" : ""; }).filter(Boolean).join("");
-      return '<article class="wg' + (live ? " is-live" : "") + '"><header><span>' + (done ? "<b>Final</b>" : live ? '<b class="live">' + esc(g.detail || "Live") + "</b>" : tipTxt(g)) + (g.tv && g.tv.length ? " · " + esc(g.tv.join(", ")) : "") + "</span></header>" +
-        side(A, g.a, done && g.a.s > g.h.s) + side(H, g.h, done && g.h.s > g.a.s) +
-        "<footer><span>Line <b>" + lineTxt(g) + '</b></span><a href="' + cfg.href(cfg.preview + "/" + g.id, {}) + '">Preview →</a></footer>' + pr +
-        (inj ? '<div class="injline">' + inj + "</div>" : "") + betLine(g, cfg) + "</article>";
+      // the shared slate card (assets/pcard.js)
+      return window.PCard.slateCard({ live: live,
+        status: (done ? "<b>Final</b>" : live ? '<b class="live">' + esc(g.detail || "Live") + "</b>" : tipTxt(g)) + (g.tv && g.tv.length ? " · " + esc(g.tv.join(", ")) : ""),
+        sides: [side(A, g.a, done && g.a.s > g.h.s), side(H, g.h, done && g.h.s > g.a.s)],
+        foot: "<span>Line <b>" + lineTxt(g) + '</b></span><a href="' + cfg.href(cfg.preview + "/" + g.id, {}) + '">Preview →</a>',
+        after: pr + (inj ? '<div class="injline">' + inj + "</div>" : "") + betLine(g, cfg) });
     }).join("");
     return '<h2 class="sec">Tonight</h2><p class="lede">Every game with the start time, TV, the line, the public betting split and the injury report, and a preview of each one: each team\'s numbers against the other\'s, ranked league-wide.</p>' + nav +
       (cards ? '<div class="wkgames">' + cards + "</div>" : '<p class="note">No games this day.</p>') +
