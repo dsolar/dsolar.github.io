@@ -441,7 +441,7 @@
   function draftView() {
     var rows = lotteryOrder(), yr = +String(H.season).slice(0, 4) + 1, one = function (x) { return x ? x.toFixed(1) + "%" : "—"; };
     var h = '<h2 class="sec">' + yr + ' draft lottery</h2><p class="lede">The 16 teams the model has most likely to miss the playoffs, in the order they would pick if the season ends on its projection, with the league\'s lottery odds for each spot. Through ' + fmtDate(H.asOf) + ".</p>";
-    h += '<div class="div"><table class="t"><thead><tr><th>Seed</th><th>Team</th><th class="hide-m">Record</th><th title="Projected points at the end of the season">Proj pts</th><th title="How often the team misses the playoffs in the simulations">Miss playoffs</th>' +
+    h += '<div class="div"><table class="t"><thead><tr><th>Seed</th><th style="text-align:left">Team</th><th class="hide-m">Record</th><th title="Projected points at the end of the season">Proj pts</th><th title="How often the team misses the playoffs in the simulations">Miss playoffs</th>' +
       '<th class="hide-m" title="How often the team finishes with the fewest points in the league">Finish last</th><th class="hide-m" title="Chance to win the first lottery draw">Win the draw</th><th title="Chance to pick first">No. 1 pick</th></tr></thead><tbody>' +
       rows.map(function (x) {
         var t = x.t;
