@@ -821,12 +821,10 @@ td.lotm .lsub .nw{white-space:nowrap}
 table.tstand .srk{display:inline-block;min-width:22px;color:var(--faint);font-variant-numeric:tabular-nums}
 table.tstand .nms{display:none}
 @media (max-width:760px){
-  /* with Now: Team Now Proj Net Playoffs Play-in Conf Title Avg -> hide Net, Play-in, Conf, Avg */
-  table.tstand.now th:nth-child(4),table.tstand.now td:nth-child(4),table.tstand.now th:nth-child(6),table.tstand.now td:nth-child(6),
-  table.tstand.now th:nth-child(7),table.tstand.now td:nth-child(7),table.tstand.now th:nth-child(9),table.tstand.now td:nth-child(9){display:none}
-  /* future seasons: Team Proj Net Playoffs Play-in Conf Title -> hide Net, Play-in, Conf */
-  table.tstand:not(.now) th:nth-child(3),table.tstand:not(.now) td:nth-child(3),table.tstand:not(.now) th:nth-child(5),table.tstand:not(.now) td:nth-child(5),
-  table.tstand:not(.now) th:nth-child(6),table.tstand:not(.now) td:nth-child(6){display:none}
+  /* a phone keeps Team, Now, Proj, Playoffs and Title; the page marks the rest (Net, ESPN BPI, Play-in, Conf, Avg
+     pick) with class xs. By class, not by position: the ESPN BPI column is only there some of the time, and counting
+     columns once hid Playoffs and Title instead */
+  table.tstand th.xs,table.tstand td.xs{display:none}
   table.tstand td.tm .nm{max-width:82px}
   table.tstand td.tm{gap:5px}
   table.tstand .srk{min-width:17px}

@@ -933,8 +933,11 @@
   }
 
   // ---------- trade value leaderboard ----------
+  // Page filters stay in view; the model's knobs fold into "Model settings" (open state remembered), as in the NBA Hub
   function controls(extra) {
-    return '<div class="controls">' +
+    var sum = "$" + H.cfg.dpw.toFixed(1) + "M per WAR, " + (H.cfg.inflation * 100).toFixed(1).replace(/\.0$/, "") + "% inflation, " + (H.cfg.discount * 100).toFixed(1).replace(/\.0$/, "") + "% discount, " +
+      (H.cfg.lens === "market" ? "market" : "production") + " value" + (H.cfg.statcast ? ", leaning on Statcast" : "");
+    return '<div class="controls">' + (extra || "") + '<details class="msets"' + (load("msets", false) ? " open" : "") + '><summary>Model settings <span>' + esc(sum) + '</span></summary><div class="msets-b">' +
       '<label>$ per WAR (' + H.season + ')<input type="number" step="0.1" min="2" max="30" data-cfg="dpw" value="' + H.cfg.dpw.toFixed(1) + '"></label>' +
       '<label>Yearly inflation %<input type="number" step="0.5" min="0" max="10" data-cfg="inflation" value="' + (H.cfg.inflation * 100).toFixed(1) + '"></label>' +
       '<label>Discount rate %<input type="number" step="0.5" min="0" max="20" data-cfg="discount" value="' + (H.cfg.discount * 100).toFixed(1) + '"></label>' +
@@ -942,8 +945,9 @@
       '<label title="Teams pay for less than the full projection: a margin of safety for injuries and misses">WAR counted %<input type="number" step="5" min="50" max="100" data-cfg="haircut" value="' + (H.cfg.haircut * 100).toFixed(0) + '"></label>' +
       '<label title="Production: what he should produce. Market: what a free agent gets for that many years, length premium included (like Baseball Trade Values)">Value as<select data-cfg-lens><option value="production"' + (H.cfg.lens !== "market" ? " selected" : "") + '>Production</option><option value="market"' + (H.cfg.lens === "market" ? " selected" : "") + ">Market price</option></select></label>" +
       '<label title="How much an unproven big leaguer\'s value (under 3 years of service and short of two full seasons\' playing time) keeps from one year to the next">Young players keep %<input type="number" step="5" min="30" max="100" data-cfg="youngFade" value="' + (H.cfg.youngFade * 100).toFixed(0) + '"></label>' +
-      '<label class="chk" title="Nudges each qualified player\'s projection by a third of the gap between last season\'s Statcast expected stats and his results: due-for-better players gain, lucky ones lose (up to a win either way). Your read, not the model: the projections already use some of this.">Lean on Statcast<input type="checkbox" data-statcast' + (H.cfg.statcast ? " checked" : "") + "></label>" + (extra || "") + "</div>";
+      '<label class="chk" title="Nudges each qualified player\'s projection by a third of the gap between last season\'s Statcast expected stats and his results: due-for-better players gain, lucky ones lose (up to a win either way). Your read, not the model: the projections already use some of this.">Lean on Statcast<input type="checkbox" data-statcast' + (H.cfg.statcast ? " checked" : "") + "></label></div></details></div>";
   }
+  view.addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("msets")) save("msets", e.target.open); }, true);
   view.addEventListener("change", function (e) {
     var c = e.target.closest("[data-statcast]");
     if (!c) return;
