@@ -562,13 +562,14 @@
     var PC = window.PCard, ov = "", ct = "";
     var fth = p.faith || 1; // a thin big league record: WAR shown as counted
     var head = [{ v: f1(H.warAt(p, H.season) * fth), l: H.season + " WAR" + (fth < 1 ? " (adj.)" : " (proj.)") }].concat(p.p ? [{ v: pj.era != null ? pj.era.toFixed(2) : "—", l: "ERA (proj.)" }, { v: f0(pj.ip), l: "Innings (proj.)" }] : [{ v: f0(pj.wrc), l: "wRC+ (proj.)" }, { v: f0(pj.pa), l: "PA (proj.)" }], [{ v: svc(p.st), l: "Service time" }]);
-    if (p.fv) ov += PC.sec("Prospect") + PC.facts([[p.fv + (p.risk ? " / " + p.risk : ""), "FV / risk"], [p.eta || "—", "ETA"], [p.ovr ? "#" + p.ovr : "—", "Overall rank"]]);
+    var pro = p.fv ? PC.sec("Prospect") + PC.facts([[p.fv + (p.risk ? " / " + p.risk : ""), "FV / risk"], [p.eta || "—", "ETA"], [p.ovr ? "#" + p.ovr : "—", "Overall rank"]]) : "";
     // headline numbers are plain totals over the deal, so the contract reads as what he's actually owed; the
     // discounted (today's dollars) figures sit underneath and in the table
     var sumV = s.rows.reduce(function (a, r) { return a + r.value; }, 0), sumC = s.rows.reduce(function (a, r) { return a + r.salary; }, 0);
     var nS = s.rows.length ? s.rows.length + " season" + (s.rows.length > 1 ? "s" : "") : "";
-    ct += '<div class="vcs"><div><span>Value</span><b>' + money(sumV) + "</b><small>what he should produce" + (nS ? ", " + nS : "") + '</small></div><i>−</i><div><span>Contract</span><b>' + money(sumC) +
+    var strip = '<div class="vcs"><div><span>Value</span><b>' + money(sumV) + "</b><small>what he should produce" + (nS ? ", " + nS : "") + '</small></div><i>−</i><div><span>Contract</span><b>' + money(sumC) +
       "</b><small>what he'll be paid" + (nS ? ", " + nS : "") + '</small></div><i>=</i><div class="' + (s.total >= 0 ? "up" : "dn") + '"><span>Surplus</span><b>' + signed(s.total) + "</b><small>" + (!s.rows.length ? "not worth a roster spot" : H.cfg.discount > 0 ? signed(s.pv) + " in today's dollars" : "over the deal") + "</small></div></div>";
+    ct += strip;
     if (s.rows.length) { var rg = H.range(p); ct += '<p class="note vrange">Likely range: <b>' + signed(rg.lo) + "</b> to <b>" + signed(rg.hi) + "</b>" + (H.cfg.discount > 0 ? " in today's dollars" : "") + ", if he lands " + pct(rg.k, 0) + " below or above his projection (" + (s.prospect ? "his risk grade sets how wide" : "wider when his seasons have swung or he isn't established") + ").</p>"; }
     var fx = H.faBoard().filter(function (b) { return String(b.r.id) === String(p.id) && b.r.to === p.t; })[0];
     ct += gradeLine(fx && fx.grade ? fx : null);
@@ -615,9 +616,16 @@
     var lk2 = svLuck(p.id, !!p.p), chips = [];
     if (lk2 && lk2.tag) chips.push([lk2.tag === "due" ? "Statcast: buy low" : "Statcast: sell high", lk2.tag === "due" ? "tag" : "inj"]);
     if (p.fv) chips.push(["Prospect, FV " + p.fv, "tag"]);
-    if (!ov) ov = '<p class="note">' + esc(p.n) + " projects for " + f1(H.warAt(p, H.season) * fth) + " WAR in " + H.season + ". The Contract tab has his value year by year.</p>";
-    if (window.GameLog && p.g !== "min") ov += GameLog.slot({ league: "mlb", name: p.n }); // found by name: the hub keeps MLB ids, not ESPN's
-    ov += PC.sec("Value") + PC.facts([[money(sumV), "What he should produce" + (nS ? ", " + nS : "")], [money(sumC), "What he'll be paid"], [signed(s.total), "Surplus"]]);
+    // Overview leads with what he is worth: value against contract, then the deal year by year (the Contract tab has the
+    // full breakdown). His recent games follow from April through October; in the offseason a "last 10 games" chart is
+    // months old, so it sits under his season lines on the Stats tab instead.
+    var MAXY = 6, deal = s.rows.length ? '<div class="scroll"><table class="t ovdeal"><thead><tr><th>Year</th><th>Age</th><th>Proj WAR</th><th>Salary</th><th>Surplus</th></tr></thead><tbody>' +
+      s.rows.slice(0, MAXY).map(function (r) { return "<tr><td>" + r.y + "</td><td>" + H.ageAt(p, r.y) + "</td><td>" + f1(r.war) + "</td><td>" + money(r.salary) + (r.est ? "*" : "") + '</td><td class="' + (r.surplus >= 0 ? "pos" : "neg") + '">' + signed(r.surplus) + "</td></tr>"; }).join("") +
+      "</tbody></table></div>" + (s.rows.length > MAXY ? '<p class="note">' + (s.rows.length - MAXY) + " more season" + (s.rows.length - MAXY > 1 ? "s" : "") + " on the Contract tab.</p>" : "") : "";
+    var month = new Date().getMonth(), inSeason = month >= 3 && month <= 9;
+    var gl = window.GameLog && p.g !== "min" ? GameLog.slot({ league: "mlb", name: p.n }) : ""; // found by name: the hub keeps MLB ids, not ESPN's
+    ov = pro + strip + deal + ov + (inSeason ? gl : "");
+    if (!inSeason) stats += gl;
     cardBody.innerHTML = PC.html({ face: face(p, 60), name: p.n, color: t.color || "var(--ink)", team: '<a href="' + href("team/" + p.t) + '">' + logo(p.t, 18) + " " + esc(t.name) + "</a>",
       meta: [(p.el || [p.pos]).join("/"), p.age != null ? "Age " + Math.floor(p.age) : "", p.b ? "B/T " + p.b + "/" + p.th : ""], chips: chips, head: head,
       tabs: [{ id: "ov", label: "Overview", html: ov }, { id: "st", label: "Stats", html: stats }, hasSv ? { id: "tr", label: "Statcast", html: svp } : null, { id: "ct", label: "Contract", html: ct }],
