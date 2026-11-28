@@ -56,6 +56,14 @@ test('league file: every team, contracts by year, and sums near Over The Cap', (
   }
 });
 
+test("a practice-squad player's contract from another club stays off his new team's books", () => {
+  const mk = (id, t, st, otcTeam) => ({ id, n: id, t, st, pos: 'WR', age: 27, exp: 5, c: { signed: 2024, yrs: 4, value: 100, apy: 25, otcTeam, type: 'Extension', rows: { 2026: [20, 5, 0, 0, 0, 25, 0], 2027: [27, 12, 0, 0, 0, 39, 0] } } });
+  const W = C.newWorld({ season: 2026, players: [mk('ps-old', 'WAS', 'DEV', 'SF'), mk('ps-own', 'WAS', 'DEV', 'WAS'), mk('traded', 'WAS', 'ACT', 'SF/WAS'), mk('claimed', 'WAS', 'ACT', 'SF')] }, null);
+  assert.equal(W.byId['ps-old'].c, undefined); assert.equal(W.byId['ps-old'].c0.otcTeam, 'SF');
+  assert.equal(C.capHit(W.byId['ps-old'], 2027) || 0, 0);
+  for (const id of ['ps-own', 'traded', 'claimed']) near(C.capHit(W.byId[id], 2027), 39);   // his own team's deal, a trade, a waiver claim: the contract came with him
+});
+
 test('season sim: every team gets odds that add up', () => {
   const S = require('../nfl/lib/season.js');
   const L = read('nfl/data/league.json');
