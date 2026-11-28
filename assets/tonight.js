@@ -81,9 +81,11 @@
       var H = cfg.team(g.h.ab, g.h.n), A = cfg.team(g.a.ab, g.a.n), done = g.st === "post", live = g.st === "in";
       var side = function (t, x, won) { return window.PCard.slateSide({ won: won, logo: t.logo, name: '<a class="nm" href="' + t.link + '">' + esc(t.short) + "</a>", sub: x.rec || "", right: done || live ? '<b class="sc">' + (x.s == null ? "" : x.s) + "</b>" : "" }); };
       var pH = !done && !live && cfg.prob ? cfg.prob(g, H, A) : null, pr = pH != null ? probRow(pH, H.code, A.code, cfg.probNote) : "";
-      // one tag at most on a game still to be played: two of the league's best, or a game the hub has within 54-46
+      // one tag at most on a game still to be played: two of the league's best, or a game the hub has close (within
+      // 54-46 unless the hub sets cfg.close: hockey games bunch near even, so the NHL Hub asks for 52-48)
+      var close = cfg.close || 0.04;
       var tag = done || live ? "" : cfg.top && cfg.top(H.code) && cfg.top(A.code) ? '<span class="pill fill" title="Both teams are in the league\'s top eight by the hub\'s ratings">Top matchup</span>'
-        : pH != null && isFinite(pH) && Math.abs(pH - 0.5) <= 0.04 ? '<span class="pill new" title="The hub has this one within 54-46">Toss-up</span>' : "";
+        : pH != null && isFinite(pH) && Math.abs(pH - 0.5) <= close ? '<span class="pill new" title="The hub has this one within ' + Math.round((0.5 + close) * 100) + "-" + Math.round((0.5 - close) * 100) + '">Toss-up</span>' : "";
       var inj = done ? "" : [[A, g.a], [H, g.h]].map(function (p) { var s = injSummary(p[1].n); return s ? '<a href="' + cfg.href(cfg.preview + "/" + g.id, { tab: "injuries" }) + '" title="Who is on the injury report">' + esc(p[0].code) + ": " + s + "</a>" : ""; }).filter(Boolean).join("");
       // the shared slate card (assets/pcard.js)
       return window.PCard.slateCard({ live: live, tag: tag,

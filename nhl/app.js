@@ -141,6 +141,7 @@
     return {
       base: "tonight", preview: "game", word: "attacking", sides: ["attack", "defense"],
       // the league's top eight by the hub's strength rating: a game between two of them gets the slate's "Top matchup" tag
+      close: 0.02,
       top: function (c) { var t = TEAMS[c]; return !!t && isFinite(t.rating) && H.teams.filter(function (x) { return x.rating > t.rating; }).length < 8; },
       // the hub's chance for a game, the same one a team page's next ten games show
       prob: function (g, hm, aw) { var h = TEAMS[hm.code], a = TEAMS[aw.code]; return h && a && isFinite(h.rating) && isFinite(a.rating) ? (g.neutral ? homeWin(h.rating - a.rating) : winVs(h, a, true)) : null; },
