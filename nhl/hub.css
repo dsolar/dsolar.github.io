@@ -3,6 +3,7 @@
 .card-h .hs{--s:72px}
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:3px;gap:2px}
 .seg button{border:0;background:none;padding:6px 13px;border-radius:999px;font:700 13px/1 var(--cond);letter-spacing:.04em;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:10px 0}
 .conf h3.ch{font:800 20px/1.1 var(--display);margin:14px 0 8px}
 table.t tr.cut td{border-bottom:2px dashed var(--faint)}
@@ -12,6 +13,10 @@ table.t .rk{color:var(--faint);width:18px;display:inline-block;text-align:right;
 .oddbar i{display:inline-block;width:28px;height:6px;border-radius:3px;background:var(--rule-2);position:relative;overflow:hidden}
 .oddbar i b{position:absolute;inset:0 auto 0 0;background:var(--monster);border-radius:3px}
 .cupstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:10px 0 16px}
+.cupstrip a{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none}
+.cupstrip a:hover{border-color:var(--ink)}
+.cupstrip b{display:block;font:700 18px/1 var(--cond)}
+.cupstrip span{font-size:12px;color:var(--muted)}
 
 /* lines */
 .rink{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px;margin-bottom:14px}

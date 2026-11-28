@@ -451,13 +451,3 @@ article.wg .wgt img,article.wg .wgt .lg,article.gm .gt img{flex:none}
 /* a few numbers read across one line (the college hubs' slate summary), not a row of boxes */
 .statline{display:flex;flex-wrap:wrap;gap:6px 22px;margin:2px 0 16px;font-size:14px;color:var(--muted)}
 .statline b{font:700 22px/1 var(--cond);color:var(--ink);margin-right:3px;font-variant-numeric:tabular-nums}
-
-/* Rules three or more hubs each carried a copy of, lifted here from their own hub.css files */
-.subtabs{display:flex;width:max-content;max-width:100%;overflow-x:auto;flex-wrap:nowrap;margin:10px 0 2px}
-.subtabs a{white-space:nowrap}
-.subtabs[hidden]{display:none}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.cupstrip a{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none}
-.cupstrip a:hover{border-color:var(--ink)}
-.cupstrip b{display:block;font:700 18px/1 var(--cond)}
-.cupstrip span{font-size:12px;color:var(--muted)}

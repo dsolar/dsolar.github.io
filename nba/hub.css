@@ -755,6 +755,9 @@ table.sz{width:100%;font-size:13px}
   .controls label{font-size:10.5px}
 }
 /* sub-tabs under a grouped section */
+.subtabs{display:flex;width:max-content;max-width:100%;overflow-x:auto;flex-wrap:nowrap;margin:10px 0 2px}
+.subtabs a{white-space:nowrap}
+.subtabs[hidden]{display:none}
 /* six section tabs fit across a phone */
 @media (max-width:760px){
   .tabs{gap:0;justify-content:space-between}
