@@ -159,3 +159,45 @@ test("the pool games on My teams match the Pools page's own list", () => {
   assert.deepEqual(Object.keys(mine).sort(), Object.keys(slug).sort());
   for (const k of Object.keys(slug)) assert.equal(mine[k][1], slug[k], k);
 });
+
+// The game cards' shared rows (assets/tonight.js): where the line opened, and the hub's chance
+function tonightPage(hub) {
+  const w = page(`https://davidsolar.dev/${hub}/`), files = { "data/tonight.json": read(`${hub}/data/tonight.json`), "data/betting.json": read(`${hub}/data/betting.json`) };
+  w.fetch = async (url) => (files[String(url)] ? { ok: true, json: async () => JSON.parse(files[String(url)]) } : { ok: false });
+  w.eval(read("assets/tonight.js"));
+  return w;
+}
+
+test("game cards: the opener shows only when the line has moved, named for the favorite at the open", () => {
+  const w = tonightPage("nba"), T = w.Tonight;
+  assert.equal(T.openTxt(null, "ORL", "DET"), "");
+  assert.equal(T.openTxt({ sp: [2.5, 38], tot: [213, 82] }, "ORL", "DET"), "", "no opener on file");
+  assert.equal(T.openTxt({ op: [2.5, 213], sp: [2.5, 38], tot: [213, 82] }, "ORL", "DET"), "", "nothing moved");
+  const both = T.openTxt({ op: [1.5, 214.5], sp: [2.5, 38], tot: [213, 82] }, "ORL", "DET");
+  assert.match(both, /Opened <b>DET −1\.5<\/b> · O\/U <b>214\.5<\/b>/, "the home team opened +1.5, so the road team was the favorite");
+  assert.match(T.openTxt({ op: [-3, 220], sp: [-4.5, 60], tot: [220, 50] }, "BOS", "NYK"), /Opened <b>BOS −3<\/b><\/span>$/, "the total didn't move");
+  assert.match(T.openTxt({ op: [0, 5.5], sp: [-1.5, null], tot: [6.5, 42] }, "BOS", "TOR"), /pick'em.*O\/U <b>5\.5<\/b>/);
+});
+
+test("game cards: the hub's chance names the favorite, and stays off without a number", () => {
+  const T = tonightPage("nba").Tonight;
+  assert.equal(T.probRow(null, "BOS", "NYK"), ""); assert.equal(T.probRow(NaN, "BOS", "NYK"), ""); assert.equal(T.probRow(1.4, "BOS", "NYK"), "");
+  assert.match(T.probRow(0.64, "BOS", "NYK"), /width:64%.*<b>BOS 64%<\/b>/);
+  assert.match(T.probRow(0.31, "BOS", "NYK"), /width:69%.*<b>NYK 69%<\/b>/);
+  assert.match(T.probRow(0.999, "BOS", "NYK"), /<b>BOS 99%<\/b>/, "never 100%");
+});
+
+test("game cards: an upcoming game carries the hub's chance, a finished one doesn't", async () => {
+  for (const hub of ["nba", "nhl"]) {
+    const w = tonightPage(hub), data = JSON.parse(read(`${hub}/data/tonight.json`));
+    await w.Tonight.load();
+    const cfg = { base: "tonight", preview: "game", href: (r) => "#/" + r, team: (ab, n) => ({ code: ab, short: n, name: n, logo: "", link: "#" }), prob: () => 0.6 };
+    for (const st of ["pre", "post"]) {
+      const g = data.games.find((x) => x.st === st); if (!g) continue;
+      const d = new w.DOMParser().parseFromString(w.Tonight.list(cfg, { d: g.day }), "text/html");
+      const n = d.querySelectorAll(".wg-prob").length, pre = data.games.filter((x) => x.day === g.day && x.st === "pre").length;
+      assert.equal(n, pre, `${hub} ${g.day}: one row per game still to play`);
+    }
+    assert.doesNotMatch(w.Tonight.list(Object.assign({}, cfg, { prob: undefined }), {}), /wg-prob/, "a hub with no chance to give shows none");
+  }
+});

@@ -145,9 +145,18 @@
   function tonightCfg() {
     if (!ESPN2CODE && H) { ESPN2CODE = {}; Object.keys(H.teams).forEach(function (c) { ESPN2CODE[String(H.teams[c].espn || c).toUpperCase()] = c; }); }
     var f1 = function (v) { return v == null ? "—" : v.toFixed(1); }, p1 = function (v) { return v == null ? "—" : v.toFixed(1) + "%"; };
+    // the hub's chance for a game: each team's net rating as the standings have it today, through the model's own
+    // game formula (home edge and all; a neutral floor splits the edge)
+    var nets = null, netOf = function (c) { if (!nets) { nets = {}; H.standings(0).forEach(function (r) { nets[r.code] = r.net; }); } return nets[c]; };
     return {
       base: "tonight", preview: "game", word: "on offense", sides: ["offense", "defense"],
       href: href,
+      probNote: "Season-long injuries are counted; tonight's injury report is not",
+      prob: function (g, hm, aw) {
+        if (!H || !Mo || !Mo.winPct) return null;
+        var n = netOf(hm.code), m = netOf(aw.code); if (n == null || m == null || !isFinite(n) || !isFinite(m)) return null;
+        return g.neutral ? (Mo.winPct(n, m, true) + Mo.winPct(n, m, false)) / 2 : Mo.winPct(n, m, true);
+      },
       team: function (ab, name) {
         if (!H) { var c0 = ESPN_LITE[ab] || ab; return { code: c0, short: String(name || ab).split(" ").pop(), name: name || ab, logo: '<img class="logo" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/' + esc(String(ab).toLowerCase()) + '.png&w=48&h=48" alt="" width="24" height="24" loading="lazy" onerror="this.style.visibility=\'hidden\'">', link: href("team/" + c0, {}) }; }
         var c = ESPN2CODE[ab] || ab, t = team(c); return { code: c, short: t.short || c, name: t.name || name, logo: logo(c, 24), link: href("team/" + c, {}), color: t.color };

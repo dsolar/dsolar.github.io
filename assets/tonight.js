@@ -4,7 +4,11 @@
      team(espnAbbr, espnName) -> {code, short, name, logo: html, link: url} for its own team pages
      rows: [[label, ownKey, oppKey, dir, fmt]] -> preview bars: one team's own number against the other's number
            (oppKey "d:<key>" reads what opponents did against that team; dir 1 = higher is better for the offense)
-     href(route, query) -> the hub's own link builder; base: the hub's routes for the list and a preview */
+     href(route, query) -> the hub's own link builder; base: the hub's routes for the list and a preview
+     prob(game, home, away) -> the hub's own chance that the home team wins (0 to 1), from its team ratings; optional
+     probNote -> a caveat for that number's hover text
+   Two rows of the card are shared with the NFL hub's own cards too (Tonight.openTxt, Tonight.probRow): where the
+   line opened, and the hub's chance for the game. */
 (function () {
   "use strict";
   var T = { data: null, bets: null, wait: null };
@@ -25,13 +29,38 @@
     var c = t < 0.5 ? [mx(54, 222, t * 2), mx(97, 222, t * 2), mx(173, 222, t * 2)] : [mx(222, 210, (t - 0.5) * 2), mx(222, 45, (t - 0.5) * 2), mx(222, 73, (t - 0.5) * 2)];
     return "rgb(" + c.join(",") + ")";
   }
+  // Where the line opened, when it has moved since: Action Network's consensus opener against its number now.
+  // an: a game's betting entry (sp: [home spread, ...], tot: [total, ...], op: [home spread, total] at the open);
+  // home and away are the two teams' short codes. Nothing when there's no opener or nothing moved.
+  function openTxt(an, home, away) {
+    if (!an || !an.op) return "";
+    var os = an.op[0], ot = an.op[1], bits = [];
+    var fav = function (v) { return Math.abs(v) < 0.25 ? "pick'em" : esc(v < 0 ? home : away) + " −" + String(Math.abs(v)).replace(/\.0$/, ""); };
+    if (os != null && an.sp && an.sp[0] != null && os !== an.sp[0]) bits.push("<b>" + fav(os) + "</b>");
+    if (ot != null && an.tot && an.tot[0] != null && ot !== an.tot[0]) bits.push("O/U <b>" + esc(ot) + "</b>");
+    return bits.length ? '<span title="Where the consensus line opened (Action Network). It has moved since.">Opened ' + bits.join(" · ") + "</span>" : "";
+  }
+  // The hub's own chance for the game: p is the home team's chance (0 to 1). The bar is the favorite's share.
+  // note: a hub's own caveat for the hover text (what its ratings do and don't know about)
+  function probRow(p, home, away, note) {
+    if (p == null || !isFinite(p) || p < 0 || p > 1) return "";
+    var hf = p >= 0.5, v = Math.max(50, Math.min(99, Math.round(100 * (hf ? p : 1 - p))));
+    return '<div class="wg-prob" title="The hub\'s chance for each team, from the team ratings behind its standings' + (note ? ". " + esc(note) : "") + '"><span>Hub</span><i><em style="width:' + v + '%"></em></i><b>' + esc(hf ? home : away) + " " + v + "%</b></div>";
+  }
+  if (typeof document !== "undefined" && !document.getElementById("ds-wg-css")) {
+    var wgCss = document.createElement("style"); wgCss.id = "ds-wg-css";
+    wgCss.textContent = ".wg .wg-prob{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid var(--rule-2,#e5e7eb);font-size:12px;color:var(--muted,#6b7280)}" +
+      ".wg-prob i{flex:1;max-width:150px;height:6px;border-radius:3px;background:var(--rule-2,#e5e7eb);overflow:hidden}.wg-prob em{display:block;height:100%;border-radius:3px;background:var(--ink,#111)}" +
+      ".wg-prob b{color:var(--ink,#111);font-variant-numeric:tabular-nums}";
+    document.head.appendChild(wgCss);
+  }
   function betLine(g, cfg, big) {
     var b = T.bets && T.bets.games[g.id]; if (!b) return "";
     var x = b.an, k = b.k, bits = [], H = cfg.team(g.h.ab, g.h.n), A = cfg.team(g.a.ab, g.a.n);
     if (x && x.sp && x.sp[0] != null && betOk(x.sp[1])) { var hs = x.sp[1] >= 50; bits.push("<b>" + Math.round(hs ? x.sp[1] : 100 - x.sp[1]) + "%</b> " + esc((hs ? H : A).code) + " " + sgn(hs ? x.sp[0] : -x.sp[0])); }
     else if (x && x.ml && betOk(x.ml[2])) { var hm = x.ml[2] >= 50; bits.push("<b>" + Math.round(hm ? x.ml[2] : 100 - x.ml[2]) + "%</b> " + esc((hm ? H : A).code) + " to win"); }
     if (x && x.tot && x.tot[0] != null && betOk(x.tot[1])) bits.push("<b>" + Math.round(Math.max(x.tot[1], 100 - x.tot[1])) + "%</b> " + (x.tot[1] >= 50 ? "over" : "under") + " " + x.tot[0]);
-    var out = bits.length ? '<span title="Share of bets across the books Action Network tracks' + (x.n ? ", " + x.n.toLocaleString() + " bets" : "") + '">Bets ' + bits.join(" · ") + (x.n ? " <small>" + kfmt(x.n) + " bets</small>" : "") + "</span>" : "";
+    var out = openTxt(x, H.code, A.code) + (bits.length ? '<span title="Share of bets across the books Action Network tracks' + (x.n ? ", " + x.n.toLocaleString() + " bets" : "") + '">Bets ' + bits.join(" · ") + (x.n ? " <small>" + kfmt(x.n) + " bets</small>" : "") + "</span>" : "");
     if (k && k.h != null && k.a != null && (k.v || 0) >= 500) { var hf = k.h >= k.a; out += '<span title="Kalshi price on each team\'s wins market, ' + Math.round(k.v).toLocaleString() + ' contracts traded">Kalshi <b>' + esc((hf ? H : A).code) + " " + Math.round(100 * (hf ? k.h : k.a)) + "¢</b> <small>" + kfmt(k.v) + " traded</small></span>"; }
     return out ? '<div class="' + (big ? "bets big" : "bets") + '">' + out + "</div>" : "";
   }
@@ -51,10 +80,11 @@
     var cards = gs.map(function (g) {
       var H = cfg.team(g.h.ab, g.h.n), A = cfg.team(g.a.ab, g.a.n), done = g.st === "post", live = g.st === "in";
       var side = function (t, x, won) { return '<div class="wgt' + (won ? " won" : "") + '">' + t.logo + '<a class="nm" href="' + t.link + '">' + esc(t.short) + "</a><small>" + esc(x.rec || "") + "</small>" + (done || live ? '<b class="sc">' + (x.s == null ? "" : x.s) + "</b>" : "") + "</div>"; };
+      var pr = !done && !live && cfg.prob ? probRow(cfg.prob(g, H, A), H.code, A.code, cfg.probNote) : "";
       var inj = done ? "" : [[A, g.a], [H, g.h]].map(function (p) { var s = injSummary(p[1].n); return s ? "<span>" + esc(p[0].code) + ": " + s + "</span>" : ""; }).filter(Boolean).join("");
       return '<article class="wg' + (live ? " is-live" : "") + '"><header><span>' + (done ? "<b>Final</b>" : live ? '<b class="live">' + esc(g.detail || "Live") + "</b>" : tipTxt(g)) + (g.tv && g.tv.length ? " · " + esc(g.tv.join(", ")) : "") + "</span></header>" +
         side(A, g.a, done && g.a.s > g.h.s) + side(H, g.h, done && g.h.s > g.a.s) +
-        "<footer><span>Line <b>" + lineTxt(g) + '</b></span><a href="' + cfg.href(cfg.preview + "/" + g.id, {}) + '">Preview →</a></footer>' +
+        "<footer><span>Line <b>" + lineTxt(g) + '</b></span><a href="' + cfg.href(cfg.preview + "/" + g.id, {}) + '">Preview →</a></footer>' + pr +
         (inj ? '<div class="injline">' + inj + "</div>" : "") + betLine(g, cfg) + "</article>";
     }).join("");
     return '<h2 class="sec">Tonight</h2><p class="lede">Every game with the start time, TV, the line, the public betting split and the injury report, and a preview of each one: each team\'s numbers against the other\'s, ranked league-wide.</p>' + nav +
@@ -130,5 +160,5 @@
       what: (home ? "vs " : "at ") + '<a href="' + cfg.href(cfg.preview + "/" + g.id, {}) + '">' + esc(ot.name || o.n) + "</a>",
       sub: [g.line ? g.line : "", g.ou ? "O/U " + g.ou : "", win != null ? "Kalshi odds" : ""].filter(Boolean).join(", "), right: win != null ? Math.round(win * 100) + "%" : "" };
   }
-  window.Tonight = { load: load, list: list, preview: preview, next: next, ready: function () { return !!T.data; } };
+  window.Tonight = { load: load, list: list, preview: preview, next: next, ready: function () { return !!T.data; }, openTxt: openTxt, probRow: probRow };
 })();
