@@ -1,6 +1,6 @@
 /* NFL Hub: screens. The cap math lives in lib/cap.js, the player rating, value and suggestions in lib/plan.js; the data in
    data/league.json (nflverse, refreshed every morning) and data/teamcap.json (Over The Cap's team figures).
-   Routes:  #/league   #/team/KC?y=2027&v=plan|sheet|depth   #/method
+   Routes:  #/league   #/team/KC?y=2027&v=plan|sheet|depth|ngs|adv|draft|gm   #/method
    A team's planned moves live in this browser and in the link (m=cut:ID:2027,...), so a plan can be shared. */
 (function () {
   "use strict";
@@ -905,16 +905,26 @@
     var y = +state.q.y || 2027, v = state.q.v || "overview", t = team(code), ms = movesOf(code), o = SIM.teams[code];
     var base = C.teamYears(W, code, [], 2026, 2030), plan = C.teamYears(W, code, ms.map(eng), 2026, 2030), cc = C.creditCard(W, code, 2026);
     // the shared team header (assets/pcard.js): outlook up top, cap numbers as chips, the team's pages as tabs
-    var TABS = [["overview", "Overview"], ["depth", "Depth chart"], ["draft", "Draft"], ["plan", "Offseason planner"], ["gm", "Play GM"], ["sheet", "Cap sheet"], ["ngs", "Next Gen Stats"], ["adv", "Advanced"]];
+    // Four tabs, each a group of the team's pages; a group with more than one page gets a second row under the header,
+    // and a tab goes back to the page last opened in its group. Every page keeps its own address (?v=plan and so on).
+    var TABS = [["Overview", [["overview", "Overview"]]], ["Roster", [["depth", "Depth chart"], ["ngs", "Next Gen Stats"], ["adv", "Advanced"]]],
+      ["Cap", [["sheet", "Cap sheet"], ["plan", "Offseason planner"]]], ["Draft and GM", [["draft", "Draft"], ["gm", "Play GM"]]]];
+    var grp = TABS.filter(function (g) { return g[1].some(function (x) { return x[0] === v; }); })[0] || TABS[0];
+    var vHref = function (k) { return href("team/" + code, Object.assign({}, state.q, { v: k })); };
+    if (grp[1].length > 1) save("tsub." + grp[0], v);
+    var subRow = grp[1].length > 1 ? '<nav class="subtabs teamsub" aria-label="' + esc(grp[0]) + ' pages">' + grp[1].map(function (x) { return '<a href="' + vHref(x[0]) + '"' + (x[0] === v ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</nav>" : "";
     var html = window.PCard.teamHead({ logo: logo(code, 44), name: t.name, follow: { sport: "nfl", id: code }, color: t.color,
       meta: [esc(S.divOf[code]), rec(o.rec) + " now", "strength " + (o.rating >= 0 ? "+" : "") + o.rating.toFixed(1) + " pts"],
       chips: [[m(base[0].space) + " cap space in 2026", ""], [m(plan[1].space) + " in 2027" + (ms.length ? " with your plan" : ""), plan[1].space >= 0 ? "" : "inj"], base[0].dead > 1 ? [m(base[0].dead) + " dead money", ""] : null, cc.voids > 0.05 ? [m(cc.voids) + " in void years", ""] : null],
       head: [{ v: Math.round(o.wins) + "-" + (17 - Math.round(o.wins)), l: "Projected" }, { v: pctTxt(o.div), l: "Division" }, { v: pctTxt(o.playoffs), l: "Playoffs" }, { v: pctTxt(o.sb), l: "Super Bowl" }],
-      tabs: TABS.map(function (x) { return { label: x[1], href: href("team/" + code, Object.assign({}, state.q, { v: x[0] })), on: v === x[0] }; }),
+      tabs: TABS.map(function (g) {
+        var keys = g[1].map(function (x) { return x[0]; }), last = g[1].length > 1 ? load("tsub." + g[0], keys[0]) : keys[0];
+        return { label: g[0], href: vHref(g === grp ? v : keys.indexOf(last) >= 0 ? last : keys[0]), on: g === grp };
+      }),
       // the shared switcher (PCard.teamPicker): the division's other teams, then every team by division, on the same tab
       after: (function () {
         var to = function (c) { return href("team/" + c, { v: state.q.v, y: state.q.y }); }, byName = function (a, b) { return team(a).name.localeCompare(team(b).name); }, dv = S.divOf[code];
-        return window.PCard.teamPicker({ label: dv, rivals: (S.DIV[dv] || []).filter(function (c) { return c !== code; }).sort(byName).map(function (c) { return { logo: logo(c, 18), name: team(c).short, href: to(c) }; }),
+        return subRow + window.PCard.teamPicker({ label: dv, rivals: (S.DIV[dv] || []).filter(function (c) { return c !== code; }).sort(byName).map(function (c) { return { logo: logo(c, 18), name: team(c).short, href: to(c) }; }),
           groups: Object.keys(S.DIV).map(function (d) { return { label: d, teams: S.DIV[d].slice().sort(byName).map(function (c) { return { name: team(c).name, href: to(c), on: c === code }; }) }; }) });
       })() });
     if (v === "sheet") html += capSheet(code, ms);
