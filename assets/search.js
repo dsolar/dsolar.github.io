@@ -7,6 +7,7 @@
 //   pic    the headshot or logo for a result
 //   open   what picking a result does: the hub's openCard(id) for a player, its team route for a team
 // Recent picks are kept per hub (ds-srch:<sport>) and shown before you type.
+// Three letters in, it also finds players in the other five hubs (see loadOther) and sends you to their cards there.
 (function () {
   if (window.Search) return;
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -42,6 +43,33 @@
     var first = players.length && (!teams.length || players[0].s > teams[0].s) ? players.concat(teams) : teams.concat(players);
     return first.map(function (r) { return r.e.x; });
   }
+  // Players in the other five hubs: Draft Lab's all-sports list (fantasy-kit/data/search.json), fetched the first time the
+  // box opens. A match shows under "Other hubs" and goes to that hub with his card open (/nfl/?card=<id>&n=<name>).
+  var HUBS = { nba: "NBA", nfl: "NFL", mlb: "MLB", nhl: "NHL", cbb: "NCAAB", cfb: "NCAAF" }, SAME = { ncaab: "cbb", ncaaf: "cfb" };
+  var other = null, otherWait = null;
+  function loadOther() {
+    if (otherWait || typeof fetch !== "function") return;
+    var mine = SAME[cfg.sport] || cfg.sport;
+    otherWait = fetch("/fantasy-kit/data/search.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      other = ((d && d.players) || []).filter(function (r) { return r[0] !== mine && HUBS[r[0]] && r[4] !== "DEF"; }).map(function (r) {
+        var n = norm(r[2]);
+        return { n: n, words: n.split(" "), x: { kind: "o", k: r[0], id: r[1], name: r[2], sub: [HUBS[r[0]], r[4], r[3]].filter(Boolean).join(" · ") } };
+      });
+      if (dlg && dlg.open && norm(input.value)) draw();
+    }).catch(function () { other = []; });
+  }
+  function findOther(q) {
+    var t = norm(q).split(" ").filter(Boolean);
+    if (!other || !t.length || norm(q).length < 3) return [];
+    var out = [];
+    for (var i = 0; i < other.length; i++) {
+      var e = other[i];
+      if (!t.every(function (w) { return e.words.some(function (x) { return x.indexOf(w) === 0; }); })) continue;
+      out.push({ e: e, s: (e.n === t.join(" ") ? 20 : 0) + (e.n.indexOf(t.join(" ")) === 0 ? 8 : 0) + (t.length > 1 ? 4 : 0) });
+    }
+    out.sort(function (a, b) { return b.s - a.s || a.e.n.localeCompare(b.e.n); });
+    return out.slice(0, 5).map(function (r) { return r.e.x; });
+  }
   function hl(name, q) {
     var t = norm(q).split(" ").filter(Boolean), parts = String(name).split(/(\s+)/);
     return parts.map(function (p) { var n = norm(p); return n && t.some(function (w) { return n.indexOf(w) === 0; }) ? "<mark>" + esc(p) + "</mark>" : esc(p); }).join("");
@@ -56,7 +84,11 @@
   function draw() {
     var q = input.value;
     var items, head;
-    if (norm(q)) { items = find(q); head = items.length ? "" : '<p class="ds-sr-empty">No player or team matches “' + esc(q) + "”.</p>"; }
+    if (norm(q)) {
+      var here = find(q), far = findOther(q);
+      items = here.concat(far);
+      head = here.length ? "" : '<p class="ds-sr-empty">' + (far.length ? "No one in this hub matches “" + esc(q) + "”." : "No player or team matches “" + esc(q) + "”.") + "</p>";
+    }
     else {
       var byKey = {}; idx.forEach(function (e) { byKey[e.x.kind + ":" + e.x.id] = e.x; });
       items = recent().map(function (r) { return byKey[r.kind + ":" + r.id]; }).filter(Boolean);
@@ -65,9 +97,9 @@
     shown = items; cur = 0;
     var lastKind = null;
     list.innerHTML = head + items.map(function (x, i) {
-      var lbl = norm(q) && x.kind !== lastKind ? '<p class="ds-sr-lbl">' + (x.kind === "t" ? "Teams" : "Players") + "</p>" : "";
+      var lbl = norm(q) && x.kind !== lastKind ? '<p class="ds-sr-lbl">' + (x.kind === "t" ? "Teams" : x.kind === "o" ? "Other hubs" : "Players") + "</p>" : "";
       lastKind = x.kind;
-      return lbl + '<div class="ds-sr" role="option" id="ds-sr-' + i + '" data-i="' + i + '" aria-selected="' + (i === cur) + '"><span class="ds-sr-pic">' + (cfg.pic ? cfg.pic(x, 32) : "") + '</span><span class="ds-sr-txt"><b>' + (norm(q) ? hl(x.name, q) : esc(x.name)) + "</b><small>" + esc(x.sub || "") + "</small></span></div>";
+      return lbl + '<div class="ds-sr" role="option" id="ds-sr-' + i + '" data-i="' + i + '" aria-selected="' + (i === cur) + '"><span class="ds-sr-pic' + (x.kind === "o" ? " ds-sr-o" : "") + '">' + (x.kind === "o" ? '<i class="ds-sr-hub">' + esc(HUBS[x.k]) + "</i>" : cfg.pic ? cfg.pic(x, 32) : "") + '</span><span class="ds-sr-txt"><b>' + (norm(q) ? hl(x.name, q) : esc(x.name)) + "</b><small>" + esc(x.sub || "") + "</small></span></div>";
     }).join("");
     input.setAttribute("aria-activedescendant", items.length ? "ds-sr-0" : "");
   }
@@ -80,6 +112,7 @@
   }
   function pick(i) {
     var x = shown[i]; if (!x) return;
+    if (x.kind === "o") { close(); (cfg.go || function (u) { location.href = u; })("/" + x.k + "/?card=" + encodeURIComponent(x.id) + "&n=" + encodeURIComponent(x.name)); return; }
     remember(x); close();
     setTimeout(function () { cfg.open(x); }, 0);
   }
@@ -88,6 +121,7 @@
   function open(q) {
     if (!cfg) return;
     if (!idx || !idx.length) build();
+    loadOther();
     if (!dlg) {
       dlg = document.createElement("dialog"); dlg.className = "ds-srch"; dlg.setAttribute("aria-label", "Search");
       dlg.innerHTML = '<div class="ds-srch-box"><div class="ds-srch-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
@@ -148,6 +182,7 @@
       ".ds-sr-pic{width:32px;height:32px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%}.ds-sr-pic img{width:32px!important;height:32px!important;object-fit:contain}" +
       ".ds-sr-txt{min-width:0}.ds-sr-txt b{display:block;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-sr-txt small{display:block;margin-top:2px;font-size:13px;color:var(--muted,#6b7280)}" +
       ".ds-sr mark{background:none;color:inherit;font-weight:800}" +
+      ".ds-sr-pic.ds-sr-o{width:44px;border-radius:0;overflow:visible}.ds-sr-hub{font:800 9.5px/1 var(--body,inherit);font-style:normal;letter-spacing:.03em;color:var(--muted,#6b7280);border:1px solid var(--rule,#d5d9e0);border-radius:6px;padding:5px 4px;min-width:34px;text-align:center}" +
       "@media (max-width:640px){.ds-srch-box{width:100%;height:100%;max-height:none;margin:0;border-radius:0}.ds-srch-in input{font-size:17px}}";
     document.head.appendChild(st);
   }

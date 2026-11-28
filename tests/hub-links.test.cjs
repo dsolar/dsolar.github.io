@@ -39,6 +39,40 @@ test("a link without a name, or a hub opened plainly, never opens the search box
   }
 });
 
+test("a hub's search also finds players in the other five hubs and sends you to their cards", async () => {
+  const w = page("https://davidsolar.dev/nba/");
+  w.fetch = async (url) => { const f = String(url).replace(/^\//, ""); return fs.existsSync(path.join(ROOT, f)) ? { ok: true, json: async () => JSON.parse(read(f)) } : { ok: false }; };
+  w.eval(read("assets/search.js"));
+  const rows = JSON.parse(read("fantasy-kit/data/search.json")).players;
+  const qb = rows.find((r) => r[0] === "nfl" && r[4] === "QB"), hoop = rows.find((r) => r[0] === "nba");
+  const went = [], opened = [];
+  w.Search.mount({ sport: "nba", index: () => [{ id: hoop[1], kind: "p", name: hoop[2] }], open: (x) => opened.push(x.id), go: (u) => went.push(u) });
+  w.Search.open();
+  await new Promise((r) => setTimeout(r, 30));
+  const dlg = w.document.querySelector("dialog.ds-srch"), input = dlg.querySelector("input"), type = (v) => { input.value = v; input.dispatchEvent(new w.Event("input")); };
+  type(qb[2]);
+  const labels = () => [...dlg.querySelectorAll(".ds-sr-lbl")].map((x) => x.textContent), names = () => [...dlg.querySelectorAll(".ds-sr b")].map((x) => x.textContent);
+  assert.deepEqual(labels(), ["Other hubs"]);
+  assert.ok(names().includes(qb[2]));
+  assert.match(dlg.querySelector(".ds-sr small").textContent, /^NFL · QB/);
+  assert.match(dlg.querySelector(".ds-sr-empty").textContent, /No one in this hub matches/);
+  input.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter" }));
+  assert.deepEqual(went, [`/nfl/?card=${encodeURIComponent(qb[1])}&n=${encodeURIComponent(qb[2])}`]);
+  // this hub's own players never repeat under "Other hubs", and two letters aren't enough to search everything
+  w.Search.open(hoop[2]);
+  assert.deepEqual(labels().filter((x) => x === "Other hubs" ).length <= 1 && names()[0], hoop[2]);
+  assert.ok(![...dlg.querySelectorAll(".ds-sr")].some((r) => /^NBA ·/.test(r.querySelector("small").textContent)));
+  type(qb[2].slice(0, 2));
+  assert.ok(!labels().includes("Other hubs"));
+  // a college hub's key differs from Draft Lab's: its own sport is still left out
+  const c = page("https://davidsolar.dev/cbb/"); c.fetch = w.fetch; c.eval(read("assets/search.js"));
+  c.Search.mount({ sport: "ncaab", index: () => [], open() {} }); c.Search.open();
+  await new Promise((r) => setTimeout(r, 30));
+  const cb = rows.find((r) => r[0] === "cbb"), ci = c.document.querySelector("dialog.ds-srch input");
+  ci.value = cb[2]; ci.dispatchEvent(new c.Event("input"));
+  assert.ok(![...c.document.querySelectorAll(".ds-sr small")].some((x) => /^NCAAB ·/.test(x.textContent)));
+});
+
 test("Draft Lab's card: recent games in Overview and a link to the player's hub", () => {
   const w = page("https://davidsolar.dev/fantasy/mock/");
   for (const f of ["fantasy-kit/nav.js", "fantasy-kit/sports.js", "fantasy-kit/value.js", "fantasy-kit/draft.js", "assets/faces.js", "assets/pcard.js", "fantasy-kit/ui.js"]) w.eval(read(f));
