@@ -1,5 +1,5 @@
 # CBB Hub
-Men's Division I at /cbb/. A buildless hub on the shared hub styles (../mlb/hub.css) like the MLB, NBA, NFL and NHL hubs.
+Men's Division I at /cbb/. A buildless hub on the shared hub styles (../assets/hub.css) like the MLB, NBA, NFL and NHL hubs.
 
 Sections: Today (a line, total, win probability and watchability score on every game), Ratings (sortable table plus an offense-vs-defense chart), Matchup (spread machine for any two teams and court), Conferences, Teams, Players, Naismith Watch, Prospects (NBA Big Board college players), Bracket and How it works.
 
