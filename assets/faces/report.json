@@ -373,7 +373,7 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimovic"
+    "Stefan Joksimović"
    ],
    "noPhoto": [
     "A.J. Williams",
@@ -415,13 +415,14 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
+    "Stefan Joksimović",
     "Tony Bryant"
    ]
   },
   "ncaaf": {
-   "registry": 221,
-   "shown": 228,
-   "found": 221,
+   "registry": 228,
+   "shown": 235,
+   "found": 228,
    "missing": [
     "Tae Johnson"
    ],
