@@ -2948,11 +2948,24 @@
     }, 250);
 
     document.body.classList.add("fk-room");
+    // Back from another tab or app while a draft with other people ran on: one line on what you missed. (A solo mock
+    // pauses when you leave, so it has nothing to report.)
+    let awayAt = null;
+    const onVis = () => {
+      const made = F.made(D());
+      if (document.hidden) { awayAt = made.length; return; }
+      if (awayAt == null) return;
+      const n = made.length - awayAt; awayAt = null;
+      if (n < 1) return;
+      const pk = made[made.length - 1], p = pk && ctx.byId[pk.pid], t = pk && team(pk.team);
+      toast(`While you were away: ${n} pick${n === 1 ? "" : "s"}${p && t ? `. Latest: ${p.n} to ${isMe(t) ? "you" : t.name}` : ""}.`);
+    };
+    document.addEventListener("visibilitychange", onVis);
     render();
     lastSig = sig();
     // your board from your account (another device's edits), for the Mine column
     myBoard.sync(sport.key).then((ch) => { if (ch && !dialogOpen()) render(); });
-    return { render, stop: () => { clearInterval(timer); document.body.classList.remove("fk-room"); }, get ctx() { return ctx; }, refresh: () => { refresh(); render(); }, ui };
+    return { render, stop: () => { clearInterval(timer); document.removeEventListener("visibilitychange", onVis); document.body.classList.remove("fk-room"); }, get ctx() { return ctx; }, refresh: () => { refresh(); render(); }, ui };
   }
 
   /* ---------- lineup builder ---------- */

@@ -87,7 +87,8 @@
     if (norm(q)) {
       var here = find(q), far = findOther(q);
       items = here.concat(far);
-      head = here.length ? "" : '<p class="ds-sr-empty">' + (far.length ? "No one in this hub matches “" + esc(q) + "”." : "No player or team matches “" + esc(q) + "”.") + "</p>";
+      // a page that belongs to no one hub (My teams: cfg.everywhere) has only the all-hubs list, so no "not in this hub" line
+      head = here.length || (cfg.everywhere && far.length) ? "" : '<p class="ds-sr-empty">' + (far.length ? "No one in this hub matches “" + esc(q) + "”." : cfg.everywhere ? (norm(q).length < 3 ? "Keep typing: three letters to search every hub." : "No player matches “" + esc(q) + "”.") : "No player or team matches “" + esc(q) + "”.") + "</p>";
     }
     else {
       var byKey = {}; idx.forEach(function (e) { byKey[e.x.kind + ":" + e.x.id] = e.x; });
@@ -97,7 +98,7 @@
     shown = items; cur = 0;
     var lastKind = null;
     list.innerHTML = head + items.map(function (x, i) {
-      var lbl = norm(q) && x.kind !== lastKind ? '<p class="ds-sr-lbl">' + (x.kind === "t" ? "Teams" : x.kind === "o" ? "Other hubs" : "Players") + "</p>" : "";
+      var lbl = norm(q) && x.kind !== lastKind ? '<p class="ds-sr-lbl">' + (x.kind === "t" ? "Teams" : x.kind === "o" && !cfg.everywhere ? "Other hubs" : "Players") + "</p>" : "";
       lastKind = x.kind;
       return lbl + '<div class="ds-sr" role="option" id="ds-sr-' + i + '" data-i="' + i + '" aria-selected="' + (i === cur) + '"><span class="ds-sr-pic' + (x.kind === "o" ? " ds-sr-o" : "") + '">' + (x.kind === "o" ? '<i class="ds-sr-hub">' + esc(HUBS[x.k]) + "</i>" : cfg.pic ? cfg.pic(x, 32) : "") + '</span><span class="ds-sr-txt"><b>' + (norm(q) ? hl(x.name, q) : esc(x.name)) + "</b><small>" + esc(x.sub || "") + "</small></span></div>";
     }).join("");
