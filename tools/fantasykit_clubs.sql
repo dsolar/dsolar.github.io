@@ -125,3 +125,110 @@ language sql stable security definer set search_path = public as $$
   where auth.uid() is not null and (s.user_id is not null or l.commish = auth.uid());
 $$;
 notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Cross-sport trades (fantasy-kit/xtrade.js): a package deal between two managers of an all-sport league, with
+-- players moving in two or more of its sports. Applied as the migration fk_cross_sport_trades.
+--
+-- The offer lives here; the players move in each sport's league. When the receiving manager accepts, their page runs
+-- each half through that league's own trade rules (roster limits, the deadline, locked players, the Hard Cap line)
+-- and saves it there, all halves or none. A cross-sport trade goes through on acceptance: no single league could
+-- judge half a deal, so it skips the leagues' veto windows, and every league's feed gets a post saying what moved.
+--
+-- legs: [{league, sport, give: [{id, n, pos}], get: [...], dropsFrom: [...], dropsTo: [...]}] from the offering
+-- manager's side: `give` is what they send in that sport, `get` what they receive.
+create table if not exists public.fk_club_trades (
+  id bigint generated always as identity primary key,
+  club text not null references public.fk_clubs(id) on delete cascade,
+  from_user uuid not null,
+  to_user uuid not null,
+  legs jsonb not null,
+  note text not null default '',
+  status text not null default 'pending' check (status in ('pending', 'accepting', 'done', 'rejected', 'cancelled', 'failed')),
+  why text not null default '',
+  created_at timestamptz not null default now(),
+  done_at timestamptz
+);
+alter table public.fk_club_trades enable row level security;     -- no policies: only the functions below touch it
+create index if not exists fk_club_trades_club on public.fk_club_trades (club, created_at desc);
+
+-- offer one: to another manager (by their key from fk_club), in two or more of the club's leagues where both have a team
+create or replace function public.fk_club_trade_offer(p_club text, p_to text, p_legs jsonb, p_note text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); c fk_clubs; other uuid; n int; new_id bigint; leg jsonb; s fk_seats; mine text; lg fk_leagues;
+begin
+  if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
+  select * into c from fk_clubs where id = p_club;
+  if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
+  select distinct s2.user_id into other from fk_seats s2 join fk_leagues l on l.id = s2.league where l.club = c.id and not s2.co and md5(s2.user_id::text || c.id) = p_to limit 1;
+  if other is null or other = uid then return jsonb_build_object('error', 'Pick another manager in this league.'); end if;
+  if jsonb_typeof(p_legs) <> 'array' then return jsonb_build_object('error', 'Add players in at least two sports.'); end if;
+  n := jsonb_array_length(p_legs);
+  if n < 2 or n > 6 then return jsonb_build_object('error', 'A cross-sport trade has players in at least two sports.'); end if;
+  if octet_length(p_legs::text) > 30000 then return jsonb_build_object('error', 'That trade is too big.'); end if;
+  if (select count(distinct x->>'league') from jsonb_array_elements(p_legs) x) <> n then return jsonb_build_object('error', 'One half per sport.'); end if;
+  for leg in select * from jsonb_array_elements(p_legs) loop
+    if not exists (select 1 from fk_leagues l where l.id = leg->>'league' and l.club = c.id and l.league is not null) then return jsonb_build_object('error', 'Every half has to be in one of this league''s sports that has drafted.'); end if;
+    if not exists (select 1 from fk_seats x where x.league = leg->>'league' and x.user_id = uid and not x.co) or not exists (select 1 from fk_seats x where x.league = leg->>'league' and x.user_id = other and not x.co) then
+      return jsonb_build_object('error', 'You both need a team in every sport in the trade.');
+    end if;
+    if coalesce(jsonb_array_length(leg->'give'), 0) + coalesce(jsonb_array_length(leg->'get'), 0) = 0 then return jsonb_build_object('error', 'Every sport in the trade needs at least one player.'); end if;
+  end loop;
+  if (select count(*) from fk_club_trades where from_user = uid and club = c.id and status = 'pending') >= 10 then return jsonb_build_object('error', 'You have 10 open offers. Cancel one first.'); end if;
+  insert into fk_club_trades (club, from_user, to_user, legs, note) values (c.id, uid, other, p_legs, fk_clean(p_note, 200)) returning id into new_id;
+  -- tell the other manager, by the same email alerts a league trade offer uses (if they have alerts on in that sport)
+  select * into lg from fk_leagues where id = p_legs->0->>'league';
+  select * into s from fk_seats where league = lg.id and user_id = other and not co limit 1;
+  select manager into mine from fk_seats where league = lg.id and user_id = uid and not co limit 1;
+  if s.notify then
+    insert into fk_outbox (league, team, kind, subject, body, data) values (lg.id, s.team, 'trade', fk_clean(c.name || ': a cross-sport trade offer from ' || coalesce(mine, 'a manager'), 120),
+      left(coalesce(mine, 'A manager') || ' offered you a trade across ' || n || ' sports in ' || c.name || '. Open the all-sport league to see it and answer.', 2000),
+      jsonb_build_object('url', 'https://davidsolar.dev/fantasy/leagues/?club=' || c.id));
+  end if;
+  return jsonb_build_object('ok', true, 'id', new_id);
+end $$;
+
+-- the club's cross-sport trades, newest first: its managers see all of them (they skip the veto window, so they're public)
+create or replace function public.fk_club_trades(p_club text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); c fk_clubs;
+begin
+  select * into c from fk_clubs where id = p_club;
+  if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
+  if uid is null or not (uid = c.commish or exists (select 1 from fk_seats s join fk_leagues l on l.id = s.league where l.club = c.id and s.user_id = uid)) then
+    return jsonb_build_object('error', 'Only this league''s managers can see its trades.');
+  end if;
+  return jsonb_build_object('ok', true, 'trades', coalesce((select jsonb_agg(x order by (x->>'at')::bigint desc) from (
+    select jsonb_build_object('id', t.id, 'from', md5(t.from_user::text || c.id), 'to', md5(t.to_user::text || c.id),
+      'fromName', (select s.manager from fk_seats s join fk_leagues l on l.id = s.league where l.club = c.id and s.user_id = t.from_user and not s.co order by l.sport limit 1),
+      'toName', (select s.manager from fk_seats s join fk_leagues l on l.id = s.league where l.club = c.id and s.user_id = t.to_user and not s.co order by l.sport limit 1),
+      'legs', t.legs, 'note', t.note, 'status', t.status, 'why', t.why,
+      'at', (extract(epoch from t.created_at) * 1000)::bigint, 'done', (extract(epoch from t.done_at) * 1000)::bigint,
+      'mine', case when t.from_user = uid then 'from' when t.to_user = uid then 'to' end) as x
+    from fk_club_trades t where t.club = c.id and (t.status in ('pending', 'accepting') or t.created_at > now() - interval '60 days')
+    order by t.created_at desc limit 40) q), '[]'::jsonb));
+end $$;
+
+-- move an offer along. The sender can cancel it while it's pending. The receiver can reject it, take it ('accepting',
+-- with p_legs carrying their drops, while their page saves each half), and then say how that ended: 'done', 'failed'
+-- (with why), or back to 'pending' if nothing was saved.
+create or replace function public.fk_club_trade_set(p_id bigint, p_status text, p_why text default '', p_legs jsonb default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); t fk_club_trades;
+begin
+  if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
+  select * into t from fk_club_trades where id = p_id for update;
+  if not found then return jsonb_build_object('error', 'No trade with that number.'); end if;
+  if p_status = 'cancelled' and t.from_user = uid and t.status = 'pending' then null;
+  elsif p_status = 'rejected' and t.to_user = uid and t.status = 'pending' then null;
+  elsif p_status = 'accepting' and t.to_user = uid and t.status in ('pending', 'accepting') then null;
+  elsif p_status in ('done', 'failed', 'pending') and t.to_user = uid and t.status = 'accepting' then null;
+  else return jsonb_build_object('error', case when t.status in ('pending', 'accepting') then 'That isn''t yours to change.' else 'That offer is no longer open.' end, 'status', t.status);
+  end if;
+  update fk_club_trades set status = p_status, why = fk_clean(p_why, 300),
+    legs = case when p_status = 'accepting' and jsonb_typeof(p_legs) = 'array' and octet_length(p_legs::text) <= 30000 and jsonb_array_length(p_legs) = jsonb_array_length(legs) then p_legs else legs end,
+    done_at = case when p_status in ('done', 'failed', 'rejected', 'cancelled') then now() else null end
+  where id = p_id;
+  return jsonb_build_object('ok', true, 'status', p_status);
+end $$;
+notify pgrst, 'reload schema';

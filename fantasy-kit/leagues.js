@@ -1394,7 +1394,8 @@
           <p class="ps">Everyone gets a team in every sport.</p></div>
         <ul class="cl-how ps"><li><b>Each sport is its own league.</b> It starts as head to head with a snake draft, and drafts when you open its draft room.</li>
           <li><b>One overall table.</b> With 10 managers, first place in a sport is worth 10 points, second 9, and so on down to 1. Most points across the sports wins.</li>
-          <li><b>One invite.</b> A friend who opens it gets a team in every sport.</li></ul>
+          <li><b>One invite.</b> A friend who opens it gets a team in every sport.</li>
+          <li><b>Trades across sports.</b> Each sport trades on its own, and two managers can also swap players in different sports as one deal.</li></ul>
         <p id="c-why" class="cl-why" role="alert">${esc(clubForm.why)}</p>
         <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn go" type="submit"${busy ? " disabled" : ""}>${busy ? "Making the leagues…" : "Make the leagues"}</button><button type="button" class="btn" data-a="list">Cancel</button></div>
       </div></form></div>`;
@@ -1486,7 +1487,153 @@
     return `<div class="su"><div class="nl-band lg-band dl-band"><div class="nl-bi"><span class="dl-eyebrow">All-sport league</span><h1 class="disp">${esc(v.name)}</h1>
         <p class="dl-lede">${esc(lgs.map((lg) => sportShort(lg.sport)).join(", "))}. ${n} managers, one table.</p>
         <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn" href="/fantasy/leagues/">My leagues</a></div></div></div>
-      ${inv}${table}${cards}</div>`;
+      ${inv}${table}<div id="xt">${xtHtml(v)}</div>${cards}</div>`;
+  }
+
+  /* ---------- Cross-sport trades (fantasy-kit/xtrade.js; tools/fantasykit_clubs.sql keeps the offers) ----------
+     A package deal between two managers with players in two or more of the group's sports. The offer lives with the
+     all-sport league; when it's accepted, each sport's half runs through that league's own trade rules and is saved
+     there, all of them or none. It goes through on acceptance (no single league could vote on half a deal). */
+  const X = () => window.FK.xtrade;
+  const xt = { v: null, trades: null, err: "", build: null, take: null, lgs: {}, busy: "" };
+  const xtMe = () => xt.v && xt.v.me;
+  const xtLive = () => ((xt.v && xt.v.leagues) || []).filter((lg) => lg.phase === "season");
+  const xtSeat = (lg, key) => (lg.seats || []).find((st) => st.key === key);
+  // the sports two managers can trade in: drafted, and both have a team
+  const xtShared = (key) => xtLive().filter((lg) => xtSeat(lg, xtMe()) && xtSeat(lg, key)).sort((a, b) => Object.keys(S.ALL).indexOf(a.sport) - Object.keys(S.ALL).indexOf(b.sport));
+  const xtTeams = (trade) => (leagueId) => { const lg = (xt.v.leagues || []).find((x) => x.id === leagueId); return { from: xtSeat(lg, trade.from).team, to: xtSeat(lg, trade.to).team }; };
+  const xtPlayer = (lg, id) => { const q = lg.ctx.byId[id] || {}; return { id, n: q.n || "Player", pos: (q.pos || []).join("/"), t: q.t || "" }; };
+  const xtDraw = () => { const el = $("#xt"); if (el && xt.v) el.innerHTML = xtHtml(xt.v); };
+  async function xtLoad() {
+    const r = await C.rpc("fk_club_trades", { p_club: xt.v.id }).catch((e) => ({ error: e.message }));
+    if (r && r.ok) { xt.trades = r.trades || []; xt.err = ""; } else { xt.trades = xt.trades || []; xt.err = (r && r.error) || "Couldn't load the trades."; }
+    xtDraw();
+  }
+  const xtWhen = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const xtNames = (list) => list.map((q) => `<b>${esc(q.n)}</b>${q.pos ? ` <small>${esc(q.pos)}${q.t ? ", " + esc(q.t) : ""}</small>` : ""}`).join(", ");
+  function xtLegs(t) {
+    return `<ul class="xt-legs">${t.legs.map((g) => `<li><span class="xt-sp">${icon(g.sport, "sp-ic")}${esc(sportShort(g.sport))}</span><span class="xt-mv">${[(g.give || []).length ? `${esc(t.fromName)} sends ${xtNames(g.give)}` : "", (g.get || []).length ? `${esc(t.toName)} sends ${xtNames(g.get)}` : ""].filter(Boolean).join("<br>")}${
+      (g.dropsFrom || []).length ? `<br><small>${esc(t.fromName)} drops ${esc(g.dropsFrom.map((q) => q.n).join(", "))}</small>` : ""}${(g.dropsTo || []).length ? `<br><small>${esc(t.toName)} drops ${esc(g.dropsTo.map((q) => q.n).join(", "))}</small>` : ""}</span></li>`).join("")}</ul>`;
+  }
+  function xtCard(t) {
+    const LABEL = { pending: "Open", accepting: "Going through", done: "Done", rejected: "Declined", cancelled: "Cancelled", failed: "Didn't go through" };
+    const taking = xt.take && xt.take.id === t.id ? xt.take : null, busy = xt.busy === "t" + t.id;
+    let act = "";
+    if (taking) act = xtTake(t, taking);
+    else if (t.status === "pending" && t.mine === "to") act = `<div class="row xt-act"><button type="button" class="btn go" data-xa="accept" data-id="${t.id}"${busy ? " disabled" : ""}>${busy ? "Checking the rosters…" : "Accept"}</button><button type="button" class="btn" data-xa="reject" data-id="${t.id}"${busy ? " disabled" : ""}>Decline</button></div>`;
+    else if (t.status === "pending" && t.mine === "from") act = `<div class="row xt-act"><span class="ps">Waiting on ${esc(t.toName)}.</span><button type="button" class="btn" data-xa="cancel" data-id="${t.id}">Cancel the offer</button></div>`;
+    else if (t.status === "accepting" && t.mine === "to") act = `<div class="row xt-act"><span class="ps">This one was interrupted partway.</span><button type="button" class="btn go" data-xa="accept" data-id="${t.id}"${busy ? " disabled" : ""}>${busy ? "Finishing…" : "Finish it"}</button></div>`;
+    return `<article class="xt-card st-${esc(t.status)}"><header><b>${esc(t.fromName)} and ${esc(t.toName)}</b><span class="xt-st">${LABEL[t.status] || esc(t.status)}</span><small>${xtWhen(t.done || t.at)}</small></header>
+      ${xtLegs(t)}${t.note ? `<p class="xt-note">"${esc(t.note)}"</p>` : ""}${t.why && t.status !== "done" ? `<p class="xt-why">${esc(t.why)}</p>` : ""}${act}</article>`;
+  }
+  // accepting: the drops the receiving manager owes, sport by sport, then the go-ahead
+  function xtTake(t, k) {
+    const parts = t.legs.map((g) => {
+      const lg = xt.lgs[g.league], n = k.need[g.league] || 0;
+      if (!n || !lg) return "";
+      const team = xtTeams(t)(g.league).to, G = window.FK.league, got = X().ids(g.get), picked = k.drops[g.league] || [];
+      const pool = lg.L.rosters[team].filter((id) => !got.includes(id) && lg.ctx.byId[id]).sort((a, b) => G.pValue(lg.ctx, a) - G.pValue(lg.ctx, b));
+      return `<fieldset class="xt-drop"><legend>${esc(sportShort(g.sport))}: pick ${n} to drop <small>${picked.length} of ${n}</small></legend>${pool.map((id) => { const q = xtPlayer(lg, id); return `<label><input type="checkbox" data-xtake="${esc(g.league)}" value="${esc(id)}"${picked.includes(id) ? " checked" : ""}>${esc(q.n)} <small>${esc(q.pos)}</small></label>`; }).join("")}</fieldset>`;
+    }).join("");
+    const short = t.legs.some((g) => (k.drops[g.league] || []).length < (k.need[g.league] || 0)), busy = xt.busy === "t" + t.id;
+    return `<div class="xt-take">${parts}${k.why ? `<p class="cl-why" role="alert">${esc(k.why)}</p>` : ""}
+      <p class="ps">This goes through as soon as you confirm: every sport's half, or none. There is no veto window.</p>
+      <div class="row xt-act"><button type="button" class="btn go" data-xa="confirm" data-id="${t.id}"${short || busy ? " disabled" : ""}>${busy ? "Making the trade…" : "Confirm the trade"}</button><button type="button" class="btn" data-xa="untake"${busy ? " disabled" : ""}>Not now</button></div></div>`;
+  }
+  function xtBuilder() {
+    const b = xt.build, others = [];
+    for (const lg of xtLive()) for (const st of lg.seats || []) if (st.key !== xtMe() && !others.some((o) => o.key === st.key) && xtShared(st.key).length >= 2) others.push({ key: st.key, name: st.manager });
+    const pick = `<div class="fl"><div class="fl-l"><label for="xt-to">Trade with</label></div><select id="xt-to"><option value="">Pick a manager</option>${others.map((o) => `<option value="${esc(o.key)}"${o.key === b.to ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</select></div>`;
+    if (!others.length) return `<div class="xt-build"><p class="ps" style="margin:0">A cross-sport trade needs another manager who has a team in at least two sports that have drafted.</p><div class="row xt-act"><button type="button" class="btn" data-xa="close">Close</button></div></div>`;
+    if (!b.to) return `<div class="xt-build">${pick}<div class="row xt-act"><button type="button" class="btn" data-xa="close">Cancel</button></div></div>`;
+    if (b.loading) return `<div class="xt-build">${pick}<p class="ps">Loading the rosters…</p></div>`;
+    const G = window.FK.league, other = others.find((o) => o.key === b.to) || { name: "them" };
+    const sports = xtShared(b.to).map((meta) => {
+      const lg = xt.lgs[meta.id]; if (!lg) return "";
+      const mine = xtSeat(meta, xtMe()).team, theirs = xtSeat(meta, b.to).team, sel = b.sel[meta.id] || (b.sel[meta.id] = { give: [], get: [], drop: [] });
+      const col = (team, kind, picked, title) => `<fieldset class="xt-col"><legend>${title}</legend>${lg.L.rosters[team].filter((id) => lg.ctx.byId[id]).sort((x, y) => G.pValue(lg.ctx, y) - G.pValue(lg.ctx, x)).map((id) => { const q = xtPlayer(lg, id); return `<label><input type="checkbox" data-xsel="${kind}" data-lg="${esc(meta.id)}" value="${esc(id)}"${picked.includes(id) ? " checked" : ""}><span>${esc(q.n)}</span><small>${esc(q.pos)}${q.t ? ", " + esc(q.t) : ""}</small></label>`; }).join("")}</fieldset>`;
+      const need = sel.give.length || sel.get.length ? X().need(Object.assign({}, lg, { from: mine, to: theirs }), sel).from : 0;
+      sel.drop = sel.drop.filter((id) => lg.L.rosters[mine].includes(id) && !sel.give.includes(id)).slice(0, need);
+      const drops = need ? `<fieldset class="xt-drop"><legend>Your roster would be ${need} over: pick ${need} to drop <small>${sel.drop.length} of ${need}</small></legend>${lg.L.rosters[mine].filter((id) => !sel.give.includes(id) && lg.ctx.byId[id]).sort((x, y) => G.pValue(lg.ctx, x) - G.pValue(lg.ctx, y)).map((id) => { const q = xtPlayer(lg, id); return `<label><input type="checkbox" data-xsel="drop" data-lg="${esc(meta.id)}" value="${esc(id)}"${sel.drop.includes(id) ? " checked" : ""}>${esc(q.n)} <small>${esc(q.pos)}</small></label>`; }).join("")}</fieldset>` : "";
+      return `<section class="xt-sport"><h3>${icon(meta.sport, "sp-ic")}${esc(sportShort(meta.sport))}</h3><div class="xt-cols">${col(mine, "give", sel.give, "You send")}${col(theirs, "get", sel.get, `${esc(other.name)} sends`)}</div>${drops}</section>`;
+    }).join("");
+    const used = Object.values(b.sel).filter((x) => x.give.length + x.get.length > 0).length;
+    return `<div class="xt-build">${pick}${sports}
+      <div class="fl"><div class="fl-l"><label for="xt-note">A note <small>optional</small></label></div><input id="xt-note" type="text" maxlength="200" value="${esc(b.note)}"></div>
+      <p class="ps">Pick players in at least two sports. ${esc(other.name)} gets the offer; if they accept, every sport's half goes through at once, with no veto window.</p>
+      ${b.why ? `<p class="cl-why" role="alert">${esc(b.why)}</p>` : ""}
+      <div class="row xt-act"><button type="button" class="btn go" data-xa="send"${used < 2 || xt.busy === "send" ? " disabled" : ""}>${xt.busy === "send" ? "Checking it…" : "Send the offer"}</button><button type="button" class="btn" data-xa="close">Cancel</button></div></div>`;
+  }
+  function xtHtml(v) {
+    if (xt.v !== v) { xt.v = v; if (xt.trades == null) setTimeout(xtLoad, 0); }
+    if (xtLive().length < 2) return "";                     // nothing to trade across until two sports have drafted
+    const list = xt.trades || [], open = list.filter((t) => t.status === "pending" || t.status === "accepting"), past = list.filter((t) => !open.includes(t)).slice(0, 8);
+    const body = xt.build ? xtBuilder() : `${xt.err ? `<p class="cl-why">${esc(xt.err)}</p>` : ""}${xt.trades == null ? `<p class="ps" style="margin:0">Loading…</p>` : !list.length ? `<p class="ps" style="margin:0">None yet. Send a basketball player one way and a football player the other: both halves go through together, or neither does.</p>` : ""}
+      ${open.map(xtCard).join("")}${past.length ? `<details class="xt-past"${open.length ? "" : " open"}><summary>Earlier trades (${past.length})</summary>${past.map(xtCard).join("")}</details>` : ""}`;
+    return `<div class="card xt"><div class="hd"><h2>Cross-sport trades</h2>${xt.build ? "" : `<button type="button" class="btn go" data-xa="new">Propose a trade</button>`}</div><div class="bd">${body}</div></div>`;
+  }
+  // open the leagues a trade touches (or two managers share), fresh each time: rosters move
+  async function xtOpen(metas) { for (const m of metas) xt.lgs[m.id] = await X().open(m.id); }
+  async function xtAct(k, el) {
+    const id = el.dataset.id ? Number(el.dataset.id) : null, t = id != null ? (xt.trades || []).find((x) => x.id === id) : null;
+    const set = (status, why, legs) => C.rpc("fk_club_trade_set", { p_id: id, p_status: status, p_why: why || "", p_legs: legs || null }).catch((e) => ({ error: e.message }));
+    if (k === "new") { xt.build = { to: "", sel: {}, note: "", why: "", loading: false }; xt.take = null; return xtDraw(); }
+    if (k === "close") { xt.build = null; return xtDraw(); }
+    if (k === "untake") { xt.take = null; return xtDraw(); }
+    if (k === "cancel" || k === "reject") { const r = await set(k === "cancel" ? "cancelled" : "rejected"); if (!r || r.error) U.toast((r && r.error) || "Couldn't do that.", true); return xtLoad(); }
+    if (k === "send") {
+      const b = xt.build; b.why = ""; b.note = ($("#xt-note") || {}).value || "";
+      const metas = xtShared(b.to).filter((m) => { const x = b.sel[m.id]; return x && x.give.length + x.get.length > 0; });
+      xt.busy = "send"; xtDraw();
+      try {
+        const legs = [];
+        for (const m of metas) {
+          const lg = xt.lgs[m.id], x = b.sel[m.id], mine = xtSeat(m, xtMe()).team, theirs = xtSeat(m, b.to).team;
+          const leg = { league: m.id, sport: m.sport, give: x.give.map((q) => xtPlayer(lg, q)), get: x.get.map((q) => xtPlayer(lg, q)), dropsFrom: x.drop.map((q) => xtPlayer(lg, q)), dropsTo: [] };
+          // would it go through? (their drops come when they accept, so "they have to drop" isn't a no)
+          const c = X().check(Object.assign({}, lg, { from: mine, to: theirs }), leg, Date.now());
+          if (!c.ok && !c.needDrops) throw new Error(`${sportShort(m.sport)}: ${c.why}.`);
+          legs.push(leg);
+        }
+        const r = await C.rpc("fk_club_trade_offer", { p_club: xt.v.id, p_to: b.to, p_legs: legs, p_note: b.note });
+        if (!r || r.error) throw new Error((r && r.error) || "Couldn't send the offer.");
+        xt.build = null; xt.busy = ""; U.toast("Offer sent."); return xtLoad();
+      } catch (e) { xt.busy = ""; b.why = e.message; return xtDraw(); }
+    }
+    if (!t) return;
+    if (k === "accept") {
+      xt.busy = "t" + id; xtDraw();
+      try {
+        await xtOpen(t.legs.map((g) => ({ id: g.league })));
+        const need = {}, drops = {};
+        for (const g of t.legs) { const lg = xt.lgs[g.league]; need[g.league] = lg.L.trades.some((x) => x.xs === id && x.status === "accepted") ? 0 : X().need(Object.assign({}, lg, xtTeams(t)(g.league)), g).to; drops[g.league] = X().ids(g.dropsTo).slice(0, need[g.league]); }
+        xt.take = { id, need, drops, why: "" };
+      } catch (e) { U.toast(e.message, true); }
+      xt.busy = ""; return xtDraw();
+    }
+    if (k === "confirm") {
+      const take = xt.take;
+      const legs = t.legs.map((g) => Object.assign({}, g, { dropsTo: (take.drops[g.league] || []).map((q) => xtPlayer(xt.lgs[g.league], q)) }));
+      xt.busy = "t" + id; take.why = ""; xtDraw();
+      const trade = Object.assign({}, t, { legs }), line = X().words(legs, t.fromName, t.toName);
+      const note = `Cross-sport trade in ${xt.v.name}. ${line}`.slice(0, 300);
+      const hold = await set("accepting", "", legs);
+      if (!hold || hold.error) { xt.busy = ""; take.why = (hold && hold.error) || "Couldn't start the trade."; xtDraw(); return xtLoad(); }
+      let r;
+      try {
+        r = await X().run(trade, xtTeams(t), { note, events: (lg) => [{ team: lg.from, kind: "trade", subject: `${xt.v.name}: your cross-sport trade with ${t.toName} went through`, body: line + "." }] });
+      } catch (e) { r = { ok: false, why: e.message }; }
+      if (r.ok) {
+        await set("done");
+        for (const g of legs) C.rpc("fk_post", { p_id: g.league, p_body: `Cross-sport trade in ${xt.v.name}: ${line}.`.slice(0, 500) }).catch(() => null);
+        xt.take = null; xt.busy = ""; xt.trades = null; U.toast("Trade made.");
+        return render();                                        // the table and the rosters moved
+      }
+      await set(r.partial ? "failed" : "pending", r.partial ? r.why : "");
+      xt.busy = ""; take.why = r.why + (r.partial ? "" : " Nothing was changed.");
+      if (r.partial) xt.take = null;
+      return xtLoad();
+    }
   }
   // the invite: a name, and you have a team in every sport
   function clubJoinCard(v) {
@@ -1690,7 +1837,26 @@
       el.style.setProperty("--pct", `${((el.value - el.min) / (el.max - el.min || 1)) * 100}%`);
     } else if (el.id === "n-name") { const t = $("#tk-name"); if (t) t.textContent = el.value || "Your league"; }
   });
-  app.addEventListener("change", (e) => {
+  app.addEventListener("change", async (e) => {
+    // the cross-sport trade builder: who with, which players, which drops
+    if (e.target.id === "xt-to" && xt.build) {
+      const b = xt.build; b.to = e.target.value; b.sel = {}; b.why = "";
+      if (b.to) { b.loading = true; xtDraw(); try { await xtOpen(xtShared(b.to)); } catch (err) { b.why = err.message; b.to = ""; } b.loading = false; }
+      return xtDraw();
+    }
+    if (e.target.dataset.xsel && xt.build) {
+      const sel = xt.build.sel[e.target.dataset.lg] || (xt.build.sel[e.target.dataset.lg] = { give: [], get: [], drop: [] }), list = sel[e.target.dataset.xsel], id = e.target.value, at = list.indexOf(id);
+      const note = $("#xt-note"); if (note) xt.build.note = note.value;
+      if (e.target.checked && at < 0) list.push(id); else if (!e.target.checked && at >= 0) list.splice(at, 1);
+      const y = scrollY; xtDraw(); scrollTo(0, y);
+      return;
+    }
+    if (e.target.dataset.xtake && xt.take) {
+      const lgid = e.target.dataset.xtake, list = xt.take.drops[lgid] || (xt.take.drops[lgid] = []), id = e.target.value, at = list.indexOf(id);
+      if (e.target.checked && at < 0) { if (list.length >= (xt.take.need[lgid] || 0)) list.shift(); list.push(id); } else if (!e.target.checked && at >= 0) list.splice(at, 1);
+      const y = scrollY; xtDraw(); scrollTo(0, y);
+      return;
+    }
     if (e.target.id === "saved-rules" && e.target.value !== "") {
       grab(); const t = templates.get("all", []).filter((x) => x.rules && x.rules.sport === form.sport)[+e.target.value];
       if (t) try { const r = E.decode(JSON.stringify({ v: 1, rules: t.rules }), S), keep = { name: form.name, me: form.me, team: form.team }; for (const key of Object.keys(form)) delete form[key]; Object.assign(form, JSON.parse(JSON.stringify(FORM_DEFAULTS)), r, keep, { customize: true }); presetChoice = "custom"; templateNote = `Loaded ${t.name}. Every rule is editable.`; templateError = ""; render(); } catch (err) { U.toast(err.message, true); }
@@ -1724,6 +1890,8 @@
   // the hidden list arriving from another device (assets/account.js): redraw the list it changes
   window.addEventListener("dsolar:sync", (e) => { if (((e.detail && e.detail.keys) || []).includes(HID_KEY) && document.querySelector(".lg-manage")) render(); });
   document.addEventListener("click", async (e) => {
+    const xa = e.target.closest("[data-xa]");
+    if (xa) { xtAct(xa.dataset.xa, xa); return; }
     const cc = e.target.closest("[data-clubcopy]");
     if (cc) { const url = cc.dataset.clubcopy; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => U.toast("Invite link copied."), () => { const el = $(".cl-link"); if (el) { el.focus(); el.select(); } }); return; }
     const lh = e.target.closest("[data-lghide]");
