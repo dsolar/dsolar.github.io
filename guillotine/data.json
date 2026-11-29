@@ -4,14 +4,14 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T15:07:17Z",
+ "updated": "2026-11-29T15:22:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 146.47,
+   "proj": 146.07,
    "points": 81.0,
    "scores": [
     132.74,
@@ -299,7 +299,7 @@
        "rec_td": 7
       }
      },
-     "proj": 12.05,
+     "proj": 11.97,
      "rank": "TE2",
      "date": "2026-11-29",
      "next_proj": 11.3,
@@ -337,7 +337,7 @@
        "rush_td": 4
       }
      },
-     "proj": 12.96,
+     "proj": 12.9,
      "rank": "RB18",
      "date": "2026-11-29",
      "next_proj": 11.44
@@ -412,8 +412,8 @@
        "fum_lost": 2
       }
      },
-     "proj": 8.91,
-     "rank": "TE7",
+     "proj": 8.85,
+     "rank": "TE8",
      "date": "2026-11-29",
      "next_proj": 9.56
     },
@@ -577,7 +577,7 @@
     }
    ],
    "points_final": 81.0,
-   "best": 147.9,
+   "best": 147.8,
    "best_next": 142.2,
    "locked": 81.0,
    "locked_proj": 71.01,
@@ -587,7 +587,7 @@
    "name": "Love a Kittle Lamb & WhiteRice",
    "manager": "Daid B",
    "faab": 58,
-   "proj": 146.21,
+   "proj": 145.54,
    "points": 47.2,
    "scores": [
     135.46,
@@ -1037,8 +1037,8 @@
        "fum_lost": 4
       }
      },
-     "proj": 14.83,
-     "rank": "RB11",
+     "proj": 14.78,
+     "rank": "RB12",
      "date": "2026-11-29",
      "bye_next": true,
      "next_proj": 0.0,
@@ -1208,7 +1208,7 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 15,
-   "proj": 143.11,
+   "proj": 142.81,
    "points": 57.1,
    "scores": [
     111.28,
@@ -1428,41 +1428,39 @@
     },
     {
      "slot": "WR",
-     "name": "Drake London",
-     "nfl": "ATL",
+     "name": "Tetairoa McMillan",
+     "nfl": "CAR",
      "pos": "WR",
      "yahoo_actual": 0.0,
-     "game": "Sun 1:00 pm",
-     "opp": "@ MIN",
+     "game": "Mon 8:15 pm",
+     "opp": "@ TB",
      "season": {
       "g": 10,
       "wk": [
-       4.5,
-       6.9,
-       23.9,
-       12.1,
-       15.3,
-       10.2,
-       16.1,
-       1.3,
-       9.3,
-       13.9,
-       null
+       8.0,
+       12.6,
+       2.7,
+       38.2,
+       null,
+       11.6,
+       6.0,
+       8.8,
+       13.6,
+       5.0,
+       16.1
       ],
       "tot": {
-       "rush_att": 2,
-       "rush_yd": 4,
-       "rec": 50,
-       "rec_tgt": 80,
-       "rec_yd": 801,
-       "rec_td": 1
+       "rec": 55,
+       "rec_tgt": 87,
+       "rec_yd": 731,
+       "fum_lost": 1,
+       "rec_td": 4
       }
      },
-     "proj": 12.03,
-     "rank": "WR16",
-     "date": "2026-11-29",
-     "next_proj": 14.95,
-     "in_best": true
+     "proj": 11.63,
+     "rank": "WR19",
+     "date": "2026-11-30",
+     "next_proj": 10.88
     },
     {
      "slot": "TE",
@@ -1541,6 +1539,45 @@
     },
     {
      "slot": "Q/W/R/T",
+     "name": "Jayden Daniels",
+     "nfl": "WAS",
+     "pos": "QB",
+     "yahoo_actual": 0.0,
+     "game": "Sun 4:25 pm",
+     "opp": "@ ARI",
+     "season": {
+      "g": 8,
+      "wk": [
+       17.7,
+       14.7,
+       null,
+       null,
+       32.3,
+       21.0,
+       null,
+       15.0,
+       14.6,
+       22.8,
+       17.1
+      ],
+      "tot": {
+       "pass_yd": 1788,
+       "pass_td": 10,
+       "rush_att": 48,
+       "rush_yd": 335,
+       "rush_td": 2,
+       "fum_lost": 1,
+       "pass_int": 2
+      }
+     },
+     "proj": 21.27,
+     "rank": "QB3",
+     "date": "2026-11-29",
+     "next_proj": 22.37,
+     "in_best": true
+    },
+    {
+     "slot": "BN",
      "name": "Trevor Lawrence",
      "nfl": "JAX",
      "pos": "QB",
@@ -1575,6 +1612,44 @@
      "rank": "QB6",
      "date": "2026-11-29",
      "next_proj": 19.99
+    },
+    {
+     "slot": "BN",
+     "name": "Drake London",
+     "nfl": "ATL",
+     "pos": "WR",
+     "yahoo_actual": 0.0,
+     "game": "Sun 1:00 pm",
+     "opp": "@ MIN",
+     "season": {
+      "g": 10,
+      "wk": [
+       4.5,
+       6.9,
+       23.9,
+       12.1,
+       15.3,
+       10.2,
+       16.1,
+       1.3,
+       9.3,
+       13.9,
+       null
+      ],
+      "tot": {
+       "rush_att": 2,
+       "rush_yd": 4,
+       "rec": 50,
+       "rec_tgt": 80,
+       "rec_yd": 801,
+       "rec_td": 1
+      }
+     },
+     "proj": 12.03,
+     "rank": "WR16",
+     "date": "2026-11-29",
+     "next_proj": 14.95,
+     "in_best": true
     },
     {
      "slot": "BN",
@@ -1655,81 +1730,6 @@
     },
     {
      "slot": "BN",
-     "name": "Tetairoa McMillan",
-     "nfl": "CAR",
-     "pos": "WR",
-     "yahoo_actual": 0.0,
-     "game": "Mon 8:15 pm",
-     "opp": "@ TB",
-     "season": {
-      "g": 10,
-      "wk": [
-       8.0,
-       12.6,
-       2.7,
-       38.2,
-       null,
-       11.6,
-       6.0,
-       8.8,
-       13.6,
-       5.0,
-       16.1
-      ],
-      "tot": {
-       "rec": 55,
-       "rec_tgt": 87,
-       "rec_yd": 731,
-       "fum_lost": 1,
-       "rec_td": 4
-      }
-     },
-     "proj": 11.63,
-     "rank": "WR19",
-     "date": "2026-11-30",
-     "next_proj": 10.88
-    },
-    {
-     "slot": "BN",
-     "name": "Jayden Daniels",
-     "nfl": "WAS",
-     "pos": "QB",
-     "yahoo_actual": 0.0,
-     "game": "Sun 4:25 pm",
-     "opp": "@ ARI",
-     "season": {
-      "g": 8,
-      "wk": [
-       17.7,
-       14.7,
-       null,
-       null,
-       32.3,
-       21.0,
-       null,
-       15.0,
-       14.6,
-       22.8,
-       17.1
-      ],
-      "tot": {
-       "pass_yd": 1788,
-       "pass_td": 10,
-       "rush_att": 48,
-       "rush_yd": 335,
-       "rush_td": 2,
-       "fum_lost": 1,
-       "pass_int": 2
-      }
-     },
-     "proj": 21.27,
-     "rank": "QB3",
-     "date": "2026-11-29",
-     "next_proj": 22.37,
-     "in_best": true
-    },
-    {
-     "slot": "BN",
      "name": "Darren Waller",
      "nfl": "CAR",
      "pos": "TE",
@@ -1775,7 +1775,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 8,
-   "proj": 140.1,
+   "proj": 139.96,
    "points": 59.14,
    "scores": [
     95.18,
@@ -2027,7 +2027,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 13.43,
+     "proj": 13.41,
      "rank": "WR11",
      "date": "2026-11-29",
      "next_proj": 12.36,
@@ -2219,7 +2219,7 @@
        "fum_lost": 2
       }
      },
-     "proj": 15.25,
+     "proj": 15.21,
      "rank": "RB9",
      "date": "2026-11-29",
      "next_proj": 12.27,
@@ -2349,7 +2349,7 @@
     }
    ],
    "points_final": 59.14,
-   "best": 142.7,
+   "best": 142.6,
    "best_next": 139.6,
    "locked": 59.14,
    "locked_proj": 63.01,
@@ -3737,7 +3737,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T15:07:19Z",
+  "updated": "2026-11-29T15:22:24Z",
   "players": 3046,
   "unmatched": []
  }

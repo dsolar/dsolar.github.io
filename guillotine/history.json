@@ -8349,7 +8349,7 @@
       "pos": "TE",
       "nfl": "NYG",
       "slot": "TE",
-      "proj": 12.05,
+      "proj": 11.97,
       "pts": null
      },
      {
@@ -8357,7 +8357,7 @@
       "pos": "RB",
       "nfl": "CLE",
       "slot": "W/R/T",
-      "proj": 12.96,
+      "proj": 12.9,
       "pts": null
      },
      {
@@ -8373,7 +8373,7 @@
       "pos": "TE",
       "nfl": "CLE",
       "slot": "BN",
-      "proj": 8.91,
+      "proj": 8.85,
       "pts": null
      },
      {
@@ -8495,7 +8495,7 @@
       "pos": "RB",
       "nfl": "IND",
       "slot": "BN",
-      "proj": 14.83,
+      "proj": 14.78,
       "pts": null
      },
      {
@@ -8573,11 +8573,11 @@
       "pts": null
      },
      {
-      "n": "Drake London",
+      "n": "Tetairoa McMillan",
       "pos": "WR",
-      "nfl": "ATL",
+      "nfl": "CAR",
       "slot": "WR",
-      "proj": 12.03,
+      "proj": 11.63,
       "pts": null
      },
      {
@@ -8597,11 +8597,27 @@
       "pts": null
      },
      {
+      "n": "Jayden Daniels",
+      "pos": "QB",
+      "nfl": "WAS",
+      "slot": "Q/W/R/T",
+      "proj": 21.27,
+      "pts": null
+     },
+     {
       "n": "Trevor Lawrence",
       "pos": "QB",
       "nfl": "JAX",
-      "slot": "Q/W/R/T",
+      "slot": "BN",
       "proj": 20.78,
+      "pts": null
+     },
+     {
+      "n": "Drake London",
+      "pos": "WR",
+      "nfl": "ATL",
+      "slot": "BN",
+      "proj": 12.03,
       "pts": null
      },
      {
@@ -8618,22 +8634,6 @@
       "nfl": "JAX",
       "slot": "BN",
       "proj": 0,
-      "pts": null
-     },
-     {
-      "n": "Tetairoa McMillan",
-      "pos": "WR",
-      "nfl": "CAR",
-      "slot": "BN",
-      "proj": 11.63,
-      "pts": null
-     },
-     {
-      "n": "Jayden Daniels",
-      "pos": "QB",
-      "nfl": "WAS",
-      "slot": "BN",
-      "proj": 21.27,
       "pts": null
      },
      {
@@ -8691,7 +8691,7 @@
       "pos": "WR",
       "nfl": "NYG",
       "slot": "WR",
-      "proj": 13.43,
+      "proj": 13.41,
       "pts": null
      },
      {
@@ -8731,7 +8731,7 @@
       "pos": "RB",
       "nfl": "NYG",
       "slot": "BN",
-      "proj": 15.25,
+      "proj": 15.21,
       "pts": null
      },
      {
