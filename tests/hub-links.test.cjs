@@ -466,3 +466,26 @@ test("one sport order: the hubs' bar runs in the order Draft Lab uses", () => {
   const hubs = Function("return " + read("assets/hubswitch.js").match(/var HUBS = (\[[^\]]+\])/)[1])(), lab = Function("return " + read("fantasy/hub.js").match(/var ORDER = (\[[^\]]+\])/)[1])();
   assert.deepEqual(hubs, lab);
 });
+
+// Hiding a league (My leagues) keeps it off the "Your leagues, right now" strip everywhere that strip shows
+test("a hidden league stays off the leagues strip, and the strip stays away when every league is hidden", async () => {
+  const run = async (hidden) => {
+    const w = page("https://davidsolar.dev/fantasy/");
+    w.localStorage.setItem("fk-auth:session", JSON.stringify({ user: { id: "u1" } }));
+    if (hidden) w.localStorage.setItem("ds-hidden", JSON.stringify({ leagues: Object.fromEntries(hidden.map((id) => [id, 1])) }));
+    const add = w.document.head.appendChild.bind(w.document.head);
+    w.document.head.appendChild = (el) => { if (el.tagName !== "SCRIPT") return add(el); setTimeout(() => el.onload && el.onload(), 0); return el; };
+    w.FK = { sports: { leagueLogo: () => null, ALL: { mlb: { short: "MLB" }, cbb: { short: "NCAAB" } } },
+      cloud: { user: () => ({ id: "u1" }), rpc: async () => [{ id: "yoenis", name: "Wipe Yoenis", sport: "mlb", phase: "done", card: {} }, { id: "chal", name: "The Challenge", sport: "cbb", phase: "draft", card: {} }] } };
+    w.eval(read("fantasy-kit/home.js"));
+    const el = w.document.createElement("section"); el.hidden = true; w.document.body.appendChild(el);
+    await w.FK.home.mount(el);
+    return { hidden: el.hidden, names: [...el.querySelectorAll(".ym-m b")].map((b) => b.textContent) };
+  };
+  assert.deepEqual((await run(null)).names.sort(), ["The Challenge", "Wipe Yoenis"]);
+  assert.deepEqual((await run(["yoenis"])).names, ["The Challenge"]);
+  const none = await run(["yoenis", "chal"]);
+  assert.ok(none.hidden && !none.names.length);
+  const src = read("fantasy-kit/leagues.js");
+  assert.match(src, /const HID_KEY = "ds-hidden"/); assert.match(src, /data-lghide=/);
+});

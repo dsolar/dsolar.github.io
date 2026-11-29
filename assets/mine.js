@@ -69,7 +69,7 @@
     o = o || {};
     if (!session()) return Promise.resolve(false);
     paint(o);
-    return script("sports.js?v=20261121lg").then(function () { return script("value.js?v=20261124ij"); }).then(function () { return script("home.js?v=20261124manager"); })
+    return script("sports.js?v=20261121lg").then(function () { return script("value.js?v=20261124ij"); }).then(function () { return script("home.js?v=20261128hd"); })
       .then(function () { return window.FK && window.FK.home && o.leagues ? window.FK.home.mount(o.leagues) : null; })
       .then(function () { return pools(o.pools, o.max); })
       .then(function () {
