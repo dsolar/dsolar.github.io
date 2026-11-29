@@ -78,7 +78,7 @@ const CLUB = { ok: true, id: "CLUB1", name: "The Decathlon", teams: 3, open: 0, 
   { id: "C", name: "The Decathlon NHL", sport: "nhl", phase: "setup", card: { teams: 3, claimed: 2 }, seats: [seat(0, "kA", "Ann", {}), seat(1, "kB", "Dave", {})] }] };
 
 test("the overall table: first of N earns N, standings in progress count as they stand, and a sport with no result counts nothing", async () => {
-  const p = await boot("?club=CLUB1", (fn) => (fn === "fk_club" ? CLUB : fn === "fk_profile_me" ? { ok: true, name: "Dave" } : []));
+  const p = await boot("?club=CLUB1", (fn) => (fn === "fk_club" ? CLUB : fn === "fk_profile_me" ? { ok: true, name: "Dave" } : fn === "fk_club_trades" ? { ok: true, trades: [] } : []));
   await p.until(() => p.d.querySelector(".cl-t"));
   const rows = [...p.d.querySelectorAll(".cl-t tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent.replace(/\s+/g, " ").trim()));
   assert.deepEqual(rows, [
@@ -90,6 +90,9 @@ test("the overall table: first of N earns N, standings in progress count as they
   assert.match(p.d.querySelector(".cl-link").value, /^https:\/\/davidsolar\.dev\/fantasy\/leagues\/\?club=CLUB1&code=zzz$/, "the commissioner gets one invite link");
   assert.deepEqual([...p.d.querySelectorAll(".lgl a.lgc")].map((a) => a.getAttribute("href")), ["/fantasy/league/?id=A", "/fantasy/league/?id=B", "/fantasy/league/?id=C"], "each sport's league is one tap away");
   assert.match(p.text(p.d.querySelector(".lgl")), /Week 6 of 20.*Season over.*Draft room open, 2 of 3 teams claimed/);
+  // two of its sports have drafted, so cross-sport trades are offered
+  await p.until(() => /None yet/.test(p.text(p.d.querySelector(".xt"))));
+  assert.match(p.text(p.d.querySelector(".xt")), /Cross-sport trades\s*Propose a trade\s*None yet/);
   assert.deepEqual(p.errs, []);
   p.w.close();
 });

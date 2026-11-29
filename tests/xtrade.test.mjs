@@ -1,0 +1,87 @@
+// Cross-sport trades (fantasy-kit/xtrade.js): each sport's half runs through that league's own trade rules, with drops,
+// and a half that went through can be taken back
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+const require = createRequire(import.meta.url);
+const S = require('../fantasy-kit/sports.js'), V = require('../fantasy-kit/value.js'), F = require('../fantasy-kit/draft.js'), G = require('../fantasy-kit/league.js'), X = require('../fantasy-kit/xtrade.js');
+const T0 = Date.UTC(2026, 9, 20, 12, 0, 0);
+
+// a drafted league in season, as tests/fantasyleague.test.mjs makes one; the vetoes are on, to show a cross-sport half skips them
+function season(key, settings = {}) {
+  const data = JSON.parse(readFileSync(new URL(`../fantasy-kit/data/${key}.json`, import.meta.url), 'utf8'));
+  const sport = S.attach(Object.assign({}, S[key]), data);
+  const have = new Set(data.players.flatMap((p) => p.pos));
+  const lineup = sport.lineup.filter((s) => sport.slots[s] === '*' || sport.slots[s].some((x) => have.has(x)));
+  const players = data.players.map((p) => ({ ...p }));
+  V.evaluate(sport, players, { teams: 10, lineup });
+  const D = F.create({ sport, teams: 10, seed: 11, now: T0, lineup, botDelay: 0 });
+  const dctx = F.context(D, players, sport);
+  F.start(D, T0); F.tick(D, dctx, T0 + 1);
+  assert.equal(D.phase, 'done');
+  const L = G.create({ sport, draft: D, now: T0, start: T0, settings: Object.assign({ weeks: 10, playoffTeams: 4, tradeReview: 'vote' }, settings) });
+  return { id: key, name: key, sport: key, version: 1, L, ctx: G.context(L, players, sport), from: 2, to: 5 };
+}
+const P = (lg, id) => ({ id, n: lg.ctx.byId[id].n, pos: lg.ctx.byId[id].pos });
+const last = (lg, team, k = 1) => lg.L.rosters[team].slice(-k);
+
+test('a full roster needs a drop on the side that takes a player and gives none; with one, the half goes through at once', () => {
+  const nba = season('nba'), nfl = season('nfl');
+  const a = last(nba, nba.from)[0], b = last(nfl, nfl.to)[0];
+  // basketball: the offering manager sends one and gets none, so the other side ends one over
+  const legA = { league: 'nba', sport: 'nba', give: [P(nba, a)], get: [] }, legB = { league: 'nfl', sport: 'nfl', give: [], get: [P(nfl, b)] };
+  assert.deepEqual(X.need(nba, legA), { from: 0, to: 1 });
+  assert.deepEqual(X.need(nfl, legB), { from: 1, to: 0 });
+  const no = X.check(nba, legA, T0 + 1000);
+  assert.equal(no.ok, false); assert.equal(no.needDrops, 1);
+  assert.match(X.check(nfl, legB, T0 + 1000).why, /too many players: add a drop/);
+  assert.equal(nba.L.trades.length, 0, 'checking changes nothing');
+  // with a drop on each side that needs one
+  const dropA = nba.L.rosters[nba.to].find((x) => x !== a), dropB = nfl.L.rosters[nfl.from].find((x) => x !== b);
+  legA.dropsTo = [P(nba, dropA)]; legB.dropsFrom = [P(nfl, dropB)];
+  assert.equal(X.check(nba, legA, T0 + 1000).ok, true); assert.equal(X.check(nfl, legB, T0 + 1000).ok, true);
+  const size = [nba.L.rosters[nba.from].length, nba.L.rosters[nba.to].length];
+  const r = X.apply(nba, legA, T0 + 2000, 7, 'Cross-sport trade');
+  assert.equal(r.ok, true);
+  assert.ok(nba.L.rosters[nba.to].includes(a) && !nba.L.rosters[nba.from].includes(a), 'he changed teams');
+  assert.ok(!nba.L.rosters[nba.to].includes(dropA), 'the drop was made');
+  assert.deepEqual([nba.L.rosters[nba.from].length, nba.L.rosters[nba.to].length], [size[0] - 1, size[1]]);
+  const t = nba.L.trades.find((x) => x.xs === 7);
+  assert.equal(t.status, 'accepted', 'no veto window, even in a league that votes on trades');
+  assert.equal(nba.ctx.own[a], nba.to, 'the league as loaded is up to date');
+  assert.equal(X.apply(nfl, legB, T0 + 2000, 7, '').ok, true);
+  assert.ok(nfl.L.rosters[nfl.from].includes(b) && !nfl.L.rosters[nfl.from].includes(dropB));
+});
+
+test('the same trade run twice moves nobody twice, and a half can be taken back', () => {
+  const nba = season('nba');
+  const a = last(nba, nba.from)[0], b = last(nba, nba.to)[0];
+  const leg = { league: 'nba', sport: 'nba', give: [P(nba, a)], get: [P(nba, b)] };
+  assert.equal(X.apply(nba, leg, T0 + 1000, 9, '').ok, true);
+  const again = X.apply(nba, leg, T0 + 2000, 9, '');
+  assert.deepEqual(again, { ok: true, already: true });
+  assert.equal(nba.L.trades.filter((x) => x.xs === 9).length, 1);
+  assert.equal(X.undo(nba, 9, T0 + 3000).ok, true);
+  assert.ok(nba.L.rosters[nba.from].includes(a) && nba.L.rosters[nba.to].includes(b), 'both are back');
+  assert.deepEqual(X.undo(nba, 9, T0 + 4000), { ok: true, already: true }, 'nothing left to take back');
+});
+
+test("a league's own rules still say no: its deadline, a league with no trades, a player who isn't on that team, Hard Cap", () => {
+  const late = season('nfl', { deadline: 1 }); late.L.week = 3;
+  const a = last(late, late.from)[0], b = last(late, late.to)[0], leg = (lg, x, y) => ({ league: lg.id, sport: lg.sport, give: [P(lg, x)], get: [P(lg, y)] });
+  assert.match(X.check(late, leg(late, a, b), T0).why, /trade deadline was week 1/);
+  const off = season('nba', { trades: false });
+  assert.match(X.check(off, leg(off, last(off, 2)[0], last(off, 5)[0]), T0).why, /no trades/);
+  const nba = season('nba');
+  assert.match(X.check(nba, leg(nba, last(nba, 5)[0], last(nba, 2)[0]), T0).why, /isn't on/);
+  nba.L.settings.hardCap = { line: 1 };
+  assert.match(X.apply(nba, leg(nba, last(nba, 2)[0], last(nba, 5)[0]), T0, 3, '').why, /Hard Cap/);
+  assert.equal(nba.L.trades.length, 0, 'a refused half leaves no offer behind');
+});
+
+test('the summary reads from the offering side, sport by sport', () => {
+  const legs = [{ sport: 'nba', give: [{ n: 'Nikola Jokic' }], get: [] }, { sport: 'nfl', give: [], get: [{ n: 'Josh Allen' }, { n: 'James Cook' }] }];
+  assert.equal(X.words(legs, 'Dave', 'Pat'), 'NBA: Dave sends Nikola Jokic. NFL: Pat sends Josh Allen, James Cook');
+});

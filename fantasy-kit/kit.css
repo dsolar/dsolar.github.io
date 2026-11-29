@@ -3408,3 +3408,33 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .cl-inv .cl-link{flex:1 1 220px;min-width:0}
 .cl-card .cl-ics{display:flex;flex-wrap:wrap;gap:4px;width:52px;justify-content:center;align-content:center;flex:none}
 .cl-card .cl-ics .sp-ic,.cl-card .cl-ics .sp-logo{width:22px;height:22px}
+/* cross-sport trades on the all-sport page (fantasy-kit/leagues.js, xtrade.js) */
+.xt{margin-top:12px;padding:0}.xt .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px 4px}.xt .hd h2{margin:0;font-size:18px}
+.xt .bd{padding:10px 16px 16px;display:grid;gap:12px}
+.xt-card{border:1px solid var(--line);border-radius:var(--rl);padding:12px 14px;display:grid;gap:8px;background:var(--surface)}
+.xt-card.st-pending,.xt-card.st-accepting{border-left:4px solid var(--brand)}
+.xt-card header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.xt-card header small{color:var(--muted);margin-left:auto}
+.xt-st{font:700 11px var(--f-cond);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;background:var(--surface-3);color:var(--muted)}
+.st-pending .xt-st,.st-accepting .xt-st{background:var(--gold-soft);color:var(--gold)}.st-done .xt-st{background:var(--win-soft);color:var(--win)}.st-failed .xt-st{background:var(--loss-soft);color:var(--loss)}
+.xt-legs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.xt-legs li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:start;font-size:14px}
+.xt-sp{display:inline-flex;align-items:center;gap:6px;font:700 12px var(--f-cond);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.xt-sp .sp-ic,.xt-sp .sp-logo,.xt-sport h3 .sp-ic,.xt-sport h3 .sp-logo{width:18px;height:18px}
+.xt-mv small,.xt-col small,.xt-drop small{color:var(--muted)}
+.xt-note{margin:0;font-style:italic;color:var(--muted)}.xt-why{margin:0;color:var(--loss);font-weight:650}
+.xt-act{gap:8px;flex-wrap:wrap;align-items:center}
+.xt-past summary{cursor:pointer;font-weight:700;color:var(--muted);padding:4px 0}.xt-past[open] summary{margin-bottom:8px}.xt-past .xt-card+.xt-card{margin-top:8px}
+.xt-build,.xt-take{display:grid;gap:12px}
+.xt-sport{border:1px solid var(--line);border-radius:var(--rl);padding:12px;display:grid;gap:10px}
+.xt-sport h3{margin:0;display:flex;align-items:center;gap:8px;font-size:15px}
+.xt-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.xt-col,.xt-drop{border:0;padding:0;margin:0;min-width:0;display:grid;gap:2px;align-content:start}
+.xt-col legend,.xt-drop legend{font:700 11.5px var(--f-cond);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0;margin-bottom:4px}
+.xt-col label,.xt-drop label{display:flex;align-items:baseline;gap:7px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:14px;min-width:0}
+.xt-col label:hover,.xt-drop label:hover{background:var(--surface-2)}
+.xt-col label:has(input:checked){background:var(--brand-soft)}.xt-drop label:has(input:checked){background:var(--loss-soft)}
+.xt-col label span{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xt-col label small{margin-left:auto;white-space:nowrap;font-size:11.5px}
+.xt-col input,.xt-drop input{flex:none;margin:0;accent-color:var(--ink)}
+.xt-drop{background:var(--surface-2);border-radius:8px;padding:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.xt-drop legend{grid-column:1/-1;color:var(--loss)}
+@media (max-width:560px){.xt-cols{grid-template-columns:1fr}.xt-legs li{grid-template-columns:1fr;gap:2px}}
