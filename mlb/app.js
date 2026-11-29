@@ -1050,6 +1050,8 @@
       if (q[k]) { any = true; tr[k] = q[k].split(",").map(function (x) { var m = /^(.*?)(?:~([abc]))?$/.exec(x), id = isNaN(+m[1]) ? m[1] : +m[1]; if (m[2]) tr.to[id] = m[2]; return id; }).filter(function (id) { return H.byId[id]; }); }
       if (q["t" + k] && H.byAbbr[q["t" + k]]) { any = true; tr.teams[k] = q["t" + k]; }
     });
+    // a player who has changed clubs since the link was made drops out of his old team's side
+    ["a", "b", "c"].forEach(function (k) { if (tr.teams[k]) tr[k] = tr[k].filter(function (id) { return H.byId[id].t === tr.teams[k]; }); });
     if (!any) { var saved = load("trade", null); if (saved) tr = Object.assign(tr, saved, { teams: saved.teams || {}, to: saved.to || {} }); }
     if ((tr.c || []).length || tr.teams.c) tr.three = true;
     return tr;

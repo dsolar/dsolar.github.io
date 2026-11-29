@@ -326,3 +326,4 @@ tr.hunt td{color:var(--muted,inherit)}
 @media (prefers-color-scheme: dark){ .pmark.pm-z,.pmark.pm-y,.pmark.pm-x{color:#6fdd8b} .pmark.pm-e{color:#ff8b7e} }
 
 .gm-over{margin:12px 0 4px;font-size:14px}
+.pr-meta .neg{font-weight:700}

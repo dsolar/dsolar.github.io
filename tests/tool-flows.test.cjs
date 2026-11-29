@@ -66,7 +66,7 @@ test("NFL trade tool: a star no five picks can buy still gets an offer (the buye
   } finally { h.w.close(); }
 });
 
-test("NFL Play GM: a team over the cap restructures its way back under, the step can be turned off, and a team still over is told so", async () => {
+test("NFL Play GM: every team finishes under the cap, the restructure step can be turned off, and a team left over is told so", async () => {
   const h = await boot("nfl", "#/team/DAL?v=gm"), { view } = h;
   try {
     const teams = [...view.querySelector("select[data-tpick]").options].map((o) => o.value).filter(Boolean);
@@ -75,18 +75,19 @@ test("NFL Play GM: a team over the cap restructures its way back under, the step
     for (const t of teams) {
       await h.go(t);
       const [b, a] = read1(), card = [...view.querySelectorAll(".gmgrid .panel")].find((p) => /^Restructured/.test(h.text(p.querySelector("h3"))));
-      if (a < 0) assert.match(h.text(view.querySelector(".gm-over")), /Still \$[\d.]+M over the \d{4} cap/, t + " ends over the cap and says so"); else assert.ok(!view.querySelector(".gm-over"));
-      if (b >= 5) assert.ok(!card, t + " has room, so nothing is restructured");
-      if (b < 0) { over++; if (card && a >= 0) fixed++; }
+      assert.ok(a >= 0 && !view.querySelector(".gm-over"), t + " finishes under the cap");
+      if (b < 0) { over++; if (card) fixed++; }
     }
     if (over) assert.ok(fixed > 0, "of " + over + " teams over the cap, at least one gets under by restructuring");
     // the switch: off, a team that was restructured is left where its other moves put it
     const t0 = teams.find((t) => t.includes("/DAL")) || teams[0];
     await h.go(t0);
     const sw = view.querySelector('[data-gm="rs"]'); assert.ok(sw && sw.checked, "the restructure step is a switch, on by default");
-    assert.match(h.text(sw.closest("label")), /Restructure to get under the cap/);
+    assert.match(h.text(sw.closest("label")), /Restructure for cap room/);
     await h.click(sw);
-    assert.match(h.hash(), /rs=0/); assert.ok(![...view.querySelectorAll(".gmgrid .panel h3")].some((x) => /^Restructured/.test(h.text(x))));
+    assert.match(h.hash(), /rs=0/); assert.ok(![...view.querySelectorAll(".gmgrid .panel h3")].some((x) => /^(Restructured|Traded or cut)/.test(h.text(x))));
+    const [b0, a0] = read1();
+    if (b0 < 0 && a0 < 0) assert.match(h.text(view.querySelector(".gm-over")), /Still \$[\d.]+M over the \d{4} cap[\s\S]*Turn on "Restructure for cap room"/, "left over the cap, it says so and names the switch");
     assert.deepEqual(h.errs, []);
   } finally { h.w.close(); }
 });
@@ -114,6 +115,9 @@ test("MLB trade builder: three teams get a grade each, a player can be sent to e
     assert.notDeepEqual(gets(), before, "sending him to the third team changes who gets what");
     assert.equal(gets()[1], "$0.0M", "the second team now takes in nothing");
     assert.doesNotMatch(g(), /Sox comes|Sox wins/);
+    // a link that lists a player under a team he isn't on (he's been traded since) drops him
+    await h.go("#/trade?ta=BOS&a=" + idA + "&tb=LAD");
+    assert.equal(view.querySelectorAll(".side")[0].querySelectorAll(".rlist [data-rm]").length, 0, "a Yankee isn't listed as a Red Sox player");
     assert.deepEqual(h.errs, []);
   } finally { h.w.close(); }
 });

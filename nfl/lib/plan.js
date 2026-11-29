@@ -748,12 +748,14 @@
     return out;
   };
   // Run one team's offseason. opts: moves (the planner's moves for that season), cuts, resign, tag (follow the model
-  // on each), room (restructure deals to get back under the cap; on unless false), fa (how many free agents to sign at
-  // most), rivals (other teams bid), outbid (pay up to win), draft (draft for needs), ban (players not to sign)
+  // on each), room (restructure deals for cap room: to get back under the cap, and to fit a free agent worth signing;
+  // on unless false), fa (how many free agents to sign at most), rivals (other teams bid), outbid (pay up to win),
+  // draft (draft for needs), ban (players not to sign)
+  const FA_DEALS = 2;   // how many deals the model will restructure to fit free agents (getting under the cap has no limit)
   P.simulateOffseason = (W, code, opts) => {
     opts = opts || {};
     const y = W.season + 1, moves = (opts.moves || []).filter(m => m.year === y).map(m => Object.assign({}, m));
-    const ban = new Set(opts.ban || []), log = { user: moves.slice(), cuts: [], restructured: [], resigned: [], tagged: [], walked: [], signed: [], lost: [], drafted: [] };
+    const ban = new Set(opts.ban || []), log = { user: moves.slice(), cuts: [], restructured: [], forced: [], resigned: [], tagged: [], walked: [], signed: [], lost: [], drafted: [] };
     const ratings = {}; if (W.sim) for (const [t, o] of Object.entries(W.sim.teams)) ratings[t] = o.rating;
     const before = { space: P.space(W, code, y), power: null, groups: {} };
     const N0 = P.needs(W, y)[code];
@@ -776,14 +778,36 @@
     // 2b. over the cap (a team has to be under it when the league year opens): restructure the deals the planner
     // would, until the team is back under with the $5M the model keeps spare. Each time it takes the smallest one
     // that covers what's left on its own, or the biggest when none does, so as little as possible is pushed to later years.
-    if (opts.room !== false && space() < 5) {
-      const done = new Set(moves.filter(m => /^(restructure|extend)/.test(m.kind)).map(m => m.id));
-      const cands = P.suggest(W, code, y).filter(s => s.kind === "restructure" && !gone.has(s.p.id) && !done.has(s.p.id)).sort((a, b) => a.save - b.save);
-      while (cands.length && space() < 5) {
-        const gap = 5 - space(), i = cands.findIndex(s => s.save >= gap), s = cands.splice(i < 0 ? cands.length - 1 : i, 1)[0], was = space();
-        moves.push({ kind: "restructure", id: s.p.id, year: y });
-        log.restructured.push({ p: s.p, save: space() - was, later: s.later });
+    const done = new Set(moves.filter(m => /^(restructure|extend)/.test(m.kind)).map(m => m.id));
+    const cands = opts.room === false ? [] : P.suggest(W, code, y).filter(s => s.kind === "restructure" && !gone.has(s.p.id) && !done.has(s.p.id)).sort((a, b) => a.save - b.save);
+    // restructure from a list until `short()` (the room still missing) is covered; `why` says what the room was for
+    const borrow = (list, short, why, max) => {
+      while (list.length && short() > 0 && (max == null || log.restructured.filter(r => r.why === why).length < max)) {
+        const gap = short(), i = list.findIndex(s => s.save >= gap), s = list.splice(i < 0 ? list.length - 1 : i, 1)[0], was = space();
+        if (gone.has(s.p.id) || done.has(s.p.id)) continue;
+        moves.push({ kind: "restructure", id: s.p.id, year: y }); done.add(s.p.id);
+        log.restructured.push({ p: s.p, save: space() - was, later: s.later, why });
       }
+    };
+    borrow(cands, () => 5 - space(), "cap");
+    // 2c. still over: what a front office does when the easy room is gone. First the trades the model already calls
+    // likely, then any other deal with two years left that frees $3M or more when restructured (deals the planner
+    // wouldn't pick on its own), then the rest of its cut and trade ideas, likeliest first.
+    if (opts.room !== false && space() < 0) {
+      const ideas = P.casualties(W, y).filter(x => x.team === code && !gone.has(x.p.id) && !kept.has(x.p.id));
+      const shed = list => list.forEach(x => {
+        if (space() >= 0 || gone.has(x.p.id) || done.has(x.p.id)) return;
+        const was = space(); moves.push({ kind: x.kind, id: x.p.id, year: y }); gone.add(x.p.id);
+        log.forced.push({ p: x.p, kind: x.kind, save: space() - was, dead: x.dead });
+      });
+      shed(ideas.filter(x => x.kind === "trade" && x.label === "Likely"));
+      if (space() < 0) {
+        const wide = W.players.filter(p => p.t === code && p.c && p.st !== "DEV" && !gone.has(p.id) && !done.has(p.id) && p.c.rows[y] && !p.c.rows[y][C.R.void] && C.yearsLeft(p, y) >= 2)
+          .map(p => { const rs = C.effect(p, { kind: "restructure", year: y }); return { p, save: -(rs.delta[y] || 0), later: Object.keys(rs.delta).filter(k => +k > y).reduce((a, k) => a + rs.delta[k], 0) }; })
+          .filter(s => s.save >= 3).sort((a, b) => a.save - b.save);
+        borrow(wide, () => -space(), "last");
+      }
+      shed(ideas);
     }
     expiring.filter(p => !kept.has(p.id)).sort((a, b) => P.value(W, b, y) - P.value(W, a, y)).forEach(p => {
       const e = P.contract(W, p, y);
@@ -810,6 +834,8 @@
     const tried = new Set();
     for (let k = 0, tries = 0; log.signed.length < (opts.fa || 0) && tries < (opts.fa || 0) * 3 + 3; k++, tries++) {
       const top = needOrder().slice(0, 4).filter(x => x.score > 0), room = space() - faSpend - 5;
+      // room a restructure could still make for a signing: at most FA_DEALS deals are reworked to fit free agents
+      const left = Math.max(0, FA_DEALS - log.restructured.filter(r => r.why === "fa").length), more = cands.slice(-left || cands.length).reduce((a, s) => a + s.save, 0) * (left ? 1 : 0);
       let best = null;
       for (const x of pool) {
         const g = P.group(x.p); if (!top.find(t => t.g === g)) continue;
@@ -818,7 +844,7 @@
         const e = P.contract(W, x.p, y, role);                                            // priced as the starter he'd be
         const bidders = rivals ? P.fits(W, x.p, y, e.apy).filter(f => f.code !== code).slice(0, 3) : [];   // the three keenest
         const bump = 0.08 * bidders.length + (outbid && bidders.length ? 0.12 : 0), price = e.apy * (1 + bump);
-        if (price * 0.8 > room) continue;
+        if (price * 0.8 > room + more) continue;
         const now = P.groupMean(g, roster[g]).mean, after = P.groupMean(g, roster[g].concat([{ p: x.p, z, role }])).mean;
         const gain = (after - now) * IMP[g];
         if (gain <= 0.02) continue;
@@ -841,8 +867,16 @@
       }
       roster[best.g].push({ p: best.x.p, z: best.z, role: best.role });
       faSpend += best.price * 0.8;
+      borrow(cands, () => 5 + faSpend - space(), "fa", FA_DEALS);   // he's worth signing but doesn't fit: restructure to make the room
       const paid = Object.assign({}, best.e, { apy: best.price, total: best.price * best.e.yrs, gtd: best.e.gtd * (1 + best.bump) });
       log.signed.push({ p: best.x.p, from: best.x.from, cut: best.x.cut, est: paid, base: best.e, g: best.g, bidders: best.bidders.map(f => f.code), bump: best.bump, odds: best.odds });
+    }
+    // a restructure made for a signing that turned out not to be needed (a later one freed enough) is undone
+    for (let i = log.restructured.length - 1; i >= 0; i--) {
+      const r = log.restructured[i];
+      if (r.why !== "fa" || space() - faSpend - 5 < r.save) continue;
+      const at = moves.findIndex(m => m.kind === "restructure" && m.id === r.p.id);
+      if (at >= 0) { moves.splice(at, 1); spMemo = -1; log.restructured.splice(i, 1); }
     }
     // 4. the draft, with this team's needs after free agency
     if (opts.draft) {
@@ -855,13 +889,17 @@
       });
     }
     const after = { space: space() - faSpend, groups: {} };
+    // the room that counts toward next season's strength: room made by restructuring is borrowed from later years
+    // and earns nothing, and a team still over the cap is docked for the part no restructure is left to cover
+    const lent = log.restructured.reduce((a, s) => a + s.save, 0);
+    after.credit = after.space - lent >= 0 ? after.space - lent : Math.min(0, after.space + cands.reduce((a, s) => a + s.save, 0));
     P.NEED_GROUPS.forEach(g => { const gm = P.groupMean(g, roster[g]); after.groups[g] = Object.assign({ mean: gm.mean, starters: gm.starters }, P.gradeOf(W, y, g, gm.mean)); });
     // power ranking: what's left on the roster, the cap room left, at the same dollars-to-points scale
     if (W.sim) {
       const val = p => P.value(W, p, y, P.role(W, p));
-      const dRoster = log.signed.reduce((a, s) => a + val(s.p), 0) + log.resigned.concat(log.tagged).reduce((a, s) => a + val(s.p), 0) - log.cuts.reduce((a, s) => a + val(s.p), 0) -
+      const dRoster = log.signed.reduce((a, s) => a + val(s.p), 0) + log.resigned.concat(log.tagged).reduce((a, s) => a + val(s.p), 0) - log.cuts.concat(log.forced).reduce((a, s) => a + val(s.p), 0) -
         log.user.filter(m => /^(cut|trade)/.test(m.kind)).reduce((a, m) => a + (byId(m.id) && byId(m.id).c.rows[y] ? val(byId(m.id)) : 0), 0);
-      const pw0 = P.power(W, ratings, y), pw1 = P.power(W, ratings, y, { [code]: { roster: dRoster, space: after.space - before.space - log.restructured.reduce((a, s) => a + s.save, 0) } });   // room from a restructure is borrowed from later years, so it earns no credit
+      const pw0 = P.power(W, ratings, y), pw1 = P.power(W, ratings, y, { [code]: { roster: dRoster, spaceTo: after.credit } });
       before.power = pw0.find(x => x.code === code); after.power = pw1.find(x => x.code === code);
     }
     return { y, before, after, log, moves, faSpend };
@@ -881,13 +919,16 @@
     }
     let draft = 0;
     if (y > W.season) for (let cls = W.season + 1; cls <= y; cls++) for (const pk of P.picksIn(W, code, cls)) draft += P.rookieCurve(W)[Math.min(262, pk.en || pk.n)] * (pk.round === 1 ? 1.6 : pk.round <= 3 ? 1.2 : 0.6);
-    const ty = C.teamYears(W, code, [], y, y)[0];
-    const space = y > W.season ? Math.max(0, ty.space) : 0;
-    return { roster, draft, space, qb, total: roster + draft + space * 0.5 };
+    // cap room counts at half its face value. A team over the cap can restructure its way back (that costs later
+    // years, not this one), so it is docked only for the part its restructure candidates can't cover: that part has
+    // to come out of the roster.
+    const ty = C.teamYears(W, code, [], y, y)[0], cap = y > W.season ? ty.space : 0;
+    const space = cap >= 0 ? cap : Math.min(0, cap + P.suggest(W, code, y).filter(s => s.kind === "restructure").reduce((a, s) => a + s.save, 0));
+    return { roster, draft, space, cap, qb, total: roster + draft + space * 0.5 };
   };
   P.power = (W, ratings, y, adj) => {
     const codes = Object.keys(ratings), now = y === W.season;
-    const res = {}; codes.forEach(c => { res[c] = Object.assign({}, P.resources(W, c, y)); const a = adj && adj[c]; if (a) { res[c].roster += a.roster || 0; res[c].space = Math.max(0, res[c].space + (a.space || 0)); res[c].total = res[c].roster + res[c].draft + res[c].space * 0.5; } });
+    const res = {}; codes.forEach(c => { res[c] = Object.assign({}, P.resources(W, c, y)); const a = adj && adj[c]; if (a) { res[c].roster += a.roster || 0; res[c].space = a.spaceTo != null ? a.spaceTo : res[c].space + (a.space || 0); res[c].total = res[c].roster + res[c].draft + res[c].space * 0.5; } });
     // dollars to points: fit this season's ratings to this season's roster value
     const r0 = {}; codes.forEach(c => { r0[c] = P.resources(W, c, W.season).roster; });
     const mean0 = codes.reduce((a, c) => a + r0[c], 0) / codes.length;

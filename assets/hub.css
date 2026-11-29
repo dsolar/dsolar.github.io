@@ -198,6 +198,8 @@ dialog#card .x{position:absolute;top:8px;right:10px;border:0;background:none;fon
 .tg-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.14)}
 .tg-row .grade{font-size:17px;min-width:38px;padding:8px 6px;flex:none}
 .tg-row .grow{flex:1;min-width:0}
+/* team logos on the dark panel sit on a white disc: a navy or black logo (Yankees, White Sox) vanished on it */
+.verdict .logo{background:#fff;border-radius:50%;padding:3px;box-sizing:content-box}
 .tg-row small{opacity:.8}
 .tgrades>small{border-top:1px solid rgba(255,255,255,.14);padding-top:10px;margin-top:2px}
 .xbtn{border:0;background:none;color:var(--faint);font-size:18px;line-height:1;padding:0 4px}
