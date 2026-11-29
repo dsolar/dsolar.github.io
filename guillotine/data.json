@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T14:52:16Z",
+ "updated": "2026-11-29T15:07:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -412,8 +412,8 @@
        "fum_lost": 2
       }
      },
-     "proj": 8.69,
-     "rank": "TE9",
+     "proj": 8.91,
+     "rank": "TE7",
      "date": "2026-11-29",
      "next_proj": 9.56
     },
@@ -3737,7 +3737,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T14:52:17Z",
+  "updated": "2026-11-29T15:07:19Z",
   "players": 3046,
   "unmatched": []
  }
