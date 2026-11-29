@@ -927,10 +927,14 @@
   // Team logos from ESPN's image server, as on the Big Board: its code for each team where it differs from ours.
   const ESPN_CODES = { nba: { BRK: "bkn", CHO: "cha", PHO: "phx", GSW: "gs", NOP: "no", SAS: "sa", UTA: "utah", WAS: "wsh", NYK: "ny" },
     nfl: { WAS: "wsh" }, mlb: { CWS: "chw", ATH: "ath" }, nhl: { TBL: "tb", NJD: "nj", LAK: "la", SJS: "sj", UTA: "utah" } };
-  // league logos from the same server (college uses the NCAA's, from ESPN's other logo folder; the drawn icon or
-  // the sport's name shows if one won't load), and conference logos by ESPN's file name for each conference
-  const leagueLogo = (sportKey, px = 64) => (["nba", "nfl", "mlb", "nhl"].includes(sportKey) ? `https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/${sportKey}.png&w=${px}&h=${px}`
-    : ["cbb", "cfb"].includes(sportKey) ? `https://a.espncdn.com/combiner/i?img=/i/espn/misc_logos/500/ncaa.png&w=${px}&h=${px}` : null);
+  // league logos from the same server, for the four pro leagues (the drawn icon or the sport's name shows if one
+  // won't load), and conference logos by ESPN's file name for each conference. College has no league logo here: the
+  // NCAA's is the same mark for basketball and football, so the two looked alike. Its sports get the site's drawings,
+  // the hoop and the goalposts the hub bar shows (assets/hubswitch.js; tests/shared-assets.test.cjs keeps them the same).
+  const leagueLogo = (sportKey, px = 64) => (["nba", "nfl", "mlb", "nhl"].includes(sportKey) ? `https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/${sportKey}.png&w=${px}&h=${px}` : null);
+  const COLLEGE_ICON = { cbb: `<rect x="4" y="3" width="16" height="9" rx="1.5"/><rect x="9" y="7" width="6" height="5"/><path d="M7 12h10M8 12l1.5 9M16 12l-1.5 9M9 15h6M9.6 18h4.8M11 12l-.5 9M13 12l.5 9"/>`, cfb: `<path d="M6 3v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3"/><path d="M12 13v8M9 21h6"/>` };
+  const COLLEGE_INK = { cbb: "#7C4DDB", cfb: "#C8102E" };       // each hub's color, as on the hub bar
+  const collegeIcon = (k, cls) => (COLLEGE_ICON[k] ? `<svg class="${cls || "sp-ic"}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:${COLLEGE_INK[k]}">${COLLEGE_ICON[k]}</svg>` : "");
   const CONF_FILES = { SEC: "sec", ACC: "acc", "Big Ten": "big_ten", "Big 12": "big_12", "Big East": "big_east", "A-10": "atlantic_10", American: "american",
     "Sun Belt": "sun_belt", "Sun Belt - East": "sun_belt", "Sun Belt - West": "sun_belt", CAA: "caa", "Mountain West": "mountain_west", "Big West": "big_west",
     Southland: "southland", Horizon: "horizon", MAC: "mac", SWAC: "swac", MVC: "missouri_valley", "Big Sky": "big_sky", SoCon: "southern", WCC: "west_coast",
@@ -1060,5 +1064,5 @@
   // a short label for a tag next to a player's name
   const confShort = (c) => ({ "Conference USA": "C-USA", "Mountain West": "MWC", American: "AAC" })[c] || c;
 
-  return { HARDCAP, hardCapOk, hardCapOf, addContracts, capPool, expiring, money, suggestLine, IDP_POS, IDP_SLOTS, usesIdp, addIdp, addIdpWeeks, leagueLogo, confLogo, football, CFB_COLS, FOOTBALL_ENDS, collegeEnd, COLLEGE_ENDS, cbb, cfb, DAILY, daily, SEASON_SPORTS, lineVal, ratioVal, catCols, catOk, EXTRA_CATS, CAT_PRESETS, refreshProspects, prospectPlayers, withExtras, prospectRule, isProspect, POOL_SETS, POOL_NAMES, poolRuleOf, poolTeams, outOfPool, pointsOf, posMultOf, cleanPos, BONUS_OK, statName, ELIG, ELIG_PRESETS, eligibleAt, applyElig, conference, confOf, power4, confShort, ALL, nba, nfl, mlb, nhl, poolOf, inPool, dayOf, weekFor, SHOWDOWN, attach, TEAM_COLORS, teamColor, teamLogo, stat, positions, fits, isLate, fmt: { r3, f1, f2, f0, ip: fip, pct1 }, POINT_STATS, POINT_DEFAULTS, catCatalog, customScoring, withScoring, extraPts, bonusLines, inSeason, seasonOn, seasonEnd, prospectClass };
+  return { HARDCAP, hardCapOk, hardCapOf, addContracts, capPool, expiring, money, suggestLine, IDP_POS, IDP_SLOTS, usesIdp, addIdp, addIdpWeeks, leagueLogo, COLLEGE_ICON, collegeIcon, confLogo, football, CFB_COLS, FOOTBALL_ENDS, collegeEnd, COLLEGE_ENDS, cbb, cfb, DAILY, daily, SEASON_SPORTS, lineVal, ratioVal, catCols, catOk, EXTRA_CATS, CAT_PRESETS, refreshProspects, prospectPlayers, withExtras, prospectRule, isProspect, POOL_SETS, POOL_NAMES, poolRuleOf, poolTeams, outOfPool, pointsOf, posMultOf, cleanPos, BONUS_OK, statName, ELIG, ELIG_PRESETS, eligibleAt, applyElig, conference, confOf, power4, confShort, ALL, nba, nfl, mlb, nhl, poolOf, inPool, dayOf, weekFor, SHOWDOWN, attach, TEAM_COLORS, teamColor, teamLogo, stat, positions, fits, isLate, fmt: { r3, f1, f2, f0, ip: fip, pct1 }, POINT_STATS, POINT_DEFAULTS, catCatalog, customScoring, withScoring, extraPts, bonusLines, inSeason, seasonOn, seasonEnd, prospectClass };
 });

@@ -14,6 +14,25 @@ test("the sport icons are the same drawing in the hub bar, Draft Lab and Pools",
   }
 });
 
+// College has no league logo: the NCAA's is one mark for two sports. Draft Lab draws the hub bar's hoop and goalposts
+// instead, everywhere it shows a sport (its home, Your leagues, league setup, quick games)
+test("college sports get the hub bar's drawings in Draft Lab, in each hub's color; the pros keep their league logos", () => {
+  const S = require("../fantasy-kit/sports.js");
+  const lab = {}; for (const x of read("fantasy/hub.js").matchAll(/<symbol id="i-([a-z]+)"[^>]*>(.*?)<\/symbol>/g)) lab[x[1]] = x[2];
+  const SC = Function("return " + /var SC = (\{.*?\});/.exec(read("assets/hubswitch.js"))[1])();
+  for (const k of ["cbb", "cfb"]) {
+    assert.equal(S.leagueLogo(k), null, k + " has no league logo");
+    assert.equal(S.COLLEGE_ICON[k], lab[k], k + ": the same drawing as the hub bar and Draft Lab's home");
+    const svg = S.collegeIcon(k, "ym-lg");
+    assert.ok(svg.includes(lab[k]) && svg.includes('class="ym-lg"') && svg.includes("color:" + SC[k]), k + " is drawn in its hub's color");
+  }
+  for (const k of ["nba", "nfl", "nhl", "mlb"]) { assert.match(S.leagueLogo(k), /teamlogos\/leagues\/500\//); assert.equal(S.collegeIcon(k), ""); }
+  assert.ok(!/ncaa\.png/.test(read("fantasy-kit/sports.js")), "the NCAA logo is gone");
+  // every place that shows a sport falls back to the drawing when there is no logo
+  assert.match(read("fantasy-kit/setup.js"), /svgIcon = \(k, cls\) => college\(k, cls\) \|\|/);
+  assert.match(read("fantasy-kit/home.js"), /collegeIcon\(k, "ym-lg ym-dr"\)/);
+});
+
 // The two college hubs share one stylesheet for what they have in common, loaded right before each hub's own
 test("the college hubs load their shared styles right before their own, and don't carry them twice", () => {
   const rulesOf = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]+\{[^{}]*\}/g).map((r) => r.replace(/\s+/g, " ").trim());
