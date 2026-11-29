@@ -72,7 +72,10 @@ dsolar.github.io/
                               trade builder, free agents), model.js (every number: the year slider, playoff odds,
                               surplus value, the free agent market) and data/ (hub.json, fa.json: built every morning by
                               the MLB hub workflow from tools/mlb_hub_pull.py and tools/mlb_hub_build.py; don't edit).
-                              FanGraphs snapshots live in tools/mlb_hub/. Tests: node --test tests/mlb_hub.test.mjs
+                              FanGraphs snapshots live in tools/mlb_hub/. Free agent deals the tracker hasn't picked
+                              up go in tools/mlb_hub/reported_signings.json (one sourced line each); the build puts
+                              every signed player his club's depth chart doesn't show yet on his new team (marked
+                              "sig"), and model.js gives him his spot. Tests: node --test tests/mlb_hub.test.mjs
   fantasy/                    The fantasy hub: index.html (overview: the four sports, Draft Lab, the calendar, scoring, every
                               format and my leagues) and nba/, nfl/, mlb/, nhl/ (a page per sport). hub.css and hub.js are shared;
                               hub.js fills the pages from Draft Lab (sports.js, value.js, its data files), so rankings,

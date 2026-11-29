@@ -91,6 +91,11 @@
     var h = p.p ? p.th : p.b;
     return h ? '<span class="hand' + (h === "S" ? " s" : "") + '" title="' + (p.p ? "Throws " : "Bats ") + h + '">' + esc(h) + "</span>" : "";
   }
+  // A free agent signed this winter whom the hub placed on his new club itself (model.js placeSignings), ahead of the
+  // depth chart
+  function sigTag(p) {
+    return p && p.sig ? ' <span class="pill new" title="Signed this winter. His spot here is the hub\'s read until the depth chart shows him.">Signed</span>' : "";
+  }
   function pname(p, size, extra) {
     return '<span class="pl" data-p="' + esc(p.id) + '">' + face(p, size || 22) + (extra || "") + '<span class="nm">' + esc(p.n) + "</span>" + injTag(p) + "</span>";
   }
@@ -262,7 +267,22 @@
           return pname(e.p, 26) + '<span class="grow"></span><span class="sub">' + (e.p.fv ? "FV " + esc(e.p.fv) + " · " : "") + esc(e.p.pos || "") + " · " + f1(e.war) + " WAR</span>";
         }, "Prospects who win a job this year") + "</div>";
     }
+    if (tm.first) {
+      // this winter's free agent deals, graded as on the Free Agents tab
+      var deals = H.faBoard().filter(function (x) { return x.signed && x.p && x.r.to === abbr && x.p.t === abbr; }).sort(function (a, b) { return (b.war || 0) - (a.war || 0); });
+      if (deals.length) html += listPanel("Signed this winter", deals, function (x) {
+        var r = x.r, tot = x.grade ? x.grade.paid : r.tot ? r.tot / 1e6 : null;
+        return (x.grade ? gradeTag(x.grade) + " " : "") + pname(x.p, 26) + '<span class="grow"></span><span class="sub">' + (r.from && r.from !== abbr ? "from " + esc(r.from) + " · " : r.from === abbr ? "re-signed · " : "") +
+          (r.yrs || "?") + " yr" + (tot != null ? ", " + money(tot, tot < 10 ? 1 : 0) : "") + " · " + f1(x.war) + " WAR</span>";
+      }, "Graded against the market");
+    }
     html += rosterTables(tm, y);
+    if (tm.first && tm.signed && tm.signed.length) {
+      var who = tm.signed.map(function (p) { return last(p.n); });
+      html += '<p class="note">' + esc(who.length > 1 ? who.slice(0, -1).join(", ") + " and " + who[who.length - 1] : who[0]) + (who.length > 1 ? " are" : " is") +
+        " placed here from " + (who.length > 1 ? "their signings" : "his signing") + ": the job each would win on his projection, with team WAR and the standings counting " + (who.length > 1 ? "them" : "him") +
+        ". Playing time settles when the depth chart catches up.</p>";
+    }
     html += '<p class="note">Salaries, contracts and the luxury tax are on the <a href="' + href("team/" + abbr, { y: y === H.season ? null : y, view: "money" }) + '">Contracts &amp; cap</a> tab; every prospect on <a href="' + href("team/" + abbr, { view: "farm" }) + '">Farm system</a>.</p>';
     view.innerHTML = html;
   }
@@ -305,7 +325,7 @@
       html += '<div class="spot" data-slot="' + slot + '" style="left:' + xy[0] + "%;top:" + xy[1] + '%"><header class="T-' + tier + '"><span>' + slot + "</span><span>" + f1(war) + "</span></header>";
       if (!e) html += '<div class="r fillr">' + (H.cfg.fill && !tm.first ? "Offseason FA Fill" : "Open") + "</div>";
       rows.forEach(function (r) {
-        html += '<div class="r" data-p="' + esc(r.p.id) + '">' + face(r.p, 18) + '<span class="n">' + esc(last(r.p.n)) + (r.debut ? ' <span class="pill new">New</span>' : "") + '</span><span class="w">' + f1(r.war) + "</span></div>";
+        html += '<div class="r" data-p="' + esc(r.p.id) + '">' + face(r.p, 18) + '<span class="n">' + esc(last(r.p.n)) + (r.debut ? ' <span class="pill new">New</span>' : "") + (tm.first ? sigTag(r.p) : "") + '</span><span class="w">' + f1(r.war) + "</span></div>";
       });
       html += "</div>";
     });
@@ -400,14 +420,14 @@
     var batHead = first ? "<th>PA</th><th>wRC+</th><th>Def</th><th>WAR</th>" : "<th>Age</th><th>Status</th><th>WAR</th>";
     var batRow = function (e) {
       var p = e.p, pj = p.pj || {};
-      return "<tr><td>" + pname(p, 22, hand(p)) + "</td><td>" + esc(e.slot || p.pos || "") + "</td>" + (first
+      return "<tr><td>" + pname(p, 22, hand(p)) + (first ? sigTag(p) : "") + "</td><td>" + esc(e.slot || p.pos || "") + "</td>" + (first
         ? "<td>" + f0(pj.pa) + "</td><td>" + f0(pj.wrc) + '</td><td class="' + ((pj.def || 0) >= 0 ? "pos" : "neg") + '">' + f1(pj.def) + "</td><td><b>" + f1(e.war) + "</b></td>"
         : "<td>" + H.ageAt(p, y) + "</td><td>" + status(p, y) + "</td><td><b>" + f1(e.war) + "</b></td>") + "</tr>";
     };
     var pitHead = first ? "<th>IP</th><th>ERA</th><th>K-BB%</th><th>WAR</th>" : "<th>Age</th><th>Status</th><th>WAR</th>";
     var pitRow = function (e, i, role) {
       var p = e.p, pj = p.pj || {};
-      return "<tr><td>" + pname(p, 22, hand(p)) + "</td><td>" + esc(first ? (p.role || role + (i + 1)) : role + (i + 1)) + "</td>" + (first
+      return "<tr><td>" + pname(p, 22, hand(p)) + (first ? sigTag(p) : "") + "</td><td>" + esc(first ? (p.role || role + (i + 1)) : role + (i + 1)) + "</td>" + (first
         ? "<td>" + f0(pj.ip) + "</td><td>" + (pj.era != null ? pj.era.toFixed(2) : "—") + "</td><td>" + (pj.kbb != null ? (pj.kbb * 100).toFixed(1) + "%" : "—") + "</td><td><b>" + f1(e.war) + "</b></td>"
         : "<td>" + H.ageAt(p, y) + "</td><td>" + status(p, y) + "</td><td><b>" + f1(e.war) + "</b></td>") + "</tr>";
     };

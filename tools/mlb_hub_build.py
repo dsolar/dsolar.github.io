@@ -42,6 +42,7 @@ TEAMS = {
 ABBR = {t: v[0] for t, v in TEAMS.items()}
 # FanGraphs' own abbreviations, for the few places they show up as text
 FG_ABBR = {"KCR": "KC", "SDP": "SD", "SFG": "SF", "TBR": "TB", "WSN": "WSH", "CHW": "CWS", "OAK": "ATH", "AZ": "ARI"}
+FG_TEAM = {"CHW": "CWS", "KCR": "KC", "SDP": "SD", "SFG": "SF", "TBR": "TB", "WSN": "WSH", "OAK": "ATH"}
 PITCH_POS = {"P", "SP", "RP", "RHP", "LHP", "SIRP", "MIRP", "RHSP", "LHSP", "RHRP", "LHRP"}
 
 
@@ -81,6 +82,73 @@ def reconcile_signings(rows, payroll, reports, season):
     for row in rows:
         if not row.get("aav") and row.get("tot") and row.get("yrs"):
             row["aav"] = row["tot"] / row["yrs"]
+
+
+def place_signings(players, rows, sources, service_by_fg, season):
+    """This winter's signed free agents the depth charts don't show yet, onto their new teams.
+
+    RosterResource moves a signed player to his new club within hours. When its pages can't be read (or lag), a deal
+    known from the tracker or reported_signings.json would be graded on the Free Agents tab while the team pages
+    still played without him. Each such player is added here with the projection already on file for him as a free
+    agent, marked "sig": the page model (mlb/model.js placeSignings) gives him his spot in the lineup, rotation or
+    bullpen and builds his contract from the signing. Once his club's own page lists him, that row wins and this
+    step leaves him alone. Deals without terms yet, and minor league deals, wait.
+    """
+    teams = set(ABBR.values())
+    by_id = {p["id"]: p for p in players}
+    by_fg = {p["fg"]: p for p in players if p.get("fg")}
+    dc_b, dc_p, st_b, st_p, hist, war_rec, war_fg, minors = sources
+    placed = []
+    for r in rows:
+        to = FG_TEAM.get(r.get("to"), r.get("to"))
+        if to not in teams or not r.get("aav") or not r.get("yrs") or re.search("MiLB", r.get("ctype") or "", re.I):
+            continue
+        fg = str(r.get("fg") or "")
+        if not fg:
+            continue
+        have = by_id.get(r.get("id")) or by_fg.get(fg)
+        if have:
+            if have.get("t") != to and have.get("g") != "min":  # still listed with the club he left
+                have.update({"t": to, "sig": 1, "g": "bn" if not have.get("p") else ("sp" if have.get("sp") else "bp")})
+                have.pop("role", None)
+                placed.append(have)
+            continue
+        pos_list = [x for x in re.split(r"[/,]", str(r.get("pos") or "")) if x]
+        is_p = bool(pos_list) and pos_list[0] in PITCH_POS
+        d = (dc_p if is_p else dc_b).get(fg)
+        s = (st_p if is_p else st_b).get(fg)
+        src, base = d or s, s or d
+        if not src:
+            continue  # no projection on file: nothing to place him with
+        mid = r.get("id")
+        key = mid or f"fg{fg}"
+        r["id"] = key  # players without an MLB id yet (signed from Japan or Korea) join their class row by this key
+        p = {"id": key, "n": r.get("n"), "t": to, "lvl": "MLB", "el": pos_list or None, "p": 1 if is_p else 0,
+             "age": fnum(r.get("age")), "b": r.get("b"), "th": r.get("th"), "st": service(service_by_fg.get(fg)),
+             "r40": 1, "fg": fg, "sig": 1, "acq": "Signed as a free agent this winter"}
+        if is_p:
+            ip, war = fnum(base.get("ip")) or 0, fnum(base.get("war")) or 0
+            sp = (fnum(base.get("gs")) or 0) >= 0.5 * max(1, fnum(base.get("g")) or 1)
+            p.update({"g": "sp" if sp else "bp", "pos": "SP" if sp else "RP", "sp": 1 if sp else 0,
+                      "rate": r1(war / max(ip, 40) * 180 if sp else war / max(ip, 20) * 65),
+                      "pj": {k: src.get(k) for k in ("ip", "gs", "g", "war", "era", "fip", "kbb", "sv", "r", "k9")}})
+        else:
+            pa, war = fnum(base.get("pa")) or 0, fnum(base.get("war")) or 0
+            p.update({"g": "bn", "pos": pos_list[0] if pos_list else None, "rate": r1(war / max(pa, 100) * 600),
+                      "pj": {k: src.get(k) for k in ("pa", "war", "wrc", "off", "def", "hr", "avg", "obp", "slg", "sb", "r")}})
+        p["pjs"] = "dc" if d else "steamer"
+        if mid in hist:
+            p["hist"] = hist[mid]
+        wr = war_rec.get(mid) or war_fg.get(fg)
+        if wr:
+            p["rec"] = [wr[y] for y in sorted(wr)]
+        if mid in minors:
+            p["ml"] = minors[mid]
+        p = {k: v for k, v in p.items() if v is not None}
+        players.append(p)
+        by_id[key] = by_fg[fg] = p
+        placed.append(p)
+    return placed
 
 
 def rows_of(t):
@@ -416,6 +484,15 @@ def build():
             fa_out["classes"][yr] = out
     current = fa_out["classes"].setdefault(str(season), [])
     reconcile_signings(current, pay, load("reported_signings.json"), season)
+    by_fg = lambda rows: {str(r["fg"]): r for r in rows if r.get("fg")}
+    raw_cols = (fa or {}).get("cols") or []
+    service_by_fg = {str(d.get("playerId")): d.get("servicetime")
+                     for d in (dict(zip(raw_cols, raw)) for raw in ((fa or {}).get("seasons") or {}).get(str(season), []))}
+    placed = place_signings(players, current, (by_fg(rows_of(sysd.get("fangraphsdc", {}).get("bat"))),
+                                               by_fg(rows_of(sysd.get("fangraphsdc", {}).get("pit"))),
+                                               by_fg(st_b_rows), by_fg(st_p_rows), hist, war_rec, war_fg, minors),
+                            service_by_fg, season)
+    print(f"placed {len(placed)} signed free agents on their new teams: " + ", ".join(f"{p['n']} ({p['t']})" for p in placed))
     os.makedirs(OUT, exist_ok=True)
     roster_ids = {p["id"] for p in players}
     history = {"season": season, "rates": rates, "unrostered": {k: v for k, v in hist.items() if k not in roster_ids}}
