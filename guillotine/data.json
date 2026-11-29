@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T23:07:19Z",
+ "updated": "2026-11-29T23:22:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "Daid B",
    "faab": 58,
    "proj": 147.79,
-   "points": 94.4,
+   "points": 98.6,
    "scores": [
     135.46,
     161.16,
@@ -280,7 +280,7 @@
      "name": "George Kittle",
      "nfl": "SF",
      "pos": "TE",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 4.2,
      "game": "Sun 4:25 pm",
      "opp": "vs SEA",
      "season": {
@@ -1238,7 +1238,7 @@
    "manager": "JeffS",
    "faab": 15,
    "proj": 142.76,
-   "points": 132.08,
+   "points": 132.76,
    "scores": [
     111.28,
     66.9,
@@ -1584,7 +1584,7 @@
      "name": "Jayden Daniels",
      "nfl": "WAS",
      "pos": "QB",
-     "yahoo_actual": 2.98,
+     "yahoo_actual": 3.66,
      "game": "Sun 4:25 pm",
      "opp": "@ ARI",
      "season": {
@@ -1824,7 +1824,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.27,
-   "points": 103.18,
+   "points": 103.38,
    "scores": [
     95.18,
     94.64,
@@ -1886,7 +1886,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 6.0,
+     "yahoo_actual": 6.1,
      "game": "Sun 4:25 pm",
      "opp": "vs SEA",
      "season": {
@@ -2089,7 +2089,7 @@
      "name": "Trey McBride",
      "nfl": "ARI",
      "pos": "TE",
-     "yahoo_actual": 3.8,
+     "yahoo_actual": 3.9,
      "game": "Sun 4:25 pm",
      "opp": "vs WAS",
      "season": {
@@ -3799,7 +3799,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T23:07:21Z",
+  "updated": "2026-11-29T23:22:19Z",
   "players": 3046,
   "unmatched": []
  }
