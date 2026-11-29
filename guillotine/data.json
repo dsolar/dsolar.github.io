@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T22:37:21Z",
+ "updated": "2026-11-29T22:52:20Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "Daid B",
    "faab": 58,
    "proj": 147.98,
-   "points": 92.3,
+   "points": 94.0,
    "scores": [
     135.46,
     161.16,
@@ -152,7 +152,7 @@
      "date": "2026-11-29",
      "actual": 21.8,
      "final": true,
-     "next_proj": 5.09,
+     "next_proj": 5.07,
      "in_best": true
     },
     {
@@ -202,7 +202,7 @@
      "name": "Jaxon Smith-Njigba",
      "nfl": "SEA",
      "pos": "WR",
-     "yahoo_actual": 17.8,
+     "yahoo_actual": 19.5,
      "game": "Sun 4:25 pm",
      "opp": "@ SF",
      "season": {
@@ -517,7 +517,7 @@
       }
      },
      "proj": 0.0,
-     "next_proj": 20.16
+     "next_proj": 20.17
     },
     {
      "slot": "BN",
@@ -906,7 +906,7 @@
      "date": "2026-11-26",
      "final": true,
      "actual": 6.0,
-     "next_proj": 12.94,
+     "next_proj": 12.93,
      "in_best": true
     },
     {
@@ -1143,7 +1143,7 @@
      "date": "2026-11-26",
      "final": true,
      "actual": 25.7,
-     "next_proj": 13.91,
+     "next_proj": 13.98,
      "in_best": true
     },
     {
@@ -1238,7 +1238,7 @@
    "manager": "JeffS",
    "faab": 15,
    "proj": 142.76,
-   "points": 132.08,
+   "points": 131.98,
    "scores": [
     111.28,
     66.9,
@@ -1292,7 +1292,7 @@
      "date": "2026-11-26",
      "final": true,
      "actual": 25.3,
-     "next_proj": 18.76,
+     "next_proj": 18.79,
      "in_best": true
     },
     {
@@ -1584,7 +1584,7 @@
      "name": "Jayden Daniels",
      "nfl": "WAS",
      "pos": "QB",
-     "yahoo_actual": 2.98,
+     "yahoo_actual": 2.88,
      "game": "Sun 4:25 pm",
      "opp": "@ ARI",
      "season": {
@@ -1656,7 +1656,7 @@
      "date": "2026-11-29",
      "actual": 16.42,
      "final": true,
-     "next_proj": 19.91
+     "next_proj": 19.79
     },
     {
      "slot": "BN",
@@ -1774,7 +1774,7 @@
      "proj": 0.0,
      "actual": 0.0,
      "final": true,
-     "next_proj": 12.98
+     "next_proj": 12.9
     },
     {
      "slot": "BN",
@@ -1814,7 +1814,7 @@
    ],
    "points_final": 129.1,
    "best": 146.8,
-   "best_next": 141.6,
+   "best_next": 141.4,
    "locked": 129.1,
    "locked_proj": 94.24,
    "games_final": 6
@@ -1824,7 +1824,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.27,
-   "points": 100.48,
+   "points": 101.68,
    "scores": [
     95.18,
     94.64,
@@ -1886,7 +1886,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 5.7,
+     "yahoo_actual": 6.0,
      "game": "Sun 4:25 pm",
      "opp": "vs SEA",
      "season": {
@@ -1960,7 +1960,7 @@
      "date": "2026-11-26",
      "final": true,
      "actual": 19.0,
-     "next_proj": 17.61,
+     "next_proj": 17.54,
      "in_best": true
     },
     {
@@ -2081,7 +2081,7 @@
      "date": "2026-11-29",
      "actual": 9.7,
      "final": true,
-     "next_proj": 12.36,
+     "next_proj": 12.37,
      "in_best": true
     },
     {
@@ -2089,7 +2089,7 @@
      "name": "Trey McBride",
      "nfl": "ARI",
      "pos": "TE",
-     "yahoo_actual": 1.4,
+     "yahoo_actual": 2.3,
      "game": "Sun 4:25 pm",
      "opp": "vs WAS",
      "season": {
@@ -2199,7 +2199,7 @@
      "date": "2026-11-29",
      "actual": 24.54,
      "final": true,
-     "next_proj": 17.92,
+     "next_proj": 17.93,
      "in_best": true
     },
     {
@@ -2240,7 +2240,7 @@
      "date": "2026-11-29",
      "actual": 13.2,
      "final": true,
-     "next_proj": 13.08,
+     "next_proj": 13.11,
      "in_best": true
     },
     {
@@ -3613,7 +3613,7 @@
     "nfl": "HOU",
     "proj": 21.45,
     "rank": "QB2",
-    "next_proj": 17.92,
+    "next_proj": 17.93,
     "avg": 20.9,
     "g": 10,
     "last": 21.46,
@@ -3638,7 +3638,7 @@
     "nfl": "BUF",
     "proj": 16.76,
     "rank": "RB6",
-    "next_proj": 17.61,
+    "next_proj": 17.54,
     "avg": 18.0,
     "g": 10,
     "last": 16.2,
@@ -3680,7 +3680,7 @@
     "nfl": "CHI",
     "proj": 13.55,
     "rank": "RB14",
-    "next_proj": 13.91,
+    "next_proj": 13.98,
     "avg": 15.3,
     "g": 10,
     "last": 10.9,
@@ -3799,7 +3799,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T22:37:24Z",
+  "updated": "2026-11-29T22:52:22Z",
   "players": 3046,
   "unmatched": []
  }
