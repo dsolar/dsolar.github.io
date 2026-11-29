@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T10:41:49Z",
+ "updated": "2026-11-29T17:29:07Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -4145,6 +4145,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/richard-thompson-band-boston-massachusetts-01-24-2027/event/01006546CEFDB67D",
    "source": "ticketmaster",
+   "aka": [
+    "sg-18683861"
+   ],
    "score": 0
   },
   {
@@ -7248,8 +7251,7 @@
     "20:00"
    ],
    "aka": [
-    "sg-18709470",
-    "sg-18728587"
+    "sg-18709470"
    ],
    "score": 0
   },
