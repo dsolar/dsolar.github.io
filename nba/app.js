@@ -1428,6 +1428,7 @@
       html += "<tr><td>" + (k + 1) + ". " + pname(p, 22) + "</td><td>" + logo(p.t, 18) + "</td><td>" + esc(posOf(p)) + "</td><td>" + p.age + "</td><td>" + rchip(H.valRating(p, 0)) + "</td><td>" + esc(last) + "</td><td>" + money(v) + "</td><td>" + money(c) +
         '</td><td class="' + (v - c >= 0 ? "pos" : "neg") + '">' + signed(v - c) + '</td><td class="' + (x.tv >= 0 ? "pos" : "neg") + '"' + (first > 0 ? ' title="About ' + Math.abs(x.tv / first).toFixed(1) + " median firsts" + (x.tv < 0 ? " to move" : "") + '"' : "") + "><b>" + signed(x.tv) + "</b></td></tr>";
     });
+    if (!list.length) html += '<tr><td colspan="11" class="note" style="text-align:left;padding:14px 12px">No players match. Try a shorter search, or another team or position.</td></tr>';
     html += "</tbody></table></div></div>";
     view.innerHTML = html;
   }
