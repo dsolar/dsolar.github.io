@@ -85,7 +85,7 @@ test("NFL Play GM: every team finishes under the cap, the restructure step can b
     const sw = view.querySelector('[data-gm="rs"]'); assert.ok(sw && sw.checked, "the restructure step is a switch, on by default");
     assert.match(h.text(sw.closest("label")), /Restructure for cap room/);
     await h.click(sw);
-    assert.match(h.hash(), /rs=0/); assert.ok(![...view.querySelectorAll(".gmgrid .panel h3")].some((x) => /^(Restructured|Moved)/.test(h.text(x))));
+    assert.match(h.hash(), /rs=0/); assert.ok(![...view.querySelectorAll(".gmgrid .panel h3")].some((x) => /^(Restructured|Traded or cut)/.test(h.text(x))));
     const [b0, a0] = read1();
     if (b0 < 0 && a0 < 0) assert.match(h.text(view.querySelector(".gm-over")), /Still \$[\d.]+M over the \d{4} cap[\s\S]*Turn on "Restructure for cap room"/, "left over the cap, it says so and names the switch");
     assert.deepEqual(h.errs, []);
