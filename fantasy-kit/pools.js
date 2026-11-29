@@ -1488,7 +1488,9 @@
     // side(t) -> { logo, name, seed, score, win, who: [{ name, me, note }] }
     const row = (x) => `<div class="pl-gr${x.win ? " w" : x.lose ? " l" : ""}"><span class="pl-gt">${x.logo}<b>${x.seed != null ? seedTag(x.seed) : ""}${x.name}</b>${x.pct ? `<small class="pl-gpct" title="Share of the pool">${x.pct}%</small>` : ""}</span><span class="pl-gs num">${x.score != null ? x.score : ""}</span>
       <span class="pl-gw">${x.who.length ? x.who.map((w) => `<span class="pl-gchip${w.me ? " me" : ""}">${esc(w.name)}${w.note != null ? ` <small>${esc(w.note)}</small>` : ""}</span>`).join("") : ""}</span></div>`;
-    return `<article class="pl-gm"><div class="pl-gh">${g.label ? `<span class="pl-gl">${esc(g.label)}</span>` : ""}${gStatus(g, g.when)}</div>${row(side(g.x))}${row(side(g.y))}${g.hidden ? `<p class="pl-ghid ps">${esc(g.hidden)}</p>` : ""}</article>`;
+    // the game your own pick is in stands out: an edge in the accent color and "Your pick" in its header
+    const X = side(g.x), Y = side(g.y), mine = X.who.some((w) => w.me) || Y.who.some((w) => w.me);
+    return `<article class="pl-gm${mine ? " mine" : ""}"><div class="pl-gh">${mine ? `<span class="pl-gmine">Your pick</span>` : ""}${g.label ? `<span class="pl-gl">${esc(g.label)}</span>` : ""}${gStatus(g, g.when)}</div>${row(X)}${row(Y)}${g.hidden ? `<p class="pl-ghid ps">${esc(g.hidden)}</p>` : ""}</article>`;
   }
   const gameList = (blocks, empty) => blocks.length ? `<div class="pl-gms">${blocks.join("")}</div>` : `<div class="pl-note">${empty}</div>`;
   const nameOf = (b, id) => { const m = b.members.find((x) => x.id === id); return m ? m.name : "Someone"; };
@@ -1508,7 +1510,9 @@
       (b.picks || []).forEach((pk) => { if (pk.slot !== "w" + wk.week) return; if (pk.team == null) hidden++; else (by[pk.team] = by[pk.team] || []).push(pk.user); });
       const counts = Object.entries(by).sort((x, y) => y[1].length - x[1].length);
       const head = counts.length ? `<p class="pl-gsum">Most picked in week ${wk.week}: ${counts.slice(0, 3).map(([t, u]) => `<b>${nflName(t)}</b> ${Math.round((100 * u.length) / b.members.length)}%`).join(", ")}${hidden ? `. ${hidden} more ${hidden === 1 ? "pick shows" : "picks show"} at kickoff.` : "."}</p>` : hidden ? `<p class="pl-gsum">${hidden} ${hidden === 1 ? "pick is" : "picks are"} in. They show at kickoff.</p>` : "";
-      const blocks = wk.games.map((g) => gameBlock({ x: "away", y: "home", when: g.kickoff, final: g.final }, (sd) => {
+      // the spread, favorite first ("LAR -2.5"); g.line is the home team's
+      const lineOf = (g) => (g.line == null ? "" : +g.line === 0 ? "Pick'em" : `${+g.line < 0 ? g.home : g.away} -${Math.abs(+g.line)}`);
+      const blocks = wk.games.map((g) => gameBlock({ x: "away", y: "home", when: g.kickoff, final: g.final, label: lineOf(g) }, (sd) => {
         const t = g[sd], sc = sd === "away" ? g.ap : g.hp, op = sd === "away" ? g.hp : g.ap, on = Date.parse(g.kickoff) <= now;
         return { logo: nflLogo(t, 22), name: nflName(t), score: on ? sc : null, win: g.final && sc > op, lose: g.final && sc < op, who: who(by[t] || []), pct: pct(by[t], on) };
       }));

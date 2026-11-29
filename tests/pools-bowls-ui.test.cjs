@@ -171,3 +171,14 @@ test("standings before anything has scored: no gap, no line above the table", as
     assert.deepEqual(errs, []);
   } finally { w.close(); }
 });
+
+test("scores: the game your pick is in is marked", async () => {
+  const { w, errs } = await boot(Date.parse("2026-12-23T12:00:00Z"), "games");
+  try {
+    const d = w.document, mine = [...d.querySelectorAll(".pl-gm.mine")];
+    assert.ok(mine.length > 0, "at least one game carries your pick");
+    assert.ok(mine.every((a) => a.querySelector(".pl-gmine").textContent === "Your pick" && a.querySelector(".pl-gchip.me")));
+    assert.ok([...d.querySelectorAll(".pl-gm:not(.mine)")].every((a) => !a.querySelector(".pl-gchip.me")));
+    assert.deepEqual(errs, []);
+  } finally { w.close(); }
+});

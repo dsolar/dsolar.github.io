@@ -72,11 +72,28 @@
     var note = !frozen && fz && fz > new Date() ? "This week's lines lock in <b>" + esc(when(b.freezeAt)) + "</b>. Picks open then. The lines below can still move."
       : open.length ? "Lines are locked for the week. Each game's pick locks at its kickoff. <b>Tap a side to pick it.</b>"
       : "Every game this week has kicked off.";
+    // the week in the order you need it: what's on now, what you can still pick, then what's finished (it used to
+    // open on Thursday's final and you scrolled past every finished game to reach the ones to pick)
+    var liveG = b.games.filter(function (g) { return g.locked && !g.final; }), openG = b.games.filter(function (g) { return !g.locked; }), finG = b.games.filter(function (g) { return g.final; });
+    var kinds = [liveG, openG, finG].filter(function (x) { return x.length; }).length;
+    var sect = function (title, list) { return list.length ? (kinds > 1 ? '<h3 class="gsec">' + title + " <small>" + list.length + "</small></h3>" : "") + '<div class="games">' + list.map(game).join("") + "</div>" : ""; };
     body.innerHTML = '<div class="week"><button type="button" data-wk="-1" aria-label="Previous week"' + (i > 0 ? "" : " disabled") + ">‹</button><h2>" + esc(weekName(b)) + "</h2>"
       + '<button type="button" data-wk="1" aria-label="Next week"' + (i >= 0 && i < wk.length - 1 ? "" : " disabled") + ">›</button></div>"
-      + '<p class="note">' + note + "</p>"
-      + '<div class="games">' + b.games.map(game).join("") + "</div>" + remindBox();
+      + weekSum(b) + '<p class="note">' + note + "</p>"
+      + '<div class="gwrap">' + sect("On now", liveG) + sect(frozen ? "Still open" : "Coming up", openG) + sect("Final", finG) + "</div>" + remindBox();
     drawBar();
+  }
+  // one line on the week: your record in it so far, what's left to pick, and when the next pick locks
+  function weekSum(b) {
+    var w = 0, l = 0, p = 0;
+    b.games.forEach(function (g) { if (g.result === 1) w++; else if (g.result === 0.5) p++; else if (g.result === 0) l++; });
+    var open = b.games.filter(function (g) { return !g.locked && g.spread != null; }), todo = open.filter(function (g) { return !g.pick; });
+    var next = todo.map(function (g) { return g.kickoff; }).sort()[0];
+    var bits = [];
+    if (w + l + p) bits.push("<b>" + w + "-" + l + (p ? "-" + p : "") + "</b> this week");
+    if (open.length) bits.push(todo.length ? "<b>" + todo.length + "</b> of " + open.length + " open game" + (open.length === 1 ? "" : "s") + " still to pick" : "all " + open.length + " open game" + (open.length === 1 ? "" : "s") + " picked");
+    if (next) bits.push("next lock <b>" + esc(kick(next)) + "</b>");
+    return bits.length ? '<p class="wksum">' + bits.join(" &middot; ") + "</p>" : "";
   }
   // pick reminders (tools/pickem_remind.sql): an email about three hours before a game you haven't picked kicks off
   var remind = null;
