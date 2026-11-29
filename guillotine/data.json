@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T21:52:21Z",
+ "updated": "2026-11-29T22:07:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -1151,7 +1151,7 @@
      "name": "Omarion Hampton",
      "nfl": "LAC",
      "pos": "RB",
-     "yahoo_actual": 11.2,
+     "yahoo_actual": 13.5,
      "game": "Sun 4:05 pm",
      "opp": "vs NE",
      "season": {
@@ -1237,8 +1237,8 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 15,
-   "proj": 142.75,
-   "points": 129.54,
+   "proj": 142.76,
+   "points": 131.64,
    "scores": [
     111.28,
     66.9,
@@ -1584,7 +1584,7 @@
      "name": "Jayden Daniels",
      "nfl": "WAS",
      "pos": "QB",
-     "yahoo_actual": 0.44,
+     "yahoo_actual": 2.54,
      "game": "Sun 4:25 pm",
      "opp": "@ ARI",
      "season": {
@@ -1823,7 +1823,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 8,
-   "proj": 140.21,
+   "proj": 140.27,
    "points": 98.88,
    "scores": [
     95.18,
@@ -3799,7 +3799,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T21:52:24Z",
+  "updated": "2026-11-29T22:07:24Z",
   "players": 3046,
   "unmatched": []
  }
