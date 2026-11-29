@@ -1615,8 +1615,10 @@
   const xtWhen = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const xtNames = (list) => list.map((q) => `<b>${esc(q.n)}</b>${q.pos ? ` <small>${esc(q.pos)}${q.t ? ", " + esc(q.t) : ""}</small>` : ""}`).join(", ");
   function xtLegs(t) {
-    return `<ul class="xt-legs">${t.legs.map((g) => `<li><span class="xt-sp">${icon(g.sport, "sp-ic")}${esc(sportShort(g.sport))}</span><span class="xt-mv">${[(g.give || []).length ? `${esc(t.fromName)} sends ${xtNames(g.give)}` : "", (g.get || []).length ? `${esc(t.toName)} sends ${xtNames(g.get)}` : ""].filter(Boolean).join("<br>")}${
-      (g.dropsFrom || []).length ? `<br><small>${esc(t.fromName)} drops ${esc(g.dropsFrom.map((q) => q.n).join(", "))}</small>` : ""}${(g.dropsTo || []).length ? `<br><small>${esc(t.toName)} drops ${esc(g.dropsTo.map((q) => q.n).join(", "))}</small>` : ""}</span></li>`).join("")}</ul>`;
+    // one side of a sport's half: players, then draft picks, then waiver budget
+    const side = (players, picks, faab) => [xtNames(players || []), (picks || []).map((q) => `<b>${esc(q.n)}</b>`).join(", "), X().cash(faab) ? `<b>$${X().cash(faab)}</b> of waiver budget` : ""].filter(Boolean).join(", ");
+    return `<ul class="xt-legs">${t.legs.map((g) => { const a = side(g.give, g.pickGive, g.faabGive), b = side(g.get, g.pickGet, g.faabGet); return `<li><span class="xt-sp">${icon(g.sport, "sp-ic")}${esc(sportShort(g.sport))}</span><span class="xt-mv">${[a ? `${esc(t.fromName)} sends ${a}` : "", b ? `${esc(t.toName)} sends ${b}` : ""].filter(Boolean).join("<br>")}${
+      (g.dropsFrom || []).length ? `<br><small>${esc(t.fromName)} drops ${esc(g.dropsFrom.map((q) => q.n).join(", "))}</small>` : ""}${(g.dropsTo || []).length ? `<br><small>${esc(t.toName)} drops ${esc(g.dropsTo.map((q) => q.n).join(", "))}</small>` : ""}</span></li>`; }).join("")}</ul>`;
   }
   function xtCard(t) {
     const LABEL = { pending: "Open", accepting: "Going through", done: "Done", rejected: "Declined", cancelled: "Cancelled", failed: "Didn't go through" };
@@ -1643,6 +1645,11 @@
       <p class="ps">This goes through as soon as you confirm: every sport's half, or none. There is no veto window.</p>
       <div class="row xt-act"><button type="button" class="btn go" data-xa="confirm" data-id="${t.id}"${short || busy ? " disabled" : ""}>${busy ? "Making the trade…" : "Confirm the trade"}</button><button type="button" class="btn" data-xa="untake"${busy ? " disabled" : ""}>Not now</button></div></div>`;
   }
+  // what's picked in one sport: players each way, your drops, and (where that league trades them) draft picks and
+  // waiver budget each way
+  const xtSel = (b, id) => b.sel[id] || (b.sel[id] = { give: [], get: [], drop: [], pgive: [], pget: [], fgive: 0, fget: 0 });
+  const xtAny = (x) => !!x && (x.give.length + x.get.length + x.pgive.length + x.pget.length > 0 || x.fgive > 0 || x.fget > 0);
+  const xtUsed = () => Object.values((xt.build && xt.build.sel) || {}).filter(xtAny).length;
   function xtBuilder() {
     const b = xt.build, others = [];
     for (const lg of xtLive()) for (const st of lg.seats || []) if (st.key !== xtMe() && !others.some((o) => o.key === st.key) && xtShared(st.key).length >= 2) others.push({ key: st.key, name: st.manager });
@@ -1653,17 +1660,25 @@
     const G = window.FK.league, other = others.find((o) => o.key === b.to) || { name: "them" };
     const sports = xtShared(b.to).map((meta) => {
       const lg = xt.lgs[meta.id]; if (!lg) return "";
-      const mine = xtSeat(meta, xtMe()).team, theirs = xtSeat(meta, b.to).team, sel = b.sel[meta.id] || (b.sel[meta.id] = { give: [], get: [], drop: [] });
-      const col = (team, kind, picked, title) => `<fieldset class="xt-col"><legend>${title}</legend>${lg.L.rosters[team].filter((id) => lg.ctx.byId[id]).sort((x, y) => G.pValue(lg.ctx, y) - G.pValue(lg.ctx, x)).map((id) => { const q = xtPlayer(lg, id); return `<label><input type="checkbox" data-xsel="${kind}" data-lg="${esc(meta.id)}" value="${esc(id)}"${picked.includes(id) ? " checked" : ""}><span>${esc(q.n)}</span><small>${esc(q.pos)}${q.t ? ", " + esc(q.t) : ""}</small></label>`; }).join("")}</fieldset>`;
+      const mine = xtSeat(meta, xtMe()).team, theirs = xtSeat(meta, b.to).team, sel = xtSel(b, meta.id);
+      // under the players: the team's draft picks (folded away, there can be 15) and its waiver budget
+      const more = (team, kind) => {
+        const ex = X().extras(lg, team), pk = kind === "give" ? "pgive" : "pget", fk = kind === "give" ? "fgive" : "fget";
+        sel[pk] = sel[pk].filter((id) => ex.picks.some((q) => q.id === id)); sel[fk] = ex.faab == null ? 0 : Math.min(X().cash(sel[fk]), ex.faab);
+        const picks = ex.picks.length ? `<details class="xt-more"${sel[pk].length || b.open[meta.id + pk] ? " open" : ""}><summary>Draft picks <small>${sel[pk].length ? `${sel[pk].length} picked` : ex.picks.length}</small></summary>${ex.picks.map((q) => `<label><input type="checkbox" data-xsel="${pk}" data-lg="${esc(meta.id)}" value="${esc(q.id)}"${sel[pk].includes(q.id) ? " checked" : ""}><span>${esc(q.n)}</span></label>`).join("")}</details>` : "";
+        const cash = ex.faab != null ? `<label class="xt-faab"><span>Waiver budget</span><span class="xt-money">$<input type="number" inputmode="numeric" min="0" max="${ex.faab}" step="1" data-xfaab="${fk}" data-lg="${esc(meta.id)}" value="${sel[fk] || ""}" placeholder="0" aria-label="Waiver budget, dollars"></span><small>of $${ex.faab}</small></label>` : "";
+        return picks + cash;
+      };
+      const col = (team, kind, picked, title) => `<fieldset class="xt-col"><legend>${title}</legend>${lg.L.rosters[team].filter((id) => lg.ctx.byId[id]).sort((x, y) => G.pValue(lg.ctx, y) - G.pValue(lg.ctx, x)).map((id) => { const q = xtPlayer(lg, id); return `<label><input type="checkbox" data-xsel="${kind}" data-lg="${esc(meta.id)}" value="${esc(id)}"${picked.includes(id) ? " checked" : ""}><span>${esc(q.n)}</span><small>${esc(q.pos)}${q.t ? ", " + esc(q.t) : ""}</small></label>`; }).join("")}${more(team, kind)}</fieldset>`;
       const need = sel.give.length || sel.get.length ? X().need(Object.assign({}, lg, { from: mine, to: theirs }), sel).from : 0;
       sel.drop = sel.drop.filter((id) => lg.L.rosters[mine].includes(id) && !sel.give.includes(id)).slice(0, need);
       const drops = need ? `<fieldset class="xt-drop"><legend>Your roster would be ${need} over: pick ${need} to drop <small>${sel.drop.length} of ${need}</small></legend>${lg.L.rosters[mine].filter((id) => !sel.give.includes(id) && lg.ctx.byId[id]).sort((x, y) => G.pValue(lg.ctx, x) - G.pValue(lg.ctx, y)).map((id) => { const q = xtPlayer(lg, id); return `<label><input type="checkbox" data-xsel="drop" data-lg="${esc(meta.id)}" value="${esc(id)}"${sel.drop.includes(id) ? " checked" : ""}>${esc(q.n)} <small>${esc(q.pos)}</small></label>`; }).join("")}</fieldset>` : "";
       return `<section class="xt-sport"><h3>${icon(meta.sport, "sp-ic")}${esc(sportShort(meta.sport))}</h3><div class="xt-cols">${col(mine, "give", sel.give, "You send")}${col(theirs, "get", sel.get, `${esc(other.name)} sends`)}</div>${drops}</section>`;
     }).join("");
-    const used = Object.values(b.sel).filter((x) => x.give.length + x.get.length > 0).length;
+    const used = xtUsed();
     return `<div class="xt-build">${pick}${sports}
       <div class="fl"><div class="fl-l"><label for="xt-note">A note <small>optional</small></label></div><input id="xt-note" type="text" maxlength="200" value="${esc(b.note)}"></div>
-      <p class="ps">Pick players in at least two sports. ${esc(other.name)} gets the offer; if they accept, every sport's half goes through at once, with no veto window.</p>
+      <p class="ps">Pick something in at least two sports: players, and draft picks or waiver budget where that sport's league trades them. ${esc(other.name)} gets the offer; if they accept, every sport's half goes through at once, with no veto window.</p>
       ${b.why ? `<p class="cl-why" role="alert">${esc(b.why)}</p>` : ""}
       <div class="row xt-act"><button type="button" class="btn go" data-xa="send"${used < 2 || xt.busy === "send" ? " disabled" : ""}>${xt.busy === "send" ? "Checking it…" : "Send the offer"}</button><button type="button" class="btn" data-xa="close">Cancel</button></div></div>`;
   }
@@ -1680,19 +1695,23 @@
   async function xtAct(k, el) {
     const id = el.dataset.id ? Number(el.dataset.id) : null, t = id != null ? (xt.trades || []).find((x) => x.id === id) : null;
     const set = (status, why, legs) => C.rpc("fk_club_trade_set", { p_id: id, p_status: status, p_why: why || "", p_legs: legs || null }).catch((e) => ({ error: e.message }));
-    if (k === "new") { xt.build = { to: "", sel: {}, note: "", why: "", loading: false }; xt.take = null; return xtDraw(); }
+    if (k === "new") { xt.build = { to: "", sel: {}, open: {}, note: "", why: "", loading: false }; xt.take = null; return xtDraw(); }
     if (k === "close") { xt.build = null; return xtDraw(); }
     if (k === "untake") { xt.take = null; return xtDraw(); }
     if (k === "cancel" || k === "reject") { const r = await set(k === "cancel" ? "cancelled" : "rejected"); if (!r || r.error) U.toast((r && r.error) || "Couldn't do that.", true); return xtLoad(); }
     if (k === "send") {
       const b = xt.build; b.why = ""; b.note = ($("#xt-note") || {}).value || "";
-      const metas = xtShared(b.to).filter((m) => { const x = b.sel[m.id]; return x && x.give.length + x.get.length > 0; });
+      const metas = xtShared(b.to).filter((m) => xtAny(b.sel[m.id]));
       xt.busy = "send"; xtDraw();
       try {
         const legs = [];
         for (const m of metas) {
           const lg = xt.lgs[m.id], x = b.sel[m.id], mine = xtSeat(m, xtMe()).team, theirs = xtSeat(m, b.to).team;
           const leg = { league: m.id, sport: m.sport, give: x.give.map((q) => xtPlayer(lg, q)), get: x.get.map((q) => xtPlayer(lg, q)), dropsFrom: x.drop.map((q) => xtPlayer(lg, q)), dropsTo: [] };
+          // draft picks ride with their labels, as players do with their names; waiver budget is dollars
+          const ex = { give: X().extras(lg, mine), get: X().extras(lg, theirs) }, named = (list, from) => list.map((k) => from.picks.find((q) => q.id === k)).filter(Boolean);
+          if (x.pgive.length) leg.pickGive = named(x.pgive, ex.give); if (x.pget.length) leg.pickGet = named(x.pget, ex.get);
+          if (x.fgive > 0) leg.faabGive = x.fgive; if (x.fget > 0) leg.faabGet = x.fget;
           // would it go through? (their drops come when they accept, so "they have to drop" isn't a no)
           const c = X().check(Object.assign({}, lg, { from: mine, to: theirs }), leg, Date.now());
           if (!c.ok && !c.needDrops) throw new Error(`${sportShort(m.sport)}: ${c.why}.`);
@@ -1940,6 +1959,15 @@
       el.style.setProperty("--pct", `${((el.value - el.min) / (el.max - el.min || 1)) * 100}%`);
     } else if (el.id === "n-name") { const t = $("#tk-name"); if (t) t.textContent = el.value || "Your league"; }
   });
+  // waiver budget in a cross-sport trade: kept as it's typed, with no redraw (a redraw would take the tap that follows)
+  app.addEventListener("input", (e) => {
+    const el = e.target;
+    if (!el.dataset || !el.dataset.xfaab || !xt.build) return;
+    const max = Number(el.max) || 0, n = Math.min(max, X().cash(el.value));
+    xtSel(xt.build, el.dataset.lg)[el.dataset.xfaab] = n;
+    if (el.value !== "" && String(n) !== el.value) el.value = n || "";
+    const send = $('[data-xa="send"]'); if (send && xt.busy !== "send") send.disabled = xtUsed() < 2;
+  });
   app.addEventListener("change", async (e) => {
     // the cross-sport trade builder: who with, which players, which drops
     if (e.target.id === "xt-to" && xt.build) {
@@ -1948,8 +1976,9 @@
       return xtDraw();
     }
     if (e.target.dataset.xsel && xt.build) {
-      const sel = xt.build.sel[e.target.dataset.lg] || (xt.build.sel[e.target.dataset.lg] = { give: [], get: [], drop: [] }), list = sel[e.target.dataset.xsel], id = e.target.value, at = list.indexOf(id);
+      const sel = xtSel(xt.build, e.target.dataset.lg), list = sel[e.target.dataset.xsel], id = e.target.value, at = list.indexOf(id);
       const note = $("#xt-note"); if (note) xt.build.note = note.value;
+      if (e.target.dataset.xsel[0] === "p") xt.build.open[e.target.dataset.lg + e.target.dataset.xsel] = true;     // the picks stay unfolded once you've used them
       if (e.target.checked && at < 0) list.push(id); else if (!e.target.checked && at >= 0) list.splice(at, 1);
       const y = scrollY; xtDraw(); scrollTo(0, y);
       return;

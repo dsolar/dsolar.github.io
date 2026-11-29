@@ -7,6 +7,8 @@
 
    A leg is written from the offering manager's side: { league, sport, give: [player], get: [player], dropsFrom, dropsTo },
    where a player is { id, n, pos } (the name and position ride along so an offer reads without loading the sport).
+   A leg can also carry draft picks and waiver budget, where that sport's league trades them: pickGive and pickGet
+   are [{ id, n }] (the league's pick key and its label), faabGive and faabGet are dollars.
    `lg` is a league as opened here: { id, name, sport, version, L, ctx, from, to }, with `from` the offering manager's
    team in that league and `to` the receiving manager's.
 
@@ -19,6 +21,16 @@
   "use strict";
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const ids = (list) => (list || []).map((p) => (p && typeof p === "object" ? p.id : p));
+  const cash = (x) => Math.max(0, Math.round(Number(x) || 0));
+  // how many things a leg moves: players, picks, and a side's waiver budget counts as one
+  const size = (leg) => (leg.give || []).length + (leg.get || []).length + (leg.pickGive || []).length + (leg.pickGet || []).length + (cash(leg.faabGive) ? 1 : 0) + (cash(leg.faabGet) ? 1 : 0);
+  // what else a team can put in a trade in this league besides players: its draft picks ([{ id, n }], empty when the
+  // league doesn't trade picks, or not right now) and its waiver budget (null when the league doesn't trade it)
+  function extras(lg, team) {
+    const G = engine(), L = lg.L, s = L.settings;
+    const picksOn = G.pickRounds(L) > 0 && (s.pickTrades !== "offseason" || G.offseason(L));
+    return { picks: picksOn ? G.picksOf(L, team).map((k) => ({ id: k, n: G.pickLabel(L, k) })) : [], faab: s.waivers === "faab" && s.faabTrades !== false ? Math.max(0, L.teams[team].faab || 0) : null };
+  }
 
   // how many players each side has to drop in this sport for the leg to fit: { from, to }
   function need(lg, leg) {
@@ -34,7 +46,9 @@
     const G = engine(), give = ids(leg.give), get = ids(leg.get);
     if (L.settings.hardCap) return { ok: false, why: "Hard Cap leagues aren't part of cross-sport trades yet" };
     const mine = ids(leg.dropsFrom).filter((x) => L.rosters[lg.from].includes(x) && !give.includes(x));
-    const r = G.propose(L, ctx, lg.from, lg.to, give, get, now, { dropsFrom: mine, note: (extra && extra.note) || "" });
+    const fg = cash(leg.faabGive), fr = cash(leg.faabGet);
+    if ((fg || fr) && L.settings.waivers !== "faab") return { ok: false, why: "This league has no waiver budget to trade" };
+    const r = G.propose(L, ctx, lg.from, lg.to, give, get, now, { dropsFrom: mine, note: (extra && extra.note) || "", pickGive: ids(leg.pickGive), pickGet: ids(leg.pickGet), faabGive: fg, faabGet: fr, half: true });
     if (!r.ok) return r;
     const t = r.trade, back = () => { L.trades.splice(L.trades.indexOf(t), 1); L.nextId--; };
     const want = G.dropsNeeded(L, t), theirs = ids(leg.dropsTo).filter((x) => L.rosters[lg.to].includes(x) && !get.includes(x));
@@ -71,11 +85,12 @@
   }
   // "NBA: Dave sends Jokic; gets Tatum, Brown" for each sport, from the offering manager's side
   const SHORT = { nba: "NBA", nfl: "NFL", nhl: "NHL", mlb: "MLB", cbb: "NCAAB", cfb: "NCAAF" };
-  const names = (list) => (list || []).map((p) => (p && p.n) || "a player").join(", ");
+  // one side of a leg as a list of names: players, then picks, then "$15 of waiver budget"
+  const side = (players, picks, faab) => (players || []).map((p) => (p && p.n) || "a player").concat((picks || []).map((p) => (p && p.n) || "a draft pick"), cash(faab) ? [`$${cash(faab)} of waiver budget`] : []);
   function words(legs, fromName, toName) {
-    return (legs || []).map((g) => `${SHORT[g.sport] || g.sport}: ${[(g.give || []).length ? `${fromName} sends ${names(g.give)}` : "", (g.get || []).length ? `${toName} sends ${names(g.get)}` : ""].filter(Boolean).join("; ")}`).join(". ");
+    return (legs || []).map((g) => { const a = side(g.give, g.pickGive, g.faabGive), b = side(g.get, g.pickGet, g.faabGet); return `${SHORT[g.sport] || g.sport}: ${[a.length ? `${fromName} sends ${a.join(", ")}` : "", b.length ? `${toName} sends ${b.join(", ")}` : ""].filter(Boolean).join("; ")}`; }).join(". ");
   }
-  const api = { need, check, apply, undo, words, ids, SHORT };
+  const api = { need, check, apply, undo, words, ids, size, extras, cash, SHORT };
   if (!root) return api;
 
   /* ---------- in the browser: open a league the way its own page does, and save it ---------- */

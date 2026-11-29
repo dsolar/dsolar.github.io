@@ -7,19 +7,19 @@ const html = read("fantasy/leagues/index.html"), list = JSON.parse(html.match(/\
 const T0 = Date.now() - 36e5;
 
 // a drafted league in season with vetoes on, as the database would hand it to a page: {draft, league}
-function league(key) {
+function league(key, settings) {
   const data = JSON.parse(read(`fantasy-kit/data/${key}.json`)), sport = S.attach(Object.assign({}, S[key]), data);
   const have = new Set(data.players.flatMap((p) => p.pos)), lineup = sport.lineup.filter((s) => sport.slots[s] === "*" || sport.slots[s].some((x) => have.has(x)));
   const players = data.players.map((p) => Object.assign({}, p));
   V.evaluate(sport, players, { teams: 10, lineup });
   const D = F.create({ sport, teams: 10, seed: 11, now: T0, lineup, botDelay: 0 });
   F.start(D, T0); F.tick(D, F.context(D, players, sport), T0 + 1);
-  const L = G.create({ sport, draft: D, now: T0, start: T0, settings: { weeks: 14, playoffTeams: 4, tradeReview: "vote" } });
+  const L = G.create({ sport, draft: D, now: T0, start: T0, settings: Object.assign({ weeks: 14, playoffTeams: 4, tradeReview: "vote" }, settings) });
   return JSON.parse(JSON.stringify({ draft: D, league: L }));
 }
 // the stand-in database: two leagues in one club, Ann on team 2 and Bo on team 5 in both
-function world() {
-  const db = { leagues: { NBA1: Object.assign(league("nba"), { sport: "nba", name: "Deca NBA", version: 4 }), NFL1: Object.assign(league("nfl"), { sport: "nfl", name: "Deca NFL", version: 9 }) }, trades: [], nextId: 1, posts: [], saves: [] };
+function world(nbaSettings) {
+  const db = { leagues: { NBA1: Object.assign(league("nba", nbaSettings), { sport: "nba", name: "Deca NBA", version: 4 }), NFL1: Object.assign(league("nfl"), { sport: "nfl", name: "Deca NFL", version: 9 }) }, trades: [], nextId: 1, posts: [], saves: [] };
   const seats = [{ team: 2, key: "kAnn", manager: "Ann", card: { teamName: "T3", rank: 1, w: 1, l: 0 } }, { team: 5, key: "kBo", manager: "Bo", card: { teamName: "T6", rank: 2, w: 0, l: 1 } }];
   db.rpc = (who) => (fn, a) => {
     const me = who === "Ann" ? "kAnn" : "kBo";
@@ -151,5 +151,57 @@ test("if the second sport can't be saved, the first is taken back and the offer 
   assert.deepEqual(db.saves.map((s) => s.id), ["NBA1", "NBA1"], "basketball went through, then was taken back");
   assert.equal(JSON.stringify(db.leagues.NBA1.league.rosters.map((r) => r.slice().sort())), JSON.stringify(JSON.parse(before).map((r) => r.slice().sort())), "every basketball roster is as it was");
   assert.equal(db.trades[0].status, "pending");
+  b.w.close();
+});
+
+test("draft picks and waiver budget ride along where a sport's league trades them: a pick one way, budget the other", async () => {
+  const db = world({ pickTrades: "always" });
+  const nbaGive = db.leagues.NBA1.league.rosters[2].slice(-1)[0], nbaGet = db.leagues.NBA1.league.rosters[5].slice(-1)[0];
+  const a = await boot(db.rpc("Ann"));
+  assert.ok(await a.until(() => a.d.querySelector('[data-xa="new"]')), a.errs.join(" | "));
+  a.d.querySelector('[data-xa="new"]').click();
+  await a.until(() => a.d.querySelector("#xt-to"));
+  a.d.querySelector("#xt-to").value = "kBo"; a.d.querySelector("#xt-to").dispatchEvent(new a.w.Event("change", { bubbles: true }));
+  assert.ok(await a.until(() => a.d.querySelectorAll(".xt-sport").length === 2, 20000), a.errs.join(" | "));
+  // basketball trades picks, football doesn't; both trade waiver budget
+  assert.ok(a.d.querySelector('[data-xsel="pgive"][data-lg="NBA1"]') && a.d.querySelector('[data-xsel="pget"][data-lg="NBA1"]'));
+  assert.ok(!a.d.querySelector('[data-xsel="pgive"][data-lg="NFL1"]'), "no picks offered where the league doesn't trade them");
+  assert.equal(a.d.querySelectorAll("[data-xfaab]").length, 4, "budget each way in both sports");
+  // a one-for-one swap and her first-round pick in basketball
+  a.tick(a.d.querySelector(`[data-xsel="give"][data-lg="NBA1"][value="${nbaGive}"]`));
+  a.tick(a.d.querySelector(`[data-xsel="get"][data-lg="NBA1"][value="${nbaGet}"]`));
+  a.tick(a.d.querySelector('[data-xsel="pgive"][data-lg="NBA1"][value="1:2"]'));
+  assert.ok(a.d.querySelector('[data-xsel="pgive"][data-lg="NBA1"]').closest("details").open, "the picks stay unfolded once one is ticked");
+  assert.equal(a.d.querySelector('[data-xa="send"]').disabled, true, "still one sport");
+  // football: budget only. Typing doesn't redraw; more than he has is held to what he has
+  const cash = a.d.querySelector('[data-xfaab="fget"][data-lg="NFL1"]');
+  const type = (v) => { cash.value = v; cash.dispatchEvent(new a.w.Event("input", { bubbles: true })); };
+  type("500"); assert.equal(cash.value, "100", "Bo has $100");
+  type("30");
+  assert.ok(cash.isConnected, "the box he's typing in wasn't replaced");
+  assert.equal(a.d.querySelector('[data-xa="send"]').disabled, false, "two sports now");
+  a.d.querySelector('[data-xa="send"]').click();
+  assert.ok(await a.until(() => db.trades.length === 1), "sent: " + a.text(a.d.querySelector(".xt")) + a.errs.join(" | "));
+  const offer = db.trades[0];
+  assert.deepEqual(JSON.parse(JSON.stringify(offer.legs[0].pickGive)), [{ id: "1:2", n: "1st-round pick" }]);
+  assert.deepEqual([offer.legs[1].give.length, offer.legs[1].get.length, offer.legs[1].faabGet, offer.legs[1].faabGive], [0, 0, 30, undefined]);
+  await a.until(() => a.d.querySelector('[data-xa="cancel"]'));
+  assert.match(a.text(a.d.querySelector(".xt-card")), /NBA\s*Ann sends .*1st-round pick.*Bo sends.*NFL\s*Bo sends \$30 of waiver budget/);
+  a.w.close();
+
+  const b = await boot(db.rpc("Bo"));
+  assert.ok(await b.until(() => b.d.querySelector('[data-xa="accept"]')), b.errs.join(" | "));
+  b.d.querySelector('[data-xa="accept"]').click();
+  assert.ok(await b.until(() => b.d.querySelector('[data-xa="confirm"]'), 20000), b.errs.join(" | "));
+  assert.equal(b.d.querySelector('[data-xa="confirm"]').disabled, false, "nobody owes a drop");
+  b.d.querySelector('[data-xa="confirm"]').click();
+  assert.ok(await b.until(() => offer.status === "done", 30000), offer.status + " " + b.text(b.d.querySelector(".xt")) + b.errs.join(" | "));
+  const nba = db.leagues.NBA1.league, nfl = db.leagues.NFL1.league;
+  assert.equal(nba.picks["1:2"], 5, "the pick is Bo's");
+  assert.ok(nba.rosters[5].includes(nbaGive) && nba.rosters[2].includes(nbaGet));
+  assert.deepEqual([nfl.teams[2].faab, nfl.teams[5].faab], [130, 70], "the budget moved in football");
+  assert.deepEqual([nba.teams[2].faab, nba.teams[5].faab], [100, 100]);
+  assert.match(db.posts[0][1], /NBA: Ann sends .*1st-round pick; Bo sends .*\. NFL: Bo sends \$30 of waiver budget/);
+  assert.deepEqual(b.errs, []);
   b.w.close();
 });

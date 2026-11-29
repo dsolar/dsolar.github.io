@@ -2864,7 +2864,8 @@
     if (!isAlive(L, t.from) || !isAlive(L, t.to)) return { ok: false, why: "That team has been chopped" };
     if (t.from === t.to) return { ok: false, why: "Pick another team" };
     const pg = t.pickGive || [], pr = t.pickGet || [];
-    if (!t.give.length && !t.get.length && !pg.length && !pr.length) return { ok: false, why: "Add at least one player" };
+    // one sport's half of a cross-sport trade (fantasy-kit/xtrade.js) can be waiver budget alone: the players are in the other sport
+    if (!t.give.length && !t.get.length && !pg.length && !pr.length && !(t.half && (t.faabGive || 0) + (t.faabGet || 0) > 0)) return { ok: false, why: "Add at least one player" };
     for (const k of pg) if (pickOwner(L, k) !== t.from) return { ok: false, why: `${L.teams[t.from].name} doesn't have that pick` };
     for (const k of pr) if (pickOwner(L, k) !== t.to) return { ok: false, why: `${L.teams[t.to].name} doesn't have that pick` };
     if ((pg.length || pr.length) && !pickRounds(L)) return { ok: false, why: "This league doesn't trade draft picks" };
@@ -2901,6 +2902,7 @@
   }
   function propose(L, ctx, from, to, give, get, now, extra = {}) {
     const t = { id: L.nextId++, from, to, give: give.slice(), get: get.slice(), pickGive: (extra.pickGive || []).slice(), pickGet: (extra.pickGet || []).slice(), faabGive: extra.faabGive || 0, faabGet: extra.faabGet || 0, dropsFrom: extra.dropsFrom || [], dropsTo: [], note: extra.note || "", at: now, status: "pending", counterOf: extra.counterOf || null };
+    if (extra.half) t.half = true;
     if (extra.rivalOf != null) { t.rivalOf = extra.rivalOf; const r = rivalCheck(L, t); if (!r.ok) { L.nextId--; return r; } }
     const c = tradeCheck(L, ctx, t, now);
     if (!c.ok) { if (t.rivalOf != null) L.nextId--; return c; }
