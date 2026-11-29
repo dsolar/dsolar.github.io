@@ -56,7 +56,7 @@
   const name = (id) => esc(team(id).n || "TBD");
 
   // ---------- pieces ----------
-  const band = (title, sub, extra = "", kick = "Pools", art = BRACKET_ART) => `<section class="pl-band"><div class="pl-band-in"><p class="pl-kick">${kick}</p><h1 class="disp">${title}</h1>${sub ? `<p class="pl-sub">${sub}</p>` : ""}${extra}</div>${art}</section>`;
+  const band = (title, sub, extra = "", kick = "Pools", art = BRACKET_ART, cls = "") => `<section class="pl-band${cls}"><div class="pl-band-in"><p class="pl-kick">${kick}</p><h1 class="disp">${title}</h1>${sub ? `<p class="pl-sub">${sub}</p>` : ""}${extra}</div>${art}</section>`;
   const BRACKET_ART = `<svg class="pl-art" viewBox="0 0 220 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
     <path d="M10 14h36v20H10M10 54h36v-20M46 24h34v40H46M10 94h36v20H10M10 134h36v-20M46 104h34v-40M80 44h34v40H80M114 64h40"/>
     <path d="M210 14h-36v20h36M210 54h-36v-20M174 24h-34v40h34M210 94h-36v20h36M210 134h-36v-20M174 104h-34v-40M140 44h-26v40h26" opacity=".55"/></g></svg>`;
@@ -522,7 +522,7 @@
     const p = b.pool, url = `${location.origin}${poolUrl(p.id, p.kind, true)}`;
     const when = p.kind === "nfl" ? `${p.season} season from week ${p.startWeek}` : p.kind === "bowls" ? `${p.season}-${String((p.season + 1) % 100).padStart(2, "0")} bowl season` : p.kind === "cfpo" ? `${p.season}-${String((p.season + 1) % 100).padStart(2, "0")} playoff` : p.kind === "nflpo" || p.kind === "nflff" ? `${p.season} season playoffs` : p.kind === "squares" || p.kind === "props" ? `Super Bowl, ${shortDate(CAL.superBowl)}` : p.kind === "oscars" ? `The Oscars, ${shortDate(CAL.oscars)}` : `${p.season} tournament`;
     return band(esc(p.name), `${KIND[p.kind]} &middot; ${when} &middot; ${b.members.length} ${b.members.length === 1 ? "entry" : "entries"}`,
-      `<div class="pl-share"><span class="pl-code" title="Pool code">${esc(p.id)}</span><button class="btn sm go" data-invite aria-expanded="${!!st.invite}">Invite people</button><a class="btn sm ghost" href="${gameUrl(p.kind)}" title="This game's page: how it works, and your other pools">${esc(kindName(p.kind))}</a></div>`, SPORT[p.kind], artOf(p.kind));
+      `<div class="pl-share"><span class="pl-code" title="Pool code">${esc(p.id)}</span><button class="btn sm go" data-invite aria-expanded="${!!st.invite}">Invite people</button><a class="btn sm ghost" href="${gameUrl(p.kind)}" title="This game's page: how it works, and your other pools">${esc(kindName(p.kind))}</a></div>`, SPORT[p.kind], artOf(p.kind), " pl-in");   // pl-in: inside a pool the band is a slim header, so the picks start on the first screen
   }
   function projectedNote(b) {
     if (!b.projected || b.pool.kind === "bracket" || b.pool.kind === "mmff") return ""; // these say it in their own words
@@ -1286,8 +1286,10 @@
     const F = P.nflff(b, st.ffs), row = F.rows.find((r) => r.me) || { rounds: {} };
     const used = [1, 2, 3, 4].find((r) => Object.values((row.rounds[r] || {}).lineup || {}).includes(id));
     const pts = [1, 2, 3, 4].map((r) => st.ffs[r] && st.ffs[r].players && st.ffs[r].players[id] ? [r, st.ffs[r].players[id][ffSi(b)]] : null).filter(Boolean);
-    const extra = `<div class="pc-line pc-line-s"><span class="ps"><b>In this pool</b></span><span>${used ? `You used him in the ${RNAME[used]}.` : "You haven't used him."}${pts.length ? " " + pts.map(([r, v]) => `${RNAME[r]}: <b class="num">${v}</b>`).join(", ") : ""}</span></div>`;
     const pp = st.ffp[id] || {}, i = ffSi(b), f1 = (v) => (v == null ? "-" : (Math.round(v * 10) / 10).toFixed(1));
+    // with a spot open that he fits, the card can put him in it
+    const sl = st.tab !== "lineups" && st.tab !== "standings" && st.ffslot && st.ffl && !used && P.ffSlots(st.ffslot).includes(pp.pos) && !Object.values(st.ffl).includes(id) ? st.ffslot : null;
+    const extra = `<div class="pc-line pc-line-s"><span class="ps"><b>In this pool</b></span><span>${used ? `You used him in the ${RNAME[used]}.` : "You haven't used him."}${pts.length ? " " + pts.map(([r, v]) => `${RNAME[r]}: <b class="num">${v}</b>`).join(", ") : ""}</span>${sl ? `<button type="button" class="btn sm go" data-ffstart="${esc(id)}">Start him at ${SLOT_NAME[sl]}</button>` : ""}</div>`;
     const stats = [["Season pts", f1(pp.tot && pp.tot[i])], ["Per game", f1(pp.g ? pp.tot[i] / pp.g : null)], [st.ffWeek ? `Proj, wk ${st.ffWeek}` : "Projection", f1(pp.pj && pp.pj[i])], ["Playoff pts", pts.length ? f1(pts.reduce((a, [, v]) => a + v, 0)) : "-"]];
     U.dialog(U.playerCard(st.ffsport, raw, { scoring: ["std", "half", "ppr"][i], extra, stats, fold: true, logo: true }), null, { wide: true, sheet: true });
   }
@@ -1330,14 +1332,22 @@
       return tabs + `<div class="pl-note"><b>${RNAME[r]} lineups open once its matchups are set.</b> ${r === 1 ? `The Wild Card games are set after week 18. You'll pick from the 12 teams playing that weekend (the two 1 seeds rest). ${fieldTeams.length ? `In the field if the season ended today: ${fieldTeams.map(nflName).join(", ")}.` : ""}` : "This round's teams fill in as the last round's games end."}</div>`;
     }
     const pl = (id) => (st.ffp && st.ffp[id]) || { id, n: id, t: "", pos: "" };
+    // the round's games, away team first (projected Wild Card games: the better seed hosts)
+    const pairs = []; const seenT = {};
+    if (r === 1 && proj) Object.keys(teams).forEach((t) => { if (seenT[t]) return; const o = teams[t]; seenT[t] = seenT[o] = 1; const st0 = (x) => (b.field.find((f) => f.team === x) || {}).seed || 9; const home = st0(t) < st0(o) ? t : o; pairs.push({ a: home === t ? o : t, b: home, k: null }); });
+    else (b.games || []).filter((g) => g.round === r && g.a && g.b).sort((x, y) => Date.parse(x.kickoff) - Date.parse(y.kickoff)).forEach((g) => pairs.push({ a: g.a, b: g.b, k: Date.parse(g.kickoff), fin: g.final }));
+    const away = {}; pairs.forEach((g) => { away[g.a] = 1; });
     const slotRow = (sl) => {
       const id = st.ffl[sl], p = id ? pl(id) : null, pts = row.rounds[r] && row.rounds[r].each ? row.rounds[r].each[sl] : null;
       const lockedHere = locked || (p && saved[sl] === id && started(p.t));
       const pg = p && p.g != null ? ffVal(p, b, "pg") : 0;
       return `<div class="pl-ffi"><button type="button" class="pl-ffs${st.ffslot === sl ? " on" : ""}${p ? "" : " empty"}${lockedHere ? " lk" : ""}" data-ffslot="${sl}"${lockedHere ? ` disabled title="Locked: his game has started"` : ""}><span class="pl-ffpos" data-pos="${SLOT_NAME[sl]}">${SLOT_NAME[sl]}</span>
-        ${p ? `${ffPhoto(p, 30)}<span class="pl-tn"><b>${esc(p.n)}</b><small>${esc(p.t)}${teams[p.t] ? ` vs ${esc(teams[p.t])}` : ""}${!lockedHere && pg ? ` &middot; ${pg.toFixed(1)} a game` : ""}${lockedHere ? ` &middot; locked${ownR[id] != null ? `, ${ownR[id]}% started` : ""}` : teams[p.t] && ffKick(b, r, p.t) ? ` &middot; ${tipTime(ffKick(b, r, p.t))}` : ""}</small></span>` : `<span class="pl-tn"><b class="ps">${locked ? "Empty" : "Pick a player"}</b></span>`}
-        ${pts != null ? `<span class="pl-ffpts">${pts}</span>` : ""}</button>${p && st.ffraw && st.ffraw[id] ? `<button type="button" class="pl-ffinfo" data-ffcard="${esc(id)}" aria-label="${esc(p.n)}: player card" title="Player card">i</button>` : ""}</div>`;
+        ${p ? `${ffPhoto(p, 30)}<span class="pl-tn"><b>${esc(p.n)}</b><small class="pl-ffm">${p.t ? nflLogo(p.t, 14) : ""}<b>${esc(p.t)}</b>${teams[p.t] ? ` ${away[p.t] ? "at" : "vs"} ${esc(teams[p.t])}` : ""}${lockedHere ? ` &middot; locked${ownR[id] != null ? `, ${ownR[id]}% started` : ""}` : teams[p.t] && ffKick(b, r, p.t) ? ` &middot; ${tipTime(ffKick(b, r, p.t))}` : ""}</small></span>` : `<span class="pl-tn"><b class="ps">${locked ? "Empty" : "Pick a player"}</b></span>`}
+        ${pts != null ? `<span class="pl-ffpts">${pts}</span>` : p && pg ? `<span class="pl-ffpg">${pg.toFixed(1)}<small>a game</small></span>` : ""}</button>${p && st.ffraw && st.ffraw[id] ? `<button type="button" class="pl-ffinfo" data-ffcard="${esc(id)}" aria-label="${esc(p.n)}: player card" title="Player card">i</button>` : ""}</div>`;
     };
+    // on a wide screen the list of players sits beside the lineup, so it opens on the first empty spot by itself
+    // (until it's closed): half the page isn't left blank waiting for a tap
+    if (!st.ffslot && !locked && !st.ffshut && !matchMedia("(max-width: 760px)").matches) st.ffslot = P.FF_SLOTS.find((x) => !st.ffl[x]) || null;
     let picker = "";
     if (st.ffslot && !locked) {
       const want = P.ffSlots(st.ffslot), inLu = new Set(Object.entries(st.ffl).filter(([k, v]) => v && k !== st.ffslot).map(([, v]) => v));
@@ -1365,14 +1375,19 @@
         ${clear}${list.length ? body : `<p class="ps" style="padding:0 14px 14px">No players left for this spot.</p>`}</div>`;
     }
     const total = row.rounds[r] && row.rounds[r].pts;
+    const avg = Object.values(st.ffl).filter(Boolean).reduce((a, id) => { const p = pl(id); return a + (p.g != null ? ffVal(p, b, "pg") : 0); }, 0);
     const lineup = `<div class="card pl-fflu"><div class="mod-h"><h2>${RNAME[r]} lineup</h2><span class="grow"></span><span class="ps">${total != null ? `<b>${total}</b> points${locked ? "" : " so far"}` : locked ? "Locked" : proj ? "Projected matchups" : `Each player locks at his kickoff, from ${tipTime(lk)}`}</span></div>
       <div class="pl-ffslots">${P.FF_SLOTS.map(slotRow).join("")}</div>
-      ${locked ? "" : `<div class="pl-save bd"><span class="ps">${Object.values(st.ffl).filter(Boolean).length} of 9 set. ${dirty ? "Not saved yet." : "Saved."}</span><button type="button" class="btn go" data-ffsave${dirty ? "" : " disabled"}>Save lineup</button></div>`}</div>`;
+      ${locked ? "" : `<div class="pl-save bd"><span class="ps"><b>${Object.values(st.ffl).filter(Boolean).length} of 9 set</b>${avg ? `, averaging <b class="num">${avg.toFixed(1)}</b> a game together` : ""}. ${dirty ? "Not saved yet." : "Saved."}</span><button type="button" class="btn go" data-ffsave${dirty ? "" : " disabled"}>Save lineup</button></div>`}</div>`;
     const usedList = Object.keys(usedIn).length ? `<div class="card pl-ffused"><div class="mod-h"><h2>Already used</h2><span class="grow"></span><span class="ps">${Object.keys(usedIn).length} players, out for the rest of the playoffs</span></div><div class="bd">${[1, 2, 3, 4].filter((x) => x !== r && row.rounds[x] && row.rounds[x].set).map((x) => `<p class="pl-ffur"><b>${RNAME[x]}</b>${Object.values(row.rounds[x].lineup).map((id) => `<span class="pl-ffchip">${esc(pl(id).n)}</span>`).join("")}</p>`).join("")}</div></div>` : "";
     const projNote = proj ? `<div class="pl-note"><b>Projected Wild Card matchups.</b> These are the games if the season ended today: ${["AFC", "NFC"].map((cf) => { const by = {}; b.field.forEach((f) => { if (f.conf === cf) by[f.seed] = f.team; }); return `${cf} ${[[2, 7], [3, 6], [4, 5]].map(([x, y]) => `${by[y]} at ${by[x]}`).join(", ")}`; }).join("; ")}. Your lineup saves now. If a player's team falls out of the field by week 18, swap him out or he scores nothing.</div>` : "";
+    // beside a full (or locked) lineup: the round's games, with your starters in each
+    const mineIn = (g) => P.FF_SLOTS.filter((sl) => st.ffl[sl] && [g.a, g.b].includes(pl(st.ffl[sl]).t)).map((sl) => `<span class="pl-gchip me"><small>${SLOT_NAME[sl]}</small> ${esc(sl === "DEF" ? pl(st.ffl[sl]).n : pl(st.ffl[sl]).n.replace(/^(\S)\S*\s+(?=\S)/, "$1. "))}</span>`).join("");
+    const gamesCard = pairs.length ? `<div class="card pl-ffgames"><div class="mod-h"><h2>${RNAME[r]} games</h2><span class="grow"></span><span class="ps">your starters in each</span></div><ul>${pairs.map((g) => `<li><div class="pl-ffg-h"><span class="pl-ffg-t">${nflLogo(g.a, 18)}<b>${esc(g.a)}</b><i>at</i>${nflLogo(g.b, 18)}<b>${esc(g.b)}</b></span><small class="ps">${g.fin ? "Final" : g.k ? (now >= g.k ? "Live" : tipTime(g.k)) : "Projected"}</small></div><div class="pl-ffg-c">${mineIn(g) || `<span class="ps">Nobody of yours</span>`}</div></li>`).join("")}</ul></div>` : "";
+    const full = P.FF_SLOTS.every((x) => st.ffl[x]);
     document.body.classList.toggle("pl-sheet-on", !!picker);
     if (picker) picker = `<div class="pl-ffback" data-ffback aria-hidden="true"></div>` + picker;
-    return tabs + projNote + `<div class="pl-ffwrap">${lineup}${picker || usedList || (locked ? "" : `<div class="pl-note"><b>Tap a spot to pick a player.</b> Anyone you start is gone for the rest of the playoffs, so check Plan ahead before spending a star from a team that should go deep.</div>`)}</div>` + ffPlan(b, r, row, pl) + (picker ? usedList : "") + `<p class="ps">Points are ${FF_SL[ffSi(b)]}, from Sleeper. "A game" is each player's regular-season average. Tap <b>i</b> for a player's card.</p>`;
+    return tabs + projNote + `<div class="pl-ffwrap">${lineup}${picker || ((full || locked) && gamesCard ? `<div class="pl-ffside">${gamesCard}${usedList}</div>` : "") || usedList || (locked ? "" : `<div class="pl-note"><b>Tap a spot to pick a player.</b> Anyone you start is gone for the rest of the playoffs, so check Plan ahead before spending a star from a team that should go deep.</div>`)}</div>` + ffPlan(b, r, row, pl) + (picker ? usedList : "") + `<p class="ps">Points are ${FF_SL[ffSi(b)]}, from Sleeper. "A game" is each player's regular-season average. Tap <b>i</b> for a player's card.</p>`;
   }
   /* Plan ahead: how far each team should go (the bracket simulated from point differential) next to the players you
      still have from it, so you can see whose stars to spend now and whose to save. */
@@ -1666,6 +1681,16 @@
     themeBtn();
     if (st.code) await pool(); else if (GAME) await gameHome(GAME); else await home();
   }
+  // "Start him" on a player's card (the card is a dialog outside the page): the same as tapping him in the list
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-ffstart]");
+    if (!b || !st.ffslot || !st.ffl) return;
+    st.ffl[st.ffslot] = b.dataset.ffstart;
+    const dlg = b.closest("dialog"); if (dlg && dlg.close) dlg.close();
+    const nx = P.FF_SLOTS.find((x) => !st.ffl[x]), phone = matchMedia("(max-width: 760px)").matches;
+    st.ffslot = nx && !phone ? nx : null; st.ffq = "";
+    draw();
+  });
   app.addEventListener("click", async (e) => {
     const t = e.target.closest("[data-plhide],[data-tab],[data-inv],[data-day],[data-week],[data-pick],[data-unpick],[data-npick],[data-nunpick],[data-five],[data-save5],[data-copy],[data-make],[data-sport],[data-panel],[data-pp],[data-ppans],[data-ppsave],[data-osc],[data-oscans],[data-oscsave],[data-oscfav],[data-mfr],[data-mfslot],[data-mfadd],[data-mfclear],[data-mfsave],[data-pedadd],[data-peddel],[data-pedsave],[data-bk],[data-bkreg],[data-bkfill],[data-bkclear],[data-bkview],[data-bksave],[data-bteam],[data-bauto],[data-bfav],[data-bremind],[data-bsave],[data-kb],[data-ksave],[data-ffr],[data-ffslot],[data-ffpick],[data-ffsave],[data-sq],[data-sqdraw],[data-invite],[data-gsel],[data-leave],[data-rm],[data-ffcard],[data-luview],[data-champrm],[data-xferb],[data-as],[data-asdone],[data-planall],[data-ffstat],[data-ffview],[data-ffcol],[data-ffback]");
     if (!t || t.disabled) return;
@@ -1700,7 +1725,7 @@
     if (t.dataset.ffstat) { st.ffstat = t.dataset.ffstat; return draw(); }
     if (t.dataset.ffview) { st.ffview = t.dataset.ffview; return draw(); }
     if (t.dataset.ffcol) { if (st.ffsortcol === t.dataset.ffcol) st.ffsortdir = -(st.ffsortdir || -1); else { st.ffsortcol = t.dataset.ffcol; st.ffsortdir = t.dataset.ffcol === "pass_int" || t.dataset.ffcol === "pts_allow" ? 1 : -1; } return draw(); }
-    if (t.hasAttribute("data-ffback")) { st.ffslot = null; return draw(); }
+    if (t.hasAttribute("data-ffback")) { st.ffslot = null; st.ffshut = true; return draw(); }
     if (t.hasAttribute("data-planall")) { st.planAll = !st.planAll; return draw(); }
     if (t.dataset.as) { st.as = t.dataset.as; st.tab = "picks"; ["ffl", "ffr", "bd", "kb", "sel", "ffreach", "bk", "bkView", "pp", "osc", "mfl"].forEach((k) => { st[k] = null; }); await load(); window.scrollTo(0, 0); return render(); }
     if (t.hasAttribute("data-asdone")) { st.as = null; st.tab = "settings"; ["ffl", "ffr", "bd", "kb", "sel", "ffreach", "bk", "bkView", "pp", "osc", "mfl"].forEach((k) => { st[k] = null; }); await load(); return render(); }
@@ -1776,8 +1801,8 @@
       return;
     }
     if (t.hasAttribute("data-bauto")) { st.bhand = {}; st.bd = P.autoRank(st.board.games, st.bd, cfbProb); st.msg = "Numbered: your surest picks carry the most. Save to keep it."; return draw(); }
-    if (t.dataset.ffr) { st.ffr = +t.dataset.ffr; st.ffl = null; return draw(); }
-    if (t.dataset.ffslot != null) { st.ffslot = t.dataset.ffslot && st.ffslot !== t.dataset.ffslot ? t.dataset.ffslot : null; st.ffq = ""; return draw(); }
+    if (t.dataset.ffr) { st.ffr = +t.dataset.ffr; st.ffl = null; st.ffshut = false; return draw(); }
+    if (t.dataset.ffslot != null) { st.ffslot = t.dataset.ffslot && st.ffslot !== t.dataset.ffslot ? t.dataset.ffslot : null; if (!st.ffslot) st.ffshut = true; st.ffq = ""; return draw(); }
     if (t.dataset.ffpick != null) { st.ffl[st.ffslot] = t.dataset.ffpick || undefined; if (!t.dataset.ffpick) delete st.ffl[st.ffslot]; const nx = P.FF_SLOTS.find((x) => !st.ffl[x]);
       // on a phone the sheet closes after each pick, so the lineup (and its Save button) is right there
       const phone = matchMedia("(max-width: 760px)").matches;

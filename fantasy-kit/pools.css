@@ -1327,3 +1327,26 @@ html{overflow-x:clip}
 .pl-manage li a b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
 .pl-manage li a small{color:var(--muted);font-size:12.5px}
 .pl-manage li a:hover b{text-decoration:underline}
+/* Inside a pool the band is a header, not a poster: the name on one line, the art small, so the tabs and the picks
+   start on the first screen (it took two thirds of it) */
+.pl .pl-band.pl-in{padding-top:18px;padding-bottom:16px}
+.pl .pl-band.pl-in h1{font-size:clamp(26px,3.4vw,40px);margin-top:6px;line-height:1.05}
+.pl .pl-band.pl-in .pl-sub{margin-top:6px;font-size:14px}
+.pl .pl-band.pl-in .pl-share{margin-top:10px}
+.pl .pl-band.pl-in .pl-art{width:min(18%,120px);opacity:.22}
+@media (max-width:640px){ .pl .pl-band.pl-in{padding-top:14px;padding-bottom:12px} .pl .pl-band.pl-in h1{font-size:26px} .pl .pl-band.pl-in .pl-art{display:none} }
+/* playoff fantasy lineup: his team's logo by the matchup, his average on the right */
+.pl-ffm{display:flex;align-items:center;gap:4px}
+.pl-ffm .pl-logo{flex:none}
+.pl-ffm b{font-size:inherit;font-weight:750;color:var(--ink)}
+.pl-ffs .pl-ffpg{margin-left:auto}
+.pc-line-s .btn{margin-left:10px}
+/* beside a full lineup: the round's games and your starters in each */
+.pl-ffside{display:grid;gap:14px;min-width:0}
+.pl-ffgames ul{list-style:none;margin:0;padding:0}
+.pl-ffgames li{padding:10px 14px;border-top:1px solid var(--line);display:grid;gap:6px}
+.pl-ffgames li:first-child{border-top:0}
+.pl-ffg-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pl-ffg-t{display:flex;align-items:center;gap:6px;font-size:14px}
+.pl-ffg-t i{font-style:normal;color:var(--muted);font-size:12px;margin:0 2px}
+.pl-ffg-c{display:flex;flex-wrap:wrap;gap:5px}
