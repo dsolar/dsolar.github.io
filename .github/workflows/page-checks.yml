@@ -1,0 +1,64 @@
+# Opens the site in a real browser on every change to a page, script or stylesheet, before and after it goes live:
+#   - every page at a phone's width and a laptop's: no script errors, no missing files, not blank, no sideways scroll
+#   - the draft room walked through: a quick mock on a phone, an auction on a laptop, TV mode at 1080p
+#   - Sunday Strategist played start to finish
+# Screenshots of every page and step are kept with the run for two weeks (Artifacts, at the bottom of the run's page).
+# The site is served from the checkout and calls to the outside are blocked, so nothing here touches the live site,
+# the database or anyone's account. It reports; it doesn't block a merge or a deploy.
+name: Page checks
+
+on:
+  pull_request:
+    paths: ["**/*.html", "**/*.js", "**/*.css", "tests/e2e/**", ".github/workflows/page-checks.yml"]
+  push:
+    branches: [main]
+    paths: ["**/*.html", "**/*.js", "**/*.css", "tests/e2e/**", ".github/workflows/page-checks.yml"]
+  workflow_dispatch:
+
+# a newer push to the same branch replaces a run still going
+concurrency:
+  group: page-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The driver only (no browser download): the runner already has Chrome. Installed outside the checkout so the
+      # site's folder stays exactly what's in the repo.
+      - name: Browser driver
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y > /dev/null && npm i --no-audit --no-fund playwright-core
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+          chrome=$(command -v google-chrome || command -v chromium-browser || command -v chromium || true)
+          if [ -z "$chrome" ]; then npx playwright-core install --with-deps chromium; else echo "PW_CHROMIUM=$chrome" >> "$GITHUB_ENV"; "$chrome" --version; fi
+          echo "PAGE_SHOTS=$RUNNER_TEMP/shots" >> "$GITHUB_ENV"
+
+      - name: Every page, phone and laptop
+        run: node tests/e2e/pages.mjs
+
+      - name: Draft room walk-through
+        if: always()
+        run: node tests/e2e/draft-room.mjs
+
+      - name: Sunday Strategist, start to finish
+        if: always()
+        run: node tests/sunday-strategist.e2e.mjs
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots
+          retention-days: 14
+          if-no-files-found: ignore
