@@ -571,7 +571,9 @@
       }).filter(Boolean).join(" · ");
       return `<span class="fbl"><b>${lab}</b> ${txt}</span>`;
     }).filter(Boolean);
-    return out.length ? out.join("") : `<span class="ps">-</span>`;
+    // a space between the groups: the cell spaces them with word-spacing, which (unlike a margin) costs no width when
+    // a group ends the line
+    return out.length ? out.join(" ") : `<span class="ps">-</span>`;
   }
   function poolColumns(sport, opts = {}) {
     const pts = isPoints(sport, opts.scoring);

@@ -2753,7 +2753,8 @@ table.t td:has(> .two),table.t th.two-h{text-align:left}
 .rtab table.t.roster th.two-h,.rtab table.t.roster td.two-h{white-space:nowrap;padding-left:22px}
 /* football's one-line season stats in the draft room's All view */
 td.fbl-c{font-size:12.5px;color:var(--ink);line-height:1.5;max-width:270px}
-td.fbl-c .fbl{display:inline-block;white-space:nowrap;margin-right:14px}
+td.fbl-c{word-spacing:10px}
+td.fbl-c .fbl{display:inline-block;white-space:nowrap;word-spacing:normal}
 td.fbl-c .fbl b{font-weight:600;color:var(--muted);font-size:11px;letter-spacing:.02em;margin-right:4px;text-transform:uppercase}
 /* the draft room card's note on timing, fit and money */
 .pc-draft{border:1px solid var(--line,rgba(127,127,127,.25));border-left:3px solid var(--accent,#F6C445);border-radius:10px;padding:10px 12px;display:grid;gap:4px}
@@ -2809,6 +2810,8 @@ td.fbl-c .fbl b{font-weight:600;color:var(--muted);font-size:11px;letter-spacing
   #fk-pool .pn{font-size:14px}
 }
 #fk-pool td.fbl-c{white-space:normal!important;min-width:170px}
+/* a laptop: the number columns sit a little closer, so the list still fits its pane when a Draft button joins each row */
+@media (max-width:1360px){.droom #fk-pool table.t.dense td.r:not(.act),.droom #fk-pool table.t.dense th.r:not(.act){padding-left:8px;padding-right:8px}}
 /* a phone keeps rank, name and the main number in the draft room's list (plus whatever it's sorted by): two more
    stat columns ran off the side, cut mid-number by the row's own button */
 @media (max-width:600px){.droom #fk-pool table .vc~.r.num:not(.srt):not(.on){display:none}}
