@@ -4,14 +4,14 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T15:22:21Z",
+ "updated": "2026-11-29T15:37:25Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 146.07,
+   "proj": 146.06,
    "points": 81.0,
    "scores": [
     132.74,
@@ -1775,7 +1775,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 8,
-   "proj": 139.96,
+   "proj": 139.95,
    "points": 59.14,
    "scores": [
     95.18,
@@ -3737,7 +3737,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T15:22:24Z",
+  "updated": "2026-11-29T15:37:28Z",
   "players": 3046,
   "unmatched": []
  }
