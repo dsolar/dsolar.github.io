@@ -1031,23 +1031,26 @@
   });
 
   // ---------- trade builder ----------
-  // A trade lives in the address bar: a=, b=, c= are each side's players; ta=, tb=, tc= the team each side is
+  // A trade lives in the address bar: a=, b=, c= are each side's players; ta=, tb=, tc= the team each side is. In a
+  // three-team deal a player can carry where he's going ("693645~c"); without it he goes to the next side around.
+  var NEXT3 = { a: "b", b: "c", c: "a" };
+  function destOf(tr, k, id) { if (!tr.three) return k === "a" ? "b" : "a"; var t = tr.to && tr.to[id]; return t && t !== k && /^[abc]$/.test(t) ? t : NEXT3[k]; }
   function tradeHash(tr) {
     var q = {};
     ["a", "b", "c"].forEach(function (k) {
-      if (tr[k] && tr[k].length) q[k] = tr[k].join(",");
+      if (tr[k] && tr[k].length) q[k] = tr[k].map(function (id) { var t = tr.three && tr.to && tr.to[id]; return id + (t && t !== k ? "~" + t : ""); }).join(",");
       if (tr.teams && tr.teams[k]) q["t" + k] = tr.teams[k];
     });
     if (tr.three) q.three = 1;
     return href("trade", q);
   }
   function tradeState() {
-    var q = state.q, tr = { a: [], b: [], c: [], teams: {}, three: !!q.three }, any = false;
+    var q = state.q, tr = { a: [], b: [], c: [], teams: {}, to: {}, three: !!q.three }, any = false;
     ["a", "b", "c"].forEach(function (k) {
-      if (q[k]) { any = true; tr[k] = q[k].split(",").map(function (x) { return isNaN(+x) ? x : +x; }).filter(function (id) { return H.byId[id]; }); }
+      if (q[k]) { any = true; tr[k] = q[k].split(",").map(function (x) { var m = /^(.*?)(?:~([abc]))?$/.exec(x), id = isNaN(+m[1]) ? m[1] : +m[1]; if (m[2]) tr.to[id] = m[2]; return id; }).filter(function (id) { return H.byId[id]; }); }
       if (q["t" + k] && H.byAbbr[q["t" + k]]) { any = true; tr.teams[k] = q["t" + k]; }
     });
-    if (!any) { var saved = load("trade", null); if (saved) tr = Object.assign(tr, saved, { teams: saved.teams || {} }); }
+    if (!any) { var saved = load("trade", null); if (saved) tr = Object.assign(tr, saved, { teams: saved.teams || {}, to: saved.to || {} }); }
     if ((tr.c || []).length || tr.teams.c) tr.three = true;
     return tr;
   }
@@ -1069,7 +1072,8 @@
         var p = H.byId[id], sv = H.surplus(p);
         tot += sv.pv; tv += sv.valuePV; tc += sv.contractPV;
         rows += "<li>" + pname(p, 28) + svBadge(p.id, !!p.p) + '<span class="grow"><span class="sub">' + logo(p.t, 14) + " " + esc(p.pos || "") + " · " + (p.c && p.c.desc ? esc(p.c.desc.replace(/\s*\(.*?\)/, "")) : p.fv && p.g === "min" ? "FV " + esc(p.fv) : esc((sv.rows[0] || {}).kind || "")) +
-          '</span></span><b class="' + (sv.pv >= 0 ? "pos" : "neg") + '">' + signed(sv.pv) + '</b><button class="xbtn" data-rm="' + k + '" data-id="' + esc(id) + '" aria-label="Remove">×</button></li>';
+          '</span></span>' + (tr.three ? '<span class="tdest" role="group" aria-label="Goes to"><i>to</i>' + sides.filter(function (j) { return j !== k; }).map(function (j) { var tj = tr.teams[j]; return '<button type="button" data-dest="' + esc(id) + "|" + j + '"' + (destOf(tr, k, id) === j ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ' title="To ' + esc(sideName(tr, j, sides.indexOf(j))) + '">' + esc(tj || "Side " + "ABC"[sides.indexOf(j)]) + "</button>"; }).join("") + "</span>" : "") +
+          '<b class="' + (sv.pv >= 0 ? "pos" : "neg") + '">' + signed(sv.pv) + '</b><button class="xbtn" data-rm="' + k + '" data-id="' + esc(id) + '" aria-label="Remove">×</button></li>';
       });
       totals[k] = tot;
       var rg = ids.reduce(function (a, id) { var r = H.range(H.byId[id]); return [a[0] + r.lo, a[1] + r.hi]; }, [0, 0]);
@@ -1085,8 +1089,10 @@
       // the grades go above the two sides, where they're seen as the deal changes (the org lists below run long)
       var at = html.indexOf('<div class="sides">');
       html = html.slice(0, at) + tradeGrades(tr, totals) + html.slice(at);
-    } else if (tr.three && sides.every(function (k) { return (tr[k] || []).length; })) {
-      html += '<div class="verdict"><b>Three-team deal.</b> ' + sides.map(function (k, i) { return esc(sideName(tr, k, i)) + " send " + signed(totals[k]); }).join(" · ") + "<small>Compare what each side gives up.</small></div>";
+    } else if (tr.three && sides.filter(function (k) { return (tr[k] || []).length; }).length >= 2) {
+      // three teams: graded the same way, each on what it takes in against what it sends
+      var at3 = html.indexOf('<div class="sides">');
+      html = html.slice(0, at3) + tradeGrades(tr, totals) + html.slice(at3);
     }
     html += '<p><button class="btn" data-clear>Clear the trade</button></p>';
     view.innerHTML = html;
@@ -1115,16 +1121,24 @@
     return best;
   }
   function sideSd(ids) { return Math.sqrt((ids || []).reduce(function (a, id) { var r = H.range(H.byId[id]); return a + r.sd * r.sd; }, 0)); }
+  function plural(name) { return /(s|Sox)$/.test(name); }   // "Red Sox win", "Side A wins"
   function tradeGrades(tr, totals) {
-    var sd = Math.sqrt(Math.pow(sideSd(tr.a), 2) + Math.pow(sideSd(tr.b), 2));
-    var rows = ["a", "b"].map(function (k, i) {
-      var o = k === "a" ? "b" : "a", abbr = sentBy(tr, k), nd = tradeNeed(abbr, tr[o]);
-      return { k: k, name: sideName(tr, k, i), abbr: abbr, gr: M.gradeTrade(totals[k] || 0, totals[o] || 0, nd, sd), now: nowWar(tr[o]) - nowWar(tr[k]) };
+    // what each side takes in: the other side's players, or in a three-team deal the ones addressed to it
+    var sides = tr.three ? ["a", "b", "c"] : ["a", "b"], inc = {};
+    sides.forEach(function (k) { inc[k] = []; });
+    sides.forEach(function (k) { (tr[k] || []).forEach(function (id) { inc[destOf(tr, k, id)].push(id); }); });
+    var pvOf = function (ids) { return ids.reduce(function (a, id) { return a + H.surplus(H.byId[id]).pv; }, 0); };
+    var rows = sides.map(function (k, i) {
+      var abbr = sentBy(tr, k), nd = tradeNeed(abbr, inc[k]), sd = Math.sqrt(Math.pow(sideSd(tr[k]), 2) + Math.pow(sideSd(inc[k]), 2));
+      return { k: k, name: sideName(tr, k, i), abbr: abbr, gr: M.gradeTrade(totals[k] || 0, pvOf(inc[k]), nd, sd), now: nowWar(inc[k]) - nowWar(tr[k]) };
     });
-    var win = rows[0].gr.net > 0 ? rows[0] : rows[1], d = Math.abs(rows[0].gr.net);
-    var even = /^B$/.test(rows[0].gr.g) && /^B$/.test(rows[1].gr.g) || d < 2;
+    rows = rows.filter(function (r) { return (tr[r.k] || []).length || inc[r.k].length; });   // a third team with nothing in or out yet isn't graded
+    var by = rows.slice().sort(function (x, y) { return y.gr.net - x.gr.net; });
+    var win = by[0], d = tr.three ? win.gr.net - by[by.length - 1].gr.net : Math.abs(rows[0].gr.net);
+    var even = rows.every(function (r) { return /^B$/.test(r.gr.g); }) || d < 2;
     var html = '<div class="verdict tgrades"><p class="tg-head">' + (even ? "<b>About even.</b> The surplus going each way is within " + money(d) + "."
-      : "<b>" + esc(win.name) + " win" + (/s$/.test(win.name) ? "" : "s") + "</b> by " + money(d) + " of surplus value, and come out ahead in about " + pct(win.gr.pWin, 0) + " of outcomes.") + "</p>";
+      : tr.three ? "<b>Three-team deal.</b> " + esc(win.name) + " come" + (plural(win.name) ? "" : "s") + " out furthest ahead (" + signed(win.gr.net) + "), " + esc(by[by.length - 1].name) + " furthest behind (" + signed(by[by.length - 1].gr.net) + ")."
+      : "<b>" + esc(win.name) + " win" + (plural(win.name) ? "" : "s") + "</b> by " + money(d) + " of surplus value, and come out ahead in about " + pct(win.gr.pWin, 0) + " of outcomes.") + "</p>";
     rows.forEach(function (r) {
       var gr = r.gr, nd = gr.need;
       var tip = (gr.edge >= 0 ? "Takes in " : "Gives up ") + pct(Math.abs(gr.edge), 0) + " more surplus than it " + (gr.edge >= 0 ? "sends" : "gets") + (gr.credit ? "; fills a need" : "");
@@ -1182,15 +1196,18 @@
     location.hash = tradeHash(tr);
   });
   view.addEventListener("click", function (e) {
-    var pick = e.target.closest("[data-pick]"), rm = e.target.closest("[data-rm]"), clear = e.target.closest("[data-clear]"), three = e.target.closest("[data-three]");
-    if (!pick && !rm && !clear && !three) return;
+    var pick = e.target.closest("[data-pick]"), rm = e.target.closest("[data-rm]"), clear = e.target.closest("[data-clear]"), three = e.target.closest("[data-three]"), dest = e.target.closest("[data-dest]");
+    if (!pick && !rm && !clear && !three && !dest) return;
     e.stopPropagation();
     var tr = tradeState();
-    if (clear) tr = { a: [], b: [], c: [], teams: {}, three: false };
-    if (three) tr.three = true;
+    if (clear) tr = { a: [], b: [], c: [], teams: {}, to: {}, three: false };
+    // a third team joins the deal as built: what the first two were swapping still goes where it was going
+    if (three) { ["a", "b"].forEach(function (k) { (tr[k] || []).forEach(function (id) { tr.to[id] = destOf(tr, k, id); }); }); tr.three = true; }
+    if (dest) { var dp = dest.dataset.dest.split("|"), did = isNaN(+dp[0]) ? dp[0] : +dp[0]; tr.to[did] = dp[1]; }
     if (pick) {
       var id = isNaN(+pick.dataset.pick) ? pick.dataset.pick : +pick.dataset.pick;
       ["a", "b", "c"].forEach(function (k) { tr[k] = (tr[k] || []).filter(function (x) { return x !== id; }); });
+      delete tr.to[id];
       tr[pick.dataset.side].push(id);
     }
     if (rm) {

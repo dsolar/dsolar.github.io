@@ -1876,7 +1876,7 @@
     if (team0) {
       var key = team0 + "|" + mode + "|" + (by === "player" && target ? target.id : "") + "|" + H.cfg.salW;
       html += '<div class="fres" data-dealkey="' + esc(key) + '">' + (dealCache[key] ? dealList(dealCache[key], team0) : '<p class="note">Searching every team\'s roster and picks…</p>') + "</div>";
-      html += '<p class="note">' + esc(team(team0).short) + " is " + TIER[H.teamCtx(team0).tier].toLowerCase() + " (" + pct(H.teamCtx(team0).po) + " to make the playoffs). Contenders count wins this season; rebuilding teams count picks and young players for more and veterans for less. Value averages the production and market views, with salary at its weight on the Trade Value tab. Every deal passes the cap rules.</p>";
+      html += '<p class="note">' + "The " + esc(team(team0).short) + " are " + (H.teamCtx(team0).tier === "contend" ? "a " : "") + TIER[H.teamCtx(team0).tier].toLowerCase() + " (" + pct(H.teamCtx(team0).po) + " to make the playoffs). Contenders count wins this season; rebuilding teams count picks and young players for more and veterans for less. Value averages the production and market views, with salary at its weight on the Trade Value tab. Every deal passes the cap rules.</p>";
     }
     return html + "</div></details>";
   }
@@ -2009,6 +2009,10 @@
     if (copy) { try { navigator.clipboard.writeText(location.href); copy.textContent = "Link copied"; } catch (x) { /* no clipboard */ } return; }
     var tr = tradeState();
     if (clear) tr = { sides: [null, null], assets: [] };
+    // adding or dropping a team changes where an unaddressed piece goes by default (each team sends to the next one
+    // around), so the pieces already in the deal are pinned to where they're going now: a third team joins the trade
+    // you built, it doesn't reroute it
+    if ((add && tr.sides.length < 5) || drop) tr.assets.forEach(function (a) { a.to = destOf(tr, a); });
     if (add && tr.sides.length < 5) tr.sides.push(null);
     if (drop) {
       var d = +drop.dataset.dropteam;
