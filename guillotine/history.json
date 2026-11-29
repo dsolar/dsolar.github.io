@@ -8381,7 +8381,7 @@
       "pos": "RB",
       "nfl": "IND",
       "slot": "BN",
-      "proj": 14.78,
+      "proj": 14.86,
       "pts": null
      },
      {
@@ -8471,7 +8471,7 @@
       "pos": "TE",
       "nfl": "NYG",
       "slot": "TE",
-      "proj": 12.03,
+      "proj": 11.98,
       "pts": null
      },
      {
@@ -8625,7 +8625,7 @@
       "pos": "TE",
       "nfl": "LV",
       "slot": "BN",
-      "proj": 11.54,
+      "proj": 0,
       "pts": null
      },
      {
@@ -8691,7 +8691,7 @@
       "pos": "WR",
       "nfl": "NYG",
       "slot": "WR",
-      "proj": 13.41,
+      "proj": 13.42,
       "pts": null
      },
      {
@@ -8731,7 +8731,7 @@
       "pos": "RB",
       "nfl": "NYG",
       "slot": "BN",
-      "proj": 15.27,
+      "proj": 15.19,
       "pts": null
      },
      {
@@ -8755,7 +8755,7 @@
       "pos": "RB",
       "nfl": "NYJ",
       "slot": "BN",
-      "proj": 11.22,
+      "proj": 11.19,
       "pts": null
      }
     ]
