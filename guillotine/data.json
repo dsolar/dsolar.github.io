@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T19:22:17Z",
+ "updated": "2026-11-29T19:37:22Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -433,7 +433,7 @@
      "name": "Jonathan Taylor",
      "nfl": "IND",
      "pos": "RB",
-     "yahoo_actual": 24.3,
+     "yahoo_actual": 25.1,
      "game": "Sun 1:00 pm",
      "opp": "vs NYG",
      "season": {
@@ -1161,7 +1161,7 @@
      "name": "Cam Ward",
      "nfl": "TEN",
      "pos": "QB",
-     "yahoo_actual": 10.84,
+     "yahoo_actual": 13.26,
      "game": "Sun 1:00 pm",
      "opp": "@ JAX",
      "season": {
@@ -1207,7 +1207,7 @@
    "manager": "JeffS",
    "faab": 15,
    "proj": 142.81,
-   "points": 90.3,
+   "points": 91.0,
    "scores": [
     111.28,
     66.9,
@@ -1311,7 +1311,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 15.6,
+     "yahoo_actual": 16.1,
      "game": "Sun 1:00 pm",
      "opp": "@ MIN",
      "season": {
@@ -1580,7 +1580,7 @@
      "name": "Trevor Lawrence",
      "nfl": "JAX",
      "pos": "QB",
-     "yahoo_actual": 6.68,
+     "yahoo_actual": 12.88,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -1617,7 +1617,7 @@
      "name": "Drake London",
      "nfl": "ATL",
      "pos": "WR",
-     "yahoo_actual": 2.5,
+     "yahoo_actual": 9.2,
      "game": "Sun 1:00 pm",
      "opp": "@ MIN",
      "season": {
@@ -1772,7 +1772,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.08,
-   "points": 71.48,
+   "points": 73.66,
    "scores": [
     95.18,
     94.64,
@@ -2110,7 +2110,7 @@
      "name": "C.J. Stroud",
      "nfl": "HOU",
      "pos": "QB",
-     "yahoo_actual": 4.94,
+     "yahoo_actual": 7.12,
      "game": "Sun 1:00 pm",
      "opp": "vs BAL",
      "season": {
@@ -2187,7 +2187,7 @@
      "name": "Cam Skattebo",
      "nfl": "NYG",
      "pos": "RB",
-     "yahoo_actual": 3.9,
+     "yahoo_actual": 3.7,
      "game": "Sun 1:00 pm",
      "opp": "@ IND",
      "season": {
@@ -2309,7 +2309,7 @@
      "name": "Breece Hall",
      "nfl": "NYJ",
      "pos": "RB",
-     "yahoo_actual": 0.7,
+     "yahoo_actual": 1.1,
      "game": "Sun 1:00 pm",
      "opp": "@ MIA",
      "season": {
@@ -3732,7 +3732,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T19:22:18Z",
+  "updated": "2026-11-29T19:37:25Z",
   "players": 3046,
   "unmatched": []
  }
