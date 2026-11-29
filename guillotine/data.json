@@ -4,14 +4,14 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T14:07:16Z",
+ "updated": "2026-11-29T14:37:22Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 146.34,
+   "proj": 146.47,
    "points": 81.0,
    "scores": [
     132.74,
@@ -60,7 +60,7 @@
        "rush_td": 2
       }
      },
-     "proj": 15.62,
+     "proj": 15.82,
      "rank": "QB16",
      "date": "2026-11-29",
      "next_proj": 15.44,
@@ -180,7 +180,7 @@
        "rec_td": 2
       }
      },
-     "proj": 12.74,
+     "proj": 12.73,
      "rank": "WR14",
      "date": "2026-11-29",
      "next_proj": 12.13,
@@ -337,7 +337,7 @@
        "rush_td": 4
       }
      },
-     "proj": 12.78,
+     "proj": 12.96,
      "rank": "RB18",
      "date": "2026-11-29",
      "next_proj": 11.44
@@ -375,7 +375,7 @@
        "rush_td": 3
       }
      },
-     "proj": 22.71,
+     "proj": 22.7,
      "rank": "QB1",
      "date": "2026-11-29",
      "next_proj": 20.97,
@@ -412,8 +412,8 @@
        "fum_lost": 2
       }
      },
-     "proj": 8.57,
-     "rank": "TE10",
+     "proj": 8.69,
+     "rank": "TE9",
      "date": "2026-11-29",
      "next_proj": 9.56
     },
@@ -570,14 +570,14 @@
        "fum_lost": 2
       }
      },
-     "proj": 13.57,
+     "proj": 13.38,
      "rank": "QB25",
      "date": "2026-11-29",
      "next_proj": 16.52
     }
    ],
    "points_final": 81.0,
-   "best": 147.7,
+   "best": 147.9,
    "best_next": 142.3,
    "locked": 81.0,
    "locked_proj": 71.01,
@@ -587,7 +587,7 @@
    "name": "Love a Kittle Lamb & WhiteRice",
    "manager": "Daid B",
    "faab": 58,
-   "proj": 146.06,
+   "proj": 146.21,
    "points": 47.2,
    "scores": [
     135.46,
@@ -722,7 +722,7 @@
        "rec_yd": 49
       }
      },
-     "proj": 15.76,
+     "proj": 15.48,
      "rank": "RB8",
      "date": "2026-11-29",
      "next_proj": 5.17,
@@ -803,7 +803,7 @@
        "rush_yd": 29
       }
      },
-     "proj": 20.57,
+     "proj": 21.08,
      "rank": "WR1",
      "date": "2026-11-29",
      "next_proj": 24.76,
@@ -839,7 +839,7 @@
        "rec_td": 7
       }
      },
-     "proj": 15.8,
+     "proj": 15.79,
      "rank": "WR4",
      "date": "2026-11-29",
      "next_proj": 15.39,
@@ -876,8 +876,8 @@
        "fum_lost": 1
       }
      },
-     "proj": 8.71,
-     "rank": "TE8",
+     "proj": 8.96,
+     "rank": "TE6",
      "date": "2026-11-29",
      "next_proj": 9.93,
      "in_best": true
@@ -916,7 +916,7 @@
        "rec_td": 2
       }
      },
-     "proj": 12.17,
+     "proj": 12.18,
      "rank": "RB20",
      "date": "2026-11-29",
      "next_proj": 11.0
@@ -1111,7 +1111,7 @@
        "rec_td": 7
       }
      },
-     "proj": 13.63,
+     "proj": 13.62,
      "rank": "WR8",
      "date": "2026-11-29",
      "next_proj": 13.26
@@ -1198,7 +1198,7 @@
     }
    ],
    "points_final": 47.2,
-   "best": 147.0,
+   "best": 147.5,
    "best_next": 136.8,
    "locked": 47.2,
    "locked_proj": 71.36,
@@ -1208,7 +1208,7 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 15,
-   "proj": 143.25,
+   "proj": 143.11,
    "points": 57.1,
    "scores": [
     111.28,
@@ -1259,11 +1259,12 @@
       }
      },
      "proj": 21.06,
-     "rank": "QB5",
+     "rank": "QB4",
      "date": "2026-11-26",
      "final": true,
      "actual": 25.3,
-     "next_proj": 18.77
+     "next_proj": 18.77,
+     "in_best": true
     },
     {
      "slot": "RB",
@@ -1532,7 +1533,7 @@
        "rec_td": 1
       }
      },
-     "proj": 19.19,
+     "proj": 19.2,
      "rank": "RB2",
      "date": "2026-11-30",
      "next_proj": 17.96,
@@ -1570,11 +1571,10 @@
        "fum_lost": 1
       }
      },
-     "proj": 21.29,
-     "rank": "QB3",
+     "proj": 20.78,
+     "rank": "QB6",
      "date": "2026-11-29",
-     "next_proj": 19.99,
-     "in_best": true
+     "next_proj": 19.99
     },
     {
      "slot": "BN",
@@ -1684,7 +1684,7 @@
        "rec_td": 4
       }
      },
-     "proj": 11.64,
+     "proj": 11.63,
      "rank": "WR19",
      "date": "2026-11-30",
      "next_proj": 10.88
@@ -1723,7 +1723,7 @@
       }
      },
      "proj": 21.27,
-     "rank": "QB4",
+     "rank": "QB3",
      "date": "2026-11-29",
      "next_proj": 22.37,
      "in_best": true
@@ -1758,14 +1758,14 @@
        "rec_td": 4
       }
      },
-     "proj": 6.88,
+     "proj": 6.87,
      "rank": "TE17",
      "date": "2026-11-30",
      "next_proj": 6.52
     }
    ],
    "points_final": 57.1,
-   "best": 150.1,
+   "best": 149.9,
    "best_next": 139.9,
    "locked": 57.1,
    "locked_proj": 39.29,
@@ -1775,7 +1775,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 8,
-   "proj": 140.14,
+   "proj": 140.1,
    "points": 59.14,
    "scores": [
     95.18,
@@ -1826,7 +1826,7 @@
       }
      },
      "proj": 20.83,
-     "rank": "QB6",
+     "rank": "QB5",
      "date": "2026-11-26",
      "final": true,
      "actual": 26.54,
@@ -1867,7 +1867,7 @@
        "rec_td": 3
       }
      },
-     "proj": 15.18,
+     "proj": 14.92,
      "rank": "RB10",
      "date": "2026-11-29",
      "next_proj": 17.49,
@@ -2104,7 +2104,7 @@
        "rec_td": 2
       }
      },
-     "proj": 14.04,
+     "proj": 14.05,
      "rank": "RB13",
      "date": "2026-11-30",
      "next_proj": 14.08
@@ -2349,7 +2349,7 @@
     }
    ],
    "points_final": 59.14,
-   "best": 142.9,
+   "best": 142.7,
    "best_next": 140.0,
    "locked": 59.14,
    "locked_proj": 63.01,
@@ -3587,7 +3587,7 @@
     "name": "Christian McCaffrey",
     "pos": "RB",
     "nfl": "SF",
-    "proj": 15.18,
+    "proj": 14.92,
     "rank": "RB10",
     "next_proj": 17.49,
     "avg": 20.6,
@@ -3601,7 +3601,7 @@
     "name": "Ja'Marr Chase",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 15.8,
+    "proj": 15.79,
     "rank": "WR4",
     "next_proj": 15.39,
     "avg": 16.7,
@@ -3643,7 +3643,7 @@
     "name": "Tony Pollard",
     "pos": "RB",
     "nfl": "TEN",
-    "proj": 12.66,
+    "proj": 12.56,
     "rank": "RB19",
     "next_proj": 13.34,
     "avg": 14.0,
@@ -3654,7 +3654,7 @@
     "name": "Tetairoa McMillan",
     "pos": "WR",
     "nfl": "CAR",
-    "proj": 11.64,
+    "proj": 11.63,
     "rank": "WR19",
     "next_proj": 10.88,
     "avg": 12.3,
@@ -3707,7 +3707,7 @@
     "pos": "WR",
     "nfl": "PIT",
     "proj": 5.66,
-    "rank": "WR58",
+    "rank": "WR57",
     "next_proj": 7.79,
     "avg": 7.7,
     "g": 10,
@@ -3737,7 +3737,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T14:07:19Z",
+  "updated": "2026-11-29T14:37:24Z",
   "players": 3046,
   "unmatched": []
  }
