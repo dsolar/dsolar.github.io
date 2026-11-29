@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T18:29:30Z",
+ "updated": "2026-11-29T10:41:49Z",
  "votes_url": "https://calendar-votes.dsolar.workers.dev/",
  "theaters": {
   "weekday": {
@@ -13,205 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "sg-18696801",
-   "date": "2026-11-28",
-   "time": "14:00",
-   "title": "Golden Girls: The Laughs Continue",
-   "cat": "comedy",
-   "venue": "Emerson Colonial Theatre",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/golden-girls-tickets/comedy/2026-11-28-2-pm/18696801",
-   "source": "seatgeek",
-   "times": [
-    "14:00",
-    "19:00"
-   ],
-   "aka": [
-    "sg-18696802"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18601274",
-   "date": "2026-11-28",
-   "time": "14:00",
-   "title": "Sister's Christmas Catechism",
-   "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/sisters-christmas-catechism-tickets/comedy/2026-11-28-2-pm/18601274",
-   "source": "seatgeek",
-   "times": [
-    "14:00",
-    "19:30"
-   ],
-   "aka": [
-    "sg-18601260"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18918356",
-   "date": "2026-11-28",
-   "time": "18:30",
-   "title": "Janet McNamara",
-   "cat": "comedy",
-   "venue": "Laugh Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/janet-mcnamara-tickets/comedy/2026-11-28-6-30-pm/18918356",
-   "source": "seatgeek",
-   "score": 1
-  },
-  {
-   "id": "tm-vvG17Z_GCIAEKl",
-   "date": "2026-11-28",
-   "time": "19:00",
-   "title": "Bonobo - Distance In Static Live North American Tour",
-   "cat": "music",
-   "venue": "Citizens House of Blues Boston",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/bonobo-distance-in-static-live-north-boston-massachusetts-11-28-2026/event/010064C3A81674EB",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18297414",
-    "2026-11-28-bonobo-citizens-house-of-bl"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vvG17Z_ClnA3aU",
-   "date": "2026-11-28",
-   "time": "19:00",
-   "title": "Token: I'm Leaving Soon Tour",
-   "cat": "music",
-   "venue": "Brighton Music Hall presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/token-im-leaving-soon-tour-boston-massachusetts-11-28-2026/event/010064EAEA152276",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18371996"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18537665",
-   "date": "2026-11-28",
-   "time": "20:00",
-   "title": "A Band Of Brothers - Allman Brothers Tribute (18+)",
-   "cat": "music",
-   "venue": "The Sinclair - Cambridge",
-   "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/a-band-of-brothers-allman-brothers-tribute-tickets/cambridge-massachusetts-the-sinclair-cambridge-2026-11-28-8-pm/concert/18537665",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "tm-vv177Z_6GkwoqtGQ",
-   "date": "2026-11-28",
-   "time": "20:00",
-   "title": "Chris Botti",
-   "cat": "music",
-   "venue": "The Wilbur",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/chris-botti-boston-massachusetts-11-28-2026/event/0100647C9176931A",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18156371"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-k7vGF_2K1rVgq",
-   "date": "2026-11-28",
-   "time": "20:00",
-   "title": "Dark Star Orchestra",
-   "cat": "music",
-   "venue": "The Paramount in concert with Northwell",
-   "city": "Huntington, NY",
-   "url": "https://www.ticketmaster.com/dark-star-orchestra-huntington-new-york-11-28-2026/event/000064F4CA7B4D5D",
-   "source": "ticketmaster",
-   "drive_hours": 3.75,
-   "act": "Dark Star Orchestra",
-   "aka": [
-    "sg-18406758"
-   ],
-   "score": 3,
-   "why": "love"
-  },
-  {
-   "id": "sg-18398386",
-   "date": "2026-11-28",
-   "time": "20:00",
-   "title": "Jinkx Monsoon and BenDeLaCreme - Holiday Show",
-   "cat": "music",
-   "venue": "Boch Center Wang Theatre",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/jinkx-monsoon-tickets/boston-massachusetts-boch-center-wang-theatre-2026-11-28-8-pm/concert/18398386",
-   "source": "seatgeek",
-   "sub": "holiday show",
-   "aka": [
-    "2026-11-28-jinkx-monsoon-and-bendelacreme-wang-theatre"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vv177Z_8GkBxD3YT",
-   "date": "2026-11-28",
-   "time": "20:00",
-   "title": "Peter Wolf and the Midnight Travelers",
-   "cat": "music",
-   "venue": "Boch Center Shubert Theatre",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/peter-wolf-and-the-midnight-travelers-boston-massachusetts-11-28-2026/event/0100650EA2ED2C3F",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18511819"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vv177Z_4GkwqCCdo",
-   "date": "2026-11-28",
-   "time": "21:00",
-   "title": "All The Feels R&B with DJ TGIF ( 21+ )",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/all-the-feels-rb-with-dj-boston-massachusetts-11-28-2026/event/0100655C9D38E0D1",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18737743"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18918409",
-   "date": "2026-11-28",
-   "time": "21:00",
-   "title": "Angelo Colina",
-   "cat": "comedy",
-   "venue": "Laugh Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/angelo-colina-tickets/comedy/2026-11-28-9-pm/18918409",
-   "source": "seatgeek",
-   "score": 1
-  },
-  {
-   "id": "tm-vv177Z_8GkD9uNOB",
-   "date": "2026-11-28",
-   "time": "22:00",
-   "title": "DILLSTRADAMUS (Dillon Francis B2B Flosstradamus) ( 21+ )",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/dillstradamus-dillon-francis-b2b-flosstradamus-21-boston-massachusetts-11-28-2026/event/0100650ED736383A",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18970687"
-   ],
-   "score": 0
-  },
   {
    "id": "tm-rZ7HnEZ1Afugk7",
    "date": "2026-11-28",
@@ -10828,6 +10629,18 @@
    ],
    "score": 2,
    "why": "big"
+  },
+  {
+   "id": "sg-18472664",
+   "date": "2027-05-28",
+   "time": "20:00",
+   "title": "Leonid & Friends",
+   "cat": "music",
+   "venue": "Chevalier Theatre",
+   "city": "Medford, MA",
+   "url": "https://seatgeek.com/leonid-friends-tickets/medford-massachusetts-chevalier-theatre-2027-05-28-8-pm/concert/18472664",
+   "source": "seatgeek",
+   "score": 0
   }
  ],
  "movies": [
@@ -10906,7 +10719,7 @@
   "picks": 1,
   "venues": 0,
   "espn": 63,
-  "ticketmaster": 478,
-  "seatgeek": 182
+  "ticketmaster": 471,
+  "seatgeek": 177
  }
 }
