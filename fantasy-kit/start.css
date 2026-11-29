@@ -27,3 +27,7 @@
 .start-hero>.start-kicker::before{content:"";width:18px;height:2px;background:currentColor}
 .start-sports{margin-top:22px}
 @media(max-width:640px){.start-hero{padding:24px 18px 22px;margin-top:10px}}
+/* a returning visitor's title: one line, no band (lab.js startPage) */
+.start-hero.compact{margin-top:14px;padding:0;background:none;color:inherit;border-radius:0;overflow:visible}
+.start-hero.compact::before{content:none}
+.start-hero.compact h1{color:var(--ink);font-size:clamp(28px,3.4vw,38px);margin:0 0 4px}

@@ -200,8 +200,12 @@
     document.body.classList.remove("fk-room");
     const sport = S[cfg.sport];
     const scoring = Object.values(sport.scorings)[0].label.replace(/ \(.*\)$/, "");
+    // Someone who has been here (a saved mock on this device, or signed in) gets a one-line title, so the saved draft and
+    // the three ways to start are on the first screen. The pitch is for a first visit.
+    let back = !!mock; try { back = back || !!JSON.parse(localStorage.getItem("fk-auth:session") || "null"); } catch (e) { /* private mode */ }
     app.innerHTML = `<div class="wrap page">
-      <section class="start-hero"><p class="start-kicker">Draft Lab</p><h1 class="disp">Your next draft starts here.</h1><p>Real players. Bots that know their budgets. Jump into a familiar draft, or build something a little stranger.</p></section>
+      ${back ? `<section class="start-hero compact"><h1 class="disp">Mock draft</h1></section>`
+        : `<section class="start-hero"><p class="start-kicker">Draft Lab</p><h1 class="disp">Your next draft starts here.</h1><p>Real players. Bots that know their budgets. Jump into a familiar draft, or build something a little stranger.</p></section>`}
       ${E.mockConflict(qs && cfg.sport, mock) ? `<div class="banner"><b>You chose ${esc(sport.name.toLowerCase())}.</b> Your saved ${esc(S[mock.D.sport].name.toLowerCase())} draft is separate. Resume it below, or start a ${esc(sport.name.toLowerCase())} mock with the choices here.</div>` : ""}
       ${mock ? `<section class="start-resume" aria-label="Your saved mock"><div><h2 class="disp">${mock.D.phase === "done" ? "Your draft is in the books." : "Your seat is still here."}</h2><p>${esc(S[mock.D.sport] ? S[mock.D.sport].name : "")} · ${esc(K.DRAFT_SHORT[F.formatOf(mock.D)] || mock.D.type)} · ${mock.D.teams.length} teams. ${mock.D.phase === "done" ? "See your roster and results." : "Continue your saved draft on this device."}</p></div><a class="btn go" href="${N.URLS.draft}#draft">${mock.D.phase === "done" ? "View your results" : "Continue your draft"}</a></section>` : ""}
       <div class="start-sports" role="group" aria-label="Choose a sport">${S.SEASON_SPORTS.map(s => `<button type="button" class="btn" data-entry-sport="${s.key}" aria-pressed="${s.key === cfg.sport}">${K.icon(s.key)} ${esc(s.short || s.name)}</button>`).join("")}</div>
