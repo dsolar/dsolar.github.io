@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T22:22:16Z",
+ "updated": "2026-11-29T22:37:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "Daid B",
    "faab": 58,
    "proj": 147.98,
-   "points": 79.3,
+   "points": 92.3,
    "scores": [
     135.46,
     161.16,
@@ -202,7 +202,7 @@
      "name": "Jaxon Smith-Njigba",
      "nfl": "SEA",
      "pos": "WR",
-     "yahoo_actual": 4.8,
+     "yahoo_actual": 17.8,
      "game": "Sun 4:25 pm",
      "opp": "@ SF",
      "season": {
@@ -648,7 +648,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 144.98,
+   "proj": 145.0,
    "points": 120.04,
    "scores": [
     132.74,
@@ -697,7 +697,7 @@
        "rush_td": 2
       }
      },
-     "proj": 15.72,
+     "proj": 15.73,
      "rank": "QB15",
      "date": "2026-11-29",
      "next_proj": 15.45,
@@ -980,7 +980,7 @@
        "rush_td": 4
       }
      },
-     "proj": 12.84,
+     "proj": 12.83,
      "rank": "RB18",
      "date": "2026-11-29",
      "next_proj": 11.44
@@ -1059,7 +1059,7 @@
        "fum_lost": 2
       }
      },
-     "proj": 8.84,
+     "proj": 8.85,
      "rank": "TE6",
      "date": "2026-11-29",
      "next_proj": 9.56
@@ -1151,7 +1151,7 @@
      "name": "Omarion Hampton",
      "nfl": "LAC",
      "pos": "RB",
-     "yahoo_actual": 15.2,
+     "yahoo_actual": 16.1,
      "game": "Sun 4:05 pm",
      "opp": "vs NE",
      "season": {
@@ -1238,7 +1238,7 @@
    "manager": "JeffS",
    "faab": 15,
    "proj": 142.76,
-   "points": 131.92,
+   "points": 132.08,
    "scores": [
     111.28,
     66.9,
@@ -1573,7 +1573,7 @@
        "rec_td": 1
       }
      },
-     "proj": 19.2,
+     "proj": 19.19,
      "rank": "RB2",
      "date": "2026-11-30",
      "next_proj": 17.95,
@@ -1584,7 +1584,7 @@
      "name": "Jayden Daniels",
      "nfl": "WAS",
      "pos": "QB",
-     "yahoo_actual": 2.82,
+     "yahoo_actual": 2.98,
      "game": "Sun 4:25 pm",
      "opp": "@ ARI",
      "season": {
@@ -1806,7 +1806,7 @@
        "rec_td": 4
       }
      },
-     "proj": 6.87,
+     "proj": 6.88,
      "rank": "TE16",
      "date": "2026-11-30",
      "next_proj": 6.53
@@ -1824,7 +1824,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.27,
-   "points": 100.18,
+   "points": 100.48,
    "scores": [
     95.18,
     94.64,
@@ -1886,7 +1886,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 5.4,
+     "yahoo_actual": 5.7,
      "game": "Sun 4:25 pm",
      "opp": "vs SEA",
      "season": {
@@ -3799,7 +3799,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T22:22:17Z",
+  "updated": "2026-11-29T22:37:24Z",
   "players": 3046,
   "unmatched": []
  }
