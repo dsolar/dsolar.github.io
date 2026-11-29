@@ -212,6 +212,41 @@ test('offseason simulator: cuts free room, signings fit the cap, the draft fills
   if (first) assert.ok(!P.simulateOffseason(W, 'NE', { fa: 2, ban: [first.p.id] }).log.signed.some(x => x.p.id === first.p.id));
 });
 
+test('offseason simulator: every team gets under the cap, borrows at most two deals for signings, and a hole it can\'t restructure away costs it in the ranking', () => {
+  const C2 = require('../nfl/lib/cap.js'), P = require('../nfl/lib/plan.js'), S = require('../nfl/lib/season.js');
+  const d = read('draft/nfl.json');
+  const W = P.init(C2.newWorld(read('nfl/data/league.json'), read('nfl/data/teamcap.json'), read('nfl/data/rating.json')));
+  W.draft = d.order; W.future = d.future; W.board = d.players; W.sim = S.simulate(W.games, Object.keys(S.divOf), { sims: 300, seed: 9 });
+  const y = W.season + 1, codes = Object.keys(S.divOf), ratings = {};
+  for (const [t, o] of Object.entries(W.sim.teams)) ratings[t] = o.rating;
+  const room = c => P.suggest(W, c, y).filter(x => x.kind === 'restructure').reduce((a, x) => a + x.save, 0);
+  const pw = P.power(W, ratings, y);
+  let over = 0, borrowed = 0;
+  for (const t of codes) {
+    const opts = { cuts: true, resign: true, tag: true, fa: 4, rivals: true, draft: true }, r = P.simulateOffseason(W, t, opts), L = r.log;
+    assert.ok(r.after.space >= -0.01, t + ' ends ' + r.after.space.toFixed(1) + ' over the cap');
+    assert.ok(L.restructured.filter(x => x.why === 'fa').length <= 2, t + ' reworks at most two deals to fit free agents');
+    assert.ok(L.restructured.every(x => x.save > 0), t + ': every restructure frees room');
+    const ids = L.restructured.map(x => x.p.id).concat(L.forced.map(x => x.p.id), L.cuts.map(x => x.p.id));
+    assert.equal(new Set(ids).size, ids.length, t + ': nobody is restructured twice, or restructured and then cut');
+    if (r.before.space < 0) over++;
+    if (L.restructured.some(x => x.why === 'fa')) borrowed++;
+    // last-resort moves only when the planner's restructures didn't cover the hole
+    if (L.forced.length || L.restructured.some(x => x.why === 'last')) assert.ok(r.before.space < 0 || L.tagged.length, t + ' had room and still made last-resort moves');
+    // with the switch off nothing is restructured or shed for room
+    const off = P.simulateOffseason(W, t, Object.assign({}, opts, { room: false }));
+    assert.equal(off.log.restructured.length + off.log.forced.length, 0);
+    // the room that counts: never the borrowed part
+    assert.ok(r.after.credit <= Math.max(0, r.after.space) + 0.01);
+    if (L.restructured.length && r.after.space >= 0) assert.ok(r.after.credit <= Math.max(0, r.after.space - L.restructured.reduce((a, x) => a + x.save, 0)) + 0.01, t + ' gets no credit for restructured room');
+    // the ranking's own view of cap room: full room for a team under the cap, a dock only for what restructures can't cover
+    const res = pw.find(x => x.code === t).res, cap = P.space(W, t, y);
+    assert.ok(Math.abs(res.cap - cap) < 0.01);
+    assert.ok(Math.abs(res.space - (cap >= 0 ? cap : Math.min(0, cap + room(t)))) < 0.01, t + ' credited room');
+  }
+  assert.ok(over > 0 && borrowed > 0, 'some teams start over the cap, and some borrow to sign');
+});
+
 test('value: a star hurt this season is priced at his healthy role for later seasons', () => {
   const C2 = require('../nfl/lib/cap.js'), P = require('../nfl/lib/plan.js');
   const W = P.init(C2.newWorld(read('nfl/data/league.json'), read('nfl/data/teamcap.json'), read('nfl/data/rating.json')));
