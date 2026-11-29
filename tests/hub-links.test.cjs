@@ -427,3 +427,37 @@ test("a slate's injury counts link to the game's injury list, and a game page op
 test("every hub's footer links to the Status page", () => {
   for (const hub of ["nba", "nfl", "nhl", "mlb", "cbb", "cfb"]) assert.match(read(hub + "/index.html"), /<p class="foot foot-status"><a href="\/status\/">Data status<\/a>/, hub);
 });
+
+test("the slate's tag rules: top matchup beats toss-up, and a final gets none", async () => {
+  const w = tonightPage("nba"), data = JSON.parse(read("nba/data/tonight.json"));
+  await w.Tonight.load();
+  const pre = data.games.find((g) => g.st === "pre"), fin = data.games.find((g) => g.st === "post");
+  const cfg = (o) => Object.assign({ base: "tonight", preview: "game", href: (r) => "#/" + r, team: (ab, n) => ({ code: ab, short: n, name: n, logo: "", link: "#" }) }, o);
+  const tags = (c, day) => [...new w.DOMParser().parseFromString(w.Tonight.list(c, { d: day }), "text/html").querySelectorAll("article.wg > header .pill")].map((x) => x.textContent);
+  const n = data.games.filter((g) => g.day === pre.day && g.st === "pre").length;
+  assert.deepEqual(tags(cfg({ prob: () => 0.52 }), pre.day), Array(n).fill("Toss-up"));
+  assert.deepEqual(tags(cfg({ prob: () => 0.52, top: () => true }), pre.day), Array(n).fill("Top matchup"));
+  assert.deepEqual(tags(cfg({ prob: () => 0.7, top: (c) => c === pre.h.ab }), pre.day), [], "a clear favorite with one top team: no tag");
+  if (fin && !data.games.some((g) => g.day === fin.day && g.st !== "post")) assert.deepEqual(tags(cfg({ prob: () => 0.5, top: () => true }), fin.day), [], "finals carry no tag");
+  for (const f of ["nba/app.js", "nhl/app.js"]) assert.match(read(f), /top: function \(c\)/, f + " tells the slate its top eight");
+});
+
+test("My teams has the search box, across every hub", async () => {
+  const html = read("my-teams/index.html");
+  assert.match(html, /assets\/search\.js/); assert.match(html, /Search\.mount\(\{ sport: "all", everywhere: true/);
+  const w = page("https://davidsolar.dev/my-teams/");
+  w.fetch = async (url) => { const f = String(url).replace(/^\//, ""); return fs.existsSync(path.join(ROOT, f)) ? { ok: true, json: async () => JSON.parse(read(f)) } : { ok: false }; };
+  w.eval(read("assets/search.js"));
+  const went = [];
+  w.Search.mount({ sport: "all", everywhere: true, index: () => [], open() {}, go: (u) => went.push(u) });
+  w.Search.open(); await new Promise((r) => setTimeout(r, 30));
+  const dlg = w.document.querySelector("dialog.ds-srch"), input = dlg.querySelector("input"), type = (v) => { input.value = v; input.dispatchEvent(new w.Event("input")); };
+  const rows = JSON.parse(read("fantasy-kit/data/search.json")).players, a = rows.find((r) => r[0] === "nba"), b = rows.find((r) => r[0] === "nfl" && r[4] === "QB");
+  type(a[2]);
+  assert.deepEqual([...dlg.querySelectorAll(".ds-sr-lbl")].map((x) => x.textContent), ["Players"]);
+  assert.equal(dlg.querySelector(".ds-sr-empty"), null, "no 'not in this hub' line on a page that belongs to no hub");
+  assert.match(dlg.querySelector(".ds-sr small").textContent, /^NBA ·/);
+  type(b[2]); input.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter" }));
+  assert.match(went[0], /^\/nfl\/\?card=/);
+  type("zz"); assert.match(dlg.querySelector(".ds-sr-empty").textContent, /three letters/);
+});

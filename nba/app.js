@@ -152,6 +152,8 @@
       base: "tonight", preview: "game", word: "on offense", sides: ["offense", "defense"],
       href: href,
       probNote: "Season-long injuries are counted; tonight's injury report is not",
+      // the league's top eight by net rating: a game between two of them gets the slate's "Top matchup" tag
+      top: function (c) { if (!H) return false; var v = netOf(c); if (v == null || !isFinite(v)) return false; return Object.keys(nets).filter(function (k) { return nets[k] > v; }).length < 8; },
       prob: function (g, hm, aw) {
         if (!H || !Mo || !Mo.winPct) return null;
         var n = netOf(hm.code), m = netOf(aw.code); if (n == null || m == null || !isFinite(n) || !isFinite(m)) return null;
