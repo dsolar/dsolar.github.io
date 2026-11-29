@@ -1,5 +1,6 @@
 // End-to-end: play "The Nickel Comes" in a real browser, start to review.
-// Needs Playwright (npm i -D playwright, or a global install with NODE_PATH set). Run: node tests/sunday-strategist.e2e.mjs
+// Needs Playwright (npm i --no-save playwright-core is enough where Chrome is installed; NODE_PATH works for a global
+// install). Run: node tests/sunday-strategist.e2e.mjs
 // SS_SHOTS=dir also saves screenshots of each stage.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -9,7 +10,10 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+// the full playwright package, or playwright-core driving a Chrome that's already on the machine
+let chromium;
+try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('playwright-core')); }
+const chrome = process.env.PW_CHROMIUM || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(f => fs.existsSync(f));
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const server = http.createServer((req, res) => {
@@ -24,7 +28,7 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/sunday-strategist/`;
 const shots = process.env.SS_SHOTS;
 
-const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
+const browser = await chromium.launch(chrome ? { executablePath: chrome, args: ['--no-sandbox'] } : {});
 try {
   for (const motion of [false, true]) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...(motion ? {} : { reducedMotion: 'reduce' }) });
