@@ -272,7 +272,7 @@
   function leagueMast(vm) {
     const wk = vm.weeks && vm.weeks.length ? `<div class="lgm-wk"><span class="lgm-ticks" aria-hidden="true">${vm.weeks.map((x) => `<i class="${x.k}${x.po ? " po" : ""}${x.gap ? " gap" : ""}" title="${esc(x.label || `${x.po ? "Playoffs, w" : "W"}eek ${x.n}`)}"></i>`).join("")}</span><span class="lgm-wl">${esc(vm.weekLine)}</span></div>` : "";
     const champs = vm.champs && vm.champs.length ? `<ul class="lgm-pn" aria-label="Past champions">${vm.champs.map(pennant).join("")}</ul>` : "";
-    return { crest: leagueCrest(vm.brand, "lg"), body: `${vm.sub ? `<p class="lgm-sub">${vm.sub}</p>` : ""}${wk}${vm.note ? `<p class="lgm-note">${vm.note}</p>` : ""}`, champs };
+    return { crest: leagueCrest(vm.brand, "lg"), body: `${vm.sub ? `<p class="lgm-sub">${vm.sub}</p>` : ""}${wk}${vm.note ? `<p class="lgm-note">${vm.note}</p>` : ""}`, champs, wk };
   }
   const posChip = (sport, pos) => `<span class="pp c${(sport.colors && sport.colors[pos]) || 6}">${esc(pos)}</span>`;
   const posChips = (sport, p) => S.positions(p).map((x) => posChip(sport, x)).join("");
@@ -348,10 +348,10 @@
     const href = opts.hrefOf || ((t, s) => "#" + t + (s ? "/" + s : ""));
     const badge = (n) => (n ? `<span class="badge">${n}</span>` : "");
     const m = opts.mast ? leagueMast(opts.mast) : null;
-    // opts.slim: the same masthead in the league's colors, one line tall (every page but the front page), so the
-    // header doesn't change character from page to page
+    // opts.slim: the masthead in the league's colors, one line tall, with the week tracker beside the league's name
+    // on a wide screen. A league's pages all use it (the front page too: the tall one took nearly half a laptop screen).
     return `${m ? `<div class="fk-mast fk-band lgm${opts.slim ? " slim" : ""} c${opts.mast.brand.color}" style="--lc:${brandC(opts.mast.brand)}${opts.mast.brand.bg ? `;--band:${opts.mast.brand.bg}` : ""}">${siteStrip()}<div class="wrap lgm-in">
-        ${m.crest}<div class="lgm-id"><div class="lgm-top"><span class="lgm-brand">${SITE}<a class="fk-brand" href="${esc(opts.brand.href || "./")}">${opts.brand.mark || ""}<b class="disp">${esc(opts.brand.name)}</b></a></span>${opts.title || ""}</div>${opts.slim ? "" : m.body}</div>
+        ${m.crest}<div class="lgm-id"><div class="lgm-top"><span class="lgm-brand">${SITE}<a class="fk-brand" href="${esc(opts.brand.href || "./")}">${opts.brand.mark || ""}<b class="disp">${esc(opts.brand.name)}</b></a></span>${opts.title || ""}${opts.slim ? m.wk : ""}</div>${opts.slim ? "" : m.body}</div>
         <div class="lgm-side"><div class="fk-who">${opts.right || ""}${ACCOUNT}</div>${opts.slim ? "" : m.champs}</div></div></div>`
       : opts.inline && opts.tabs && opts.tabs.length ? `<div class="fk-mast fk-band inline"><div class="wrap">
         ${SITE_BAR}

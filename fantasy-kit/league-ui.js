@@ -3334,7 +3334,7 @@
           <a class="btn sm" href="#league/history">League history</a></div>
         <ol class="ch-pod">${pod.map(li).join("")}</ol></section>`;
     }
-    /* ---------- the league's masthead, on its front page ---------- */
+    /* ---------- the league's masthead: its name, crest and week tracker, one line tall on every page ---------- */
     function mastVM() {
       if (pre()) { const Lg = L(); return { brand: U.leagueBrand(Lg.name, Lg.settings.brand), sub: `${esc(sport.name)}, ${Lg.teams.length} teams, ${esc(sc().label.replace(/ \(.*\)$/, ""))}.`, weeks: [], weekLine: pre().when(), note: "", champs: [] }; }
       const Lg = L(), br = U.leagueBrand(Lg.name, Lg.settings.brand), total = G.totalWeeks(Lg), reg = Lg.settings.weeks, w = Lg.week;
@@ -3370,7 +3370,7 @@
       const front = r.tab === "league" && (!r.sub || r.sub === "overview");
       // the league chat sits at the right end of the main nav, with its unread count
       const chatLink = opts.chat ? [hrefOf("league", "chat"), "Chat", opts.chat.unread(), r.tab === "league" && r.sub === "chat"] : null;
-      opts.top.innerHTML = U.shell({ brand: opts.brand, title: opts.switcher ? opts.switcher() : "", tabs, tab: r.tab, subs, sub: r.sub, hrefOf, right: opts.right ? opts.right() : "", tabbar: true, mast: mastVM(), slim: !front, navEnd: chatLink });
+      opts.top.innerHTML = U.shell({ brand: opts.brand, title: opts.switcher ? opts.switcher() : "", tabs, tab: r.tab, subs, sub: r.sub, hrefOf, right: opts.right ? opts.right() : "", tabbar: true, mast: mastVM(), slim: true, navEnd: chatLink });
       document.body.classList.add("fk-hasbar");
       // the sticky header's height, so sticky bars on the page (the "Moving" bar) sit just under it
       // (on a phone the league's masthead scrolls away and only its page tabs stay pinned, so that's the height)
@@ -3393,7 +3393,9 @@
       document.title = `${pageName ? pageName + " | " : ""}${L().name}`;
       if (!/<h1[\s>]/.test(html)) html = `<h1 class="sr">${esc(pageName || L().name)}, ${esc(L().name)}</h1>` + html;
       const scores = r.tab === "matchup" || (r.tab === "league" && r.sub === "scoreboard") ? scoreNote() : "";
-      opts.el.innerHTML = (opts.notice ? opts.notice() : "") + alertsBar(r) + scores + html;
+      // where the scores come from and when they last updated: under the front page, off the header
+      const dataNote = front && !pre() ? scoreMsg() : "";
+      opts.el.innerHTML = (opts.notice ? opts.notice() : "") + alertsBar(r) + scores + html + (dataNote ? `<div class="wrap"><p class="lg-datanote ps">${dataNote}</p></div>` : "");
       if (L().heist) setTimeout(heistReveal, 0);
       for (const box of $$(".fk-nav nav, .fk-subs .wrap, .chips", document)) {
         const on = $('[aria-current="page"], [aria-pressed="true"]', box);
