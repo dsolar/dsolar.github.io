@@ -1316,3 +1316,14 @@ html{overflow-x:clip}
 .pl-gchip small{color:var(--muted);font-weight:650}
 .pl-gchip .btn{border-radius:999px}
 .pl-nextg .pl-setf select{max-width:100%}
+/* Your pools: the list of pools to hide or show again (pools.js home) */
+.pl-manage{border-top:1px solid var(--line);padding:0 16px}
+.pl-manage summary{cursor:pointer;padding:12px 0;font-weight:750;font-size:14px;color:var(--muted)}
+.pl-manage[open] summary{color:var(--ink)}
+.pl-manage .ps{margin:0 0 8px}
+.pl-manage ul{list-style:none;margin:0 0 10px;padding:0}
+.pl-manage li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.pl-manage li a{display:grid;gap:1px;min-width:0;color:var(--ink);text-decoration:none}
+.pl-manage li a b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+.pl-manage li a small{color:var(--muted);font-size:12.5px}
+.pl-manage li a:hover b{text-decoration:underline}

@@ -96,8 +96,12 @@
     const C = FK.cloud; if (!C || !C.user()) return;
     const mine = await C.rpc("fk_mine", {}).catch(() => null);
     if (!Array.isArray(mine) || !mine.length) return;
+    // leagues hidden on the My leagues page (this browser's "ds-hidden") stay off this strip
+    let hid = {}; try { hid = (JSON.parse(localStorage.getItem("ds-hidden") || "null") || {}).leagues || {}; } catch (e) { /* private mode */ }
+    const shown = mine.filter((l) => !hid[l.id]);
+    if (!shown.length) return;
     const priority = l => l.phase === "live" ? 0 : l.phase === "season" && !/^(Finished|Season over|Chopped)/.test(statusOf(l)) ? 1 : 2;
-    const list = mine.slice().sort((a, b) => priority(a) - priority(b)).slice(0, 8);
+    const list = shown.slice().sort((a, b) => priority(a) - priority(b)).slice(0, 8);
     const icon = (k) => { const src = FK.sports && FK.sports.leagueLogo && FK.sports.leagueLogo(k); const txt = `<span class="ym-lg ym-sp">${esc((FK.sports.ALL[k] || {}).short || k)}</span>`; return src ? `<img class="ym-lg" src="${src}" alt="" loading="lazy" onerror="this.outerHTML=this.dataset.t" data-t="${esc(txt)}">` : txt; };
     el.innerHTML = `<div class="sec-h"><div><h2>Your leagues, right now</h2><p>Draft rooms, matchups, and decisions waiting on you.</p></div><a href="/fantasy/leagues/">All my leagues &rarr;</a></div>
       <div class="ym">${list.map((l) => `<article class="ym-item"><a class="ym-c" href="/fantasy/league/?id=${encodeURIComponent(l.id)}" data-ym="${esc(l.id)}">${icon(l.sport)}<span class="ym-m"><b>${esc(l.name)}</b><small>${l.phase === "live" ? "Rejoin draft →" : esc(statusOf(l))}</small><span class="ym-s" data-ys></span></span></a></article>`).join("")}</div>`;

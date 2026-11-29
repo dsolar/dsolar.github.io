@@ -31,6 +31,9 @@
     if (!C || !C.user || !C.user() || !el) return;
     var list = function (name) { return C.rpc(name).then(function (r) { return Array.isArray(r) ? r : []; }).catch(function () { return []; }); };
     return Promise.all([list("mm_pools_mine"), list("pk_groups_mine"), list("wn_mine")]).then(function (r) {
+      // pools hidden on the Pools page (this browser's "ds-hidden") stay off this list
+      var hid = {}; try { hid = (JSON.parse(localStorage.getItem("ds-hidden") || "null") || {}).pools || {}; } catch (e) { /* private mode */ }
+      r = [["mm", r[0]], ["pk", r[1]], ["wn", r[2]]].map(function (x) { return x[1].filter(function (p) { return !hid[x[0] + ":" + p.id]; }); });
       var rows = r[0].map(function (p) { var g = GAME[p.kind] || ["Pool", ""]; return [g[1] ? "/pools/" + g[1] + "/?p=" + encodeURIComponent(p.id) : "/pools/", p.name, [g[0], count(p.members, "entry", "entries")]]; })
         .concat(r[1].map(function (g) { return ["/pickem/", g.name, ["NFL pick'em group", count(g.members, "member", "members")]]; }))
         .concat(r[2].map(function (p) { return ["/pools/wins/?p=" + encodeURIComponent(p.id), p.name, [(p.sport === "nba" ? "NBA" : "NFL") + (p.mode === "ou" ? " over/under pool" : " wins pool"), count(p.members, "entry", "entries")]]; }));
@@ -69,7 +72,7 @@
     o = o || {};
     if (!session()) return Promise.resolve(false);
     paint(o);
-    return script("sports.js?v=20261121lg").then(function () { return script("value.js?v=20261124ij"); }).then(function () { return script("home.js?v=20261124manager"); })
+    return script("sports.js?v=20261121lg").then(function () { return script("value.js?v=20261124ij"); }).then(function () { return script("home.js?v=20261128hd"); })
       .then(function () { return window.FK && window.FK.home && o.leagues ? window.FK.home.mount(o.leagues) : null; })
       .then(function () { return pools(o.pools, o.max); })
       .then(function () {

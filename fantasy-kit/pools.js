@@ -328,7 +328,7 @@
     const gm = GAMES.find((g) => g.key === kind) || { name: KIND[kind], tag: "", facts: [] };
     let mine = [], stat = {};
     let invs = [];
-    if (st.user) { [mine, invs] = await Promise.all([C.rpc("mm_pools_mine").catch((e) => { st.msg = e.message; return []; }), invites()]); mine = (mine || []).filter((p) => p.kind === kind); stat = await statuses(mine); }
+    if (st.user) { [mine, invs] = await Promise.all([C.rpc("mm_pools_mine").catch((e) => { st.msg = e.message; return []; }), invites()]); const hid = hiddenPools(); mine = (mine || []).filter((p) => p.kind === kind && !hid["mm:" + p.id]); stat = await statuses(mine); }
     const now = Date.now(), live = gm.open && now >= day0(gm.open) && now < day0(gm.end) + 864e5;
     const when = gm.open ? (live ? (gm.live || "Live now") : now < day0(gm.open) ? gm.soon || `Opens ${shortDate(gm.open)}` : `Back next season`) : "";
     const nx = UP_NEXT.find((x) => x.key === kind && now >= day0(x.from) && now < day0(x.until));
@@ -355,12 +355,26 @@
       <section class="card pl-ghow"><div class="mod-h"><h2>How it works</h2></div><div class="bd">${rulesHtml(kind)}</div></section>
       <p class="ps"><a href="/pools/">Every pool, every sport</a></p></div>`;
   }
+  // Pools you've hidden: last season's bracket that you don't want in "Your pools" any more. Kept in this browser
+  // ("ds-hidden", next to the hidden leagues: fantasy-kit/leagues.js), keyed by where the pool lives: mm (pools),
+  // pk (pick'em groups), wn (wins pools). A hidden pool is still yours: it opens from the Hidden list under Your pools.
+  const HID_KEY = "ds-hidden";
+  const hiddenPools = () => { try { return (JSON.parse(localStorage.getItem(HID_KEY) || "null") || {}).pools || {}; } catch (e) { return {}; } };
+  const setHiddenPool = (key, on) => { try { const all = JSON.parse(localStorage.getItem(HID_KEY) || "null") || {}; all.pools = all.pools || {}; if (on) all.pools[key] = 1; else delete all.pools[key]; localStorage.setItem(HID_KEY, JSON.stringify(all)); } catch (e) { /* no storage */ } };
   async function home() {
-    let mine = [], groups = [], wins = [], stat = {}, invs = [];
+    let mine = [], groups = [], wins = [], stat = {}, invs = [], every = [];
     if (st.user) {
       // wins pools (their own page, /pools/wins/) are listed here with the rest
       [mine, groups, wins, invs] = await Promise.all([C.rpc("mm_pools_mine").catch((e) => { st.msg = e.message; return []; }), C.rpc("pk_groups_mine").catch(() => []), C.rpc("wn_mine").catch(() => []), invites()]);
       if (!Array.isArray(wins)) wins = [];
+      mine = mine || []; groups = Array.isArray(groups) ? groups : [];
+      // every pool you're in, for the hide and show list; the hidden ones then leave the page
+      const hid = hiddenPools();
+      every = mine.map((p) => ({ key: "mm:" + p.id, name: p.name, href: poolUrl(p.id, p.kind), what: kindName(p.kind), kind: p.kind }))
+        .concat(groups.map((g) => ({ key: "pk:" + g.id, name: g.name, href: "/pickem/", what: "NFL pick'em group" })))
+        .concat(wins.map((p) => ({ key: "wn:" + p.id, name: p.name, href: `/pools/wins/?p=${encodeURIComponent(p.id)}`, what: `${p.sport === "nba" ? "NBA" : "NFL"} ${p.mode === "ou" ? "over/under pool" : "wins pool"}` })));
+      every.forEach((x) => { x.hid = !!hid[x.key]; });
+      mine = mine.filter((p) => !hid["mm:" + p.id]); groups = groups.filter((g) => !hid["pk:" + g.id]); wins = wins.filter((p) => !hid["wn:" + p.id]);
       stat = await statuses(mine || []);
       if ((groups || []).length) {
         try {
@@ -423,6 +437,12 @@
     const items = rows.map((r, i) => Object.assign(r, { i })).sort((a, c) => (rank(a.x) - rank(c.x)) || (((a.x && a.x.due) || Infinity) - ((c.x && c.x.due) || Infinity)) || (a.i - c.i)).map((r) => r.html);
     const todo = Object.values(stat).concat(st.pkStat && (groups || []).length ? [st.pkStat] : [], winStat.filter(Boolean)).filter((x) => x.tone === "todo").sort((a, c) => (a.due || Infinity) - (c.due || Infinity));
     const summary = !items.length ? "" : todo.length ? `<p class="pl-todo"><b>${todo.length === 1 ? "1 pool needs" : `${todo.length} pools need`} your picks.</b>${todo[0].due ? ` ${todo.length === 1 ? "Due" : "The first is due"} ${esc(dueText(todo[0].due))}.` : ""}</p>` : mine.length ? `<p class="pl-todo ok">You're all set. Nothing due right now.</p>` : "";
+    // hide a pool, or bring one back: hidden ones first
+    const put = every.filter((x) => x.hid);
+    const mrow = (x) => `<li><a href="${esc(x.href)}"><b>${esc(x.name)}</b><small>${esc(x.what)}</small></a><button type="button" class="btn sm" data-plhide="${esc(x.key)}" data-on="${x.hid ? 1 : 0}">${x.hid ? "Show" : "Hide"}</button></li>`;
+    const manage = !every.length ? "" : `<details class="pl-manage"${put.length ? " open" : ""}><summary>${put.length ? `Hidden pools (${put.length})` : "Hide a pool"}</summary>
+      <p class="ps">A hidden pool stays yours and keeps its picks. It just stops showing in Your pools on this browser.</p>
+      <ul>${put.map(mrow).join("")}${every.filter((x) => !x.hid).map(mrow).join("")}</ul></details>`;
     // the make-a-pool choices in the same order as the games below: playing now, then soonest
     const kinds = sports.flatMap((sp) => sp.gs).map((g) => g.key).filter((k) => k !== "pickem" && k !== "wins");
     const pick = st.make && kinds.includes(st.make) ? st.make : kinds[0];
@@ -439,10 +459,10 @@
     const yours = st.user ? `<section class="card pl-yours"><div class="pl-yours-h"><h2>Your pools</h2><div class="pl-yours-act">
         <button type="button" class="btn sm${panel === "make" ? " on" : ""}" data-panel="make" aria-expanded="${panel === "make"}">+ Make a pool</button><button type="button" class="btn sm${panel === "join" ? " on" : ""}" data-panel="join" aria-expanded="${panel === "join"}">Join with a code</button></div></div>
       ${panel === "make" ? makeForm : panel === "join" ? joinForm : ""}<p class="pl-msg" role="status">${esc(st.msg)}</p>
-      ${invitesHtml(invs)}${summary}${items.length ? `<ul class="pl-list">${items.join("")}</ul>` : `<div class="pl-empty"><b>No pools yet.</b> Make one and send the code, or join a friend's.</div>`}</section>` : "";
+      ${invitesHtml(invs)}${summary}${items.length ? `<ul class="pl-list">${items.join("")}</ul>` : put.length && !st.sport ? `<div class="pl-empty"><b>Every pool is hidden.</b> Show one from the list below.</div>` : `<div class="pl-empty"><b>No pools yet.</b> Make one and send the code, or join a friend's.</div>`}${manage}</section>` : "";
     const signin = st.user ? "" : signinCard("Sign in to make or join a pool");
-    const has = items.length > 0;
-    const haveK = new Set((mine || []).map((p) => p.kind));
+    const has = items.length > 0 || put.length > 0;
+    const haveK = new Set(every.filter((x) => x.kind).map((x) => x.kind));
     const next = upNext(haveK, st.sport);
     app.innerHTML = `<div class="wrap page pl">${bar}${band("Pools", "Pick'em, survivor, brackets and more to play with friends. Make a pool, send the code, and the site keeps score.", st.user ? "" : `<div class="pl-share"><a class="btn sm" href="#pl-signin">Sign in to play</a></div>`, "With friends")}
       ${has ? yours + next : next + yours}${catalog}${signin}</div>`;
@@ -1647,9 +1667,10 @@
     if (st.code) await pool(); else if (GAME) await gameHome(GAME); else await home();
   }
   app.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-tab],[data-inv],[data-day],[data-week],[data-pick],[data-unpick],[data-npick],[data-nunpick],[data-five],[data-save5],[data-copy],[data-make],[data-sport],[data-panel],[data-pp],[data-ppans],[data-ppsave],[data-osc],[data-oscans],[data-oscsave],[data-oscfav],[data-mfr],[data-mfslot],[data-mfadd],[data-mfclear],[data-mfsave],[data-pedadd],[data-peddel],[data-pedsave],[data-bk],[data-bkreg],[data-bkfill],[data-bkclear],[data-bkview],[data-bksave],[data-bteam],[data-bauto],[data-bfav],[data-bremind],[data-bsave],[data-kb],[data-ksave],[data-ffr],[data-ffslot],[data-ffpick],[data-ffsave],[data-sq],[data-sqdraw],[data-invite],[data-gsel],[data-leave],[data-rm],[data-ffcard],[data-luview],[data-champrm],[data-xferb],[data-as],[data-asdone],[data-planall],[data-ffstat],[data-ffview],[data-ffcol],[data-ffback]");
+    const t = e.target.closest("[data-plhide],[data-tab],[data-inv],[data-day],[data-week],[data-pick],[data-unpick],[data-npick],[data-nunpick],[data-five],[data-save5],[data-copy],[data-make],[data-sport],[data-panel],[data-pp],[data-ppans],[data-ppsave],[data-osc],[data-oscans],[data-oscsave],[data-oscfav],[data-mfr],[data-mfslot],[data-mfadd],[data-mfclear],[data-mfsave],[data-pedadd],[data-peddel],[data-pedsave],[data-bk],[data-bkreg],[data-bkfill],[data-bkclear],[data-bkview],[data-bksave],[data-bteam],[data-bauto],[data-bfav],[data-bremind],[data-bsave],[data-kb],[data-ksave],[data-ffr],[data-ffslot],[data-ffpick],[data-ffsave],[data-sq],[data-sqdraw],[data-invite],[data-gsel],[data-leave],[data-rm],[data-ffcard],[data-luview],[data-champrm],[data-xferb],[data-as],[data-asdone],[data-planall],[data-ffstat],[data-ffview],[data-ffcol],[data-ffback]");
     if (!t || t.disabled) return;
     st.msg = "";
+    if (t.dataset.plhide) { setHiddenPool(t.dataset.plhide, t.dataset.on !== "1"); return render(); }
     if (t.dataset.tab) { st.tab = t.dataset.tab; return draw(); }
     if (t.dataset.inv) {
       const [id, yes, kind] = t.dataset.inv.split("|");
