@@ -438,6 +438,7 @@
     this.fa = fa || { classes: {} };
     normalizeFa(this.fa);
     applySignings(this);
+    placeSignings(this);
     this.market = marketRead(this.fa, this.season, this.cfg);
     if (this.market && this.market.dpw && !(opts && opts.dpw)) this.cfg.dpw = this.market.dpw;
     if (this.market) { // length premiums for the market-price lens, from deals of 4-5 and 6+ years
@@ -489,6 +490,62 @@
     });
   }
 
+  // Signed free agents the data build put on their new teams (p.sig: deals known from the tracker or reported
+  // signings that the club's depth chart doesn't show yet). Each takes the job he'd win: a hitter the spot he can
+  // play where he beats the man there by the most (the bench if he beats no one), a starter his place in the rotation
+  // by projected WAR (the fifth starter moves to long relief), a reliever a bullpen role by where he ranks. Players he
+  // moves remember where they were (p.was), so a signing's "fills a hole" read still sees the team he joined.
+  function placeSignings(hub) {
+    var byTeam = {}, w = function (p) { return p.pj && p.pj.war != null ? p.pj.war : 0; };
+    hub.players.forEach(function (p) { if (p.sig && hub.byAbbr[p.t]) (byTeam[p.t] = byTeam[p.t] || []).push(p); });
+    var bump = function (p, g, role) { if (!p.was) p.was = { g: p.g, pos: p.pos, role: p.role }; p.g = g; p.role = role; };
+    Object.keys(byTeam).forEach(function (abbr) {
+      var all = hub.players.filter(function (p) { return p.t === abbr; }), org = all.filter(function (p) { return !p.sig; });
+      byTeam[abbr].sort(function (a, b) { return w(b) - w(a); }).forEach(function (s) {
+        org.push(s); // the club so far: its own players and the signings already placed
+        if (!s.p) {
+          var best = null, gain = 0, el = s.el || [s.pos], catcher = el.length === 1 && el[0] === "C";
+          FIELD_ORDER.forEach(function (slot) {
+            if (!canPlay(s, slot) || (catcher && slot !== "C")) return; // a catcher wins the catching job or backs it up
+            var inc = org.filter(function (q) { return q !== s && q.g === "sl" && q.pos === slot; })[0];
+            var g = inc ? w(s) - w(inc) : 99; // an open spot is his
+            if (slot === "DH" && inc) g -= 0.5; // a glove he can use beats parking him at DH, and a light bat isn't a DH
+            if (g > gain) { gain = g; best = { slot: slot, inc: inc }; }
+          });
+          if (!best) { s.g = "bn"; s.role = "Bench"; return; }
+          // when the man he beats is the DH, he takes the field at his own position and that fielder becomes the DH
+          // (only a fielder he out-projects: otherwise the new man is the DH)
+          var own = best.slot === "DH" && best.inc ? el.map(function (slot) {
+            return org.filter(function (q) { return q !== s && q.g === "sl" && q.pos === slot && w(q) < w(s); })[0];
+          }).filter(Boolean)[0] : null;
+          s.g = "sl"; s.role = best.inc ? best.inc.role : null;
+          if (own) { s.pos = own.pos; if (!own.was) own.was = { g: own.g, pos: own.pos, role: own.role }; own.pos = "DH"; }
+          else s.pos = best.slot;
+          if (best.inc) bump(best.inc, "bn", "Bench");
+        } else if (s.sp) {
+          var rot = org.filter(function (q) { return q !== s && q.g === "sp"; }).sort(function (a, b) { return (a.role || "").localeCompare(b.role || ""); });
+          // five start: the weakest projection of the six goes to long relief (the new man, if that's him)
+          var out = rot.length < 5 ? null : rot.concat([s]).sort(function (a, b) { return w(a) - w(b); })[0];
+          s.pos = "SP";
+          if (out === s) { s.g = "bp"; s.role = "LR"; return; }
+          if (out) { rot.splice(rot.indexOf(out), 1); bump(out, "bp", "LR"); }
+          var at = rot.length;
+          for (var i = 0; i < rot.length; i++) if (w(rot[i]) < w(s)) { at = i; break; }
+          rot.splice(at, 0, s);
+          s.g = "sp";
+          rot.forEach(function (q, k) {
+            if (q.role === "SP" + (k + 1)) return;
+            if (q !== s && !q.was) q.was = { g: q.g, pos: q.pos, role: q.role };
+            q.role = "SP" + (k + 1);
+          });
+        } else {
+          var ahead = org.filter(function (q) { return q !== s && q.g === "bp" && w(q) > w(s); }).length;
+          s.g = "bp"; s.pos = "RP"; s.role = ahead <= 1 ? "SU8" : ahead === 2 ? "SU7" : "MID";
+        }
+      });
+    });
+  }
+
   Hub.prototype.set = function (k, v) { this.cfg[k] = v; this._cache = {}; };
   Hub.prototype.toggleResign = function (id) {
     if (this.resigned[id]) delete this.resigned[id]; else this.resigned[id] = 1;
@@ -497,37 +554,63 @@
   Hub.prototype.org = function (abbr) { return this.players.filter(function (p) { return p.t === abbr; }); };
 
   // The first season, straight from RosterResource and Depth Charts
-  Hub.prototype.firstSeason = function (abbr) {
-    var org = this.org(abbr), season = this.season;
-    var line = {}, bench = [], rot = [], pen = [], il = [];
+  // With base, the club as its depth chart has it: without the signings placed here (p.sig), everyone back in the
+  // spot he held before them.
+  Hub.prototype.firstSeason = function (abbr, base) {
+    var org = this.org(abbr), season = this.season, self = this;
+    var line = {}, bench = [], rot = [], pen = [], il = [], signed = [];
     org.forEach(function (p) {
-      var war = p.pj && p.pj.war != null ? p.pj.war : 0, e = { p: p, war: war, rate: p.rate || 0, kind: "" };
-      if (p.g === "sl") line[p.pos === "DH" ? "DH" : p.pos] = line[p.pos === "DH" ? "DH" : p.pos] || e;
-      else if (p.g === "bn") bench.push(e);
-      else if (p.g === "sp") rot.push(e);
-      else if (p.g === "bp") pen.push(e);
-      else if (p.g === "il") il.push(e);
+      if (p.sig) { if (base) return; signed.push(p); }
+      var at = base && p.was ? p.was : p, role = at.role;
+      var war = p.pj && p.pj.war != null ? p.pj.war : 0, e = { p: p, war: war, rate: p.rate || 0, kind: "", role: role };
+      if (p.sig) e.signed = true;
+      if (at.g === "sl") line[at.pos === "DH" ? "DH" : at.pos] = line[at.pos === "DH" ? "DH" : at.pos] || e;
+      else if (at.g === "bn") bench.push(e);
+      else if (at.g === "sp") rot.push(e);
+      else if (at.g === "bp") pen.push(e);
+      else if (at.g === "il") il.push(e);
     });
-    rot.sort(function (a, b) { return (a.p.role || "").localeCompare(b.p.role || ""); });
+    rot.sort(function (a, b) { return (a.role || "").localeCompare(b.role || ""); });
     var order = { CL: 0, SU8: 1, SU7: 2, MID: 3, LR: 4 };
-    pen.sort(function (a, b) { return (order[a.p.role] == null ? 5 : order[a.p.role]) - (order[b.p.role] == null ? 5 : order[b.p.role]) || b.war - a.war; });
+    pen.sort(function (a, b) { return (order[a.role] == null ? 5 : order[a.role]) - (order[b.role] == null ? 5 : order[b.role]) || b.war - a.war; });
     // team WAR: every projected player in the organization (Depth Charts spreads playing time down to the minors)
     var bat = 0, pit = 0;
     org.forEach(function (p) {
-      if (p.pjs !== "dc" || !p.pj) return;
+      if (p.pjs !== "dc" || !p.pj || p.sig) return;
       if (p.p) pit += p.pj.war || 0; else bat += p.pj.war || 0;
     });
+    // ...plus what the signings placed here add. Depth Charts hasn't shared out this club's playing time with them on
+    // it, so the engine that builds later seasons does: the club with them against the club without, each man in the
+    // job he'd hold, which nets out the playing time they take from the players behind them
+    if (signed.length && !base) {
+      var skip = {}, fill = this.cfg.fill;
+      signed.forEach(function (p) { skip[p.id] = 1; });
+      this.cfg.fill = false;
+      var withThem = this.laterSeason(abbr, season), without = this.laterSeason(abbr, season, skip);
+      this.cfg.fill = fill;
+      // ...and never more than Depth Charts projects for them: the engine works in full-time rates, which would turn
+      // a part-time catcher into an everyday DH
+      var cap = function (pitcher) { return signed.reduce(function (a, p) { return a + (!p.p === !pitcher ? Math.max(0, p.pj && p.pj.war || 0) : 0); }, 0); };
+      bat += Math.max(0, Math.min(cap(false), withThem.bat - without.bat));
+      pit += Math.max(0, Math.min(cap(true), withThem.pit - without.pit));
+    }
     var holes = [];
     FIELD_ORDER.forEach(function (s) { if (!line[s]) holes.push(s); });
     return { year: season, abbr: abbr, line: line, bench: bench, rot: rot, pen: pen, il: il, bat: bat, pit: pit,
-      war: bat + pit, holes: holes, arrivals: [], departures: [], first: true };
+      war: bat + pit, holes: holes, arrivals: [], departures: [], first: true, signed: signed };
+  };
+  Hub.prototype.baseTeam = function (abbr) {
+    var key = abbr + "base";
+    if (!this._cache[key]) this._cache[key] = this.firstSeason(abbr, true);
+    return this._cache[key];
   };
 
   // A later season, built from contracts, control, aging and the farm
-  Hub.prototype.laterSeason = function (abbr, year) {
+  Hub.prototype.laterSeason = function (abbr, year, skip) {
     var self = this, season = this.season, cfg = this.cfg;
     var pool = [], departures = [], arrivals = [];
     this.org(abbr).forEach(function (p) {
+      if (skip && skip[p.id]) return;
       if (retires(p, year, season)) return;
       var t = yearTerms(p, year, season, cfg, self.resigned[p.id]);
       var tPrev = year - 1 === season ? { on: p.g !== "min" } : yearTerms(p, year - 1, season, cfg, self.resigned[p.id]);
@@ -900,7 +983,8 @@
   Hub.prototype.need = function (r, war) {
     var abbr = r.to, t = abbr && this.byAbbr[abbr];
     if (!t || war == null) return null;
-    var self = this, season = this.season, tm = this.team(abbr, season), id = String(r.id);
+    var self = this, season = this.season, id = String(r.id), me = this.byId[r.id];
+    var tm = me && me.sig && me.t === abbr ? this.baseTeam(abbr) : this.team(abbr, season);
     var mine = function (e) { return e && String(e.p.id) === id; };
     var wOf = function (e) { return e ? e.war : 0; };
     if (/SP/.test(r.pos || "") && !/RP/.test(r.pos || "")) {
