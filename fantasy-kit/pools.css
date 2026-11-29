@@ -1361,3 +1361,10 @@ html{overflow-x:clip}
 /* Scores: the game your pick is in */
 .pl-gm.mine{box-shadow:inset 3px 0 0 var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .pl-gmine{font-size:10.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-right:auto}
+/* March Madness fantasy lineup rows: the team's logo, and the player's average before the remove button */
+.pl-mfs .pl-logo,.pl-mfs img{flex:none}
+.pl-mfs .pl-ffpg{margin-left:auto}
+.pl-mfs .pl-ffpg+.pl-mfx,.pl-mfs .pl-ffpg+em{margin-left:6px}
+/* the sport bar's league logos (NFL, NBA): on the filled tab the logo sits on a white chip, as in the hub bar */
+.pl-sbar button .pl-sblogo{width:20px;height:20px;object-fit:contain;flex:none;display:block;margin:-2px 0}
+.pl-sbar button[aria-current="true"] .pl-sblogo{background:#fff;border-radius:6px;padding:2px;box-sizing:border-box}
