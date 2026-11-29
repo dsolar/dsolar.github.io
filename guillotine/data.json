@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T23:22:17Z",
+ "updated": "2026-11-29T23:37:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -648,7 +648,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 144.76,
+   "proj": 144.71,
    "points": 120.04,
    "scores": [
     132.74,
@@ -697,7 +697,7 @@
        "rush_td": 2
       }
      },
-     "proj": 15.64,
+     "proj": 15.58,
      "rank": "QB15",
      "date": "2026-11-29",
      "next_proj": 15.45,
@@ -980,7 +980,7 @@
        "rush_td": 4
       }
      },
-     "proj": 12.78,
+     "proj": 12.73,
      "rank": "RB18",
      "date": "2026-11-29",
      "next_proj": 11.44
@@ -1059,7 +1059,7 @@
        "fum_lost": 2
       }
      },
-     "proj": 8.78,
+     "proj": 8.7,
      "rank": "TE7",
      "date": "2026-11-29",
      "next_proj": 9.56
@@ -1238,7 +1238,7 @@
    "manager": "JeffS",
    "faab": 15,
    "proj": 142.76,
-   "points": 132.76,
+   "points": 135.56,
    "scores": [
     111.28,
     66.9,
@@ -1584,7 +1584,7 @@
      "name": "Jayden Daniels",
      "nfl": "WAS",
      "pos": "QB",
-     "yahoo_actual": 3.66,
+     "yahoo_actual": 6.46,
      "game": "Sun 4:25 pm",
      "opp": "@ ARI",
      "season": {
@@ -1824,7 +1824,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.27,
-   "points": 103.38,
+   "points": 103.58,
    "scores": [
     95.18,
     94.64,
@@ -1886,7 +1886,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 6.1,
+     "yahoo_actual": 6.3,
      "game": "Sun 4:25 pm",
      "opp": "vs SEA",
      "season": {
@@ -2248,6 +2248,7 @@
      "name": "Cam Skattebo",
      "nfl": "NYG",
      "pos": "RB",
+     "status": "Q",
      "yahoo_actual": 6.8,
      "game": "Sun 1:00 pm",
      "opp": "@ IND",
@@ -3770,7 +3771,7 @@
     "pos": "WR",
     "nfl": "PIT",
     "proj": 5.66,
-    "rank": "WR58",
+    "rank": "WR57",
     "next_proj": 7.51,
     "avg": 7.7,
     "g": 10,
@@ -3799,7 +3800,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T23:22:19Z",
+  "updated": "2026-11-29T23:37:20Z",
   "players": 3046,
   "unmatched": []
  }
