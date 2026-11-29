@@ -1417,7 +1417,7 @@
     function top() {
       const d = D(), n = now();
       const brand = opts.brand || {};
-      const lg = `<a class="lg" href="${esc((opts.exit && opts.exit.href) || "#")}">${brand.mark || ""}<span><h1 class="lg-h">${esc(d.name || brand.name || "Draft")}</h1><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} teams, ${d.rounds} rounds</small></span></a>`;
+      const lg = `<a class="lg" href="${esc((opts.exit && opts.exit.href) || "#")}">${brand.mark || ""}<span><h1 class="lg-h">${esc(d.name || brand.name || "Draft")}</h1><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} teams, ${auction() && d.auction && d.auction.budget ? `$${d.auction.budget} budgets` : `${d.rounds} rounds`}</small></span></a>`;
       // Up front: what you do mid-draft (start, sim, trade, autodraft). Beside them on a wide screen, the league's own
       // tools and Exit; on a phone those fold into More. Settings (sound, bot speed, pause, undo) always live in More.
       const prim = [], side = [], menu = [];
@@ -1439,9 +1439,9 @@
         menu.push(`<button class="btn sm" data-act="alerts" title="A chime, and a notification while this tab is in the background, when you're up">${alerts.on() ? "Sound: on" : "Sound: off"}</button>`, `<button class="btn sm" data-act="test-sound">Test sound</button>`);
       }
       if (opts.commish && d.inPerson && !auction() && (d.phase === "setup" || d.phase === "live")) menu.push(`<button class="btn sm" data-act="room">Who's in the room</button>`);
-      if (opts.commish && ipOk() && (d.phase === "setup" || d.phase === "live")) menu.push(`<button class="btn sm${d.inPerson ? " on" : ""}" data-act="inperson" aria-pressed="${!!d.inPerson}" title="Drafting in one room: no clock, and you enter every pick here">${d.inPerson ? "In-person draft: on" : "In-person draft"}</button>`);
+      if (opts.commish && ipOk() && (d.phase === "setup" || d.phase === "live")) menu.push(`<button class="btn sm${d.inPerson ? " on" : ""}" data-act="inperson" aria-pressed="${!!d.inPerson}" title="${auction() ? "Bidding out loud in one room: no clock, and you record every sale here" : "Drafting in one room: no clock, and you enter every pick here"}">In-person ${auction() ? "auction" : "draft"}${d.inPerson ? ": on" : ""}</button>`);
       if (opts.commish && d.phase === "live" && !auction() && !d.packs && !enterAll() && F.onClock(d, n) && !Number.isFinite(F.onClock(d, n).left)) menu.push(`<button class="btn sm" data-act="shot" title="60 seconds on the TV for whoever is up; nothing is picked when it runs out">${d.shot && d.shot.k === F.onClock(d, n).index ? "Stop the shot clock" : "Shot clock (60 sec)"}</button>`);
-      if (d.phase !== "heist") menu.push(`<button class="btn sm" data-act="tv" title="The board full screen for a TV, with each pick announced">TV mode</button>`);
+      if (d.phase !== "heist") menu.push(`<button class="btn sm" data-act="tv" title="The board full screen for a TV, with each ${auction() ? "sale" : "pick"} announced">TV mode</button>`);
       if (opts.commish && d.phase === "live") menu.push(`${d.paused && !d.hold ? "" : `<button class="btn sm" data-act="pause">${d.paused ? "Resume" : "Pause the draft"}</button>`}<button class="btn sm" data-act="undo">Undo the last ${auction() ? "sale" : "pick"}</button>`);
       if (d.phase === "done" && opts.extra) prim.push(opts.extra());
       if (opts.tools) side.push(opts.tools());
@@ -1805,9 +1805,9 @@
         const ros = F.rosters(d)[fitT].map((id) => ctx.byId[id]).filter(Boolean), left = F.sizeOf(d, fitT) - ros.length;
         const got = F.assign(sport, ros, d.lineup), open = d.lineup.filter((sl, i) => !got[i]);
         if (left > 0 && open.length && left <= open.length) {
-          const names = [...new Set(open)], fitN = rows.filter((p) => F.canAdd(d, ctx, fitT, p).ok).length;
+          const names = [...new Set(open)], fitN = rows.filter((p) => F.canAdd(d, ctx, fitT, p).ok).length, spotW = auction() ? "spot" : "pick";
           if (!ui.fitAll && fitN) rows = rows.filter((p) => F.canAdd(d, ctx, fitT, p).ok);
-          fitBar = `<div class="rl-bar"><span>${ui.fitAll ? "Showing everyone." : `Only ${names.join(names.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, ", and $1")} fit${fitT !== mine ? ` ${esc(team(fitT).name)}'s last ${left === 1 ? "pick" : `${left} picks`}` : left === 1 ? " your last pick" : ` your last ${left} picks`}, so that's who's showing.`}</span><button class="btn xs" data-act="fitall">${ui.fitAll ? "Only who fits" : "Show everyone"}</button></div>`;
+          fitBar = `<div class="rl-bar"><span>${ui.fitAll ? "Showing everyone." : `Only ${names.join(names.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, ", and $1")} fit${fitT !== mine ? ` ${esc(team(fitT).name)}'s last ${left === 1 ? spotW : `${left} ${spotW}s`}` : left === 1 ? ` your last ${spotW}` : ` your last ${left} ${spotW}s`}, so that's who's showing.`}</span><button class="btn xs" data-act="fitall">${ui.fitAll ? "Only who fits" : "Show everyone"}</button></div>`;
         }
       }
       const cash = (n) => "$" + Math.round(n || 0);        // `money` is the pack draft's budget further down this function
@@ -2507,11 +2507,11 @@
         <p class="tv-sub">${esc(S.positions(shP).join(", "))}${shP.t ? ` · ${esc(shP.t)}` : ""}${shP.age ? ` · age ${Math.floor(shP.age)}` : ""}</p>
         <dl class="tv-st">${cardStats(shP).slice(0, 4).concat(lastYear(shP)).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div>` : "";
       el.innerHTML = `<div class="droom fk-dark tv">
-        <header class="tv-h"><div class="tv-lg">${brand.mark || ""}<span><b>${esc(d.name || brand.name || "Draft")}</b><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} teams, ${d.rounds} rounds</small></span></div>
+        <header class="tv-h"><div class="tv-lg">${brand.mark || ""}<span><b>${esc(d.name || brand.name || "Draft")}</b><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} teams, ${auction() && d.auction && d.auction.budget ? `$${d.auction.budget} budgets` : `${d.rounds} rounds`}</small></span></div>
           <div class="tv-otc">${clock}<div class="tv-who">${who}</div></div>${next}
           <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvvoice" aria-pressed="${tvVoiceOn()}">Announcer: ${tvVoiceOn() ? "on" : "off"}</button><button type="button" class="btn sm ghost" data-act="tvexit">Exit TV mode</button></span></header>
         <div class="tv-b">${d.phase === "done" && d.teams.length > 1 ? tvShowGrades() : board(true)}${d.phase === "live" ? tvSide() : d.phase === "done" ? "" : `<aside class="tv-side">${tvJoin()}</aside>`}</div>
-        ${last ? `<ol class="tv-last" aria-label="Latest picks">${last}</ol>` : ""}${reveal}</div>`;
+        ${last ? `<ol class="tv-last" aria-label="Latest ${auction() ? "sales" : "picks"}">${last}</ol>` : ""}${reveal}</div>`;
       drawTimer();
       // every round on the screen at once, when a row stays tall enough to read (about 18px: a 16-round board on a
       // laptop, a 25-round one on a 1080p TV). Short rows drop the second line, then the face. A board taller than
@@ -2769,7 +2769,7 @@
             if (on && auction() && d.auction && d.auction.lot && !d.auction.dutch) d.auction.lot = null;
             save(); render();
             if (on && !auction()) { roomDialog(); return; }
-            toast(on ? (auction() ? "In-person auction: bid out loud, then tap Sold next to a player to record who got him and for how much." : "In-person draft: no clock. Tap Draft next to a player to enter the pick for whoever is on the clock.") : "The pick clock is back on.");
+            toast(on ? (auction() ? "In-person auction: bid out loud, then tap Sold next to a player to record who got him and for how much." : "In-person draft: no clock. Tap Draft next to a player to enter the pick for whoever is on the clock.") : auction() ? "The bid clock is back on." : "The pick clock is back on.");
           }
           else if (a === "tvexit") tvMode(false);
           else if (a === "tvvoice") { const on = !tvVoiceOn(); try { localStorage.setItem("fk-tv-voice", on ? "1" : "0"); } catch (e2) { /* private mode */ } if (on) tvSpeak("The announcer is on."); else try { speechSynthesis.cancel(); } catch (e2) { /* no speech */ } render(); }

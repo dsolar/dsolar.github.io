@@ -1669,7 +1669,7 @@
       const when = (t) => new Date(t).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" });
       let msg;
       if (rw && now() >= G.weekStart(L(), w + 1) && !rw.final) msg = `${weekLabel(w)} is over and lineups are locked. It closes when the last box scores come in, usually by the next morning.`;
-      else if (rw) msg = `Real box scores from ${esc(R.source || "the league feeds")}, updated ${when(R.updated)}.`;
+      else if (rw) msg = `Real stats from ${esc(R.source || "the league feeds")}, updated ${when(R.updated)}.`;
       else msg = "Scores are simulated from each player's season, not real games.";
       return msg;
     }
