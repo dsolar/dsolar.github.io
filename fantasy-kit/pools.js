@@ -357,11 +357,14 @@
       <p class="ps"><a href="/pools/">Every pool, every sport</a></p></div>`;
   }
   // Pools you've hidden: last season's bracket that you don't want in "Your pools" any more. Kept in this browser
+  // and, signed in, in your account (assets/account.js syncs "ds-hidden"), so it holds on every device. Stored
   // ("ds-hidden", next to the hidden leagues: fantasy-kit/leagues.js), keyed by where the pool lives: mm (pools),
   // pk (pick'em groups), wn (wins pools). A hidden pool is still yours: it opens from the Hidden list under Your pools.
   const HID_KEY = "ds-hidden";
   const hiddenPools = () => { try { return (JSON.parse(localStorage.getItem(HID_KEY) || "null") || {}).pools || {}; } catch (e) { return {}; } };
   const setHiddenPool = (key, on) => { try { const all = JSON.parse(localStorage.getItem(HID_KEY) || "null") || {}; all.pools = all.pools || {}; if (on) all.pools[key] = 1; else delete all.pools[key]; localStorage.setItem(HID_KEY, JSON.stringify(all)); } catch (e) { /* no storage */ } };
+  // the hidden list arriving from another device (assets/account.js): redraw Your pools
+  window.addEventListener("dsolar:sync", (e) => { if (((e.detail && e.detail.keys) || []).includes(HID_KEY) && document.querySelector(".pl-manage")) render(); });
   async function home() {
     let mine = [], groups = [], wins = [], stat = {}, invs = [], every = [];
     if (st.user) {
@@ -444,7 +447,7 @@
     const put = every.filter((x) => x.hid);
     const mrow = (x) => `<li><a href="${esc(x.href)}"><b>${esc(x.name)}</b><small>${esc(x.what)}</small></a><button type="button" class="btn sm" data-plhide="${esc(x.key)}" data-on="${x.hid ? 1 : 0}">${x.hid ? "Show" : "Hide"}</button></li>`;
     const manage = !every.length ? "" : `<details class="pl-manage"${put.length ? " open" : ""}><summary>${put.length ? `Hidden pools (${put.length})` : "Hide a pool"}</summary>
-      <p class="ps">A hidden pool stays yours and keeps its picks. It just stops showing in Your pools on this browser.</p>
+      <p class="ps">A hidden pool stays yours and keeps its picks. It just stops showing in Your pools, on every device you're signed in on.</p>
       <ul>${put.map(mrow).join("")}${every.filter((x) => !x.hid).map(mrow).join("")}</ul></details>`;
     // the make-a-pool choices in the same order as the games below: playing now, then soonest
     const kinds = sports.flatMap((sp) => sp.gs).map((g) => g.key).filter((k) => k !== "pickem" && k !== "wins");

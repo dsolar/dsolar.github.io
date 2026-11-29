@@ -99,7 +99,7 @@
     // leagues hidden on the My leagues page (this browser's "ds-hidden") stay off this strip
     let hid = {}; try { hid = (JSON.parse(localStorage.getItem("ds-hidden") || "null") || {}).leagues || {}; } catch (e) { /* private mode */ }
     const shown = mine.filter((l) => !hid[l.id]);
-    if (!shown.length) return;
+    if (!shown.length) { if (el.querySelector(".ym")) { el.innerHTML = ""; el.hidden = true; } return; }
     const priority = l => l.phase === "live" ? 0 : l.phase === "season" && !/^(Finished|Season over|Chopped)/.test(statusOf(l)) ? 1 : 2;
     const list = shown.slice().sort((a, b) => priority(a) - priority(b)).slice(0, 8);
     const icon = (k) => { const src = FK.sports && FK.sports.leagueLogo && FK.sports.leagueLogo(k); const txt = `<span class="ym-lg ym-sp">${esc((FK.sports.ALL[k] || {}).short || k)}</span>`; return src ? `<img class="ym-lg" src="${src}" alt="" loading="lazy" onerror="this.outerHTML=this.dataset.t" data-t="${esc(txt)}">` : txt; };
