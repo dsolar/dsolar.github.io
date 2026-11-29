@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T21:44:19Z",
+ "updated": "2026-11-29T21:52:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -1824,7 +1824,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.21,
-   "points": 96.38,
+   "points": 98.88,
    "scores": [
     95.18,
     94.64,
@@ -1886,7 +1886,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 3.0,
+     "yahoo_actual": 4.1,
      "game": "Sun 4:25 pm",
      "opp": "vs SEA",
      "season": {
@@ -2089,7 +2089,7 @@
      "name": "Trey McBride",
      "nfl": "ARI",
      "pos": "TE",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 1.4,
      "game": "Sun 4:25 pm",
      "opp": "vs WAS",
      "season": {
@@ -3799,7 +3799,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T21:44:21Z",
+  "updated": "2026-11-29T21:52:24Z",
   "players": 3046,
   "unmatched": []
  }
