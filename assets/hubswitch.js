@@ -1,9 +1,10 @@
-/* Sport switcher for the hubs (mlb/, nba/, nfl/, nhl/, cbb/, cfb/): MLB · NBA · NFL · NHL · CBB · CFB pills at the top of each hub's header.
+/* Sport switcher for the hubs (mlb/, nba/, nfl/, nhl/, cbb/, cfb/): NBA · NFL · NHL · MLB · CBB · CFB pills at the top of each hub's header.
    Switching keeps you on the same kind of page where the other hub has one (Trade Value to Trade Value, Free Agents
    to Free Agents, contracts to contracts), and otherwise lands on that hub's front page. */
 (function () {
   "use strict";
-  var HUBS = ["mlb", "nba", "nfl", "nhl", "cbb", "cfb"];
+  // one order across the site: the same one Draft Lab's sport bar and posters use (fantasy/hub.js ORDER)
+  var HUBS = ["nba", "nfl", "nhl", "mlb", "cbb", "cfb"];
   var here = (location.pathname.match(/\/(mlb|nba|nfl|nhl|cbb|cfb|my-teams|tonight)\/?/) || [])[1];
   // the Big Board (draft/) wears the NBA or NFL hub's frame, by its address
   var onBoard = !here && /\/draft\//.test(location.pathname);

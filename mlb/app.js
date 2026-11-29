@@ -1313,7 +1313,8 @@
       });
     });
     var over = surprise.slice().sort(function (a, b) { return b.d - a.d; }).slice(0, 8), under = surprise.slice().sort(function (a, b) { return a.d - b.d; }).slice(0, 8);
-    var row = function (x) { return "<li>" + window.DSFaces.html({ sport: "mlb", id: x.r.id, name: x.r.n, size: 26 }) + '<span class="grow">' + esc(x.r.n) + '<span class="sub">' + (x.y - 1) + "-" + String(x.y).slice(2) + " · " + esc(x.r.to || "") + " · signed " + x.r.yrs + " yr, " + money(x.tot, 0) + " · crowd " + x.r.my + " yr, " + money(x.ct, 0) + '</span></span><b class="' + (x.d > 0 ? "neg" : "pos") + '">' + (x.d > 0 ? "+" : "") + pct(x.d, 0) + "</b></li>"; };
+    // a past signing who is still in the hub opens his card (a player who has since retired has none to open)
+    var row = function (x) { var has = x.r.id != null && (H.byId[x.r.id] || H.byId[+x.r.id]); return "<li" + (has ? ' data-p="' + esc(x.r.id) + '" style="cursor:pointer"' : "") + ">" + window.DSFaces.html({ sport: "mlb", id: x.r.id, name: x.r.n, size: 26 }) + '<span class="grow">' + esc(x.r.n) + '<span class="sub">' + (x.y - 1) + "-" + String(x.y).slice(2) + " · " + esc(x.r.to || "") + " · signed " + x.r.yrs + " yr, " + money(x.tot, 0) + " · crowd " + x.r.my + " yr, " + money(x.ct, 0) + '</span></span><b class="' + (x.d > 0 ? "neg" : "pos") + '">' + (x.d > 0 ? "+" : "") + pct(x.d, 0) + "</b></li>"; };
     html += '<div class="two"><div class="panel"><h3>Got more than the crowd guessed <small>$40M+ deals</small></h3><ul class="rlist">' + over.map(row).join("") + '</ul></div><div class="panel"><h3>Got less <small>$40M+ deals</small></h3><ul class="rlist">' + under.map(row).join("") + "</ul></div></div>";
     return html;
   }

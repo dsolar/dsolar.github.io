@@ -241,6 +241,8 @@
     var L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     return 1.05 / (L + 0.05) >= (L + 0.05) / 0.0556 ? "#fff" : "#111";
   }
+  // a player's Draft Lab card (the rankings page opens it): every player listed on these pages links there
+  function cardHref(k, p) { return ROOT + "fantasy/rankings/?s=" + encodeURIComponent(k) + "&p=" + encodeURIComponent(p.id); }
   function face(k, p, size) {
     var c = S.TEAM_COLORS[k] && S.TEAM_COLORS[k][p.t];
     var logo = S.teamLogo && p.t && p.t !== "FA" ? S.teamLogo(k, p.t, 96) : null, def = (p.pos || [])[0] === "DEF";
@@ -271,7 +273,7 @@
         var top = R.players.slice(0, 10), max = Math.max(1, top[0].d);
         ol.innerHTML = top.map(function (r, i) {
           var p = r.p;
-          return '<li><span class="n">' + (i + 1) + "</span>" + face(k, p, 40) + '<div class="who"><b>' + esc(p.n) + '</b><div class="meta">' + team(k, p.t) +
+          return '<li><span class="n">' + (i + 1) + "</span>" + face(k, p, 40) + '<div class="who"><a class="pl" href="' + cardHref(k, p) + '"><b>' + esc(p.n) + '</b></a><div class="meta">' + team(k, p.t) +
             '<span class="pos">' + esc(r.prank || posName(R.sport, p)) + '</span></div></div><span class="line">' + esc(lineOf(k, R.sport, p)) +
             '</span><div class="val"><b>$' + Math.round(r.d) + '</b><div class="bar"><i style="width:' + Math.max(4, Math.round(100 * r.d / max)) + '%"></i></div></div></li>';
         }).join("");
@@ -411,16 +413,16 @@
   function doors(el) {
     el.innerHTML = ORDER.map(function (k) {
       var s = SPORTS[k], st = statusOf(k);
-      return '<a class="door ' + k + '" href="' + ROOT + "fantasy/" + k + '/">' + field(k) + '<div class="door-top"><div class="row"><span class="badge-ic">' + mark(k) + '</span><span class="status' + (st.on ? " on" : "") + '">' + esc(st.text) + "</span></div>" +
+      return '<article class="door ' + k + '"><a class="door-go" href="' + ROOT + "fantasy/" + k + '/" aria-label="Open ' + esc(s.name.toLowerCase()) + '"></a>' + field(k) + '<div class="door-top"><div class="row"><span class="badge-ic">' + mark(k) + '</span><span class="status' + (st.on ? " on" : "") + '">' + esc(st.text) + "</span></div>" +
         '<h3 class="disp">' + esc(s.short) + "</h3><p>" + esc(s.blurb) + '</p></div><div class="door-board"><div class="h"><span>Top of the board</span><span>$</span></div><ol data-door="' + k + '"><li class="ph" style="display:block">Loading...</li></ol></div>' +
-        '<div class="door-foot"><span>Open ' + s.name.toLowerCase() + '</span><span class="arr">&rarr;</span></div></a>';
+        '<div class="door-foot"><span>Open ' + s.name.toLowerCase() + '</span><span class="arr">&rarr;</span></div></article>';
     }).join("");
     ORDER.forEach(function (k) {
       ranked(k).then(function (R) {
         var ol = $('[data-door="' + k + '"]');
         if (!R) { ol.innerHTML = '<li class="ph" style="display:block">Rankings are in Draft Lab.</li>'; return; }
         ol.innerHTML = R.players.slice(0, 3).map(function (r, i) {
-          return '<li><span class="n">' + (i + 1) + "</span>" + face(k, r.p, 32) + "<div><b>" + esc(r.p.n) + "</b><small>" + esc(r.p.t || "FA") + ", " + esc(posName(R.sport, r.p)) + '</small></div><span class="d">$' + Math.round(r.d) + "</span></li>";
+          return '<li><span class="n">' + (i + 1) + "</span>" + face(k, r.p, 32) + '<div><a class="pl" href="' + cardHref(k, r.p) + '"><b>' + esc(r.p.n) + "</b></a><small>" + esc(r.p.t || "FA") + ", " + esc(posName(R.sport, r.p)) + '</small></div><span class="d">$' + Math.round(r.d) + "</span></li>";
         }).join("");
       });
     });
@@ -453,7 +455,7 @@
     var preview = $("[data-launch-preview]");
     if (preview) ranked("nba").then(function (R) {
       if (!R) { preview.innerHTML = '<p>Real players, a live pick clock, and a queue built around your board.</p>'; return; }
-      preview.innerHTML = '<ol class="preview-board">' + R.players.slice(0, 3).map(function (r, i) { return '<li><b class="num">' + (i + 1) + '</b>' + face("nba", r.p, 42) + '<span><b>' + esc(r.p.n) + '</b><small>' + esc(posName(R.sport, r.p)) + ' · ' + esc(r.p.t) + '</small></span><strong>$' + Math.round(r.d) + '</strong></li>'; }).join("") + '</ol><p class="preview-caption">NBA sample board · ' + E.rankingConfig(S, "nba", read("fk-lab:cfg")).teams + ' teams · $' + E.rankingConfig(S, "nba", read("fk-lab:cfg")).budget + ' auction budget</p>';
+      preview.innerHTML = '<ol class="preview-board">' + R.players.slice(0, 3).map(function (r, i) { return '<li><b class="num">' + (i + 1) + '</b>' + face("nba", r.p, 42) + '<span><a class="pl" href="' + cardHref("nba", r.p) + '"><b>' + esc(r.p.n) + '</b></a><small>' + esc(posName(R.sport, r.p)) + ' · ' + esc(r.p.t) + '</small></span><strong>$' + Math.round(r.d) + '</strong></li>'; }).join("") + '</ol><p class="preview-caption">NBA sample board · ' + E.rankingConfig(S, "nba", read("fk-lab:cfg")).teams + ' teams · $' + E.rankingConfig(S, "nba", read("fk-lab:cfg")).budget + ' auction budget</p>';
     });
     doors($("[data-doors]"));
     calendar($("[data-cal]"));

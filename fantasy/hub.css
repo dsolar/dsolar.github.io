@@ -361,11 +361,21 @@ a.mode:hover{border-color:var(--sp);transform:translateY(-2px)}
 @media (max-width:640px){.fmt-door{flex-direction:column;align-items:flex-start;padding:18px}}
 .fmt-hero .wrap{padding-top:44px;padding-bottom:40px}
 .fmt-hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-/* A returning manager (leagues or a saved game showing above): the six sport posters become two rows of compact doors,
-   without each sport's blurb and board, so the page is about half as tall. A first visit keeps the posters. */
-body:has(.manager-home > section:not([hidden])) .door-board,body:has(.manager-home > section:not([hidden])) .door-top p{display:none}
+/* A returning manager (leagues or a saved game showing above): the six sport posters become two rows of three, without
+   each sport's blurb. Each keeps its top of the board. A first visit keeps the posters. */
+body:has(.manager-home > section:not([hidden])) .door-top p{display:none}
 body:has(.manager-home > section:not([hidden])) .door-top{padding:16px 16px 12px}
 body:has(.manager-home > section:not([hidden])) .door h3{margin-top:12px;font-size:clamp(26px,2.6vw,34px)}
 body:has(.manager-home > section:not([hidden])) .door .field{height:150px}
 @media (min-width:1061px){body:has(.manager-home > section:not([hidden])) .doors>.door:last-child:nth-child(odd){grid-column:auto;display:flex}}
 @media (min-width:700px){body:has(.manager-home > section:not([hidden])) .doors{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+/* Every player on these pages opens his Draft Lab card. A row's whole width is the target (the link's ::after covers the
+   row); on a sport poster the poster's own link (.door-go) is a layer under the players. */
+a.pl{color:inherit;text-decoration:none}
+a.pl:hover b,a.pl:focus-visible b{text-decoration:underline}
+.rk li,.preview-board li,.door-board li{position:relative}
+.rk li a.pl::after,.preview-board li a.pl::after,.door-board li a.pl::after{content:"";position:absolute;inset:0}
+.rk li:hover,.door-board li:hover{background:color-mix(in srgb,currentColor 6%,transparent)}
+.door-go{position:absolute;inset:0;z-index:1;border-radius:inherit}
+.door-go:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+.door-board{position:relative;z-index:2}
