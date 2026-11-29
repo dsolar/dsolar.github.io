@@ -49,9 +49,9 @@ test("every hub, the home page, Draft Lab and Pools load the theme script in the
     "fantasy/index.html", "fantasy/leagues/index.html", "fantasy/league/index.html", "fantasy/rankings/index.html", "fantasy/mock/index.html", "pools/index.html", "pools/bowls/index.html", "pools/nfl-survivor/index.html"];
   for (const p of pages) {
     const html = read(p), head = html.slice(0, html.indexOf("</head>"));
-    const at = head.indexOf('<script src="/assets/theme.js?v=');
+    const m = /<script src="(?:\/|\.\.\/|)assets\/theme\.js\?v=\w+"><\/script>/.exec(head), at = m ? m.index : -1;
     assert.ok(at > 0, p + " loads theme.js in its head");
-    assert.ok(!/<script src="\/assets\/theme\.js[^"]*"[^>]*(defer|async)/.test(head), p + ": not deferred, so the first paint is right");
+    assert.ok(m && !/defer|async/.test(m[0]), p + ": not deferred, so the first paint is right");
     assert.ok(head.lastIndexOf('rel="stylesheet"') < at, p + ": after the stylesheets");
   }
   // Draft Lab's own first-paint snippet follows the device when nothing was chosen
