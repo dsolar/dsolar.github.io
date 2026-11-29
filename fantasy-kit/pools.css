@@ -1341,3 +1341,12 @@ html{overflow-x:clip}
 .pl-ffm b{font-size:inherit;font-weight:750;color:var(--ink)}
 .pl-ffs .pl-ffpg{margin-left:auto}
 .pc-line-s .btn{margin-left:10px}
+/* beside a full lineup: the round's games and your starters in each */
+.pl-ffside{display:grid;gap:14px;min-width:0}
+.pl-ffgames ul{list-style:none;margin:0;padding:0}
+.pl-ffgames li{padding:10px 14px;border-top:1px solid var(--line);display:grid;gap:6px}
+.pl-ffgames li:first-child{border-top:0}
+.pl-ffg-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pl-ffg-t{display:flex;align-items:center;gap:6px;font-size:14px}
+.pl-ffg-t i{font-style:normal;color:var(--muted);font-size:12px;margin:0 2px}
+.pl-ffg-c{display:flex;flex-wrap:wrap;gap:5px}
