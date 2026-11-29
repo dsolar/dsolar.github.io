@@ -25,3 +25,24 @@ test("the college hubs load their shared styles right before their own, and don'
     assert.equal(own.filter((r) => shared.has(r)).length, 0, hub + "/hub.css repeats nothing from the shared file");
   }
 });
+
+// The hub bar shows the same league logos Draft Lab's sport bar does for the four pro leagues
+test("the hub bar shows league logos for the pros (Draft Lab's own), drawings for college, and the drawing if a logo fails", () => {
+  const { JSDOM } = require("jsdom");
+  const dom = new JSDOM('<!doctype html><body><header class="mast"></header><main id="view"></main></body>', { url: "https://davidsolar.dev/nba/", runScripts: "outside-only", pretendToBeVisual: true }), w = dom.window;
+  w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
+  w.eval(read("assets/hubswitch.js"));
+  const tab = (k) => w.document.querySelector('.hubswitch a[data-hub="' + k + '"]');
+  const lab = /leagueLogo = [^\n]*?`(https:[^`]*?)\$\{sportKey\}/.exec(read("fantasy-kit/sports.js"))[1];
+  for (const k of ["nba", "nfl", "nhl", "mlb"]) {
+    const img = tab(k).querySelector("img.hs-logo");
+    assert.ok(img && !tab(k).querySelector("svg"), k + " shows its logo");
+    assert.ok(img.src.startsWith(lab + k + ".png"), k + ": the same logo file Draft Lab uses");
+    assert.equal(img.alt, "");
+  }
+  for (const k of ["cbb", "cfb", "mine"]) assert.ok(tab(k).querySelector("svg") && !tab(k).querySelector("img"), k + " keeps its drawing");
+  tab("nhl").querySelector("img").onerror();
+  assert.ok(tab("nhl").querySelector("svg") && !tab("nhl").querySelector("img"), "a logo that won't load falls back to the drawing");
+  assert.equal(tab("nhl").firstElementChild.tagName.toLowerCase(), "svg", "in the icon's place, before the label");
+  w.close();
+});
