@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T18:20:29Z",
+ "updated": "2026-11-29T18:22:25Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "Daid B",
    "faab": 58,
    "proj": 147.65,
-   "points": 47.9,
+   "points": 48.1,
    "scores": [
     135.46,
     161.16,
@@ -119,7 +119,7 @@
      "name": "Chris Rodriguez Jr.",
      "nfl": "JAX",
      "pos": "RB",
-     "yahoo_actual": 0.5,
+     "yahoo_actual": 0.7,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -433,7 +433,7 @@
      "name": "Jonathan Taylor",
      "nfl": "IND",
      "pos": "RB",
-     "yahoo_actual": 9.3,
+     "yahoo_actual": 11.1,
      "game": "Sun 1:00 pm",
      "opp": "vs NYG",
      "season": {
@@ -1580,7 +1580,7 @@
      "name": "Trevor Lawrence",
      "nfl": "JAX",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 1.0,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -3732,7 +3732,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T18:20:31Z",
+  "updated": "2026-11-29T18:22:28Z",
   "players": 3046,
   "unmatched": []
  }
