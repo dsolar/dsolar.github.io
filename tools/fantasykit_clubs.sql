@@ -167,9 +167,9 @@ begin
   if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
   select distinct s2.user_id into other from fk_seats s2 join fk_leagues l on l.id = s2.league where l.club = c.id and not s2.co and md5(s2.user_id::text || c.id) = p_to limit 1;
   if other is null or other = uid then return jsonb_build_object('error', 'Pick another manager in this league.'); end if;
-  if jsonb_typeof(p_legs) <> 'array' then return jsonb_build_object('error', 'Add players in at least two sports.'); end if;
+  if jsonb_typeof(p_legs) <> 'array' then return jsonb_build_object('error', 'A cross-sport trade covers at least two sports.'); end if;
   n := jsonb_array_length(p_legs);
-  if n < 2 or n > 6 then return jsonb_build_object('error', 'A cross-sport trade has players in at least two sports.'); end if;
+  if n < 2 or n > 6 then return jsonb_build_object('error', 'A cross-sport trade covers at least two sports.'); end if;
   if octet_length(p_legs::text) > 30000 then return jsonb_build_object('error', 'That trade is too big.'); end if;
   if (select count(distinct x->>'league') from jsonb_array_elements(p_legs) x) <> n then return jsonb_build_object('error', 'One half per sport.'); end if;
   for leg in select * from jsonb_array_elements(p_legs) loop
