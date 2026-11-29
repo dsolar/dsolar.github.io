@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T19:52:20Z",
+ "updated": "2026-11-29T20:07:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "Daid B",
    "faab": 58,
    "proj": 147.65,
-   "points": 71.0,
+   "points": 71.9,
    "scores": [
     135.46,
     161.16,
@@ -311,7 +311,7 @@
      "name": "Chase Brown",
      "nfl": "CIN",
      "pos": "RB",
-     "yahoo_actual": 1.1,
+     "yahoo_actual": 2.0,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
      "season": {
@@ -392,7 +392,7 @@
      "name": "Derrick Henry",
      "nfl": "BAL",
      "pos": "RB",
-     "yahoo_actual": 2.8,
+     "yahoo_actual": 3.1,
      "game": "Sun 1:00 pm",
      "opp": "@ HOU",
      "season": {
@@ -433,7 +433,7 @@
      "name": "Jonathan Taylor",
      "nfl": "IND",
      "pos": "RB",
-     "yahoo_actual": 30.0,
+     "yahoo_actual": 30.6,
      "game": "Sun 1:00 pm",
      "opp": "vs NYG",
      "season": {
@@ -631,7 +631,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 144.98,
-   "points": 97.74,
+   "points": 98.66,
    "scores": [
     132.74,
     120.2,
@@ -966,7 +966,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 12.84,
+     "yahoo_actual": 13.76,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
      "season": {
@@ -1151,8 +1151,8 @@
        "rec_yd": 67
       }
      },
-     "proj": 10.82,
-     "rank": "RB27",
+     "proj": 10.87,
+     "rank": "RB26",
      "date": "2026-11-29",
      "next_proj": 8.11
     },
@@ -1161,7 +1161,7 @@
      "name": "Cam Ward",
      "nfl": "TEN",
      "pos": "QB",
-     "yahoo_actual": 13.26,
+     "yahoo_actual": 19.7,
      "game": "Sun 1:00 pm",
      "opp": "@ JAX",
      "season": {
@@ -1207,7 +1207,7 @@
    "manager": "JeffS",
    "faab": 15,
    "proj": 142.81,
-   "points": 113.0,
+   "points": 113.3,
    "scores": [
     111.28,
     66.9,
@@ -1311,7 +1311,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 23.3,
+     "yahoo_actual": 23.6,
      "game": "Sun 1:00 pm",
      "opp": "@ MIN",
      "season": {
@@ -1617,7 +1617,7 @@
      "name": "Drake London",
      "nfl": "ATL",
      "pos": "WR",
-     "yahoo_actual": 9.2,
+     "yahoo_actual": 11.1,
      "game": "Sun 1:00 pm",
      "opp": "@ MIN",
      "season": {
@@ -1772,7 +1772,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.08,
-   "points": 74.46,
+   "points": 75.86,
    "scores": [
     95.18,
     94.64,
@@ -2110,7 +2110,7 @@
      "name": "C.J. Stroud",
      "nfl": "HOU",
      "pos": "QB",
-     "yahoo_actual": 7.92,
+     "yahoo_actual": 9.32,
      "game": "Sun 1:00 pm",
      "opp": "vs BAL",
      "season": {
@@ -2149,7 +2149,7 @@
      "name": "Nico Collins",
      "nfl": "HOU",
      "pos": "WR",
-     "yahoo_actual": 6.2,
+     "yahoo_actual": 8.5,
      "game": "Sun 1:00 pm",
      "opp": "vs BAL",
      "season": {
@@ -2187,7 +2187,7 @@
      "name": "Cam Skattebo",
      "nfl": "NYG",
      "pos": "RB",
-     "yahoo_actual": 3.7,
+     "yahoo_actual": 5.7,
      "game": "Sun 1:00 pm",
      "opp": "@ IND",
      "season": {
@@ -3732,7 +3732,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T19:52:22Z",
+  "updated": "2026-11-29T20:07:20Z",
   "players": 3046,
   "unmatched": []
  }
