@@ -113,3 +113,20 @@ test("the home page and My teams leave hidden pools out of Your pools", async ()
     assert.deepEqual([...el.querySelectorAll(".mt-pool b")].map((b) => b.textContent), ["Bowl Season", "Friday Picks"]);
   } finally { w.close(); }
 });
+
+test("signed in, the page opens on your pools: a slim band, league logos for the pros in the sport bar, and every game's name a link", async () => {
+  const mine = [{ id: "S1", name: "Office survivor", kind: "nfl", members: 14 }];
+  const a = await boot(Date.parse("2026-11-25T15:00:00Z"), true, mine);
+  try {
+    assert.ok(a.app.querySelector(".pl-band.pl-in"), "the slim band for someone signed in");
+    const bar = (k) => a.app.querySelector('.pl-sbar [data-sport="' + k + '"]');
+    for (const k of ["nfl", "nba"]) { const img = bar(k).querySelector("img.pl-sblogo"); assert.ok(img && /teamlogos\/leagues\/500\/\w+\.png/.test(img.src) && img.src.includes("/" + k + ".png"), k + " shows its league logo"); }
+    for (const k of ["cfb", "cbb", "osc"]) assert.ok(!bar(k).querySelector("img") && bar(k).querySelector("svg"), k + " keeps its drawing");
+    const names = [...a.app.querySelectorAll(".pl-door-games .pl-dg-h > b")];
+    assert.ok(names.length > 8 && names.every((b) => b.querySelector("a[href]")), "every game's name links somewhere: " + names.filter((b) => !b.querySelector("a")).map((b) => b.textContent).join(", "));
+    assert.equal(a.app.querySelector("#sp-nfl .pl-dg-h > b a").getAttribute("href"), "/pickem/", "pick'em's name goes to pick'em");
+    assert.deepEqual(a.errs, []);
+  } finally { a.w.close(); }
+  const b = await boot(Date.parse("2026-11-25T15:00:00Z"), false);
+  try { assert.ok(b.app.querySelector(".pl-band") && !b.app.querySelector(".pl-band.pl-in"), "signed out keeps the poster"); } finally { b.w.close(); }
+});
