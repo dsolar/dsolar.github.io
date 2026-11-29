@@ -1442,7 +1442,7 @@
       if (opts.commish && ipOk() && (d.phase === "setup" || d.phase === "live")) menu.push(`<button class="btn sm${d.inPerson ? " on" : ""}" data-act="inperson" aria-pressed="${!!d.inPerson}" title="Drafting in one room: no clock, and you enter every pick here">${d.inPerson ? "In-person draft: on" : "In-person draft"}</button>`);
       if (opts.commish && d.phase === "live" && !auction() && !d.packs && !enterAll() && F.onClock(d, n) && !Number.isFinite(F.onClock(d, n).left)) menu.push(`<button class="btn sm" data-act="shot" title="60 seconds on the TV for whoever is up; nothing is picked when it runs out">${d.shot && d.shot.k === F.onClock(d, n).index ? "Stop the shot clock" : "Shot clock (60 sec)"}</button>`);
       if (d.phase !== "heist") menu.push(`<button class="btn sm" data-act="tv" title="The board full screen for a TV, with each pick announced">TV mode</button>`);
-      if (opts.commish && d.phase === "live") menu.push(`${d.paused && !d.hold ? "" : `<button class="btn sm" data-act="pause">${d.paused ? "Resume" : "Pause the draft"}</button>`}<button class="btn sm" data-act="undo">Undo the last pick</button>`);
+      if (opts.commish && d.phase === "live") menu.push(`${d.paused && !d.hold ? "" : `<button class="btn sm" data-act="pause">${d.paused ? "Resume" : "Pause the draft"}</button>`}<button class="btn sm" data-act="undo">Undo the last ${auction() ? "sale" : "pick"}</button>`);
       if (d.phase === "done" && opts.extra) prim.push(opts.extra());
       if (opts.tools) side.push(opts.tools());
       // a finished practice draft: the way back to the league is a button you can see, not one tucked in More
@@ -1463,7 +1463,10 @@
         const st = F.auctionState(d, n);
         // the high bidder shows once, by the bid itself; up here is who's on the block
         const t = st.kind === "lot" ? team(st.lot.team) : team(st.team), lp = st.kind === "lot" ? ctx.byId[st.lot.pid] : null;
-        mid = `<div class="otc${isMe(t) && st.kind === "nominate" ? " me" : ""}${lp ? " lotc" : ""}">${lp ? playerAv(sport, lp, "md") : teamAv(t, "md")}<span class="who"><small>${st.kind === "lot" ? "On the block" : isMe(t) ? "Your nomination" : "Nominating"}</small><b>${esc(lp ? lp.n : t.name)}</b><span>${d.sales.length} of ${d.teams.length * d.rounds} bought${d.paused ? ", paused" : ""}</span></span><span class="ring" id="fk-ring"><span id="fk-timer"></span></span></div>`;
+        // in person the room does the nominating and the bidding out loud: nobody is up and there's no clock, only
+        // the count and how a sale gets recorded
+        if (inPerson()) mid = `<div class="otc"><span class="who"><small>In-person auction${d.paused ? ", paused" : ""}</small><b>Bid out loud</b><span>${d.sales.length} of ${d.teams.length * d.rounds} bought. ${opts.commish ? "Tap Sold next to a player to record each sale." : "The commissioner records each sale."}</span></span></div>`;
+        else mid = `<div class="otc${isMe(t) && st.kind === "nominate" ? " me" : ""}${lp ? " lotc" : ""}">${lp ? playerAv(sport, lp, "md") : teamAv(t, "md")}<span class="who"><small>${st.kind === "lot" ? "On the block" : isMe(t) ? "Your nomination" : "Nominating"}</small><b>${esc(lp ? lp.n : t.name)}</b><span>${d.sales.length} of ${d.teams.length * d.rounds} bought${d.paused ? ", paused" : ""}</span></span><span class="ring" id="fk-ring"><span id="fk-timer"></span></span></div>`;
       } else if (d.packs) {
         // a pack draft: everyone picks from the pack in front of them at once, on one clock
         const tt = F.packTurnNow(d), at = F.packAt(d, tt), mineUp = me() != null && F.packSlot(d, me()) >= 0;
@@ -1572,6 +1575,8 @@
       if (st.kind === "wave") return waveBar(st);
       if (st.kind === "nominate") {
         const t = team(st.team);
+        // in person nobody is up to nominate: the room calls a name, and the budgets are what the room needs to see
+        if (inPerson()) return `<div><div class="budgets">${budgetChips()}</div></div>`;
         return `<div><div class="lot">${teamAv(t, "lg")}<div class="lotp"><b class="disp">${isMe(t) ? "Your nomination" : esc(t.name) + " is nominating"}</b><span class="ps">${isMe(t) ? "Pick a player below and set an opening bid. Your queue nominates for you if time runs out." : "The next player goes up in a moment."}</span></div><span></span><span></span><span></span></div><div class="budgets">${budgetChips()}</div></div>`;
       }
       const lot = st.lot, p = ctx.byId[lot.pid], lead = team(lot.team);
@@ -2759,6 +2764,9 @@
           else if (a === "inperson") {
             const on = !d.inPerson;
             d.inPerson = on; if (!on) d.clockStart = n;   // back to a clock: the team that's up gets a full one
+            // an auction going in person: whoever was on the block goes back in the pool (no bid was final), so nothing
+            // sits there looking live while the room bids out loud
+            if (on && auction() && d.auction && d.auction.lot && !d.auction.dutch) d.auction.lot = null;
             save(); render();
             if (on && !auction()) { roomDialog(); return; }
             toast(on ? (auction() ? "In-person auction: bid out loud, then tap Sold next to a player to record who got him and for how much." : "In-person draft: no clock. Tap Draft next to a player to enter the pick for whoever is on the clock.") : "The pick clock is back on.");
