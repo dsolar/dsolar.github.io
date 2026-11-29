@@ -42,7 +42,7 @@ try {
       const errs = page.errors.filter((m) => !(allow.errors || []).some((re) => re.test(m))), miss = page.missing.filter((m) => !(allow.missing || []).some((re) => re.test(m)));
       if (errs.length) bad.push(`script error: ${errs[0].slice(0, 160)}${errs.length > 1 ? ` (and ${errs.length - 1} more)` : ""}`);
       if (miss.length) bad.push(`missing file: ${[...new Set(miss)].slice(0, 3).join(", ")}`);
-      if (over > 1 && !allow.overflow) bad.push(`scrolls sideways by ${over}px`);
+      if (over > 1 && !allow.overflow) { const who = await site.culprits(page); bad.push(`scrolls sideways by ${over}px${who.length ? ` (${who.join("; ")})` : ""}`); }
       if (text < 40 && !allow.blank) bad.push(`came up blank (${text} characters of text)`);
       await site.shot(page, `${url === "/" ? "home" : url.replace(/^\/|\/$/g, "").replace(/\//g, "_")}.${name}`);
     } catch (e) { bad.push(`didn't load: ${String(e.message).split("\n")[0].slice(0, 160)}`); }

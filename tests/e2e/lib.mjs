@@ -46,7 +46,19 @@ export async function start() {
   // How far the page runs past the width it was given. Measured against that width, not the window's: a phone zooms
   // out to fit a page that's too wide, so the window's own width grows with the overflow and can't be the yardstick.
   const sideways = (page) => page.evaluate((w) => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - w, page.width);
+  // What's sticking out: the outermost things whose right edge is past the page's width and that nothing clips or scrolls.
+  const culprits = (page) => page.evaluate((w) => {
+    const out = [];
+    for (const el of document.querySelectorAll("body *")) {
+      const b = el.getBoundingClientRect(); if (!b.width || b.right <= w + 1) continue;
+      let par = el.parentElement, held = false;
+      while (par && par !== document.body) { if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(par).overflowX)) { held = true; break; } par = par.parentElement; }
+      if (held || out.some((o) => o.el.contains(el))) continue;
+      out.push({ el, say: `<${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : ""}> ends at ${Math.round(b.right)}px${(el.innerText || "").trim() ? `, "${el.innerText.trim().replace(/\s+/g, " ").slice(0, 40)}"` : ""}` });
+    }
+    return out.slice(0, 3).map((o) => o.say);
+  }, page.width);
   const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`) }).catch(() => {}); };
   const stop = async () => { await browser.close(); server.close(); };
-  return { base, open, sideways, shot, stop };
+  return { base, open, sideways, culprits, shot, stop };
 }
