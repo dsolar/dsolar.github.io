@@ -269,7 +269,9 @@
       var mine = by[m.id] || {}, pts = 0, right = 0, wrong = 0, left = 0, picked = 0, played = 0;
       games.forEach(function (g) {
         var k = mine["g" + g.id];
-        if (!k || !k.team) return;
+        // your own sheet: a playoff game whose teams aren't known yet can hold a number with no pick. Until it kicks
+        // off that number is still yours to win, so it counts toward your max (a friend's hidden sheet already does)
+        if (!k || !k.team) { if (k && k.pts && m.me && ms(g.kickoff) > now) left += k.pts; return; }
         picked++;
         var v = k.pts || 0;
         if (ms(g.kickoff) <= now) played += v;

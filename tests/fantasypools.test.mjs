@@ -188,6 +188,20 @@ test('bowls: right picks score their numbers; ties go to right picks, then the t
   assert.ok(B.done); assert.deepEqual(B.winners, ['a']);
 });
 
+test('bowls: your own max counts a number waiting on a playoff game with no teams yet, until that game kicks off', () => {
+  // three games: one played, one picked and still to come, and the title game numbered 3 with no teams to pick yet
+  const games = [bg('1', 0, 13, '61', '87', 30, 20), bg('2', 0, 20, '99', '84'), Object.assign(bg('3', 4, 30, null, null), { a: null, b: null })];
+  const picks = [bp('a', '1', '61', 1), bp('a', '2', '99', 2), bp('a', '3', '', 3), bp('b', '1', '87', 3)];
+  const members = [{ id: 'a', name: 'Ann', me: true }, { id: 'b', name: 'Bo' }];
+  const mid = P.bowls({ games, members, picks }, '2026-12-15T00:00:00Z');
+  const me = mid.rows.find((r) => r.me), bo = mid.rows.find((r) => !r.me);
+  assert.deepEqual([me.points, me.picked, me.max], [1, 2, 6], 'her 1 is banked, and the 2 and the 3 are both still hers to win');
+  assert.deepEqual([bo.points, bo.max], [0, 3], 'his later picks are hidden: everything he has left (1 and 2) is possible');
+  // once the title game has kicked off with no pick on it, its number is gone
+  const late = P.bowls({ games, members, picks }, '2026-12-31T00:00:00Z');
+  assert.equal(late.rows.find((r) => r.me).max, 3);
+});
+
 test('bowls: numbers once each; auto-rank gives the surest pick the biggest number and leaves locked games alone', () => {
   assert.equal(P.bowlsCheck({ 1: { pts: 2 }, 2: { pts: 2 } }, 3).ok, false);
   assert.equal(P.bowlsCheck({ 1: { pts: 4 } }, 3).ok, false);

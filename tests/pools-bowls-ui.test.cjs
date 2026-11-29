@@ -182,3 +182,24 @@ test("scores: the game your pick is in is marked", async () => {
     assert.deepEqual(errs, []);
   } finally { w.close(); }
 });
+
+// from the dry run against last season's real slate: two entries level on points, split by the tiebreak
+test("standings: level on points but behind on the tiebreak reads Level, not Leader", async () => {
+  const dom = new JSDOM('<!doctype html><body><main><div id="app"></div></main></body>', { url: "https://davidsolar.dev/fantasy/pools/?p=BOWL26", runScripts: "outside-only", pretendToBeVisual: true });
+  const w = dom.window;
+  w.scrollTo = () => {}; w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  w.fetch = async () => ({ ok: true, json: async () => ({}) });
+  const errs = []; w.addEventListener("error", (e) => errs.push(e.message));
+  const games = [{ id: "g0", round: 0, label: "Bowl", kickoff: "2020-12-20T18:00:00Z", a: "A0", b: "B0", ap: 21, bp: 14, w: "A0", final: true }, { id: "g1", round: 4, label: "Title", kickoff: "2021-01-10T18:00:00Z", a: "A1", b: "B1", ap: 27, bp: 21, w: "A1", final: true }];
+  const picks = [].concat(...["me", "u2"].map((u) => [{ user: u, slot: "gg0", team: "A0", pts: 1 }, { user: u, slot: "gg1", team: "A1", pts: 2 }]), [{ user: "me", slot: "tb", team: "60" }, { user: "u2", slot: "tb", team: "48" }]);
+  const bd = { ok: true, lock: games[1].kickoff, pool: { id: "BOWL26", name: "Tie", kind: "bowls", season: 2020, owner: true, extra: {} }, games, members: [{ id: "me", name: "David", me: true }, { id: "u2", name: "Mike" }], picks };
+  w.FK = { cloud: { user: () => ({ id: "me", email: "d@x.com" }), lastEmail: () => "", fromLink: async () => null, map: {}, NFL: {}, nflPost: async () => ({}), rpc: async (fn) => (fn === "mm_board" ? bd : fn === "mm_remind_get" ? { remind: false, recap: false } : []) } };
+  w.eval(src("fantasy-kit/nav.js")); w.eval(src("fantasy-kit/pools-core.js")); w.eval(src("fantasy-kit/wins-core.js")); w.eval(src("fantasy-kit/pools.js"));
+  for (let i = 0; i < 100 && !w.document.querySelector("[data-tab]"); i++) await pause(20);
+  w.document.querySelector('[data-tab="standings"]').click(); await pause(50);
+  try {
+    const rows = [...w.document.querySelectorAll(".pl-st tbody tr")].map((r) => [r.cells[0].textContent.trim(), /Mike/.test(r.textContent) ? "Mike" : "David", r.querySelector(".pl-pts b").textContent, r.querySelector(".pl-pts small").textContent]);
+    assert.deepEqual(rows, [["1", "Mike", "3", "Leader"], ["2", "David", "3", "Level"]], "the title game totaled 48: Mike's 48 beats David's 60");
+    assert.deepEqual(errs, []);
+  } finally { w.close(); }
+});
