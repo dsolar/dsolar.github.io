@@ -15,7 +15,7 @@ async function boot(now, signed, mine) {
   const soon = new RealDate(now + 864e5).toISOString();
   w.FK = { cloud: { user: () => (signed ? { id: "me", email: "d@x.com" } : null), lastEmail: () => "", fromLink: async () => null, map: {}, NFL: {}, nflPost: async () => ({}),
     signIn: async () => ({}), passwordSignIn: async () => ({}),
-    rpc: async (fn) => fn === "mm_pools_mine" ? (mine || []) : fn === "pk_groups_mine" ? (signed ? [{ name: "Friday Picks", members: 9 }] : [])
+    rpc: async (fn) => fn === "mm_pools_mine" ? (mine || []) : fn === "pk_groups_mine" ? (signed ? [{ id: "g1", name: "Friday Picks", members: 9 }] : [])
       : fn === "pk_board" ? { week: 13, me: { w: 9, l: 7, p: 0 }, games: [{ kickoff: soon, spread: -3, locked: false, pick: null }] }
       : fn === "mm_board" ? { ok: false } : fn === "wn_mine" ? [] : [] } };
   w.eval(src("fantasy-kit/nav.js")); w.eval(src("fantasy-kit/sport-art.js")); w.eval(src("fantasy-kit/pools-core.js")); w.eval(src("fantasy-kit/wins-core.js")); w.eval(src("fantasy-kit/pools.js"));
@@ -69,4 +69,47 @@ test("February: Up next is the bracket, or the Oscars ballot for someone already
   } finally { a.w.close(); }
   const b = await boot(Date.parse("2027-02-20T15:00:00Z"), true, [{ id: "BR27", name: "Office bracket", kind: "bracket", members: 8 }]);
   try { assert.match(b.app.querySelector(".pl-next").textContent, /Oscars ballot/); } finally { b.w.close(); }
+});
+
+test("hide a pool: it leaves Your pools, waits in the Hidden list, stays hidden on the next visit, and comes back with Show", async () => {
+  const mine = [{ id: "BOWL26", name: "Bowl Season", kind: "bowls", members: 5 }, { id: "S1", name: "Office survivor", kind: "nfl", members: 14 }];
+  const { w, errs, app } = await boot(Date.parse("2026-11-25T15:00:00Z"), true, mine);
+  try {
+    const names = () => [...app.querySelectorAll(".pl-list li b")].map((b) => b.textContent).sort();
+    const man = () => app.querySelector(".pl-manage");
+    assert.deepEqual(names(), ["Bowl Season", "Friday Picks", "Office survivor"]);
+    assert.match(man().querySelector("summary").textContent, /Hide a pool/); assert.ok(!man().open, "folded until something is hidden");
+    assert.equal(man().querySelectorAll("[data-plhide]").length, 3, "pools, pick'em groups and wins pools can all be hidden");
+    man().querySelector('[data-plhide="mm:S1"]').click(); await pause(80);
+    assert.deepEqual(names(), ["Bowl Season", "Friday Picks"]);
+    assert.match(man().querySelector("summary").textContent, /Hidden pools \(1\)/); assert.ok(man().open);
+    assert.equal(man().querySelector("li b").textContent, "Office survivor", "the hidden one leads the list");
+    assert.equal(man().querySelector("li a").getAttribute("href"), "/pools/nfl-survivor/?p=S1", "and still opens");
+    assert.deepEqual(JSON.parse(w.localStorage.getItem("ds-hidden")), { pools: { "mm:S1": 1 } });
+    man().querySelector('[data-plhide="pk:g1"]').click(); await pause(80);
+    man().querySelector('[data-plhide="mm:BOWL26"]').click(); await pause(80);
+    assert.deepEqual(names(), []); assert.match(app.querySelector(".pl-empty").textContent, /Every pool is hidden/);
+    assert.ok(!app.querySelector(".pl-todo"), "nothing nags about a hidden pool");
+    man().querySelector('[data-plhide="mm:S1"]').click(); await pause(80);
+    assert.deepEqual(names(), ["Office survivor"]);
+    assert.deepEqual(errs, []);
+  } finally { w.close(); }
+});
+
+test("the home page and My teams leave hidden pools out of Your pools", async () => {
+  const dom = new JSDOM("<!doctype html><body><section id=p hidden></section></body>", { url: "https://davidsolar.dev/", runScripts: "outside-only" });
+  const w = dom.window;
+  try {
+    w.localStorage.setItem("ds-hidden", JSON.stringify({ pools: { "mm:S1": 1, "wn:W1": 1 } }));
+    w.localStorage.setItem("fk-auth:session", JSON.stringify({ user: { id: "me" } }));
+    w.FK = { cloud: { user: () => ({ id: "me" }), rpc: async (fn) => fn === "mm_pools_mine" ? [{ id: "BOWL26", name: "Bowl Season", kind: "bowls", members: 5 }, { id: "S1", name: "Office survivor", kind: "nfl", members: 14 }]
+      : fn === "pk_groups_mine" ? [{ id: "g1", name: "Friday Picks", members: 9 }] : fn === "wn_mine" ? [{ id: "W1", name: "Wins", sport: "nba", members: 4 }] : [] } };
+    const add = w.document.head.appendChild.bind(w.document.head);
+    w.document.head.appendChild = (el) => { if (el.tagName !== "SCRIPT") return add(el); setTimeout(() => el.onload && el.onload(), 0); return el; };
+    w.eval(src("assets/mine.js"));
+    const el = w.document.getElementById("p");
+    w.Mine.mount({ pools: el });
+    for (let i = 0; i < 60 && !el.querySelector(".mt-pool"); i++) await pause(20);
+    assert.deepEqual([...el.querySelectorAll(".mt-pool b")].map((b) => b.textContent), ["Bowl Season", "Friday Picks"]);
+  } finally { w.close(); }
 });
