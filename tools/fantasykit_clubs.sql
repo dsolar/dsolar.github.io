@@ -75,12 +75,15 @@ end $$;
 -- join every sport at once: the same team number in each (the lowest one nobody holds in any of them)
 create or replace function public.fk_club_join(p_id text, p_invite text, p_manager text) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare c fk_clubs; uid uuid := auth.uid(); mg text := fk_clean(p_manager, 24); n int; t int; tt int; l record; r jsonb; got text[] := '{}';
+declare c fk_clubs; uid uuid := auth.uid(); mg text := fk_clean(p_manager, 24); n int; t int; tt int; l record; r jsonb; got text[] := '{}'; was text;
 begin
   if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
   select * into c from fk_clubs where id = p_id for update;
   if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
-  if c.invite <> coalesce(p_invite, '') then return jsonb_build_object('error', 'That invite code doesn''t match. Ask the commissioner for a new link.'); end if;
+  -- someone already in one of the sports needs no code (and keeps their name): that's how a sport added later is joined
+  select s.manager into was from fk_seats s join fk_leagues x on x.id = s.league where x.club = c.id and s.user_id = uid and not s.co order by x.sport limit 1;
+  if was is null and c.invite <> coalesce(p_invite, '') then return jsonb_build_object('error', 'That invite code doesn''t match. Ask the commissioner for a new link.'); end if;
+  if mg = '' then mg := coalesce(was, ''); end if;
   if mg = '' then return jsonb_build_object('error', 'Add your name.'); end if;
   if not exists (select 1 from fk_leagues x where x.club = c.id and not exists (select 1 from fk_seats s where s.league = x.id and s.user_id = uid)) then
     return jsonb_build_object('error', 'You already have a team in every sport.');
@@ -231,4 +234,102 @@ begin
   where id = p_id;
   return jsonb_build_object('ok', true, 'status', p_status);
 end $$;
+notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Running an all-sport league: the commissioner renames it, adds or takes out a sport, ends it or deletes it, and a
+-- setup that failed partway is taken back. Applied as the migration fk_all_sport_manage.
+
+-- rename it. The sports' leagues were made as "<league> NBA", "<league> NFL": the ones still named that way follow.
+create or replace function public.fk_club_rename(p_id text, p_name text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); c fk_clubs; nm text := fk_clean(p_name, 34);
+begin
+  if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
+  select * into c from fk_clubs where id = p_id for update;
+  if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
+  if c.commish <> uid then return jsonb_build_object('error', 'Only the commissioner can rename the league.'); end if;
+  if nm = '' then return jsonb_build_object('error', 'Give the league a name.'); end if;
+  update fk_clubs set name = nm where id = c.id;
+  update fk_leagues set name = left(nm || substr(name, length(c.name) + 1), 40), updated_at = now()
+    where club = c.id and commish = uid and left(name, length(c.name) + 1) = c.name || ' ';
+  return jsonb_build_object('ok', true, 'name', nm);
+end $$;
+
+-- add a league the commissioner already runs (so one sport can have its own format, draft type or scoring): a sport
+-- the all-sport league doesn't have yet, with the same number of teams. Its managers keep their teams; everyone else
+-- joins it from the all-sport league's page.
+create or replace function public.fk_club_link(p_id text, p_league text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); c fk_clubs; l fk_leagues; n int;
+begin
+  if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
+  select * into c from fk_clubs where id = p_id for update;
+  if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
+  if c.commish <> uid then return jsonb_build_object('error', 'Only the commissioner can add a sport.'); end if;
+  select * into l from fk_leagues where id = p_league for update;
+  if not found or l.commish <> uid then return jsonb_build_object('error', 'That has to be a league you run.'); end if;
+  if l.club is not null then return jsonb_build_object('error', 'That league is already in an all-sport league.'); end if;
+  if coalesce((l.draft->'season'->>'oneWeek')::boolean, false) or l.series is not null then return jsonb_build_object('error', 'Quick games can''t be part of an all-sport league.'); end if;
+  if exists (select 1 from fk_leagues where club = c.id and sport = l.sport) then return jsonb_build_object('error', 'This all-sport league already has that sport. Take the old one out first.'); end if;
+  select min(jsonb_array_length(draft->'teams')) into n from fk_leagues where club = c.id;
+  if n is not null and jsonb_array_length(l.draft->'teams') <> n then return jsonb_build_object('error', 'It needs ' || n || ' teams, like the other sports.'); end if;
+  update fk_leagues set club = c.id where id = l.id;
+  return jsonb_build_object('ok', true, 'sport', l.sport);
+end $$;
+
+-- take one sport out (its league carries on by itself), or with no league named end the all-sport league: every
+-- sport's league carries on by itself. Open cross-sport offers that can't go through any more are cancelled.
+create or replace function public.fk_club_unlink(p_id text, p_league text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); c fk_clubs;
+begin
+  if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
+  select * into c from fk_clubs where id = p_id for update;
+  if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
+  if c.commish <> uid then return jsonb_build_object('error', 'Only the commissioner can do that.'); end if;
+  if p_league is null then
+    delete from fk_clubs where id = c.id;                 -- the leagues' club goes null, the offers go with it
+    return jsonb_build_object('ok', true, 'ended', true);
+  end if;
+  if not exists (select 1 from fk_leagues where id = p_league and club = c.id) then return jsonb_build_object('error', 'That league isn''t part of this all-sport league.'); end if;
+  if (select count(*) from fk_leagues where club = c.id) <= 2 then return jsonb_build_object('error', 'An all-sport league needs two sports. Add another one first, or end the all-sport league.'); end if;
+  update fk_club_trades set status = 'cancelled', why = 'One of its sports left the all-sport league.', done_at = now()
+    where club = c.id and status = 'pending' and exists (select 1 from jsonb_array_elements(legs) x where x->>'league' = p_league);
+  update fk_leagues set club = null where id = p_league;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- delete it and every sport's league, for everyone. The name has to be typed, as fk_delete asks for one league.
+create or replace function public.fk_club_delete(p_id text, p_name text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); c fk_clubs; n int;
+begin
+  if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
+  select * into c from fk_clubs where id = p_id for update;
+  if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
+  if c.commish <> uid then return jsonb_build_object('error', 'Only the commissioner can delete the league.'); end if;
+  if btrim(coalesce(p_name, '')) <> c.name then return jsonb_build_object('error', 'Type the league''s name exactly to delete it.'); end if;
+  delete from fk_leagues where club = c.id and commish = uid;
+  get diagnostics n = row_count;
+  delete from fk_clubs where id = c.id;
+  return jsonb_build_object('ok', true, 'leagues', n);
+end $$;
+
+-- a setup that failed partway: take back the leagues it had just made. Only the caller's own, minutes old, not
+-- drafted, not in an all-sport league, with nobody else in them.
+create or replace function public.fk_club_undo(p_leagues text[]) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); n int;
+begin
+  if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
+  delete from fk_leagues l where l.id = any(coalesce(p_leagues, '{}')) and l.commish = uid and l.club is null and l.league is null
+    and coalesce(l.draft->>'phase', 'setup') not in ('live', 'done') and l.created_at > now() - interval '15 minutes'
+    and not exists (select 1 from fk_seats s where s.league = l.id and s.user_id <> uid);
+  get diagnostics n = row_count;
+  return jsonb_build_object('ok', true, 'removed', n);
+end $$;
+
+revoke all on function public.fk_club_rename(text, text), public.fk_club_link(text, text), public.fk_club_unlink(text, text), public.fk_club_delete(text, text), public.fk_club_undo(text[]) from public, anon;
+grant execute on function public.fk_club_rename(text, text), public.fk_club_link(text, text), public.fk_club_unlink(text, text), public.fk_club_delete(text, text), public.fk_club_undo(text[]) to authenticated;
 notify pgrst, 'reload schema';

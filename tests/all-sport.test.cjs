@@ -5,16 +5,17 @@ const ROOT = path.join(__dirname, ".."), read = (f) => fs.readFileSync(path.join
 const html = read("fantasy/leagues/index.html"), list = JSON.parse(html.match(/\n(\[\s*"nav\.js[^\]]*\])/)[1]);
 
 // My leagues in a test browser, signed in, with `rpc` standing in for the database
-async function boot(query, rpc) {
+async function boot(query, rpc, extra) {
   const body = html.slice(html.indexOf("<body"), html.indexOf("</body>")).replace(/<script[\s\S]*?<\/script>/g, "");
   const dom = new JSDOM("<!doctype html><html>" + body + "</body></html>", { url: "https://davidsolar.dev/fantasy/leagues/" + (query || ""), runScripts: "outside-only", pretendToBeVisual: true });
   const w = dom.window, errs = [], calls = [];
+  w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); }; w.HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); this.dispatchEvent(new w.Event("close")); };
   w.scrollTo = () => {}; w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); w.Element.prototype.scrollIntoView = function () {};
   w.fetch = async (u) => { const rel = String(u).replace(/^https:\/\/davidsolar\.dev/, "").split("?")[0], p = rel[0] === "/" ? path.join(ROOT, rel) : path.resolve(ROOT, "fantasy-kit", rel);
     try { const t = fs.readFileSync(p, "utf8"); return { ok: true, status: 200, json: async () => JSON.parse(t), text: async () => t }; } catch (e) { return { ok: false, status: 404, json: async () => { throw new Error("404"); }, text: async () => "" }; } };
   w.addEventListener("error", (e) => errs.push(e.message)); w.addEventListener("unhandledrejection", (e) => errs.push("rejection: " + (e.reason && e.reason.message)));
   w.localStorage.setItem("fk-auth:session", JSON.stringify({ access_token: "x", refresh_token: "y", expires_at: Math.floor(Date.now() / 1000) + 99999, user: { id: "u1", email: "d@x.com" } }));
-  for (const s of list) {
+  for (const s of list.slice(0, -1).concat(extra || [], list.slice(-1))) {
     const f = s.split("?")[0], file = f.startsWith("../") ? path.join(ROOT, f.slice(3)) : path.join(ROOT, "fantasy-kit", f);
     try { w.eval(fs.readFileSync(file, "utf8")); } catch (e) { errs.push("load " + s + ": " + e.message); }
     if (/cloud\.js/.test(s)) { const C = w.FK.cloud; C.user = () => ({ id: "u1", email: "d@x.com" }); C.rpc = async (fn, a) => { calls.push([fn, a]); const r = await rpc(fn, a); return r === undefined ? {} : r; }; }
@@ -132,4 +133,134 @@ test("the database script: the three functions, and the overall table's numbers 
   assert.match(sql, /'club', l\.club, 'clubName'/, "fk_mine says which all-sport league a league is in");
   assert.match(sql, /'card', fk_card\(l, s\.team\)/);
   assert.match(sql, /alter table public\.fk_clubs enable row level security/);
+});
+
+// ---- running one: the commissioner's controls, a sport added later, a failed setup, and sports that play no games ----
+const submit = (p, sel) => p.d.querySelector(sel || "#fk-dlg form").dispatchEvent(new p.w.Event("submit", { bubbles: true, cancelable: true }));
+const args = (p, fn) => { const c = p.calls.filter((x) => x[0] === fn).pop(); return c && Object.assign({}, c[1]); };
+
+test("the commissioner renames it, takes a sport out, adds one, ends it and deletes it; a manager sees none of that", async () => {
+  let club = JSON.parse(JSON.stringify(CLUB));
+  const mine = [{ id: "M", name: "Roto Ball", sport: "mlb", commish: true, phase: "setup", card: { teams: 3 } }, { id: "M12", name: "Wipe Yoenis", sport: "mlb", commish: true, card: { teams: 12 } },
+    { id: "Q", name: "Sunday", sport: "cfb", commish: true, oneWeek: true, card: { teams: 3 } }, { id: "A", name: "The Decathlon NBA", sport: "nba", commish: true, club: "CLUB1", card: { teams: 3 } }, { id: "F", name: "Friend's", sport: "cbb", commish: false, card: { teams: 3 } }];
+  const p = await boot("?club=CLUB1", (fn, a) => {
+    if (fn === "fk_club") return club;
+    if (fn === "fk_club_trades") return { ok: true, trades: [] };
+    if (fn === "fk_mine") return mine;
+    if (fn === "fk_club_rename") { club = Object.assign({}, club, { name: a.p_name }); return { ok: true, name: a.p_name }; }
+    if (fn === "fk_club_unlink") return a.p_league ? { ok: true } : { ok: true, ended: true };
+    if (fn === "fk_club_link") return { ok: true, sport: "mlb" };
+    if (fn === "fk_club_delete") return { ok: true, leagues: 3 };
+    return fn === "fk_profile_me" ? { ok: true, name: "Dave" } : [];
+  });
+  await p.until(() => p.d.querySelector(".cl-mg"));
+  assert.deepEqual([...p.d.querySelectorAll(".cl-mg [data-ca]")].map((b) => b.dataset.ca + (b.dataset.lg ? ":" + b.dataset.lg : "")), ["rename", "unlink:A", "unlink:B", "unlink:C", "link", "end", "delete"]);
+  // rename
+  p.d.querySelector('[data-ca="rename"]').click();
+  assert.equal(p.d.querySelector("#cl-rn").value, "The Decathlon");
+  p.d.querySelector("#cl-rn").value = "Solar Cup"; submit(p);
+  await p.until(() => /Solar Cup/.test(p.text(p.d.querySelector("h1"))));
+  assert.deepEqual(args(p, "fk_club_rename"), { p_id: "CLUB1", p_name: "Solar Cup" });
+  // take a sport out: it asks first, and says what happens to the league
+  p.d.querySelector('[data-ca="unlink"][data-lg="C"]').click();
+  assert.match(p.text(p.d.querySelector("#fk-dlg")), /Take NHL out\?\s*The Decathlon NHL carries on by itself/);
+  assert.ok(!p.calls.some((c) => c[0] === "fk_club_unlink"), "nothing until it's confirmed");
+  submit(p); await p.until(() => p.calls.some((c) => c[0] === "fk_club_unlink"));
+  assert.deepEqual(args(p, "fk_club_unlink"), { p_id: "CLUB1", p_league: "C" });
+  // add a sport: only leagues that fit are offered (yours, another sport, same size, not a quick game, not linked)
+  await p.until(() => p.d.querySelector('[data-ca="link"]') && !p.d.querySelector('[data-ca="link"]').disabled);
+  p.d.querySelector('[data-ca="link"]').click();
+  await p.until(() => p.d.querySelector("#cl-add"));
+  assert.deepEqual([...p.d.querySelectorAll("#cl-add option")].map((o) => o.value + "|" + o.textContent), ["M|MLB: Roto Ball"]);
+  submit(p); await p.until(() => p.calls.some((c) => c[0] === "fk_club_link"));
+  assert.deepEqual(args(p, "fk_club_link"), { p_id: "CLUB1", p_league: "M" });
+  // delete: the name has to be typed
+  await p.until(() => p.d.querySelector('[data-ca="delete"]'));
+  p.d.querySelector('[data-ca="delete"]').click();
+  p.d.querySelector("#cl-del").value = "the decathlon"; submit(p); await pause(30);
+  assert.ok(!p.calls.some((c) => c[0] === "fk_club_delete"), "the wrong name deletes nothing");
+  p.d.querySelector("#cl-del").value = "Solar Cup"; submit(p); await p.until(() => p.calls.some((c) => c[0] === "fk_club_delete"));
+  assert.deepEqual(args(p, "fk_club_delete"), { p_id: "CLUB1", p_name: "Solar Cup" });
+  // end it: the leagues are kept
+  p.d.querySelector('[data-ca="end"]').click();
+  assert.match(p.text(p.d.querySelector("#fk-dlg")), /Every sport's league carries on by itself/);
+  submit(p); await p.until(() => p.calls.filter((c) => c[0] === "fk_club_unlink").length === 2);
+  assert.deepEqual(args(p, "fk_club_unlink"), { p_id: "CLUB1", p_league: null });
+  assert.deepEqual(p.errs.filter((e) => !/navigation/i.test(e)), []);
+  p.w.close();
+  // a two-sport league can't lose one; a manager who isn't the commissioner gets no controls
+  const two = Object.assign({}, CLUB, { leagues: CLUB.leagues.slice(0, 2), sports: ["nba", "nfl"], in: ["nba", "nfl"] });
+  const q = await boot("?club=CLUB1", (fn) => (fn === "fk_club" ? two : fn === "fk_club_trades" ? { ok: true, trades: [] } : []));
+  await q.until(() => q.d.querySelector(".cl-mg"));
+  assert.ok([...q.d.querySelectorAll('[data-ca="unlink"]')].every((b) => b.disabled));
+  q.w.close();
+  const r = await boot("?club=CLUB1", (fn) => (fn === "fk_club" ? Object.assign({}, CLUB, { commish: false, invite: undefined }) : fn === "fk_club_trades" ? { ok: true, trades: [] } : []));
+  await r.until(() => r.d.querySelector(".cl-t"));
+  assert.ok(!r.d.querySelector(".cl-mg") && !r.d.querySelector("[data-ca]"));
+  r.w.close();
+});
+
+test("a sport added after you joined: one tap gets you a team there, with no invite code", async () => {
+  const club = Object.assign({}, CLUB, { commish: false, invite: undefined, me: "kC", in: ["nba", "nfl"] });
+  const p = await boot("?club=CLUB1", (fn) => (fn === "fk_club" ? club : fn === "fk_club_trades" ? { ok: true, trades: [] } : fn === "fk_club_join" ? { ok: true, team: 2, leagues: ["C"] } : []));
+  await p.until(() => p.d.querySelector('[data-ca="join"]'));
+  assert.match(p.text(p.d.querySelector('[data-ca="join"]').closest(".card")), /You don't have a team in NHL yet\. Join and you're in\. Join NHL/);
+  p.d.querySelector('[data-ca="join"]').click();
+  await p.until(() => p.calls.some((c) => c[0] === "fk_club_join"));
+  assert.deepEqual(args(p, "fk_club_join"), { p_id: "CLUB1", p_invite: "", p_manager: "" });
+  p.w.close();
+});
+
+test("a setup that fails partway takes back the leagues it had made", async () => {
+  let n = 0;
+  const p = await boot("", (fn, a) => {
+    if (fn === "fk_mine") return [];
+    if (fn === "fk_profile_me") return { ok: true, name: "Dave" };
+    if (fn === "fk_create") { n++; return n === 2 ? { error: "You've made 10 leagues today. Try again tomorrow." } : { id: "N" + n, invite: "abc", version: 1 }; }
+    if (fn === "fk_club_undo") return { ok: true, removed: a.p_leagues.length };
+  });
+  await p.until(() => p.d.querySelector('[data-a="club"]'));
+  p.d.querySelector('[data-a="club"]').click();
+  await p.until(() => p.d.querySelector("#club-new"));
+  [...p.d.querySelectorAll("#club-new input[name=cs]")].forEach((b) => { b.checked = b.value === "nfl" || b.value === "nba"; });
+  p.d.querySelector("#c-name").value = "The Decathlon"; p.d.querySelector("#c-me").value = "Dave";
+  submit(p, "#club-new");
+  await p.until(() => p.d.querySelector("#c-why") && p.d.querySelector("#c-why").textContent, 20000);
+  assert.deepEqual(Array.from(args(p, "fk_club_undo").p_leagues), ["N1"]);
+  assert.equal(p.d.querySelector("#c-why").textContent, "NFL: You've made 10 leagues today. Try again tomorrow. Nothing was made.");
+  assert.ok(!p.calls.some((c) => c[0] === "fk_club_make"));
+  p.w.close();
+});
+
+test("rotisserie, total points and guillotine sports get a finish from their own standings", async () => {
+  const teams = [0, 1, 2].map((id) => ({ id, name: "T" + id }));
+  const total = { teams, settings: { format: "total", weeks: 10 }, results: { 1: { total: [{ team: 0, score: 90, rank: 2 }, { team: 1, score: 120, rank: 1 }, { team: 2, score: 90, rank: 2 }] } } };
+  const roto = { teams, settings: { format: "roto", weeks: 10 }, results: { 1: { cats: [{ k: "pts" }, { k: "to", low: true }], roto: { 0: { cats: { pts: 50, to: 9 }, parts: {} }, 1: { cats: { pts: 40, to: 5 }, parts: {} }, 2: { cats: { pts: 30, to: 7 }, parts: {} } } } } };
+  const gl = { teams, settings: { format: "guillotine", weeks: 2 }, chopped: [{ team: 2, week: 1, place: 3 }], alive: [0, 1], results: { 1: { block: [{ team: 1, score: 100, rank: 1 }, { team: 0, score: 80, rank: 2 }, { team: 2, score: 60, rank: 3 }] } } };
+  const docs = { T: total, R: roto, GL: gl };
+  const seats = [seat(0, "kA", "Ann", {}), seat(1, "kB", "Dave", {}), seat(2, "kC", "Cy", {})];
+  const club = Object.assign({}, CLUB, { sports: ["nba", "nfl", "mlb"], in: ["nba", "nfl", "mlb"], leagues: [
+    { id: "T", name: "Total", sport: "nba", phase: "season", card: { teams: 3, week: 2, weeks: 10, playoffWeeks: 0, format: "total" }, seats },
+    { id: "R", name: "Roto", sport: "mlb", phase: "season", card: { teams: 3, week: 2, weeks: 10, playoffWeeks: 0, format: "roto" }, seats },
+    { id: "GL", name: "Chop", sport: "nfl", phase: "season", card: { teams: 3, week: 2, weeks: 2, playoffWeeks: 0, format: "guillotine" }, seats }] });
+  const p = await boot("?club=CLUB1", (fn, a) => (fn === "fk_club" ? club : fn === "fk_club_trades" ? { ok: true, trades: [] } : fn === "fk_view" ? { name: a.p_id, sport: "nba", league: docs[a.p_id] } : []), ["league.js", "season.js"]);
+  const rows = () => [...p.d.querySelectorAll(".cl-t tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent.replace(/\s+/g, " ").trim()));
+  await p.until(() => p.d.querySelector(".cl-t") && /pts/.test(p.text(p.d.querySelector(".cl-t tbody"))), 8000);
+  // total: Dave 120 is first, Ann and Cy level on 90 share second. roto: pts 3/2/1, turnovers (low wins) 1/3/2: Dave 5, Ann 4, Cy 3.
+  // guillotine: Cy was chopped third (final); Dave leads Ann among the two still alive.
+  assert.deepEqual(rows(), [
+    ["1", "Dave You", "9", "1st3 pts so far", "1st3 pts so far", "1st3 pts so far"],
+    ["2", "Ann", "6", "2nd2 pts so far", "2nd2 pts so far", "2nd2 pts so far"],
+    ["3", "Cy", "4", "2nd2 pts so far", "3rd1 pt", "3rd1 pt so far"]]);
+  assert.equal(p.calls.filter((c) => c[0] === "fk_view").length, 3, "each of those leagues is read once");
+  assert.deepEqual(p.errs, []);
+  p.w.close();
+});
+
+test("the database script: running an all-sport league", () => {
+  const sql = read("tools/fantasykit_clubs.sql");
+  for (const f of ["fk_club_rename(p_id text, p_name text)", "fk_club_link(p_id text, p_league text)", "fk_club_unlink(p_id text, p_league text default null)", "fk_club_delete(p_id text, p_name text)", "fk_club_undo(p_leagues text[])"]) assert.ok(sql.includes("function public." + f), f);
+  assert.match(sql, /if was is null and c\.invite <> coalesce\(p_invite, ''\)/, "a manager already in one sport joins an added sport without the code");
+  assert.match(sql, /l\.created_at > now\(\) - interval '15 minutes'/, "the undo only reaches leagues made minutes ago");
+  assert.match(sql, /btrim\(coalesce\(p_name, ''\)\) <> c\.name/, "deleting asks for the name");
 });
