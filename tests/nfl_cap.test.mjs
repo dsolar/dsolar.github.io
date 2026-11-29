@@ -232,7 +232,10 @@ test('offseason simulator: every team gets under the cap, borrows at most two de
     if (r.before.space < 0) over++;
     if (L.restructured.some(x => x.why === 'fa')) borrowed++;
     // last-resort moves only when the planner's restructures didn't cover the hole
-    if (L.forced.length || L.restructured.some(x => x.why === 'last')) assert.ok(r.before.space < 0 || L.tagged.length, t + ' had room and still made last-resort moves');
+    if (L.forced.length || L.restructured.some(x => x.why === 'last')) assert.ok(r.before.space < 0, t + ' had room and still made last-resort moves');
+    // a tag has to fit: no team tags a player and then needs last-resort moves to get under the cap
+    if (L.tagged.length) assert.ok(!L.forced.length && !L.restructured.some(x => x.why === 'last'), t + ' tagged a player it couldn\'t fit');
+    L.walked.concat(L.resigned).filter(x => x.noTag).forEach(x => assert.ok(x.noTag > 0 && !L.tagged.some(g => g.p.id === x.p.id), t + ': ' + x.p.n + ' is marked as an unaffordable tag'));
     // with the switch off nothing is restructured or shed for room
     const off = P.simulateOffseason(W, t, Object.assign({}, opts, { room: false }));
     assert.equal(off.log.restructured.length + off.log.forced.length, 0);
