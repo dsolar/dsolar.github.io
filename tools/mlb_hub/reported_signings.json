@@ -18,6 +18,356 @@
       "tot": 120000000,
       "ctype": "Free Agent",
       "source": "https://www.mlb.com/news/teruaki-sato-cubs-contract"
+    },
+    {
+      "fg": "21052",
+      "id": 661563,
+      "n": "Luis Gil",
+      "to": "DET",
+      "yrs": 1,
+      "tot": 2300000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "22286",
+      "id": 669432,
+      "n": "Trevor Rogers",
+      "to": "CHC",
+      "yrs": 5,
+      "tot": 120000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "9218",
+      "id": 502671,
+      "n": "Paul Goldschmidt",
+      "to": "NYM",
+      "yrs": 1,
+      "tot": 8000000,
+      "ctype": "Free Agent",
+      "source": "https://pitcherlist.com/mlb-free-agent-tracker/"
+    },
+    {
+      "fg": "13942",
+      "id": 608718,
+      "n": "Brent Suter",
+      "to": "NYY",
+      "yrs": 1,
+      "tot": 4000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "10078",
+      "id": 573204,
+      "n": "Caleb Thielbar",
+      "to": "KC",
+      "yrs": 1,
+      "tot": 3250000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "18679",
+      "id": 642547,
+      "n": "Freddy Peralta",
+      "to": "BAL",
+      "yrs": 5,
+      "tot": 125000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "21455",
+      "id": 663460,
+      "n": "Kris Bubic",
+      "to": "CLE",
+      "yrs": 1,
+      "tot": 17500000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "sa3062990",
+      "n": "Kaima Taira",
+      "to": "TOR",
+      "yrs": 5,
+      "tot": 80000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "17988",
+      "id": 663886,
+      "n": "Tyler Stephenson",
+      "to": "CIN",
+      "yrs": 3,
+      "tot": 30000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "13675",
+      "id": 621438,
+      "n": "Tyrone Taylor",
+      "to": "CWS",
+      "yrs": 2,
+      "tot": 17000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "27506",
+      "id": 673490,
+      "n": "Ha-Seong Kim",
+      "to": "DET",
+      "yrs": 1,
+      "tot": 5000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "19343",
+      "id": 640462,
+      "n": "A.J. Puk",
+      "to": "WSH",
+      "yrs": 1,
+      "tot": 5000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "19876",
+      "id": 656464,
+      "n": "Kevin Ginkel",
+      "to": "MIN",
+      "yrs": 2,
+      "tot": 18000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "19447",
+      "id": 663776,
+      "n": "Patrick Sandoval",
+      "to": "COL",
+      "yrs": 3,
+      "tot": 42000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "20043",
+      "id": 673357,
+      "n": "Luis Robert Jr.",
+      "to": "BAL",
+      "yrs": 1,
+      "tot": 12000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "20302",
+      "id": 656849,
+      "n": "David Peterson",
+      "to": "COL",
+      "yrs": 2,
+      "tot": 32000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "14107",
+      "id": 592332,
+      "n": "Kevin Gausman",
+      "to": "DET",
+      "yrs": 1,
+      "tot": 25000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "11442",
+      "id": 596142,
+      "n": "Gary Sánchez",
+      "to": "MIA",
+      "yrs": 1,
+      "tot": 6500000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "19574",
+      "id": 668941,
+      "n": "JoJo Romero",
+      "to": "SD",
+      "yrs": 3,
+      "tot": 21000000,
+      "ctype": "Free Agent",
+      "source": "https://pitcherlist.com/mlb-free-agent-tracker/"
+    },
+    {
+      "fg": "21618",
+      "id": 664761,
+      "n": "Alec Bohm",
+      "to": "KC",
+      "yrs": 2,
+      "tot": 20000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlbtraderumors.com/contracttracker"
+    },
+    {
+      "fg": "20454",
+      "id": 665862,
+      "n": "Jazz Chisholm Jr.",
+      "to": "TOR",
+      "yrs": 1,
+      "tot": 20000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "16432",
+      "id": 656492,
+      "n": "Foster Griffin",
+      "to": "CLE",
+      "yrs": 3,
+      "tot": 48000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "15488",
+      "id": 622608,
+      "n": "Antonio Senzatela",
+      "to": "MIL",
+      "yrs": 1,
+      "tot": 4750000,
+      "ctype": "Free Agent",
+      "source": "https://pitcherlist.com/mlb-free-agent-tracker/"
+    },
+    {
+      "fg": "16358",
+      "id": 641816,
+      "n": "Tyler Mahle",
+      "to": "ATL",
+      "yrs": 2,
+      "tot": 40000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "16530",
+      "id": 643289,
+      "n": "Mauricio Dubón",
+      "to": "ATL",
+      "yrs": 3,
+      "tot": 30000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "12730",
+      "id": 607259,
+      "n": "Nick Martinez",
+      "to": "CWS",
+      "yrs": 2,
+      "tot": 44000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "20039",
+      "id": 670970,
+      "n": "Adrian Morejon",
+      "to": "TOR",
+      "yrs": 5,
+      "tot": 115000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "25007",
+      "id": 681911,
+      "n": "Alex Vesia",
+      "to": "NYM",
+      "yrs": 3,
+      "tot": 39000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "33829",
+      "id": 684007,
+      "n": "Shota Imanaga",
+      "to": "TEX",
+      "yrs": 3,
+      "tot": 51000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "14309",
+      "id": 593423,
+      "n": "Frankie Montas",
+      "to": "CIN",
+      "yrs": 1,
+      "tot": 5000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "19867",
+      "id": 656288,
+      "n": "Griffin Canning",
+      "to": "STL",
+      "yrs": 1,
+      "tot": 3250000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "19354",
+      "id": 670042,
+      "n": "Luke Raley",
+      "to": "TEX",
+      "yrs": 1,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "16502",
+      "id": 642232,
+      "n": "Ryan Yarbrough",
+      "to": "CHC",
+      "yrs": 1,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "sa3063835",
+      "n": "Hiromi Itoh",
+      "to": "CHC",
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+    },
+    {
+      "fg": "15761",
+      "id": 641729,
+      "n": "Joe Jiménez",
+      "to": "TEX",
+      "ctype": "MiLB",
+      "source": "https://www.mlbtraderumors.com/contracttracker"
+    },
+    {
+      "fg": "13594",
+      "id": 596112,
+      "n": "Robert Stephenson",
+      "to": "LAD",
+      "ctype": "MiLB",
+      "source": "https://pitcherlist.com/mlb-free-agent-tracker/"
     }
   ]
 }
