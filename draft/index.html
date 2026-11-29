@@ -523,6 +523,9 @@ body[data-screen] .rc-title b,body[data-screen] .rc-grade b{font-family:var(--di
   .ch-list{max-height:380px}
   .tabs{overflow-x:auto;scrollbar-width:none}
   body[data-screen] .tabs{gap:0;justify-content:space-between;overflow:visible}
+  /* the hub's own row is seven plain links: on a phone whose font runs wide it scrolls instead of pushing the page sideways */
+  body[data-screen] .tabs.hubtabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  body[data-screen] .tabs.hubtabs::-webkit-scrollbar{display:none}
   body[data-screen] .tabs a,.tabs a{font-size:13px;padding:9px 7px 8px;white-space:nowrap;text-transform:none;letter-spacing:0}
   body[data-screen] .sources{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   body[data-screen] .src{padding:7px 8px;border-radius:8px}
