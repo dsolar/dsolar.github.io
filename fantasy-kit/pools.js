@@ -38,6 +38,7 @@
     const on = !dark();
     if (on) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
     try { localStorage.setItem("fk-lab:theme", JSON.stringify(on ? "dark" : "light")); } catch (x) { /* private mode */ }
+    if (window.DSTheme) window.DSTheme.sync();   // the player cards and anything else styled by the device follow
     themeBtn();
   });
 
@@ -1302,7 +1303,7 @@
   };
   // the same player card as the rest of Draft Lab (fantasy-kit/ui.js and friends, loaded the first time one opens)
   let cardLibs = null;
-  const loadCardLibs = () => cardLibs || (cardLibs = ["sports.js?v=20261121lg", "value.js?v=202611201102", "experience.js?v=20261125sl", "../assets/faces.js?v=20261121b", "../assets/pcard.js?v=20261128sf", "ui.js?v=20261128ww"].reduce((pr, f) => pr.then(() => new Promise((res) => {
+  const loadCardLibs = () => cardLibs || (cardLibs = ["sports.js?v=20261121lg", "value.js?v=202611201102", "experience.js?v=20261125sl", "../assets/faces.js?v=20261121b", "../assets/pcard.js?v=20261128sf", "ui.js?v=20261129th"].reduce((pr, f) => pr.then(() => new Promise((res) => {
     const sc = document.createElement("script"); sc.src = "/fantasy-kit/" + f; sc.onload = res; sc.onerror = res; document.body.appendChild(sc);
   })), Promise.resolve()));
   async function ffCard(id, b) {

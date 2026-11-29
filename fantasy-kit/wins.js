@@ -23,6 +23,7 @@
     const on = !dark();
     if (on) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
     try { localStorage.setItem("fk-lab:theme", JSON.stringify(on ? "dark" : "light")); } catch (x) { /* private mode */ }
+    if (window.DSTheme) window.DSTheme.sync();
     themeBtn();
   });
 

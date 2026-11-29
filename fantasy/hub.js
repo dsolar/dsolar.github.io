@@ -166,6 +166,7 @@
       var dark = root.dataset.theme !== "dark";
       if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
       try { localStorage.setItem("fk-lab:theme", JSON.stringify(dark ? "dark" : "light")); } catch (e) { /* private mode */ }
+      if (window.DSTheme) window.DSTheme.sync();
       paint();
     });
     paint();

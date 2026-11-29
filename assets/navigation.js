@@ -142,7 +142,9 @@
         return '<div class="ds-nav-item' + (active ? ' ds-current' : '') + '"><div class="ds-nav-label"><a class="ds-section-link" href="' + esc(at(s.url)) + '"' + (active ? ' aria-current="' + (folder === s.id ? 'page' : 'location') + '"' : '') + '>' + esc(s.label) + '</a>'
           + (contents ? '<button class="ds-disclosure" type="button" id="ds-toggle-' + s.id + '" aria-label="' + esc(s.label) + ' submenu" aria-expanded="false" aria-controls="ds-menu-' + s.id + '">' + chevron + '</button>' : '') + '</div>'
           + (contents ? '<div class="ds-dropdown ds-dropdown-' + s.id + '" id="ds-menu-' + s.id + '" aria-labelledby="ds-toggle-' + s.id + '" hidden>' + contents + '<a class="ds-view-all" href="' + esc(at(s.url)) + '">Explore ' + esc(s.label) + ' <span aria-hidden="true">→</span></a></div>' : '') + '</div>';
-      }).join("") + '<a class="ds-all-projects" href="' + esc(at("#projects")) + '">Explore all projects <span aria-hidden="true">→</span></a></div>'
+      }).join("") + '<a class="ds-all-projects" href="' + esc(at("#projects")) + '">Explore all projects <span aria-hidden="true">→</span></a>'
+      // light or dark, one choice for the whole site (assets/theme.js), on the pages that load it
+      + (window.DSTheme ? '<button class="ds-theme" type="button" data-ds-theme title="Switch between light and dark">' + (window.DSTheme.get() === "dark" ? "Light" : "Dark") + '</button>' : '') + '</div>'
       // Sign in, or your account (assets/account.js fills it)
       + '<div class="ds-account" id="ds-account"></div></div>');
     // The same category destinations in every full-size footer.
@@ -172,6 +174,7 @@
   }
   bar.addEventListener("click", function (event) {
     var button = event.target.closest("button");
+    if (button && button.hasAttribute("data-ds-theme") && window.DSTheme) { button.textContent = window.DSTheme.toggle() === "dark" ? "Light" : "Dark"; return; }
     if (button && button.classList.contains("ds-menu-toggle")) {
       var open = button.getAttribute("aria-expanded") !== "true";
       closeDropdowns();

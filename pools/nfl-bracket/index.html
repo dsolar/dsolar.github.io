@@ -28,7 +28,7 @@ window.addEventListener("click", function (e) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://davidsolar.dev/assets/og/pools.jpg">
 <meta name="theme-color" content="#13233A">
-<script>try{var t=localStorage.getItem("fk-lab:theme");if(t==='"dark"'||t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<script>try{var t=localStorage.getItem("fk-lab:theme");t=t&&t.replace(/"/g,"");if(t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -45,9 +45,10 @@ window.addEventListener("click", function (e) {
 <script src="../assets/analytics.js" defer></script>
 <link rel="stylesheet" href="pools.css?v=20261129mh">
 
-<link rel="stylesheet" href="../assets/navigation.css?v=20261125pr">
+<link rel="stylesheet" href="../assets/navigation.css?v=20261129th">
 <script src="../assets/projects.js?v=20261124-bb" defer></script>
-<script src="../assets/navigation.js?v=20261128mt" defer></script>
+<script src="../assets/navigation.js?v=20261129th" defer></script>
+<script src="/assets/theme.js?v=20261129th"></script>
 </head>
 <body>
 <div data-ds-navigation data-ds-own hidden></div>
@@ -58,7 +59,7 @@ window.addEventListener("click", function (e) {
 <main id="app"><div class="wrap page pl"><section class="pl-band"><div class="pl-band-in"><p class="pl-kick">Draft Lab</p><h1 class="disp">Pools</h1><p class="pl-sub">Pick'em, survivor and bracket games to play with friends. Make a pool, send the code, and the site keeps score.</p></div></section>
   <noscript><p>Turn on JavaScript to play.</p></noscript></div></main>
 <script>
-["nav.js?v=20261128fl", "cloud.js?v=20261121ff1", "pools-core.js?v=20261128pn", "wins-core.js?v=20261126lv", "sport-art.js?v=20261125os", "pools.js?v=20261129mh"].forEach(function(src){var s=document.createElement("script");s.src=src;s.async=false;document.body.appendChild(s)});
+["nav.js?v=20261128fl", "cloud.js?v=20261121ff1", "pools-core.js?v=20261128pn", "wins-core.js?v=20261126lv", "sport-art.js?v=20261125os", "pools.js?v=20261129th"].forEach(function(src){var s=document.createElement("script");s.src=src;s.async=false;document.body.appendChild(s)});
 </script>
 </body>
 </html>
