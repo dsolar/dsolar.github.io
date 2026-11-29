@@ -60,3 +60,19 @@ test('in person with some teams remote: a remote bot picks on its own, the room 
   assert.equal(F.onClock(D2.D, 0).left, Infinity);
   assert.equal(F.tick(D2.D, D2.ctx, 30 * 864e5), 0, 'a month later he still has the pick');
 });
+
+test('paused with no clock, there is no time left to show: in person, and a draft with the clock off', () => {
+  const { D } = setup('snake');
+  assert.equal(F.pause(D, 5000, true).ok, true);
+  assert.equal(F.onClock(D, 9000).left, Infinity, 'it read 277777:46:40 on the clock ring');
+  assert.equal(F.pause(D, 9000, false).ok, true);
+  assert.equal(F.onClock(D, 9000).left, Infinity);
+  // a clocked draft still holds its time while it's paused
+  const data = JSON.parse(readFileSync(new URL('../fantasy-kit/data/nfl.json', import.meta.url), 'utf8'));
+  const sport = S.attach(Object.assign({}, S.nfl), data);
+  const C = F.create({ sport, teams: 8, type: 'snake', seed: 9, now: 0, scoring: 'half', clock: 60, botDelay: 0 });
+  C.teams.forEach((t) => (t.owner = 'x'));
+  F.start(C, 0);
+  F.pause(C, 20000, true);
+  assert.equal(F.onClock(C, 500000).left, 40000);
+});

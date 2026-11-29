@@ -142,7 +142,7 @@
   const lineupOf = (sp) => (heist() ? ONE_WEEK_NFL.slice() : slateLU() ? slateLU().lineup.slice() : form.lineup ? form.lineup.split(" ") : oneWeek() && S.football(sp) ? ONE_WEEK_NFL.slice() : sp.lineup.slice()).filter((x) => sp.slots[x] && x !== "BN");
   const benchOf = (sp) => (heist() || capOn() ? 0 : slateLU() ? slateLU().bench : form.bench != null ? form.bench : oneWeek() && S.football(sp) ? 2 : oneWeek() && sp.oneDayBench != null ? sp.oneDayBench : sp.bench);
   if (S.ALL[params.get("s")]) { form.sport = params.get("s"); view = "new"; }
-  if (params.get("new")) view = "new";
+  if (params.get("new")) view = params.get("new") === "all" ? "club" : "new";     // ?new=all opens on All sports
   // leagues.html?rematch=<id>: run a one-week game back, next week, with the same managers in the same seats
   const rematchId = params.get("rematch");
   let rematch = null, rematchErr = "";
@@ -259,7 +259,7 @@
     if (joinId) return page(`${err}${invite}${Array.isArray(mine) && mine.length ? `<div class="head" style="margin-top:8px"><h2 style="margin:0">My other leagues</h2></div><div class="lgl">${mine.map(card).join("")}</div>` : ""}`);
     page(`${err}${invite}
       <div class="su"><div class="nl-band lg-band dl-band"><div class="nl-bi"><span class="dl-eyebrow">Draft Lab</span><h1 class="disp">My leagues</h1><p class="dl-lede">${esc(shownSummary(mine))}</p>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn go" data-a="new">Start a league</button><a class="btn" href="/fantasy/quick/">Quick game</a><button class="btn" data-a="club">All-sport league</button></div></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn go" data-a="new">Start a league</button><a class="btn" href="/fantasy/quick/">Quick game</a></div></div>
         <div class="dl-me">${profChip()}<button type="button" class="si-link" data-a="account">${prof && prof.username ? `Signed in as ${esc(prof.username)} · sign-in settings` : "Set a username and password"}</button></div></div>
       <div id="lg-push"></div>
       ${Array.isArray(mine) ? clubStrip(mine) : ""}
@@ -614,6 +614,16 @@
     derive();
   }
   // a field drawn behind the header, one for each sport
+  // The sport row at the top of Start a league: each sport, and (for a season, not a quick game) "All sports", which
+  // swaps in the all-sport form: one group of managers, a league in each sport they pick, and one overall table.
+  const ALL_ICON = `<svg class="sp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="3.2"/><circle cx="16.5" cy="7.5" r="3.2"/><circle cx="7.5" cy="16.5" r="3.2"/><circle cx="16.5" cy="16.5" r="3.2"/></svg>`;
+  function sportRow(cur) {
+    const quick = cur !== "all" && oneWeek();
+    return `<div class="nl-sports" role="radiogroup" aria-label="Sport">${(quick ? Object.values(S.ALL) : S.SEASON_SPORTS).map((s) => `<label class="nl-sp"><input type="radio" name="sport" value="${s.key}"${s.key === cur ? " checked" : ""}>${icon(s.key)}<span class="sp-l">${esc(s.short || s.name)}</span><span class="sp-a">${esc(s.short || s.key.toUpperCase())}</span></label>`).join("")}${
+      quick ? "" : `<label class="nl-sp nl-all"><input type="radio" name="sport" value="all"${cur === "all" ? " checked" : ""}>${ALL_ICON}<span class="sp-l">All sports</span><span class="sp-a">All</span></label>`}</div>`;
+  }
+  // a new sport starts from its own lineup, scoring and slate
+  function sportReset() { form.lineup = ""; form.bench = null; form.scoring = ""; form.weights = null; form.cats = null; form.posMax = {}; form.sx = SX.empty(); form.poolOnly = ""; form.confs = []; form.slPeriod = ""; form.slWeek = 0; form.slOne = ""; form.slGames = []; }
   function newForm() {
     derive();
     schedulePreview();
@@ -655,7 +665,7 @@
     }).join("");
     return `<div class="su sp-${sp.key}">
       <div class="nl-band">${FIELD[sp.key]}<div class="nl-bi">
-        <div class="nl-sports" role="radiogroup" aria-label="Sport">${(oneWeek() ? Object.values(S.ALL) : S.SEASON_SPORTS).map((s) => `<label class="nl-sp"><input type="radio" name="sport" value="${s.key}"${s.key === form.sport ? " checked" : ""}>${icon(s.key)}<span class="sp-l">${esc(s.short || s.name)}</span><span class="sp-a">${esc(s.short || s.key.toUpperCase())}</span></label>`).join("")}</div>
+        ${sportRow(form.sport)}
         <h1 class="disp">${dayOn() ? `Start a one-day ${form.sport === "cbb" ? "college basketball" : form.sport === "nhl" ? "hockey" : "basketball"} game` : oneWeek() ? `Start a ${form.sport === "cfb" ? "quick" : "one-week"} ${esc(sp.name.toLowerCase())} game` : `Start a ${esc(sp.name.toLowerCase())} league`}</h1>
         <p>${dayOn() ? "Pick tonight's games, draft with your group, and know the winner when the last game ends. Run it back tomorrow with the same people." : oneWeek() && form.sport === "cfb" ? "Pick one night, your Saturday, or a full FBS week. Play only the selected games and crown a winner when they finish. Run it back with the same people." : oneWeek() ? "Pick the games, draft with your group, play one real week and crown a winner. Run it back next week with the same people." : "Pick a league type and a format, give it a name, and you can send the invite link in a minute. Every rule has a default, and most can change after the draft."}</p>
       </div></div>
@@ -1384,7 +1394,7 @@
   function clubNewForm() {
     const on = clubSports(), keys = Object.keys(S.ALL).filter((k) => !S.ALL[k].dailyOnly);
     const guess = clubForm.me || (prof && prof.name) || "";
-    return `<div class="su"><form id="club-new"><div class="nl-band lg-band dl-band"><div class="nl-bi"><span class="dl-eyebrow">Draft Lab</span><h1 class="disp">All-sport league</h1>
+    return `<div class="su"><form id="club-new"><div class="nl-band dl-band cl-band"><div class="nl-bi">${sportRow("all")}<h1 class="disp">Start an all-sport league</h1>
         <p class="dl-lede">One group of managers, a league in each sport you pick, and one overall table.</p></div></div>
       <div class="nl-ess cl-new">
         <div class="fl"><div class="fl-l">Sports <small>pick two or more</small></div><fieldset class="cl-sports"><legend class="sr">Sports</legend>${keys.map((k) => `<label class="sp-${k}"><input type="checkbox" name="cs" value="${k}"${on.includes(k) ? " checked" : ""}>${icon(k, "sp-ic")}<span>${esc(sportShort(k))}</span></label>`).join("")}</fieldset></div>
@@ -1996,6 +2006,22 @@
     }
     // the scoring editor's numbers: read them and redo the preview, without redrawing under the cursor
     if (e.target.closest(".su") && e.target.dataset.sx) { grab(); schedulePreview(); const v = $(`.su [data-row="scoring"] .nr-v`); if (v) v.textContent = values(S[form.sport]).scoring; return; }
+    // the sport row: All sports swaps in the all-sport form, and a sport picked there swaps Start a league back in.
+    // What's typed carries over (the league's name and yours).
+    if (e.target.name === "sport" && e.target.closest(".su") && (e.target.value === "all" || view === "club")) {
+      const refocus = () => { const el = $(".nl-sports input:checked"); if (el) el.focus({ preventScroll: true }); };
+      if (e.target.value === "all") {
+        const keep = form.sport; grab(); form.sport = keep;
+        if (!clubForm.name) clubForm.name = (form.name || "").slice(0, 34); if (!clubForm.me) clubForm.me = form.me || "";
+        view = "club"; clubForm.why = ""; render().then(refocus); return;
+      }
+      clubGrab();
+      const k = e.target.value;
+      if (!S.ALL[k]) return;
+      if (k !== form.sport) { form.sport = k; sportReset(); if (S.ALL[k].dailyOnly && !oneWeek()) { oneWeekDefaults(); setKind("week"); } }
+      if (!form.name && clubForm.name) form.name = clubForm.name; if (!form.me && clubForm.me) form.me = clubForm.me;
+      view = "new"; render().then(refocus); return;
+    }
     // the draft time redraws too: the slate is cut from it
     if (!e.target.closest(".su") || !(e.target.name === "sport" || e.target.dataset.f || e.target.id === "n-dt" || e.target.id === "n-lk")) return;
     const was = { sport: form.sport, season: form.season, weeks: form.weeks };
@@ -2011,7 +2037,7 @@
     // a new sport starts from its own lineup; a new season format from its own budget
     // college hoops is one-day only
     if (form.sport !== was.sport && S.ALL[form.sport] && S.ALL[form.sport].dailyOnly && !oneWeek()) { oneWeekDefaults(); setKind("week"); }
-    if (form.sport !== was.sport) { form.lineup = ""; form.bench = null; form.scoring = ""; form.weights = null; form.cats = null; form.posMax = {}; form.sx = SX.empty(); form.poolOnly = ""; form.confs = []; form.slPeriod = ""; form.slWeek = 0; form.slOne = ""; form.slGames = []; }
+    if (form.sport !== was.sport) sportReset();
     if (form.season !== was.season) form.faab = null;
     if (e.target.dataset.f === "stype") {
       const sp = S[form.sport], first = (t) => Object.keys(sp.scorings).find((k) => sp.scorings[k].type === t);
@@ -2046,7 +2072,6 @@
     else if (k === "pw-skip") { recovery = false; render(); }
     else if (k === "resend") { try { await C.signIn(sent, back()); U.toast("Sent again."); } catch (err) { U.toast(err.message, true); } }
     else if (k === "new") { view = "new"; waiting = false; render(); }
-    else if (k === "club") { view = "club"; clubForm.why = ""; render().then(() => { const el = $("#c-name"); if (el) el.focus({ preventScroll: true }); }); }
     else if (k === "list") { view = "list"; render(); }
     else if (k === "slates-retry") { delete slatesFor[form.sport]; slatesAsked[form.sport] = false; render(); }
   });
