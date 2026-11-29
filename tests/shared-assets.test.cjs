@@ -65,3 +65,12 @@ test("the hub bar shows league logos for the pros (Draft Lab's own), drawings fo
   assert.equal(tab("nhl").firstElementChild.tagName.toLowerCase(), "svg", "in the icon's place, before the label");
   w.close();
 });
+
+// Dynasty Mode on a phone: its one-column layout has to be able to shrink below its tab row, or the whole page
+// scrolls sideways (a bare 1fr column grows to its widest content)
+test("Dynasty Mode's phone layout can't be pushed wider than the screen by its tab row", () => {
+  const phone = /@media\(max-width:740px\)\{(.*)\}\s*@media\(prefers-reduced-motion/s.exec(read("franchise-mode/style.css"))[1];
+  assert.match(phone, /\.workspace\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(phone, /\.office-nav\{min-width:0\}/);
+  assert.match(read("franchise-mode/style.css"), /#tabs\{[^}]*overflow-x:auto|\.office-nav nav\{[^}]*overflow-x:auto/, "the tab row scrolls inside itself instead");
+});
