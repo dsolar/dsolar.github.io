@@ -57,6 +57,12 @@ test("an in-person auction: nobody is up and there's no clock; the commissioner 
   const R = room(), { D } = R; try {
   R.qa(".dr-top .acts button").find((x) => /Start the draft/.test(x.textContent)).click(); await pause(200);
   for (let i = 0; i < 20; i++) { R.T += 1000; await pause(10); }
+  // the room's words are an auction's: budgets, not rounds; in-person auction, not draft; sales, not picks
+  assert.match(text(R.q(".dr-top .lg small")), /10 teams, \$200 budgets$/);
+  R.q(".dr-top .acts details summary").click(); await pause(30);
+  assert.equal(text(R.q('[data-act="inperson"]')), "In-person auction"); assert.match(R.q('[data-act="inperson"]').title, /you record every sale here$/);
+  assert.match(R.q('[data-act="tv"]').title, /each sale announced$/);
+  R.q(".dr-top .acts details summary").click(); await pause(30);
   await R.menu("inperson");
   assert.equal(D.inPerson, true);
   assert.equal(D.auction.lot, null, "whoever was on the block went back in the pool");
@@ -77,7 +83,7 @@ test("an in-person auction: nobody is up and there's no clock; the commissioner 
   assert.ok(!R.q(`[data-sold="${pid}"]`), "he's off the list");
   // the menu says sale, not pick, and takes it back
   R.q(".dr-top .acts details summary").click(); await pause(30);
-  assert.equal(text(R.q('[data-act="undo"]')), "Undo the last sale");
+  assert.equal(text(R.q('[data-act="undo"]')), "Undo the last sale"); assert.equal(text(R.q('[data-act="inperson"]')), "In-person auction: on");
   R.q('[data-act="undo"]').click(); await pause(150);
   assert.equal(D.sales.length, had); assert.equal(D.teams[team].budget, budget); assert.ok(R.q(`[data-sold="${pid}"]`));
   assert.deepEqual(R.errs, []);
@@ -96,6 +102,11 @@ test("TV mode at an in-person auction shows each sale and the announcer calls it
   R.T += 1000; R.ctl.refresh(); await pause(1100);
   assert.match(text(R.q(".tv-pick")), new RegExp(`^Sold for \\$55\\s*${D.teams[3].name} buys.*${p.n.split(" ").pop()}`));
   assert.deepEqual(R.said, [`Sold! ${p.n}, to ${D.teams[3].name}, for 55 dollars.`]);
+  assert.match(text(R.q(".tv-lg small")), /10 teams, \$200 budgets$/);
+  assert.equal(R.q(".tv-last").getAttribute("aria-label"), "Latest sales");
+  // back out of TV mode and in person: it's the bid clock that returns
+  R.q('[data-act="tvexit"]').click(); await pause(150); await R.menu("inperson");
+  assert.equal(text(R.q("#fk-toast")), "The bid clock is back on.");
   assert.deepEqual(R.errs, []);
   } finally { R.ctl.stop(); R.w.close(); }
 });

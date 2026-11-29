@@ -41,3 +41,9 @@ test("a league's front page asks for the one-line header and puts the data note 
   assert.match(css, /@media \(max-width:1180px\)\{\.lgm\.slim \.lgm-ticks\{display:none\}\}/);
   assert.match(css, /@media \(max-width:900px\)\{\.lgm\.slim \.lgm-wk\{display:none\}\}/);
 });
+
+test("the data note names the feed once: \"Real stats from ESPN box scores\", not \"box scores from ... box scores\"", () => {
+  const ui = require("node:fs").readFileSync(require("node:path").join(__dirname, "../fantasy-kit/league-ui.js"), "utf8");
+  assert.match(ui, /msg = `Real stats from \$\{esc\(R\.source \|\| "the league feeds"\)\}, updated/);
+  assert.doesNotMatch(ui, /Real box scores from/);
+});
