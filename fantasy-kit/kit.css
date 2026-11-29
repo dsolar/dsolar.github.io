@@ -2158,6 +2158,13 @@ aside .sbtwo .scoreboard.list,aside .card .sbtwo .scoreboard.list.n4{grid-templa
 .lgm.slim .lgm-top{display:flex;align-items:center;gap:14px}
 .lgm.slim .switch summary .ell{font-size:22px}
 .lgm.slim .lgm-side{padding-top:8px}
+.lgm.slim .lgm-top{min-width:0}
+.lgm.slim .lgm-wk{margin:0 0 0 4px;flex:0 1 auto;min-width:0;flex-wrap:nowrap;white-space:nowrap;gap:10px}
+.lgm.slim .lgm-wl{overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:#C3CEDB}
+.lgm.slim .lgm-ticks i{width:9px;height:7px}.lgm.slim .lgm-ticks i.now{height:11px}.lgm.slim .lgm-ticks i.gap{margin-left:6px}
+@media (max-width:1180px){.lgm.slim .lgm-ticks{display:none}}
+@media (max-width:900px){.lgm.slim .lgm-wk{display:none}}
+.lg-datanote{margin:18px 0 0;font-size:12.5px}
 @media (max-width:760px){.lgm.slim .lgcr.lg{width:28px;height:36px}.lgm.slim .switch summary .ell{font-size:18px}.lgm.slim .lgm-top{gap:8px}.lgm.slim .lgm-top .fk-brand b{display:none}}
 @media (max-width:760px){
   .fk-mast.lgm.slim .wrap.lgm-in{grid-template-columns:auto minmax(0,1fr) auto}
