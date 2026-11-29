@@ -1394,6 +1394,9 @@
     H.findDeals = (opts, async) => {
       const A = opts.team, mode = opts.mode || "win", forced = opts.player && W.P[opts.player] && W.P[opts.player].t === A ? W.P[opts.player] : null;
       if (!W.T[A]) return async ? Promise.resolve([]) : [];
+      // closest: for a player nobody can meet the price on (a contender's star), the best offer each team could make
+      // and still come out ahead itself. His team says no to all of them; the list shows how far short the league is.
+      const closest = !!(opts.closest && forced);
       const ctxA = H.teamCtx(A), payA = H.payroll(A, 0);
       const dvMemo = new Map(), dv = (c, m) => { if (m.kind === "c") return m.amt || 0; const k = c + m.id; let v = dvMemo.get(k); if (v === undefined) { v = H.dealValue(c, m); dvMemo.set(k, v); } return v; };
       const util = (c, moves) => H.dealUtility(c, moves, dv), poolMemo = {};
@@ -1482,7 +1485,7 @@
           if (inA.some(q => (q.noBack || []).some(x => x.team === A)) || outA.some(q => (q.noBack || []).some(x => x.team === B))) continue;
           let uA = util(A, moves), uB = util(B, moves);
           // sweeteners: the side short of what it needs adds picks (and, buying, a young player) until it's there
-          const sweeten = (payer, other, need) => {
+          const sweeten = (payer, other, need, max = 3) => {
             // picks, plus first-round swaps (often the cheapest way to close a small gap)
             const pk0 = poolMemo[payer + other] || (poolMemo[payer + other] = picks(payer).map(pk => ({ m: { kind: "k", id: pk.id, from: payer, to: other } }))
               .concat([2027, 2028, 2029, 2030, 2031, 2032].map(y => ({ m: { kind: "s", id: `${y}-1-${payer}`, from: payer, to: other } })).filter(x => H.swapOf(x.m).ok))
@@ -1493,7 +1496,7 @@
               .sort((x, y) => x.v - y.v);
             let added = 0;
             // picks first; a swap only when picks alone can't close the gap (the second pass), and never more than one
-            for (const swaps of [false, true]) while (need() > 0 && added < 3 && pool.length) {
+            for (const swaps of [false, true]) while (need() > 0 && added < max && pool.length) {
               // the smallest piece that covers the gap, else the biggest one: checked lazily, since the rules are the slow part
               const gap = need(), ok = y => { const t = moves.concat([y.m]); return rosterOK(t) && stepienOK(payer, t); };
               let x = null;
@@ -1507,7 +1510,13 @@
           };
           const floorB = 1e6, floorA = mode === "buy" ? -15e6 : 1e6;
           if (uB.u < floorB) sweeten(A, B, () => floorB - uB.u);
-          if (mode === "sell" || mode === "win") {
+          if (closest) {
+            // the other team adds up to five picks, then takes back what would leave it behind on the deal
+            const base = moves.length;
+            if (uA.u < floorA) sweeten(B, A, () => floorA - uA.u, 5);
+            while (uB.u < floorB && moves.length > base) { moves = moves.slice(0, -1); uA = util(A, moves); uB = util(B, moves); }
+          }
+          else if (mode === "sell" || mode === "win") {
             if (uA.u < floorA) sweeten(B, A, () => floorA - uA.u);
             // a seller asks for more while the buyer still comes out ahead
             if (mode === "sell" && uA.u >= floorA && uB.u >= floorB) {
@@ -1523,19 +1532,19 @@
               }
             }
           }
-          if (uA.u < floorA || uB.u < floorB) continue;
+          if ((!closest && uA.u < floorA) || uB.u < floorB) continue;
           // a contender doesn't get worse this season in a deal it calls a win; a buyer's seller can, a seller's buyer can't
-          if (mode === "win" && ((ctxA.tier === "contend" && uA.dw < -0.3) || (ctxB.tier === "contend" && uB.dw < -0.3))) continue;
+          if (mode === "win" && ((!closest && ctxA.tier === "contend" && uA.dw < -0.3) || (ctxB.tier === "contend" && uB.dw < -0.3))) continue;
           if (mode === "sell" && uB.dw < 0) continue;
           dbg.floors++;
           if (mode === "buy" && uA.dw < 0.5) continue;
-          const score = mode === "buy" ? uA.dw * 10e6 + uA.u : mode === "sell" ? uA.value : Math.min(uA.u, uB.u);
+          const score = closest ? uA.u : mode === "buy" ? uA.dw * 10e6 + uA.u : mode === "sell" ? uA.value : Math.min(uA.u, uB.u);
           best.push({ team: B, moves, uA, uB, score });
         }
         best.sort((x, y) => y.score - x.score);
         let kept = 0;
         for (const c of best) {
-          if (kept >= 2) break;
+          if (kept >= (closest ? 1 : 2)) break;
           if (cands.some(o => o.team === B && o.moves.filter(m => m.kind === "p").map(m => m.id).sort().join() === c.moves.filter(m => m.kind === "p").map(m => m.id).sort().join())) continue;
           cands.push(c); kept++;
         }
@@ -1550,16 +1559,16 @@
         const sm = H.tradeSummary({ teams: [A, c.team], moves: c.moves });
         const re = (team, u) => { const dw = sm[team].winsAfter - sm[team].winsBefore; return Object.assign({}, u, { dw, u: u.value + H.teamCtx(team).winW * dw + u.tax }); };
         const uA = re(A, c.uA), uB = re(c.team, c.uB), tierB = H.teamCtx(c.team).tier;
-        if (uA.u < fl.A || uB.u < fl.B) continue;
-        if (mode === "win" && ((ctxA.tier === "contend" && uA.dw < -0.3) || (tierB === "contend" && uB.dw < -0.3))) continue;
+        if ((!closest && uA.u < fl.A) || uB.u < fl.B) continue;
+        if (mode === "win" && ((!closest && ctxA.tier === "contend" && uA.dw < -0.3) || (tierB === "contend" && uB.dw < -0.3))) continue;
         if (mode === "sell" && uB.dw < 0) continue;
         if (mode === "buy" && uA.dw < 0.5) continue;
-        rescored.push(Object.assign({}, c, { uA, uB, score: mode === "buy" ? uA.dw * 10e6 + uA.u : mode === "sell" ? uA.value : Math.min(uA.u, uB.u) }));
+        rescored.push(Object.assign({}, c, { uA, uB, score: closest ? uA.u : mode === "buy" ? uA.dw * 10e6 + uA.u : mode === "sell" ? uA.value : Math.min(uA.u, uB.u) }, closest ? { short: Math.max(0, fl.A - uA.u) } : {}));
       }
       rescored.sort((x, y) => y.score - x.score);
       const out = [];
       for (const c of rescored) {
-        if (out.length >= 12) break;
+        if (out.length >= (closest ? 6 : 12)) break;
         // the full rules; the only thing allowed to bend is a date (Dec. 15, the two-month aggregation wait)
         const chk = H.checkTrade({ teams: [A, c.team], moves: c.moves });
         const waive = [A, c.team].some(x => chk.teams[x].waive > 0);

@@ -351,3 +351,22 @@ test('value: bigs are position-adjusted, young stars count their restricted free
   assert.ok(rank > 12, 'Duren rank ' + (rank + 1));
   const f = by('Cooper Flagg'); assert.ok(H.rating(f, 3) - H.rating(f, 0) >= 0.6, 'a 19-year-old grows at least on the age curve');
 });
+
+test('trade finder: a star nobody can pay for gets the closest offers instead of an empty list', () => {
+  const stars = H.players().slice().sort((a, b) => H.rating(b, 0) - H.rating(a, 0)).slice(0, 12);
+  const star = stars.find(p => !H.findDeals({ team: p.t, mode: 'win', player: p.id }).length);
+  if (!star) return;                                   // every star has a deal on today's data: nothing to fall back to
+  const near = H.findDeals({ team: star.t, mode: 'win', player: star.id, closest: true });
+  assert.ok(near.length > 0 && near.length <= 6, `${star.n}: ${near.length} closest offers`);
+  assert.equal(new Set(near.map(d => d.team)).size, near.length, 'one offer a team');
+  near.forEach((d, k) => {
+    assert.ok(d.moves.some(m => m.kind === 'p' && m.id === star.id && m.from === star.t && m.to === d.team), 'he goes to the other team');
+    assert.ok(H.checkTrade({ teams: [star.t, d.team], moves: d.moves }).ok, `${d.team}: legal`);
+    assert.ok(d.uB.u >= 1e6, `${d.team} still comes out ahead`);
+    assert.ok(d.short >= 0);
+    if (k) assert.ok(d.uA.u <= near[k - 1].uA.u + 1, 'best for his team first');
+  });
+  // the fallback is only for a named player: a team search ignores it
+  const con = H.codes.find(c => H.teamCtx(c).tier === 'contend');
+  assert.equal(H.findDeals({ team: con, mode: 'win', closest: true }).length, H.findDeals({ team: con, mode: 'win' }).length);
+});
