@@ -4,14 +4,14 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T17:07:22Z",
+ "updated": "2026-11-29T17:22:16Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Love a Kittle Lamb & WhiteRice",
    "manager": "Daid B",
    "faab": 58,
-   "proj": 146.28,
+   "proj": 147.64,
    "points": 47.2,
    "scores": [
     135.46,
@@ -630,7 +630,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 145.22,
+   "proj": 145.48,
    "points": 81.0,
    "scores": [
     132.74,
@@ -799,8 +799,8 @@
        "rec_td": 2
       }
      },
-     "proj": 12.47,
-     "rank": "WR14",
+     "proj": 12.66,
+     "rank": "WR13",
      "date": "2026-11-29",
      "next_proj": 12.2,
      "in_best": true
@@ -1196,7 +1196,7 @@
     }
    ],
    "points_final": 81.0,
-   "best": 148.2,
+   "best": 148.3,
    "best_next": 141.8,
    "locked": 81.0,
    "locked_proj": 71.01,
@@ -1206,7 +1206,7 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 15,
-   "proj": 142.81,
+   "proj": 142.8,
    "points": 57.1,
    "scores": [
     111.28,
@@ -1773,7 +1773,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 8,
-   "proj": 140.06,
+   "proj": 140.01,
    "points": 59.14,
    "scores": [
     95.18,
@@ -1947,7 +1947,7 @@
       }
      },
      "proj": 12.51,
-     "rank": "WR13",
+     "rank": "WR14",
      "date": "2026-11-26",
      "final": true,
      "actual": 9.2,
@@ -2340,7 +2340,7 @@
       }
      },
      "proj": 11.22,
-     "rank": "RB23",
+     "rank": "RB24",
      "date": "2026-11-29",
      "bye_next": true,
      "next_proj": 0.0
@@ -3735,7 +3735,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T17:07:25Z",
+  "updated": "2026-11-29T17:22:18Z",
   "players": 3046,
   "unmatched": []
  }
