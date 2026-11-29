@@ -82,10 +82,10 @@ test("the overall table: first of N earns N, standings in progress count as they
   await p.until(() => p.d.querySelector(".cl-t"));
   const rows = [...p.d.querySelectorAll(".cl-t tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent.replace(/\s+/g, " ").trim()));
   assert.deepEqual(rows, [
-    ["1", "Ann", "2nd2 pts so far", "1st3 pts", "–", "5"],
-    ["1", "Dave You", "1st3 pts so far", "2nd2 pts", "–", "5"],
-    ["3", "Cy", "3rd1 pt so far", "3rd1 pt", "not in", "2"]], "Ann and Dave are level on points and on firsts, so they share first; Cy is third");
-  assert.deepEqual([...p.d.querySelectorAll(".cl-t thead th")].map((th) => th.textContent.trim()), ["#", "Manager", "NBA", "NFL", "NHL", "Points"]);
+    ["1", "Ann", "5", "2nd2 pts so far", "1st3 pts", "–"],
+    ["1", "Dave You", "5", "1st3 pts so far", "2nd2 pts", "–"],
+    ["3", "Cy", "2", "3rd1 pt so far", "3rd1 pt", "not in"]], "Ann and Dave are level on points and on firsts, so they share first; Cy is third");
+  assert.deepEqual([...p.d.querySelectorAll(".cl-t thead th")].map((th) => th.textContent.trim()), ["#", "Manager", "Points", "NBA", "NFL", "NHL"], "the total comes right after the name, so it stays on screen on a phone");
   assert.ok(p.d.querySelector(".cl-t tbody tr.me .cl-you"), "your row is marked");
   assert.match(p.d.querySelector(".cl-link").value, /^https:\/\/davidsolar\.dev\/fantasy\/leagues\/\?club=CLUB1&code=zzz$/, "the commissioner gets one invite link");
   assert.deepEqual([...p.d.querySelectorAll(".lgl a.lgc")].map((a) => a.getAttribute("href")), ["/fantasy/league/?id=A", "/fantasy/league/?id=B", "/fantasy/league/?id=C"], "each sport's league is one tap away");

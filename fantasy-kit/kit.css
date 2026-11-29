@@ -3401,7 +3401,8 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .cl-t .cl-m{min-width:120px}
 .cl-t .cl-c{text-align:center;white-space:nowrap}.cl-t td.cl-c b{display:block;font-size:15px}.cl-t td.cl-c small{display:block;font-size:11.5px;color:var(--muted)}
 .cl-t td.cl-c.first b{color:var(--gold)}.cl-t td.cl-c.none{color:var(--dim)}
-.cl-t .cl-p{text-align:right;width:70px}.cl-t td.cl-p b{font-size:18px}
+.cl-t .cl-p{text-align:center;width:70px}.cl-t td.cl-p b{font-size:18px}
+.cl-inv,.cl-tbl{margin-top:12px}
 .cl-you{font:700 10.5px var(--f-cond);letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--surface);border-radius:4px;padding:1px 5px;vertical-align:middle}
 .cl-note{margin:0;padding:10px 16px 14px}
 .cl-inv .cl-link{flex:1 1 220px;min-width:0}
