@@ -11,9 +11,11 @@ create table if not exists ds_sync (
 alter table ds_sync enable row level security;
 create index if not exists ds_sync_at on ds_sync (user_id, at);
 
--- the keys the site syncs: the daily games' saves
+-- the keys the site syncs: the daily games' saves, the teams and players you follow (ds-fav:<sport>, ds-fav:pinfo)
+-- and the leagues and pools you've hidden (ds-hidden). The last two were added on Nov. 29, 2026 (migration
+-- ds_sync_follows_and_hidden): the site had been sending ds-fav since Nov. 24, and this check was turning it away.
 create or replace function ds_sync_key_ok(k text) returns boolean language sql immutable as $$
-  select k ~ '^(mtc\.v2\.|gtp-|jm-|sr-|tempo-)[A-Za-z0-9_.:-]{1,120}$'
+  select k ~ '^((mtc\.v2\.|gtp-|jm-|sr-|tempo-|ds-fav:)[A-Za-z0-9_.:-]{1,120}|ds-hidden)$'
 $$;
 
 -- everything changed since p_since (all of it when null); a null v means the key was removed

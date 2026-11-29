@@ -68,11 +68,15 @@
   }
   function show(o) { if (o.wrap) o.wrap.hidden = !((o.leagues && !o.leagues.hidden) || (o.pools && !o.pools.hidden)); }
 
+  // the hidden leagues and pools arriving from another device (assets/account.js): draw both boxes again
+  var last = null;
+  window.addEventListener("dsolar:sync", function (e) { if (last && ((e.detail && e.detail.keys) || []).indexOf("ds-hidden") >= 0) mount(last); });
   function mount(o) {
     o = o || {};
     if (!session()) return Promise.resolve(false);
+    last = o;
     paint(o);
-    return script("sports.js?v=20261121lg").then(function () { return script("value.js?v=20261124ij"); }).then(function () { return script("home.js?v=20261128hd"); })
+    return script("sports.js?v=20261121lg").then(function () { return script("value.js?v=20261124ij"); }).then(function () { return script("home.js?v=20261129sy"); })
       .then(function () { return window.FK && window.FK.home && o.leagues ? window.FK.home.mount(o.leagues) : null; })
       .then(function () { return pools(o.pools, o.max); })
       .then(function () {

@@ -7,13 +7,27 @@
    Sync: the daily games save to localStorage under their own keys (mtc.v2.*, gtp-*, jm-*, sr-*, tempo-*). While
    you're signed in, each change is sent to your account (ds_sync_push, tools/ds_sync.sql) and each page load takes
    what your other devices sent since last time (ds_sync_pull). The newer save of a key wins. Your leaderboard name
-   comes along too, and starts as your username. */
+   comes along too, and starts as your username. The teams and players you follow (ds-fav:*) and the leagues and
+   pools you've hidden (ds-hidden) travel the same way; the first time a device meets the account's copy of those,
+   the two lists are joined, so nothing followed on either one is lost. */
 (function () {
   "use strict";
   if (window.DSAccount) return;
   var script = document.currentScript;
   var root = script ? new URL("../", script.src).pathname : "/";
-  var SYNC = /^(mtc\.v2\.|gtp-|jm-|sr-|tempo-|ds-fav:)/;   // ds-fav: the teams you follow (assets/follow.js)
+  var SYNC = /^(mtc\.v2\.|gtp-|jm-|sr-|tempo-|ds-fav:)|^ds-hidden$/;   // ds-fav: the teams you follow (assets/follow.js); ds-hidden: hidden leagues and pools
+  // Lists, not saves: joined with the account's copy the first time, and a page redraws them itself (no "reload" toast).
+  // The account began accepting these on Nov. 29, 2026 (SEED 2): every device takes one full pull to catch up.
+  var LIST = /^ds-fav:|^ds-hidden$/, SEED = 2;
+  function join(k, here, there) {
+    try {
+      var x = JSON.parse(here), y = JSON.parse(there);
+      if (Array.isArray(x) && Array.isArray(y)) return JSON.stringify(x.concat(y.filter(function (v) { return x.indexOf(v) < 0; })));
+      if (!x || !y || typeof x !== "object" || typeof y !== "object" || Array.isArray(x) || Array.isArray(y)) return there;
+      if (k === "ds-hidden") return JSON.stringify({ leagues: Object.assign({}, y.leagues, x.leagues), pools: Object.assign({}, y.pools, x.pools) });
+      return JSON.stringify(Object.assign({}, y, x));
+    } catch (e) { return there; }
+  }
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var read = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   var write = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
@@ -185,14 +199,22 @@
 
   function pull() {
     var u = me(); if (!u) return Promise.resolve();
-    var since = read("ds-sync:at"), first = !since, changed = [];
+    var since = read("ds-sync:seed") === SEED ? read("ds-sync:at") : null, first = !since, changed = [];
     return cloud().then(function (c) { return rpc(c, "ds_sync_pull", { p_since: since || null }); }).then(function (r) {
       applying = true;
       try {
         Object.keys(r.items || {}).forEach(function (k) {
           var it = r.items[k];
-          if (!SYNC.test(k) || (dirty[k] && dirty[k] > Date.parse(it.at))) return;     // changed here since: this one wins
+          if (!SYNC.test(k)) return;
           var cur = null; try { cur = localStorage.getItem(k); } catch (e) { /* none */ }
+          // a list this device and the account both have, meeting for the first time: keep everything from both
+          if (first && LIST.test(k) && cur != null && it.v != null && cur !== it.v) {
+            var both = join(k, cur, it.v);
+            if (both !== it.v) dirty[k] = Date.now();
+            if (both !== cur) { try { localStorage.setItem(k, both); changed.push(k); } catch (e) { /* full */ } }
+            return;
+          }
+          if (dirty[k] && dirty[k] > Date.parse(it.at)) return;     // changed here since: this one wins
           if (cur === it.v) return;
           try { if (it.v == null) localStorage.removeItem(k); else localStorage.setItem(k, it.v); changed.push(k); } catch (e) { /* full */ }
         });
@@ -204,12 +226,12 @@
       }
       // your leaderboard name starts as your username
       if (!read("gtp-name") && u.name && /^[A-Za-z0-9 ._-]{2,20}$/.test(u.name)) { write("gtp-name", u.name); }
-      write("ds-sync:at", r.now);
+      write("ds-sync:at", r.now); write("ds-sync:seed", SEED);
       if (Object.keys(dirty).length) push();
       if (changed.length) {
         window.dispatchEvent(new CustomEvent("dsolar:sync", { detail: { keys: changed } }));
         // a game page that already read its saves: offer to show the ones from your other devices
-        if (!first || changed.length) {
+        if (changed.some(function (k) { return !LIST.test(k); })) {
           var home = location.pathname === root || location.pathname === root + "index.html";
           if (!home && document.querySelector("[data-ds-navigation]")) toast("Your progress from your other devices is here.", { label: "Show it", run: function () { location.reload(); } });
         }

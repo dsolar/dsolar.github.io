@@ -273,8 +273,9 @@
   // leagues grouped by sport, the one in season first. The chip you picked sticks in this browser.
   const LG_SPORT_KEY = "fk-lgsport";
   // Leagues you've hidden: a finished season you don't want leading your pages any more. Kept in this browser
-  // ("ds-hidden", which the "Your leagues, right now" strip reads too: fantasy-kit/home.js). A hidden league is still
-  // yours and still opens from the Hidden list at the bottom of this page.
+  // ("ds-hidden", which the "Your leagues, right now" strip reads too: fantasy-kit/home.js) and, signed in, sent to
+  // your account with the site's other saves (assets/account.js), so it holds on every device. A hidden league is
+  // still yours and still opens from the Hidden list at the bottom of this page.
   const HID_KEY = "ds-hidden";
   const hiddenSet = () => { try { return (JSON.parse(localStorage.getItem(HID_KEY) || "null") || {}).leagues || {}; } catch (e) { return {}; } };
   const setHidden = (id, on) => { try { const all = JSON.parse(localStorage.getItem(HID_KEY) || "null") || {}; all.leagues = all.leagues || {}; if (on) all.leagues[id] = 1; else delete all.leagues[id]; localStorage.setItem(HID_KEY, JSON.stringify(all)); } catch (e) { /* no storage */ } };
@@ -282,7 +283,7 @@
     const hid = hiddenSet(), mine = all.filter((l) => !hid[l.id]), put = all.filter((l) => hid[l.id]);
     const row = (l, on) => `<li><a href="/fantasy/league/?id=${encodeURIComponent(l.id)}">${esc(l.name)}</a><button type="button" class="btn sm" data-lghide="${esc(l.id)}" data-on="${on ? 1 : 0}">${on ? "Show" : "Hide"}</button></li>`;
     const manage = `<details class="lg-manage"${put.length ? " open" : ""}><summary>${put.length ? `Hidden leagues (${put.length})` : "Hide a league"}</summary>
-      <p class="ps">A hidden league stays yours. It just stops showing here and in "Your leagues, right now" on this browser.</p>
+      <p class="ps">A hidden league stays yours. It just stops showing here and in "Your leagues, right now", on every device you're signed in on.</p>
       <ul>${put.map((l) => row(l, true)).join("")}${mine.map((l) => row(l, false)).join("")}</ul></details>`;
     if (!mine.length) return `<div class="card"><div class="bd"><p style="margin:0"><b>Every league is hidden.</b> <span class="ps">Show one from the list below.</span></p></div></div>` + manage;
     return leagueShown(mine) + manage;
@@ -1558,6 +1559,8 @@
     }
     redraw(e.target.id);
   });
+  // the hidden list arriving from another device (assets/account.js): redraw the list it changes
+  window.addEventListener("dsolar:sync", (e) => { if (((e.detail && e.detail.keys) || []).includes(HID_KEY) && document.querySelector(".lg-manage")) render(); });
   document.addEventListener("click", async (e) => {
     const lh = e.target.closest("[data-lghide]");
     if (lh) { setHidden(lh.dataset.lghide, lh.dataset.on !== "1"); render(); return; }
