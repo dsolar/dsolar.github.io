@@ -769,10 +769,6 @@
     });
     // 2. tags and re-signings of its own free agents
     const expiring = W.players.filter(p => p.t === code && p.c && C.lastYear(p) === y - 1 && p.st !== "DEV" && !kept.has(p.id));
-    if (opts.tag) P.suggest(W, code, y).filter(s => s.kind === "tag").forEach(s => {
-      if (kept.has(s.p.id)) return;
-      moves.push({ kind: "tag", id: s.p.id, year: y, amount: s.tag }); kept.add(s.p.id); log.tagged.push({ p: s.p, amount: s.tag });
-    });
     let spMemo = -1, spVal = 0;
     const space = () => { if (spMemo !== moves.length) { spMemo = moves.length; spVal = C.teamYears(W, code, moves, y, y)[0].space; } return spVal; };
     // 2b. over the cap (a team has to be under it when the league year opens): restructure the deals the planner
@@ -789,6 +785,18 @@
         log.restructured.push({ p: s.p, save: space() - was, later: s.later, why });
       }
     };
+    // A tag has to fit: a team tags a player only if it can get back under the cap (with its $5M spare) on the
+    // restructures the planner would make anyway. A team in deeper than that doesn't put $25M more on the books and
+    // then cut starters to pay for it. If the tag doesn't fit but his market deal does (it usually costs less in year
+    // one), the team re-signs him instead; otherwise he reaches the market.
+    const noTag = new Set();
+    if (opts.tag) P.suggest(W, code, y).filter(s => s.kind === "tag").forEach(s => {
+      if (kept.has(s.p.id)) return;
+      const reach = space() + cands.reduce((a, c) => a + c.save, 0);
+      if (opts.room === false || reach - s.tag >= 5) { moves.push({ kind: "tag", id: s.p.id, year: y, amount: s.tag }); kept.add(s.p.id); log.tagged.push({ p: s.p, amount: s.tag }); }
+      else if (opts.resign && s.est.apy < s.tag && reach - s.est.apy >= 5) { moves.push({ kind: "resign", id: s.p.id, year: y, apy: s.est.apy, years: s.est.yrs }); kept.add(s.p.id); log.resigned.push({ p: s.p, est: s.est, noTag: s.tag }); }
+      else noTag.add(s.p.id);
+    });
     borrow(cands, () => 5 - space(), "cap");
     // 2c. still over: what a front office does when the easy room is gone. First the trades the model already calls
     // likely, then any other deal with two years left that frees $3M or more when restructured (deals the planner
@@ -812,7 +820,7 @@
     expiring.filter(p => !kept.has(p.id)).sort((a, b) => P.value(W, b, y) - P.value(W, a, y)).forEach(p => {
       const e = P.contract(W, p, y);
       if (opts.resign && P.keeps(W, p, y) && space() - e.apy > 5) { moves.push({ kind: "resign", id: p.id, year: y, apy: e.apy, years: e.yrs }); kept.add(p.id); log.resigned.push({ p, est: e }); }
-      else if (P.role(W, p) >= 0.4) log.walked.push({ p, est: e });
+      else if (P.role(W, p) >= 0.4 || noTag.has(p.id)) log.walked.push(Object.assign({ p, est: e }, noTag.has(p.id) ? { noTag: P.tagPrice(W, p, y) } : {}));
     });
     // the roster as it stands: under contract for the season, or kept, and not cut or traded
     const roster = {};
