@@ -4,14 +4,14 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T21:07:17Z",
+ "updated": "2026-11-29T21:22:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Love a Kittle Lamb & WhiteRice",
    "manager": "Daid B",
    "faab": 58,
-   "proj": 148.06,
+   "proj": 147.98,
    "points": 74.5,
    "scores": [
     135.46,
@@ -401,9 +401,10 @@
      "name": "Derrick Henry",
      "nfl": "BAL",
      "pos": "RB",
-     "yahoo_actual": 9.4,
+     "yahoo_actual": 9.1,
      "game": "Sun 1:00 pm",
      "opp": "@ HOU",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -434,6 +435,8 @@
      "proj": 13.17,
      "rank": "RB17",
      "date": "2026-11-29",
+     "actual": 9.1,
+     "final": true,
      "bye_next": true,
      "next_proj": 0.0
     },
@@ -1147,7 +1150,7 @@
      "name": "Omarion Hampton",
      "nfl": "LAC",
      "pos": "RB",
-     "yahoo_actual": 0.4,
+     "yahoo_actual": 2.0,
      "game": "Sun 4:05 pm",
      "opp": "vs NE",
      "season": {
@@ -1425,6 +1428,7 @@
      "yahoo_actual": 19.5,
      "game": "Sun 1:00 pm",
      "opp": "@ HOU",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -1453,6 +1457,8 @@
      "proj": 13.55,
      "rank": "WR8",
      "date": "2026-11-29",
+     "actual": 19.5,
+     "final": true,
      "bye_next": true,
      "next_proj": 0.0,
      "in_best": true
@@ -1525,7 +1531,7 @@
       }
      },
      "proj": 8.5,
-     "rank": "TE10",
+     "rank": "TE9",
      "date": "2026-11-29",
      "actual": 15.8,
      "final": true,
@@ -1800,24 +1806,24 @@
       }
      },
      "proj": 6.87,
-     "rank": "TE17",
+     "rank": "TE16",
      "date": "2026-11-30",
      "next_proj": 6.53
     }
    ],
-   "points_final": 109.6,
+   "points_final": 129.1,
    "best": 146.8,
    "best_next": 141.6,
-   "locked": 109.6,
-   "locked_proj": 80.69,
-   "games_final": 5
+   "locked": 129.1,
+   "locked_proj": 94.24,
+   "games_final": 6
   },
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 8,
-   "proj": 140.22,
-   "points": 91.7,
+   "proj": 140.21,
+   "points": 93.38,
    "scores": [
     95.18,
     94.64,
@@ -2158,9 +2164,10 @@
      "name": "C.J. Stroud",
      "nfl": "HOU",
      "pos": "QB",
-     "yahoo_actual": 22.86,
+     "yahoo_actual": 24.54,
      "game": "Sun 1:00 pm",
      "opp": "vs BAL",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -2189,6 +2196,8 @@
      "proj": 21.45,
      "rank": "QB2",
      "date": "2026-11-29",
+     "actual": 24.54,
+     "final": true,
      "next_proj": 17.92,
      "in_best": true
     },
@@ -2197,9 +2206,10 @@
      "name": "Nico Collins",
      "nfl": "HOU",
      "pos": "WR",
-     "yahoo_actual": 9.6,
+     "yahoo_actual": 13.2,
      "game": "Sun 1:00 pm",
      "opp": "vs BAL",
+     "yfinal": true,
      "season": {
       "g": 8,
       "wk": [
@@ -2227,6 +2237,8 @@
      "proj": 15.03,
      "rank": "WR6",
      "date": "2026-11-29",
+     "actual": 13.2,
+     "final": true,
      "next_proj": 13.08,
      "in_best": true
     },
@@ -2395,12 +2407,12 @@
      "next_proj": 0.0
     }
    ],
-   "points_final": 68.84,
+   "points_final": 93.38,
    "best": 143.1,
    "best_next": 138.5,
-   "locked": 68.84,
-   "locked_proj": 76.39,
-   "games_final": 5
+   "locked": 93.38,
+   "locked_proj": 97.84,
+   "games_final": 6
   },
   {
    "name": "Holofernes",
@@ -3783,7 +3795,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T21:07:18Z",
+  "updated": "2026-11-29T21:22:21Z",
   "players": 3046,
   "unmatched": []
  }
