@@ -1033,8 +1033,10 @@
       const kind = (x) => ({ trade: `<span class="tag info">Trade</span>`, waiver: `<span class="tag gold">Waiver</span>`, add: `<span class="tag win">Add</span>`, "add/drop": `<span class="tag win">Add</span>`, drop: `<span class="tag">Drop</span>`, ir: `<span class="tag">IR</span>`, commish: `<span class="tag">Commish</span>`, veto: `<span class="tag loss">Veto</span>`, outbid: `<span class="tag">Outbid</span>` }[x.type] || `<span class="tag">${esc(x.type)}</span>`);
       const rows = items.map((x) => {
         const who = x.team >= 0 ? `<span class="row" style="gap:7px">${teamAv(T(x.team), "sm")}<b class="ell">${esc(T(x.team).name)}</b></span>` : `<span class="ps">League</span>`;
-        const added = x.type === "trade" ? cell(x.adds, `from ${esc(T(x.other).abbr)}`) : cell(x.adds, x.type === "waiver" && x.faab != null ? `$${x.faab}` : "");
-        const gone = x.type === "trade" ? cell(x.drops, `to ${esc(T(x.other).abbr)}`) : cell(x.drops);
+        // a trade's draft picks and waiver budget, under the players: picks is [to this team, to the other], faab is [$ sent, $ received]
+        const more = (ks, amt) => (ks || []).map((k) => `<div class="txp txx">${esc(G.pickLabel(L(), k))}</div>`).join("") + (amt ? `<div class="txp txx">$${amt} of waiver budget</div>` : "");
+        const added = x.type === "trade" ? cell(x.adds, `from ${esc(T(x.other).abbr)}`) + more(x.picks && x.picks[0], x.faab && x.faab[1]) : cell(x.adds, x.type === "waiver" && x.faab != null ? `$${x.faab}` : "");
+        const gone = x.type === "trade" ? cell(x.drops, `to ${esc(T(x.other).abbr)}`) + more(x.picks && x.picks[1], x.faab && x.faab[0]) : cell(x.drops);
         const note = !added && !gone && x.text ? `<span class="ps">${esc(x.text)}</span>` : "";
         const bids = x.type === "waiver" && x.all && L().settings.showBids !== "won" ? `<small class="ps txbids">Bids: ${x.all.map(([t, b2]) => `${esc(T(t).abbr || T(t).name)} $${b2}`).join(", ")}</small>` : "";
         return `<tr><td class="txw"><b>${esc(txDate(x.at))}</b><small class="ps">Week ${x.week}</small></td><td class="txt">${who}</td><td class="c txk">${kind(x)}</td><td class="txa">${added || note}${bids}</td><td class="txd">${gone}</td></tr>`;
@@ -1044,6 +1046,9 @@
     function txVM(x) {
       const lines = [];
       if (x.type === "trade") { for (const id of x.adds) lines.push(U.txLine(sport, "trade", playerVM(id), `to ${esc(T(x.team).abbr)}`)); for (const id of x.drops) lines.push(U.txLine(sport, "trade", playerVM(id), `to ${esc(T(x.other).abbr)}`)); }
+      // the picks and waiver budget that moved with it: picks is [to this team, to the other], faab is [$ to the other, $ to this team]
+      if (x.type === "trade" && x.picks) [[x.picks[0], x.team], [x.picks[1], x.other]].forEach(([ks, to]) => { for (const k of ks || []) lines.push(`<span class="ps">${esc(G.pickLabel(L(), k))} to ${esc(T(to).abbr)}</span>`); });
+      if (x.type === "trade" && x.faab) [[x.faab[0], x.other], [x.faab[1], x.team]].forEach(([amt, to]) => { if (amt) lines.push(`<span class="ps">$${amt} of waiver budget to ${esc(T(to).abbr)}</span>`); });
       else { for (const id of x.adds || []) lines.push(U.txLine(sport, x.type === "waiver" ? "waiver" : "add", playerVM(id), x.type === "waiver" && x.faab != null ? `$${x.faab}${x.bid != null && x.bid !== x.faab ? ` (bid $${x.bid})` : ""}${x.bids > 1 ? `, beat ${x.bids - 1} bid${x.bids > 2 ? "s" : ""}` : ""}` : "")); for (const id of x.drops || []) lines.push(U.txLine(sport, "drop", playerVM(id))); }
       // the losing bids, once waivers have run (unless the league keeps them private)
       if (x.type === "waiver" && x.all && L().settings.showBids !== "won") lines.push(`<span class="ps bids">Bids: ${x.all.map(([t, b2]) => `${esc(T(t).abbr || T(t).name)} $${b2}`).join(", ")}</span>`);
@@ -2013,8 +2018,9 @@
       if (cut) items.push(`<a class="alert loss" href="#team/roster"><span>Cut ${cut} player${cut === 1 ? "" : "s"} before week 1 starts ${esc(new Date(L().start).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }))}. If you don't, your lowest-valued bench players are dropped.</span><b class="go">Your roster</b></a>`);
       if (!(r.tab === "team" && r.sub === "trades")) {
         // the whole league sees trades: one waiting on your vote, and ones that just went through
+        const tradeSide = (ps, pk, fb) => ps.map((x) => (ctx.byId[x] || {}).n).filter(Boolean).concat((pk || []).length ? ["picks"] : [], fb ? [`$${fb} of waiver budget`] : []).join(", ") || "nothing back in this sport";
         const fresh = L().trades.filter((t) => t.status === "accepted" && t.from !== mid && t.to !== mid && now() - (t.done || t.at) < 48 * 36e5);
-        for (const t of fresh.slice(-2)) items.push(`<a class="alert info" href="#players/tx"><span><b>${esc(T(t.from).name)}</b> and <b>${esc(T(t.to).name)}</b> made a trade: ${esc(t.get.map((x) => (ctx.byId[x] || {}).n).filter(Boolean).concat((t.pickGet || []).length ? ["picks"] : []).join(", "))} for ${esc(t.give.map((x) => (ctx.byId[x] || {}).n).filter(Boolean).concat((t.pickGive || []).length ? ["picks"] : []).join(", "))}.</span><b class="go">Transactions</b></a>`);
+        for (const t of fresh.slice(-2)) items.push(`<a class="alert info" href="#players/tx"><span><b>${esc(T(t.from).name)}</b> and <b>${esc(T(t.to).name)}</b> made a trade: ${esc(tradeSide(t.get, t.pickGet, t.faabGet))} for ${esc(tradeSide(t.give, t.pickGive, t.faabGive))}.</span><b class="go">Transactions</b></a>`);
         const offers = L().trades.filter((t) => t.status === "pending" && t.to === mid);
         for (const t of offers.slice(0, 2)) items.push(`<a class="alert" href="#team/trades">${teamAv(T(t.from), "sm")}<span><b>${esc(T(t.from).name)}</b> sent you a trade offer</span><b class="go">Review</b></a>`);
         if (offers.length > 2) items.push(`<a class="alert" href="#team/trades"><span>${offers.length - 2} more trade offers</span><b class="go">Review</b></a>`);

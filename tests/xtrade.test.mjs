@@ -85,3 +85,40 @@ test('the summary reads from the offering side, sport by sport', () => {
   const legs = [{ sport: 'nba', give: [{ n: 'Nikola Jokic' }], get: [] }, { sport: 'nfl', give: [], get: [{ n: 'Josh Allen' }, { n: 'James Cook' }] }];
   assert.equal(X.words(legs, 'Dave', 'Pat'), 'NBA: Dave sends Nikola Jokic. NFL: Pat sends Josh Allen, James Cook');
 });
+
+test('a half can carry draft picks and waiver budget where that league trades them, and taking it back returns them', () => {
+  const nba = season('nba', { pickTrades: 'always' }), nfl = season('nfl');
+  // what each team can add: basketball trades next season's picks, football doesn't; both trade waiver budget
+  const mine = X.extras(nba, nba.from), theirs = X.extras(nba, nba.to);
+  assert.ok(mine.picks.length > 0 && mine.picks.every((p) => p.id.split(':')[1] === String(nba.from)), 'your own picks, every round');
+  assert.match(mine.picks[0].n, /1st-round pick/);
+  assert.equal(mine.faab, 100); assert.equal(theirs.faab, 100);
+  assert.deepEqual(X.extras(nfl, nfl.from), { picks: [], faab: 100 });
+  const a = last(nba, nba.from)[0], b = last(nba, nba.to)[0];
+  const legA = { league: 'nba', sport: 'nba', give: [P(nba, a)], get: [P(nba, b)], pickGive: [mine.picks[0]], faabGet: 10 };
+  const legB = { league: 'nfl', sport: 'nfl', give: [], get: [], faabGive: 25 };            // football: budget only
+  assert.equal(X.size(legA), 4); assert.equal(X.size(legB), 1);
+  assert.equal(X.words([legA, legB], 'Dave', 'Pat'), `NBA: Dave sends ${nba.ctx.byId[a].n}, 1st-round pick; Pat sends ${nba.ctx.byId[b].n}, $10 of waiver budget. NFL: Dave sends $25 of waiver budget`);
+  assert.equal(X.check(nba, legA, T0 + 1000).ok, true); assert.equal(X.check(nfl, legB, T0 + 1000).ok, true);
+  assert.equal(nba.L.teams[nba.from].faab, 100, 'checking changes nothing');
+  assert.equal(X.apply(nba, legA, T0 + 2000, 9, '').ok, true);
+  assert.equal(X.apply(nfl, legB, T0 + 2000, 9, '').ok, true);
+  assert.equal(G.pickOwner(nba.L, mine.picks[0].id), nba.to, 'the pick changed hands');
+  assert.deepEqual([nba.L.teams[nba.from].faab, nba.L.teams[nba.to].faab], [110, 90]);
+  assert.deepEqual([nfl.L.teams[nfl.from].faab, nfl.L.teams[nfl.to].faab], [75, 125]);
+  assert.ok(X.extras(nba, nba.to).picks.some((p) => p.id === mine.picks[0].id && /from /.test(p.n)), 'it shows on the other team now, marked as acquired');
+  // taken back: the pick and the money return
+  assert.equal(X.undo(nba, 9, T0 + 3000).ok, true);
+  assert.equal(G.pickOwner(nba.L, mine.picks[0].id), nba.from);
+  assert.deepEqual([nba.L.teams[nba.from].faab, nba.L.teams[nba.to].faab], [100, 100]);
+  // what a league says no to
+  assert.match(X.check(nfl, { league: 'nfl', give: [], get: [], pickGive: [{ id: `1:${nfl.from}`, n: '1st-round pick' }] }, T0).why, /doesn't trade draft picks/);
+  assert.match(X.check(nfl, { league: 'nfl', give: [], get: [], faabGive: 500 }, T0).why, /Not enough FAAB/);
+  assert.match(X.check(nba, { league: 'nba', give: [], get: [], pickGive: [theirs.picks[0]] }, T0).why, /doesn't have that pick/);
+  const rolling = season('nhl', { waivers: 'rolling' });
+  assert.equal(X.extras(rolling, rolling.from).faab, null);
+  assert.match(X.check(rolling, { league: 'nhl', give: [], get: [], faabGive: 5 }, T0).why, /no waiver budget to trade/);
+  const off = season('mlb', { faabTrades: false });
+  assert.equal(X.extras(off, off.from).faab, null);
+  assert.match(X.check(off, { league: 'mlb', give: [], get: [], faabGive: 5 }, T0).why, /doesn't trade FAAB/);
+});

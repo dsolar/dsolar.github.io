@@ -140,6 +140,8 @@ notify pgrst, 'reload schema';
 --
 -- legs: [{league, sport, give: [{id, n, pos}], get: [...], dropsFrom: [...], dropsTo: [...]}] from the offering
 -- manager's side: `give` is what they send in that sport, `get` what they receive.
+-- A leg can also carry pickGive / pickGet ([{id, n}], draft picks) and faabGive / faabGet (dollars of waiver budget);
+-- the change to fk_club_trade_offer that lets a leg be picks or budget alone is the migration fk_cross_sport_picks.
 create table if not exists public.fk_club_trades (
   id bigint generated always as identity primary key,
   club text not null references public.fk_clubs(id) on delete cascade,
@@ -175,7 +177,12 @@ begin
     if not exists (select 1 from fk_seats x where x.league = leg->>'league' and x.user_id = uid and not x.co) or not exists (select 1 from fk_seats x where x.league = leg->>'league' and x.user_id = other and not x.co) then
       return jsonb_build_object('error', 'You both need a team in every sport in the trade.');
     end if;
-    if coalesce(jsonb_array_length(leg->'give'), 0) + coalesce(jsonb_array_length(leg->'get'), 0) = 0 then return jsonb_build_object('error', 'Every sport in the trade needs at least one player.'); end if;
+    -- something has to move in every sport: a player, a draft pick, or waiver budget (each sport's league decides at
+    -- acceptance whether it trades picks and budget at all)
+    if (select coalesce(sum(case when jsonb_typeof(leg->k) = 'array' then jsonb_array_length(leg->k) else 0 end), 0) from unnest(array['give', 'get', 'pickGive', 'pickGet']) k)
+       + (select count(*) from unnest(array['faabGive', 'faabGet']) k where jsonb_typeof(leg->k) = 'number' and (leg->>k)::numeric > 0) = 0 then
+      return jsonb_build_object('error', 'Every sport in the trade needs a player, a draft pick or some waiver budget.');
+    end if;
   end loop;
   if (select count(*) from fk_club_trades where from_user = uid and club = c.id and status = 'pending') >= 10 then return jsonb_build_object('error', 'You have 10 open offers. Cancel one first.'); end if;
   insert into fk_club_trades (club, from_user, to_user, legs, note) values (c.id, uid, other, p_legs, fk_clean(p_note, 200)) returning id into new_id;
