@@ -114,7 +114,7 @@ dsolar.github.io/
   tools/win_probability_check.js  checks Win Probability's data and grading (node tools/win_probability_check.js)
   tools/win_probability_supabase.sql  one-time setup for Win Probability's crowd votes (see below)
   tools/calendar_update.py    builds calendar/events.json; calendar_prices.py watches ticket prices;
-                              calendar-votes.js is Night Out's vote box (marks and plans)
+                              nightout_supabase.sql is Night Out's vote box (marks, plans and ratings)
   .github/workflows/          guillotine-update.yml runs that script every morning in season;
                               calendar-update.yml rebuilds the calendar every morning;
                               calendar-prices.yml checks ticket prices every 3 hours
@@ -258,17 +258,11 @@ Sources: ESPN's public schedules for the Celtics, Bruins and Patriots (no key ne
 
 **Turn on Ticketmaster (free, about 5 minutes).** Sign up at https://developer.ticketmaster.com/ > My Apps > copy the **Consumer Key**. Then repo > **Settings** > **Secrets and variables** > **Actions** > **New repository secret**: name `TICKETMASTER_KEY`, value the key. Run **Actions** > **Calendar update** > **Run workflow**. Until then the calendar runs on ESPN plus the hand picks.
 
-**Plans, Interested / Going, ratings.** Friends type a first name once (kept on their phone). Their marks, their restaurant ratings, and any plan they add with **+ Add a plan** or a restaurant's **Plan a dinner**, are shared with everyone on the link through a small vote box, `tools/calendar-votes.js`, running free on Cloudflare. Whoever adds a plan is marked Going, and only they see **Remove plan** on it. Plans drop off a month after their date. One-time setup:
+**Plans, Interested / Going, ratings.** Friends type a first name once (kept on their phone). Their marks, their restaurant ratings, and any plan they add with **+ Add a plan** or a restaurant's **Plan a dinner**, are shared with everyone on the link through a small vote box in the site's Supabase project (`tools/nightout_supabase.sql`: one table and two functions, already set up and safe to run again). Whoever adds a plan is marked Going, and only they see **Remove plan** on it. Plans drop off a month after their date. One-time setup:
 
-1. Cloudflare dashboard > **Storage & Databases** > **KV** > **Create a namespace**, name it `nightout-votes`.
-2. **Workers & Pages** > **Create** > **Create Worker**, name it `calendar-votes` > **Deploy**.
-3. **Edit code**, select everything, paste in `tools/calendar-votes.js`, **Deploy**.
-4. The worker's **Settings** > **Bindings** > **Add** > **KV namespace**: variable name `VOTES`, namespace `nightout-votes` > **Deploy**.
-5. Check it: https://calendar-votes.dsolar.workers.dev/ should show `{"votes":{},"plans":{},"ratings":{}}`.
+Check it: opening the `votes_url` address should show `{"votes":{...},"plans":{...},"ratings":{...}}`. (Until Nov. 29, 2026 the box was meant to be a Cloudflare Worker that was never created, so marks only saved on each phone.)
 
-If you change `tools/calendar-votes.js` later, paste it into the worker again (Edit code > Deploy). The marks and plans already saved stay put.
-
-The page looks for the vote box at `votes_url` in `calendar/taste.json`. Until it answers, marks save on each person's own phone and go up to the shared box the next time it's reachable. Free plan: 100,000 reads and 1,000 writes a day. Anyone with the link can mark things under any name, so keep the link among friends.
+The page looks for the vote box at `votes_url` in `calendar/taste.json`. Until it answers, marks save on each person's own phone and go up to the shared box the next time it's reachable. Anyone with the link can mark things under any name, so keep the link among friends.
 
 **Ticket price alerts.** `tools/calendar_prices.py` runs every 3 hours ("Ticket prices" workflow). It looks up the lowest SeatGeek price for the shows worth watching: bands we love, big shows, bands we like, favorite comics, and anything someone marked Interested or Going. Prices show on the calendar ("From $62", with the drop in green). When a show's lowest price falls at least 10% and $10 below the last alert (or the first price seen), it sends a push notification. To turn it on:
 
