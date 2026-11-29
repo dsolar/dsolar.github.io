@@ -71,6 +71,8 @@
     ".hubswitch a img.hs-logo{width:22px;height:22px;flex:none;object-fit:contain;display:block;margin:-2px 0}" +
     ".hubswitch a[aria-current=page] img.hs-logo{background:#fff;border-radius:6px;padding:2px;box-sizing:border-box}" +
     ".hubswitch a:focus-visible{outline:2px solid var(--ink,#0E1621);outline-offset:2px}" +
+    // dark: the tabs you're not on were slate on navy, hard to read (the site's theme script points this at the choice)
+    "@media (prefers-color-scheme: dark){.hubswitch a{color:#B4C0CE!important}.hubswitch a:hover{background:#12284A;color:#fff!important}.hubswitch a[aria-current=page]{color:#fff!important}.hubswitch a:not([aria-current=page]) img.hs-logo{background:rgba(255,255,255,.92);border-radius:6px;padding:2px;box-sizing:border-box}}" +
     ".hubswitch .hs-sep{flex:none;width:1px;height:24px;background:var(--rule,#e1e5eb);margin:0 8px}" +
     // phones: a page's intro paragraph folds to two lines (tap to read it all)
     "@media (max-width:640px){.hubswitch .hs-in{min-height:52px;gap:2px}.hubswitch a{padding:8px 12px;font-size:14px}" +
