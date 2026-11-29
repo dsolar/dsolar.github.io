@@ -1394,7 +1394,8 @@
           <p class="ps">Everyone gets a team in every sport.</p></div>
         <ul class="cl-how ps"><li><b>Each sport is its own league.</b> It starts as head to head with a snake draft, and drafts when you open its draft room.</li>
           <li><b>One overall table.</b> With 10 managers, first place in a sport is worth 10 points, second 9, and so on down to 1. Most points across the sports wins.</li>
-          <li><b>One invite.</b> A friend who opens it gets a team in every sport.</li></ul>
+          <li><b>One invite.</b> A friend who opens it gets a team in every sport.</li>
+          <li><b>Trades across sports.</b> Each sport trades on its own, and two managers can also swap players in different sports as one deal.</li></ul>
         <p id="c-why" class="cl-why" role="alert">${esc(clubForm.why)}</p>
         <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn go" type="submit"${busy ? " disabled" : ""}>${busy ? "Making the leagues…" : "Make the leagues"}</button><button type="button" class="btn" data-a="list">Cancel</button></div>
       </div></form></div>`;
