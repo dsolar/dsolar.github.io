@@ -115,6 +115,9 @@ test("MLB trade builder: three teams get a grade each, a player can be sent to e
     assert.notDeepEqual(gets(), before, "sending him to the third team changes who gets what");
     assert.equal(gets()[1], "$0.0M", "the second team now takes in nothing");
     assert.doesNotMatch(g(), /Sox comes|Sox wins/);
+    // a link that lists a player under a team he isn't on (he's been traded since) drops him
+    await h.go("#/trade?ta=BOS&a=" + idA + "&tb=LAD");
+    assert.equal(view.querySelectorAll(".side")[0].querySelectorAll(".rlist [data-rm]").length, 0, "a Yankee isn't listed as a Red Sox player");
     assert.deepEqual(h.errs, []);
   } finally { h.w.close(); }
 });
