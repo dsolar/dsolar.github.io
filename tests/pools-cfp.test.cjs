@@ -72,7 +72,7 @@ test("after the lock: everyone's champion shows in the standings and the games v
     if (!app.querySelector(".pl-st")) await tab(app, "Standings");
     const rows = [...app.querySelectorAll(".pl-st tbody tr")];
     assert.equal(rows.length, 2);
-    assert.match(rows[0].textContent, /David/); assert.equal(rows[0].cells[2].textContent, "1"); assert.equal(rows[0].cells[3].textContent, "9", "max: 1 won, 8 still live");
+    assert.match(rows[0].textContent, /David/); assert.equal(rows[0].cells[2].querySelector("b").textContent, "1"); assert.equal(rows[0].cells[2].querySelector("small").textContent, "Leader"); assert.equal(rows[0].cells[3].textContent, "9", "max: 1 won, 8 still live");
     const short = (id) => HUB.teams.find((t) => t.id === id).short;
     assert.ok(rows[1].textContent.includes(short(SEEDS[1])), "Mike's champion shows after the lock");
     await tab(app, "Scores");

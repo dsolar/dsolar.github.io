@@ -662,7 +662,7 @@
       return `<td class="pl-c ${c.win ? "win" : c.loss ? "loss" : ""}" title="${name(c.team)}">${logo(c.team, 20)}<span>${esc(team(c.team).ab || "")}</span></td>`;
     };
     return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th>Entry</th><th>Status</th><th class="r" title="Combined seeds of winning picks: the tiebreaker">Seeds</th>${S.days.map((d) => `<th class="pl-c" title="${dayName(d.day)}">D${d.n}</th>`).join("")}</tr></thead><tbody>
-      ${S.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="nm"><b>${esc(r.name)}</b></td><td>${r.winner ? `<span class="tag win">${S.winners.length > 1 ? "Split" : "Winner"}</span>` : r.alive ? `<span class="tag">Alive</span>` : `<span class="tag loss">Out day ${r.out}</span>`}</td><td class="r num ps">${r.seeds || ""}</td>${S.days.map((d) => cell(r.cells[d.n])).join("")}</tr>`).join("")}
+      ${S.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="nm">${who(r)}</td><td>${r.winner ? `<span class="tag win">${S.winners.length > 1 ? "Split" : "Winner"}</span>` : r.alive ? `<span class="tag">Alive</span>` : `<span class="tag loss">Out day ${r.out}</span>`}</td><td class="r num ps">${r.seeds || ""}</td>${S.days.map((d) => cell(r.cells[d.n])).join("")}</tr>`).join("")}
       </tbody></table></div></div><p class="ps">${S.rows.filter((r) => r.alive).length} of ${S.rows.length} still alive. A dot is a pick that shows at tip-off. Seeds, the combined seeds of winning picks, breaks ties.</p>`;
   }
 
@@ -744,7 +744,7 @@
       return `<td class="pl-c ${c.win ? "win" : c.loss ? "loss" : ""}" title="${nflName(c.team)}${c.tie ? " (tie)" : ""}">${nflLogo(c.team, 20)}<span>${esc(c.team)}</span></td>`;
     };
     return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th>Entry</th><th>Status</th><th class="r" title="Winning picks">W</th>${S.weeks.map((w) => `<th class="pl-c" title="${weekDates(w)}">W${w.week}</th>`).join("")}</tr></thead><tbody>
-      ${S.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="nm"><b>${esc(r.name)}</b></td><td>${r.winner ? `<span class="tag win">${S.winners.length > 1 ? "Split" : "Winner"}</span>` : r.alive ? `<span class="tag">Alive</span>` : `<span class="tag loss">Out week ${r.out}</span>`}</td><td class="r num ps">${r.wins || ""}</td>${S.weeks.map((w) => cell(r.cells[w.week])).join("")}</tr>`).join("")}
+      ${S.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="nm">${who(r)}</td><td>${r.winner ? `<span class="tag win">${S.winners.length > 1 ? "Split" : "Winner"}</span>` : r.alive ? `<span class="tag">Alive</span>` : `<span class="tag loss">Out week ${r.out}</span>`}</td><td class="r num ps">${r.wins || ""}</td>${S.weeks.map((w) => cell(r.cells[w.week])).join("")}</tr>`).join("")}
       </tbody></table></div></div><p class="ps">${S.rows.filter((r) => r.alive).length} of ${S.rows.length} still alive. A dot is a pick that shows at kickoff.</p>`;
   }
 
@@ -853,8 +853,8 @@
   }
   function bowlTable(b) {
     const B = P.bowls(b, Date.now()), tbOpen = b.lock && Date.now() >= Date.parse(b.lock);
-    return bowlWin(b, B) + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Right and wrong picks">W-L</th><th class="r" title="Points still possible">Max</th><th class="r pl-hide-s" title="Title game total points guess">TB</th></tr></thead><tbody>
-      ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm"><b>${esc(r.name)}</b>${r.hidden ? "" : !r.picked ? `<small class="ps"> no picks yet</small>` : r.picked < B.n ? `<small class="ps"> ${r.picked} of ${B.n} picked</small>` : ""}</td><td class="r num"><b>${r.points}</b></td><td class="r num ps">${r.right}-${r.wrong}</td><td class="r num ps">${r.max}</td><td class="r num ps pl-hide-s">${tbOpen || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
+    return bowlWin(b, B) + standTop(B.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Right and wrong picks">W-L</th><th class="r" title="Points still possible">Max</th><th class="r pl-hide-s" title="Title game total points guess">TB</th></tr></thead><tbody>
+      ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm">${who(r)}${r.hidden ? "" : !r.picked ? `<small class="ps"> no picks yet</small>` : r.picked < B.n ? `<small class="ps"> ${r.picked} of ${B.n} picked</small>` : ""}</td>${ptsCell(r.points, B.rows, "points")}<td class="r num ps">${r.right}-${r.wrong}</td><td class="r num ps">${r.max}</td><td class="r num ps pl-hide-s">${tbOpen || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
       </tbody></table></div></div><p class="ps">A right pick scores its confidence number. Max is what an entry could still reach. Everyone's pick shows at each game's kickoff.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</p>`;
   }
 
@@ -905,8 +905,8 @@
   }
   function propsTable(b) {
     const PR = P.props(b, Date.now()), lock = b.lock && Date.now() >= Date.parse(b.lock);
-    return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r">Right</th><th class="r" title="Points still possible">Max</th><th class="r pl-hide-s" title="Total points guess">TB</th></tr></thead><tbody>
-      ${PR.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm"><b>${esc(r.name)}</b>${r.me && !lock && r.picked < PR.sheet.length ? `<small class="ps"> ${r.picked} of ${PR.sheet.length} answered</small>` : ""}</td><td class="r num"><b>${r.points}</b></td><td class="r num ps">${r.right}</td><td class="r num ps">${lock ? r.max : ""}</td><td class="r num ps pl-hide-s">${r.tb != null ? r.tb : ""}</td></tr>`).join("")}
+    return standTop(PR.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r">Right</th><th class="r" title="Points still possible">Max</th><th class="r pl-hide-s" title="Total points guess">TB</th></tr></thead><tbody>
+      ${PR.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm">${who(r)}${r.me && !lock && r.picked < PR.sheet.length ? `<small class="ps"> ${r.picked} of ${PR.sheet.length} answered</small>` : ""}</td>${ptsCell(r.points, PR.rows, "points")}<td class="r num ps">${r.right}</td><td class="r num ps">${lock ? r.max : ""}</td><td class="r num ps pl-hide-s">${r.tb != null ? r.tb : ""}</td></tr>`).join("")}
       </tbody></table></div></div><p class="ps">A right answer scores its points. ${PR.graded} of ${PR.sheet.length} questions answered so far. Ties go to the closest guess at the total points${PR.total != null ? `; the game totaled ${PR.total}` : ""}.</p>`;
   }
   // the owner's sheet editor (Settings), until kickoff
@@ -977,8 +977,8 @@
   function oscTable(b) {
     if (!b.ballot) return `<div class="pl-note">The ballot didn't load. Reload the page to try again.</div>`;
     const O = P.oscars(b, Date.now()), lk = oscLock(b), lock = lk && Date.now() >= Date.parse(lk);
-    return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r">Right</th><th class="r" title="Points still possible">Max</th><th class="r pl-hide-s" title="Show length guess, in minutes">TB</th></tr></thead><tbody>
-      ${O.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm"><b>${esc(r.name)}</b>${!lock && r.picked < O.cats.length && (r.me || r.picked) ? `<small class="ps"> ${r.picked} of ${O.cats.length} picked</small>` : ""}</td><td class="r num"><b>${r.points}</b></td><td class="r num ps">${r.right}</td><td class="r num ps">${lock ? r.max : ""}</td><td class="r num ps pl-hide-s">${lock && r.tb != null ? r.tb : ""}</td></tr>`).join("")}
+    return standTop(O.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r">Right</th><th class="r" title="Points still possible">Max</th><th class="r pl-hide-s" title="Show length guess, in minutes">TB</th></tr></thead><tbody>
+      ${O.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm">${who(r)}${!lock && r.picked < O.cats.length && (r.me || r.picked) ? `<small class="ps"> ${r.picked} of ${O.cats.length} picked</small>` : ""}</td>${ptsCell(r.points, O.rows, "points")}<td class="r num ps">${r.right}</td><td class="r num ps">${lock ? r.max : ""}</td><td class="r num ps pl-hide-s">${lock && r.tb != null ? r.tb : ""}</td></tr>`).join("")}
       </tbody></table></div></div><p class="ps">${O.graded} of ${O.cats.length} categories announced. Ties go to the closest guess at how long the show runs${O.runtime != null ? `; it ran ${O.runtime} minutes` : ""}.</p>`;
   }
 
@@ -1070,8 +1070,8 @@
   }
   function mfTable(b) {
     const X = P.mmff(b, mfStats(b)), rs = [1, 2, 3, 4, 5, 6].filter((r) => mfRoundGames(b, r).length);
-    return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th>${rs.map((r) => `<th class="r pl-hide-s">${esc(P.MMFF_ROUND[r].replace("Round of ", "R"))}</th>`).join("")}<th class="r" title="Players used">Used</th></tr></thead><tbody>
-      ${X.rows.map((x) => `<tr class="${x.me ? "me" : ""}"><td class="r num">${x.place}</td><td class="nm"><b>${esc(x.name)}</b></td><td class="r num"><b>${x.total}</b></td>${rs.map((r) => `<td class="r num ps pl-hide-s">${x.rounds[r] && x.rounds[r].pts != null ? x.rounds[r].pts : ""}</td>`).join("")}<td class="r num ps">${Object.keys(x.used).length}</td></tr>`).join("")}
+    return standTop(X.rows, "total") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th>${rs.map((r) => `<th class="r pl-hide-s">${esc(P.MMFF_ROUND[r].replace("Round of ", "R"))}</th>`).join("")}<th class="r" title="Players used">Used</th></tr></thead><tbody>
+      ${X.rows.map((x) => `<tr class="${x.me ? "me" : ""}"><td class="r num">${x.place}</td><td class="nm">${who(x)}</td>${ptsCell(x.total, X.rows, "total")}${rs.map((r) => `<td class="r num ps pl-hide-s">${x.rounds[r] && x.rounds[r].pts != null ? x.rounds[r].pts : ""}</td>`).join("")}<td class="r num ps">${Object.keys(x.used).length}</td></tr>`).join("")}
       </tbody></table></div></div><p class="ps">Points: 1 a point, 1.2 a rebound, 1.5 an assist, 3 a steal or block, minus 1 a turnover, from ESPN's box scores.</p>`;
   }
 
@@ -1127,8 +1127,8 @@
   }
   function bkTable(b) {
     const B = P.mmBracket(b, Date.now()), lock = b.fiveLock && Date.now() >= Date.parse(b.fiveLock);
-    return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Points still possible">Max</th><th>Champion</th><th class="r pl-hide-s" title="Title game total points guess">TB</th></tr></thead><tbody>
-      ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}${lock ? " pl-click" : ""}"${lock ? ` data-bkview="${esc(r.id)}" tabindex="0" title="See ${esc(r.name)}'s bracket"` : ""}><td class="r num">${r.place}</td><td class="nm"><b>${esc(r.name)}</b>${r.me && r.picked < 63 && !lock ? `<small class="ps"> ${r.picked} of 63 picked</small>` : ""}</td><td class="r num"><b>${r.points}</b></td><td class="r num ps">${r.max}</td>
+    return standTop(B.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Points still possible">Max</th><th>Champion</th><th class="r pl-hide-s" title="Title game total points guess">TB</th></tr></thead><tbody>
+      ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}${lock ? " pl-click" : ""}"${lock ? ` data-bkview="${esc(r.id)}" tabindex="0" title="See ${esc(r.name)}'s bracket"` : ""}><td class="r num">${r.place}</td><td class="nm">${who(r)}${r.me && r.picked < 63 && !lock ? `<small class="ps"> ${r.picked} of 63 picked</small>` : ""}</td>${ptsCell(r.points, B.rows, "points")}<td class="r num ps">${r.max}</td>
         <td class="pl-bkchc">${r.champ ? `${logo(r.champ, 18)}<span>${name(r.champ)}</span>${B.out[r.champ] ? ` <small class="ps">out</small>` : ""}` : `<span class="ps">${!r.me && !lock ? "Shows at the first tip" : "None yet"}</span>`}</td><td class="r num ps pl-hide-s">${r.tb != null ? r.tb : ""}</td></tr>`).join("")}
       </tbody></table></div></div><p class="ps">Points by round: 10, 20, 40, 80, 160 and 320. Max is what an entry could still reach. Everyone's bracket shows at the first Round of 64 tip${lock ? "; tap a row to see one" : ""}.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</p>`;
   }
@@ -1166,8 +1166,8 @@
   }
   function brTable(b) {
     const R = P.nflpo(b, Date.now()), locked = b.lock && Date.now() >= Date.parse(b.lock);
-    return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Points still possible">Max</th><th>Champion</th><th class="r pl-hide-s" title="Super Bowl total points guess">TB</th></tr></thead><tbody>
-      ${R.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${locked ? r.place : ""}</td><td class="nm"><b>${esc(r.name)}</b>${!r.picked ? `<small class="ps"> no bracket yet</small>` : ""}</td><td class="r num"><b>${r.points}</b></td><td class="r num ps">${locked ? r.max : ""}</td><td>${r.champ ? `${nflLogo(r.champ, 18)} ${nflName(r.champ)}` : (locked || r.me ? "" : `<span class="ps">Shows at lock</span>`)}</td><td class="r num ps pl-hide-s">${locked || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
+    return standTop(R.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Points still possible">Max</th><th>Champion</th><th class="r pl-hide-s" title="Super Bowl total points guess">TB</th></tr></thead><tbody>
+      ${R.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${locked ? r.place : ""}</td><td class="nm">${who(r)}${!r.picked ? `<small class="ps"> no bracket yet</small>` : ""}</td>${ptsCell(r.points, R.rows, "points")}<td class="r num ps">${locked ? r.max : ""}</td><td>${r.champ ? `${nflLogo(r.champ, 18)} ${nflName(r.champ)}` : (locked || r.me ? "" : `<span class="ps">Shows at lock</span>`)}</td><td class="r num ps pl-hide-s">${locked || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
       </tbody></table></div></div><p class="ps">${locked ? "Each round a team wins that you picked scores 1, 2, 4 or 8. Max is what an entry could still reach." : "Everyone's bracket shows at the first Wild Card kickoff."}</p>`;
   }
 
@@ -1202,10 +1202,31 @@
   }
   function cfpTable(b) {
     const R = P.cfpo(b, Date.now()), locked = b.lock && Date.now() >= Date.parse(b.lock);
-    return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Points still possible">Max</th><th>Champion</th><th class="r pl-hide-s" title="Title game total points">TB</th></tr></thead><tbody>
-      ${R.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${locked ? r.place : ""}</td><td class="nm"><b>${esc(r.name)}</b>${!r.picked && (locked || r.me) ? `<small class="ps"> no bracket yet</small>` : ""}</td><td class="r num"><b>${r.points}</b></td><td class="r num">${r.max}</td><td>${r.champ && (locked || r.me) ? `<span class="row" style="gap:6px">${cfbLogo(r.champ, 18)}${cfpN(r.champ)}</span>` : `<span class="ps">${r.picked && !locked ? "Hidden till the lock" : "-"}</span>`}</td><td class="r num pl-hide-s">${r.tb != null && (locked || r.me) ? r.tb : ""}</td></tr>`).join("")}
+    return standTop(R.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Points still possible">Max</th><th>Champion</th><th class="r pl-hide-s" title="Title game total points">TB</th></tr></thead><tbody>
+      ${R.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${locked ? r.place : ""}</td><td class="nm">${who(r)}${!r.picked && (locked || r.me) ? `<small class="ps"> no bracket yet</small>` : ""}</td>${ptsCell(r.points, R.rows, "points")}<td class="r num">${r.max}</td><td>${r.champ && (locked || r.me) ? `<span class="row" style="gap:6px">${cfbLogo(r.champ, 18)}${cfpN(r.champ)}</span>` : `<span class="ps">${r.picked && !locked ? "Hidden till the lock" : "-"}</span>`}</td><td class="r num pl-hide-s">${r.tb != null && (locked || r.me) ? r.tb : ""}</td></tr>`).join("")}
       </tbody></table></div></div><p class="ps">${locked ? "Each round a team wins that you picked scores 1, 2, 4 or 8. Max is what an entry could still reach." : "Everyone's bracket shows at the first kickoff."}</p>`;
   }
+
+  // ---------- standings: the same entry cell, points cell and "where you stand" line in every game ----------
+  const AV = ["#3B6FF0", "#C2410C", "#10A36B", "#7C4DDB", "#C8102E", "#168AA4", "#B88A14", "#D6336C"];
+  const who = (r) => {
+    const nm = String(r.name || ""), w = nm.trim().split(/\s+/), ini = (w.length > 1 ? w[0][0] + w[w.length - 1][0] : nm.trim().slice(0, 2)).toUpperCase();
+    let h = 0; for (const ch of String(r.id || nm)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return `<span class="pl-av${r.me ? " me" : ""}" style="--av:${AV[h % AV.length]}" aria-hidden="true">${esc(ini)}</span><b>${esc(nm)}</b>${r.me ? ` <span class="pl-you">You</span>` : ""}`;
+  };
+  const num1 = (v) => (Math.round(v * 10) / 10).toString();
+  const leadOf = (rows, key) => Math.max(0, ...rows.map((x) => +x[key] || 0));
+  // points, with how far back of the leader (once anyone has scored)
+  const ptsCell = (v, rows, key) => { const lead = leadOf(rows, key), back = lead - (+v || 0); return `<td class="r num pl-pts"><b>${v}</b>${lead > 0 && rows.length > 1 ? `<small>${back > 0 ? "-" + num1(back) : "Leader"}</small>` : ""}</td>`; };
+  const standTop = (rows, key) => {
+    const mine = rows.find((r) => r.me), lead = leadOf(rows, key);
+    if (!mine || lead <= 0 || rows.length < 2) return "";
+    const v = +mine[key] || 0, top = rows.filter((r) => (+r[key] || 0) === lead), place = rows.filter((r) => (+r[key] || 0) > v).length + 1;
+    const next = Math.max(0, ...rows.filter((r) => !r.me).map((r) => +r[key] || 0));
+    const txt = v === lead ? (top.length > 1 ? `You're tied for the lead with ${top.filter((r) => !r.me).slice(0, 2).map((r) => esc(r.name)).join(" and ")}${top.length > 3 ? " and others" : ""}` : `You lead by ${num1(lead - next)}`)
+      : `You're ${P.ord(place)} of ${rows.length}, ${num1(lead - v)} back of ${esc(top[0].name)}${top.length > 1 ? " and " + (top.length - 1) + " more" : ""}`;
+    return `<p class="pl-where"><b>${txt}.</b></p>`;
+  };
 
   // ---------- NFL playoff fantasy ----------
   const RNAME = { 1: "Wild Card", 2: "Divisional", 3: "Conference", 4: "Super Bowl" };
@@ -1421,8 +1442,8 @@
   }
   function ffTable(b) {
     const F = P.nflff(b, st.ffs);
-    return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th>${[1, 2, 3, 4].map((r) => `<th class="r" title="${RNAME[r]}">${["", "WC", "Div", "Conf", "SB"][r]}</th>`).join("")}<th class="r">Total</th></tr></thead><tbody>
-      ${F.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm"><b>${esc(r.name)}</b></td>${[1, 2, 3, 4].map((x) => `<td class="r num ps">${r.rounds[x].pts != null ? r.rounds[x].pts : ""}</td>`).join("")}<td class="r num"><b>${r.total}</b></td></tr>`).join("")}
+    return standTop(F.rows, "total") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th>${[1, 2, 3, 4].map((r) => `<th class="r" title="${RNAME[r]}">${["", "WC", "Div", "Conf", "SB"][r]}</th>`).join("")}<th class="r">Total</th></tr></thead><tbody>
+      ${F.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm">${who(r)}</td>${[1, 2, 3, 4].map((x) => `<td class="r num ps">${r.rounds[x].pts != null ? r.rounds[x].pts : ""}</td>`).join("")}${ptsCell(r.total, F.rows, "total")}</tr>`).join("")}
       </tbody></table></div></div><p class="ps">Each player shows to everyone at his kickoff. Points are ${FF_SL[ffSi(b)]}.</p>`;
   }
 
@@ -1454,8 +1475,8 @@
   const fiveChips = (teams) => `<div class="pl-chips">${teams.map((t) => t.hidden ? `<span class="pl-chip hid">Picked</span>` : `<span class="pl-chip ${t.alive ? "" : "out"}">${logo(t.team, 20)}${seedTag(t.seed)}${name(t.team)}<b>${t.pts}</b></span>`).join("")}</div>`;
   function fiveTable(b) {
     const F = P.five(b, Date.now());
-    return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r" title="Points">Pts</th><th class="r" title="Points still possible">Max</th><th class="r" title="Combined seeds: the first tiebreaker">Seeds</th><th class="pl-hide-s">Teams</th></tr></thead><tbody>
-      ${F.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${F.locked ? r.place : ""}</td><td class="nm"><b>${esc(r.name)}</b>${!r.picked ? `<small class="ps"> no picks yet</small>` : ""}${r.teams.length ? `<div class="pl-only-s">${fiveChips(r.teams)}</div>` : ""}</td><td class="r num"><b>${r.points}</b></td><td class="r num ps">${F.locked ? r.max : ""}</td><td class="r num ps">${F.locked && r.picked ? r.seeds : ""}</td><td class="pl-hide-s">${r.teams.length ? fiveChips(r.teams) : ""}</td></tr>`).join("")}
+    return standTop(F.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r" title="Points">Pts</th><th class="r" title="Points still possible">Max</th><th class="r" title="Combined seeds: the first tiebreaker">Seeds</th><th class="pl-hide-s">Teams</th></tr></thead><tbody>
+      ${F.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${F.locked ? r.place : ""}</td><td class="nm">${who(r)}${!r.picked ? `<small class="ps"> no picks yet</small>` : ""}${r.teams.length ? `<div class="pl-only-s">${fiveChips(r.teams)}</div>` : ""}</td>${ptsCell(r.points, F.rows, "points")}<td class="r num ps">${F.locked ? r.max : ""}</td><td class="r num ps">${F.locked && r.picked ? r.seeds : ""}</td><td class="pl-hide-s">${r.teams.length ? fiveChips(r.teams) : ""}</td></tr>`).join("")}
       </tbody></table></div></div><p class="ps">${F.locked ? "Wins score 1, 2, 4, 8, 16, 32 by round. Max is what an entry could still reach if its teams keep winning. Ties go to higher seeds, then the deepest run." : `Everyone's teams show when the first round tips off (${tipTime(F.lock || Date.now())}).`}</p>`;
   }
 
@@ -1670,7 +1691,7 @@
     const S = P.squares(b, Date.now());
     if (!S.people.length) return `<div class="pl-note"><b>No squares claimed yet.</b> Share the invite link and the board fills up.</div>`;
     return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th>Name</th><th class="r">Squares</th><th>Won</th>${S.pot != null ? `<th class="r">Share</th>` : ""}</tr></thead><tbody>
-      ${S.people.map((x) => `<tr class="${x.mine ? "me" : ""}"><td class="nm"><b>${esc(x.name)}</b></td><td class="r num">${x.squares}</td><td>${x.wins.length ? x.wins.map((w) => `<span class="tag win">${esc(w)}</span>`).join(" ") : `<span class="ps">${S.periods.length ? "Not yet" : ""}</span>`}</td>${S.pot != null ? `<td class="r num">${x.amount ? money(x.amount) : ""}</td>` : ""}</tr>`).join("")}
+      ${S.people.map((x) => `<tr class="${x.mine ? "me" : ""}"><td class="nm">${who({ name: x.name, me: x.mine })}</td><td class="r num">${x.squares}</td><td>${x.wins.length ? x.wins.map((w) => `<span class="tag win">${esc(w)}</span>`).join(" ") : `<span class="ps">${S.periods.length ? "Not yet" : ""}</span>`}</td>${S.pot != null ? `<td class="r num">${x.amount ? money(x.amount) : ""}</td>` : ""}</tr>`).join("")}
       </tbody></table></div></div><p class="ps">${S.claimed} of 100 squares taken.${S.pot != null ? ` ${money(S.pot)} in the pot: ${S.pay.map((v, k) => `${PSHORT[k]} ${v}%`).join(", ")}.` : ""}</p>`;
   }
 

@@ -145,3 +145,29 @@ test("bowl pool settings: the recap line has nobody going out, and the next-game
 test("the calendar's first bowl is the first game the pool covers (Dec 15, not the FCS Celebration Bowl's Dec 12)", () => {
   assert.match(src("fantasy-kit/pools.js"), /bowlsSet: "2026-12-06", bowls: "2026-12-15", cfpR1: "2026-12-18"/);
 });
+
+test("standings: an initials disc and You on your row, the gap to the leader under the points, and where you stand above the table", async () => {
+  const { w, errs } = await boot(Date.parse("2026-12-23T12:00:00Z"), "standings");
+  try {
+    const d = w.document, rows = [...d.querySelectorAll(".pl-st tbody tr")];
+    assert.equal(rows.length, 2);
+    const mine = rows.find((r) => r.classList.contains("me")), other = rows.find((r) => !r.classList.contains("me"));
+    assert.equal(mine.querySelector(".pl-av.me").textContent, "DA"); assert.equal(mine.querySelector(".pl-you").textContent, "You");
+    assert.equal(other.querySelector(".pl-av").textContent, "MI"); assert.ok(!other.querySelector(".pl-you"));
+    // David took the three winners at 6, 5 and 4: 15 points to Mike's 0
+    assert.equal(mine.querySelector(".pl-pts b").textContent, "15"); assert.equal(mine.querySelector(".pl-pts small").textContent, "Leader");
+    assert.equal(other.querySelector(".pl-pts small").textContent, "-15");
+    assert.equal(d.querySelector(".pl-where").textContent, "You lead by 15.");
+    assert.deepEqual(errs, []);
+  } finally { w.close(); }
+});
+
+test("standings before anything has scored: no gap, no line above the table", async () => {
+  const { w, errs } = await boot(Date.parse("2026-12-10T12:00:00Z"), "standings");
+  try {
+    const d = w.document;
+    assert.ok(d.querySelector(".pl-st .pl-av"), "the discs are there from the start");
+    assert.ok(!d.querySelector(".pl-pts small") && !d.querySelector(".pl-where"));
+    assert.deepEqual(errs, []);
+  } finally { w.close(); }
+});

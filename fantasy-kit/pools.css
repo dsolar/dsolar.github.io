@@ -1350,3 +1350,11 @@ html{overflow-x:clip}
 .pl-ffg-t{display:flex;align-items:center;gap:6px;font-size:14px}
 .pl-ffg-t i{font-style:normal;color:var(--muted);font-size:12px;margin:0 2px}
 .pl-ffg-c{display:flex;flex-wrap:wrap;gap:5px}
+/* standings, every game: an initials disc by each entry, "You" on yours, points with the gap to the leader under them,
+   and one line above the table saying where you stand */
+.pl-av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--av) 16%,var(--surface));color:var(--av);font-size:10.5px;font-weight:850;letter-spacing:.02em;margin-right:8px;vertical-align:middle}
+.pl-av.me{background:var(--av);color:#fff}
+.pl-you{font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-left:4px;vertical-align:middle}
+.pl-st td.pl-pts b{display:block;font-size:15px;line-height:1.15}
+.pl-st td.pl-pts small{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}
+.pl-where{margin:2px 0 10px;font-size:15px}
