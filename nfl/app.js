@@ -761,7 +761,7 @@
     html += '<div class="gmgrid">';
     html += card("Your moves", '<a href="' + href("team/" + code, Object.assign({}, q, { v: "plan" })) + '">edit in the planner</a>', L.user.map(function (mv) { var p = W.byId[mv.id]; return p ? row(p, esc(moveTitle(mv))) : ""; }).join(""));
     html += card("Cut", "the model's likely cap casualties", L.cuts.map(function (x) { return row(x.p, '<b class="pos">' + sm(x.save) + "</b> <small>" + m(x.dead || 0) + " dead</small>"); }).join(""));
-    html += card("Restructured", "to get under the cap: salary turned into bonus, paid back in later years", L.restructured.map(function (x) { return row(x.p, '<b class="pos">' + sm(x.save) + "</b> <small>" + m(x.later || 0) + " later</small>"); }).join(""));
+    html += card("Restructured", "to get under the cap, paid back later", L.restructured.map(function (x) { return row(x.p, '<b class="pos">' + sm(x.save) + "</b> <small>" + m(x.later || 0) + " later</small>"); }).join(""));
     html += card("Tagged", "franchise tag, one year", L.tagged.map(function (x) { return row(x.p, m(x.amount)); }).join(""));
     html += card("Re-signed", "starters worth at least 85% of their market", L.resigned.map(function (x) { return row(x.p, dealCell(x.est)); }).join(""));
     html += card("Let walk", "starters the model wouldn't pay", L.walked.map(function (x) { return row(x.p, '<small class="note">market ' + m(x.est.apy) + "/yr</small>"); }).join(""));

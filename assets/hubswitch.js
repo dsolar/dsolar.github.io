@@ -67,6 +67,9 @@
     ".hubswitch a:hover{background:#ECEFF3;color:#0E1621!important}" +
     ".hubswitch a[aria-current=page]{background:var(--sp);color:#fff!important;box-shadow:0 4px 14px -6px var(--sp)}" +
     ".hubswitch a[aria-current=page] svg{color:#fff!important}" +
+    // the pro leagues' logos (as in Draft Lab's sport bar); on the filled tab the logo sits on a white chip so it reads
+    ".hubswitch a img.hs-logo{width:22px;height:22px;flex:none;object-fit:contain;display:block;margin:-2px 0}" +
+    ".hubswitch a[aria-current=page] img.hs-logo{background:#fff;border-radius:6px;padding:2px;box-sizing:border-box}" +
     ".hubswitch a:focus-visible{outline:2px solid var(--ink,#0E1621);outline-offset:2px}" +
     ".hubswitch .hs-sep{flex:none;width:1px;height:24px;background:var(--rule,#e1e5eb);margin:0 8px}" +
     // phones: a page's intro paragraph folds to two lines (tap to read it all)
@@ -80,8 +83,20 @@
   // the sport icons, the same drawings as Draft Lab's (fantasy-kit/sport-art.js), inline so no page's own icons get in the way
   var ICON = {"star": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z\"/></svg>", "mlb": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M6.2 5.2c2.2 1.9 3.2 4.2 3.2 6.8s-1 4.9-3.2 6.8M17.8 5.2c-2.2 1.9-3.2 4.2-3.2 6.8s1 4.9 3.2 6.8\"/><path d=\"M8.2 8l1.5-.6M9 11l1.6-.2M9 14l1.6.3M15.8 8l-1.5-.6M15 11l-1.6-.2M15 14l-1.6.3\" stroke-width=\"1.4\"/></svg>", "nba": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3v18M3 12h18M5.6 5.6c2.4 2.2 3.4 4 3.4 6.4s-1 4.2-3.4 6.4M18.4 5.6c-2.4 2.2-3.4 4-3.4 6.4s1 4.2 3.4 6.4\"/></svg>", "nfl": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.2 19.8C2.6 14 5 8.4 8.7 5.8 11.6 3.7 16 3.3 19.8 4.2c1.6 5.8-.8 11.4-4.5 14-2.9 2.1-7.3 2.5-11.1 1.6z\"/><path d=\"M9 15l6-6M10.5 10.5l1.5 1.5M12 9l1.5 1.5M9 12l1.5 1.5M5 14.5l4.5 4.5M14.5 5l4.5 4.5\"/></svg>", "nhl": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m7 3 4 11 8-3 2 5-10 4a4 4 0 0 1-5-2L2 7\"/><ellipse cx=\"17\" cy=\"5\" rx=\"3.5\" ry=\"1.5\"/><path d=\"M13.5 5v2c0 2 7 2 7 0V5\"/></svg>", "cbb": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"9\" rx=\"1.5\"/><rect x=\"9\" y=\"7\" width=\"6\" height=\"5\"/><path d=\"M7 12h10M8 12l1.5 9M16 12l-1.5 9M9 15h6M9.6 18h4.8M11 12l-.5 9M13 12l.5 9\"/></svg>", "cfb": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3\"/><path d=\"M12 13v8M9 21h6\"/></svg>"};
   var ART = { mine: "star", mlb: "mlb", nba: "nba", nfl: "nfl", nhl: "nhl", cbb: "cbb", cfb: "cfb" };
+  // The four pro leagues show their league logo, the same one Draft Lab's sport bar shows (fantasy-kit/sports.js
+  // leagueLogo); college and My teams keep the drawing, and so does a pro league whose logo won't load.
+  var LOGO = { nba: 1, nfl: 1, nhl: 1, mlb: 1 };
   function icons() {
-    Array.prototype.forEach.call(nav.querySelectorAll("a[data-hub]"), function (a) { if (!a.querySelector("svg")) a.insertAdjacentHTML("afterbegin", ICON[ART[a.dataset.hub]]); });
+    Array.prototype.forEach.call(nav.querySelectorAll("a[data-hub]"), function (a) {
+      if (a.querySelector("svg,img.hs-logo")) return;
+      var k = a.dataset.hub;
+      if (!LOGO[k]) { a.insertAdjacentHTML("afterbegin", ICON[ART[k]]); return; }
+      var img = document.createElement("img");
+      img.className = "hs-logo"; img.alt = ""; img.setAttribute("aria-hidden", "true"); img.width = 22; img.height = 22;
+      img.onerror = function () { img.insertAdjacentHTML("afterend", ICON[ART[k]]); img.remove(); };
+      img.src = "https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/" + k + ".png&w=64&h=64";
+      a.insertBefore(img, a.firstChild);
+    });
   }
 
   document.addEventListener("click", function (e) {

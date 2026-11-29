@@ -454,7 +454,8 @@ article.wg .wgt img,article.wg .wgt .lg,article.gm .gt img{flex:none}
 .statline{display:flex;flex-wrap:wrap;gap:6px 22px;margin:2px 0 16px;font-size:14px;color:var(--muted)}
 .statline b{font:700 22px/1 var(--cond);color:var(--ink);margin-right:3px;font-variant-numeric:tabular-nums}
 /* Trade builder, three teams: where each player goes (mlb/app.js tradePage) */
-.tdest{display:inline-flex;align-items:center;gap:3px;flex:none}
+.rlist li:has(.tdest){flex-wrap:wrap;row-gap:6px}
+.tdest{display:inline-flex;align-items:center;gap:3px;order:9;flex:0 0 100%;padding-left:36px}
 .tdest i{font-style:normal;font-size:11px;color:var(--faint);margin-right:1px}
 .tdest button{font:700 11px/1 var(--body);letter-spacing:.03em;padding:5px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--muted);cursor:pointer}
 .tdest button.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
