@@ -405,7 +405,7 @@
     const shown = st.sport ? sports.filter((sp) => sp.k === st.sport) : sports;
     const gameRow = (gm) => {
       const act = gm.href ? `<a class="btn go sm" href="${gm.href}">${esc(gm.cta)}</a>` : `<button type="button" class="btn go sm" data-make="${gm.key}">Make a pool</button>`;
-      return `<li><span class="pl-dg-ic">${ICON[gm.key]}</span><div class="pl-dg-t"><div class="pl-dg-h"><b>${SLUG[gm.key] && !gm.href ? `<a href="${gameUrl(gm.key)}">${esc(gm.name)}</a>` : esc(gm.name)}</b><span class="pl-dg-st${gm.isLive ? " on" : ""}">${esc(stateOf(gm))}</span></div><p>${esc(gm.tag)}</p>
+      return `<li><span class="pl-dg-ic">${ICON[gm.key]}</span><div class="pl-dg-t"><div class="pl-dg-h"><b>${gm.href ? `<a href="${gm.href}">${esc(gm.name)}</a>` : SLUG[gm.key] ? `<a href="${gameUrl(gm.key)}">${esc(gm.name)}</a>` : esc(gm.name)}</b><span class="pl-dg-st${gm.isLive ? " on" : ""}">${esc(stateOf(gm))}</span></div><p>${esc(gm.tag)}</p>
         <div class="pl-dg-act">${act}${gm.href ? "" : `<details class="pl-how"><summary>How it works</summary>${rulesHtml(gm.key)}</details>`}</div></div></li>`;
     };
     // on wide screens a sport with four or more games runs the full width with its games side by side, and so does a
@@ -420,7 +420,9 @@
         <ul class="pl-door-games">${sp.gs.map(gameRow).join("")}</ul>
         ${dates.length ? `<ol class="pl-door-dates">${dates.map(([d, t]) => `<li><time datetime="${d}">${shortDate(d)}</time>${esc(t)}</li>`).join("")}</ol>` : ""}</section>`;
     };
-    const bar = `<nav class="pl-sbar" aria-label="Sports"><button type="button" data-sport=""${!st.sport ? ' aria-current="true"' : ""}>${art ? art.ic("home") : ""}All sports</button><span class="pl-sbar-sep" aria-hidden="true"></span>${sports.map((sp) => `<button type="button" class="${sp.k}" data-sport="${sp.k}"${st.sport === sp.k ? ' aria-current="true"' : ""}>${art ? art.ic(sp.k) : ""}${esc(sp.bar || sp.name)}</button>`).join("")}</nav>`;
+    // the pro leagues show their league logo, the same file the hub bar and Draft Lab use; the rest keep the drawing
+    const sbIcon = (k) => (/^(nfl|nba|nhl|mlb)$/.test(k) ? `<img class="pl-sblogo" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/${k}.png&w=64&h=64" alt="" aria-hidden="true" width="20" height="20" onerror="this.remove()">` : art ? art.ic(k) : "");
+    const bar = `<nav class="pl-sbar" aria-label="Sports"><button type="button" data-sport=""${!st.sport ? ' aria-current="true"' : ""}>${art ? art.ic("home") : ""}All sports</button><span class="pl-sbar-sep" aria-hidden="true"></span>${sports.map((sp) => `<button type="button" class="${sp.k}" data-sport="${sp.k}"${st.sport === sp.k ? ' aria-current="true"' : ""}>${sbIcon(sp.k)}${esc(sp.bar || sp.name)}</button>`).join("")}</nav>`;
     const catalog = `<section class="pl-sports" aria-label="Games by sport"><div class="pl-doors${shown.length === 1 ? " one" : ""}">${shown.map(door).join("")}</div></section>`;
     const pill = (x) => !x ? "" : x.tone === "todo" ? `<span class="pl-due">${x.due ? `Due ${esc(dueText(x.due))}` : "To do"}</span>` : x.tone === "won" ? `<span class="pl-due won">Won</span>` : x.tone === "out" ? `<span class="pl-due out">Out</span>` : "";
     const row = (href, key, sc, name, sub, x) => `<li class="${x ? "t-" + x.tone : ""}"><a href="${href}"><span class="pl-badge" style="--sc:${sc}">${ICON[key]}</span><span class="pl-li-t"><b>${esc(name)}</b><small>${sub}</small></span>${pill(x)}<span class="pl-chev" aria-hidden="true">&rsaquo;</span></a></li>`;
@@ -464,7 +466,7 @@
     const has = items.length > 0 || put.length > 0;
     const haveK = new Set(every.filter((x) => x.kind).map((x) => x.kind));
     const next = upNext(haveK, st.sport);
-    app.innerHTML = `<div class="wrap page pl">${bar}${band("Pools", "Pick'em, survivor, brackets and more to play with friends. Make a pool, send the code, and the site keeps score.", st.user ? "" : `<div class="pl-share"><a class="btn sm" href="#pl-signin">Sign in to play</a></div>`, "With friends")}
+    app.innerHTML = `<div class="wrap page pl">${bar}${band("Pools", st.user ? "Make a pool, send the code, and the site keeps score." : "Pick'em, survivor, brackets and more to play with friends. Make a pool, send the code, and the site keeps score.", st.user ? "" : `<div class="pl-share"><a class="btn sm" href="#pl-signin">Sign in to play</a></div>`, "With friends", BRACKET_ART, st.user ? " pl-in" : "")}
       ${has ? yours + next : next + yours}${catalog}${signin}</div>`;
     pinBar();
   }
@@ -1040,9 +1042,12 @@
     const lockedSlot = (sl) => { const v = st.mfl[sl]; if (!v) return false; const t = mfTip(b, r, v.split("@")[1]); return t != null && t <= now; };
     const dirty = JSON.stringify(Object.entries(st.mfl).sort()) !== JSON.stringify(Object.entries(mfMine(b, uid, r)).sort());
     const inLineup = new Set(Object.values(st.mfl).map((v) => v.split("@")[0]));
+    // a lineup row's second line: his team with its seed, who it plays, and when
+    const mfLine = (tid) => { const g = mfRoundGames(b, r).find((x) => x.a === tid || x.b === tid), opp = g && (g.a === tid ? g.b : g.a), sd = mfSeed(b, tid), os = opp && mfSeed(b, opp);
+      return `${sd ? sd + " " : ""}${esc(team(tid).n)}${opp ? ` vs ${os ? os + " " : ""}${esc(team(opp).n)}` : ""}${g && Date.parse(g.tip) > now && !b.projected ? ` &middot; ${esc(tipTime(g.tip))}` : ""}`; };
     const slots = P.MMFF_SLOTS.map((sl) => {
       const v = st.mfl[sl], pid = v && v.split("@")[0], pl = pid && P_[pid], lk = lockedSlot(sl), pts = me.rounds[r] && me.rounds[r].each ? me.rounds[r].each[sl] : null;
-      return `<button type="button" class="pl-mfs${st.mfslot === sl ? " on" : ""}${lk ? " locked" : ""}" data-mfslot="${sl}"${lk ? " disabled" : ""}><span class="pl-mfpos">${mfSlotName[sl]}</span>${pl ? `<span class="pl-mfn"><b>${esc(pl.name)}</b><small>${esc(pl.pos || "")} · ${esc(team(v.split("@")[1]).n)}</small></span>${pts != null ? `<em class="num">${pts}</em>` : lk ? `<em>Locked</em>` : `<span class="pl-mfx" data-mfclear="${sl}" title="Take him out">&times;</span>`}` : `<span class="pl-mfn ps">${sl === "UTIL" ? "Add anyone" : sl.startsWith("G") ? "Add a guard" : "Add a forward"}</span>`}</button>`;
+      return `<button type="button" class="pl-mfs${st.mfslot === sl ? " on" : ""}${lk ? " locked" : ""}" data-mfslot="${sl}"${lk ? " disabled" : ""}><span class="pl-mfpos">${mfSlotName[sl]}</span>${pl ? `${logo(v.split("@")[1], 22)}<span class="pl-mfn"><b>${esc(pl.name)}</b><small>${esc(pl.pos || "")} · ${mfLine(v.split("@")[1])}</small></span>${pts != null ? `<em class="num">${pts}</em>` : `${mfAvg(pl) ? `<span class="pl-ffpg">${mfAvg(pl).toFixed(1)}<small>a game</small></span>` : ""}${lk ? `<em>Locked</em>` : `<span class="pl-mfx" data-mfclear="${sl}" title="Take him out">&times;</span>`}`}` : `<span class="pl-mfn ps">${sl === "UTIL" ? "Add anyone" : sl.startsWith("G") ? "Add a guard" : "Add a forward"}</span>`}</button>`;
     }).join("");
     // who you can add: on a team playing this round whose game hasn't tipped, eligible for the spot you're filling
     const open = new Set(); mfRoundGames(b, r).forEach((g) => { if (Date.parse(g.tip) > now) { open.add(g.a); open.add(g.b); } });
@@ -1053,10 +1058,11 @@
       return `<li${used ? ' class="used"' : ""}><button type="button" data-mfadd="${esc(p.id)}@${esc(p.teamId)}"${used || inl ? " disabled" : ""}>${logo(p.teamId, 22)}<span class="pl-mfn"><b>${esc(p.name)}</b><small>${esc(p.pos || "")} · ${sd ? sd + " " : ""}${esc(team(p.teamId).n)}${p.stats ? ` · ${(+p.stats.pts).toFixed(1)} pts, ${(+p.stats.reb).toFixed(1)} reb, ${(+p.stats.ast).toFixed(1)} ast` : ""}</small></span><em class="num" title="Fantasy points a game this season">${v.toFixed(1)}</em>${used ? `<small class="pl-mfu">Used, ${esc(P.MMFF_ROUND[used].replace("Round of ", "R"))}</small>` : inl ? `<small class="pl-mfu">In lineup</small>` : ""}</button></li>`; }).join("");
     const note = b.projected ? `<div class="pl-note"><b>Practice lineup.</b> These are the college hub's projected Round of 64 games. The real field comes out Selection Sunday, ${shortDate(CAL.selection)}, and practice picks clear then.</div>` : "";
     const n = Object.keys(st.mfl).length;
+    const mfSum = Object.values(st.mfl).reduce((a, v) => a + mfAvg(P_[v.split("@")[0]]), 0);
     return note + mfRoundBar(b, r) + `<div class="pl-mfwrap"><section class="card pl-mflu"><div class="mod-h"><h2>${esc(P.MMFF_ROUND[r])} lineup</h2><span class="grow"></span><span class="ps">${me.rounds[r] && me.rounds[r].pts != null ? `<b>${me.rounds[r].pts}</b> pts` : `${n} of 5`}</span></div><div class="bd">
         <div class="pl-mfss">${slots}</div>
         <p class="ps">Each player once all tournament. ${Object.keys(usedElse).length ? `You've used ${Object.keys(usedElse).length} already.` : ""} Each locks at his game's tip.</p>
-        <div class="pl-save"><span class="ps">${dirty ? "Not saved yet." : n ? "Saved." : "Tap a spot, then a player."}</span><button type="button" class="btn go" data-mfsave${dirty ? "" : " disabled"}>Save lineup</button></div></div></section>
+        <div class="pl-save"><span class="ps">${n ? `<b>${n} of 5 set</b>${mfSum ? `, averaging <b class="num">${mfSum.toFixed(1)}</b> a game together` : ""}. ` : ""}${dirty ? "Not saved yet." : n ? "Saved." : "Tap a spot, then a player."}</span><button type="button" class="btn go" data-mfsave${dirty ? "" : " disabled"}>Save lineup</button></div></div></section>
       <section class="card pl-mfpool"><div class="mod-h"><h2>${st.mfslot ? (st.mfslot === "UTIL" ? "Anyone" : st.mfslot.startsWith("G") ? "Guards" : "Forwards") : "Players"}</h2><span class="grow"></span><span class="ps">${open.size / 2 | 0} games left this round</span></div><div class="bd">
         <label class="sr" for="pl-mfq">Find a player or team</label><input id="pl-mfq" type="search" data-mfq placeholder="Find a player or team" value="${esc(st.mfq || "")}" autocomplete="off">
         ${list ? `<ul class="pl-mfl">${list}</ul>` : `<p class="ps">${open.size ? "Nobody matches." : "Every game this round has tipped."}</p>`}</div></section></div>`;
