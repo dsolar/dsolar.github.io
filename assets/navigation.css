@@ -94,3 +94,7 @@ main[tabindex="-1"]:focus,#ds-content:focus{outline:none}
   .ds-navigation:has(.ds-poolnav) .ds-nav-inner{flex-wrap:wrap;row-gap:0}
   .ds-poolnav{order:3;flex-basis:100%;min-height:44px;margin:0 -12px;overflow-x:auto;scrollbar-width:none}
 }
+/* light or dark: at the end of the menu row on a wide screen, the last line of the menu on a narrow one */
+.ds-navigation .ds-theme{flex:none;min-height:34px;padding:6px 12px;border:1px solid #6d8094;border-radius:8px;background:transparent;color:var(--ds-ink,#fff);font-family:inherit;font-size:14px;font-weight:650;line-height:1.2;cursor:pointer}
+.ds-navigation .ds-theme:hover{background:rgba(255,255,255,.08)}
+@media(max-width:999px){.ds-navigation .ds-theme{display:block;width:100%;min-height:44px;margin-top:10px;text-align:left}}

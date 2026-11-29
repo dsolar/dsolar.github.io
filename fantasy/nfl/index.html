@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://davidsolar.dev/assets/og/fantasy.jpg">
 <meta name="theme-color" content="#06231A">
-<script>try{var t=localStorage.getItem("fk-lab:theme");if(t==='"dark"'||t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<script>try{var t=localStorage.getItem("fk-lab:theme");t=t&&t.replace(/"/g,"");if(t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <link rel="icon" href="../../fantasy-kit/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,16 +25,17 @@
 <link rel="stylesheet" href="../../fantasy-kit/kit.css?v=20261128hd">
 <link rel="stylesheet" href="../../assets/faces.css">
 <link rel="stylesheet" href="../../fantasy/hub.css?v=20261128ck">
-<link rel="stylesheet" href="../../assets/navigation.css?v=20261125pr">
+<link rel="stylesheet" href="../../assets/navigation.css?v=20261129th">
 <script src="../../assets/analytics.js" defer></script>
 <script src="../../assets/projects.js?v=20261124-bb" defer></script>
-<script src="../../assets/navigation.js?v=20261128mt" defer></script>
+<script src="../../assets/navigation.js?v=20261129th" defer></script>
 <script src="../../fantasy-kit/nav.js?v=20261128fl" defer></script>
 <script src="../../fantasy-kit/sports.js?v=20261121lg" defer></script>
 <script src="../../fantasy-kit/experience.js?v=20261125dl" defer></script>
 <script src="../../fantasy-kit/value.js?v=20261124ij" defer></script>
 <script src="../../assets/faces.js" defer></script>
-<script src="../../fantasy/hub.js?v=20261128hd" defer></script>
+<script src="../../fantasy/hub.js?v=20261129th" defer></script>
+<script src="../../assets/theme.js?v=20261129th"></script>
 </head>
 <body data-page="nfl" class="nfl">
 <div data-ds-navigation data-ds-own hidden></div>

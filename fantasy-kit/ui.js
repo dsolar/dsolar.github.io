@@ -172,7 +172,13 @@
   }
   function theme(ns) {
     const st = store(ns);
-    const apply = (t) => { if (t === "dark") document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme; };
+    // dark when it was chosen, or when nothing was chosen and the device is dark; the site's theme script (assets/theme.js)
+    // then points the device-styled parts of the page (player cards) the same way
+    const apply = (t) => {
+      const dark = t === "dark" || (t !== "light" && typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches);
+      if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
+      if (typeof window !== "undefined" && window.DSTheme) window.DSTheme.sync();
+    };
     apply(st.get("theme", ""));
     return { dark: () => document.documentElement.dataset.theme === "dark", toggle() { const t = this.dark() ? "light" : "dark"; st.set("theme", t); apply(t); return t; } };
   }
