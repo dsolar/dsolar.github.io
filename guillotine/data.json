@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T21:37:20Z",
+ "updated": "2026-11-29T21:39:34Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "Daid B",
    "faab": 58,
    "proj": 147.98,
-   "points": 74.5,
+   "points": 76.7,
    "scores": [
     135.46,
     161.16,
@@ -202,7 +202,7 @@
      "name": "Jaxon Smith-Njigba",
      "nfl": "SEA",
      "pos": "WR",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 2.2,
      "game": "Sun 4:25 pm",
      "opp": "@ SF",
      "season": {
@@ -3799,7 +3799,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T21:37:23Z",
+  "updated": "2026-11-29T21:39:36Z",
   "players": 3046,
   "unmatched": []
  }
