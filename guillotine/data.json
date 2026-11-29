@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T22:07:21Z",
+ "updated": "2026-11-29T22:22:16Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "Daid B",
    "faab": 58,
    "proj": 147.98,
-   "points": 76.7,
+   "points": 79.3,
    "scores": [
     135.46,
     161.16,
@@ -202,7 +202,7 @@
      "name": "Jaxon Smith-Njigba",
      "nfl": "SEA",
      "pos": "WR",
-     "yahoo_actual": 2.2,
+     "yahoo_actual": 4.8,
      "game": "Sun 4:25 pm",
      "opp": "@ SF",
      "season": {
@@ -1151,7 +1151,7 @@
      "name": "Omarion Hampton",
      "nfl": "LAC",
      "pos": "RB",
-     "yahoo_actual": 13.5,
+     "yahoo_actual": 15.2,
      "game": "Sun 4:05 pm",
      "opp": "vs NE",
      "season": {
@@ -1238,7 +1238,7 @@
    "manager": "JeffS",
    "faab": 15,
    "proj": 142.76,
-   "points": 131.64,
+   "points": 131.92,
    "scores": [
     111.28,
     66.9,
@@ -1584,7 +1584,7 @@
      "name": "Jayden Daniels",
      "nfl": "WAS",
      "pos": "QB",
-     "yahoo_actual": 2.54,
+     "yahoo_actual": 2.82,
      "game": "Sun 4:25 pm",
      "opp": "@ ARI",
      "season": {
@@ -1824,7 +1824,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.27,
-   "points": 98.88,
+   "points": 100.18,
    "scores": [
     95.18,
     94.64,
@@ -1886,7 +1886,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 4.1,
+     "yahoo_actual": 5.4,
      "game": "Sun 4:25 pm",
      "opp": "vs SEA",
      "season": {
@@ -3799,7 +3799,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T22:07:24Z",
+  "updated": "2026-11-29T22:22:17Z",
   "players": 3046,
   "unmatched": []
  }
