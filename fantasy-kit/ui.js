@@ -39,7 +39,9 @@
   function dialog(html, onSubmit, opts = {}) {
     let D = $("#fk-dlg");
     if (!D) { D = document.createElement("dialog"); D.id = "fk-dlg"; document.body.appendChild(D); D.addEventListener("close", () => { const f = D.onclosed; D.onclosed = null; if (f) f(); }); }
-    D.className = "fk-dlg" + (opts.wide ? " wide" : "") + (opts.full ? " full" : "") + (opts.dark ? " fk-dark" : "") + (opts.full ? "" : " sheet");
+    // the draft room is dark whatever the site's theme, and so is anything opened over it
+    const dark = opts.dark || document.body.classList.contains("fk-room");
+    D.className = "fk-dlg" + (opts.wide ? " wide" : "") + (opts.full ? " full" : "") + (dark ? " fk-dark" : "") + (opts.full ? "" : " sheet");
     D.oninput = D.onchange = D.onclick = null;
     D.innerHTML = `<button type="button" class="dlg-x" data-close aria-label="Close">&times;</button>` + html;
     D.onclosed = opts.onClose || null;
@@ -1815,7 +1817,7 @@
           const btn = l ? `<button class="btn xs go sl-b" data-sale="${esc(p.id)}" aria-label="${esc(p.n)}, ${cash(l.price)} now${o ? `, your price ${cash(o.p)}` : ""}"><b data-wprice="${esc(p.id)}">${cash(l.price)}</b>${o ? `<small>you ${cash(o.p)}</small>` : ""}</button>` : d.phase === "setup" ? `<button class="btn xs sl-b" data-sale="${esc(p.id)}">${o ? `<b>${cash(o.p)}</b><small>your price</small>` : `Set<span class="hide-s"> price</span>`}</button>` : "";
           return `${btn} <button class="star${q ? " on" : ""}" data-queue="${esc(p.id)}" aria-label="${q ? "Remove" : "Add"} ${esc(p.n)} ${q ? "from" : "to"} your watch list" aria-pressed="${!!q}">${q ? "\u2605" : "\u2606"}</button>`;
         }
-        return `${myTurn && ok && !d.packs ? `<button class="btn xs go" data-pick="${esc(p.id)}">${forTeam !== mine ? `Draft for ${esc(team(forTeam).abbr || team(forTeam).name)}` : "Draft"}</button> ` : ""}${myNom && ok ? `<button class="btn xs go" data-nominate="${esc(p.id)}">Nominate</button> ` : ""}<button class="star${q ? " on" : ""}" data-queue="${esc(p.id)}" aria-label="${q ? "Remove" : "Add"} ${esc(p.n)} ${q ? "from" : "to"} your queue" aria-pressed="${!!q}" title="${q ? "In your queue" : "Add to queue"}">${q ? "&#9733;" : "&#9734;"}</button>`;
+        return `${myTurn && ok && !d.packs ? `<button class="btn xs go" data-pick="${esc(p.id)}"${forTeam !== mine ? ` title="Draft for ${esc(team(forTeam).name)}" aria-label="Draft ${esc(p.n)} for ${esc(team(forTeam).name)}"` : ""}>Draft</button> ` : ""}${myNom && ok ? `<button class="btn xs go" data-nominate="${esc(p.id)}">Nominate</button> ` : ""}<button class="star${q ? " on" : ""}" data-queue="${esc(p.id)}" aria-label="${q ? "Remove" : "Add"} ${esc(p.n)} ${q ? "from" : "to"} your queue" aria-pressed="${!!q}" title="${q ? "In your queue" : "Add to queue"}">${q ? "&#9733;" : "&#9734;"}</button>`;
       };
       // your board, when you've made one: its place and tier, sortable, and the sort the room opens on
       const bd = mine != null ? myBoard.of(sport.key, opts.players) : null, at = bd && bd.custom ? myBoard.places(bd) : null;
@@ -1879,7 +1881,7 @@
           cells += `<div class="${cls}"${p ? ` data-player="${esc(p.id)}" role="button" tabindex="0" title="${esc(p.n)}${pk.auto ? ", autopick" : ""}"` : ""}>${p ? `${big ? `${playerAv(sport, p, "sm")}<span class="tvc">` : ""}<b>${esc(big ? lastOf(p) : shortName(p))}</b><small>${pk.steal ? (taxTxt() ? `stolen ${taxTxt()}, ${esc(team(pk.from).abbr)}` : `stolen from ${esc(team(pk.from).abbr)}`) : D().extra && D().extra[x.k] && goldTxt() ? `golden, ${goldTxt()}` : via ? `from ${esc(via.abbr)}` : `${S.positions(p).join(", ")} ${esc(p.t)}`}${x.label ? " " + x.label : ""}</small>${big ? "</span>" : ""}` : pk ? "<b>Passed</b>" : x && x.k != null ? `<small class="ps">${plab(x.k)}${x.k === nowK ? ", on the clock" : via ? `, via ${esc(via.abbr)}` : ""}</small>` : ""}</div>`;
         }
       }
-      return `<div class="board" id="fk-board"><div class="bgrid" style="--n:${n};grid-template-columns:28px repeat(${n},minmax(0,1fr))">${cells}</div></div>`;
+      return `<div class="board" id="fk-board"><div class="bgrid" style="--n:${n};--rows:${rounds};grid-template-columns:28px repeat(${n},minmax(0,1fr))">${cells}</div></div>`;
     }
     function picks() {
       const d = D(), list = F.made(d).reverse();
@@ -2504,9 +2506,18 @@
         <div class="tv-b">${d.phase === "done" && d.teams.length > 1 ? tvShowGrades() : board(true)}${d.phase === "live" ? tvSide() : d.phase === "done" ? "" : `<aside class="tv-side">${tvJoin()}</aside>`}</div>
         ${last ? `<ol class="tv-last" aria-label="Latest picks">${last}</ol>` : ""}${reveal}</div>`;
       drawTimer();
-      // keep the pick on the clock in view on a board taller than the screen
-      const bd = $("#fk-board", el), cur = bd && $(".cell.now", bd);
-      if (bd && cur) bd.scrollTop = Math.max(0, cur.offsetTop - bd.clientHeight / 2);
+      // every round on the screen at once, when a row stays tall enough to read (about 18px: a 16-round board on a
+      // laptop, a 25-round one on a 1080p TV). Short rows drop the second line, then the face. A board taller than
+      // that scrolls, with the pick on the clock kept in view.
+      const bd = $("#fk-board", el), cur = bd && $(".cell.now", bd), grid = bd && $(".bgrid", bd);
+      if (grid && bd.clientHeight) {
+        const R = +grid.style.getPropertyValue("--rows") || 0, hd = $(".h", grid), gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
+        const rowH = R ? (bd.clientHeight - (hd ? hd.offsetHeight : 0) - 8 - gap * R) / R : 0;
+        const fit = rowH >= 18;
+        bd.classList.toggle("tvfit", fit); bd.classList.toggle("tight", fit && rowH < 38); bd.classList.toggle("tiny", fit && rowH < 28);
+        if (fit) bd.style.setProperty("--rowh", `${rowH.toFixed(1)}px`);
+      }
+      if (bd && cur && !bd.classList.contains("tvfit")) bd.scrollTop = Math.max(0, cur.offsetTop - bd.clientHeight / 2);
       // the way out shows when the mouse moves, then hides again
       const root = $(".droom.tv", el);
       if (root && !ui.tvMove) {
@@ -2520,7 +2531,7 @@
     function roomDialog() {
       const d = D(), here = (t) => F.inRoom(d, t.id);
       dialog(`<h3>Who's in the room?</h3><p class="muted" style="margin:0 0 10px">Check the teams drafting in person: you enter their picks here. Everyone else picks from their own phone or computer, and a bot picks for a team nobody has. There's no clock for anyone.</p>
-        <form class="stack" style="gap:6px"><div class="stack" style="gap:4px;max-height:50vh;overflow:auto">${d.teams.map((t) => `<label class="check" style="display:flex;gap:10px;align-items:center;padding:6px 2px"><input type="checkbox" name="r" value="${t.id}"${here(t) ? " checked" : ""}>${teamAv(t, "sm")}<span><b>${esc(t.name)}</b> <small class="muted">${esc(t.owner || "Bot")}</small></span></label>`).join("")}</div>
+        <form class="stack" style="gap:6px"><div class="stack" style="gap:4px;max-height:50vh;overflow:auto">${(d.round1 && d.round1.length === d.teams.length ? d.round1.map(team) : d.teams).map((t) => `<label class="check" style="display:flex;gap:10px;align-items:center;padding:6px 2px"><input type="checkbox" name="r" value="${t.id}"${here(t) ? " checked" : ""}>${teamAv(t, "sm")}<span><b>${esc(t.name)}</b> <small class="muted">${esc(t.owner || "Bot")}</small></span></label>`).join("")}</div>
         <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn go">Save</button></div></form>`, (fd) => {
         const ids = fd.getAll("r").map(Number);
         const dd = D();

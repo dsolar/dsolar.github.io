@@ -231,7 +231,8 @@
     next.scoring = Object.keys(S[next.sport].scorings)[0];
     try {
       await newMock(next);
-      location.hash = "#draft";
+      // already on #draft (back from a finished mock): setting the same hash fires no hashchange, so go there by hand
+      if (location.hash === "#draft") route(); else location.hash = "#draft";
     } catch (err) {
       button.disabled = false; button.textContent = "Start a quick mock →";
       if (error) error.textContent = err.message;

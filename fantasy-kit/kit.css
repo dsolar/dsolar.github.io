@@ -2808,7 +2808,10 @@ td.fbl-c .fbl b{font-weight:600;color:var(--muted);font-size:11px;letter-spacing
   #fk-pool td.nm{min-width:150px;max-width:170px;width:170px}
   #fk-pool .pn{font-size:14px}
 }
-#fk-pool td.fbl-c{white-space:normal!important;min-width:200px}
+#fk-pool td.fbl-c{white-space:normal!important;min-width:170px}
+/* a phone keeps rank, name and the main number in the draft room's list (plus whatever it's sorted by): two more
+   stat columns ran off the side, cut mid-number by the row's own button */
+@media (max-width:600px){.droom #fk-pool table .vc~.r.num:not(.srt):not(.on){display:none}}
 .t.vs .pj{font-weight:700;color:var(--muted)}
 .game .st{gap:6px;flex-wrap:wrap}.game .st>span:last-child{text-align:right}
 /* the players page: quick filter toggles, and on a phone one Filters button over the rest */
@@ -3290,6 +3293,16 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .droom.tv .cell.f{gap:clamp(4px,.35vw,7px)}
 .droom.tv .cell.f b{font-size:clamp(11px,.8vw,16px)}
 .droom.tv .cell .tvc{display:grid;min-width:0;flex:1;gap:1px}
+/* every round on the screen: the rows share the board's height (ui.js sets tvfit when a row stays readable) */
+.droom.tv .board{scrollbar-width:none}.droom.tv .board::-webkit-scrollbar{display:none}
+.droom.tv .board.tvfit{overflow:hidden;display:flex}
+.droom.tv .board.tvfit .bgrid{flex:1;min-height:0;grid-template-rows:auto repeat(var(--rows),minmax(0,1fr));padding-bottom:6px}
+.droom.tv .board.tvfit .cell,.droom.tv .board.tvfit .rn{min-height:0}
+.droom.tv .board.tvfit .cell{padding-block:0}
+.droom.tv .board.tvfit.tight .cell.f small{display:none}
+.droom.tv .board.tvfit.tight .cell,.droom.tv .board.tvfit.tight .cell.f b,.droom.tv .board.tvfit.tight .cell small{font-size:min(clamp(11px,.8vw,16px),calc(var(--rowh,30px) * .62))}
+.droom.tv .board.tvfit.tight .cell .pav{transform:scale(.8);margin:-3px}
+.droom.tv .board.tvfit.tiny .cell .pav{display:none}
 .droom.tv .cell.f b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
 .droom.tv .cell.f{min-height:clamp(38px,5vh,70px)}
 .tv-st{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,44px);margin:clamp(4px,1vh,16px) 0 0}
