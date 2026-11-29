@@ -8157,7 +8157,7 @@
       "nfl": "LV",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 21,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "Kenneth Walker III",
@@ -8205,7 +8205,7 @@
       "nfl": "BAL",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 0,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "DK Metcalf",
@@ -8318,7 +8318,7 @@
       "nfl": "JAX",
       "slot": "RB",
       "proj": 15.37,
-      "pts": null
+      "pts": 21.8
      },
      {
       "n": "CeeDee Lamb",
@@ -8342,7 +8342,7 @@
       "nfl": "CIN",
       "slot": "WR",
       "proj": 17.05,
-      "pts": null
+      "pts": 2
      },
      {
       "n": "George Kittle",
@@ -8358,7 +8358,7 @@
       "nfl": "CIN",
       "slot": "W/R/T",
       "proj": 12.2,
-      "pts": null
+      "pts": 3.5
      },
      {
       "n": "Patrick Mahomes",
@@ -8382,7 +8382,7 @@
       "nfl": "IND",
       "slot": "BN",
       "proj": 14.94,
-      "pts": null
+      "pts": 31.4
      },
      {
       "n": "Brock Purdy",
@@ -8398,7 +8398,7 @@
       "nfl": "CIN",
       "slot": "BN",
       "proj": 0,
-      "pts": null
+      "pts": 0
      },
      {
       "n": "Christian Watson",
@@ -8448,7 +8448,7 @@
       "nfl": "NO",
       "slot": "WR",
       "proj": 12.6,
-      "pts": null
+      "pts": 16.4
      },
      {
       "n": "Amon-Ra St. Brown",
@@ -8472,7 +8472,7 @@
       "nfl": "NYG",
       "slot": "TE",
       "proj": 11.94,
-      "pts": null
+      "pts": 3.5
      },
      {
       "n": "Quinshon Judkins",
@@ -8488,7 +8488,7 @@
       "nfl": "CIN",
       "slot": "Q/W/R/T",
       "proj": 22.59,
-      "pts": null
+      "pts": 19.14
      },
      {
       "n": "Harold Fannin Jr.",
@@ -8528,7 +8528,7 @@
       "nfl": "TEN",
       "slot": "BN",
       "proj": 13.19,
-      "pts": null
+      "pts": 24.42
      }
     ],
     "Tai Streetz Lata?": [
@@ -8554,7 +8554,7 @@
       "nfl": "ATL",
       "slot": "RB",
       "proj": 17.74,
-      "pts": null
+      "pts": 25.3
      },
      {
       "n": "Justin Jefferson",
@@ -8562,7 +8562,7 @@
       "nfl": "MIN",
       "slot": "WR",
       "proj": 15.16,
-      "pts": null
+      "pts": 11.4
      },
      {
       "n": "Zay Flowers",
@@ -8586,7 +8586,7 @@
       "nfl": "MIN",
       "slot": "TE",
       "proj": 8.5,
-      "pts": null
+      "pts": 15.8
      },
      {
       "n": "Bucky Irving",
@@ -8610,7 +8610,7 @@
       "nfl": "JAX",
       "slot": "BN",
       "proj": 20.56,
-      "pts": null
+      "pts": 16.42
      },
      {
       "n": "Drake London",
@@ -8618,7 +8618,7 @@
       "nfl": "ATL",
       "slot": "BN",
       "proj": 12.02,
-      "pts": null
+      "pts": 13.8
      },
      {
       "n": "Brock Bowers",
@@ -8634,7 +8634,7 @@
       "nfl": "JAX",
       "slot": "BN",
       "proj": 0,
-      "pts": null
+      "pts": 0
      },
      {
       "n": "Darren Waller",
@@ -8692,7 +8692,7 @@
       "nfl": "NYG",
       "slot": "WR",
       "proj": 13.38,
-      "pts": null
+      "pts": 9.7
      },
      {
       "n": "Trey McBride",
@@ -8732,7 +8732,7 @@
       "nfl": "NYG",
       "slot": "BN",
       "proj": 15.06,
-      "pts": null
+      "pts": 6.8
      },
      {
       "n": "Jared Goff",

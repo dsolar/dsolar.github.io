@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T20:52:19Z",
+ "updated": "2026-11-29T21:07:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -122,6 +122,7 @@
      "yahoo_actual": 21.8,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -149,6 +150,8 @@
      "proj": 15.37,
      "rank": "RB9",
      "date": "2026-11-29",
+     "actual": 21.8,
+     "final": true,
      "next_proj": 5.09,
      "in_best": true
     },
@@ -241,6 +244,7 @@
      "yahoo_actual": 2.0,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -266,6 +270,8 @@
      "proj": 17.05,
      "rank": "WR3",
      "date": "2026-11-29",
+     "actual": 2.0,
+     "final": true,
      "next_proj": 15.39,
      "in_best": true
     },
@@ -314,6 +320,7 @@
      "yahoo_actual": 3.5,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -343,6 +350,8 @@
      "proj": 12.2,
      "rank": "RB20",
      "date": "2026-11-29",
+     "actual": 3.5,
+     "final": true,
      "next_proj": 11.0
     },
     {
@@ -392,7 +401,7 @@
      "name": "Derrick Henry",
      "nfl": "BAL",
      "pos": "RB",
-     "yahoo_actual": 8.7,
+     "yahoo_actual": 9.4,
      "game": "Sun 1:00 pm",
      "opp": "@ HOU",
      "season": {
@@ -436,6 +445,7 @@
      "yahoo_actual": 31.4,
      "game": "Sun 1:00 pm",
      "opp": "vs NYG",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -464,6 +474,8 @@
      "proj": 14.94,
      "rank": "RB11",
      "date": "2026-11-29",
+     "actual": 31.4,
+     "final": true,
      "bye_next": true,
      "next_proj": 0.0,
      "in_best": true
@@ -513,6 +525,7 @@
      "yahoo_actual": 0.0,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -536,6 +549,8 @@
       }
      },
      "proj": 0.0,
+     "actual": 0.0,
+     "final": true,
      "next_proj": 13.27
     },
     {
@@ -619,19 +634,19 @@
      "next_proj": 17.55
     }
    ],
-   "points_final": 47.2,
+   "points_final": 74.5,
    "best": 148.9,
    "best_next": 135.8,
-   "locked": 47.2,
-   "locked_proj": 71.36,
-   "games_final": 4
+   "locked": 74.5,
+   "locked_proj": 115.98,
+   "games_final": 7
   },
   {
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
    "proj": 144.98,
-   "points": 113.74,
+   "points": 120.04,
    "scores": [
     132.74,
     120.2,
@@ -774,9 +789,10 @@
      "name": "Chris Olave",
      "nfl": "NO",
      "pos": "WR",
-     "yahoo_actual": 10.0,
+     "yahoo_actual": 16.4,
      "game": "Sun 1:00 pm",
      "opp": "@ CIN",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -802,6 +818,8 @@
      "proj": 12.6,
      "rank": "WR13",
      "date": "2026-11-29",
+     "actual": 16.4,
+     "final": true,
      "next_proj": 12.3,
      "in_best": true
     },
@@ -896,6 +914,7 @@
      "yahoo_actual": 3.5,
      "game": "Sun 1:00 pm",
      "opp": "@ IND",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -921,6 +940,8 @@
      "proj": 11.94,
      "rank": "TE2",
      "date": "2026-11-29",
+     "actual": 3.5,
+     "final": true,
      "next_proj": 11.3,
      "in_best": true
     },
@@ -966,9 +987,10 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 19.24,
+     "yahoo_actual": 19.14,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -997,6 +1019,8 @@
      "proj": 22.59,
      "rank": "QB1",
      "date": "2026-11-29",
+     "actual": 19.14,
+     "final": true,
      "next_proj": 20.97,
      "in_best": true
     },
@@ -1123,7 +1147,7 @@
      "name": "Omarion Hampton",
      "nfl": "LAC",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.4,
      "game": "Sun 4:05 pm",
      "opp": "vs NE",
      "season": {
@@ -1161,9 +1185,10 @@
      "name": "Cam Ward",
      "nfl": "TEN",
      "pos": "QB",
-     "yahoo_actual": 22.34,
+     "yahoo_actual": 24.42,
      "game": "Sun 1:00 pm",
      "opp": "@ JAX",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -1192,22 +1217,24 @@
      "proj": 13.19,
      "rank": "QB25",
      "date": "2026-11-29",
+     "actual": 24.42,
+     "final": true,
      "next_proj": 16.52
     }
    ],
-   "points_final": 81.0,
+   "points_final": 120.04,
    "best": 147.4,
    "best_next": 142.0,
-   "locked": 81.0,
-   "locked_proj": 71.01,
-   "games_final": 4
+   "locked": 120.04,
+   "locked_proj": 118.14,
+   "games_final": 7
   },
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 15,
    "proj": 142.75,
-   "points": 125.4,
+   "points": 129.1,
    "scores": [
     111.28,
     66.9,
@@ -1314,6 +1341,7 @@
      "yahoo_actual": 25.3,
      "game": "Sun 1:00 pm",
      "opp": "@ MIN",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -1342,6 +1370,8 @@
      "proj": 17.74,
      "rank": "RB4",
      "date": "2026-11-29",
+     "actual": 25.3,
+     "final": true,
      "next_proj": 18.39,
      "in_best": true
     },
@@ -1353,6 +1383,7 @@
      "yahoo_actual": 11.4,
      "game": "Sun 1:00 pm",
      "opp": "vs ATL",
+     "yfinal": true,
      "season": {
       "g": 9,
       "wk": [
@@ -1381,6 +1412,8 @@
      "proj": 15.16,
      "rank": "WR5",
      "date": "2026-11-29",
+     "actual": 11.4,
+     "final": true,
      "next_proj": 14.66,
      "in_best": true
     },
@@ -1389,7 +1422,7 @@
      "name": "Zay Flowers",
      "nfl": "BAL",
      "pos": "WR",
-     "yahoo_actual": 17.6,
+     "yahoo_actual": 19.5,
      "game": "Sun 1:00 pm",
      "opp": "@ HOU",
      "season": {
@@ -1465,9 +1498,10 @@
      "name": "T.J. Hockenson",
      "nfl": "MIN",
      "pos": "TE",
-     "yahoo_actual": 14.0,
+     "yahoo_actual": 15.8,
      "game": "Sun 1:00 pm",
      "opp": "vs ATL",
+     "yfinal": true,
      "season": {
       "g": 9,
       "wk": [
@@ -1493,6 +1527,8 @@
      "proj": 8.5,
      "rank": "TE10",
      "date": "2026-11-29",
+     "actual": 15.8,
+     "final": true,
      "next_proj": 8.18,
      "in_best": true
     },
@@ -1580,9 +1616,10 @@
      "name": "Trevor Lawrence",
      "nfl": "JAX",
      "pos": "QB",
-     "yahoo_actual": 16.52,
+     "yahoo_actual": 16.42,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -1610,6 +1647,8 @@
      "proj": 20.56,
      "rank": "QB6",
      "date": "2026-11-29",
+     "actual": 16.42,
+     "final": true,
      "next_proj": 19.91
     },
     {
@@ -1620,6 +1659,7 @@
      "yahoo_actual": 13.8,
      "game": "Sun 1:00 pm",
      "opp": "@ MIN",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -1647,6 +1687,8 @@
      "proj": 12.02,
      "rank": "WR15",
      "date": "2026-11-29",
+     "actual": 13.8,
+     "final": true,
      "next_proj": 14.83,
      "in_best": true
     },
@@ -1697,6 +1739,7 @@
      "yahoo_actual": 0.0,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -1722,6 +1765,8 @@
       }
      },
      "proj": 0.0,
+     "actual": 0.0,
+     "final": true,
      "next_proj": 12.98
     },
     {
@@ -1760,19 +1805,19 @@
      "next_proj": 6.53
     }
    ],
-   "points_final": 57.1,
+   "points_final": 109.6,
    "best": 146.8,
    "best_next": 141.6,
-   "locked": 57.1,
-   "locked_proj": 39.29,
-   "games_final": 2
+   "locked": 109.6,
+   "locked_proj": 80.69,
+   "games_final": 5
   },
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 8,
    "proj": 140.22,
-   "points": 89.5,
+   "points": 91.7,
    "scores": [
     95.18,
     94.64,
@@ -1997,9 +2042,10 @@
      "name": "Malik Nabers",
      "nfl": "NYG",
      "pos": "WR",
-     "yahoo_actual": 8.0,
+     "yahoo_actual": 9.7,
      "game": "Sun 1:00 pm",
      "opp": "@ IND",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -2026,6 +2072,8 @@
      "proj": 13.38,
      "rank": "WR10",
      "date": "2026-11-29",
+     "actual": 9.7,
+     "final": true,
      "next_proj": 12.36,
      "in_best": true
     },
@@ -2110,7 +2158,7 @@
      "name": "C.J. Stroud",
      "nfl": "HOU",
      "pos": "QB",
-     "yahoo_actual": 22.36,
+     "yahoo_actual": 22.86,
      "game": "Sun 1:00 pm",
      "opp": "vs BAL",
      "season": {
@@ -2190,6 +2238,7 @@
      "yahoo_actual": 6.8,
      "game": "Sun 1:00 pm",
      "opp": "@ IND",
+     "yfinal": true,
      "season": {
       "g": 9,
       "wk": [
@@ -2218,6 +2267,8 @@
      "proj": 15.06,
      "rank": "RB10",
      "date": "2026-11-29",
+     "actual": 6.8,
+     "final": true,
      "next_proj": 12.27,
      "in_best": true
     },
@@ -2309,7 +2360,7 @@
      "name": "Breece Hall",
      "nfl": "NYJ",
      "pos": "RB",
-     "yahoo_actual": 1.1,
+     "yahoo_actual": 2.3,
      "game": "Sun 1:00 pm",
      "opp": "@ MIA",
      "season": {
@@ -2344,12 +2395,12 @@
      "next_proj": 0.0
     }
    ],
-   "points_final": 59.14,
+   "points_final": 68.84,
    "best": 143.1,
    "best_next": 138.5,
-   "locked": 59.14,
-   "locked_proj": 63.01,
-   "games_final": 4
+   "locked": 68.84,
+   "locked_proj": 76.39,
+   "games_final": 5
   },
   {
    "name": "Holofernes",
@@ -3732,7 +3783,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T20:52:23Z",
+  "updated": "2026-11-29T21:07:18Z",
   "players": 3046,
   "unmatched": []
  }
