@@ -10,6 +10,7 @@
   const theme = U.theme("fk-lab");
   const params = new URLSearchParams(location.search);
   const joinId = params.get("join"), joinCode = params.get("code") || "", coCode = params.get("co") || "";
+  const clubId = params.get("club");            // an all-sport league's page (and, with &code=, its invite)
   const top = $("#top"), app = $("#app");
   const link = C.fromLink();
   const SPORT_CLR = { nba: 4, nfl: 2, mlb: 0, nhl: 7, cbb: 5 };
@@ -234,6 +235,16 @@
       invite = v.error ? fail(v.error) : u ? joinCard(v) : "";
       if (!u && !v.error) return page(`${err}${signInCard(v)}`);
     }
+    // an all-sport league's page, or its invite
+    if (clubId) {
+      const v = await C.rpc("fk_club", { p_id: clubId }).catch((e) => ({ error: e.message }));
+      if (v.error) return page(`${err}${fail(v.error)}${u ? "" : signInCard()}`);
+      const invited = !!joinCode && (v.in || []).length < (v.sports || []).length;
+      if (!u) return page(`${err}${signInCard({ name: v.name, sport: (v.sports || [])[0], club: (v.sports || []).filter((k) => S.ALL[k]).map(sportShort).join(", ") })}`);
+      if (invited) return page(`${err}${clubJoinCard(v)}`);
+      if (!v.member) return page(`${err}${fail(`You're not in ${v.name}. Ask its commissioner for the invite link.`)}`);
+      return page(`${err}${clubPage(v)}`);
+    }
     // a league set up before signing in: once signed in, it's made right away (that's what the button said)
     if (u && takePending()) { view = "new"; return makeLeague(); }
     if (!u && view === "new" && !waiting) return page(newForm());
@@ -242,14 +253,16 @@
     if (rematchErr) return page(fail(rematchErr));
     if (recovery) return page(newPasswordCard());
     if (view === "new") return page(newForm());
+    if (view === "club") return page(clubNewForm());
     const mine = await C.rpc("fk_mine", {}).catch((e) => ({ error: e.message }));
     // on an invite, the join form is the page; your other leagues, if any, follow it quietly
     if (joinId) return page(`${err}${invite}${Array.isArray(mine) && mine.length ? `<div class="head" style="margin-top:8px"><h2 style="margin:0">My other leagues</h2></div><div class="lgl">${mine.map(card).join("")}</div>` : ""}`);
     page(`${err}${invite}
       <div class="su"><div class="nl-band lg-band dl-band"><div class="nl-bi"><span class="dl-eyebrow">Draft Lab</span><h1 class="disp">My leagues</h1><p class="dl-lede">${esc(shownSummary(mine))}</p>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn go" data-a="new">Start a league</button><a class="btn" href="/fantasy/quick/">Quick game</a></div></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn go" data-a="new">Start a league</button><a class="btn" href="/fantasy/quick/">Quick game</a><button class="btn" data-a="club">All-sport league</button></div></div>
         <div class="dl-me">${profChip()}<button type="button" class="si-link" data-a="account">${prof && prof.username ? `Signed in as ${esc(prof.username)} · sign-in settings` : "Set a username and password"}</button></div></div>
       <div id="lg-push"></div>
+      ${Array.isArray(mine) ? clubStrip(mine) : ""}
       ${mine.error ? fail(mine.error) : mine.length ? leagueList(mine) : joinId ? "" : `<div class="card"><div class="bd stack"><p style="margin:0"><b>No leagues yet.</b></p><p class="ps" style="margin:0">Start one and send your friends the invite link, or open the invite link your commissioner sent you.</p><div><button class="btn go" data-a="new">Start a league</button></div></div>`}</div>`);
   }
   // The line under "My leagues": how many, and what's happening in them now
@@ -350,7 +363,7 @@
     const lead = !inv && waiting ? `<h1 class="disp">Sign in to make ${esc(form.name || "your league")}</h1>
         <p>Your settings are saved. Sign in or make an account and the league is made right away. <button type="button" class="si-link" data-a="new" style="color:#fff">Back to the settings</button></p>`
       : inv ? `<p class="jn-kick">${icon(k0, "sp-ic")}You're invited</p><h1 class="disp">${esc(inv.name)}</h1>
-        <p>${inv.coTeam != null ? `Co-manage ${esc(inv.coTeam)}${inv.manager ? ` with ${esc(inv.manager)}` : ""}. Sign in or make an account to join.` : `A ${esc(S[k0].name.toLowerCase())} league with ${inv.draft.teams.length} teams. Sign in or make an account, then pick your team.`}</p>` : `<h1 class="disp">Draft with your friends.</h1>
+        <p>${inv.coTeam != null ? `Co-manage ${esc(inv.coTeam)}${inv.manager ? ` with ${esc(inv.manager)}` : ""}. Sign in or make an account to join.` : inv.club ? `An all-sport league: ${esc(inv.club)}. Sign in or make an account and you have a team in each.` : `A ${esc(S[k0].name.toLowerCase())} league with ${inv.draft.teams.length} teams. Sign in or make an account, then pick your team.`}</p>` : `<h1 class="disp">Draft with your friends.</h1>
         <p>Start a league, send the invite link and draft live. Every move saves for the whole league, and you can get an email when a trade offer or a waiver result needs you.</p>
         <div class="lg-cta"><button type="button" class="btn go" data-a="new">Set up a league</button><span>No account needed until you make it.</span></div>`;
     const tabs = `<div class="si-tabs" role="tablist" aria-label="Sign in or make an account">${[["password", "Sign in"], ["signup", "Create account"]].map(([m, n]) => `<button type="button" role="tab" aria-selected="${siMode === m || (m === "password" && (siMode === "forgot" || siMode === "link"))}" data-a="si-mode" data-m="${m}">${n}</button>`).join("")}</div>`;
@@ -1157,17 +1170,20 @@
     form.vamp = form.vampOn ? form.vampWho || "random" : "off";
   }
 
-  async function makeLeague() {
-    grab();
+  // opts.dry: build the league from `form` as it stands and hand it back ({name, sport, me, draft}) without saving
+  // it or touching the page; anything wrong is thrown. The all-sport league builds one per sport this way.
+  async function makeLeague(opts) {
+    const dry = !!(opts && opts.dry);
+    if (!dry) grab();
     const why = (m) => { const el = $("#n-why"); if (el) el.textContent = m; };
-    const need = (m, el) => { why(m); const x = $(el); if (x) { if (x.tagName === "DETAILS") x.open = true; x.focus({ preventScroll: true }); x.scrollIntoView({ block: "center", behavior: "smooth" }); } };
+    const need = (m, el) => { if (dry) throw new Error(m); why(m); const x = $(el); if (x) { if (x.tagName === "DETAILS") x.open = true; x.focus({ preventScroll: true }); x.scrollIntoView({ block: "center", behavior: "smooth" }); } };
     if (!(form.name || "").trim()) return need("Give the league a name.", "#n-name");
     if (!(form.me || "").trim()) return need("Add your name.", "#n-me");
     const errors = RL.check(form).errors;
     if (errors.length) { form.customize = true; return need(errors.map((x) => x.msg).join(" "), "#nl-custom"); }
     if (form.scoring === "cc" && (!form.cats || form.cats.length < 2)) return need("Pick at least two categories in Full customization.", "#nl-custom");
-    if (!C.user()) { savePending(); waiting = true; view = "list"; await render(); scrollTo({ top: 0 }); const f = $("#pi-login") || $("#pu-user"); if (f) f.focus({ preventScroll: true }); return; }
-    busy = true; render();
+    if (!C.user()) { if (dry) throw new Error("Sign in first."); savePending(); waiting = true; view = "list"; await render(); scrollTo({ top: 0 }); const f = $("#pi-login") || $("#pu-user"); if (f) f.focus({ preventScroll: true }); return; }
+    if (!dry) { busy = true; render(); }
     try {
       const r0 = await fetch(`data/${form.sport}.json`, { cache: "no-cache" });
       // an IDP lineup drafts defenders too (data/nfl-idp.json)
@@ -1308,6 +1324,7 @@
         playoffTeams: fmt === "roto" || fmt === "total" || oneWeek() ? 0 : Math.min(form.playoffs, n), playoffLegs: form.legs,
         consolation: form.cons === "third" && (Math.min(form.playoffs, n) < 3 || chaseOn()) ? "none" : form.cons === "bracket" && n - Math.min(form.playoffs, n) < 2 ? "none" : form.cons,
         ...(chaseOn() ? { playoffFinal: "chase", chaseWeeks: form.chaseWeeks || 2 } : {}), ...(reseedOk() && form.reseed ? { reseed: true } : {}) });
+      if (dry) return { name: form.name, sport: form.sport, me: form.me, draft: D };
       if (rematch) {
         D.teams.forEach((t, i) => { const o = rematch.teams[i]; if (o) Object.assign(t, o); });
         const r = await C.rpc("fk_rematch", { p_id: rematch.id, p_draft: D, p_name: form.name }).catch((e) => ({ error: e.message }));
@@ -1352,12 +1369,157 @@
       const r = await C.rpc("fk_create", { p_name: form.name, p_sport: form.sport, p_manager: form.me, p_draft: D });
       if (r.error) throw new Error(r.error);
       location.href = `/fantasy/league/?id=${encodeURIComponent(r.id)}#invite`;
-    } catch (e) { busy = false; await render(); why(e.message); }
+    } catch (e) { if (dry) throw e; busy = false; await render(); why(e.message); }
+  }
+
+  /* ---------- All-sport league ----------
+     One group of managers, a league in each sport the commissioner picks, and one overall table. Each sport is an
+     ordinary Draft Lab league (its own draft, settings and season); a "club" links them (tools/fantasykit_clubs.sql:
+     fk_club_make, fk_club, fk_club_join). The overall table is finish points: in an N-team league first place earns
+     N, second N - 1, and so on. A sport's finish is its playoff placement once decided, its standing until then. */
+  const clubForm = { name: "", me: "", teams: 10, sports: null, why: "" };
+  const CLUB_TEAMS = [4, 6, 8, 10, 12, 14, 16];
+  const sportShort = (k) => S.ALL[k].short || S.ALL[k].name;
+  const clubSports = () => clubForm.sports || (clubForm.sports = Object.keys(S.ALL).filter((k) => !S.ALL[k].dailyOnly && k === S.inSeason()));
+  function clubNewForm() {
+    const on = clubSports(), keys = Object.keys(S.ALL).filter((k) => !S.ALL[k].dailyOnly);
+    const guess = clubForm.me || (prof && prof.name) || "";
+    return `<div class="su"><form id="club-new"><div class="nl-band lg-band dl-band"><div class="nl-bi"><span class="dl-eyebrow">Draft Lab</span><h1 class="disp">All-sport league</h1>
+        <p class="dl-lede">One group of managers, a league in each sport you pick, and one overall table.</p></div></div>
+      <div class="nl-ess cl-new">
+        <div class="fl"><div class="fl-l">Sports <small>pick two or more</small></div><fieldset class="cl-sports"><legend class="sr">Sports</legend>${keys.map((k) => `<label class="sp-${k}"><input type="checkbox" name="cs" value="${k}"${on.includes(k) ? " checked" : ""}>${icon(k, "sp-ic")}<span>${esc(sportShort(k))}</span></label>`).join("")}</fieldset></div>
+        <div class="g2"><div class="fl"><div class="fl-l"><label for="c-name">League name</label></div><input id="c-name" type="text" maxlength="34" required value="${esc(clubForm.name)}" placeholder="The Decathlon"></div>
+          <div class="fl"><div class="fl-l"><label for="c-me">Your name</label></div><input id="c-me" type="text" maxlength="24" required value="${esc(guess)}" autocomplete="name"></div></div>
+        <div class="fl"><div class="fl-l"><label for="c-teams">Managers</label></div><select id="c-teams">${CLUB_TEAMS.map((n) => `<option value="${n}"${n === clubForm.teams ? " selected" : ""}>${n}</option>`).join("")}</select>
+          <p class="ps">Everyone gets a team in every sport.</p></div>
+        <ul class="cl-how ps"><li><b>Each sport is its own league.</b> It starts as head to head with a snake draft, and drafts when you open its draft room.</li>
+          <li><b>One overall table.</b> With 10 managers, first place in a sport is worth 10 points, second 9, and so on down to 1. Most points across the sports wins.</li>
+          <li><b>One invite.</b> A friend who opens it gets a team in every sport.</li></ul>
+        <p id="c-why" class="cl-why" role="alert">${esc(clubForm.why)}</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn go" type="submit"${busy ? " disabled" : ""}>${busy ? "Making the leagues…" : "Make the leagues"}</button><button type="button" class="btn" data-a="list">Cancel</button></div>
+      </div></form></div>`;
+  }
+  function clubGrab() {
+    const v = (q) => { const el = $(q); return el ? el.value : null; };
+    if (v("#c-name") != null) clubForm.name = v("#c-name"); if (v("#c-me") != null) clubForm.me = v("#c-me");
+    if (v("#c-teams") != null) clubForm.teams = Number(v("#c-teams")) || 10;
+    const boxes = [...document.querySelectorAll("#club-new input[name=cs]")];
+    if (boxes.length) clubForm.sports = boxes.filter((b) => b.checked).map((b) => b.value);
+  }
+  async function makeClub() {
+    clubGrab();
+    const stop = async (m) => { busy = false; clubForm.why = m; await render(); const el = $("#c-why"); if (el) el.scrollIntoView({ block: "center" }); };
+    const name = (clubForm.name || "").trim(), me = (clubForm.me || "").trim(), sports = clubSports().filter((k) => S.ALL[k]);
+    if (!name) return stop("Give the league a name.");
+    if (!me) return stop("Add your name.");
+    if (sports.length < 2) return stop("Pick at least two sports.");
+    busy = true; clubForm.why = ""; await render();
+    const keep = JSON.stringify(form), built = [], made = [];
+    try {
+      // build every sport's league first, so a sport that can't be built stops it before anything is saved
+      for (const k of sports) {
+        for (const key of Object.keys(form)) delete form[key];
+        Object.assign(form, JSON.parse(JSON.stringify(FORM_DEFAULTS)), { sport: k, name: `${name} ${sportShort(k)}`.slice(0, 40), me, teams: clubForm.teams });
+        derive();
+        if (form.teams !== clubForm.teams) throw new Error(`${sportShort(k)} can't be a ${clubForm.teams}-team league right now. Pick another number of managers.`);
+        try { built.push(await makeLeague({ dry: true })); } catch (e) { throw new Error(`${sportShort(k)}: ${e.message}`); }
+      }
+      for (const b of built) {
+        const r = await C.rpc("fk_create", { p_name: b.name, p_sport: b.sport, p_manager: b.me, p_draft: b.draft });
+        if (!r || r.error) throw new Error(`${sportShort(b.sport)}: ${(r && r.error) || "couldn't be saved."}`);
+        made.push(r.id);
+      }
+      const c = await C.rpc("fk_club_make", { p_name: name, p_leagues: made });
+      if (!c || c.error) throw new Error((c && c.error) || "Couldn't link the leagues.");
+      location.href = `/fantasy/leagues/?club=${encodeURIComponent(c.id)}`;
+    } catch (e) {
+      for (const key of Object.keys(form)) delete form[key];
+      Object.assign(form, JSON.parse(keep));
+      // leagues already saved stay yours as ordinary leagues: say so, so a second try doesn't surprise anyone
+      await stop(e.message + (made.length ? ` ${made.length === 1 ? "One league was" : made.length + " leagues were"} already made and ${made.length === 1 ? "is" : "are"} in My leagues on ${made.length === 1 ? "its" : "their"} own.` : ""));
+    }
+  }
+  // a seat's finish in one sport, and what it's worth: {place, final, pts}
+  function clubFinish(lg, seat) {
+    const c = (seat && seat.card) || {}, n = (lg.card && lg.card.teams) || 0, k = lg.card || {};
+    const over = lg.phase === "season" && k.weeks != null && k.week > k.weeks + (k.playoffWeeks || 0);
+    const place = c.place || (lg.phase === "season" && (c.w || c.l || c.t || c.cw || c.cl || c.ct) ? c.rank : null) || null;
+    return { place, final: !!(place && (c.place || over)), pts: place && n ? Math.max(0, n - place + 1) : 0 };
+  }
+  function clubRows(v) {
+    const lgs = (v.leagues || []).slice().sort((a, b) => Object.keys(S.ALL).indexOf(a.sport) - Object.keys(S.ALL).indexOf(b.sport)), by = {};
+    for (const lg of lgs) for (const st of lg.seats || []) {
+      const r = by[st.key] || (by[st.key] = { key: st.key, manager: st.manager, cells: {}, pts: 0, firsts: 0 });
+      const f = clubFinish(lg, st);
+      r.cells[lg.id] = Object.assign({ team: (st.card && st.card.teamName) || "" }, f);
+      r.pts += f.pts; if (f.place === 1) r.firsts++;
+    }
+    const rows = Object.values(by).sort((a, b) => b.pts - a.pts || b.firsts - a.firsts || a.manager.localeCompare(b.manager));
+    rows.forEach((r, i) => { r.rank = i && rows[i - 1].pts === r.pts && rows[i - 1].firsts === r.firsts ? rows[i - 1].rank : i + 1; });
+    return { lgs, rows };
+  }
+  function clubStatus(lg) {
+    const c = lg.card || {};
+    if (lg.phase === "season") {
+      const total = c.weeks != null ? c.weeks + (c.playoffWeeks || 0) : null;
+      if (c.start && Date.now() < c.start) return "Drafted, season starts soon";
+      if (total != null && c.week > total) return "Season over";
+      return c.weeks != null && c.week > c.weeks ? `Playoffs, week ${c.week}` : `Week ${c.week || 1}${c.weeks ? ` of ${c.weeks}` : ""}`;
+    }
+    if (lg.phase === "live") return "Drafting now";
+    if (lg.phase === "done") return "Draft done";
+    return `Draft room open, ${c.claimed || 0} of ${c.teams || 0} teams claimed`;
+  }
+  function clubPage(v) {
+    const { lgs, rows } = clubRows(v), n = v.teams || 0, any = rows.some((r) => r.pts > 0);
+    const url = v.invite ? `${location.origin}/fantasy/leagues/?club=${encodeURIComponent(v.id)}&code=${encodeURIComponent(v.invite)}` : "";
+    const cell = (r, lg) => { const c = r.cells[lg.id]; return !c ? `<td class="cl-c none">not in</td>` : !c.place ? `<td class="cl-c none">–</td>` : `<td class="cl-c${c.place === 1 ? " first" : ""}"><b>${U.ord(c.place)}</b><small>${c.pts} pt${c.pts === 1 ? "" : "s"}${c.final ? "" : " so far"}</small></td>`; };
+    // the total sits right after the name, so it stays on screen when the sports scroll sideways on a phone
+    const table = `<div class="card cl-tbl"><div class="hd"><h2>Overall table</h2><span class="ps">First of ${n} in a sport earns ${n} points, last earns 1.</span></div>
+      <div class="cl-scroll"><table class="cl-t"><thead><tr><th class="cl-r">#</th><th>Manager</th><th class="cl-p">Points</th>${lgs.map((lg) => `<th class="cl-c"><a href="/fantasy/league/?id=${esc(lg.id)}">${icon(lg.sport, "sp-ic")}<span>${esc(sportShort(lg.sport))}</span></a></th>`).join("")}</tr></thead>
+      <tbody>${rows.map((r) => `<tr class="${r.key === v.me ? "me" : ""}"><td class="cl-r">${any ? r.rank : "–"}</td><td class="cl-m"><b>${esc(r.manager)}</b>${r.key === v.me ? ` <span class="cl-you">You</span>` : ""}</td><td class="cl-p"><b>${r.pts}</b></td>${lgs.map((lg) => cell(r, lg)).join("")}</tr>`).join("")}</tbody></table></div>
+      ${any ? "" : `<p class="ps cl-note">Nobody has points yet. A sport starts counting once its season has a result.</p>`}</div>`;
+    const inv = url ? `<div class="card cl-inv" id="invite"><div class="bd stack"><p style="margin:0"><b>Invite your friends.</b> <span class="ps">One link puts them in every sport. ${v.open} of ${n} teams ${v.open === 1 ? "is" : "are"} open.</span></p>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><input type="text" readonly value="${esc(url)}" aria-label="Invite link" class="cl-link" onfocus="this.select()"><button type="button" class="btn go" data-clubcopy="${esc(url)}">Copy link</button></div></div></div>` : "";
+    const cards = `<h2 class="lg-grp"><span>The leagues</span></h2><div class="lgl">${lgs.map((lg) => `<a class="card lgc" href="/fantasy/league/?id=${esc(lg.id)}"><span class="lg-sp sp-${esc(lg.sport)}">${icon(lg.sport)}</span>
+        <span class="lgc-m"><b class="lgc-n">${esc(lg.name)}</b><small>${esc(S[lg.sport].name)}, ${n} teams</small><span class="lgc-chips"><span class="lgc-st${lg.phase === "season" || lg.phase === "live" ? " on" : ""}">${esc(clubStatus(lg))}</span></span></span><span class="lgc-go" aria-hidden="true">→</span></a>`).join("")}</div>`;
+    return `<div class="su"><div class="nl-band lg-band dl-band"><div class="nl-bi"><span class="dl-eyebrow">All-sport league</span><h1 class="disp">${esc(v.name)}</h1>
+        <p class="dl-lede">${esc(lgs.map((lg) => sportShort(lg.sport)).join(", "))}. ${n} managers, one table.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn" href="/fantasy/leagues/">My leagues</a></div></div></div>
+      ${inv}${table}${cards}</div>`;
+  }
+  // the invite: a name, and you have a team in every sport
+  function clubJoinCard(v) {
+    const names = (v.sports || []).slice().sort((a, b) => Object.keys(S.ALL).indexOf(a) - Object.keys(S.ALL).indexOf(b)).map(sportShort);
+    const u = C.user(), guess = (prof && prof.name) || ((u && u.email ? u.email.split("@")[0] : "") || "").replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).slice(0, 24);
+    if (!v.open) return fail(`Every team in ${v.name} has a manager.`);
+    return `<div class="su"><form id="club-join"><div class="nl-band si-band jn-band"><div class="nl-bi"><p class="jn-kick">You're invited</p><h1 class="disp">${esc(v.name)}</h1>
+        <p>An all-sport league: ${esc(names.join(", "))}. ${v.teams} managers, ${v.open} open. Join once and you have a team in ${names.length === 2 ? "both" : "every"} sport.</p></div></div>
+      <div class="nl-ess jn-body"><div class="fl"><div class="fl-l"><label for="cj-name">Your name</label></div><input id="cj-name" type="text" maxlength="24" required value="${esc(guess)}" autocomplete="name"></div>
+        <div><button class="btn go" type="submit">Join ${names.length === 2 ? "both leagues" : `all ${names.length} leagues`}</button></div></div></form></div>`;
+  }
+  // the all-sport leagues you're in, above the list: one card each, to the overall table
+  function clubStrip(mine) {
+    const by = {};
+    for (const l of mine) if (l.club) (by[l.club] = by[l.club] || { id: l.club, name: l.clubName || "All-sport league", sports: [] }).sports.push(l.sport);
+    const list = Object.values(by);
+    if (!list.length) return "";
+    const order = (a, b) => Object.keys(S.ALL).indexOf(a) - Object.keys(S.ALL).indexOf(b);
+    return `<h2 class="lg-grp"><span>All-sport leagues</span></h2><div class="lgl">${list.map((c) => `<a class="card lgc cl-card" href="/fantasy/leagues/?club=${esc(c.id)}"><span class="cl-ics">${c.sports.sort(order).map((k) => icon(k, "sp-ic")).join("")}</span>
+      <span class="lgc-m"><b class="lgc-n">${esc(c.name)}</b><small>${esc(c.sports.map(sportShort).join(", "))}</small><span class="lgc-chips"><span class="lgc-st on">Overall table</span></span></span><span class="lgc-go" aria-hidden="true">→</span></a>`).join("")}</div>`;
   }
 
   app.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;
+    if (f.id === "club-new") return makeClub();
+    if (f.id === "club-join") {
+      const btn = f.querySelector("button[type=submit]"); if (btn) btn.disabled = true;
+      const r = await C.rpc("fk_club_join", { p_id: clubId, p_invite: joinCode, p_manager: $("#cj-name").value }).catch((err) => ({ error: err.message }));
+      if (!r || r.error) { if (btn) btn.disabled = false; U.toast((r && r.error) || "Couldn't join.", true); return; }
+      location.href = `/fantasy/leagues/?club=${encodeURIComponent(clubId)}`;
+      return;
+    }
     if (f.id === "pw-in" || f.id === "pw-up" || f.id === "pw-forgot" || f.id === "pw-new") {
       const v = (id) => { const el = $("#" + id); return el ? el.value : ""; };
       const vals = { login: v("pi-login"), pw: v("pi-pw"), user: v("pu-user"), email: v("pu-email"), upw: v("pu-pw"), flogin: v("pf-login"), npw: v("pn-pw") };
@@ -1562,6 +1724,8 @@
   // the hidden list arriving from another device (assets/account.js): redraw the list it changes
   window.addEventListener("dsolar:sync", (e) => { if (((e.detail && e.detail.keys) || []).includes(HID_KEY) && document.querySelector(".lg-manage")) render(); });
   document.addEventListener("click", async (e) => {
+    const cc = e.target.closest("[data-clubcopy]");
+    if (cc) { const url = cc.dataset.clubcopy; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => U.toast("Invite link copied."), () => { const el = $(".cl-link"); if (el) { el.focus(); el.select(); } }); return; }
     const lh = e.target.closest("[data-lghide]");
     if (lh) { setHidden(lh.dataset.lghide, lh.dataset.on !== "1"); render(); return; }
     const ls = e.target.closest("[data-lgsport]");
@@ -1580,6 +1744,7 @@
     else if (k === "pw-skip") { recovery = false; render(); }
     else if (k === "resend") { try { await C.signIn(sent, back()); U.toast("Sent again."); } catch (err) { U.toast(err.message, true); } }
     else if (k === "new") { view = "new"; waiting = false; render(); }
+    else if (k === "club") { view = "club"; clubForm.why = ""; render().then(() => { const el = $("#c-name"); if (el) el.focus({ preventScroll: true }); }); }
     else if (k === "list") { view = "list"; render(); }
     else if (k === "slates-retry") { delete slatesFor[form.sport]; slatesAsked[form.sport] = false; render(); }
   });
