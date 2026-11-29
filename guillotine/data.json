@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T15:37:25Z",
+ "updated": "2026-11-29T15:52:20Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -180,7 +180,7 @@
        "rec_td": 2
       }
      },
-     "proj": 12.73,
+     "proj": 12.83,
      "rank": "WR14",
      "date": "2026-11-29",
      "next_proj": 12.13,
@@ -375,7 +375,7 @@
        "rush_td": 3
       }
      },
-     "proj": 22.7,
+     "proj": 22.63,
      "rank": "QB1",
      "date": "2026-11-29",
      "next_proj": 20.97,
@@ -532,7 +532,7 @@
        "rec_yd": 67
       }
      },
-     "proj": 10.86,
+     "proj": 10.82,
      "rank": "RB27",
      "date": "2026-11-29",
      "next_proj": 8.12
@@ -570,7 +570,7 @@
        "fum_lost": 2
       }
      },
-     "proj": 13.38,
+     "proj": 13.34,
      "rank": "QB25",
      "date": "2026-11-29",
      "next_proj": 16.52
@@ -839,7 +839,7 @@
        "rec_td": 7
       }
      },
-     "proj": 15.79,
+     "proj": 15.75,
      "rank": "WR4",
      "date": "2026-11-29",
      "next_proj": 15.39,
@@ -916,7 +916,7 @@
        "rec_td": 2
       }
      },
-     "proj": 12.18,
+     "proj": 12.17,
      "rank": "RB20",
      "date": "2026-11-29",
      "next_proj": 11.0
@@ -1111,7 +1111,7 @@
        "rec_td": 7
       }
      },
-     "proj": 13.62,
+     "proj": 13.63,
      "rank": "WR8",
      "date": "2026-11-29",
      "next_proj": 13.26
@@ -1198,7 +1198,7 @@
     }
    ],
    "points_final": 47.2,
-   "best": 147.5,
+   "best": 147.4,
    "best_next": 136.8,
    "locked": 47.2,
    "locked_proj": 71.36,
@@ -1341,7 +1341,7 @@
        "rush_td": 6
       }
      },
-     "proj": 17.75,
+     "proj": 17.74,
      "rank": "RB4",
      "date": "2026-11-29",
      "next_proj": 18.42,
@@ -1645,7 +1645,7 @@
        "rec_td": 1
       }
      },
-     "proj": 12.03,
+     "proj": 12.02,
      "rank": "WR16",
      "date": "2026-11-29",
      "next_proj": 14.95,
@@ -2065,7 +2065,7 @@
        "rush_yd": 4
       }
      },
-     "proj": 12.1,
+     "proj": 12.04,
      "rank": "TE1",
      "date": "2026-11-29",
      "next_proj": 12.76,
@@ -2341,7 +2341,7 @@
        "rec_td": 1
       }
      },
-     "proj": 11.1,
+     "proj": 11.15,
      "rank": "RB25",
      "date": "2026-11-29",
      "bye_next": true,
@@ -3601,7 +3601,7 @@
     "name": "Ja'Marr Chase",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 15.79,
+    "proj": 15.75,
     "rank": "WR4",
     "next_proj": 15.39,
     "avg": 16.7,
@@ -3643,7 +3643,7 @@
     "name": "Tony Pollard",
     "pos": "RB",
     "nfl": "TEN",
-    "proj": 12.56,
+    "proj": 12.5,
     "rank": "RB19",
     "next_proj": 13.4,
     "avg": 14.0,
@@ -3737,7 +3737,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T15:37:28Z",
+  "updated": "2026-11-29T15:52:23Z",
   "players": 3046,
   "unmatched": []
  }
