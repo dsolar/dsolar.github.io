@@ -1,6 +1,6 @@
 {
- "src": "Over The Cap, salary cap space page (overthecap.com/salary-cap-space), pulled 2026-11-28",
- "asOf": "2026-11-28",
+ "src": "Over The Cap, salary cap space page (overthecap.com/salary-cap-space), pulled 2026-11-29",
+ "asOf": "2026-11-29",
  "note": "teamCap = base cap plus carryover and adjustments (cap space + active spending + dead money). Dead money is what still counts for players no longer on the team. 2027 uses OTC's projected $327M base cap.",
  "base": {
   "2026": 301200000,
@@ -21,9 +21,9 @@
     "teamCap": 342938383
    },
    "IND": {
-    "space": 36042824,
-    "active": 192349701,
-    "dead": 74671497,
+    "space": 36337824,
+    "active": 191808868,
+    "dead": 74917330,
     "teamCap": 303064022
    },
    "ATL": {
@@ -111,8 +111,8 @@
     "teamCap": 303517528
    },
    "HOU": {
-    "space": 7732418,
-    "active": 226771966,
+    "space": 7695546,
+    "active": 226808838,
     "dead": 75557684,
     "teamCap": 310062068
    },
@@ -203,196 +203,196 @@
   },
   "2027": {
    "ATL": {
-    "space": 103980889,
+    "space": 136586186,
     "active": 196560933,
     "dead": 26458178,
-    "teamCap": 327000000
+    "teamCap": 359605297
    },
    "ARI": {
-    "space": 95167102,
+    "space": 101972120,
     "active": 209187557,
     "dead": 22645341,
-    "teamCap": 327000000
-   },
-   "MIA": {
-    "space": 92888892,
-    "active": 176980239,
-    "dead": 57130869,
-    "teamCap": 327000000
+    "teamCap": 333805018
    },
    "NYJ": {
-    "space": 86831009,
+    "space": 96701728,
     "active": 240129986,
     "dead": 39005,
-    "teamCap": 327000000
+    "teamCap": 336870719
    },
-   "LAR": {
-    "space": 75272049,
-    "active": 249030031,
-    "dead": 2697920,
-    "teamCap": 327000000
-   },
-   "WAS": {
-    "space": 70182460,
-    "active": 256502906,
-    "dead": 314634,
-    "teamCap": 327000000
+   "MIA": {
+    "space": 96415877,
+    "active": 176980239,
+    "dead": 57130869,
+    "teamCap": 330526985
    },
    "LAC": {
-    "space": 69689789,
+    "space": 95946619,
     "active": 256412437,
     "dead": 897774,
-    "teamCap": 327000000
-   },
-   "LV": {
-    "space": 66456045,
-    "active": 260088418,
-    "dead": 455537,
-    "teamCap": 327000000
-   },
-   "DET": {
-    "space": 62075008,
-    "active": 262779044,
-    "dead": 2145948,
-    "teamCap": 327000000
-   },
-   "CLE": {
-    "space": 61248914,
-    "active": 214094824,
-    "dead": 51656262,
-    "teamCap": 327000000
+    "teamCap": 353256830
    },
    "IND": {
-    "space": 59597964,
+    "space": 95640788,
     "active": 224755533,
     "dead": 42646503,
-    "teamCap": 327000000
+    "teamCap": 363042824
    },
-   "CIN": {
-    "space": 48850747,
-    "active": 277776626,
-    "dead": 372627,
-    "teamCap": 327000000
+   "DET": {
+    "space": 94626057,
+    "active": 262779044,
+    "dead": 2145948,
+    "teamCap": 359551049
    },
-   "SEA": {
-    "space": 31717937,
-    "active": 294353606,
-    "dead": 928457,
-    "teamCap": 327000000
+   "WAS": {
+    "space": 93342500,
+    "active": 256502906,
+    "dead": 314634,
+    "teamCap": 350160040
+   },
+   "LAR": {
+    "space": 78520534,
+    "active": 249030031,
+    "dead": 2697920,
+    "teamCap": 330248485
+   },
+   "LV": {
+    "space": 75929828,
+    "active": 260088418,
+    "dead": 455537,
+    "teamCap": 336473783
+   },
+   "CLE": {
+    "space": 73120199,
+    "active": 214094824,
+    "dead": 51656262,
+    "teamCap": 338871285
    },
    "TEN": {
-    "space": 31677889,
+    "space": 70600510,
     "active": 267248677,
     "dead": 28073434,
-    "teamCap": 327000000
+    "teamCap": 365922621
+   },
+   "CIN": {
+    "space": 56040779,
+    "active": 277776626,
+    "dead": 372627,
+    "teamCap": 334190032
+   },
+   "SEA": {
+    "space": 44859881,
+    "active": 294353606,
+    "dead": 928457,
+    "teamCap": 340141944
    },
    "PHI": {
-    "space": 29264384,
+    "space": 39085758,
     "active": 235038926,
     "dead": 62696690,
-    "teamCap": 327000000
+    "teamCap": 336821374
    },
    "NO": {
-    "space": 28613246,
+    "space": 35999852,
     "active": 277911303,
     "dead": 20475451,
-    "teamCap": 327000000
-   },
-   "MIN": {
-    "space": 24868180,
-    "active": 286117743,
-    "dead": 16014077,
-    "teamCap": 327000000
+    "teamCap": 334386606
    },
    "DEN": {
-    "space": 23245410,
+    "space": 31149178,
     "active": 300711813,
     "dead": 3042777,
-    "teamCap": 327000000
+    "teamCap": 334903768
+   },
+   "MIN": {
+    "space": 29868855,
+    "active": 286117743,
+    "dead": 16014077,
+    "teamCap": 332000675
    },
    "NYG": {
-    "space": 18969045,
+    "space": 24952860,
     "active": 304913726,
     "dead": 3117229,
-    "teamCap": 327000000
-   },
-   "NE": {
-    "space": 16860737,
-    "active": 309247075,
-    "dead": 892188,
-    "teamCap": 327000000
-   },
-   "CAR": {
-    "space": 4550780,
-    "active": 321962891,
-    "dead": 486329,
-    "teamCap": 327000000
-   },
-   "DAL": {
-    "space": 298206,
-    "active": 325977572,
-    "dead": 724222,
-    "teamCap": 327000000
-   },
-   "GB": {
-    "space": -5901697,
-    "active": 322945701,
-    "dead": 9955996,
-    "teamCap": 327000000
-   },
-   "TB": {
-    "space": -6064022,
-    "active": 332433037,
-    "dead": 630985,
-    "teamCap": 327000000
-   },
-   "PIT": {
-    "space": -11285715,
-    "active": 337593932,
-    "dead": 691783,
-    "teamCap": 327000000
+    "teamCap": 332983815
    },
    "SF": {
-    "space": -15563856,
+    "space": 24338913,
     "active": 323180273,
     "dead": 19383583,
-    "teamCap": 327000000
+    "teamCap": 366902769
    },
-   "KC": {
-    "space": -18338673,
-    "active": 345245334,
-    "dead": 93339,
-    "teamCap": 327000000
+   "NE": {
+    "space": 22265676,
+    "active": 309247075,
+    "dead": 892188,
+    "teamCap": 332404939
+   },
+   "DAL": {
+    "space": 17000174,
+    "active": 325977572,
+    "dead": 724222,
+    "teamCap": 343701968
+   },
+   "TB": {
+    "space": 8985319,
+    "active": 332433037,
+    "dead": 630985,
+    "teamCap": 342049341
+   },
+   "CAR": {
+    "space": 8553103,
+    "active": 321962891,
+    "dead": 486329,
+    "teamCap": 331002323
+   },
+   "GB": {
+    "space": 653177,
+    "active": 322945701,
+    "dead": 9955996,
+    "teamCap": 333554874
+   },
+   "PIT": {
+    "space": -1470475,
+    "active": 337593932,
+    "dead": 691783,
+    "teamCap": 336815240
    },
    "JAX": {
-    "space": -22111585,
+    "space": -12143657,
     "active": 348352687,
     "dead": 758898,
-    "teamCap": 327000000
+    "teamCap": 336967928
+   },
+   "KC": {
+    "space": -15973131,
+    "active": 345245334,
+    "dead": 93339,
+    "teamCap": 329365542
    },
    "CHI": {
-    "space": -24273983,
+    "space": -22159071,
     "active": 350907649,
     "dead": 366334,
-    "teamCap": 327000000
+    "teamCap": 329114912
    },
    "HOU": {
-    "space": -40472623,
+    "space": -32740205,
     "active": 366830372,
     "dead": 642251,
-    "teamCap": 327000000
+    "teamCap": 334732418
    },
    "BAL": {
-    "space": -47761487,
+    "space": -42793500,
     "active": 374030929,
     "dead": 730558,
-    "teamCap": 327000000
+    "teamCap": 331967987
    },
    "BUF": {
-    "space": -48857631,
+    "space": -43921574,
     "active": 375400517,
     "dead": 457114,
-    "teamCap": 327000000
+    "teamCap": 331936057
    }
   }
  }
