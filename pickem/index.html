@@ -76,7 +76,15 @@ button{font:inherit;color:inherit}
 .note b{color:var(--ink)}
 
 /* a game: two lines, away over home, each a pick */
-.games{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 110px}
+.games{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 6px}
+/* the week in groups (on now, still open, final), with room under the last one for the picks bar */
+.gwrap{margin:0 0 110px}
+.gsec{margin:18px 0 8px;font:800 1rem/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.gsec small{font-weight:700;color:var(--faint);margin-left:4px}
+.wksum{margin:0 0 6px;font-size:1rem;color:var(--ink-2)}
+.wksum b{color:var(--ink)}
+/* a wide screen shows the week two games across */
+@media (min-width:1000px){.wrap{max-width:1080px}.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .game{background:var(--card);border:1px solid var(--rule);border-radius:6px;box-shadow:0 1px 0 var(--stock-2)}
 .g-top{display:flex;align-items:center;gap:8px;padding:8px 12px 6px;border-bottom:1px dashed var(--rule);font:600 .9rem var(--cond);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
 .g-top .grow{flex:1}
@@ -192,6 +200,6 @@ table.gp .w{color:var(--win);font-weight:700}.gp .l{color:var(--loss)}.gp .p{col
   </div>
 </main>
 <div class="bar" id="pk-bar" hidden><div class="wrap" id="pk-bar-in"></div></div>
-<script src="app.js?v=4" defer></script>
+<script src="app.js?v=5" defer></script>
 </body>
 </html>
