@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-29T21:39:34Z",
+ "updated": "2026-11-29T21:44:19Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -1238,7 +1238,7 @@
    "manager": "JeffS",
    "faab": 15,
    "proj": 142.75,
-   "points": 129.9,
+   "points": 129.54,
    "scores": [
     111.28,
     66.9,
@@ -1584,7 +1584,7 @@
      "name": "Jayden Daniels",
      "nfl": "WAS",
      "pos": "QB",
-     "yahoo_actual": 0.8,
+     "yahoo_actual": 0.44,
      "game": "Sun 4:25 pm",
      "opp": "@ ARI",
      "season": {
@@ -3799,7 +3799,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-29T21:39:36Z",
+  "updated": "2026-11-29T21:44:21Z",
   "players": 3046,
   "unmatched": []
  }
