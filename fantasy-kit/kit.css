@@ -2753,7 +2753,8 @@ table.t td:has(> .two),table.t th.two-h{text-align:left}
 .rtab table.t.roster th.two-h,.rtab table.t.roster td.two-h{white-space:nowrap;padding-left:22px}
 /* football's one-line season stats in the draft room's All view */
 td.fbl-c{font-size:12.5px;color:var(--ink);line-height:1.5;max-width:270px}
-td.fbl-c .fbl{display:inline-block;white-space:nowrap;margin-right:14px}
+td.fbl-c{word-spacing:10px}
+td.fbl-c .fbl{display:inline-block;white-space:nowrap;word-spacing:normal}
 td.fbl-c .fbl b{font-weight:600;color:var(--muted);font-size:11px;letter-spacing:.02em;margin-right:4px;text-transform:uppercase}
 /* the draft room card's note on timing, fit and money */
 .pc-draft{border:1px solid var(--line,rgba(127,127,127,.25));border-left:3px solid var(--accent,#F6C445);border-radius:10px;padding:10px 12px;display:grid;gap:4px}
@@ -2808,7 +2809,12 @@ td.fbl-c .fbl b{font-weight:600;color:var(--muted);font-size:11px;letter-spacing
   #fk-pool td.nm{min-width:150px;max-width:170px;width:170px}
   #fk-pool .pn{font-size:14px}
 }
-#fk-pool td.fbl-c{white-space:normal!important;min-width:200px}
+#fk-pool td.fbl-c{white-space:normal!important;min-width:170px}
+/* a laptop: the number columns sit a little closer, so the list still fits its pane when a Draft button joins each row */
+@media (max-width:1360px){.droom #fk-pool table.t.dense td.r:not(.act),.droom #fk-pool table.t.dense th.r:not(.act){padding-left:8px;padding-right:8px}}
+/* a phone keeps rank, name and the main number in the draft room's list (plus whatever it's sorted by): two more
+   stat columns ran off the side, cut mid-number by the row's own button */
+@media (max-width:600px){.droom #fk-pool table .vc~.r.num:not(.srt):not(.on){display:none}}
 .t.vs .pj{font-weight:700;color:var(--muted)}
 .game .st{gap:6px;flex-wrap:wrap}.game .st>span:last-child{text-align:right}
 /* the players page: quick filter toggles, and on a phone one Filters button over the rest */
@@ -3290,6 +3296,16 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .droom.tv .cell.f{gap:clamp(4px,.35vw,7px)}
 .droom.tv .cell.f b{font-size:clamp(11px,.8vw,16px)}
 .droom.tv .cell .tvc{display:grid;min-width:0;flex:1;gap:1px}
+/* every round on the screen: the rows share the board's height (ui.js sets tvfit when a row stays readable) */
+.droom.tv .board{scrollbar-width:none}.droom.tv .board::-webkit-scrollbar{display:none}
+.droom.tv .board.tvfit{overflow:hidden;display:flex}
+.droom.tv .board.tvfit .bgrid{flex:1;min-height:0;grid-template-rows:auto repeat(var(--rows),minmax(0,1fr));padding-bottom:6px}
+.droom.tv .board.tvfit .cell,.droom.tv .board.tvfit .rn{min-height:0}
+.droom.tv .board.tvfit .cell{padding-block:0}
+.droom.tv .board.tvfit.tight .cell.f small{display:none}
+.droom.tv .board.tvfit.tight .cell,.droom.tv .board.tvfit.tight .cell.f b,.droom.tv .board.tvfit.tight .cell small{font-size:min(clamp(11px,.8vw,16px),calc(var(--rowh,30px) * .62))}
+.droom.tv .board.tvfit.tight .cell .pav{transform:scale(.8);margin:-3px}
+.droom.tv .board.tvfit.tiny .cell .pav{display:none}
 .droom.tv .cell.f b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
 .droom.tv .cell.f{min-height:clamp(38px,5vh,70px)}
 .tv-st{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,44px);margin:clamp(4px,1vh,16px) 0 0}
@@ -3416,6 +3432,9 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .cl-inv .cl-link{flex:1 1 220px;min-width:0}
 .cl-card .cl-ics{display:flex;flex-wrap:wrap;gap:4px;width:52px;justify-content:center;align-content:center;flex:none}
 .cl-card .cl-ics .sp-ic,.cl-card .cl-ics .sp-logo{width:22px;height:22px}
+/* the all-sport form's band: Start a league's sport row on Draft Lab navy, with All sports picked */
+.su .cl-band{--band-a:#13233A;--band-b:#13233A}
+.cl-band .dl-lede{margin:0}
 .cl-mg{padding:0}
 .cl-mgl{list-style:none;margin:0;padding:0}
 .cl-mgl li{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}

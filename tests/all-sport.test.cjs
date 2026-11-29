@@ -23,9 +23,17 @@ async function boot(query, rpc, extra) {
   const d = w.document, until = async (ok, ms) => { for (let i = 0; i < (ms || 4000) / 20 && !ok(); i++) await pause(20); return ok(); };
   return { w, d, errs, calls, until, text: (el) => (el || d.body).textContent.replace(/\s+/g, " ").trim() };
 }
+// Start a league, then "All sports" in its sport row
+async function openAll(p) {
+  await p.until(() => p.d.querySelector('[data-a="new"]'));
+  p.d.querySelector('[data-a="new"]').click();
+  await p.until(() => p.d.querySelector('.nl-sports input[value="all"]'));
+  const all = p.d.querySelector('.nl-sports input[value="all"]'); all.checked = true; all.dispatchEvent(new p.w.Event("change", { bubbles: true }));
+  await p.until(() => p.d.querySelector("#club-new"));
+}
 const MINE = [{ id: "L1", name: "Wipe Yoenis", sport: "mlb", phase: "done", card: { teams: 12 } }];
 
-test("My leagues offers an all-sport league; its form makes a league per sport, same size, and links them", async () => {
+test("Start a league offers All sports; its form makes a league per sport, same size, and links them", async () => {
   const made = [];
   const p = await boot("", (fn, a) => {
     if (fn === "fk_mine") return MINE;
@@ -33,9 +41,7 @@ test("My leagues offers an all-sport league; its form makes a league per sport, 
     if (fn === "fk_create") { made.push(a); return { id: "N" + made.length, invite: "abc", version: 1 }; }
     if (fn === "fk_club_make") return { ok: true, id: "CLUB1", invite: "zzz" };
   });
-  await p.until(() => p.d.querySelector('[data-a="club"]'));
-  p.d.querySelector('[data-a="club"]').click();
-  await p.until(() => p.d.querySelector("#club-new"));
+  await openAll(p);
   const boxes = [...p.d.querySelectorAll("#club-new input[name=cs]")];
   assert.deepEqual(boxes.map((b) => b.value), ["nba", "nfl", "nhl", "mlb", "cbb", "cfb"], "any of the six sports");
   boxes.forEach((b) => { b.checked = b.value === "nfl" || b.value === "nba" || b.value === "nhl"; });
@@ -58,9 +64,7 @@ test("My leagues offers an all-sport league; its form makes a league per sport, 
 
 test("one sport isn't an all-sport league; nothing is made", async () => {
   const p = await boot("", (fn) => (fn === "fk_mine" ? [] : fn === "fk_profile_me" ? { ok: true, name: "Dave" } : {}));
-  await p.until(() => p.d.querySelector('[data-a="club"]'));
-  p.d.querySelector('[data-a="club"]').click();
-  await p.until(() => p.d.querySelector("#club-new"));
+  await openAll(p);
   [...p.d.querySelectorAll("#club-new input[name=cs]")].forEach((b) => { b.checked = b.value === "nfl"; });
   p.d.querySelector("#c-name").value = "Solo"; p.d.querySelector("#c-me").value = "Dave";
   p.d.querySelector("#club-new").dispatchEvent(new p.w.Event("submit", { bubbles: true, cancelable: true }));
@@ -219,9 +223,7 @@ test("a setup that fails partway takes back the leagues it had made", async () =
     if (fn === "fk_create") { n++; return n === 2 ? { error: "You've made 10 leagues today. Try again tomorrow." } : { id: "N" + n, invite: "abc", version: 1 }; }
     if (fn === "fk_club_undo") return { ok: true, removed: a.p_leagues.length };
   });
-  await p.until(() => p.d.querySelector('[data-a="club"]'));
-  p.d.querySelector('[data-a="club"]').click();
-  await p.until(() => p.d.querySelector("#club-new"));
+  await openAll(p);
   [...p.d.querySelectorAll("#club-new input[name=cs]")].forEach((b) => { b.checked = b.value === "nfl" || b.value === "nba"; });
   p.d.querySelector("#c-name").value = "The Decathlon"; p.d.querySelector("#c-me").value = "Dave";
   submit(p, "#club-new");
@@ -263,4 +265,32 @@ test("the database script: running an all-sport league", () => {
   assert.match(sql, /if was is null and c\.invite <> coalesce\(p_invite, ''\)/, "a manager already in one sport joins an added sport without the code");
   assert.match(sql, /l\.created_at > now\(\) - interval '15 minutes'/, "the undo only reaches leagues made minutes ago");
   assert.match(sql, /btrim\(coalesce\(p_name, ''\)\) <> c\.name/, "deleting asks for the name");
+});
+
+test("All sports is a choice in Start a league's sport row, not a button of its own, and switching keeps what was typed", async () => {
+  const p = await boot("", (fn) => (fn === "fk_mine" ? MINE : fn === "fk_profile_me" ? { ok: true, name: "Dave" } : []));
+  await p.until(() => p.d.querySelector('[data-a="new"]'));
+  assert.ok(!p.d.querySelector('[data-a="club"]'), "My leagues has Start a league and Quick game, nothing else to learn");
+  p.d.querySelector('[data-a="new"]').click();
+  await p.until(() => p.d.querySelector(".nl-sports"));
+  assert.deepEqual([...p.d.querySelectorAll(".nl-sports input")].map((i) => i.value), ["nba", "nfl", "nhl", "mlb", "cbb", "cfb", "all"], "the six sports, then All sports");
+  p.d.querySelector("#n-name").value = "The Decathlon";
+  const pick = async (v, sel) => { const el = p.d.querySelector(`.nl-sports input[value="${v}"]`); el.checked = true; el.dispatchEvent(new p.w.Event("change", { bubbles: true })); await p.until(() => p.d.querySelector(sel)); };
+  await pick("all", "#club-new");
+  assert.match(p.text(p.d.querySelector("h1")), /Start an all-sport league/);
+  assert.equal(p.d.querySelector('.nl-sports input[value="all"]').checked, true, "the same row, with All sports picked");
+  assert.equal(p.d.querySelector("#c-name").value, "The Decathlon", "the name typed on the other form came along");
+  p.d.querySelector("#c-name").value = "Solar Cup";
+  // back to one sport
+  await pick("nhl", "form#new");
+  assert.match(p.text(p.d.querySelector("h1")), /Start a hockey league/);
+  assert.equal(p.d.querySelector('.nl-sports input[value="nhl"]').checked, true);
+  assert.ok(!p.d.querySelector("#club-new"));
+  assert.deepEqual(p.errs, []);
+  p.w.close();
+  // a link can open straight on it
+  const q = await boot("?new=all", (fn) => (fn === "fk_mine" ? [] : fn === "fk_profile_me" ? { ok: true, name: "Dave" } : []));
+  await q.until(() => q.d.querySelector("#club-new"));
+  assert.ok(q.d.querySelector("#club-new"));
+  q.w.close();
 });

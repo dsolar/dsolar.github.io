@@ -598,7 +598,8 @@
     const deadline = tq ? tq.ends : D.clockStart + len;
     const si = slotInfo(D, k);
     return { pick: k + 1, index: k, round: si.round, inRound: si.inRound, makeup: si.makeup, team: D.order[k], total: D.order.length,
-      deadline, left: D.paused ? D.left : deadline - now, trivia: tq || null };
+      // paused with no clock (in person, or the clock off): no time left to show (pause() parks a huge number in D.left)
+      deadline, left: D.paused ? (Number.isFinite(len) || tq ? D.left : Infinity) : deadline - now, trivia: tq || null };
   }
   // A pick's round and place in the round, counting only scheduled picks (make-up picks after a steal sit between them).
   function slotInfo(D, k) {
