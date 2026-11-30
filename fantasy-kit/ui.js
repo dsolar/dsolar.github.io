@@ -53,7 +53,7 @@
       if (keep !== false) D.close();
     });
     if (!D.open) D.showModal();
-    fillTrack(D); fillGameLog(D); fillNext(D);
+    fillTrack(D); fillGameLog(D); fillNext(D); fillContract(D);
     return D;
   }
   /* ---------- manager profiles: one name and photo for every league ---------- */
@@ -519,7 +519,7 @@
     let shown = 0;
     return S.catCatalog(sport).filter((c) => c.adv).map((c) => {
       const line = c.line || "pg";
-      const pos = sport.key === "nfl" ? Object.keys(NFL_ADV_POS).filter((x) => NFL_ADV_POS[x].includes(c.k)) : [];
+      const pos = S.football(sport) ? Object.keys(NFL_ADV_POS).filter((x) => NFL_ADV_POS[x].includes(c.k)) : [];
       // phones keep the first few that show with no position picked
       const hide = pos.length || shown++ >= 4 ? "s" : undefined;
       return Object.assign({ k: c.k, line, label: c.label, title: c.title || "", low: !!c.low, fmt: c.fmt || fmtInt, hide },
@@ -684,7 +684,7 @@
     idp_qb_hit: "QB hits", idp_int: "INT", idp_ff: "FF", idp_fum_rec: "FR", idp_pass_def: "PD", idp_def_td: "TD", xpm: "XPM", def_td: "Def TD", def_int: "Def INT", def_sack: "Sacks", pts_allow: "Pts allowed", pts_std: "Std pts", pts_half_ppr: "Half PPR", pts_ppr: "PPR" };
   const label = (c) => LABELS[c] || c.toUpperCase();
   // a college player's class
-  const YR = { Fr: "freshman", So: "sophomore", Jr: "junior", Se: "senior", Sr: "senior", Gr: "graduate student", RS: "redshirt" };
+  const YR = { Fr: "freshman", So: "sophomore", Jr: "junior", Ju: "junior", Se: "senior", Sr: "senior", Gr: "graduate student", RS: "redshirt" };
   // The player card. opts: { actions (html), note (html), scoring, status (html) }
   // A small sample: his games on his main line are under 40% of the most anyone in the pool has played (value.js
   // gamesMax), once the season is four games in. { g, of } or null. Rates from a few games swing a lot.
@@ -707,6 +707,8 @@
       K: ["g", "fgm", "fga", "fgm_50p", "xpm", "xpmiss"], DEF: ["g", "def_sack", "def_int", "fum_rec", "def_td", "pts_allow", "yds_allow"], DL: ["g", ...idp], LB: ["g", ...idp], DB: ["g", ...idp] };
   })();
   const HOOPS_MINOR = new Set(["oreb", "dreb", "pf", "tpa", "pm", "dd", "td"]);
+  // baseball's bookkeeping columns: on the card only when the league scores them
+  const MLB_MINOR = new Set(["ibb", "hbp", "sf", "cs", "outs", "bf"]);
   // his height and weight (p.ht in inches, p.wt in pounds), for the card's header
   const bodyOf = (p) => { const h = +p.ht, w = +p.wt, out = []; if (h > 48 && h < 96) out.push(`${Math.floor(h / 12)}'${Math.round(h % 12)}"`); if (w > 80 && w < 450) out.push(`${Math.round(w)} lbs`); return out.length ? `, ${out.join(", ")}` : ""; };
   const commas = (txt, v) => (Math.abs(v) >= 1000 && /^-?\d+$/.test(txt) ? Number(txt).toLocaleString("en-US") : txt);
@@ -918,6 +920,35 @@
     const h = HUBS[sport.key], id = h && realPlayer(p) ? (sport.key === "nfl" ? p.espn : p.id) : null;
     return id ? `<a class="pc-hub" href="/${h[0]}/?${new URLSearchParams({ card: id, n: p.n })}" target="_blank" rel="noopener">Open in the ${h[1]} <span aria-hidden="true">→</span></a>` : "";
   };
+  // What the rest of the fantasy world thinks of him, from the market file (value.js market(): p.mk) and, in a dynasty
+  // league, the outside consensus and his age outlook (value.js dynasty(): p.cons, p.dyn). Numbers already in the
+  // card's headline row (the draft room's ECR, say) stay out.
+  // a prospect with no big-league value goes by his place on the prospect board (P12), as the rankings table shows him
+  const proRank = (p) => (p.pro && p.prk && !(p.v > 0) ? `P${p.prk}` : p.rank);
+  function marketBlock(sport, p, stats) {
+    const mk = p.mk || {}, m = sport.market || {}, ros = m.fp === "rest of season", fpL = ros ? "ECR (ROS)" : "ECR";
+    const shown = new Set((stats || []).map((x) => String(x[0])));
+    const k = (n) => (n >= 1e4 ? `${Math.round(n / 1000)}K` : n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n));
+    const chips = [
+      mk.fp && !shown.has(fpL) && !shown.has("ECR") && [fpL, `#${mk.fp}`, null, `FantasyPros expert consensus${ros ? ", rest of season" : ""}${m.fpType && m.fpType !== "ALL" ? `, ${m.fpType.toLowerCase()} scoring` : ""}`],
+      mk.r && !shown.has("ESPN rank") && ["ESPN rank", `#${mk.r}`, null, "ESPN's rank for this kind of scoring"],
+      mk.adp && !ros && ["ADP", mk.adp.toFixed(1), null, "Average draft position in ESPN leagues"],
+      mk.tr && ["Trade value", `#${mk.tr}`, null, "His rank by FantasyCalc's values from real trades this season"],
+      mk.own != null && ["Rostered", `${mk.own >= 99.95 ? "100" : mk.own.toFixed(mk.own >= 10 ? 0 : 1)}%`, null, "Share of ESPN leagues with him on a roster"],
+      mk.add && ["Adds, last day", k(mk.add), null, "Sleeper leagues that picked him up in the last 24 hours"],
+      p.cons && ["Dynasty consensus", `#${p.cons}`, null, "His place in outside dynasty rankings (FantasyPros, FantasyCalc)"],
+      p.dyn != null && Math.abs(p.dyn - 1) >= 0.03 && ["Age outlook", `${p.dyn > 1 ? "↑" : "↓"} ${p.dyn.toFixed(2)}`, null, "How age moves his value over the next five seasons: above 1 he's still climbing, below 1 he's fading"]
+    ].filter(Boolean);
+    return chips.length ? `<div class="pc-line pc-trackrow pc-mkt"><div class="pc-trkh"><span class="ps"${m.source ? ` title="${esc(m.source)}"` : ""}><b>Market</b></span></div><div class="pc-trks">${chips.map(trkChip).join("")}</div></div>` : "";
+  }
+  // A prospect (sports.js prospects: p.pro, his rank on the board p.prk, and for baseball FanGraphs' FV, ETA and level)
+  function prospectBlock(sport, p) {
+    if (!p.pro || !p.prk) return "";
+    const mlb = sport.key === "mlb";
+    const chips = [["Rank", `#${p.prk}`, null, mlb ? "FanGraphs' The Board" : "Big Board consensus"], p.fv && ["Future value", esc(p.fv), null, "FanGraphs' Future Value, on the 20-80 scouting scale"], p.eta && ["ETA", esc(p.eta), null, "When FanGraphs expects him in the majors"], p.lv && ["Level", esc(p.lv)]].filter(Boolean);
+    const link = mlb ? `<a class="ps" href="https://www.fangraphs.com/prospects/the-board" target="_blank" rel="noopener">FanGraphs</a>` : `<a class="ps" href="/draft/#${esc(sport.key)}" target="_blank" rel="noopener">Big Board</a>`;
+    return `<div class="pc-line pc-trackrow pc-mkt"><div class="pc-trkh"><span class="ps"><b>${mlb ? "Prospect" : "Draft prospect"}</b>${p.bigs === 0 ? ", hasn't reached the majors" : ""}</span>${link}</div><div class="pc-trks">${chips.map(trkChip).join("")}</div></div>`;
+  }
   function playerCard(sport, p, opts = {}) {
     const sc = sport.scorings[opts.scoring] || Object.values(sport.scorings)[0];
     const kd = S.positions(p).some((x) => x === "K" || x === "DEF");
@@ -927,7 +958,7 @@
     const fb = S.football(sport) ? FB_CARD[S.positions(p)[0]] : null, ptsCol = fb ? sc.col : null;
     const curWeek = +(sport.data && sport.data.week) || 0;
     // basketball's lesser columns (offensive boards, fouls, double-doubles) only when the league scores them
-    const hoops = sport.key === "nba" || sport.key === "cbb", scJson = JSON.stringify(sc), scUses = (c) => scJson.includes(`"${c}"`);
+    const hoops = sport.key === "nba" || sport.key === "cbb", scJson = JSON.stringify(sc), scUses = (c) => scJson.includes(`"${c}"`) || scJson.includes(`.${c}"`);
     let bye = null;
     // one stat line; pp is the player, or his last season ({ l: p.l0 }), which reads through the same columns
     const lineHtml = (pp, k, def, season) => {
@@ -936,14 +967,19 @@
       const empty = (sport.empty && sport.empty[k]) || new Set(), perGame = /per game/i.test(def.label || "") || /^p?pg$/.test(k);
       // football: his position's columns, then the league's fantasy points (and per game, on a season line)
       const order = fb ? fb.filter((c) => def.cols.includes(c)).concat(ptsCol && def.cols.includes(ptsCol) ? [ptsCol] : []) : def.cols;
-      const cells = order.filter((c) => c !== "eg" && !empty.has(c) && !(hoops && HOOPS_MINOR.has(c) && !scUses(c))).map((c) => {
+      // football: a receiver who never carried it (or a back who was never thrown to) skips that row of zeros
+      const pos0 = S.positions(p)[0], quiet = new Set(fb ? [["rush_att", ["rush_att", "rush_yd", "rush_td"], pos0 !== "RB" && pos0 !== "QB"], [def.cols.includes("rec_tgt") ? "rec_tgt" : "rec", ["rec_tgt", "rec", "rec_yd", "rec_td"], pos0 !== "WR" && pos0 !== "TE"]]
+        .filter(([lead, , side]) => side && !(S.stat(sport, pp, k, lead) > 0)).flatMap(([, cols]) => cols) : []);
+      const minor = (c) => ((hoops && HOOPS_MINOR.has(c)) || (sport.key === "mlb" && MLB_MINOR.has(c))) && !scUses(c);
+      const cells = order.filter((c) => c !== "eg" && !empty.has(c) && !quiet.has(c) && !minor(c)).map((c) => {
         const v = S.stat(sport, pp, k, c);
         if (v == null || (S.football(sport) && v === 0 && (kd ? /^(pass|rush|rec|fum)/.test(c) : /^(fg|xpm|def_|pts_allow)/.test(c)))) return null;
         const f = /^(avg|obp|ops|slg|svp)$/.test(c) ? S.fmt.r3 : /^(era|whip|gaa)$/.test(c) ? S.fmt.f2 : /^(gp|g|gs)$/.test(c) ? S.fmt.f0 : perGame ? S.fmt.f1 : Number.isInteger(v) || Math.abs(v) >= 100 ? S.fmt.f0 : S.fmt.f1;
         return [c === ptsCol ? "Fantasy pts" : label(c), commas(f(v), v)];
       }).filter(Boolean);
       if (fb && ptsCol && !def.proj) { const g = S.stat(sport, pp, k, "g"), t = S.stat(sport, pp, k, ptsCol); if (g && t != null) cells.push(["FP/G", S.fmt.f1(t / g)]); }
-      if (def.week != null && def.week === curWeek && !cells.some(([, v]) => v !== "0" && v !== "0.0")) { bye = def.week; return ""; }
+      // a week's projection with nothing in it but his game count is a bye (the first one coming is the chip)
+      if (def.week != null && !cells.some(([l, v]) => l !== "G" && v !== "0" && v !== "0.0")) { if (bye == null) bye = def.week; return ""; }
       return tbl(def.label, cells, season);
     };
     const lines = Object.entries(sport.data.lines || {}).filter(([k]) => p.l[k]).map(([k, def]) => lineHtml(p, k, def)).filter(Boolean);
@@ -971,7 +1007,7 @@
     const zs = sc.type === "cats" && p.zc && !opts.noZ ? `<div class="zbars" aria-label="Category strength">${sc.cats.filter((c) => p.zc[c.k] != null).map((c) => { const z = Math.max(-3, Math.min(3, p.zc[c.k])); const w = (Math.abs(z) / 3) * 50; return `<span class="ps"><b>${esc(c.label)}</b></span><span class="zbar"><i class="${z < 0 ? "n" : ""}" style="${z < 0 ? `right:50%;width:${w}%` : `left:50%;width:${w}%`}"></i></span><span class="num ps" style="text-align:right">${z >= 0 ? "+" : ""}${z.toFixed(1)}</span>`; }).join("")}</div>` : "";
     const zsFold = zs ? `<details class="pc-more"><summary>Strength by category</summary><p class="ps" style="margin:6px 0">Against the player pool, in standard deviations</p>${zs}</details>` : "";
     const pastFold = past ? `<details class="pc-more"><summary>Last season, ${esc(prevSeason)}${p.l0t ? `, at ${esc(p.l0t)}` : ""}</summary><div class="stack">${past}</div></details>` : "";
-    const stats = opts.stats || [["Overall", p.rank], ["Position", esc(p.prank)], [sc.type === "points" ? (sport.weekOf != null ? `Week ${sport.weekOf}` : "Projection") : "Value", sc.type === "points" ? (sport.weekOf != null ? (p.v / 17).toFixed(1) : Math.round(p.v)) : p.v.toFixed(1)], ["Auction", p.$ ? money(p.$) : "-"]];
+    const stats = opts.stats || [["Overall", proRank(p)], ["Position", esc(p.prank)], [sc.type === "points" ? (sport.weekOf != null ? `Week ${sport.weekOf}` : "Projection") : "Value", sc.type === "points" ? (sport.weekOf != null ? (p.v / 17).toFixed(1) : Math.round(p.v)) : p.v.toFixed(1)], ["Auction", p.$ ? money(p.$) : "-"]];
     // League-specific values can carry trend markup. Keep those details intact in Overview.
     const head = [], details = [];
     for (const [l, v] of stats) {
@@ -983,6 +1019,7 @@
       sample && `<p class="small">Small sample · ${sample.g} of ${sample.of} games played</p>`,
       details.length && `<div class="stat-row pc-stats">${details.join("")}</div>`,
       // opts.recent === false: the card already shows his games its own way (a baseball league's splits and game log)
+      prospectBlock(sport, p), marketBlock(sport, p, stats),
       nextSlot(sport, p), newsSlotOf(sport, p), opts.recent !== false && gameLogSlot(sport, p), zsFold].filter(Boolean).join("");
     const tracking = trackSlot(sport, p), hub = hubLink(sport, p);
     const color = S.teamColor && S.teamColor(sport.key, p.t);
@@ -990,8 +1027,9 @@
     return window.PCard.html({
       name: p.n, face: playerAv(sport, p, "lg"), color: color && color.bg,
       team: (logo ? `<img src="${esc(logo)}" alt="" onerror="this.remove()">` : "") + proTeam(sport, p.t),
-      meta: [S.positions(p).join(" / "), p.school, YR[p.yr], p.age && `Age ${Math.floor(p.age)}`, bodyOf(p).replace(/^, /, "")],
-      chips: [[p.inj, "inj"], [bye && `Week ${bye} bye`, ""]], head,
+      // a pro's college (the NFL's p.col) and how many seasons he's been in the league (p.exp, 0 for a rookie)
+      meta: [S.positions(p).join(" / "), p.school || (p.col && !sport.college ? p.col : ""), YR[p.yr], p.exp > 0 && `${ord(p.exp + 1)} season`, p.age && `Age ${Math.floor(p.age)}`, bodyOf(p).replace(/^, /, "")],
+      chips: [[p.inj, "inj"], [(p.rk || p.exp === 0) && !p.pro && "Rookie", "tag"], [p.dr && `NBA draft prospect #${p.dr}`, "tag"], [bye && `Week ${bye} bye`, ""]], head,
       tabs: [
         // nothing card-specific to say: skip Overview rather than repeat the season line Stats opens with
         { id: "overview", label: "Overview", html: overview ? `<div class="stack">${overview}</div>` : "" },
@@ -1007,6 +1045,7 @@
 
   const capMoney = (n) => n == null || !Number.isFinite(+n) ? "—" : +n >= 1e6 ? `$${(+n / 1e6).toFixed(2).replace(/\.?0+$/, "")}M` : `$${Math.round(+n).toLocaleString("en-US")}`;
   function contractPanel(sport, p) {
+    if (sport.key === "nba" && realPlayer(p)) return `<div class="pc-nbacon" data-id="${esc(p.id)}" data-t="${esc(p.t || "")}"${Array.isArray(p.sals) ? ` data-sals="${esc(JSON.stringify(p.sals))}"` : ""}><p class="ps">Loading his contract…</p></div>`;
     if (sport.key !== "nhl") return "";
     const c = p.contract;
     if (!c) return `<section class="pc-contract"><h4>NHL contract</h4><p class="ps">No verified contract figure is available for this player yet.</p><a class="ps" href="../nhl/#/contracts?t=${encodeURIComponent(p.t)}">${esc(p.t)} cap sheet →</a></section>`;
@@ -1019,6 +1058,31 @@
       ${rows ? `<details class="pc-contract-years"><summary>Year-by-year contract</summary><div class="table-wrap"><table class="t dense"><thead><tr><th>Season</th><th class="r">Cap hit</th><th class="r">Base salary</th><th class="r">Signing bonus</th></tr></thead><tbody>${rows}</tbody></table></div></details>` : ""}
       <p class="ps pc-contract-note">Real NHL contract figures. Fantasy auction values use the league's own budget. Missing figures show a dash.${c.estimated ? " This cap hit is estimated." : ""}</p>
       <div class="pc-contract-links"><a href="../nhl/#/contracts?t=${encodeURIComponent(p.t)}">${esc(p.t)} cap sheet →</a><a href="https://github.com/ehlersio/nhl-contracts" target="_blank" rel="noopener">nhl-contracts · CC0</a>${updated ? `<span>Updated ${esc(updated)}</span>` : ""}</div></section>`;
+  }
+
+  // The NBA's contracts, from the cap sheet Hard Cap uses (data/contracts-nba.json: { season, year, cap, players: { id:
+  // [this season's salary, next, ...] } }). A Hard Cap league's card already carries his run (p.sals); any other card
+  // loads the file the first time it's asked for.
+  let nbaCon = null;
+  const nbaSeason = (y) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
+  function fillContract(root) {
+    $$(".pc-nbacon[data-id]", root).forEach((el) => {
+      (nbaCon = nbaCon || getJson("/fantasy-kit/data/contracts-nba.json")).then((f) => {
+        if (!el.isConnected) return;
+        const id = el.dataset.id, t = el.dataset.t, own = el.dataset.sals ? JSON.parse(el.dataset.sals) : null;
+        const run = (own && own.length ? own : f && f.players && f.players[id]) || [];
+        el.removeAttribute("data-id");
+        const team = t && t !== "FA" ? `<div class="pc-contract-links"><a href="/nba/#/team/${encodeURIComponent(t)}" target="_blank" rel="noopener">${esc(t)} in the NBA Hub →</a></div>` : "";
+        if (!f || !run.length) { el.innerHTML = `<section class="pc-contract"><h4>NBA contract</h4><p class="ps">No contract on the cap sheet for him${f ? " (a two-way deal, unsigned, or not on the sheet yet)" : " right now"}.</p>${team}</section>`; return; }
+        const y0 = f.year, total = run.reduce((a, b) => a + (b || 0), 0), share = f.cap ? run[0] / f.cap : null;
+        const rows = run.map((v, i) => `<tr><td>${nbaSeason(y0 + i)}</td><td class="r num">${capMoney(v)}</td><td class="r num">${f.cap ? `${((v / f.cap) * 100).toFixed(1)}%` : ""}</td></tr>`).join("");
+        el.innerHTML = `<section class="pc-contract"><div class="pc-contract-h"><h4>NBA contract</h4></div>
+          <div class="pc-contract-hero"><b>${capMoney(run[0])}</b><span>${esc(f.season || nbaSeason(y0))} salary${share != null ? `, ${(share * 100).toFixed(1)}% of the cap` : ""}</span></div>
+          <dl class="kv"><dt>Signed through</dt><dd>${nbaSeason(y0 + run.length - 1)}${run.length === 1 ? " · expiring" : ""}</dd><dt>Left on the deal</dt><dd>${capMoney(total)} over ${run.length} season${run.length === 1 ? "" : "s"}</dd></dl>
+          ${run.length > 1 ? `<div class="table-wrap"><table class="t dense"><thead><tr><th>Season</th><th class="r">Salary</th><th class="r">Share of cap</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
+          <p class="ps pc-contract-note">Real NBA salaries${f.source ? ` (${esc(f.source)})` : ""}. Future seasons' share is against this season's cap. Fantasy auction values use the league's own budget.</p>${team}</section>`;
+      });
+    });
   }
 
   /* ---------- league modules (view models in, HTML out) ---------- */
@@ -2605,7 +2669,7 @@
     // The card's top numbers in the draft room: in a snake draft the market's rank stands in for auction dollars
     function cardStats(p) {
       const pts = isPoints(sport, D().scoring), mk = p.mk || {};
-      const out = [["Overall", p.rank], ["Position", esc(p.prank)], [pts ? (sport.weekOf != null ? `Week ${sport.weekOf}` : "Projection") : "Value", p.v == null ? "-" : pts ? (sport.weekOf != null ? (p.v / 17).toFixed(1) : Math.round(p.v)) : p.v.toFixed(1)]];
+      const out = [["Overall", proRank(p)], ["Position", esc(p.prank)], [pts ? (sport.weekOf != null ? `Week ${sport.weekOf}` : "Projection") : "Value", p.v == null ? "-" : pts ? (sport.weekOf != null ? (p.v / 17).toFixed(1) : Math.round(p.v)) : p.v.toFixed(1)]];
       if (auction() || D().hardCap) out.push(["Auction", p.$ ? money(p.$) : "-"]);
       if (mk.fp) out.push([sport.market && sport.market.fp === "rest of season" ? "ECR (ROS)" : "ECR", String(mk.fp)]);
       else if (mk.r) out.push(["ESPN rank", String(mk.r)]);

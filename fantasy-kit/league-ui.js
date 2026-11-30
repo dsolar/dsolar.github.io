@@ -3312,7 +3312,7 @@
       // projected rank, how he got here and what he'd cost to keep
       const ext = (L().ext && L().ext.ranks && L().ext.ranks[pid]) || null, yr0 = Number(L().season) || null, acq = own != null ? acquiredOf(pid, own) : null;
       const base = p.crank != null || ext ? [].concat(ext && ext.pre ? [[`${yr0} preseason`, `#${ext.pre}`]] : [], [[`${yr0} final`, (ext && ext.szn) || p.crank ? `#${(ext && ext.szn) || p.crank}` : "-"]], [[`${yr0 ? yr0 + 1 : "Next"} projected`, `#${p.rank}`]], [["Position", esc(p.prank)]])
-        : [["Overall", `#${p.rank}`], ["Position", esc(p.prank)]];
+        : [["Overall", p.pro && p.prk && !(p.v > 0) ? `P${p.prk}` : `#${p.rank}`], ["Position", esc(p.prank)]];
       const stats = base
         .concat(W && W.avg != null ? [["Per week", fmtS(W.avg)]] : pts() ? [[sport.weekOf != null ? `Week ${sport.weekOf}` : "Projection", sport.weekOf != null ? fmtS(p.v / 17) : String(Math.round(p.v))]] : [])
         .concat(trend != null ? [["Last 3 weeks", `${fmtS(last3)}<em class="${trend >= 0.1 ? "up" : trend <= -0.1 ? "dn" : ""}">${trend >= 0 ? "+" : ""}${Math.round(trend * 100)}%</em>`]] : [])

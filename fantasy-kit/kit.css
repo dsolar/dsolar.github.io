@@ -974,6 +974,11 @@ ol.ord{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap
 .pc-next[hidden]{display:none}
 .pc-next b{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .pc-next span{font-weight:650;font-variant-numeric:tabular-nums}
+/* the market and prospect boxes on the player card (ui.js marketBlock, prospectBlock), styled like the next game box */
+.pc .pc-pane .pc-line.pc-mkt:not(.pc-line-s){display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 2px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:13px}
+.pc .pc-mkt .pc-trkh{gap:8px}
+.pc .pc-mkt .pc-trkh b{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pc .pc-mkt .pc-trks{gap:4px 14px}
 .pc-next a{margin-left:auto;font-weight:750;color:var(--accent);text-decoration:none}
 .pc-next a:hover,.pc-next a:focus-visible{text-decoration:underline}
 :root[data-theme="dark"] .su{--sp-t:#74D184;--sp-soft:rgba(116,209,132,.12)}

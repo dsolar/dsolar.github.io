@@ -133,7 +133,7 @@ def main():
         rec = {"id": p["id"], "n": p["name"], "t": t["abbr"], "pos": pos, "l": {"pg": [round(row[c], 1) for c in COLS], "ppg": [round(x, 1) for x in proj]}, "espn": p["id"],
                "school": t["short"], "yr": (p.get("year") or "")[:2]}
         if num(p.get("draftRank")):
-            rec["bb"] = int(p["draftRank"])
+            rec["dr"] = int(p["draftRank"])   # his rank among NBA draft prospects (not "bb": value.js uses p.bb for best ball)
         ht, wt = inches(p.get("height")), pounds(p.get("weight"))
         if ht:
             rec["ht"] = ht
