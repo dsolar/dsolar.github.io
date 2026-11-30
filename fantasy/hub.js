@@ -448,7 +448,7 @@
     var el = $("[data-yours]"); if (!el) return;
     var on = false; try { on = !!JSON.parse(localStorage.getItem("fk-auth:session") || "null"); } catch (e) { /* private mode */ }
     if (!on) return;
-    var s = document.createElement("script"); s.src = KIT + "home.js?v=20261129ci";
+    var s = document.createElement("script"); s.src = KIT + "home.js?v=20261130cl";
     s.onload = function () { if (window.FK && window.FK.home) window.FK.home.mount(el); };
     // leagues hidden on another device arriving (assets/account.js): draw the strip again
     window.addEventListener("dsolar:sync", function (e) { if (window.FK && window.FK.home && ((e.detail && e.detail.keys) || []).indexOf("ds-hidden") >= 0) window.FK.home.mount(el); });

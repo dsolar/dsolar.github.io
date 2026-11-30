@@ -379,3 +379,5 @@ a.pl:hover b,a.pl:focus-visible b{text-decoration:underline}
 .door-go{position:absolute;inset:0;z-index:1;border-radius:inherit}
 .door-go:focus-visible{outline:3px solid #fff;outline-offset:-4px}
 .door-board{position:relative;z-index:2}
+/* an all-sport league's card (fantasy-kit/home.js): its sports' logos overlapping */
+.ym-lg.ym-cl{display:inline-flex;align-items:center;width:auto;height:30px;padding:0;background:none;border-radius:0}.ym-cl .ym-lg{width:24px;height:24px;margin-left:-7px;box-shadow:0 0 0 2px var(--surface,#fff)}.ym-cl .ym-lg:first-child{margin-left:0}

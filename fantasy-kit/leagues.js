@@ -272,12 +272,15 @@
         <div class="dl-me">${profChip()}<button type="button" class="si-link" data-a="account">${prof && prof.username ? `Signed in as ${esc(prof.username)} · sign-in settings` : "Set a username and password"}</button></div></div>
       <div id="lg-push"></div>
       ${Array.isArray(mine) ? clubStrip(mine) : ""}
-      ${mine.error ? fail(mine.error) : mine.length ? leagueList(mine) : joinId ? "" : `<div class="card"><div class="bd stack"><p style="margin:0"><b>No leagues yet.</b></p><p class="ps" style="margin:0">Start one and send your friends the invite link, or open the invite link your commissioner sent you.</p><div><button class="btn go" data-a="new">Start a league</button></div></div>`}</div>`);
+      ${mine.error ? fail(mine.error) : mine.length ? (mine.some((l) => !l.club) ? leagueList(mine.filter((l) => !l.club)) : "") : joinId ? "" : `<div class="card"><div class="bd stack"><p style="margin:0"><b>No leagues yet.</b></p><p class="ps" style="margin:0">Start one and send your friends the invite link, or open the invite link your commissioner sent you.</p><div><button class="btn go" data-a="new">Start a league</button></div></div>`}</div>`);
   }
   // The line under "My leagues": how many, and what's happening in them now
   // the summary counts the leagues on the page, not the hidden ones
   function shownSummary(mine) {
     if (!Array.isArray(mine)) return leagueSummary(mine);
+    // an all-sport league counts once, as the furthest along of its sports
+    const rank = { live: 0, season: 1, done: 2 }, seen = {};
+    mine = mine.filter((l) => { if (!l.club) return true; const c = seen[l.club]; if (!c) { seen[l.club] = l; return true; } if ((rank[l.phase] ?? 3) < (rank[c.phase] ?? 3)) { Object.assign(c, { phase: l.phase, card: l.card }); } return false; }).map((l) => (l.club ? Object.assign({}, l, { id: "club:" + l.club }) : l));
     const shown = mine.filter((l) => !hiddenSet()[l.id]);
     return mine.length && !shown.length ? `${mine.length} hidden league${mine.length === 1 ? "" : "s"}` : leagueSummary(shown) + (shown.length < mine.length ? ` · ${mine.length - shown.length} hidden` : "");
   }
@@ -1600,7 +1603,7 @@
     const c = lg.card || {};
     if (lg.phase === "season") {
       const total = c.weeks != null ? c.weeks + (c.playoffWeeks || 0) : null;
-      if (c.start && Date.now() < c.start) return "Drafted, season starts soon";
+      if (c.start && Date.now() < c.start) return `Drafted, starts ${new Date(c.start).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
       if (total != null && c.week > total) return "Season over";
       return c.weeks != null && c.week > c.weeks ? `Playoffs, week ${c.week}` : `Week ${c.week || 1}${c.weeks ? ` of ${c.weeks}` : ""}`;
     }
@@ -2258,12 +2261,13 @@
   // the all-sport leagues you're in, above the list: one card each, to the overall table
   function clubStrip(mine) {
     const by = {};
-    for (const l of mine) if (l.club) (by[l.club] = by[l.club] || { id: l.club, name: l.clubName || "All-sport league", sports: [] }).sports.push(l.sport);
+    for (const l of mine) if (l.club) { const c = (by[l.club] = by[l.club] || { id: l.club, name: l.clubName || "All-sport league", slug: l.clubSlug, sports: [], parts: [] }); c.sports.push(l.sport); c.parts.push(l); }
     const list = Object.values(by);
     if (!list.length) return "";
     const order = (a, b) => Object.keys(S.ALL).indexOf(a) - Object.keys(S.ALL).indexOf(b);
-    return `<h2 class="lg-grp"><span>All-sport leagues</span></h2><div class="lgl">${list.map((c) => `<a class="card lgc cl-card" href="/fantasy/leagues/?club=${esc(c.id)}"><span class="cl-ics">${c.sports.sort(order).map((k) => icon(k, "sp-ic")).join("")}</span>
-      <span class="lgc-m"><b class="lgc-n">${esc(c.name)}</b><small>${esc(c.sports.map(sportShort).join(", "))}</small><span class="lgc-chips"><span class="lgc-st on">Overall table</span></span></span><span class="lgc-go" aria-hidden="true">→</span></a>`).join("")}</div>`;
+    const line = (l) => `${sportShort(l.sport)}: ${clubStatus(l).replace(/^[A-Z]/, (x) => x.toLowerCase())}`;
+    return `<h2 class="lg-grp"><span>All-sport leagues</span></h2><div class="lgl">${list.map((c) => `<a class="card lgc cl-card" href="${c.slug ? `/fantasy/${esc(c.slug)}` : `/fantasy/leagues/?club=${esc(c.id)}`}"><span class="cl-ics">${c.sports.sort(order).map((k) => icon(k, "sp-ic")).join("")}</span>
+      <span class="lgc-m"><b class="lgc-n">${esc(c.name)}</b><small>${esc(c.parts.sort((a, b) => order(a.sport, b.sport)).map(line).join(" · "))}</small><span class="lgc-chips"><span class="lgc-st on">Overall table</span></span></span><span class="lgc-go" aria-hidden="true">→</span></a>`).join("")}</div>`;
   }
 
   app.addEventListener("submit", async (e) => {

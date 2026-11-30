@@ -489,3 +489,25 @@ test("a hidden league stays off the leagues strip, and the strip stays away when
   const src = read("fantasy-kit/leagues.js");
   assert.match(src, /const HID_KEY = "ds-hidden"/); assert.match(src, /data-lghide=/);
 });
+
+// An all-sport league shows as one card on the "Your leagues, right now" strip, opening the league's own page
+test("an all-sport league is one card on the leagues strip, its sports folded in", async () => {
+  const w = page("https://davidsolar.dev/fantasy/");
+  w.localStorage.setItem("fk-auth:session", JSON.stringify({ user: { id: "u1" } }));
+  const add = w.document.head.appendChild.bind(w.document.head);
+  w.document.head.appendChild = (el) => { if (el.tagName !== "SCRIPT") return add(el); setTimeout(() => el.onload && el.onload(), 0); return el; };
+  const club = { club: "ybk", clubName: "Decathlon", clubSlug: "decathlon" };
+  w.FK = { sports: { leagueLogo: () => null, ALL: { nba: { short: "NBA" }, nfl: { short: "NFL" }, mlb: { short: "MLB" } } },
+    cloud: { user: () => ({ id: "u1" }), rpc: async () => [{ id: "yoenis", name: "Wipe Yoenis", sport: "mlb", phase: "done", card: {} },
+      Object.assign({ id: "n1", name: "Decathlon NFL", sport: "nfl", phase: "done", card: {} }, club), Object.assign({ id: "b1", name: "Decathlon NBA", sport: "nba", phase: "done", card: {} }, club),
+      Object.assign({ id: "m1", name: "Decathlon MLB", sport: "mlb", phase: "done", card: {} }, club)] } };
+  w.eval(read("fantasy-kit/home.js"));
+  const el = w.document.createElement("section"); el.hidden = true; w.document.body.appendChild(el);
+  await w.FK.home.mount(el);
+  const cards = [...el.querySelectorAll("a.ym-c")];
+  assert.deepEqual(cards.map((a) => a.querySelector(".ym-m b").textContent).sort(), ["Decathlon", "Wipe Yoenis"]);
+  const d = cards.find((a) => /Decathlon/.test(a.textContent));
+  assert.equal(d.getAttribute("href"), "/fantasy/decathlon");
+  assert.match(d.textContent, /All-sport league · NBA: draft done · NFL: draft done · MLB: draft done/, "its sports in Draft Lab's order");
+  assert.equal(d.querySelectorAll(".ym-cl .ym-lg").length, 3);
+});
