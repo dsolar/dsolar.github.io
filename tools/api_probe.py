@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""One-off: run tools/tennis_slam.py for the 2026 US Open (a finished Slam, for the tests) and for the current or next
-Slam, and save both in tools/api_probe_out.json."""
-import json, os, subprocess
-out = {}
-for k, slam in (("uso", "uso-2026"), ("now", "")):
-    path = f"/tmp/slam-{k}.json"
-    r = subprocess.run(["python3", "tools/tennis_slam.py"], env=dict(os.environ, SLAM=slam, OUT=path), capture_output=True, text=True)
-    out[k] = {"stdout": r.stdout[-500:], "stderr": r.stderr[-800:], "data": json.load(open(path)) if os.path.exists(path) else None}
+"""One-off: build Pools practice mode's last-season data (tools/practice_data.py) and save it in tools/api_probe_out.json."""
+import glob, json, os, subprocess
+r = subprocess.run(["python3", "tools/practice_data.py"], capture_output=True, text=True)
+out = {"stdout": r.stdout[-2000:], "stderr": r.stderr[-3000:], "files": {}}
+for f in glob.glob("fantasy-kit/data/practice/*.json"):
+    out["files"][os.path.basename(f)] = json.load(open(f))
 json.dump(out, open("tools/api_probe_out.json", "w"), separators=(",", ":"), ensure_ascii=False)
