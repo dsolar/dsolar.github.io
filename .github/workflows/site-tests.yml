@@ -36,6 +36,16 @@ jobs:
       - name: jsdom
         run: npm install --no-package-lock --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/site-tests" jsdom@26.1.0
 
+      # jsdom 26's pretend animation frames keep ticking after a window is closed, and the next tick reads the closed
+      # window (TypeError: ... '_location'), failing whichever test happens to be running. Stop the ticks once the
+      # window is gone (the same one line the local copy carries).
+      - name: Patch jsdom's animation frames
+        run: |
+          f="$RUNNER_TEMP/site-tests/node_modules/jsdom/lib/jsdom/browser/Window.js"
+          grep -q '^    function runAnimationFrameCallbacks(now) {$' "$f"
+          sed -i 's|^    function runAnimationFrameCallbacks(now) {$|    function runAnimationFrameCallbacks(now) {\n      if (!window._document) { clearInterval(animationFrameNodejsInterval); return; }|' "$f"
+          grep -q 'if (!window._document) { clearInterval(animationFrameNodejsInterval); return; }' "$f"
+
       - name: Every test
         env:
           NODE_PATH: ${{ runner.temp }}/site-tests/node_modules
