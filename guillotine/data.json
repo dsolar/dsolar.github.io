@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-30T03:52:16Z",
+ "updated": "2026-11-30T04:07:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -658,7 +658,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 144.73,
-   "points": 141.96,
+   "points": 142.56,
    "scores": [
     132.74,
     120.2,
@@ -678,7 +678,7 @@
      "name": "Deshaun Watson",
      "nfl": "CLE",
      "pos": "QB",
-     "yahoo_actual": 14.32,
+     "yahoo_actual": 14.92,
      "game": "Sun 8:20 pm",
      "opp": "vs LV",
      "season": {
@@ -1838,7 +1838,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 8,
-   "proj": 140.24,
+   "proj": 140.39,
    "points": 125.68,
    "scores": [
     95.18,
@@ -2179,7 +2179,8 @@
      "proj": 13.97,
      "rank": "RB13",
      "date": "2026-11-30",
-     "next_proj": 13.87
+     "next_proj": 13.87,
+     "in_best": true
     },
     {
      "slot": "Q/W/R/T",
@@ -2262,49 +2263,6 @@
      "actual": 13.2,
      "final": true,
      "next_proj": 13.36,
-     "in_best": true
-    },
-    {
-     "slot": "BN",
-     "name": "Cam Skattebo",
-     "nfl": "NYG",
-     "pos": "RB",
-     "status": "Q",
-     "yahoo_actual": 6.8,
-     "game": "Sun 1:00 pm",
-     "opp": "@ IND",
-     "yfinal": true,
-     "season": {
-      "g": 9,
-      "wk": [
-       14.1,
-       7.5,
-       11.5,
-       7.1,
-       6.1,
-       0.0,
-       18.6,
-       null,
-       null,
-       25.7,
-       4.3
-      ],
-      "tot": {
-       "rush_att": 130,
-       "rush_yd": 530,
-       "rush_td": 4,
-       "rec": 17,
-       "rec_tgt": 24,
-       "rec_yd": 134,
-       "fum_lost": 2
-      }
-     },
-     "proj": 15.06,
-     "rank": "RB10",
-     "date": "2026-11-29",
-     "actual": 6.8,
-     "final": true,
-     "next_proj": 12.37,
      "in_best": true
     },
     {
@@ -2392,7 +2350,7 @@
     }
    ],
    "points_final": 125.68,
-   "best": 143.1,
+   "best": 142.0,
    "best_next": 139.6,
    "locked": 125.68,
    "locked_proj": 125.55,
@@ -2912,15 +2870,6 @@
    "pos": "WR",
    "team": "Tai Streetz Lata?",
    "bid": 44,
-   "from": "waivers",
-   "ts": 1794995168,
-   "date": "2026-11-18T09:46:08Z"
-  },
-  {
-   "player": "Christian McCaffrey",
-   "pos": "RB",
-   "team": "Holofernes",
-   "bid": 87,
    "from": "waivers",
    "ts": 1794995168,
    "date": "2026-11-18T09:46:08Z"
@@ -3779,7 +3728,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-30T03:52:17Z",
+  "updated": "2026-11-30T04:07:25Z",
   "players": 3046,
   "unmatched": []
  }
