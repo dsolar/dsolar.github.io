@@ -93,6 +93,26 @@
    "note": "Top 100 big board. Their extended mock is tracked as its own source below."
   },
   {
+   "id": "cbs",
+   "name": "CBS Sports",
+   "abbr": "CBS",
+   "kind": "board",
+   "weight": 1,
+   "how": "paste",
+   "url": "https://www.cbssports.com/nba/draft/",
+   "note": "Top 15, updated through the season. Added Nov 30, 2026 at standard weight; not on David's trusted list."
+  },
+  {
+   "id": "nbadraftroom",
+   "name": "NBA Draft Room",
+   "abbr": "NDR",
+   "kind": "board",
+   "weight": 1,
+   "how": "paste",
+   "url": "https://nbadraftroom.com/",
+   "note": "Big Board 2.0 on, 70 deep. Added Nov 30, 2026 at standard weight; not on David's trusted list. Its 2028 mock feeds the 2028 board."
+  },
+  {
    "id": "nbadraftnet-mock",
    "name": "NBADraft.net mock",
    "abbr": "NDN",
