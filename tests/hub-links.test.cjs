@@ -203,7 +203,7 @@ test("My teams lists your leagues and every kind of pool when you're signed in",
     mm_pools_mine: [{ id: "AB12", kind: "bowls", name: "Bowl season", members: 6 }, { id: "ZZ9", kind: "oscars", name: "Oscar night", members: 1 }],
     pk_groups_mine: [{ name: "The guys", members: 8 }], wn_mine: [{ id: "W7", sport: "nba", mode: "ou", name: "Overs", members: 4 }] });
   await t.settle();
-  assert.deepEqual(t.asked, ["/fantasy-kit/sports.js", "/fantasy-kit/value.js", "/fantasy-kit/home.js"]);
+  assert.deepEqual(t.asked, ["/fantasy-kit/sports.js", "/fantasy-kit/value.js", "/fantasy-kit/home.js", "/fantasy-kit/pools-core.js", "/fantasy-kit/wins-core.js"]);
   assert.ok(!t.w.document.getElementById("mt-leagues").hidden);
   const el = t.w.document.getElementById("mt-pools"), rows = [...el.querySelectorAll("a.mt-pool")];
   assert.ok(!el.hidden);

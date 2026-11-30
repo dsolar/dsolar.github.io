@@ -130,3 +130,31 @@ test("signed in, the page opens on your pools: a slim band, league logos for the
   const b = await boot(Date.parse("2026-11-25T15:00:00Z"), false);
   try { assert.ok(b.app.querySelector(".pl-band") && !b.app.querySelector(".pl-band.pl-in"), "signed out keeps the poster"); } finally { b.w.close(); }
 });
+
+test("Your pools on the home page: what's waiting on you first, with when it's due, by the Pools page's own rules", async () => {
+  const dom = new JSDOM("<!doctype html><body><section id=p hidden></section></body>", { url: "https://davidsolar.dev/", runScripts: "outside-only" });
+  const w = dom.window, RealDate = w.Date, off = Date.parse("2026-12-10T15:00:00Z") - RealDate.now();
+  w.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + off); } static now() { return RealDate.now() + off; } };
+  try {
+    w.localStorage.setItem("fk-auth:session", JSON.stringify({ user: { id: "me" } }));
+    // two bowl pools: one with every pick in, one with none (the first game is Dec 13)
+    const games = [0, 1, 2].map((i) => ({ id: "g" + i, round: 0, label: "Bowl " + i, kickoff: new Date(Date.parse("2026-12-13T17:00:00Z") + i * 864e5).toISOString(), a: "A" + i, b: "B" + i, ap: null, bp: null, w: null, final: false }));
+    const bowl = (id, picks) => ({ ok: true, lock: games[2].kickoff, pool: { id, name: id, kind: "bowls", season: 2026, extra: {} }, games, members: [{ id: "me", name: "David", me: true }, { id: "u2", name: "Mike" }], picks });
+    const boards = { DONE: bowl("DONE", games.map((g, i) => ({ user: "me", slot: "g" + g.id, team: g.a, pts: i + 1 }))), TODO: bowl("TODO", []) };
+    w.FK = { cloud: { user: () => ({ id: "me" }), rpc: async (fn, a) => fn === "mm_pools_mine" ? [{ id: "DONE", name: "All picked", kind: "bowls", members: 2 }, { id: "TODO", name: "Needs picks", kind: "bowls", members: 2 }]
+      : fn === "mm_board" ? boards[a.p_pool]
+      : fn === "pk_groups_mine" ? [] : fn === "wn_mine" ? [{ id: "W1", name: "Slam test", sport: "tennis", mode: "wins", per: 4, members: 3, started: true, done: false, up: true, picks: 4 }] : [] } };
+    // the kit's scripts: the pools' and wins pools' rules for real, the rest just load
+    const add = w.document.head.appendChild.bind(w.document.head);
+    w.document.head.appendChild = (el) => { if (el.tagName !== "SCRIPT") return add(el); setTimeout(() => { if (/pools-core|wins-core/.test(el.src)) w.eval(src("fantasy-kit/" + el.src.split("/").pop().split("?")[0])); el.onload && el.onload(); }, 0); return el; };
+    w.eval(src("assets/mine.js"));
+    const el = w.document.getElementById("p");
+    await w.Mine.mount({ pools: el });
+    for (let i = 0; i < 60 && !el.querySelector(".mt-pool"); i++) await pause(20);
+    const rows = [...el.querySelectorAll(".mt-pool")].map((a) => [a.querySelector("b").textContent, (a.querySelector(".mt-due") || {}).textContent || "", a.classList.contains("todo")]);
+    // the Slam draft (your turn, no deadline) and the bowl pool with no picks both wait on you; the one due goes first
+    assert.deepEqual(rows, [["Needs picks", "Due Sun 12 PM", true], ["Slam test", "Your pick", true], ["All picked", "", false]]);
+    assert.match(el.querySelector(".sec-h p").textContent, /^2 need your picks, the first due Sun 12 PM\. Brackets, survivor/);
+    assert.match(el.querySelectorAll(".mt-pool small")[1].textContent, /^Slam draft · You're up: pick 5$/);
+  } finally { w.close(); }
+});
