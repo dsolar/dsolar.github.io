@@ -690,6 +690,13 @@ button.pl-chip{cursor:pointer}
 .wp-team small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .wp-team:not(:disabled):hover,.wp-team:not(:disabled):focus-visible{border-color:var(--brand);background:var(--brand-soft)}
 .wp-team:disabled{cursor:default;opacity:.75}
+/* a tennis Slam draft: the draw filter and the player search over the grid; a player already out sits faded */
+.wp-find{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px 0}
+.wp-find input{flex:1 1 180px;min-width:0}
+.wp-team.out{opacity:.55}
+.wp-team[hidden]{display:none}
+.pl-kinds[hidden]{display:none}
+.wp-team .pl-logo{border-radius:50%;object-fit:cover;background:var(--surface)}
 .wp-board th{width:44px;color:var(--muted);font-size:12px}
 .wp-board td{min-width:96px;font-size:13px;white-space:nowrap;vertical-align:middle}
 .wp-board td small{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;max-width:120px}
@@ -754,6 +761,7 @@ button.pl-chip{cursor:pointer}
 .pl .nba{--sp:#C2410C;--sp-deep:#2A1308;--sp-mid:#5B260C}
 .pl .cbb{--sp:#7C4DDB;--sp-deep:#1C1236;--sp-mid:#3A2470}
 .pl .osc{--sp:#B8892B;--sp-deep:#211806;--sp-mid:#4A3712}
+.pl .ten{--sp:#2E7D32;--sp-deep:#0B2410;--sp-mid:#1C4A22}
 .pl-sbar{position:sticky;top:var(--pl-top,0);z-index:30;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--gut,16px)) 16px;padding:10px var(--gut,16px);background:color-mix(in srgb,var(--bg,#F3F5F8) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .pl-sbar::-webkit-scrollbar{display:none}
 .pl-sbar button{flex:none;display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--ink);font:800 14.5px/1 var(--f-body,inherit);padding:9px 14px;border-radius:999px;cursor:pointer}

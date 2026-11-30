@@ -49,7 +49,16 @@ def pick_slam(today, key=None):
     return SLAMS[-1]
 
 
-def short(name):
+def country(a):
+    # a match's athlete has flag { alt: "Italy", href }; the rankings' has flag as a plain link
+    f = (a or {}).get("flag")
+    return f.get("alt") if isinstance(f, dict) else None
+
+
+def short(name, a=None):
+    # the surname, for chips and the board: ESPN's lastName when it has one (Carreno Busta, not Busta)
+    if a and a.get("lastName"):
+        return a["lastName"]
     parts = (name or "").split()
     return parts[-1] if parts else name
 
@@ -65,7 +74,7 @@ def rankings():
         for r in ((d.get("rankings") or [{}])[0].get("ranks") or []):
             a = r.get("athlete") or {}
             if a.get("id"):
-                out[tour + str(a["id"])] = {"rk": r.get("current"), "n": a.get("displayName"), "c": (a.get("flag") or {}).get("alt")}
+                out[tour + str(a["id"])] = {"rk": r.get("current"), "n": a.get("displayName"), "s": short(a.get("displayName"), a), "c": country(a)}
     return out
 
 
@@ -98,14 +107,16 @@ def build(slam, ranks, event):
             st = ((c.get("status") or {}).get("type") or {})
             who = []
             for x in c.get("competitors") or []:
+                # the athlete's id is on the competitor itself (the athlete block has the name and flag)
                 a = x.get("athlete") or {}
-                if not a.get("id"):
+                aid = a.get("id") or x.get("id")
+                if not aid or not a.get("displayName"):
                     continue
-                pid = tour + str(a["id"])
+                pid = tour + str(aid)
                 who.append((pid, x))
                 if pid not in players:
                     rk = ranks.get(pid) or {}
-                    players[pid] = {"n": a.get("displayName"), "s": short(a.get("displayName")), "t": tour.upper(), "rk": rk.get("rk"), "c": (a.get("flag") or {}).get("alt") or rk.get("c")}
+                    players[pid] = {"n": a.get("displayName"), "s": short(a.get("displayName"), a), "t": tour.upper(), "rk": rk.get("rk"), "c": country(a) or rk.get("c")}
                     records[pid] = {"w": 0, "l": 0}
             if st.get("completed") and len(who) == 2 and any(x.get("winner") for _, x in who):
                 for pid, x in who:
@@ -118,7 +129,7 @@ def build(slam, ranks, event):
         players, records = {}, {}
         for pid, r in sorted(ranks.items(), key=lambda kv: kv[1].get("rk") or 999):
             if (r.get("rk") or 999) <= 128:
-                players[pid] = {"n": r["n"], "s": short(r["n"]), "t": pid[0].upper(), "rk": r["rk"], "c": r.get("c")}
+                players[pid] = {"n": r["n"], "s": r.get("s") or short(r["n"]), "t": pid[0].upper(), "rk": r["rk"], "c": r.get("c")}
                 records[pid] = {"w": 0, "l": 0}
     return players, records, draw, done
 
@@ -134,19 +145,26 @@ def main():
         sys.exit(1)
     out = {"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": "ESPN",
            "slam": dict(slam, draw=draw, done=done), "players": players, "records": records}
-    path = os.environ.get("OUT") or os.path.join(os.path.dirname(__file__), "..", "tennis", "data", "slam.json")
-    old = None
-    try:
-        old = json.load(open(path))
-    except Exception:
-        pass
-    # keep the file as it is when nothing but the time changed, so the repo isn't full of empty updates
-    if old and {k: old.get(k) for k in ("slam", "players", "records")} == {k: out[k] for k in ("slam", "players", "records")}:
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tennis", "data")
+    # the current Slam, and a copy under its own key that a pool drafted at it keeps reading once the next Slam is current
+    paths = [os.environ["OUT"]] if os.environ.get("OUT") else [os.path.join(here, "slam.json"), os.path.join(here, f"slam-{slam['key']}.json")]
+    wrote = 0
+    for path in paths:
+        old = None
+        try:
+            old = json.load(open(path))
+        except Exception:
+            pass
+        # leave a file as it is when nothing but the time changed, so the repo isn't full of empty updates
+        if old and {k: old.get(k) for k in ("slam", "players", "records")} == {k: out[k] for k in ("slam", "players", "records")}:
+            continue
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        with open(path, "w") as f:
+            json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
+        wrote += 1
+    if not wrote:
         print("no change")
         return
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "w") as f:
-        json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
     m = sum(1 for p in players.values() if p["t"] == "M")
     print(f"{slam['name']} {slam['year']}: {m} men, {len(players) - m} women, draw {'out' if draw else 'not out'}, {sum(r['w'] for r in records.values())} matches won")
 

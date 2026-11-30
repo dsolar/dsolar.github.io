@@ -28,8 +28,8 @@ test("signed out in late November: organized by sport, in-season sports first; U
   try {
     const nx = app.querySelector(".pl-next");
     assert.ok(nx, "an Up next spot"); assert.match(nx.textContent, /Bowl pick'em/); assert.match(nx.textContent, /Dec 6/);
-    assert.deepEqual([...app.querySelectorAll(".pl-sbar button")].map((b) => b.textContent.trim()), ["All sports", "NFL", "NBA", "NCAAF", "Oscars", "NCAAB"]);
-    assert.deepEqual([...app.querySelectorAll(".pl-door")].map((d) => d.id), ["sp-nfl", "sp-nba", "sp-cfb", "sp-osc", "sp-cbb"], "what's in season first, then by what opens soonest");
+    assert.deepEqual([...app.querySelectorAll(".pl-sbar button")].map((b) => b.textContent.trim()), ["All sports", "NFL", "NBA", "NCAAF", "Tennis", "Oscars", "NCAAB"]);
+    assert.deepEqual([...app.querySelectorAll(".pl-door")].map((d) => d.id), ["sp-nfl", "sp-nba", "sp-cfb", "sp-ten", "sp-osc", "sp-cbb"], "what's in season first, then by what opens soonest");
     const nfl = app.querySelector("#sp-nfl").textContent;
     assert.match(nfl, /Super Bowl squares\s*Fill it now/, "squares says Fill it now, not Live now");
     assert.match(app.querySelector("#sp-cfb .pl-door-st").textContent, /Matchups Dec 6/);
@@ -50,7 +50,7 @@ test("signed in: one list by what's due, Up next skips a game you're already in,
     assert.deepEqual([...app.querySelectorAll(".pl-door")].map((d) => d.id), ["sp-cfb"]);
     assert.equal(w.location.hash, "#cfb");
     app.querySelector('.pl-sbar [data-sport=""]').click(); await pause(60);
-    assert.equal(app.querySelectorAll(".pl-door").length, 5);
+    assert.equal(app.querySelectorAll(".pl-door").length, 6);   // NFL, NBA, college football, tennis, the Oscars, March Madness
     assert.deepEqual(errs, []);
   } finally { w.close(); }
 });

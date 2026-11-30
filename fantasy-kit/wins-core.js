@@ -6,7 +6,8 @@
        members: [{ id, name, me }], picks: [{ n, user, team, at, by }] }
    and from records: { CODE: { w, l } }, each team's record today, from the site's own standings files.
 
-   FK.wins.TEAMS[sport]                  { CODE: [city, name] } in the hubs' codes
+   FK.wins.TEAMS[sport]                  { CODE: [city, name] } in the hubs' codes (tennis: { id: [full name, surname] },
+                                         filled by useSlam)
    FK.wins.logo(sport, code, px)         ESPN's logo for a team
    FK.wins.records(sport, data)          records from celtics/live.json (nba) or nfl/data/games.json (nfl)
    FK.wins.nflLive(data, week)           games.json with this week's finals filled in from pk_board (the pick'em sync,
@@ -19,6 +20,14 @@
    FK.wins.table(board, records)         entries ranked: [{ id, name, me, rank, w, l, pct, teams: [{ team, n, w, l }] }]
    FK.wins.available(board, records)     teams nobody has, best record first
    FK.wins.status(row, now)              a pool's line for the pools list, from wn_mine's row
+
+   Tennis (sport "tennis"): the same pool at a Grand Slam, drafting players from the men's and women's singles draws.
+   A player's record is his or her main-draw matches at that Slam, so a champion is 7-0 and the most combined match
+   wins takes it. The players and results are tennis/data/slam.json (tools/tennis_slam.py, from ESPN); a pool keeps
+   the Slam it drafted (draft.season, like "ao-2027"), and reads slam-<key>.json once a newer Slam takes over.
+   FK.wins.useSlam(data)                 loads a Slam's players into TEAMS.tennis; gives data.slam ({ key, name, draw, done })
+   FK.wins.player(id)                    { n, s, t: "M" | "W", rk, c }: a player's name, surname, draw, ranking, country
+   FK.wins.unit(sport, n)                "team"/"teams", or "player"/"players" for tennis
 
    Over/under pools (board.pool.mode "ou"): each pick is a team and a side ("o" or "u") against its win-total line,
    draft.lines = { CODE: wins to the half }, the site's projection of final wins the day the draft started. A team
@@ -45,15 +54,29 @@
       NYJ: ["New York", "Jets"], PHI: ["Philadelphia", "Eagles"], PIT: ["Pittsburgh", "Steelers"], SEA: ["Seattle", "Seahawks"], SF: ["San Francisco", "49ers"], TB: ["Tampa Bay", "Buccaneers"],
       TEN: ["Tennessee", "Titans"], WAS: ["Washington", "Commanders"] },
   };
-  var SPORTS = { nba: { key: "nba", name: "NBA", games: 82 }, nfl: { key: "nfl", name: "NFL", games: 17 } };
+  TEAMS.tennis = {};
+  var SPORTS = { nba: { key: "nba", name: "NBA", games: 82 }, nfl: { key: "nfl", name: "NFL", games: 17 }, tennis: { key: "tennis", name: "Grand Slam", games: 7 } };
+  // ---------- tennis: a Grand Slam's players ----------
+  var PLAYERS = {};
+  function useSlam(data) {
+    if (!data || !data.players || !data.slam) return null;
+    PLAYERS = data.players; TEAMS.tennis = {};
+    Object.keys(PLAYERS).forEach(function (id) { TEAMS.tennis[id] = [PLAYERS[id].n, PLAYERS[id].s || PLAYERS[id].n]; });
+    SPORTS.tennis.name = data.slam.name || "Grand Slam";
+    return data.slam;
+  }
+  var player = function (id) { return PLAYERS[id] || null; };
+  var unit = function (sport, n) { return (sport === "tennis" ? "player" : "team") + (n === 1 ? "" : "s"); };
   // the hubs' codes that ESPN spells another way, for its logo server
   var ESPN = { nba: { BRK: "bkn", CHO: "cha", PHO: "phx", GSW: "gs", NOP: "no", NYK: "ny", SAS: "sa", UTA: "utah", WAS: "wsh" }, nfl: { WAS: "wsh" } };
   function logo(sport, code, px) {
+    // a player's ESPN headshot (the id after the m or w); the page hides it when ESPN has none
+    if (sport === "tennis") { var z = (px || 28) * 2; return "https://a.espncdn.com/combiner/i?img=/i/headshots/tennis/players/full/" + String(code || "").slice(1) + ".png&w=" + z + "&h=" + z; }
     var e = (ESPN[sport] || {})[code] || String(code || "").toLowerCase(), s = (px || 28) * 2;
     return "https://a.espncdn.com/combiner/i?img=/i/teamlogos/" + sport + "/500/" + e + ".png&w=" + s + "&h=" + s;
   }
   var teamName = function (sport, code) { var t = (TEAMS[sport] || {})[code]; return t ? t[1] : code; };
-  var teamFull = function (sport, code) { var t = (TEAMS[sport] || {})[code]; return t ? t[0] + " " + t[1] : code; };
+  var teamFull = function (sport, code) { var t = (TEAMS[sport] || {})[code]; return t ? (sport === "tennis" ? t[0] : t[0] + " " + t[1]) : code; };
 
   // Every team's record today. NBA: celtics/live.json's standings. NFL: counted from the hub's schedule (a tie is
   // neither a win nor a loss here, like the standings' win column).
@@ -61,6 +84,11 @@
     var out = {}, codes = Object.keys(TEAMS[sport] || {});
     codes.forEach(function (c) { out[c] = { w: 0, l: 0 }; });
     if (!data) return null;
+    if (sport === "tennis") {
+      if (!data.records) return null;
+      codes.forEach(function (c) { var r = data.records[c]; if (r) out[c] = { w: +r.w || 0, l: +r.l || 0 }; });
+      return out;
+    }
     if (sport === "nba") {
       var st = data.standings;
       if (!st) return null;
@@ -121,6 +149,11 @@
     var d = board.pool.draft; if (!d) return [];
     var taken = {}; (board.picks || []).forEach(function (k) { taken[k.team] = 1; });
     var pct = function (r) { return r && r.w + r.l ? r.w / (r.w + r.l) : 0; };
+    if (board.pool.sport === "tennis") {
+      // still in first (no loss yet), then most wins, then the best ranked
+      return d.teams.filter(function (t) { return !taken[t]; }).map(function (t) { var r = (recs && recs[t]) || (d.base && d.base[t]) || { w: 0, l: 0 }, pl = PLAYERS[t] || {}; return { team: t, w: r.w, l: r.l, pct: pct(r), rk: pl.rk || null, tour: pl.t || "" }; })
+        .sort(function (a, b) { return (a.l > 0) - (b.l > 0) || b.w - a.w || (a.rk || 999) - (b.rk || 999) || (a.team < b.team ? -1 : 1); });
+    }
     return d.teams.filter(function (t) { return !taken[t]; }).map(function (t) { var r = (recs && recs[t]) || (d.base && d.base[t]) || { w: 0, l: 0 }; return { team: t, w: r.w, l: r.l, pct: pct(r) }; })
       .sort(function (a, b) { return b.pct - a.pct || b.w - a.w || (a.team < b.team ? -1 : 1); });
   }
@@ -181,7 +214,7 @@
     if (!row) return null;
     if (!row.started) return { text: row.members + (row.members === 1 ? " entry" : " entries") + ", draft not started", tone: "wait" };
     if (!row.done) return row.up ? { text: "You're up: pick " + (row.picks + 1), tone: "todo" } : { text: "Drafting: pick " + (row.picks + 1) + " of " + row.members * row.per, tone: "wait" };
-    return { text: row.members + " entries, " + row.per + " teams each", tone: "ok" };
+    return { text: row.members + " entries, " + row.per + " " + unit(row.sport, row.per) + " each", tone: "ok" };
   }
 
   function nflLive(data, wk) {
@@ -195,7 +228,7 @@
     });
     return n ? Object.assign({}, data, { games: games, live: n }) : data;
   }
-  var api = { TEAMS: TEAMS, SPORTS: SPORTS, logo: logo, teamName: teamName, teamFull: teamFull, records: records, nflLive: nflLive, turn: turn, total: total, onClock: onClock,
+  var api = { TEAMS: TEAMS, SPORTS: SPORTS, useSlam: useSlam, player: player, unit: unit, logo: logo, teamName: teamName, teamFull: teamFull, records: records, nflLive: nflLive, turn: turn, total: total, onClock: onClock,
     maxPer: maxPer, since: since, table: table, available: available, status: status,
     isOu: isOu, projections: projections, lines: lines, final: final, margin: margin, tableOu: tableOu, sides: sides };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
