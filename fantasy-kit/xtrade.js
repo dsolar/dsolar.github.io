@@ -101,10 +101,11 @@
   const ready = async () => { const F = root.FK; if (!F.league) await script("league.js"); if (!F.season) await script("season.js"); };
   // One league, with its players valued and its box scores in, as fantasy-kit/live.js sets a league's page up
   // (and fantasy-kit/home.js does for the matchup strip). `key` -> team picks out the two managers' teams.
-  async function open(id) {
+  // `pre`: the league's fk_view answer, when the page already has it (the all-sport hub reads each league once)
+  async function open(id, pre) {
     await ready();
     const { sports: S, value: V, league: G, season: Z, cloud: C } = root.FK;
-    const v = await C.rpc("fk_view", { p_id: id, p_since: null });
+    const v = pre && pre.league ? pre : await C.rpc("fk_view", { p_id: id, p_since: null });
     if (!v || v.error) throw new Error((v && v.error) || "Couldn't load one of the leagues.");
     const D = v.draft, L = v.league, k = v.sport;
     if (!L) throw new Error(`${v.name} hasn't finished its draft, so it has no rosters to trade from.`);

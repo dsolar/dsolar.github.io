@@ -38,7 +38,7 @@
   const teamName = (t) => { const doc = L || D; return doc && doc.teams[t] ? doc.teams[t].name : "A team"; };
 
   function take(v) {
-    info = { me: v.me, co: !!v.co, commish: !!v.commish, seats: v.seats || {}, invite: v.invite, notify: v.notify, name: v.name, sport: v.sport, dues: v.dues };
+    info = { me: v.me, co: !!v.co, commish: !!v.commish, seats: v.seats || {}, invite: v.invite, notify: v.notify, name: v.name, sport: v.sport, dues: v.dues, club: v.club || null };
     if (v.version != null) version = v.version;
     if ("draft" in v) {
       D = v.draft; L = v.league;
@@ -209,14 +209,15 @@
     document.body.classList.remove("fk-room");
     const name = () => info.name || D.name;
     app = U.leagueApp({
+      club: () => info.club, clubTeam,
       top: $("#top"), el: $("#app"), sport, players, league: () => preLeague() || preL, save: () => push(), me: () => info.me, now, frac: () => 0, hooks: {},
       brand: { name: "Draft Lab", href: "/fantasy/leagues/", mark: `<img src="mark.svg" alt="">` },
       switcher: () => U.switcher({ name: name(), crest: U.leagueCrest(U.leagueBrand(name(), (D.season || {}).brand), "sm") },
         mine.filter((m) => m.id !== id).map((m) => ({ href: `/fantasy/league/?id=${encodeURIComponent(m.id)}`, name: m.name, sub: S[m.sport].name, crest: U.leagueCrest(U.leagueBrand(m.name, m.brand), "sm") })),
-        `<a href="/fantasy/leagues/">My leagues<small>Start or join a league</small></a><a href="/fantasy/">Draft Lab<small>Mock drafts and rankings</small></a>`),
+        clubLink() + `<a href="/fantasy/leagues/">My leagues<small>Start or join a league</small></a><a href="/fantasy/">Draft Lab<small>Mock drafts and rankings</small></a>`),
       right: () => `${info.invite && openSeats() ? `<button class="btn sm" data-live="invite">Invite</button>` : ""}<button class="btn sm ghost" data-live="league">League</button>`,
       get commishTools() { return info.commish ? () => "" : null; },
-      notice: () => guestNote(),
+      notice: () => clubNote() + guestNote(),
       get invite() { return info.invite ? openSeats() : null; },
       chat,
       faces: () => faces,
@@ -249,7 +250,7 @@
       brand: { name: "Draft Lab", href: "/fantasy/leagues/", mark: `<img src="mark.svg" alt="">` },
       title: U.switcher({ name, crest: U.leagueCrest(U.leagueBrand(name, (D.season || {}).brand), "sm") },
         mine.filter((m) => m.id !== id).map((m) => ({ href: `/fantasy/league/?id=${encodeURIComponent(m.id)}`, name: m.name, sub: S[m.sport].name, crest: U.leagueCrest(U.leagueBrand(m.name, m.brand), "sm") })),
-        `<a href="/fantasy/leagues/">My leagues<small>Start or join a league</small></a><a href="/fantasy/">Draft Lab<small>Mock drafts and rankings</small></a>`),
+        clubLink() + `<a href="/fantasy/leagues/">My leagues<small>Start or join a league</small></a><a href="/fantasy/">Draft Lab<small>Mock drafts and rankings</small></a>`),
       right: `${info.invite && openSeats() ? `<button class="btn sm" data-live="invite">Invite</button>` : ""}<button class="btn sm ghost" data-live="league">League</button>`,
     });
     paintHome();
@@ -277,7 +278,7 @@
       el: $("#room"), sport, players, draft: () => D, save: () => push(), me: () => info.me, now, hooks: { trivia: triviaHook }, ...roomCols(),
       get commish() { return info.commish; }, get drive() { return driveOk(); },
       brand: { name: "Draft Lab", mark: `<img src="mark.svg" alt="">` },
-      get exit() { return homeOk() ? { href: "#league", label: "Back to the league" } : { href: "/fantasy/leagues/", label: "My leagues" }; },
+      get exit() { return homeOk() ? { href: "#league", label: "Back to the league" } : info.club ? { href: clubHref(), label: info.club.name } : { href: "/fantasy/leagues/", label: "My leagues" }; },
       lobbyFirst: location.hash !== "#draft",
       tools: () => `${info.invite ? `<button class="btn sm" data-live="invite">Invite</button>` : ""}<button class="btn sm${info.invite ? " ghost" : ""}" data-live="league">League</button>`,
       // heist moves are sealed on the server until everyone's in or the clock runs out
@@ -423,14 +424,15 @@
   function mountLeague() {
     document.body.classList.remove("fk-room");
     app = U.leagueApp({
+      club: () => info.club, clubTeam,
       top: $("#top"), el: $("#app"), sport, players, league: () => L, save: () => push(), me: () => info.me, now, frac, hooks: hooks(),
       brand: { name: "Draft Lab", href: "/fantasy/leagues/", mark: `<img src="mark.svg" alt="">` },
       switcher: () => U.switcher({ name: L.name, crest: U.leagueCrest(U.leagueBrand(L.name, L.settings.brand), "sm") },
         mine.filter((m) => m.id !== id).map((m) => ({ href: `/fantasy/league/?id=${encodeURIComponent(m.id)}`, name: m.name, sub: S[m.sport].name, crest: U.leagueCrest(U.leagueBrand(m.name, m.brand), "sm") })),
-        `<a href="/fantasy/leagues/">My leagues<small>Start or join a league</small></a><a href="/fantasy/">Draft Lab<small>Mock drafts and rankings</small></a>`),
+        clubLink() + `<a href="/fantasy/leagues/">My leagues<small>Start or join a league</small></a><a href="/fantasy/">Draft Lab<small>Mock drafts and rankings</small></a>`),
       right: () => `${info.invite && openSeats() ? `<button class="btn sm" data-live="invite">Invite</button>` : ""}<button class="btn sm ghost" data-live="league">League</button>`,
       get commishTools() { return info.commish ? commishTools : null; },
-      notice: () => guestNote() + duesNote() + alertNote() + startNote() + keeperNote(),
+      notice: () => clubNote() + guestNote() + duesNote() + alertNote() + startNote() + keeperNote(),
       get dues() { return info.dues !== undefined && (duesOn() || info.commish) ? duesBody : null; },
       // the commissioner's manager emails (fk_contacts), loaded the first time the Managers page asks
       contacts: () => (info.commish && C.user() ? contactsApi() : null),
@@ -603,6 +605,19 @@
     const body = pushSt === "off" ? `<b>Get alerts on this device</b> <span class="muted">${esc(what)}.</span> <button class="btn sm go" data-live="alerts-on">Turn on alerts</button>`
       : `<b>Get alerts on this iPhone</b> <span class="muted">${esc(what)}. Tap Share, then Add to Home Screen, then open the David Solar app from your home screen and turn alerts on.</span>`;
     return `<div class="wrap" style="padding-top:12px"><div class="banner">${body} <button class="btn sm ghost" data-live="alerts-later">Not now</button></div></div>`;
+  }
+  // a league that's one sport of an all-sport league: a way back to the group's hub, on every page and in the menu
+  const clubHref = (tab) => `/fantasy/leagues/?club=${encodeURIComponent(info.club.id)}${tab ? "#" + tab : ""}`;
+  const clubLink = () => (info.club ? `<a href="${clubHref()}">${esc(info.club.name)}<small>All-sport league: the overall table</small></a>` : "");
+  function clubNote() {
+    if (!info.club) return "";
+    return `<div class="wrap" style="padding-top:12px"><a class="cl-back" href="${clubHref()}"><span class="cl-back-k">All-sport league</span><b>${esc(info.club.name)}</b><span class="ps">Overall table, your other sports and cross-sport trades</span><span class="cl-back-go" aria-hidden="true">&rarr;</span></a></div>`;
+  }
+  // Edit team in a league that's part of an all-sport league can save the look in every sport (fk_club_team)
+  async function clubTeam(look) {
+    const r = await C.rpc("fk_club_team", { p_club: info.club.id, p_team: null, p_look: look }).catch((e) => ({ error: e.message }));
+    if (!r || r.error) { U.toast((r && r.error) || "Couldn't save it in the other sports.", true); return false; }
+    await pull(); U.toast(`Saved in all ${r.leagues} sports.`); return true;
   }
   function guestNote() {
     if (info.me != null || info.commish) return "";

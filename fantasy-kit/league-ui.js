@@ -2014,13 +2014,20 @@
         <div class="field"><span class="lbl">Shape</span><div class="swatches">${Object.keys(U.SHAPES).map((k) => `<button type="button" class="pick" data-et-shape="${k}" aria-label="${k}"></button>`).join("")}</div></div>
         <div class="field"><span class="lbl">Icon</span><div class="swatches">${Object.keys(U.GLYPHS).concat("abbr").map((k) => `<button type="button" class="pick" data-et-glyph="${k}" aria-label="${k === "abbr" ? "Abbreviation" : k}"></button>`).join("")}</div></div>
         <div class="field"><label for="et-img">Or upload a logo</label><input type="file" id="et-img" accept="image/*"><span class="ps">Square images look best. It's shrunk to 128 pixels and saved on this device. <button type="button" class="btn link" data-et-noimg>Use the crest instead</button></span></div>
+        ${opts.club && opts.club() && opts.clubTeam ? `<label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" name="everywhere" checked style="margin-top:3px"><span>Use this name, abbreviation, color and crest in every ${esc(opts.club().name)} sport<br><span class="ps">An uploaded logo stays in this league.</span></span></label>` : ""}
         <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn go">Save team</button></div></form>`,
         (fd) => {
           const name = String(fd.get("name") || "").trim(), abbr = String(fd.get("abbr") || "").trim().toUpperCase();
           if (!name) { U.toast("Give your team a name", true); return false; }
           const clash = L().teams.find((x) => x.id !== mid && (x.abbr || "").toUpperCase() === abbr);
           if (abbr && clash) { U.toast(`${clash.name} already uses ${abbr}`, true); return false; }
-          Object.assign(T(mid), { name, abbr: abbr || name.split(/\s+/).map((x) => x[0]).join("").slice(0, 3).toUpperCase(), color: st.color, shape: st.shape, glyph: st.glyph === "abbr" ? false : st.glyph });
+          const look = { name, abbr: abbr || name.split(/\s+/).map((x) => x[0]).join("").slice(0, 3).toUpperCase(), color: st.color, shape: st.shape, glyph: st.glyph === "abbr" ? false : st.glyph };
+          // part of an all-sport league: the server saves the look in every sport (this league too), then the page reloads it
+          if (fd.get("everywhere") && opts.clubTeam) {
+            opts.clubTeam(look).then((ok) => { if (!ok) return; if (st.img) { T(mid).img = st.img; save(); } else if (T(mid).img) { delete T(mid).img; save(); } setTimeout(render, 0); });
+            return;
+          }
+          Object.assign(T(mid), look);
           if (st.img) T(mid).img = st.img; else delete T(mid).img;
           save(); U.toast("Team saved."); setTimeout(render, 0);
         });
