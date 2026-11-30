@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-30T04:07:21Z",
+ "updated": "2026-11-30T04:22:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -658,7 +658,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 144.73,
-   "points": 142.56,
+   "points": 145.04,
    "scores": [
     132.74,
     120.2,
@@ -678,9 +678,11 @@
      "name": "Deshaun Watson",
      "nfl": "CLE",
      "pos": "QB",
-     "yahoo_actual": 14.92,
+     "status": "Q",
+     "yahoo_actual": 17.4,
      "game": "Sun 8:20 pm",
      "opp": "vs LV",
+     "yfinal": true,
      "season": {
       "g": 9,
       "wk": [
@@ -709,6 +711,8 @@
      "proj": 15.61,
      "rank": "QB15",
      "date": "2026-11-29",
+     "actual": 17.4,
+     "final": true,
      "next_proj": 15.45,
      "in_best": true
     },
@@ -965,6 +969,7 @@
      "yahoo_actual": 7.6,
      "game": "Sun 8:20 pm",
      "opp": "vs LV",
+     "yfinal": true,
      "season": {
       "g": 9,
       "wk": [
@@ -992,6 +997,8 @@
      "proj": 12.8,
      "rank": "RB18",
      "date": "2026-11-29",
+     "actual": 7.6,
+     "final": true,
      "next_proj": 11.44
     },
     {
@@ -1042,9 +1049,10 @@
      "name": "Harold Fannin Jr.",
      "nfl": "CLE",
      "pos": "TE",
-     "yahoo_actual": 4.9,
+     "yahoo_actual": 7.9,
      "game": "Sun 8:20 pm",
      "opp": "vs LV",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -1071,6 +1079,8 @@
      "proj": 8.75,
      "rank": "TE7",
      "date": "2026-11-29",
+     "actual": 7.9,
+     "final": true,
      "next_proj": 9.56
     },
     {
@@ -1238,12 +1248,12 @@
      "next_proj": 16.56
     }
    ],
-   "points_final": 120.04,
+   "points_final": 145.04,
    "best": 147.3,
    "best_next": 142.0,
-   "locked": 120.04,
-   "locked_proj": 118.14,
-   "games_final": 7
+   "locked": 145.04,
+   "locked_proj": 146.55,
+   "games_final": 9
   },
   {
    "name": "Tai Streetz Lata?",
@@ -1723,6 +1733,7 @@
      "yahoo_actual": 0.0,
      "game": "Sun 8:20 pm",
      "opp": "@ CLE",
+     "yfinal": true,
      "season": {
       "g": 8,
       "wk": [
@@ -1749,6 +1760,8 @@
       }
      },
      "proj": 0.0,
+     "actual": 0.0,
+     "final": true,
      "bye_next": true,
      "next_proj": 0.0
     },
@@ -3728,7 +3741,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-30T04:07:25Z",
+  "updated": "2026-11-30T04:22:24Z",
   "players": 3046,
   "unmatched": []
  }
