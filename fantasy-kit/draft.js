@@ -1164,15 +1164,17 @@
      One budget: in an auction the draft and the season's waivers share it (league.js create). The league engine
      counts the starts and lets players go (league.js leaseWeek). */
   const RENTAL_MAX_TIERS = 5;
-  // presets, as shares of the budget (at) and snake rounds: Softer is where the season simulations came out most even
+  // presets, as shares of the budget (at) and snake rounds. Softer is where the season simulations came out most even;
+  // its top line is 12% for 6 starts (not 15% for 5) so stars actually clear it: twice as many sales land in the top
+  // tier with no loss of balance
   const RENTAL_PRESETS = {
-    softer: { label: "Softer", tiers: [[0.15, 5, 7, 2], [0.075, 8, 10, 5], [0.025, 10, 12, 9]] },
+    softer: { label: "Softer", tiers: [[0.12, 6, 8, 2], [0.07, 8, 10, 5], [0.025, 10, 12, 9]] },
     standard: { label: "Standard", tiers: [[0.15, 4, 6, 2], [0.075, 7, 9, 5], [0.025, 10, 12, 9]] },
     steep: { label: "Steep", tiers: [[0.2, 3, 5, 1], [0.12, 5, 7, 3], [0.06, 8, 10, 6], [0.025, 11, 13, 9]] },
   };
   function rentalPreset(key, budget) {
     const pr = RENTAL_PRESETS[key] || RENTAL_PRESETS.softer, b = Math.max(1, budget || 200);
-    return { preset: RENTAL_PRESETS[key] ? key : "softer", tiers: pr.tiers.map(([f, starts, weeks, round]) => ({ at: Math.max(2, Math.round(f * b)), starts, weeks, round })), rebid: false, scale: true };
+    return { preset: RENTAL_PRESETS[key] ? key : "softer", tiers: pr.tiers.map(([f, starts, weeks, round]) => ({ at: Math.max(2, Math.round(f * b)), starts, weeks, round })), rebid: false, scale: true, playoffs: "run" };
   }
   // a commissioner's table, cleaned: whole numbers, sorted top price first, no two tiers at one price, a clock at least
   // as long as the starts (or none), rounds that climb as prices fall
@@ -1191,7 +1193,7 @@
     if (!tiers.length) return null;
     // a cheaper tier's rounds can't end before a pricier tier's
     for (let i = 1; i < tiers.length; i++) if (tiers[i].round && tiers[i - 1].round && tiers[i].round < tiers[i - 1].round) tiers[i].round = tiers[i - 1].round;
-    return Object.assign({ tiers, rebid: !!r.rebid, scale: r.scale !== false }, r.preset && RENTAL_PRESETS[r.preset] ? { preset: r.preset } : { preset: "custom" });
+    return Object.assign({ tiers, rebid: !!r.rebid, scale: r.scale !== false, playoffs: r.playoffs === "stop" ? "stop" : "run" }, r.preset && RENTAL_PRESETS[r.preset] ? { preset: r.preset } : { preset: "custom" });
   }
   // Late in a season a price buys less: after week 1 every line shrinks with the share of the season left (R.scale,
   // on unless set false), so in week 12 of 16 a $150 line is $47. Lines stay whole dollars, top first, a dollar apart

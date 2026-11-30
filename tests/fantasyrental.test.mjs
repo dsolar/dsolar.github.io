@@ -28,12 +28,15 @@ function runDraft(D, players, sport, t) {
   assert.equal(D.phase, 'done');
   return t;
 }
+// the table the mechanics tests are written against (the first Softer table), so retuning a preset doesn't move them
+const TABLE = { tiers: [{ at: 150, starts: 5, weeks: 7, round: 2 }, { at: 75, starts: 8, weeks: 10, round: 5 }, { at: 25, starts: 10, weeks: 12, round: 9 }], rebid: false, scale: true, playoffs: 'run' };
+const table = (o = {}) => F.rentalRules(Object.assign(JSON.parse(JSON.stringify(TABLE)), o));
 // a 10-team rental league, drafted by bots: an auction out of one season budget, or a snake
-function league({ type = 'auction', budget = 1000, preset = 'softer', rental, season = {}, seed = 5 } = {}) {
+function league({ type = 'auction', budget = 1000, preset = null, rental, season = {}, seed = 5 } = {}) {
   const n = 10, W = world(n, budget);
   const T0 = Date.UTC(2026, 8, 1);
   const D = F.create({ sport: W.sport, type, teams: n, seed, now: T0, lineup: W.lineup, scoring: 'half', botDelay: 0, budget, bidClock: 5, nomClock: 5 });
-  D.season = Object.assign({ format: 'h2h', weeks: 10, playoffTeams: 4, faab: 100, rental: rental || F.rentalPreset(preset, budget) }, season);
+  D.season = Object.assign({ format: 'h2h', weeks: 10, playoffTeams: 4, faab: 100, rental: rental || (preset ? F.rentalPreset(preset, budget) : table()) }, season);
   const t = runDraft(D, W.players, W.sport, T0);
   const L = Z.begin(D, W.sport, { now: t });
   return { D, L, ctx: G.context(L, W.players, W.sport), t, ...W };
@@ -55,7 +58,10 @@ function lineupWith(L, ctx, team, pid, on) {
 }
 
 test('the deal table: prices and rounds map to tiers, and a messy table is cleaned up', () => {
-  const R = F.rentalPreset('softer', 1000);
+  // the Softer preset: 12% of the budget for 6 starts, 7% for 8, 2.5% for 10
+  assert.deepEqual(F.rentalPreset('softer', 1000).tiers.map((t) => [t.at, t.starts, t.weeks, t.round]), [[120, 6, 8, 2], [70, 8, 10, 5], [25, 10, 12, 9]]);
+  assert.deepEqual(F.rentalPreset('softer', 200).tiers.map((t) => t.at), [24, 14, 5]);
+  const R = table();
   assert.deepEqual(R.tiers.map((t) => t.at), [150, 75, 25]);
   assert.equal(F.rentalLabel(F.rentalTerms(R, { price: 150 })), '5 starts in 7 weeks');
   assert.equal(F.rentalLabel(F.rentalTerms(R, { price: 149 })), '8 starts in 10 weeks');
@@ -66,7 +72,6 @@ test('the deal table: prices and rounds map to tiers, and a messy table is clean
   assert.equal(F.rentalTerms(R, { round: 10 }), null);
   assert.deepEqual(F.rentalNext(R, 140), { at: 150, tier: R.tiers[0] });
   // scaled to the budget: a $200 league's lines
-  assert.deepEqual(F.rentalPreset('softer', 200).tiers.map((t) => t.at), [30, 15, 5]);
   const c = F.rentalRules({ tiers: [{ at: '40', starts: 6, weeks: 3, round: 4 }, { at: 90, starts: 3, weeks: 0, round: 5 }, { at: 40, starts: 9 }] });
   assert.deepEqual(c.tiers, [{ at: 90, starts: 3, weeks: 0, round: 5 }, { at: 40, starts: 6, weeks: 6, round: 5 }]);
   assert.equal(c.preset, 'custom');
@@ -174,7 +179,7 @@ test('back on the market: no rebid for the old team, no free pickup, and the new
 });
 
 test('rebid on: the old team may claim him straight back', () => {
-  const R = Object.assign(F.rentalPreset('softer', 1000), { rebid: true });
+  const R = table({ rebid: true });
   const { L, ctx } = league({ rental: R });
   const pid = Object.keys(L.leases).find((id) => L.leases[id].starts === 5);
   const old = L.rosters.findIndex((r) => r.includes(pid));
@@ -213,7 +218,7 @@ test('rental rules leave leagues they don\'t fit: best ball, keepers, a guilloti
 });
 
 test('auction bots stop short of a line that isn\'t worth crossing', () => {
-  const R = F.rentalPreset('softer', 1000);
+  const R = table();
   // worth $300 for a full season: 8 starts of him are worth more than $149, 5 starts less than $150, so it stops at $149
   assert.equal(F.rentalTop(R, 300, 16, 900), 149);
   // worth $100: 10 starts are worth $78, under the $75-and-up tier's 8 starts ($62)
@@ -283,7 +288,7 @@ test('over a season, bots keep benching spare rental starts and still field full
 });
 
 test('prices fall with the season: the lines shrink after the draft, and a late claim buys the deal its price is worth now', () => {
-  const R = F.rentalPreset('softer', 1000);
+  const R = table();
   assert.equal(F.rentalAt(R, 1, 16), R, 'draft day: the table as set');
   assert.deepEqual(F.rentalAt(R, 12, 16).tiers.map((t) => t.at), [47, 23, 8]);
   assert.deepEqual(F.rentalAt(R, 16, 16).tiers.map((t) => t.at), [9, 5, 2]);
@@ -305,4 +310,25 @@ test('prices fall with the season: the lines shrink after the draft, and a late 
   G.runDue(L, ctx, G.weekStart(L, L.week) + 3600e3 + 1);
   assert.ok(L.rosters[team].includes(fa.id));
   assert.equal(G.leaseOf(L, fa.id).starts, now.tiers[0].starts, `$${price} in week ${L.week} buys the top tier`);
+});
+
+test('playoff clocks: running, a deal can end mid-playoffs; stopped, it lasts until its starts run out', () => {
+  for (const playoffs of ['run', 'stop']) {
+    const { L, ctx } = league({ rental: table({ playoffs }) });
+    // a 10-start, 12-week deal from the draft: its clock (through week 12) outlasts the 10-week regular season either way,
+    // so use a fresh 5-start, 7-week deal bought in week 5: its clock ends in week 11, the playoffs' first week
+    for (let i = 0; i < 4; i++) closeWeek(L, ctx, {});
+    const team = 2, fa = ctx.free.find((p) => !G.needsClaim(L, p.id, G.weekStart(L, L.week) + 3600e3) && p.pos[0] === 'RB');
+    const bench = L.rosters[team].filter((id) => !G.lineupFor(L, ctx, team, L.week).includes(id) && !G.leaseOf(L, id))[0];
+    L.teams[team].faab = 900;
+    const price = G.rentalNow(L).tiers[0].at;
+    assert.ok(G.claim(L, ctx, team, fa.id, bench, price, G.weekStart(L, L.week) + 3600e3).ok);
+    G.runDue(L, ctx, G.weekStart(L, L.week) + 3600e3 + 1);
+    const ls = G.leaseOf(L, fa.id);
+    assert.equal(ls.until, L.week + 6);
+    // he sits: no starts used, so only the clock can end it
+    while (L.week <= G.totalWeeks(L) - 1 && G.leaseOf(L, fa.id)) closeWeek(L, ctx, { [team]: lineupWith(L, ctx, team, fa.id, false) });
+    if (playoffs === 'run') assert.equal(G.leaseOf(L, fa.id), null, 'running: the clock ran out in the playoffs');
+    else { assert.ok(G.leaseOf(L, fa.id), 'stopped: still his'); assert.ok(G.leaseLeft(L, fa.id).toEnd); }
+  }
 });

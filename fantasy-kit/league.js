@@ -2622,9 +2622,11 @@
   function leaseLeft(L, pid, w = L.week) {
     const ls = leaseOf(L, pid);
     if (!ls) return null;
-    // the clock can't run past the season: a deal that would is his through the last week
-    const end = ls.until != null ? Math.min(ls.until, totalWeeks(L)) : null;
-    return { starts: Math.max(0, ls.starts - ls.used), weeks: end != null ? Math.max(0, end - w + 1) : null, last: end, toEnd: ls.until == null || ls.until >= totalWeeks(L), used: ls.used, of: ls.starts };
+    // the clock can't run past the season: a deal that would is his through the last week. With the clocks stopped for
+    // the playoffs, a deal still running when the regular season ends lasts the season (starts permitting)
+    const stop = L.settings.rental && L.settings.rental.playoffs === "stop" && ls.until != null && ls.until >= L.settings.weeks;
+    const end = ls.until != null ? (stop ? totalWeeks(L) : Math.min(ls.until, totalWeeks(L))) : null;
+    return { starts: Math.max(0, ls.starts - ls.used), weeks: end != null ? Math.max(0, end - w + 1) : null, last: end, toEnd: ls.until == null || stop || ls.until >= totalWeeks(L), used: ls.used, of: ls.starts };
   }
   const rebidBlocked = (L, team, pid, now) => { const b = rentalOn(L) && L.noRebid && L.noRebid[pid]; return !!b && b.team === team && now <= b.until; };
   // a free agent who can only be claimed, not added: on waivers, or back from a rental
@@ -2679,7 +2681,8 @@
     for (const [pid, ls] of Object.entries(L.leases)) {
       const team = L.rosters.findIndex((r) => r.includes(pid));
       if (team < 0) { delete L.leases[pid]; continue; }
-      const why = ls.used >= ls.starts ? "starts" : ls.until != null && w >= ls.until ? "clock" : null;
+      const frozen = L.settings.rental.playoffs === "stop" && w >= L.settings.weeks;   // clocks stopped for the playoffs
+      const why = ls.used >= ls.starts ? "starts" : ls.until != null && w >= ls.until && !frozen ? "clock" : null;
       if (!why) continue;
       const nm = (ctx.byId[pid] || {}).n || "A player", left = ls.starts - ls.used;
       dropOne(L, team, pid, now);
