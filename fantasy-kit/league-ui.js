@@ -411,7 +411,9 @@
       return cats.map((c) => { const ln = line[c.line || "pg"]; const ix = sport.cols[c.line || "pg"] && sport.cols[c.line || "pg"][c.col]; const v = ln && ix != null ? ln[ix] : 0; return `<span class="wl"><b>${Math.round(v)}</b> ${esc(c.label)}</span>`; }).join("");
     }
     const findGame = (w, teamId) => G.matchups(L(), ctx, w, frac(w)).find((m) => m.a === teamId || m.b === teamId);
-    const playerVM = (id) => ctx.byId[id];
+    // in a rental league a player in a trade carries his deal: show what's left of it (tradeCard prints `price` under
+    // the name)
+    const playerVM = (id) => { const p = ctx.byId[id]; return p && L().settings.rental ? Object.assign({}, p, { price: dealText(p) || "All season" }) : p; };
     // a dynasty's draft pick, shaped like a player for trade cards and the trade window
     const pickVM = (key) => { const [r, t] = key.split(":").map(Number); return { pick: true, id: key, n: `Round ${r} pick, ${G.pickYear(key) > 1 ? "two seasons out" : "next season"}`, sub: (G.pickOwner(L(), key) === t ? `${T(t).name}'s own` : `From ${T(t).name}`) + (G.pickProspect(L(), ctx, key) ? `. Projects to ${G.pickProspect(L(), ctx, key).n}, ${G.pickProspect(L(), ctx, key).pos}` : ""), $: Math.round(G.pickValue(L(), ctx, key)) }; };
 
@@ -1685,6 +1687,10 @@
     // Hard Cap: a player's salary beside his name, and a team's payroll against the line
     const hcSal = (p) => (L().settings.hardCap && p && p.sal != null ? ` · ${S.money(p.sal)}${p.pending ? "*" : S.expiring(p) ? " exp" : ""}` : "");
     // a rental league: what's left of a player's deal (starts, and weeks on his clock); all-season players show nothing
+    const dealText = (p) => {
+      const lf = p && L().settings.rental ? G.leaseLeft(L(), p.id) : null;
+      return lf ? `${lf.starts} of ${lf.of} start${lf.of === 1 ? "" : "s"} left${lf.weeks != null && !lf.toEnd ? `, ${lf.weeks} wk${lf.weeks === 1 ? "" : "s"}` : ""}` : "";
+    };
     const dealTag = (p) => {
       if (!L().settings.rental || !p) return "";
       const lf = G.leaseLeft(L(), p.id);
@@ -2284,7 +2290,7 @@
         // draft picks only when the league trades them now (some leagues only between seasons)
         picks: G.pickRounds(L()) && !(L().settings.pickTrades === "offseason" && !G.offseason(L())) ? (id) => G.picksOf(L(), id).map(pickVM) : null,
         // between seasons in a keeper league, what each player would cost to keep is what the trade is about
-        note: G.offseason(L()) && L().settings.keepers && window.FK.season ? (p) => { const c = window.FK.season.keeperCost(L(), p.id); return c.no ? "can't be kept" : c.round != null ? `keep in round ${c.round}` : c.price != null ? `keep for $${c.price}` : ""; } : null,
+        note: L().settings.rental ? (p) => dealText(p) : G.offseason(L()) && L().settings.keepers && window.FK.season ? (p) => { const c = window.FK.season.keeperCost(L(), p.id); return c.no ? "can't be kept" : c.round != null ? `keep in round ${c.round}` : c.price != null ? `keep for $${c.price}` : ""; } : null,
         submit: (tr) => { const r = G.propose(L(), ctx, mid, tr.to, tr.give, tr.get, now(), Object.assign({}, tr, prefill && prefill.rivalOf != null ? { rivalOf: prefill.rivalOf } : {})); if (!r.ok) return r; save(); U.toast(`Offer sent to ${T(tr.to).name}.`); setTimeout(() => { G.tick(L(), ctx, now() + 1); save(); render(); }, 1200); render(); return r; } });
     }
 

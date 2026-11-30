@@ -1597,6 +1597,8 @@
         <div class="budgets">${budgetChips()}</div></div>`;
     }
     // A Dutch auction's wave: every player in it with the price showing, falling together. The first claim wins.
+    // a rental league's Dutch auction: the deal each falling price buys (it gets longer as the price drops under a line)
+    const waveDeal = (d, pid, price) => { const RT = F.rentalOf(d); if (!RT) return ""; const t = F.rentalTerms(RT, { price }); return ` · <span class="deal${t ? "" : " all"}" data-wdeal="${esc(pid)}">${esc(t ? `${t.starts} starts` : "All season")}</span>`; };
     function waveBar(st) {
       const d = D(), mine = me(), max = mine != null ? F.maxBid(d, mine) : 0, spots = mine != null ? F.spotsLeft(d, mine) : 0;
       const cards = (st.drip ? [] : st.lots).map((l) => {
@@ -1605,7 +1607,7 @@
         if (l.sold) {
           const t = team(l.sold.team);
           return `<div class="wv-c sold${isMe(t) ? " mine" : ""}" data-wlot="${esc(l.pid)}">
-            <span class="wv-p" data-player="${esc(p.id)}">${playerAv(sport, p, "sm")}<span class="wv-n"><b>${esc(p.n)}</b><small>${posChips(sport, p)} ${proTeam(sport, p.t)} · value ${money(p.$)}</small></span></span>
+            <span class="wv-p" data-player="${esc(p.id)}">${playerAv(sport, p, "sm")}<span class="wv-n"><b>${esc(p.n)}</b><small>${posChips(sport, p)} ${proTeam(sport, p.t)} · value ${money(p.$)}${waveDeal(d, p.id, l.sold.price).replace(/ data-wdeal="[^"]*"/, "")}</small></span></span>
             <span class="wv-d"><b>${money(l.sold.price)}</b><small>from ${money(l.start)}</small></span>
             <span class="wv-by">${teamAv(t, "sm")}<b>${isMe(t) ? "Yours" : esc(t.abbr)}</b></span></div>`;
         }
@@ -1614,7 +1616,7 @@
         const why = mine == null ? "" : spots <= 0 ? "Your roster is full" : fit && !fit.ok ? fit.why || "Doesn't fit" : l.price > max ? `Yours at ${money(max)}` : !st.open ? "Opens in a moment" : "";
         const q = mine != null && team(mine).queue.includes(p.id), ord = mine != null ? (team(mine).orders || {})[p.id] : null;
         return `<div class="wv-c${q || ord ? " star" : ""}${fit && !fit.ok ? " off" : ""}" data-wlot="${esc(l.pid)}" data-start="${l.start}">
-          <span class="wv-p" data-player="${esc(p.id)}">${playerAv(sport, p, "sm")}<span class="wv-n"><b>${esc(p.n)}</b><small>${posChips(sport, p)} ${proTeam(sport, p.t)} · value ${money(p.$)}</small></span></span>
+          <span class="wv-p" data-player="${esc(p.id)}">${playerAv(sport, p, "sm")}<span class="wv-n"><b>${esc(p.n)}</b><small>${posChips(sport, p)} ${proTeam(sport, p.t)} · value ${money(p.$)}${waveDeal(d, p.id, l.price)}</small></span></span>
           ${mine != null ? `<button type="button" class="wv-d wv-db" data-sale="${esc(l.pid)}" title="Leave a price: he's yours when he gets there" aria-label="${esc(p.n)}, ${money(l.price)} now. Leave a price${ord ? `, yours is ${money(ord.p)}` : ""}"><b data-wprice="${esc(l.pid)}">${money(l.price)}</b><small${ord ? ` class="mine"` : ""}>${ord ? `you ${money(ord.p)}` : `from ${money(l.start)}`}</small></button>` : `<span class="wv-d"><b data-wprice="${esc(l.pid)}">${money(l.price)}</b><small>from ${money(l.start)}</small></span>`}
           ${mine != null ? `<button class="btn sm go" data-claim="${esc(l.pid)}"${can ? "" : " disabled"} title="${esc(why || "Take him at the price showing")}">Claim</button><small class="wv-w" data-wwhy="${esc(l.pid)}">${esc(why)}</small>` : ""}
           <span class="wv-bar"><i data-wbar="${esc(l.pid)}" style="width:${Math.round(100 * (l.price - 1) / Math.max(1, l.start - 1))}%"></i></span></div>`;
@@ -1684,6 +1686,12 @@
         if (b.textContent !== txt) { b.textContent = txt; b.classList.remove("tick"); void b.offsetWidth; b.classList.add("tick"); }
       }
       for (const bar of $$("[data-wbar]", el)) { const l = by[bar.dataset.wbar]; if (l) bar.style.width = Math.round(100 * (l.price - 1) / Math.max(1, l.start - 1)) + "%"; }
+      const RT = F.rentalOf(d);
+      if (RT) for (const tg of $$("[data-wdeal]", el)) {
+        const l = by[tg.dataset.wdeal]; if (!l) continue;
+        const t = F.rentalTerms(RT, { price: l.price }), txt = t ? `${t.starts} starts` : "All season";
+        if (tg.textContent !== txt) { tg.textContent = txt; tg.classList.toggle("all", !t); }
+      }
       if (mine == null || !st.open || d.paused || F.spotsLeft(d, mine) <= 0) return;
       for (const btn of $$("button[data-claim][disabled]", el)) {
         const l = by[btn.dataset.claim];
