@@ -823,7 +823,7 @@
   var MM_REGIONS = ["East", "West", "South", "Midwest"];
   // which regions meet in each national semifinal. Set it with the real bracket on Selection Sunday; until then the
   // first region listed plays the fourth and the second the third (the projection's East-Midwest and West-South)
-  var MM_FF = { 2027: null };
+  var MM_FF = { 2026: [["East", "South"], ["West", "Midwest"]], 2027: null };
   var mmK = function (seed) { var i = MM_ORDER.indexOf(+seed); return i < 0 ? null : i >> 1; };
   function mmField(board) {
     var games = board.games || [], regs = [], seedOf = {}, regionOf = {}, mates = {};
