@@ -461,8 +461,19 @@
       "n": "Kenley Jansen",
       "to": "SF",
       "yrs": 1,
+      "tot": 9000000,
       "ctype": "Free Agent",
       "source": "https://www.espn.com/mlb/story/_/id/50642323/san-francisco-giants-kenley-jansen-reach-1-year-deal"
+    },
+    {
+      "fg": "17556",
+      "id": 623474,
+      "n": "Jimmy Herget",
+      "to": "CIN",
+      "yrs": 1,
+      "tot": 1500000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlbtraderumors.com/"
     }
   ]
 }
