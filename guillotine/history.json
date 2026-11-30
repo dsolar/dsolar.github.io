@@ -5,9 +5,9 @@
    "cut_score": 78.36,
    "scores": {
     "Love a Kittle Lamb & WhiteRice": 135.46,
-    "A Warren Boston": 132.74,
     "Tai Streetz Lata?": 111.28,
     "Drake Mayezini": 95.18,
+    "A Warren Boston": 132.74,
     "Holofernes": 137.26,
     "Love Purdy Flowers": 134.08,
     "Breece’s Pieces": 134.5,
@@ -230,9 +230,9 @@
    "cut_score": 50.36,
    "scores": {
     "Love a Kittle Lamb & WhiteRice": 161.16,
-    "A Warren Boston": 120.2,
     "Tai Streetz Lata?": 66.9,
     "Drake Mayezini": 94.64,
+    "A Warren Boston": 120.2,
     "Holofernes": 86.62,
     "Love Purdy Flowers": 101.78,
     "Breece’s Pieces": 115.3,
@@ -469,9 +469,9 @@
    "cut_score": 82.4,
    "scores": {
     "Love a Kittle Lamb & WhiteRice": 132.38,
-    "A Warren Boston": 130.74,
     "Tai Streetz Lata?": 129.9,
     "Drake Mayezini": 90.74,
+    "A Warren Boston": 130.74,
     "Holofernes": 133.82,
     "Love Purdy Flowers": 127.06,
     "Breece’s Pieces": 101.88,
@@ -722,9 +722,9 @@
    "cut_score": 74.14,
    "scores": {
     "Love a Kittle Lamb & WhiteRice": 121.96,
-    "A Warren Boston": 114.08,
     "Tai Streetz Lata?": 133.8,
     "Drake Mayezini": 154.6,
+    "A Warren Boston": 114.08,
     "Holofernes": 108.64,
     "Love Purdy Flowers": 141.6,
     "Breece’s Pieces": 114,
@@ -959,9 +959,9 @@
    "cut_score": 94.12,
    "scores": {
     "Love a Kittle Lamb & WhiteRice": 116.16,
-    "A Warren Boston": 129.46,
     "Tai Streetz Lata?": 124.38,
     "Drake Mayezini": 145.3,
+    "A Warren Boston": 129.46,
     "Holofernes": 137.26,
     "Love Purdy Flowers": 103.44,
     "Breece’s Pieces": 129.42,
@@ -1377,9 +1377,9 @@
    "cut_score": 86.12,
    "scores": {
     "Love a Kittle Lamb & WhiteRice": 113.72,
-    "A Warren Boston": 137.36,
     "Tai Streetz Lata?": 113.94,
     "Drake Mayezini": 97.58,
+    "A Warren Boston": 137.36,
     "Holofernes": 114.52,
     "Love Purdy Flowers": 119.3,
     "Breece’s Pieces": 108.48,
@@ -2978,9 +2978,9 @@
    "cut_score": 95.28,
    "scores": {
     "Love a Kittle Lamb & WhiteRice": 105.12,
-    "A Warren Boston": 112.9,
     "Tai Streetz Lata?": 139.1,
     "Drake Mayezini": 136.56,
+    "A Warren Boston": 112.9,
     "Holofernes": 123.78,
     "Love Purdy Flowers": 107.78,
     "Breece’s Pieces": 137.78,
@@ -5465,9 +5465,9 @@
    "cut_team": "Deviated Rectums",
    "scores": {
     "Love a Kittle Lamb & WhiteRice": 134.7,
-    "A Warren Boston": 127.34,
     "Tai Streetz Lata?": 131.08,
     "Drake Mayezini": 125.34,
+    "A Warren Boston": 127.34,
     "Holofernes": 171.46,
     "Love Purdy Flowers": 97.56,
     "Breece’s Pieces": 95.98,
@@ -6433,9 +6433,9 @@
    "cut_score": 87.7,
    "scores": {
     "Love a Kittle Lamb & WhiteRice": 131.94,
-    "A Warren Boston": 136.32,
     "Tai Streetz Lata?": 111.34,
     "Drake Mayezini": 92.86,
+    "A Warren Boston": 136.32,
     "Holofernes": 186.82,
     "Love Purdy Flowers": 149.56,
     "Breece’s Pieces": 87.7
@@ -7461,9 +7461,9 @@
    "cut_score": 148.86,
    "scores": {
     "Love a Kittle Lamb & WhiteRice": 166.72,
-    "A Warren Boston": 172.54,
     "Tai Streetz Lata?": 152.24,
     "Drake Mayezini": 169.04,
+    "A Warren Boston": 172.54,
     "Holofernes": 155.18,
     "Love Purdy Flowers": 148.86
    },
@@ -8125,7 +8125,7 @@
       "nfl": "CIN",
       "claimed_by": "Love a Kittle Lamb & WhiteRice",
       "bid": 57,
-      "next_proj": 15.07
+      "next_proj": 14.73
      },
      {
       "n": "Christian McCaffrey",
@@ -8133,7 +8133,7 @@
       "nfl": "SF",
       "claimed_by": "Drake Mayezini",
       "bid": 40,
-      "next_proj": 17.87
+      "next_proj": 18.38
      },
      {
       "n": "James Cook III",
@@ -8141,7 +8141,7 @@
       "nfl": "BUF",
       "claimed_by": "Drake Mayezini",
       "bid": 39,
-      "next_proj": 17.08
+      "next_proj": 16.84
      },
      {
       "n": "Josh Allen",
@@ -8149,7 +8149,7 @@
       "nfl": "BUF",
       "claimed_by": "Love a Kittle Lamb & WhiteRice",
       "bid": 35,
-      "next_proj": 22.31
+      "next_proj": 21.74
      },
      {
       "n": "Brock Bowers",
@@ -8157,7 +8157,7 @@
       "nfl": "LV",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 21,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "Kenneth Walker III",
@@ -8165,7 +8165,7 @@
       "nfl": "KC",
       "claimed_by": "Love a Kittle Lamb & WhiteRice",
       "bid": 15,
-      "next_proj": 17.55
+      "next_proj": 17.76
      },
      {
       "n": "Matthew Golden",
@@ -8173,7 +8173,7 @@
       "nfl": "GB",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 14.42
+      "next_proj": 14.46
      },
      {
       "n": "Tetairoa McMillan",
@@ -8181,7 +8181,7 @@
       "nfl": "CAR",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 2,
-      "next_proj": 10.8
+      "next_proj": 10.74
      },
      {
       "n": "C.J. Stroud",
@@ -8189,7 +8189,7 @@
       "nfl": "HOU",
       "claimed_by": "Drake Mayezini",
       "bid": 1,
-      "next_proj": 18.55
+      "next_proj": 18.6
      },
      {
       "n": "D'Andre Swift",
@@ -8197,7 +8197,7 @@
       "nfl": "CHI",
       "claimed_by": "A Warren Boston",
       "bid": 0,
-      "next_proj": 13.92
+      "next_proj": 13.78
      },
      {
       "n": "Zay Flowers",
@@ -8205,31 +8205,31 @@
       "nfl": "BAL",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 0,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "DK Metcalf",
       "pos": "WR",
       "nfl": "PIT",
-      "next_proj": 7.7
+      "next_proj": 7.85
      },
      {
       "n": "Jordan Love",
       "pos": "QB",
       "nfl": "GB",
-      "next_proj": 20.55
+      "next_proj": 20.51
      },
      {
       "n": "Sam LaPorta",
       "pos": "TE",
       "nfl": "DET",
-      "next_proj": 10.06
+      "next_proj": 10.14
      },
      {
       "n": "Tony Pollard",
       "pos": "RB",
       "nfl": "TEN",
-      "next_proj": 13.36
+      "next_proj": 13.17
      }
     ]
    },
@@ -8237,9 +8237,9 @@
    "cut_score": 117.82,
    "scores": {
     "Love a Kittle Lamb & WhiteRice": 150.96,
-    "A Warren Boston": 128.2,
     "Tai Streetz Lata?": 133.3,
     "Drake Mayezini": 164.82,
+    "A Warren Boston": 128.2,
     "Holofernes": 117.82
    },
    "next_team": "A Warren Boston",
@@ -8417,120 +8417,6 @@
       "pts": 0
      }
     ],
-    "A Warren Boston": [
-     {
-      "n": "Deshaun Watson",
-      "pos": "QB",
-      "nfl": "CLE",
-      "slot": "QB",
-      "proj": 15.61,
-      "pts": 17.4
-     },
-     {
-      "n": "Jahmyr Gibbs",
-      "pos": "RB",
-      "nfl": "DET",
-      "slot": "RB",
-      "proj": 23.57,
-      "pts": 45.7
-     },
-     {
-      "n": "Jonah Coleman",
-      "pos": "RB",
-      "nfl": "DEN",
-      "slot": "RB",
-      "proj": 16.33,
-      "pts": 11.2
-     },
-     {
-      "n": "Chris Olave",
-      "pos": "WR",
-      "nfl": "NO",
-      "slot": "WR",
-      "proj": 12.6,
-      "pts": 16.4
-     },
-     {
-      "n": "Amon-Ra St. Brown",
-      "pos": "WR",
-      "nfl": "DET",
-      "slot": "WR",
-      "proj": 17.59,
-      "pts": 18.1
-     },
-     {
-      "n": "Luther Burden III",
-      "pos": "WR",
-      "nfl": "CHI",
-      "slot": "WR",
-      "proj": 13.52,
-      "pts": 6
-     },
-     {
-      "n": "Isaiah Likely",
-      "pos": "TE",
-      "nfl": "NYG",
-      "slot": "TE",
-      "proj": 11.94,
-      "pts": 3.5
-     },
-     {
-      "n": "Quinshon Judkins",
-      "pos": "RB",
-      "nfl": "CLE",
-      "slot": "W/R/T",
-      "proj": 12.8,
-      "pts": 7.6
-     },
-     {
-      "n": "Joe Burrow",
-      "pos": "QB",
-      "nfl": "CIN",
-      "slot": "Q/W/R/T",
-      "proj": 22.59,
-      "pts": 19.14
-     },
-     {
-      "n": "Harold Fannin Jr.",
-      "pos": "TE",
-      "nfl": "CLE",
-      "slot": "BN",
-      "proj": 8.75,
-      "pts": 7.9
-     },
-     {
-      "n": "DeVonta Smith",
-      "pos": "WR",
-      "nfl": "PHI",
-      "slot": "BN",
-      "proj": 11.72,
-      "pts": 37.5
-     },
-     {
-      "n": "D'Andre Swift",
-      "pos": "RB",
-      "nfl": "CHI",
-      "slot": "BN",
-      "proj": 13.55,
-      "pts": 25.7
-     },
-     {
-      "n": "Omarion Hampton",
-      "pos": "RB",
-      "nfl": "LAC",
-      "slot": "BN",
-      "proj": 10.87,
-      "pts": 18.9
-     },
-     {
-      "n": "Cam Ward",
-      "pos": "QB",
-      "nfl": "TEN",
-      "slot": "BN",
-      "proj": 13.19,
-      "pts": 24.42
-     }
-    ],
     "Tai Streetz Lata?": [
      {
       "n": "Caleb Williams",
@@ -8577,7 +8463,7 @@
       "pos": "WR",
       "nfl": "CAR",
       "slot": "WR",
-      "proj": 11.64,
+      "proj": 11.57,
       "pts": null
      },
      {
@@ -8593,7 +8479,7 @@
       "pos": "RB",
       "nfl": "TB",
       "slot": "W/R/T",
-      "proj": 19.26,
+      "proj": 19.36,
       "pts": null
      },
      {
@@ -8707,7 +8593,7 @@
       "pos": "RB",
       "nfl": "CAR",
       "slot": "W/R/T",
-      "proj": 13.97,
+      "proj": 14.16,
       "pts": null
      },
      {
@@ -8741,6 +8627,120 @@
       "slot": "BN",
       "proj": 13.25,
       "pts": 14.5
+     }
+    ],
+    "A Warren Boston": [
+     {
+      "n": "Deshaun Watson",
+      "pos": "QB",
+      "nfl": "CLE",
+      "slot": "QB",
+      "proj": 15.61,
+      "pts": 17.4
+     },
+     {
+      "n": "Jahmyr Gibbs",
+      "pos": "RB",
+      "nfl": "DET",
+      "slot": "RB",
+      "proj": 23.57,
+      "pts": 45.7
+     },
+     {
+      "n": "Jonah Coleman",
+      "pos": "RB",
+      "nfl": "DEN",
+      "slot": "RB",
+      "proj": 16.33,
+      "pts": 11.2
+     },
+     {
+      "n": "Chris Olave",
+      "pos": "WR",
+      "nfl": "NO",
+      "slot": "WR",
+      "proj": 12.6,
+      "pts": 16.4
+     },
+     {
+      "n": "Amon-Ra St. Brown",
+      "pos": "WR",
+      "nfl": "DET",
+      "slot": "WR",
+      "proj": 17.59,
+      "pts": 18.1
+     },
+     {
+      "n": "Luther Burden III",
+      "pos": "WR",
+      "nfl": "CHI",
+      "slot": "WR",
+      "proj": 13.52,
+      "pts": 6
+     },
+     {
+      "n": "Isaiah Likely",
+      "pos": "TE",
+      "nfl": "NYG",
+      "slot": "TE",
+      "proj": 11.94,
+      "pts": 3.5
+     },
+     {
+      "n": "Quinshon Judkins",
+      "pos": "RB",
+      "nfl": "CLE",
+      "slot": "W/R/T",
+      "proj": 12.8,
+      "pts": 7.6
+     },
+     {
+      "n": "Joe Burrow",
+      "pos": "QB",
+      "nfl": "CIN",
+      "slot": "Q/W/R/T",
+      "proj": 22.59,
+      "pts": 19.14
+     },
+     {
+      "n": "Harold Fannin Jr.",
+      "pos": "TE",
+      "nfl": "CLE",
+      "slot": "BN",
+      "proj": 8.75,
+      "pts": 7.9
+     },
+     {
+      "n": "DeVonta Smith",
+      "pos": "WR",
+      "nfl": "PHI",
+      "slot": "BN",
+      "proj": 11.72,
+      "pts": 37.5
+     },
+     {
+      "n": "D'Andre Swift",
+      "pos": "RB",
+      "nfl": "CHI",
+      "slot": "BN",
+      "proj": 13.55,
+      "pts": 25.7
+     },
+     {
+      "n": "Omarion Hampton",
+      "pos": "RB",
+      "nfl": "LAC",
+      "slot": "BN",
+      "proj": 10.87,
+      "pts": 18.9
+     },
+     {
+      "n": "Cam Ward",
+      "pos": "QB",
+      "nfl": "TEN",
+      "slot": "BN",
+      "proj": 13.19,
+      "pts": 24.42
      }
     ]
    },
