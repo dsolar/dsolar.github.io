@@ -516,3 +516,81 @@ begin
     order by t.created_at desc limit 40) q), '[]'::jsonb));
 end $$;
 notify pgrst, 'reload schema';
+
+-- ---------- short links (migrations fk_slugs, fk_slugs_in_views) ----------
+-- davidsolar.dev/fantasy/<slug>: 404.html calls fk_slug with the path and goes to the league it names. One namespace
+-- across all-sport leagues and leagues. A new league or club gets a slug from its name (a trigger); a league joining
+-- a club takes the club's slug and its sport (decathlon-nba), so /fantasy/decathlon/nba works. fk_set_slug lets the
+-- commissioner pick one. fk_club and fk_view return 'slug' (and fk_club the club's 'settings').
+-- See the migration for the full text: fk_slug_reserved, fk_slugify, fk_slug_taken, fk_slug_free, fk_slug_fill (before
+-- insert on fk_clubs and fk_leagues), fk_slug_club_join (before update of club on fk_leagues), fk_slug(text[]),
+-- fk_set_slug(kind, id, slug). fk_clubs.settings jsonb: { kind: "redraft" | "dynasty" | "keeper" }.
+alter table public.fk_clubs add column if not exists slug text;
+alter table public.fk_leagues add column if not exists slug text;
+alter table public.fk_clubs add column if not exists settings jsonb not null default '{}'::jsonb;
+create unique index if not exists fk_clubs_slug on public.fk_clubs (slug) where slug is not null;
+create unique index if not exists fk_leagues_slug on public.fk_leagues (slug) where slug is not null;
+create or replace function public.fk_slug_reserved(p text) returns boolean language sql immutable as $$
+  select p = any (array['cbb','cfb','club-draft','demo','formats','league','leagues','mlb','mock','nba','nfl','nhl','pools','quick','rankings',
+    'new','join','draft','admin','api','assets','home','table','teams','trades','dates','commish','standings','schedule','players','team','matchup','bid','index']);
+$$;
+create or replace function public.fk_slugify(p text) returns text language sql immutable as $$
+  select left(trim(both '-' from regexp_replace(regexp_replace(regexp_replace(lower(coalesce(p, '')), '''', '', 'g'), '^the\s+', ''), '[^a-z0-9]+', '-', 'g')), 40);
+$$;
+create or replace function public.fk_slug_taken(p text, p_club text, p_league text) returns boolean language sql stable security definer set search_path = public as $$
+  select fk_slug_reserved(p) or exists (select 1 from fk_clubs where slug = p and id is distinct from p_club) or exists (select 1 from fk_leagues where slug = p and id is distinct from p_league);
+$$;
+create or replace function public.fk_slug_free(p_name text, p_club text, p_league text) returns text language plpgsql stable security definer set search_path = public as $$
+declare base text := fk_slugify(p_name); s text; k int := 1;
+begin
+  if length(base) < 3 then base := 'league' || case when base = '' then '' else '-' || base end; end if;
+  s := base;
+  while fk_slug_taken(s, p_club, p_league) loop k := k + 1; s := left(base, 36) || '-' || k; end loop;
+  return s;
+end $$;
+create or replace function public.fk_slug_fill() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.slug is null then new.slug := fk_slug_free(new.name, case when tg_table_name = 'fk_clubs' then new.id end, case when tg_table_name = 'fk_leagues' then new.id end); end if;
+  return new;
+end $$;
+drop trigger if exists fk_clubs_slug_fill on public.fk_clubs;
+create trigger fk_clubs_slug_fill before insert on public.fk_clubs for each row execute function fk_slug_fill();
+drop trigger if exists fk_leagues_slug_fill on public.fk_leagues;
+create trigger fk_leagues_slug_fill before insert on public.fk_leagues for each row execute function fk_slug_fill();
+create or replace function public.fk_slug_club_join() returns trigger language plpgsql security definer set search_path = public as $$
+declare cs text; want text;
+begin
+  if new.club is not null and new.club is distinct from old.club then
+    select slug into cs from fk_clubs where id = new.club; want := cs || '-' || new.sport;
+    if cs is not null and not fk_slug_taken(want, null, new.id) then new.slug := want; end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists fk_leagues_slug_club on public.fk_leagues;
+create trigger fk_leagues_slug_club before update of club on public.fk_leagues for each row execute function fk_slug_club_join();
+create or replace function public.fk_slug(p_parts text[]) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare n int := coalesce(array_length(p_parts, 1), 0); k int; s text; r record;
+begin
+  for k in reverse n..1 loop
+    s := lower(array_to_string(p_parts[1:k], '-'));
+    select 'club' as kind, id, (draft is not null) as drafting into r from fk_clubs where slug = s;
+    if found then return jsonb_build_object('kind', 'club', 'id', r.id, 'combined', r.drafting, 'rest', to_jsonb(p_parts[k+1:n])); end if;
+    select id into r from fk_leagues where slug = s;
+    if found then return jsonb_build_object('kind', 'league', 'id', r.id, 'rest', to_jsonb(p_parts[k+1:n])); end if;
+  end loop;
+  return jsonb_build_object('error', 'No league with that link.');
+end $$;
+grant execute on function public.fk_slug(text[]) to anon, authenticated;
+-- fk_set_slug(p_kind 'club' | 'league', p_id, p_slug): commissioner only; a club's sports follow (newname-nba)
+-- (full text in migration fk_slugs)
+-- the commissioner's club-wide rules (migration fk_club_settings): { kind: "redraft" | "keeper" | "dynasty" }
+create or replace function public.fk_club_settings(p_id text, p_settings jsonb) returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); k text := p_settings->>'kind'; out jsonb;
+begin
+  if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
+  if not exists (select 1 from fk_clubs where id = p_id and commish = uid) then return jsonb_build_object('error', 'Only the commissioner can change that.'); end if;
+  if k is not null and k not in ('redraft', 'keeper', 'dynasty') then return jsonb_build_object('error', 'That league type isn''t available.'); end if;
+  update fk_clubs set settings = settings || jsonb_strip_nulls(jsonb_build_object('kind', k)) where id = p_id returning settings into out;
+  return jsonb_build_object('ok', true, 'settings', out);
+end $$;
+grant execute on function public.fk_club_settings(text, jsonb) to authenticated;

@@ -2,6 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* Draft Lab short links: /fantasy/<slug>[/<sport or tab>] goes to the league it names (fk_slug in
+   tools/fantasykit_clubs.sql). The page stays hidden while it looks, and shows as a 404 when nothing matches. */
+(function () {
+  var m = location.pathname.match(/^\/fantasy\/([a-z0-9-]+(?:\/[a-z0-9-]+)*)\/?$/i);
+  if (!m) return;
+  var root = document.documentElement, show = function () { root.style.visibility = ""; };
+  root.style.visibility = "hidden"; setTimeout(show, 6000);
+  fetch("https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/fk_slug", { method: "POST", headers: { apikey: "sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4", "Content-Type": "application/json" }, body: JSON.stringify({ p_parts: m[1].toLowerCase().split("/") }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (!r || r.error || !r.id) return show();
+      var rest = (r.rest || [])[0] || "", hash = location.hash, url;
+      var CLUB = { home: "home", overview: "home", table: "table", standings: "table", teams: "teams", trades: "trades", dates: "dates", schedule: "dates", commish: "commish", commissioner: "commish" };
+      var LEAGUE = { players: 1, league: 1, team: 1, matchup: 1, draft: 1, commish: 1, bid: 1 };
+      if (r.kind === "club") url = rest === "draft" && r.combined ? "/fantasy/club-draft/?club=" + encodeURIComponent(r.id) : "/fantasy/leagues/?club=" + encodeURIComponent(r.id) + (CLUB[rest] ? "#" + CLUB[rest] : hash);
+      else url = "/fantasy/league/?id=" + encodeURIComponent(r.id) + (LEAGUE[rest] ? "#" + rest : hash);
+      location.replace(url);
+    })
+    .catch(show);
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Page not found | David Solar</title>
 <meta name="robots" content="noindex">

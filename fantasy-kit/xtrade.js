@@ -152,7 +152,11 @@
     const hide = new Set(L.hidePlayers || D.hidePlayers || []);
     if (hide.size) players = players.filter((p) => !hide.has(p.id));
     S.withExtras(players, { extraPlayers: L.extraPlayers || D.extraPlayers });
-    V.evaluate(sport, players, { teams: D.teams.length, lineup: D.lineup, bench: D.bench, scoring: D.scoring, week: S.weekFor(L, sport), oneDay: !!(S.dayOf && S.dayOf(L)) });
+    // a dynasty values players over the next five seasons, as the league's own page does, so a bot weighs a 22-year-old
+    // against a 34-year-old the way that league would
+    const dyn = !!((D.season && D.season.dynasty) || L.settings.dynasty);
+    const dr = dyn ? await (files["dyn" + k] = files["dyn" + k] || json(`data/dynasty-${k}.json`)) : null;
+    V.evaluate(sport, players, { teams: D.teams.length, lineup: D.lineup, bench: D.bench, scoring: D.scoring, week: S.weekFor(L, sport), oneDay: !!(S.dayOf && S.dayOf(L)), dynasty: dyn, dynastyRanks: dr });
     if (live) G.setKicks(L, live);
     return { id, name: v.name, sport: k, version: v.version, L, ctx: G.context(L, players, sport, { real: weeks }) };
   }

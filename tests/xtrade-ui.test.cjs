@@ -66,9 +66,9 @@ test("an offer across two sports: built with a drop where the sender ends over, 
   assert.ok(await a.until(() => a.d.querySelector('[data-xa="new"]')), "the trades card is on the all-sport page: " + a.errs.join(" | "));
   a.d.querySelector('[data-xa="new"]').click();
   await a.until(() => a.d.querySelector("#xt-to"));
-  assert.deepEqual([...a.d.querySelectorAll('#xt-to optgroup[label="Managers"] option')].map((o) => o.textContent), ["Bo"]);
-  assert.equal(a.d.querySelectorAll('#xt-to optgroup[label="Bots"] option').length, 8, "and the eight bot teams");
-  a.d.querySelector("#xt-to").value = "kBo"; a.d.querySelector("#xt-to").dispatchEvent(new a.w.Event("change", { bubbles: true }));
+  assert.deepEqual([...a.d.querySelectorAll('#xt-to [data-grp="managers"] input')].map((o) => o.value), ["kBo"]);
+  assert.equal(a.d.querySelectorAll('#xt-to [data-grp="bots"] input').length, 8, "and the eight bot teams");
+  { const r = a.d.querySelector('#xt-to input[value="kBo"]'); r.checked = true; r.dispatchEvent(new a.w.Event("change", { bubbles: true })); }
   assert.ok(await a.until(() => a.d.querySelectorAll(".xt-sport").length === 2, 20000), "both sports' rosters load: " + a.errs.join(" | "));
   assert.equal(a.d.querySelector('[data-xa="send"]').disabled, true, "nothing picked yet");
   a.tick(a.d.querySelector(`[data-xsel="give"][data-lg="NBA1"][value="${nbaGive}"]`));
@@ -89,7 +89,7 @@ test("an offer across two sports: built with a drop where the sender ends over, 
     [["NBA1", "nba", [nbaGive], [], []], ["NFL1", "nfl", [], [nflGet], [annDrop]]]);
   assert.ok(offer.legs[0].give[0].n && offer.legs[1].get[0].n, "names ride along, so the offer reads without loading a sport");
   await a.until(() => a.d.querySelector('[data-xa="cancel"]'));
-  assert.match(a.text(a.d.querySelector(".xt-card")), /Ann and Bo\s*Open.*NBA.*Ann sends.*NFL.*Bo sends.*Waiting on Bo/);
+  assert.match(a.text(a.d.querySelector(".xt-card")), /Ann\s*and\s*Bo\s*Open.*Ann sends\s*Bo sends\s*NBA\s*Darius Garland.*⇄\s*Nothing\s*NFL\s*Nothing\s*⇄\s*Makai Lemon.*Ann drops Jahan Dotson\s*Waiting on Bo/);
   assert.equal(db.saves.length, 0, "an offer moves nobody");
   a.w.close();
 
@@ -163,7 +163,7 @@ test("draft picks and waiver budget ride along where a sport's league trades the
   assert.ok(await a.until(() => a.d.querySelector('[data-xa="new"]')), a.errs.join(" | "));
   a.d.querySelector('[data-xa="new"]').click();
   await a.until(() => a.d.querySelector("#xt-to"));
-  a.d.querySelector("#xt-to").value = "kBo"; a.d.querySelector("#xt-to").dispatchEvent(new a.w.Event("change", { bubbles: true }));
+  { const r = a.d.querySelector('#xt-to input[value="kBo"]'); r.checked = true; r.dispatchEvent(new a.w.Event("change", { bubbles: true })); }
   assert.ok(await a.until(() => a.d.querySelectorAll(".xt-sport").length === 2, 20000), a.errs.join(" | "));
   // basketball trades picks, football doesn't; both trade waiver budget
   assert.ok(a.d.querySelector('[data-xsel="pgive"][data-lg="NBA1"]') && a.d.querySelector('[data-xsel="pget"][data-lg="NBA1"]'));
@@ -188,7 +188,7 @@ test("draft picks and waiver budget ride along where a sport's league trades the
   assert.deepEqual(JSON.parse(JSON.stringify(offer.legs[0].pickGive)), [{ id: "1:2", n: "1st-round pick" }]);
   assert.deepEqual([offer.legs[1].give.length, offer.legs[1].get.length, offer.legs[1].faabGet, offer.legs[1].faabGive], [0, 0, 30, undefined]);
   await a.until(() => a.d.querySelector('[data-xa="cancel"]'));
-  assert.match(a.text(a.d.querySelector(".xt-card")), /NBA\s*Ann sends .*1st-round pick.*Bo sends.*NFL\s*Bo sends \$30 of waiver budget/);
+  assert.match(a.text(a.d.querySelector(".xt-card")), /NBA\s*Darius Garland.*1st-round pick\s*Draft pick\s*⇄\s*Payton Pritchard.*NFL\s*Nothing\s*⇄\s*\$30\s*Waiver budget/);
   a.w.close();
 
   const b = await boot(db.rpc("Bo"));
@@ -217,10 +217,10 @@ test("a bot team answers a cross-sport offer at once: a good one goes through in
   const a = await boot(db.rpc("Ann"));
   await a.until(() => a.d.querySelector('[data-xa="new"]'), 15000);
   a.d.querySelector('[data-xa="new"]').click();
-  await a.until(() => a.d.querySelector('#xt-to optgroup[label="Bots"] option'));
-  const bot = a.d.querySelector('#xt-to option[value="bot:0"]');
-  assert.match(bot.textContent, /\(bot\)$/);
-  a.d.querySelector("#xt-to").value = "bot:0"; a.d.querySelector("#xt-to").dispatchEvent(new a.w.Event("change", { bubbles: true }));
+  await a.until(() => a.d.querySelector('#xt-to [data-grp="bots"] input'));
+  const bot = a.d.querySelector('#xt-to input[value="bot:0"]');
+  assert.match(bot.closest(".xt-tm").textContent, /Bot$/);
+  { const r = a.d.querySelector('#xt-to input[value="bot:0"]'); r.checked = true; r.dispatchEvent(new a.w.Event("change", { bubbles: true })); }
   assert.ok(await a.until(() => a.d.querySelectorAll(".xt-sport").length === 2, 20000), a.errs.join(" | "));
   assert.match(a.text(a.d.querySelector(".xt-build")), /answers right away/);
   assert.equal(a.d.querySelector('[data-xa="send"]').textContent, "Offer it");
@@ -245,8 +245,8 @@ test("a bot team answers a cross-sport offer at once: a good one goes through in
   const c = await boot(db.rpc("Ann"));
   await c.until(() => c.d.querySelector('[data-xa="new"]'), 15000);
   c.d.querySelector('[data-xa="new"]').click();
-  await c.until(() => c.d.querySelector('#xt-to option[value="bot:0"]'));
-  c.d.querySelector("#xt-to").value = "bot:0"; c.d.querySelector("#xt-to").dispatchEvent(new c.w.Event("change", { bubbles: true }));
+  await c.until(() => c.d.querySelector('#xt-to input[value="bot:0"]'));
+  { const r = c.d.querySelector('#xt-to input[value="bot:0"]'); r.checked = true; r.dispatchEvent(new c.w.Event("change", { bubbles: true })); }
   await c.until(() => c.d.querySelectorAll(".xt-sport").length === 2, 20000);
   c.tick(c.d.querySelector(`[data-xsel="give"][data-lg="NBA1"][value="${annWorst}"]`));
   c.tick(c.d.querySelector(`[data-xsel="get"][data-lg="NFL1"][value="${botBest}"]`));

@@ -1430,9 +1430,29 @@
   /* ---------- All-sport league ----------
      One group of managers, a league in each sport the commissioner picks, and one overall table. Each sport is an
      ordinary Draft Lab league (its own draft, settings and season); a "club" links them (tools/fantasykit_clubs.sql:
-     fk_club_make, fk_club, fk_club_join). The overall table is finish points: in an N-team league first place earns
-     N, second N - 1, and so on. A sport's finish is its playoff placement once decided, its standing until then. */
-  const clubForm = { name: "", me: "", teams: 10, sports: null, draft: "each", why: "" };
+     fk_club_make, fk_club, fk_club_join). The overall table is finish points, weighted toward titles the way Formula 1
+     scores a race: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1 for first through tenth, nothing after that. Three thirds (45)
+     trail two titles and a sixth (58). A sport's finish is its playoff placement once decided, its standing until then. */
+  const CLUB_PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+  const clubPts = (place) => (place >= 1 ? CLUB_PTS[place - 1] || 0 : 0);
+  const clubPtsLine = (n) => `${CLUB_PTS.slice(0, Math.min(n, 10)).join(", ")}${n > 10 ? `, then nothing for 11th to ${U.ord(n)}` : ""}`;
+  const clubForm = { name: "", me: "", teams: 10, sports: null, draft: "each", kind: "redraft", why: "" };
+  // what carries over from one year to the next, in every sport at once
+  const CLUB_KINDS = [["redraft", "Redraft", "A fresh draft in every sport, every season."], ["keeper", "Keeper", "Keep 3 players a sport each year, at the round you took them."], ["dynasty", "Dynasty", "Keep every roster for good. A 3-round rookie draft each year, future picks you can trade across sports, and a 2-man taxi squad."]];
+  const kindName = (k) => (CLUB_KINDS.find((x) => x[0] === k) || CLUB_KINDS[0])[1];
+  const clubKind = (v) => (v && v.settings && v.settings.kind) || "redraft";
+  // one sport's league switched to a club-wide type: its draft's season rules and, once it has a season, the league's own
+  function kindPatch(D, L, kind) {
+    const set = (x, auction) => {
+      if (!x) return;
+      delete x.dynasty; delete x.taxi; delete x.keepers; delete x.keeperCost;
+      if (kind === "dynasty") Object.assign(x, { dynasty: { rounds: 3, picks: true }, taxi: 2 });
+      if (kind === "keeper") Object.assign(x, { keepers: 3, keeperCost: auction ? "price" : "round" });
+    };
+    const auc = D && D.type === "auction";
+    if (D) set(D.season = D.season || {}, auc);
+    if (L) set(L.settings, auc);
+  }
   const CLUB_TEAMS = [4, 6, 8, 10, 12, 14, 16];
   // bot teams in an all-sport league carry one name in every sport, so these fit any of them (initials all differ)
   const CLUB_NAMES = ["Overtime", "Comeback Kids", "Home Field", "Sudden Death", "Clutch Gene", "Box Seats", "Bench Mob", "Hot Streak", "Photo Finish", "Front Office", "Big Board", "Draft Day", "Season Ticket", "Upset Special", "Road Trip"];
@@ -1451,9 +1471,11 @@
         <div class="fl"><div class="fl-l"><label for="c-teams">Managers</label></div><select id="c-teams">${CLUB_TEAMS.map((n) => `<option value="${n}"${n === clubForm.teams ? " selected" : ""}>${n}</option>`).join("")}</select>
           <p class="ps">Everyone gets a team in every sport.</p></div>
         <div class="fl"><div class="fl-l">Draft</div><div class="cl-dr" role="radiogroup" aria-label="Draft">${[["each", "Each sport on its own", "Every sport has its own draft room, held when that sport is ready."], ["one", "One combined draft", "Every sport's players in one draft room. Each team fills every sport's roster, in one snake order."]].map(([k, t, d]) => `<label class="cl-drc${clubForm.draft === k ? " on" : ""}"><input type="radio" name="cdraft" value="${k}"${clubForm.draft === k ? " checked" : ""}><b>${t}</b><small>${d}</small></label>`).join("")}</div></div>
+        <div class="fl"><div class="fl-l">League type</div><div class="cl-dr cl-kd" role="radiogroup" aria-label="League type">${CLUB_KINDS.map(([k, t, d]) => `<label class="cl-drc${clubForm.kind === k ? " on" : ""}"><input type="radio" name="ckind" value="${k}"${clubForm.kind === k ? " checked" : ""}><b>${t}</b><small>${d}</small></label>`).join("")}</div>
+          <p class="ps">College sports stay redraft: their players leave every year.</p></div>
         <ul class="cl-how ps"><li><b>Each sport is its own league.</b> It starts as head to head with a snake draft, and drafts when you open its draft room. For a different format in one sport, make that league on its own and add it from the all-sport league's page.</li>
           <li><b>Real seasons only.</b> A sport that's out of season, or nearly done, waits for its next season: its draft is set for the evening before it starts. You can change that on the Schedule tab.</li>
-          <li><b>One overall table.</b> With 10 managers, first place in a sport is worth 10 points, second 9, and so on down to 1. Most points across the sports wins.</li>
+          <li><b>One overall table, titles first.</b> Each sport scores like a Formula 1 race: 25 points for first, 18 for second, then 15, 12, 10, 8, 6, 4, 2 and 1. Two titles and a sixth (58) beat three thirds (45). Most points across the sports wins.</li>
           <li><b>One invite.</b> A friend who opens it gets a team in every sport.</li>
           <li><b>Trades across sports.</b> Each sport trades on its own, and two managers can also swap players in different sports as one deal.</li></ul>
         <p id="c-why" class="cl-why" role="alert">${esc(clubForm.why)}</p>
@@ -1467,6 +1489,7 @@
     const boxes = [...document.querySelectorAll("#club-new input[name=cs]")];
     if (boxes.length) clubForm.sports = boxes.filter((b) => b.checked).map((b) => b.value);
     const dr = document.querySelector("#club-new input[name=cdraft]:checked"); if (dr) clubForm.draft = dr.value;
+    const kd = document.querySelector("#club-new input[name=ckind]:checked"); if (kd) clubForm.kind = kd.value;
   }
   /* When each sport plays. A sport whose real season is on, with enough of it left, drafts whenever the room is ready
      and plays now. One that's out of season, or with only a few weeks left (football in December), waits: its draft is
@@ -1510,7 +1533,8 @@
       // build every sport's league first, so a sport that can't be built stops it before anything is saved
       for (const k of sports) {
         for (const key of Object.keys(form)) delete form[key];
-        Object.assign(form, JSON.parse(JSON.stringify(FORM_DEFAULTS)), { sport: k, name: `${name} ${sportShort(k)}`.slice(0, 40), me, teams: clubForm.teams });
+        const kind = S.ALL[k].college ? "redraft" : clubForm.kind || "redraft";
+        Object.assign(form, JSON.parse(JSON.stringify(FORM_DEFAULTS)), { sport: k, name: `${name} ${sportShort(k)}`.slice(0, 40), me, teams: clubForm.teams, kind, keepN: 3 });
         derive();
         if (form.teams !== clubForm.teams) throw new Error(`${sportShort(k)} can't be a ${clubForm.teams}-team league right now. Pick another number of managers.`);
         try { built.push(await makeLeague({ dry: true })); } catch (e) { throw new Error(`${sportShort(k)}: ${e.message}`); }
@@ -1533,6 +1557,7 @@
       }
       const c = await C.rpc("fk_club_make", { p_name: name, p_leagues: made });
       if (!c || c.error) throw new Error((c && c.error) || "Couldn't link the leagues.");
+      if (clubForm.kind && clubForm.kind !== "redraft") await C.rpc("fk_club_settings", { p_id: c.id, p_settings: { kind: clubForm.kind } }).catch(() => null);
       if (one) {
         const r = await C.rpc("fk_club_draft_save", { p_id: c.id, p_version: 0, p_draft: combinedDraft(built, made) });
         if (!r || r.error) throw new Error(`The leagues are made, but the combined draft couldn't be set up: ${(r && r.error) || "try again"}.`);
@@ -1554,7 +1579,7 @@
     const over = lg.phase === "season" && k.weeks != null && k.week > k.weeks + (k.playoffWeeks || 0);
     const own = seat && clubPlaces[lg.id] && clubPlaces[lg.id][seat.team];
     const place = c.place || (own && own.place) || (lg.phase === "season" && (c.w || c.l || c.t || c.cw || c.cl || c.ct) ? c.rank : null) || null;
-    return { place, final: !!(place && (c.place || over || (own && own.final))), pts: place && n ? Math.max(0, n - place + 1) : 0 };
+    return { place, final: !!(place && (c.place || over || (own && own.final))), pts: place && n ? clubPts(place) : 0 };
   }
   // Rotisserie, total points and guillotine leagues play no games, so the database's standings card has no rank for
   // them: their order comes from the league's own standings (fantasy-kit/league.js). {team: {place, final}}; teams
@@ -1609,9 +1634,19 @@
       // in season: players valued and box scores in, as the league's own page has them (no second read of the league)
       const o = r.league ? await X().open(m.id, r).catch(() => null) : null;
       hub.lgs[m.id] = Object.assign(o || { id: m.id, name: r.name, sport: r.sport, L: r.league || null, ctx: null }, { D: r.draft || null, version: r.version });
+      // past seasons (a dynasty or keeper club in its second year and on): each one's finishes, for earlier years' tables
+      if (lgYear(hub.lgs[m.id]) > 1) hub.lgs[m.id].hist = await C.rpc("fk_history", { p_id: m.id }).then((h) => (Array.isArray(h) ? h : [])).catch(() => []);
     }));
     hub.loading = false; hub.done = true;
     if (clubV && clubV.id === v.id) hubDraw();
+  }
+  // which season of the club a sport's league is in: 1 for its first, 2 once it starts a second, and so on
+  const lgYear = (o) => (o && ((o.L && o.L.draft && o.L.draft.year) || (o.D && o.D.year))) || 1;
+  // the club's years: a year is every sport's Nth season. The year on show is the earliest still being played.
+  function clubYears(v) {
+    const ys = clubLgs(v).map((m) => lgYear(lgOf(m)));
+    const hi = Math.max(1, ...ys), lo = Math.min(hi, ...ys);
+    return { lo, hi, all: Array.from({ length: hi }, (_, i) => i + 1) };
   }
   const hubReset = () => Object.assign(hub, { id: null, lgs: {}, loading: false, done: false });
   function hubDraw() { const el = $("#cl-body"); if (el && clubV) { el.innerHTML = clubBody(clubV); markTabs(clubV); } }
@@ -1637,8 +1672,8 @@
     return out;
   }
   // the overall table: one row per team number, managed or not
-  function hubRows(v) {
-    const lgs = clubLgs(v), n = v.teams || 0;
+  function hubRows(v, year) {
+    const lgs = clubLgs(v), n = v.teams || 0, Y = year || clubYears(v).lo;
     const rows = Array.from({ length: n }, (_, t) => ({ t, pts: 0, firsts: 0, cells: {}, manager: "", key: null, look: null, names: [] }));
     for (const m of lgs) {
       const o = lgOf(m), pl = hubPlaces(o), teams = ((o && (o.L || o.D)) || {}).teams || [];
@@ -1647,25 +1682,32 @@
         if (seat && !r.manager) { r.manager = seat.manager; r.key = seat.key; }
         const tm = teams[r.t];
         if (tm) { if (!r.look) r.look = tm; if (!r.names.includes(tm.name)) r.names.push(tm.name); }
-        const f = pl ? Object.assign({ place: null, final: false, rec: "" }, pl[r.t] || {}) : clubFinish(m, seat);
-        f.pts = f.place && n ? Math.max(0, n - f.place + 1) : 0;
+        // a sport past this year: its finish from the league's history
+        const cur = lgYear(o), past = cur > Y ? ((o && o.hist) || []).find((h) => (h.year || 1) === Y && !h.half) : null, ps = past && (past.standings || []).find((x) => x.team === r.t);
+        const f = cur > Y ? (ps ? { place: ps.place, final: true, rec: ps.w != null ? `${ps.w}-${ps.l}${ps.t ? "-" + ps.t : ""}` : "" } : { place: null, final: true, rec: "" })
+          : cur < Y ? { place: null, final: false, rec: "" } : pl ? Object.assign({ place: null, final: false, rec: "" }, pl[r.t] || {}) : clubFinish(m, seat);
+        f.pts = f.place && n ? clubPts(f.place) : 0;
         f.team = tm ? tm.name : (seat && seat.card && seat.card.teamName) || "";
         r.cells[m.id] = f; r.pts += f.pts; if (f.place === 1) r.firsts++;
       }
     }
     // the most still to win: points banked in finished sports, plus first place in every sport still going
-    for (const r of rows) r.max = lgs.reduce((s, m) => { const c = r.cells[m.id]; return s + (c && c.final ? c.pts : n); }, 0);
+    for (const r of rows) r.max = lgs.reduce((s, m) => { const c = r.cells[m.id]; return s + (c && c.final ? c.pts : clubPts(1)); }, 0);
     rows.sort((a, b) => b.pts - a.pts || b.firsts - a.firsts || a.t - b.t);
     rows.forEach((r, i) => { r.rank = i && rows[i - 1].pts === r.pts && rows[i - 1].firsts === r.firsts ? rows[i - 1].rank : i + 1; });
     return { lgs, rows };
   }
   const crest = (look, size) => (look && U.teamAv ? U.teamAv(look, size || "sm") : "");
   function clubTable(v, full) {
-    const { lgs, rows } = hubRows(v), n = v.teams || 0, any = rows.some((r) => r.pts > 0), going = lgs.some((m) => rows.some((r) => r.cells[m.id] && r.cells[m.id].place && !r.cells[m.id].final));
+    const yrs = clubYears(v), Y = full && hub.year && hub.year <= yrs.hi ? hub.year : yrs.lo;
+    const { lgs, rows } = hubRows(v, Y), n = v.teams || 0, any = rows.some((r) => r.pts > 0), going = lgs.some((m) => rows.some((r) => r.cells[m.id] && r.cells[m.id].place && !r.cells[m.id].final));
     const cell = (r, lg) => { const c = r.cells[lg.id]; return !c ? `<td class="cl-c none">not in</td>` : !c.place ? `<td class="cl-c none">–</td>` : `<td class="cl-c${c.place === 1 ? " first" : ""}"><b>${U.ord(c.place)}</b><small>${c.rec ? esc(c.rec) + " · " : ""}${c.pts} pt${c.pts === 1 ? "" : "s"}${c.final ? "" : " so far"}</small></td>`; };
     const who = (r) => `<span class="cl-fr">${crest(r.look)}<span class="cl-frn"><b>${esc(r.look ? r.look.name : "Team " + (r.t + 1))}${r.key === v.me ? ` <span class="cl-you">You</span>` : ""}</b><small>${r.manager ? esc(r.manager) : "Bot"}${r.names.length > 1 ? ` · also ${esc(r.names.slice(1).join(", "))}` : ""}</small></span></span>`;
     // the total sits right after the name, so it stays on screen when the sports scroll sideways on a phone
-    return `<div class="card cl-tbl" id="cl-table"><div class="hd"><h2>Overall table</h2><span class="ps">First of ${n} in a sport earns ${n} points, last earns 1.${full ? " Max is the most a team can still finish with." : ""}</span></div>
+    // a club past its first year: a tab per year, and each finished year's champion
+    const champs = yrs.all.filter((y) => y < yrs.lo).map((y) => { const top = hubRows(v, y).rows[0]; return top ? `<li><b>Year ${y}</b>${crest(top.look)}<span>${esc(top.look ? top.look.name : "Team " + (top.t + 1))}</span><small>${top.pts} pts</small></li>` : ""; }).join("");
+    const ytabs = full && yrs.hi > 1 ? `<div class="cl-yrs" role="tablist" aria-label="Year">${yrs.all.map((y) => `<button type="button" role="tab" data-ca="year" data-y="${y}" aria-selected="${y === Y}" class="${y === Y ? "on" : ""}">Year ${y}${y < yrs.lo ? "" : " · now"}</button>`).join("")}</div>` : "";
+    return `<div class="card cl-tbl" id="cl-table"><div class="hd"><h2>${yrs.hi > 1 ? `Year ${Y} table` : "Overall table"}</h2><span class="ps">Points by finish in each sport: ${clubPtsLine(n)}.${full ? " Max is the most a team can still finish with." : ""}</span></div>${ytabs}${champs && full ? `<ul class="cl-champs">${champs}</ul>` : ""}
       <div class="cl-scroll"><table class="cl-t"><thead><tr><th class="cl-r">#</th><th>Team</th><th class="cl-p">Points</th>${full ? `<th class="cl-p">Max</th>` : ""}${lgs.map((lg) => `<th class="cl-c"><a href="/fantasy/league/?id=${esc(lg.id)}">${icon(lg.sport, "sp-ic")}<span>${esc(sportShort(lg.sport))}</span></a></th>`).join("")}</tr></thead>
       <tbody>${rows.map((r) => `<tr class="${r.key === v.me ? "me" : ""}"><td class="cl-r">${any ? r.rank : "–"}</td><td class="cl-m">${who(r)}</td><td class="cl-p"><b>${r.pts}</b></td>${full ? `<td class="cl-p cl-max">${r.max}</td>` : ""}${lgs.map((lg) => cell(r, lg)).join("")}</tr>`).join("")}</tbody></table></div>
       ${any ? going && full ? `<p class="ps cl-note">"So far" places count as they stand today and move until that sport's season is over.</p>` : "" : `<p class="ps cl-note">Nobody has points yet. A sport starts counting once its season has a result.${hub.loading ? " Loading the leagues…" : ""}</p>`}</div>`;
@@ -1750,6 +1792,8 @@
         start = G.weekStart(L, 1); regEnd = G.weekStart(L, weeks) + WK; end = G.weekStart(L, total) + WK;
         if (L.settings.deadline && L.settings.trades !== false) deadline = G.weekStart(L, L.settings.deadline) + WK;
         draft = D && D.done ? `Drafted ${dayFmt(D.done)}` : "Drafted";
+        // over: next season starts from the league's page (a rookie draft in a dynasty, keepers first in a keeper league)
+        if (L.week > total) choice = { link: `/fantasy/league/?id=${encodeURIComponent(m.id)}#league`, label: "Start next season", note: `Season over. ${clubKind(v) === "dynasty" ? "Rosters carry over; next comes a 3-round rookie draft, set for just before the real season." : clubKind(v) === "keeper" ? "Keepers come first, then the draft, set for just before the real season." : "Next season's draft is set for just before the real season."}` };
       } else if (D) {
         const plan = clubPlan(m.sport, s, now), po = poWeeks(s);
         draft = D.phase === "live" ? "Drafting now" : D.startAt ? `Draft ${new Date(D.startAt).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: new Date(D.startAt).getFullYear() !== new Date(now).getFullYear() ? "numeric" : undefined, hour: "numeric", minute: "2-digit" }).replace(":00", "")}` : "No draft time set";
@@ -1774,7 +1818,7 @@
     return `<div class="card cl-tl"><div class="hd"><h2>Schedule</h2><span class="ps">Regular season, playoffs (lighter) and each trade deadline (tick).</span></div>
       <div class="tl"><div class="tl-m">${months.map((t) => `<span style="left:${pct(t)}%">${esc(new Date(t).toLocaleDateString("en-US", { month: "short" }))}</span>`).join("")}<i class="tl-now" style="left:${pct(now)}%" title="Today"></i></div>
       ${rows.map((r) => `<div class="tl-r"><a class="tl-n" href="/fantasy/league/?id=${esc(r.m.id)}">${icon(r.m.sport, "sp-ic")}<b>${esc(sportShort(r.m.sport))}</b></a><div class="tl-t">${bar(r)}</div></div>`).join("")}</div>
-      <ul class="tl-list">${rows.map((r) => `<li>${icon(r.m.sport, "sp-ic")}<span class="tl-li"><b>${esc(sportShort(r.m.sport))}</b> <span class="ps">${esc(r.draft)}</span><small>${esc(line(r)) || "Dates show once it drafts."}</small>${r.choice ? `<span class="tl-ch${r.choice.warn ? " warn" : ""}">${esc(r.choice.note)}${v.commish ? ` <button type="button" class="btn sm${r.choice.warn ? " go" : ""}" data-ca="${r.choice.k}" data-lg="${esc(r.m.id)}">${esc(r.choice.label)}</button>` : ""}</span>` : ""}</span></li>`).join("")}</ul></div>`;
+      <ul class="tl-list">${rows.map((r) => `<li>${icon(r.m.sport, "sp-ic")}<span class="tl-li"><b>${esc(sportShort(r.m.sport))}</b> <span class="ps">${esc(r.draft)}</span><small>${esc(line(r)) || "Dates show once it drafts."}</small>${r.choice ? `<span class="tl-ch${r.choice.warn ? " warn" : ""}">${esc(r.choice.note)}${v.commish ? r.choice.link ? ` <a class="btn sm go" href="${esc(r.choice.link)}">${esc(r.choice.label)}</a>` : ` <button type="button" class="btn sm${r.choice.warn ? " go" : ""}" data-ca="${r.choice.k}" data-lg="${esc(r.m.id)}">${esc(r.choice.label)}</button>` : ""}</span>` : ""}</span></li>`).join("")}</ul></div>`;
   }
 
   // ---- your team's look, the same in every sport ----
@@ -1793,6 +1837,8 @@
     const bots = rows.filter((r) => !r.manager), split = bots.filter((r) => r.names.length > 1).length;
     return `<div class="card cl-mg"><ul class="cl-mgl">
       <li><span class="cl-mgt"><b>League name</b><small>${esc(v.name)}</small></span><button type="button" class="btn sm" data-ca="rename">Rename</button></li>
+      <li><span class="cl-mgt"><b>League type</b><small>${esc(kindName(clubKind(v)))}: ${esc((CLUB_KINDS.find((x) => x[0] === clubKind(v)) || CLUB_KINDS[0])[2])}</small></span><button type="button" class="btn sm" data-ca="kind">Change</button></li>
+      <li><span class="cl-mgt"><b>Link</b><small>${v.slug ? `${esc(shortText(clubHome(v)))}. Each sport follows: ${esc(shortText(clubHome(v)))}/${esc((lgs[0] || {}).sport || "nba")}.` : "No short link yet."}</small></span><button type="button" class="btn sm" data-ca="slug">Change</button></li>
       ${bots.length ? `<li><span class="cl-mgt"><b>Bot team names</b><small>${split ? `${split} of ${bots.length} bot teams go by a different name in each sport.` : `Every bot team has one name across the sports.`} Give each one a single name in every sport, so the table reads as one league.</small></span><button type="button" class="btn sm" data-ca="botnames"${hub.done ? "" : " disabled"}>Match names</button></li>` : ""}
       ${lgs.map((lg) => `<li><span class="cl-mgt"><b>${icon(lg.sport, "sp-ic")}${esc(sportShort(lg.sport))}</b><small>${esc(lg.name)}</small></span><button type="button" class="btn sm" data-ca="unlink" data-lg="${esc(lg.id)}"${can ? "" : ` disabled title="An all-sport league needs two sports"`}>Take out</button></li>`).join("")}
       ${lgs.length < Object.keys(S.ALL).length ? `<li><span class="cl-mgt"><b>Add a sport</b><small>A league you already run, with ${v.teams} teams. Make it first with any format you like.</small></span><button type="button" class="btn sm" data-ca="link">Add</button></li>` : ""}
@@ -1817,13 +1863,18 @@
       ${xtOpenN ? `<a class="card cl-alert" href="#trades"><b>${xtOpenN} cross-sport trade offer${xtOpenN === 1 ? "" : "s"} waiting on you</b><span>Review →</span></a>` : ""}
       ${clubTable(v, false)}${inv}<div id="xt" hidden>${xtHtml(v)}</div>`;
   }
+  // an all-sport league's own address: davidsolar.dev/fantasy/decathlon, and /fantasy/decathlon/trades for a tab
+  // (404.html looks the name up). Before a league has one, the long form.
+  const clubHome = (v, tab) => (v.slug ? `/fantasy/${v.slug}${tab && tab !== "home" ? "/" + tab : ""}` : `/fantasy/leagues/?club=${encodeURIComponent(v.id)}${tab ? "#" + tab : ""}`);
+  const shortText = (path) => location.host + path;
   function clubPage(v) {
     clubV = v; setTimeout(() => hubLoad(v), 0);
     const lgs = clubLgs(v), n = v.teams || 0, tab = clubTabNow(v);
     const tabs = CLUB_TABS.concat(v.commish ? [["commish", "Commissioner"]] : []);
     return `<div class="su"><div class="nl-band lg-band dl-band cl-hub"><div class="nl-bi"><span class="dl-eyebrow">All-sport league</span><h1 class="disp">${esc(v.name)}</h1>
-        <p class="dl-lede">${lgs.map((lg) => `<span class="cl-chip">${icon(lg.sport, "sp-ic")}${esc(sportShort(lg.sport))}</span>`).join("")} ${n} teams, one table.</p></div>
-        <nav class="cl-tabs" aria-label="${esc(v.name)}">${tabs.map(([k, label]) => `<a href="#${k}" data-ct="${k}" class="${k === tab ? "on" : ""}"${k === tab ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("")}</nav></div>
+        <p class="dl-lede">${lgs.map((lg) => `<span class="cl-chip">${icon(lg.sport, "sp-ic")}${esc(sportShort(lg.sport))}</span>`).join("")} ${clubKind(v) !== "redraft" ? `<span class="cl-chip cl-kind">${esc(kindName(clubKind(v)))}</span>` : ""} ${n} teams, one table.</p>
+        ${v.slug ? `<p class="cl-short"><a href="${esc(clubHome(v))}">${esc(shortText(clubHome(v)))}</a><button type="button" class="cl-copy" data-clubcopy="${esc(location.origin + clubHome(v))}" data-msg="Link copied.">Copy link</button></p>` : ""}</div>
+        <nav class="cl-tabs" aria-label="${esc(v.name)}">${tabs.map(([k, label]) => `<a href="${esc(clubHome(v, k))}" data-ct="${k}" class="${k === tab ? "on" : ""}"${k === tab ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("")}</nav></div>
       <div id="cl-body">${clubBody(v)}</div></div>`;
   }
   // the commissioner's controls, and a member joining a sport added later
@@ -1888,6 +1939,39 @@
       if (!name) return false;
       if (name !== v.name) setTimeout(async () => { const r = await call("fk_club_rename", { p_id: v.id, p_name: name }); if (!r || r.error) return bad(r); again(`The league is ${r.name || name} now.`); }, 0);
     });
+    if (k === "year") { hub.year = Number(el.dataset.y) || null; return hubDraw(); }
+    if (k === "kind") {
+      const G = G0(), lgs = clubLgs(v), done = lgs.some((m) => { const o = lgOf(m); return lgYear(o) > 1 || (o && o.L && G && o.L.week > G.totalWeeks(o.L)); });
+      if (!hub.done) return bad({ error: "The leagues are still loading. Try again in a moment." });
+      if (done) return bad({ error: "A sport has already finished a season, so the league type is set." });
+      return U.dialog(`<h3>League type</h3><form class="stack"><div class="cl-dr cl-kd" role="radiogroup" aria-label="League type">${CLUB_KINDS.map(([kk, t, d]) => `<label class="cl-drc"><input type="radio" name="kind" value="${kk}"${clubKind(v) === kk ? " checked" : ""}><b>${t}</b><small>${d}</small></label>`).join("")}</div>
+          <p class="muted" style="margin:0">Changes every sport at once (college sports stay redraft). Rosters you've already drafted stay as they are: the type decides what carries into next season.</p>
+          <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn go">Save</button></div></form>`, (fd) => {
+        const kind = String(fd.get("kind") || "redraft");
+        if (kind === clubKind(v)) return;
+        setTimeout(async () => {
+          let why = "";
+          for (const m of lgs) {
+            const o = lgOf(m); if (!o || S.ALL[m.sport].college) continue;
+            const D = JSON.parse(JSON.stringify(o.D)), L = o.L ? JSON.parse(JSON.stringify(o.L)) : null;
+            if ((L && L.settings.hardCap) || (D.season && D.season.hardCap)) { why = `${sportShort(m.sport)} is a Hard Cap league, so it keeps its own rules.`; continue; }
+            kindPatch(D, L, kind);
+            const r = await call("fk_save", { p_id: m.id, p_version: o.version, p_draft: D, p_league: L, p_events: [] });
+            if (!r || r.error) { why = `${sportShort(m.sport)}: ${r && r.error === "stale" ? "someone changed it just now, so try again" : (r && r.error) || "couldn't be saved"}.`; break; }
+          }
+          if (why && !/Hard Cap/.test(why)) return bad({ error: why });
+          const r = await call("fk_club_settings", { p_id: v.id, p_settings: { kind } });
+          if (!r || r.error) return bad(r);
+          again(`${v.name} is ${kind === "redraft" ? "a redraft" : kind === "keeper" ? "a keeper" : "a dynasty"} league now.${why ? " " + why : ""}`);
+        }, 0);
+      });
+    }
+    if (k === "slug") return U.dialog(`<h3>The league's link</h3><form class="stack"><div class="field"><label for="cl-sl">${esc(location.host)}/fantasy/</label><input id="cl-sl" name="slug" type="text" maxlength="40" required pattern="[A-Za-z0-9-]{3,40}" value="${esc(v.slug || "")}" autocomplete="off" spellcheck="false"></div>
+        <p class="muted" style="margin:0">Letters, numbers and dashes. Each sport's league moves with it (/nba, /nfl and so on). Old links stop working.</p>
+        <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn go">Save the link</button></div></form>`, (fd) => {
+      const slug = String(fd.get("slug") || "").trim().toLowerCase();
+      if (slug && slug !== v.slug) setTimeout(async () => { const r = await call("fk_set_slug", { p_kind: "club", p_id: v.id, p_slug: slug }); if (!r || r.error) return bad(r); again(`The link is ${shortText("/fantasy/" + r.slug)} now.`); }, 0);
+    });
     if (k === "unlink") {
       const lg = (v.leagues || []).find((x) => x.id === el.dataset.lg); if (!lg) return;
       return U.dialog(`<h3>Take ${esc(sportShort(lg.sport))} out?</h3><form class="stack"><p class="muted" style="margin:0">${esc(lg.name)} carries on by itself, with its teams and season as they are. It stops counting in the overall table, and open cross-sport offers with ${esc(sportShort(lg.sport))} players are cancelled.</p>
@@ -1943,6 +2027,19 @@
   const xtShared = (key) => xtLive().filter((lg) => xtSeat(lg, xtMe()) && xtSeat(lg, key)).sort((a, b) => Object.keys(S.ALL).indexOf(a.sport) - Object.keys(S.ALL).indexOf(b.sport));
   const xtTeams = (trade) => (leagueId) => { const lg = (xt.v.leagues || []).find((x) => x.id === leagueId); return { from: xtSeat(lg, trade.from).team, to: xtSeat(lg, trade.to).team }; };
   const xtPlayer = (lg, id) => { const q = lg.ctx.byId[id] || {}; return { id, n: q.n || "Player", pos: (q.pos || []).join("/"), t: q.t || "" }; };
+  // a team's look (crest colors and name) in the club, for the trade screens
+  const xtLook = (key) => {
+    for (const lg of (xt.v && xt.v.leagues) || []) {
+      const st = xtSeat(lg, key), o = st && hub.lgs[lg.id], tm = o && (o.L || o.D) && (o.L || o.D).teams[st.team];
+      if (tm) return tm;
+    }
+    return null;
+  };
+  const xtCrest = (key, size) => { const t = xtLook(key); return t ? crest(t, size) : ""; };
+  // one player as a pick-me row: position, name and team, a check when picked
+  const xtRow = (lg, id, kind, picked, cls) => { const q = xtPlayer(lg, id); return `<label class="xt-pl${cls ? " " + cls : ""}"><input type="checkbox" data-xsel="${kind}" data-lg="${esc(lg.id || "")}" value="${esc(id)}"${picked.includes(id) ? " checked" : ""}><span class="xt-pos">${esc((q.pos || "").split("/")[0] || "–")}</span><span class="xt-pn"><b>${esc(q.n)}</b><small>${esc(q.pos)}${q.t ? " · " + esc(q.t) : ""}</small></span><span class="xt-ck" aria-hidden="true"></span></label>`; };
+  // a deal's pieces as small chips: "NBA" icon, then the name
+  const xtChip = (sport, label, cls) => `<li class="xt-chip${cls ? " " + cls : ""}">${icon(sport, "sp-ic")}<span>${label}</span></li>`;
   const xtDraw = () => { const el = $("#xt"); if (!el || !xt.v) return; if (el.hidden) hubDraw(); else el.innerHTML = xtHtml(xt.v); };
   async function xtLoad() {
     const r = await C.rpc("fk_club_trades", { p_club: xt.v.id }).catch((e) => ({ error: e.message }));
@@ -1952,10 +2049,10 @@
   const xtWhen = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const xtNames = (list) => list.map((q) => `<b>${esc(q.n)}</b>${q.pos ? ` <small>${esc(q.pos)}${q.t ? ", " + esc(q.t) : ""}</small>` : ""}`).join(", ");
   function xtLegs(t) {
-    // one side of a sport's half: players, then draft picks, then waiver budget
-    const side = (players, picks, faab) => [xtNames(players || []), (picks || []).map((q) => `<b>${esc(q.n)}</b>`).join(", "), X().cash(faab) ? `<b>$${X().cash(faab)}</b> of waiver budget` : ""].filter(Boolean).join(", ");
-    return `<ul class="xt-legs">${t.legs.map((g) => { const a = side(g.give, g.pickGive, g.faabGive), b = side(g.get, g.pickGet, g.faabGet); return `<li><span class="xt-sp">${icon(g.sport, "sp-ic")}${esc(sportShort(g.sport))}</span><span class="xt-mv">${[a ? `${esc(t.fromName)} sends ${a}` : "", b ? `${esc(t.toName)} sends ${b}` : ""].filter(Boolean).join("<br>")}${
-      (g.dropsFrom || []).length ? `<br><small>${esc(t.fromName)} drops ${esc(g.dropsFrom.map((q) => q.n).join(", "))}</small>` : ""}${(g.dropsTo || []).length ? `<br><small>${esc(t.toName)} drops ${esc(g.dropsTo.map((q) => q.n).join(", "))}</small>` : ""}</span></li>`; }).join("")}</ul>`;
+    // one side of a sport's half: players, then draft picks, then waiver budget, each a line
+    const side = (players, picks, faab) => (players || []).map((q) => `<li><b>${esc(q.n)}</b>${q.pos ? `<small>${esc(q.pos)}${q.t ? " · " + esc(q.t) : ""}</small>` : ""}</li>`).concat((picks || []).map((q) => `<li><b>${esc(q.n)}</b><small>Draft pick</small></li>`), X().cash(faab) ? [`<li><b>$${X().cash(faab)}</b><small>Waiver budget</small></li>`] : []).join("");
+    const drops = (who, list) => (list || []).length ? `<p class="xt-dr">${esc(who)} drops ${esc(list.map((q) => q.n).join(", "))}</p>` : "";
+    return `<div class="xt-legs"><div class="xt-lh" aria-hidden="true"><span></span><span>${esc(t.fromName)} sends</span><span></span><span>${esc(t.toName)} sends</span></div>${t.legs.map((g) => { const a = side(g.give, g.pickGive, g.faabGive), b = side(g.get, g.pickGet, g.faabGet); return `<div class="xt-leg"><span class="xt-sp">${icon(g.sport, "sp-ic")}${esc(sportShort(g.sport))}</span><ul class="xt-side" aria-label="${esc(t.fromName)} sends">${a || `<li class="ps">Nothing</li>`}</ul><span class="xt-arr" aria-hidden="true">⇄</span><ul class="xt-side" aria-label="${esc(t.toName)} sends">${b || `<li class="ps">Nothing</li>`}</ul>${drops(t.fromName, g.dropsFrom)}${drops(t.toName, g.dropsTo)}</div>`; }).join("")}</div>`;
   }
   function xtCard(t) {
     const LABEL = { pending: "Open", accepting: "Going through", done: "Done", rejected: "Declined", cancelled: "Cancelled", failed: "Didn't go through" };
@@ -1965,7 +2062,7 @@
     else if (t.status === "pending" && t.mine === "to") act = `<div class="row xt-act"><button type="button" class="btn go" data-xa="accept" data-id="${t.id}"${busy ? " disabled" : ""}>${busy ? "Checking the rosters…" : "Accept"}</button><button type="button" class="btn" data-xa="reject" data-id="${t.id}"${busy ? " disabled" : ""}>Decline</button></div>`;
     else if (t.status === "pending" && t.mine === "from") act = `<div class="row xt-act"><span class="ps">Waiting on ${esc(t.toName)}.</span><button type="button" class="btn" data-xa="cancel" data-id="${t.id}">Cancel the offer</button></div>`;
     else if (t.status === "accepting" && t.mine === "to") act = `<div class="row xt-act"><span class="ps">This one was interrupted partway.</span><button type="button" class="btn go" data-xa="accept" data-id="${t.id}"${busy ? " disabled" : ""}>${busy ? "Finishing…" : "Finish it"}</button></div>`;
-    return `<article class="xt-card st-${esc(t.status)}"><header><b>${esc(t.fromName)} and ${esc(t.toName)}</b><span class="xt-st">${LABEL[t.status] || esc(t.status)}</span><small>${xtWhen(t.done || t.at)}</small></header>
+    return `<article class="xt-card st-${esc(t.status)}"><header><span class="xt-who2">${xtCrest(t.from)}<b>${esc(t.fromName)}</b><span class="xt-and">and</span>${xtCrest(t.to)}<b>${esc(t.toName)}</b></span><span class="xt-st">${LABEL[t.status] || esc(t.status)}</span><small>${xtWhen(t.done || t.at)}</small></header>
       ${xtLegs(t)}${t.note ? `<p class="xt-note">"${esc(t.note)}"</p>` : ""}${t.why && t.status !== "done" ? `<p class="xt-why">${esc(t.why)}</p>` : ""}${act}</article>`;
   }
   // accepting: the drops the receiving manager owes, sport by sport, then the go-ahead
@@ -1992,9 +2089,12 @@
     for (const lg of xtLive()) for (const st of lg.seats || []) if (st.key !== xtMe() && !others.some((o) => o.key === st.key) && xtShared(st.key).length >= 2) others.push({ key: st.key, name: st.manager });
     // and every bot team that plays in two or more of your drafted sports: it answers right away, by value
     for (let t = 0; t < ((xt.v && xt.v.teams) || 0); t++) { const key = "bot:" + t, sh = xtShared(key); if (sh.length >= 2) others.push({ key, name: `${xtSeat(sh[0], key).manager} (bot)`, bot: true }); }
-    const pick = `<div class="fl"><div class="fl-l"><label for="xt-to">Trade with</label></div><select id="xt-to"><option value="">Pick a team</option>${others.filter((o) => !o.bot).length ? `<optgroup label="Managers">${others.filter((o) => !o.bot).map((o) => `<option value="${esc(o.key)}"${o.key === b.to ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</optgroup>` : ""}${others.some((o) => o.bot) ? `<optgroup label="Bots">${others.filter((o) => o.bot).map((o) => `<option value="${esc(o.key)}"${o.key === b.to ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</optgroup>` : ""}</select></div>`;
+    const chips = (list) => list.map((o) => { const t = xtLook(o.key); return `<label class="xt-tm${o.key === b.to ? " on" : ""}"><input type="radio" name="xt-to" value="${esc(o.key)}"${o.key === b.to ? " checked" : ""}>${t ? crest(t) : ""}<span><b>${esc(t ? t.name : o.name.replace(/ \(bot\)$/, ""))}</b><small>${o.bot ? "Bot" : esc(o.name)}</small></span></label>`; }).join("");
+    const mgr = others.filter((o) => !o.bot), bots = others.filter((o) => o.bot);
+    const pick = b.to && !b.picking ? (() => { const o = others.find((x) => x.key === b.to) || { name: "" }, t = xtLook(b.to); return `<div class="xt-with">${t ? crest(t, "md") : ""}<span><small>Trading with</small><b>${esc(t ? t.name : o.name)}</b><small>${o.bot ? "Bot team: answers right away" : esc(o.name)}</small></span><button type="button" class="btn sm" data-xa="repick">Change</button></div>`; })()
+      : `<fieldset class="xt-pick" id="xt-to"><legend>Trade with</legend>${mgr.length ? `<div class="xt-grp" data-grp="managers"><h4>Managers</h4><div class="xt-tms">${chips(mgr)}</div></div>` : ""}${bots.length ? `<div class="xt-grp" data-grp="bots"><h4>Bots</h4><div class="xt-tms">${chips(bots)}</div></div>` : ""}</fieldset>`;
     if (!others.length) return `<div class="xt-build"><p class="ps" style="margin:0">A cross-sport trade needs another team in at least two sports that have drafted.</p><div class="row xt-act"><button type="button" class="btn" data-xa="close">Close</button></div></div>`;
-    if (!b.to) return `<div class="xt-build">${pick}<div class="row xt-act"><button type="button" class="btn" data-xa="close">Cancel</button></div></div>`;
+    if (!b.to || b.picking) return `<div class="xt-build">${pick}<div class="row xt-act"><button type="button" class="btn" data-xa="close">Cancel</button></div></div>`;
     if (b.loading) return `<div class="xt-build">${pick}<p class="ps">Loading the rosters…</p></div>`;
     const G = window.FK.league, other = others.find((o) => o.key === b.to) || { name: "them" };
     const sports = xtShared(b.to).map((meta) => {
@@ -2008,14 +2108,24 @@
         const cash = ex.faab != null ? `<label class="xt-faab"><span>Waiver budget</span><span class="xt-money">$<input type="number" inputmode="numeric" min="0" max="${ex.faab}" step="1" data-xfaab="${fk}" data-lg="${esc(meta.id)}" value="${sel[fk] || ""}" placeholder="0" aria-label="Waiver budget, dollars"></span><small>of $${ex.faab}</small></label>` : "";
         return picks + cash;
       };
-      const col = (team, kind, picked, title) => `<fieldset class="xt-col"><legend>${title}</legend>${lg.L.rosters[team].filter((id) => lg.ctx.byId[id]).sort((x, y) => G.pValue(lg.ctx, y) - G.pValue(lg.ctx, x)).map((id) => { const q = xtPlayer(lg, id); return `<label><input type="checkbox" data-xsel="${kind}" data-lg="${esc(meta.id)}" value="${esc(id)}"${picked.includes(id) ? " checked" : ""}><span>${esc(q.n)}</span><small>${esc(q.pos)}${q.t ? ", " + esc(q.t) : ""}</small></label>`; }).join("")}${more(team, kind)}</fieldset>`;
+      const col = (team, kind, picked, title, key) => `<fieldset class="xt-col"><legend>${xtCrest(key)}<span>${title}</span>${picked.length ? `<small class="xt-n">${picked.length}</small>` : ""}</legend><div class="xt-list">${lg.L.rosters[team].filter((id) => lg.ctx.byId[id]).sort((x, y) => G.pValue(lg.ctx, y) - G.pValue(lg.ctx, x)).map((id) => xtRow(Object.assign({ id: meta.id }, lg), id, kind, picked)).join("")}</div>${more(team, kind)}</fieldset>`;
       const need = sel.give.length || sel.get.length ? X().need(Object.assign({}, lg, { from: mine, to: theirs }), sel).from : 0;
       sel.drop = sel.drop.filter((id) => lg.L.rosters[mine].includes(id) && !sel.give.includes(id)).slice(0, need);
-      const drops = need ? `<fieldset class="xt-drop"><legend>Your roster would be ${need} over: pick ${need} to drop <small>${sel.drop.length} of ${need}</small></legend>${lg.L.rosters[mine].filter((id) => !sel.give.includes(id) && lg.ctx.byId[id]).sort((x, y) => G.pValue(lg.ctx, x) - G.pValue(lg.ctx, y)).map((id) => { const q = xtPlayer(lg, id); return `<label><input type="checkbox" data-xsel="drop" data-lg="${esc(meta.id)}" value="${esc(id)}"${sel.drop.includes(id) ? " checked" : ""}>${esc(q.n)} <small>${esc(q.pos)}</small></label>`; }).join("")}</fieldset>` : "";
-      return `<section class="xt-sport"><h3>${icon(meta.sport, "sp-ic")}${esc(sportShort(meta.sport))}</h3><div class="xt-cols">${col(mine, "give", sel.give, "You send")}${col(theirs, "get", sel.get, `${esc(other.name)} sends`)}</div>${drops}</section>`;
+      const drops = need ? `<fieldset class="xt-drop"><legend>Your roster would be ${need} over: pick ${need} to drop <small>${sel.drop.length} of ${need}</small></legend><div class="xt-list">${lg.L.rosters[mine].filter((id) => !sel.give.includes(id) && lg.ctx.byId[id]).sort((x, y) => G.pValue(lg.ctx, x) - G.pValue(lg.ctx, y)).map((id) => xtRow(Object.assign({ id: meta.id }, lg), id, "drop", sel.drop, "dr")).join("")}</div></fieldset>` : "";
+      const n = sel.give.length + sel.get.length + sel.pgive.length + sel.pget.length + (sel.fgive ? 1 : 0) + (sel.fget ? 1 : 0);
+      return `<section class="xt-sport sp-${esc(meta.sport)}${n ? " used" : ""}"><h3>${icon(meta.sport, "sp-ic")}<span>${esc(sportShort(meta.sport))}</span>${n ? `<small class="xt-in">In the deal</small>` : ""}</h3><div class="xt-cols">${col(mine, "give", sel.give, "You send", xtMe())}${col(theirs, "get", sel.get, `${esc(other.name.replace(/ \(bot\)$/, ""))} sends`, b.to)}</div>${drops}</section>`;
     }).join("");
     const used = xtUsed();
-    return `<div class="xt-build">${pick}${sports}
+    // the deal so far, both ways, sport by sport
+    const sumSide = (kind) => xtShared(b.to).flatMap((meta) => {
+      const lg = xt.lgs[meta.id], sel = b.sel[meta.id]; if (!lg || !sel) return [];
+      const pk = kind === "give" ? "pgive" : "pget", fk = kind === "give" ? "fgive" : "fget", ex = X().extras(lg, kind === "give" ? xtSeat(meta, xtMe()).team : xtSeat(meta, b.to).team);
+      return sel[kind].map((id) => xtChip(meta.sport, esc(xtPlayer(lg, id).n))).concat(sel[pk].map((id) => xtChip(meta.sport, esc(((ex.picks || []).find((q) => q.id === id) || {}).n || "Draft pick"))), sel[fk] ? [xtChip(meta.sport, `$${sel[fk]} waiver budget`)] : []);
+    });
+    const dropsAll = xtShared(b.to).flatMap((meta) => { const lg = xt.lgs[meta.id], sel = b.sel[meta.id]; return lg && sel ? sel.drop.map((id) => xtChip(meta.sport, esc(xtPlayer(lg, id).n), "dr")) : []; });
+    const give = sumSide("give"), get = sumSide("get");
+    const summary = `<div class="xt-sum"><div class="xt-sumc"><h4>You send</h4><ul>${give.join("") || `<li class="ps">Nothing yet</li>`}</ul></div><span class="xt-arr" aria-hidden="true">⇄</span><div class="xt-sumc"><h4>You get</h4><ul>${get.join("") || `<li class="ps">Nothing yet</li>`}</ul></div>${dropsAll.length ? `<div class="xt-sumd"><h4>You drop</h4><ul>${dropsAll.join("")}</ul></div>` : ""}<p class="xt-sports ps">${used >= 2 ? `${used} sports in the deal` : `${used} sport${used === 1 ? "" : "s"} so far: a cross-sport trade needs two or more`}</p></div>`;
+    return `<div class="xt-build">${pick}${sports}${summary}
       <div class="fl"><div class="fl-l"><label for="xt-note">A note <small>optional</small></label></div><input id="xt-note" type="text" maxlength="200" value="${esc(b.note)}"></div>
       <p class="ps">Pick something in at least two sports: players, and draft picks or waiver budget where that sport's league trades them. ${xtBot(b.to) ? `${esc(other.name)} answers right away, by what it gets against what it gives up (its own drops count). If it says yes, every sport's half goes through at once.` : `${esc(other.name)} gets the offer; if they accept, every sport's half goes through at once, with no veto window.`}</p>
       ${b.why ? `<p class="cl-why" role="alert">${esc(b.why)}</p>` : ""}
@@ -2050,6 +2160,7 @@
     const set = (status, why, legs) => C.rpc("fk_club_trade_set", { p_id: id, p_status: status, p_why: why || "", p_legs: legs || null }).catch((e) => ({ error: e.message }));
     if (k === "new") { xt.build = { to: "", sel: {}, open: {}, note: "", why: "", loading: false }; xt.take = null; return xtDraw(); }
     if (k === "close") { xt.build = null; return xtDraw(); }
+    if (k === "repick" && xt.build) { xt.build.picking = true; return xtDraw(); }
     if (k === "untake") { xt.take = null; return xtDraw(); }
     if (k === "cancel" || k === "reject") { const r = await set(k === "cancel" ? "cancelled" : "rejected"); if (!r || r.error) U.toast((r && r.error) || "Couldn't do that.", true); return xtLoad(); }
     if (k === "send") {
@@ -2324,8 +2435,8 @@
   });
   app.addEventListener("change", async (e) => {
     // the cross-sport trade builder: who with, which players, which drops
-    if (e.target.id === "xt-to" && xt.build) {
-      const b = xt.build; b.to = e.target.value; b.sel = {}; b.why = "";
+    if ((e.target.id === "xt-to" || e.target.name === "xt-to") && xt.build) {
+      const b = xt.build; if (b.to !== e.target.value) b.sel = {}; b.to = e.target.value; b.picking = false; b.why = "";
       if (b.to) { b.loading = true; xtDraw(); try { await xtOpen(xtShared(b.to)); } catch (err) { b.why = err.message; b.to = ""; } b.loading = false; }
       return xtDraw();
     }
@@ -2397,7 +2508,9 @@
     const ca = e.target.closest("[data-ca]");
     if (ca) { clubAct(ca.dataset.ca, ca); return; }
     const cc = e.target.closest("[data-clubcopy]");
-    if (cc) { const url = cc.dataset.clubcopy; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => U.toast("Invite link copied."), () => { const el = $(".cl-link"); if (el) { el.focus(); el.select(); } }); return; }
+    const ct = e.target.closest("a[data-ct]");
+    if (ct && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); if (location.hash !== "#" + ct.dataset.ct) location.hash = ct.dataset.ct; return; }
+    if (cc) { const url = cc.dataset.clubcopy; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => U.toast(cc.dataset.msg || "Invite link copied."), () => { const el = $(".cl-link"); if (el) { el.focus(); el.select(); } }); return; }
     const lh = e.target.closest("[data-lghide]");
     if (lh) { setHidden(lh.dataset.lghide, lh.dataset.on !== "1"); render(); return; }
     const ls = e.target.closest("[data-lgsport]");
