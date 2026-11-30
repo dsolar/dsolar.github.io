@@ -53,7 +53,7 @@
       if (keep !== false) D.close();
     });
     if (!D.open) D.showModal();
-    fillTrack(D); fillGameLog(D); fillNext(D); fillContract(D);
+    fillTrack(D); fillGameLog(D); fillNext(D); fillContract(D); fillYahooOwn(D);
     return D;
   }
   /* ---------- manager profiles: one name and photo for every league ---------- */
@@ -925,7 +925,7 @@
   // card's headline row (the draft room's ECR, say) stay out.
   // a prospect with no big-league value goes by his place on the prospect board (P12), as the rankings table shows him
   const proRank = (p) => (p.pro && p.prk && !(p.v > 0) ? `P${p.prk}` : p.rank);
-  function marketBlock(sport, p, stats) {
+  function marketBlock(sport, p, stats, opts = {}) {
     const mk = p.mk || {}, m = sport.market || {}, ros = m.fp === "rest of season", fpL = ros ? "ECR (ROS)" : "ECR";
     const shown = new Set((stats || []).map((x) => String(x[0])));
     const k = (n) => (n >= 1e4 ? `${Math.round(n / 1000)}K` : n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n));
@@ -939,7 +939,10 @@
       p.cons && ["Dynasty consensus", `#${p.cons}`, null, "His place in outside dynasty rankings (FantasyPros, FantasyCalc)"],
       p.dyn != null && Math.abs(p.dyn - 1) >= 0.03 && ["Age outlook", `${p.dyn > 1 ? "↑" : "↓"} ${p.dyn.toFixed(2)}`, null, "How age moves his value over the next five seasons: above 1 he's still climbing, below 1 he's fading"]
     ].filter(Boolean);
-    return chips.length ? `<div class="pc-line pc-trackrow pc-mkt"><div class="pc-trkh"><span class="ps"${m.source ? ` title="${esc(m.source)}"` : ""}><b>Market</b></span></div><div class="pc-trks">${chips.map(trkChip).join("")}</div></div>` : "";
+    // baseball has no ESPN roster share right now: Yahoo's % rostered (data/own-mlb.json, pulled daily) fills in once
+    // the card is open (fillYahooOwn). A box with nothing else in it stays hidden until it does.
+    const yown = sport.key === "mlb" && mk.own == null && opts.yahooOwn !== false && /^\d+$/.test(String(p.id)) ? `<span class="pc-trk" data-yown="${esc(p.id)}" hidden></span>` : "";
+    return chips.length || yown ? `<div class="pc-line pc-trackrow pc-mkt"${chips.length ? "" : " hidden"}><div class="pc-trkh"><span class="ps"${m.source ? ` title="${esc(m.source)}"` : ""}><b>Market</b></span></div><div class="pc-trks">${chips.map(trkChip).join("")}${yown}</div></div>` : "";
   }
   // A prospect (sports.js prospects: p.pro, his rank on the board p.prk, and for baseball FanGraphs' FV, ETA and level)
   function prospectBlock(sport, p) {
@@ -1019,7 +1022,7 @@
       sample && `<p class="small">Small sample · ${sample.g} of ${sample.of} games played</p>`,
       details.length && `<div class="stat-row pc-stats">${details.join("")}</div>`,
       // opts.recent === false: the card already shows his games its own way (a baseball league's splits and game log)
-      prospectBlock(sport, p), marketBlock(sport, p, stats),
+      prospectBlock(sport, p), marketBlock(sport, p, stats, opts),
       nextSlot(sport, p), newsSlotOf(sport, p), opts.recent !== false && gameLogSlot(sport, p), zsFold].filter(Boolean).join("");
     const tracking = trackSlot(sport, p), hub = hubLink(sport, p);
     const color = S.teamColor && S.teamColor(sport.key, p.t);
@@ -1063,6 +1066,23 @@
   // The NBA's contracts, from the cap sheet Hard Cap uses (data/contracts-nba.json: { season, year, cap, players: { id:
   // [this season's salary, next, ...] } }). A Hard Cap league's card already carries his run (p.sals); any other card
   // loads the file the first time it's asked for.
+  // Yahoo's % rostered on a baseball card: today's share and the change over the last week
+  let yOwn = null;
+  function fillYahooOwn(root) {
+    $$("[data-yown]", root).forEach((el) => {
+      (yOwn = yOwn || getJson("/fantasy-kit/data/own-mlb.json")).then((f) => {
+        if (!el.isConnected) return;
+        const row = (f && f.players && f.players[el.dataset.yown]) || [], cur = row[row.length - 1];
+        el.removeAttribute("data-yown");
+        if (cur == null) return el.remove();
+        const was = row.length > 7 ? row[row.length - 8] : row[0], chg = cur - was;
+        el.title = `Share of Yahoo leagues with him on a roster${f.dates && f.dates.length ? `, as of ${f.dates[f.dates.length - 1]}` : ""}`;
+        el.innerHTML = `<small>Rostered, Yahoo</small><b>${cur}%</b>${chg ? `<i class="${chg > 0 ? "hi" : "lo"}" title="Change over the last week">${chg > 0 ? "+" : ""}${chg}</i>` : ""}`;
+        el.hidden = false;
+        const box = el.closest(".pc-mkt"); if (box) box.hidden = false;
+      });
+    });
+  }
   let nbaCon = null;
   const nbaSeason = (y) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
   function fillContract(root) {
