@@ -21,6 +21,8 @@
   const SLUG = { bowls: "bowls", cfpo: "cfp-bracket", nflpo: "nfl-bracket", nflff: "nfl-playoff-fantasy", squares: "squares", props: "props", oscars: "oscars", bracket: "march-madness", survivor: "march-madness-survivor", five: "five-teams", nfl: "nfl-survivor", mmff: "march-madness-fantasy" };
   const GAME = SLUG[document.documentElement.dataset.game] ? document.documentElement.dataset.game : null;
   const gameUrl = (kind) => (SLUG[kind] ? `/pools/${SLUG[kind]}/` : "/pools/");
+  // the games practice mode can play (fantasy-kit/practice.js)
+  const PRACTICE = new Set(["bowls", "cfpo", "nflpo", "nfl", "bracket", "survivor", "five"]);
   const poolUrl = (id, kind, join) => `${gameUrl(kind)}?${join ? "join" : "p"}=${encodeURIComponent(id)}`;
   // the games with a look of their own (the Oscars black tie, the bowls' stadium and tickets)
   const themeOf = (kind) => ({ oscars: " osc-night", bowls: " g-bowls", cfpo: " g-bowls g-cfpo", nflpo: " g-nflpo", squares: " g-squares", props: " g-props", mmff: " g-mmff", bracket: " g-bracket", nflff: " g-nflff", survivor: " g-surv", nfl: " g-surv", five: " g-five" })[kind] || "";
@@ -348,7 +350,7 @@
       ${nx ? `<div class="pl-note">${esc(nx.text)}</div>` : ""}${facts}
       ${yours}
       <section class="card pl-ghow"><div class="mod-h"><h2>How it works</h2></div><div class="bd">${rulesHtml(kind)}</div></section>
-      <p class="ps"><a href="/pools/">Every pool, every sport</a></p></div>`;
+      <p class="ps">${PRACTICE.has(kind) ? `<a href="?practice=1">Try it first: practice on last season with bot friends</a> &middot; ` : ""}<a href="/pools/">Every pool, every sport</a></p></div>`;
   }
   // Pools you've hidden: last season's bracket that you don't want in "Your pools" any more. Kept in this browser
   // and, signed in, in your account (assets/account.js syncs "ds-hidden"), so it holds on every device. Stored
