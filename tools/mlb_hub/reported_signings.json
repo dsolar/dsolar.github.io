@@ -334,8 +334,9 @@
       "n": "Luke Raley",
       "to": "TEX",
       "yrs": 1,
+      "tot": 3250000,
       "ctype": "Free Agent",
-      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+      "source": "https://www.mlbtraderumors.com/2026/11/rangers-to-sign-luke-raley.html"
     },
     {
       "fg": "16502",
@@ -474,6 +475,120 @@
       "tot": 1500000,
       "ctype": "Free Agent",
       "source": "https://www.mlbtraderumors.com/"
+    },
+    {
+      "fg": "13649",
+      "id": 605280,
+      "n": "Clay Holmes",
+      "to": "LAD",
+      "yrs": 2,
+      "tot": 34000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50647808/sources-dodgers-rhp-clay-holmes-agree-2-year-34m-deal"
+    },
+    {
+      "fg": "16997",
+      "id": 650402,
+      "n": "Gleyber Torres",
+      "to": "PHI",
+      "yrs": 1,
+      "tot": 12000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50648132/phillies-reach-1-year-deals-daulton-varsho-gleyber-torres"
+    },
+    {
+      "fg": "19918",
+      "id": 662139,
+      "n": "Daulton Varsho",
+      "to": "PHI",
+      "yrs": 1,
+      "tot": 12000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50648132/phillies-reach-1-year-deals-daulton-varsho-gleyber-torres"
+    },
+    {
+      "fg": "15440",
+      "id": 571510,
+      "n": "Matthew Boyd",
+      "to": "TB",
+      "yrs": 1,
+      "tot": 13000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlbtraderumors.com/2026/11/rays-to-sign-matthew-boyd.html"
+    },
+    {
+      "fg": "14739",
+      "id": 621112,
+      "n": "Paul Blackburn",
+      "to": "NYY",
+      "yrs": 2,
+      "tot": 12000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlbtraderumors.com/2026/11/yankees-to-re-sign-paul-blackburn-2.html"
+    },
+    {
+      "fg": "13580",
+      "id": 595345,
+      "n": "Steven Okert",
+      "to": "MIN",
+      "yrs": 1,
+      "tot": 7000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlbtraderumors.com/2026/11/twins-steven-okert-nearing-deal.html"
+    },
+    {
+      "fg": "18325",
+      "id": 621368,
+      "n": "Taylor Hearn",
+      "to": "WSH",
+      "yrs": 1,
+      "tot": 2500000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlbtraderumors.com/2026/11/nationals-to-sign-taylor-hearn.html"
+    },
+    {
+      "fg": "15256",
+      "id": 642121,
+      "n": "Cole Sulser",
+      "to": "CIN",
+      "yrs": 1,
+      "tot": 1250000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlbtraderumors.com/2026/11/reds-to-sign-cole-sulser-to-major-league-contract.html"
+    },
+    {
+      "fg": "sa3062992",
+      "n": "Kona Takahashi",
+      "to": "ARI",
+      "yrs": 1,
+      "tot": 3000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50616551/diamondbacks-kona-takahashi-reach-1-year-deal"
+    },
+    {
+      "fg": "16512",
+      "id": 643396,
+      "n": "Isiah Kiner-Falefa",
+      "to": "ATH",
+      "yrs": 1,
+      "ctype": "Free Agent",
+      "source": "https://www.mlbtraderumors.com/2026/11/athletics-sign-isiah-kiner-falefa.html"
+    },
+    {
+      "fg": "15823",
+      "id": 641793,
+      "n": "Zack Littell",
+      "to": "TB",
+      "ctype": "MiLB",
+      "source": "https://www.mlbtraderumors.com/2026/11/rays-sign-zack-littell-to-minors-contract.html"
+    },
+    {
+      "fg": "19892",
+      "id": 656976,
+      "n": "Pavin Smith",
+      "to": "CIN",
+      "ctype": "MiLB",
+      "source": "https://www.mlbtraderumors.com/2026/11/reds-to-sign-pavin-smith.html"
     }
   ]
 }
