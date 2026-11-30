@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-30T02:22:21Z",
+ "updated": "2026-11-30T02:37:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -1249,7 +1249,7 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 15,
-   "proj": 142.76,
+   "proj": 142.78,
    "points": 137.2,
    "scores": [
     111.28,
@@ -1585,7 +1585,7 @@
        "rec_td": 1
       }
      },
-     "proj": 19.19,
+     "proj": 19.26,
      "rank": "RB2",
      "date": "2026-11-30",
      "next_proj": 18.15,
@@ -1821,7 +1821,7 @@
        "rec_td": 4
       }
      },
-     "proj": 6.88,
+     "proj": 6.87,
      "rank": "TE16",
      "date": "2026-11-30",
      "next_proj": 6.45
@@ -1838,7 +1838,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 8,
-   "proj": 140.27,
+   "proj": 140.24,
    "points": 125.68,
    "scores": [
     95.18,
@@ -2176,7 +2176,7 @@
        "rec_td": 2
       }
      },
-     "proj": 14.04,
+     "proj": 13.97,
      "rank": "RB13",
      "date": "2026-11-30",
      "next_proj": 13.87
@@ -3779,7 +3779,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-30T02:22:26Z",
+  "updated": "2026-11-30T02:37:23Z",
   "players": 3046,
   "unmatched": []
  }
