@@ -162,7 +162,7 @@
   // there), only when one player in the pool has that name. The numbers are the draft market's, for the sports that
   // have a market file (market-<sport>.json: ESPN's average draft position and roster share, FantasyPros' rank).
   // Both files load the first time a card asks, and are kept for the visit.
-  var FAN = { index: null, market: {} }, MARKET = { nba: 1, nfl: 1, mlb: 1, nhl: 1 };
+  var FAN = { index: null, market: {}, own: {} }, MARKET = { nba: 1, nfl: 1, mlb: 1, nhl: 1 };
   var nkey = function (s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g, "").replace(/[^a-z]/g, ""); };
   var getJson = function (url) { return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
   function fanIndex() {
@@ -178,7 +178,15 @@
   }
   function fanMarket(s) {
     if (!MARKET[s]) return Promise.resolve(null);
-    return FAN.market[s] || (FAN.market[s] = getJson("/fantasy-kit/data/market-" + s + ".json").then(function (d) { return (d && d.players) || null; }));
+    // (in season the experts' rank is rest of season, and ESPN's ADP is left over from draft season: it stays off)
+    return FAN.market[s] || (FAN.market[s] = getJson("/fantasy-kit/data/market-" + s + ".json").then(function (d) { if (d && d.players && d.fp === "rest of season") Object.keys(d.players).forEach(function (k) { delete d.players[k].adp; }); return (d && d.players) || null; }));
+  }
+  // Yahoo's % rostered (fantasy-kit/data/own-<sport>.json, pulled daily): the share when ESPN has none (baseball before
+  // its game opens), and the change over the last week either way
+  var OWN = { mlb: 1, nfl: 1, nba: 1, nhl: 1 };
+  function fanOwn(s) {
+    if (!OWN[s]) return Promise.resolve(null);
+    return FAN.own[s] || (FAN.own[s] = getJson("/fantasy-kit/data/own-" + s + ".json").then(function (d) { return (d && d.players) || null; }));
   }
   function fanFill(el) {
     if (el._fan) return el._fan;
@@ -186,14 +194,17 @@
     return (el._fan = fanIndex().then(function (ix) {
       var r = id != null ? ix.by[s + ":" + id] : ix.names[s + ":" + nkey(name) + ":" + pos];
       if (!r) { el.remove(); return null; }
-      return fanMarket(s).then(function (m) {
-        var x = m && m[r[1]], bits = [];
+      return Promise.all([fanMarket(s), fanOwn(s)]).then(function (got) {
+        var m = got[0], yo = got[1] && got[1][r[1]], x = m && m[r[1]], bits = [];
+        var ycur = yo && yo.length ? yo[yo.length - 1] : null, ywas = yo && yo.length > 7 ? yo[yo.length - 8] : null, ychg = ycur != null && ywas != null ? ycur - ywas : 0;
         if (x) {
           var fp = x.fp && (x.fp.ALL || x.fp.HALF || x.fp.PPR || x.fp.STANDARD);
           if (x.adp != null) bits.push('<span title="Average draft position in ESPN leagues"><b>' + (+x.adp).toFixed(1) + "</b> ADP</span>");
           if (fp) bits.push('<span title="FantasyPros consensus rank"><b>#' + esc(fp) + "</b> FantasyPros</span>");
           if (x.own != null) bits.push('<span title="Share of ESPN leagues with him on a roster"><b>' + (+x.own >= 99.95 ? "100" : (+x.own).toFixed(+x.own >= 10 ? 0 : 1)) + "%</b> rostered</span>");
         }
+        if (ycur != null && !(x && x.own != null)) bits.push('<span title="Share of Yahoo leagues with him on a roster"><b>' + ycur + "%</b> rostered on Yahoo</span>");
+        if (ychg) bits.push('<span title="Change in Yahoo % rostered over the last week"><b class="' + (ychg > 0 ? "up" : "dn") + '">' + (ychg > 0 ? "+" : "") + ychg + "</b> this week</span>");
         el.innerHTML = '<span class="pc-fan-l">Fantasy</span>' + bits.join("") + '<a href="/fantasy/rankings/?s=' + encodeURIComponent(s) + "&p=" + encodeURIComponent(r[1]) + '">Open in Draft Lab <span aria-hidden="true">→</span></a>';
         el.hidden = false;
         // his Draft Lab id is the one the news files use, so the hub card's headlines hang off this line

@@ -140,14 +140,16 @@ test("Draft Lab's card: the team's next game and its line, from the hubs' own sc
 
 test("a hub card's fantasy line: the market's numbers and a link to his Draft Lab card", async () => {
   const { w, card } = hubPage();
-  const market = JSON.parse(read("fantasy-kit/data/market-nba.json")).players, id = Object.keys(market).find((k) => market[k].adp != null && market[k].own != null);
+  const mf = JSON.parse(read("fantasy-kit/data/market-nba.json")), market = mf.players, id = Object.keys(market).find((k) => market[k].adp != null && market[k].own != null);
   const d = card({ sport: "nba", id });
   assert.ok(d.querySelector(".pc-fan").hidden, "hidden until it knows Draft Lab has him");
   await w.PCard.fantasy(d);
   const el = d.querySelector(".pc-fan");
   assert.ok(el && !el.hidden);
   assert.equal(el.querySelector("a").getAttribute("href"), "/fantasy/rankings/?s=nba&p=" + encodeURIComponent(id));
-  assert.match(el.textContent, new RegExp(market[id].adp.toFixed(1).replace(".", "\\.") + " ADP"));
+  // ESPN's ADP is draft-season data: in season (the experts' rank is rest of season) the line leaves it off
+  if (mf.fp === "rest of season") assert.doesNotMatch(el.textContent, / ADP/);
+  else assert.match(el.textContent, new RegExp(market[id].adp.toFixed(1).replace(".", "\\.") + " ADP"));
   assert.match(el.textContent, /% rostered/);
 });
 

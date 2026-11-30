@@ -546,7 +546,7 @@ function teamPage(q) {
 const CATS = {
   pass: { label: "Passing", min: p => (st(p, "att") || 0) >= 60, def: "pyd", cols: [["gp", "GP", 0], ["cmp", "CMP", 0], ["att", "ATT", 0], ["cpct", "CMP%", 1], ["pyd", "YDS", 0], ["ypa", "Y/A", 1], ["ptd", "TD", 0], ["int", "INT", 0], ["rate", "Rating", 1], ["aqbr", "QBR", 1], ["ryd", "Rush", 0], ["rtd", "R-TD", 0]] },
   rush: { label: "Rushing", min: p => (st(p, "car") || 0) >= 30, def: "ryd", cols: [["gp", "GP", 0], ["car", "CAR", 0], ["ryd", "YDS", 0], ["ypc", "YPC", 1], ["rtd", "TD", 0], ["rpg", "Y/G", 1], ["rlong", "LONG", 0], ["rbig", "Big", 0], ["fuml", "FUM", 0]] },
-  rec: { label: "Receiving", min: p => (st(p, "rec") || 0) >= 10, def: "wyd", cols: [["gp", "GP", 0], ["rec", "REC", 0], ["tgt", "TGT", 0], ["wyd", "YDS", 0], ["ypr", "Y/R", 1], ["wtd", "TD", 0], ["wpg", "Y/G", 1], ["wlong", "LONG", 0], ["yac", "YAC", 0]] },
+  rec: { label: "Receiving", min: p => (st(p, "rec") || 0) >= 10, def: "wyd", cols: [["gp", "GP", 0], ["rec", "REC", 0], ["wyd", "YDS", 0], ["ypr", "Y/R", 1], ["wtd", "TD", 0], ["wpg", "Y/G", 1], ["wlong", "LONG", 0], ["yac", "YAC", 0]] },
   def: { label: "Defense", min: p => (st(p, "tkl") || 0) >= 10 || (st(p, "dsk") || 0) >= 1 || (st(p, "dint") || 0) >= 1, def: "tkl", cols: [["gp", "GP", 0], ["tkl", "TKL", 0], ["solo", "SOLO", 0], ["tfl", "TFL", 1], ["dsk", "SACK", 1], ["dint", "INT", 0], ["pd", "PD", 0], ["ff", "FF", 0], ["fr", "FR", 0]] }
 };
 function pv(p, k) {
@@ -699,7 +699,7 @@ function openPlayer(id) {
   let ng = ""; if (g) { const home = g.home === p.teamId, o = team(home ? g.away : g.home), l = g.state === "pre" ? lineFor(g) : null; ng = '<p class="tldr"><b>Next:</b> ' + dLabel(g.day, { weekday: "short" }) + " " + (home ? "vs " : "at ") + (o.fcs ? esc(o.short) : '<a href="#/matchup?a=' + esc(t.id) + "&b=" + esc(o.id) + "&site=" + (g.neutral ? "n" : home ? "a" : "b") + '">' + esc(o.short) + "</a>") + (l ? " · " + favText(l.spread, team(g.home), team(g.away)) + ", " + esc(t.short) + " " + pct(home ? l.prob : 1 - l.prob) : "") + "</p>"; }
   const groups = [["Passing", [["att", "ATT"], ["cpct", "CMP%"], ["pyd", "YDS"], ["ypa", "Y/A"], ["ptd", "TD"], ["int", "INT"], ["aqbr", "QBR"]], (st(p, "att") || 0) >= 10],
     ["Rushing", [["car", "CAR"], ["ryd", "YDS"], ["ypc", "YPC"], ["rtd", "TD"], ["rlong", "LONG"]], (st(p, "car") || 0) >= 5],
-    ["Receiving", [["rec", "REC"], ["tgt", "TGT"], ["wyd", "YDS"], ["ypr", "Y/R"], ["wtd", "TD"]], (st(p, "rec") || 0) >= 3],
+    ["Receiving", [["rec", "REC"]].concat((st(p, "tgt") || 0) > 0 ? [["tgt", "TGT"]] : []).concat([["wyd", "YDS"], ["ypr", "Y/R"], ["wtd", "TD"]]), (st(p, "rec") || 0) >= 3],
     ["Defense", [["tkl", "TKL"], ["tfl", "TFL"], ["dsk", "SACK"], ["dint", "INT"], ["pd", "PD"], ["ff", "FF"]], (st(p, "tkl") || 0) >= 3 || (st(p, "dint") || 0) > 0]];
   const dec = k => ["cpct", "ypa", "ypc", "ypr", "aqbr", "tfl", "dsk"].includes(k);
   const PC = window.PCard, live = groups.filter(x => x[2]);

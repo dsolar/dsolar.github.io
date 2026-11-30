@@ -515,6 +515,12 @@
     if (d >= 172) { y++; d = 0; }
     return y + "." + String(d).padStart(3, "0");
   }
+  // the same, spelled out for the card's header: "15 yrs, 70 days" (the dotted form reads like a decimal)
+  function svcText(st) {
+    var t = svc(st); if (t === "—") return t;
+    var y = +t.split(".")[0], d = +t.split(".")[1];
+    return y + " yr" + (y === 1 ? "" : "s") + (d ? ", " + d + " day" + (d === 1 ? "" : "s") : "");
+  }
   function deadFor(abbr, yy) {
     return (team(abbr).dead || []).filter(function (d) { return d[0] === yy && !/potential buyout/i.test(d[2]); });
   }
@@ -575,13 +581,15 @@
 
   // ---------- player card ----------
   var card = $("#card"), cardBody = $("#cardBody");
+  var cardId = null;   // the rostered player whose card is open, so it can redraw when past seasons arrive
   function openCard(id) {
     var p = H.byId[id] || H.byId[+id];
     if (!p) return;
+    cardId = id;
     var s = H.surplus(p), t = team(p.t), pj = p.pj || {};
     var PC = window.PCard, ov = "", ct = "";
     var fth = p.faith || 1; // a thin big league record: WAR shown as counted
-    var head = [{ v: f1(H.warAt(p, H.season) * fth), l: H.season + " WAR" + (fth < 1 ? " (adj.)" : " (proj.)") }].concat(p.p ? [{ v: pj.era != null ? pj.era.toFixed(2) : "—", l: "ERA (proj.)" }, { v: f0(pj.ip), l: "Innings (proj.)" }] : [{ v: f0(pj.wrc), l: "wRC+ (proj.)" }, { v: f0(pj.pa), l: "PA (proj.)" }], [{ v: svc(p.st), l: "Service time" }]);
+    var head = [{ v: f1(H.warAt(p, H.season) * fth), l: H.season + " WAR" + (fth < 1 ? " (adj.)" : " (proj.)") }].concat(p.p ? [{ v: pj.era != null ? pj.era.toFixed(2) : "—", l: "ERA (proj.)" }, { v: f0(pj.ip), l: "Innings (proj.)" }] : [{ v: f0(pj.wrc), l: "wRC+ (proj.)" }, { v: f0(pj.pa), l: "PA (proj.)" }], [{ v: svcText(p.st), l: "Service time" }]);
     var pro = p.fv ? PC.sec("Prospect") + PC.facts([[p.fv + (p.risk ? " / " + p.risk : ""), "FV / risk"], [p.eta || "—", "ETA"], [p.ovr ? "#" + p.ovr : "—", "Overall rank"]]) : "";
     // headline numbers are plain totals over the deal, so the contract reads as what he's actually owed; the
     // discounted (today's dollars) figures sit underneath and in the table
@@ -656,6 +664,7 @@
   // A free agent who isn't on a roster yet: his projection, the crowd's contract, what he's worth year by year
   function faKey(r) { return r.id != null ? String(r.id) : "fg:" + r.fg; }
   function openFaCard(id, tab) {
+    cardId = null;
     var x = H.faBoard().filter(function (b) { return faKey(b.r) === String(id); })[0];
     var tracked = SV && (SV.bat[id] || SV.pit[id]);
     if (!x && !tracked) return;
@@ -701,6 +710,9 @@
   function statTables(p) {
     var pj = p.pj || {}, html = "", src = p.pjs === "dc" ? "FanGraphs Depth Charts" : "Steamer";
     var tbl = function (title, head, rows) {
+      // a column with nothing in any row (a two-way player's pitching FIP, say) stays out rather than a row of dashes
+      var keep = head.map(function (h, i) { return i === 0 || rows.some(function (r) { return r[i] != null && r[i] !== "—" && r[i] !== ""; }); });
+      head = head.filter(function (h, i) { return keep[i]; }); rows = rows.map(function (r) { return r.filter(function (c, i) { return keep[i]; }); });
       return rows.length ? '<h4 class="card-sec">' + title + '</h4><div class="scroll"><table class="t"><thead><tr>' + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" +
         rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>" : "";
     };
@@ -1404,7 +1416,11 @@
     var dl = new URLSearchParams(location.search).get("card"); if (dl && (H.byId[dl] || H.byId[+dl])) openCard(dl); else if (dl && window.Search) Search.miss(dl);
     // after the first screen: park shapes (team pages), past seasons (player cards), then Statcast
     fetch("data/parks.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (p) { SHAPES = (p && p.parks) || null; if (state.route === "team") render(); });
-    fetch("data/history.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (h) { historyData = h && h.season === HUB.season ? h : {}; });
+    fetch("data/history.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (h) {
+      historyData = h && h.season === HUB.season ? h : {};
+      // a card opened straight from a link (Draft Lab, My teams) drew before its past seasons' rates were in
+      if (card.open && cardId != null && historyData.rates) { var tab = (cardBody.querySelector("[data-ctab][aria-selected=true]") || {}).dataset; openCard(cardId); if (tab && tab.ctab) { var b = cardBody.querySelector('[data-ctab="' + tab.ctab + '"]'); if (b) b.click(); } }
+    });
     loadSavant().then(function () { if (load("statcast", false)) { applyStatcast(true); render(); } });
   }).catch(function (e) {
     view.innerHTML = '<p class="loading">Couldn\'t load the data. ' + esc(e.message) + "</p>";
