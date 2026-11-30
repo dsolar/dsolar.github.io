@@ -8157,7 +8157,7 @@
       "nfl": "LV",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 21,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "Kenneth Walker III",
@@ -8205,7 +8205,7 @@
       "nfl": "BAL",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 0,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "DK Metcalf",
@@ -8479,7 +8479,7 @@
       "pos": "RB",
       "nfl": "TB",
       "slot": "W/R/T",
-      "proj": 19.43,
+      "proj": 19.37,
       "pts": null
      },
      {
