@@ -6,6 +6,8 @@
 "use strict";
 const M = window.CFB, $ = s => document.querySelector(s), view = $("#view");
 const esc = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// a class as box scores write it: Fr, So, Jr, Sr (ESPN's "Junior" and "Senior" aren't Ju and Se)
+const cls = y => { const s = String(y || "").slice(0, 2); return ({ Ju: "Jr", Se: "Sr", Re: "RS" })[s] || s; };
 const safe = x => /^https?:\/\//.test(x || "") ? esc(x) : "#";
 const fin = M.finite;
 const f1 = (x, d = 1) => fin(x) ? Number(x).toFixed(d) : "—";
@@ -576,7 +578,7 @@ function players(q) {
   return '<h2 class="sec">Players</h2><p class="lede">Season stats for every FBS player with a real workload, from ESPN. Heisman ladder and NFL Big Board players are tagged; open any player for his card.</p>' +
     '<div class="controls">' + seg("cat", Object.entries(CATS).map(([k, v]) => [k, v.label]), cat) + confSelect(conf) + '<label>Position<select data-param="pos"><option value="">All</option>' + poss.map(x => "<option" + (x === pos ? " selected" : "") + ">" + esc(x) + "</option>").join("") + '</select></label><label>Find a player<input type="search" data-param="q" value="' + esc(q.get("q") || "") + '" placeholder="Name or school"></label></div>' +
     '<div class="panel"><div class="scroll"><table class="t pt"><thead><tr><th>#</th><th class=l>Player</th><th class=l>Team</th><th>Pos</th><th>Yr</th>' + cols.map(([k, l]) => sortTh(k, l, sort)).join("") + "</tr></thead><tbody>" +
-    ps.slice(0, more).map((p, i) => { const t = byId[p.teamId]; return "<tr><td>" + (i + 1) + '</td><td class="l">' + playerLink(p) + badges(p) + '</td><td class="tm">' + logo(t) + '<span class="nm">' + esc(t.short) + "</span></td><td>" + esc(p.pos) + "</td><td>" + esc((p.year || "").slice(0, 2)) + "</td>" + cols.map(([k, , d]) => "<td" + (k === sort ? ' class="on"' : "") + ">" + (d ? f1(pv(p, k), d) : num0(pv(p, k))) + "</td>").join("") + "</tr>"; }).join("") +
+    ps.slice(0, more).map((p, i) => { const t = byId[p.teamId]; return "<tr><td>" + (i + 1) + '</td><td class="l">' + playerLink(p) + badges(p) + '</td><td class="tm">' + logo(t) + '<span class="nm">' + esc(t.short) + "</span></td><td>" + esc(p.pos) + "</td><td>" + esc(cls(p.year)) + "</td>" + cols.map(([k, , d]) => "<td" + (k === sort ? ' class="on"' : "") + ">" + (d ? f1(pv(p, k), d) : num0(pv(p, k))) + "</td>").join("") + "</tr>"; }).join("") +
     "</tbody></table></div></div>" + (ps.length > more ? '<p><button class="btn" data-more="n" data-n="' + (more + 150) + '">Show more (' + (ps.length - more) + " left)</button></p>" : "");
 }
 
@@ -623,7 +625,7 @@ function prospects(q) {
   return '<h2 class="sec">NFL prospects</h2><p class="lede">Players on the site\'s <a href="../draft/">NFL Big Board</a> (consensus of public boards, as of ' + dLabel(P.boardAsOf) + ') matched to their college season, with the trend of their rank and their next game.</p>' +
     '<div class="controls"><label>Position<select data-param="pos"><option value="">All</option>' + poss.map(x => "<option" + (x === pos ? " selected" : "") + ">" + esc(x) + "</option>").join("") + "</select></label>" + confSelect(conf) + '<span class="note">' + ps.length + " of " + P.boardMatched + " matched</span></div>" +
     '<div class="panel"><div class="scroll"><table class="t"><thead><tr><th>Board</th><th>Trend</th><th class=l>Player</th><th>Pos</th><th class=l>School</th><th>Yr</th><th class=l>Season</th><th class=l>Next</th></tr></thead><tbody>' +
-    ps.map(p => { const t = byId[p.teamId]; return '<tr><td><b>#' + p.nfl.rank + "</b> <small class=note>" + (p.nfl.hi !== p.nfl.lo ? p.nfl.hi + "–" + p.nfl.lo : "") + "</small></td><td>" + spark(p.nfl.hist) + '</td><td class="l">' + playerLink(p) + (heisRank[p.id] && heisRank[p.id] <= 15 ? ' <span class="pill hz">H#' + heisRank[p.id] + "</span>" : "") + "</td><td>" + esc(p.nfl.pos) + '</td><td class="tm">' + logo(t) + '<span class="nm">' + esc(t.short) + "</span></td><td>" + esc((p.year || "").slice(0, 2)) + '</td><td class="ln">' + esc(M.statLine(p)) + '</td><td class="ln">' + nextText(p.teamId) + "</td></tr>"; }).join("") +
+    ps.map(p => { const t = byId[p.teamId]; return '<tr><td><b>#' + p.nfl.rank + "</b> <small class=note>" + (p.nfl.hi !== p.nfl.lo ? p.nfl.hi + "–" + p.nfl.lo : "") + "</small></td><td>" + spark(p.nfl.hist) + '</td><td class="l">' + playerLink(p) + (heisRank[p.id] && heisRank[p.id] <= 15 ? ' <span class="pill hz">H#' + heisRank[p.id] + "</span>" : "") + "</td><td>" + esc(p.nfl.pos) + '</td><td class="tm">' + logo(t) + '<span class="nm">' + esc(t.short) + "</span></td><td>" + esc(cls(p.year)) + '</td><td class="ln">' + esc(M.statLine(p)) + '</td><td class="ln">' + nextText(p.teamId) + "</td></tr>"; }).join("") +
     "</tbody></table></div></div>";
 }
 

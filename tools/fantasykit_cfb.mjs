@@ -142,7 +142,7 @@ async function main() {
     const pp = people[id]; if (!pp || !teams[pp[1]]) continue;
     const hp = hubPlayers[id] || {};
     const rec = { id, n: pp[0], t: pp[1], pos: [pp[2]], l: { tot: l }, espn: id, school: teams[pp[1]].short };
-    if (hp.year) rec.yr = String(hp.year).slice(0, 2);
+    if (hp.year) { const y = String(hp.year).slice(0, 2); rec.yr = { Ju: "Jr", Se: "Sr", Re: "RS" }[y] || y; }   // Fr, So, Jr, Sr, the way box scores write it
     players.push(rec);
   }
   const poolOut = { sport: "cfb", season, updated: new Date().toISOString(), source: "ESPN box scores of every FBS game, schedule and conferences from the College Football Hub",

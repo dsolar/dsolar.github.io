@@ -12,6 +12,8 @@ import json, math, re, sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+# a class the way box scores write it: Fr, So, Jr, Sr (ESPN spells out "Junior" and "Senior")
+CLASS_ABBR = {"Ju": "Jr", "Se": "Sr", "Gr": "Gr", "Re": "RS"}
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cbb_extras import line, league_average, num, mean  # noqa: E402
@@ -131,7 +133,7 @@ def main():
         proj = [round(row[c] * k, 2) if c in SCALE else (0 if c in ("gp", "eg") else round(row[c], 2)) for c in COLS]
         pos = {"G": ["G"], "F": ["F"], "C": ["F"]}.get((p.get("pos") or "G")[:1], ["G"])
         rec = {"id": p["id"], "n": p["name"], "t": t["abbr"], "pos": pos, "l": {"pg": [round(row[c], 1) for c in COLS], "ppg": [round(x, 1) for x in proj]}, "espn": p["id"],
-               "school": t["short"], "yr": (p.get("year") or "")[:2]}
+               "school": t["short"], "yr": CLASS_ABBR.get((p.get("year") or "")[:2], (p.get("year") or "")[:2])}
         if num(p.get("draftRank")):
             rec["dr"] = int(p["draftRank"])   # his rank among NBA draft prospects (not "bb": value.js uses p.bb for best ball)
         ht, wt = inches(p.get("height")), pounds(p.get("weight"))

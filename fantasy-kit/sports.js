@@ -429,6 +429,8 @@
   function attach(sport, data) {
     // an IDP league's pool brings defenders: replacement levels and position filters need their positions
     if (data && data.idp && !IDP_POS.every((x) => sport.positions.includes(x))) sport.positions = sport.positions.concat(IDP_POS.filter((x) => !sport.positions.includes(x)));
+    // a college class as box scores write it (older files have ESPN's first two letters: "Se", "Ju")
+    for (const p of (data && data.players) || []) if (p.yr === "Se" || p.yr === "Ju") p.yr = p.yr === "Se" ? "Sr" : "Jr";
     sport.cols = {};
     for (const [line, def] of Object.entries(data.lines || {})) sport.cols[line] = Object.fromEntries(def.cols.map((c, i) => [c, i]));
     sport.data = { season: data.season, prev: data.prev || null, updated: data.updated, source: data.source, lines: data.lines, calendar: data.calendar || null, week: data.week || null, projKey: data.projKey || null, teams: data.teams && !Array.isArray(data.teams) ? data.teams : null };

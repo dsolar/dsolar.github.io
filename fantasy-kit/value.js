@@ -311,6 +311,20 @@
         pointValues(sport, [q], sc);
         p.fpts0 = q.fpts; p.fpg0 = q.fpg;
       }
+      // and on the projected stat line (football's ptot: its columns laid into the season line's), for the projections view
+      const pc = sport.cols && sport.cols.ptot, tc = sport.cols && sport.cols[sc.line];
+      if (pc && tc) {
+        const width = Math.max(...Object.values(tc)) + 1;
+        for (const p of players) {
+          const src = p.l && p.l.ptot;
+          if (!src) { p.fptsP = p.fpgP = null; continue; }
+          const arr = new Array(width).fill(0);
+          for (const [c, i] of Object.entries(pc)) if (tc[c] != null) arr[tc[c]] = src[i] || 0;
+          const q = { id: p.id, pos: p.pos, t: p.t, l: { [sc.line]: arr } };
+          pointValues(sport, [q], sc);
+          p.fptsP = q.fpts; p.fpgP = q.fpg;
+        }
+      }
       // What a player scores per game from here: his own rate this season (shrunk for small samples) blended with the
       // projection, the real games counting more as they pile up (half and half after six). A rest-of-season
       // projection already leaves out the weeks a player is hurt; a season projection set in the summer doesn't, so

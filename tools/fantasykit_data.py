@@ -840,6 +840,10 @@ NFLV_COLS = NFL_COLS[NFL_COLS.index("epa_pass"):]
 NFLV_URL = "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_{season}.csv"
 NFL_IDS_URL = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv"
 PROJ_COLS = ["pts_std", "pts_half_ppr", "pts_ppr"]
+# the projected stat line (line "ptot"): the season's projected totals, rest of season once it's underway, in a short
+# list of columns, for the draft room's and the tables' projections view (Yahoo's and ESPN's "projected stats")
+PTOT_COLS = ["g", "pass_att", "pass_cmp", "pass_yd", "pass_td", "pass_int", "rush_att", "rush_yd", "rush_td", "rec", "rec_tgt", "rec_yd", "rec_td", "fum_lost",
+             "fgm", "fga", "fgm_50p", "xpm", "def_sack", "def_int", "fum_rec", "def_td", "pts_allow", "pts_std", "pts_half_ppr", "pts_ppr"]
 NFL_POS = ["QB", "RB", "WR", "TE", "K", "DEF"]
 # IDP: Sleeper's defenders by its own positions, folded into three fantasy ones
 IDP_COLS = ["idp_tkl_solo", "idp_tkl_ast", "idp_sack", "idp_tkl_loss", "idp_qb_hit", "idp_int", "idp_ff", "idp_fum_rec", "idp_pass_def", "idp_def_td", "idp_safe"]
@@ -1039,7 +1043,7 @@ def nfl():
     # weekly projection tracked real half-PPR scores far better than a player's season so far (0.68 against 0.39).
     week = int(state.get("week") or 0) if state.get("season_type") in (None, "regular") else 0
     ros, left = {}, list(range(week + 1, 19)) if week else []
-    wk_lines = {}
+    wk_lines, ros_st = {}, {}
     try:
         for w in ([week] if week else []) + left:
             got = {}
@@ -1055,11 +1059,14 @@ def nfl():
                 acc = ros.setdefault(pid, [0.0] * len(PROJ_COLS))
                 for i, c in enumerate(PROJ_COLS):
                     acc[i] += s.get(c, 0) or 0
+                acs = ros_st.setdefault(pid, [0.0] * len(PTOT_COLS))
+                for i, c in enumerate(PTOT_COLS):
+                    acs[i] += (s.get("gp", 1) or 0) if c == "g" else (s.get(c, 0) or 0)
             if w <= week + 1 and len(got) >= 100:
                 wk_lines[w] = got
     except Exception as e:
         print(f"Weekly projections didn't answer: {type(e).__name__}: {e}")
-        ros = {}
+        ros, ros_st = {}, {}
     use_ros = len(ros) >= 100
     print(f"Rest of season: weeks {left[0] if left else '-'} to 18, {len(ros)} players" if use_ros else "Using the season projection")
     for r in proj:
@@ -1068,9 +1075,17 @@ def nfl():
             continue
         s = r.get("stats") or {}
         p["l"]["proj"] = [round(s.get(c, 0) or 0, 1) for c in PROJ_COLS]
+        st = [round((s.get("gp") or 17) if c == "g" else (s.get(c, 0) or 0), 1) for c in PTOT_COLS]
+        if any(st[1:]):
+            p["l"]["ptot"] = st
     if use_ros:
         for p in by.values():
             p["l"]["proj"] = [round(x, 1) for x in ros.get(p["id"], [0.0] * len(PROJ_COLS))]
+            st = [round(x, 1) for x in ros_st.get(p["id"], [])]
+            if st and any(st[1:]):
+                p["l"]["ptot"] = st
+            else:
+                p["l"].pop("ptot", None)
     for w, got in wk_lines.items():
         for pid, line in got.items():
             if pid in by:
@@ -1145,6 +1160,7 @@ def nfl():
     write("nfl", {"sport": "nfl", "season": str(season), "prev": str(int(season) - 1) if prev_n else None, "week": state.get("week"), "updated": NOW, "source": "Sleeper (sleeper.com)",
                   "lines": {"tot": {"label": "Season totals", "cols": NFL_COLS},
                             "proj": {"label": "Rest-of-season projection" if use_ros else "Season projection", "cols": PROJ_COLS, "ros": use_ros, "weeks": len(left) if use_ros else 17},
+                            "ptot": {"label": "Sleeper rest-of-season projection" if use_ros else "Sleeper season projection", "cols": PTOT_COLS, "proj": True, "ros": use_ros},
                             **{f"wk{w}": {"label": f"Week {w} projection", "cols": NFL_COLS, "proj": True, "week": w, **week_dates(state, season, w)} for w in wk_lines}},
                   "players": players})
     try:

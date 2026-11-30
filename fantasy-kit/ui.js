@@ -450,9 +450,9 @@
     };
     if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
   }
-  const PROJ_OF = { bat: "pbat", pit: "ppit", pg: "ppg", sk: "psk", goalie: "pgoalie" };
+  const PROJ_OF = { bat: "pbat", pit: "ppit", pg: "ppg", sk: "psk", goalie: "pgoalie", tot: "ptot" };
   const hasProj = (sport) => !!(sport && sport.data && sport.data.lines && Object.values(PROJ_OF).some((k) => sport.data.lines[k]));
-  const projLabel = (sport) => { const L = sport.data.lines, l = ((L.pbat || L.ppg || L.psk || {}).label || "Projections").replace(/, (batting|per game|skaters)$/, ""); return sport.key === "mlb" && l === "Steamer" ? `${+sport.data.season + 1} Steamer projections` : l.replace(/season projection/, "projections"); };
+  const projLabel = (sport) => { const L = sport.data.lines, l = ((L.pbat || L.ppg || L.psk || L.ptot || {}).label || "Projections").replace(/, (batting|per game|skaters)$/, ""); return sport.key === "mlb" && l === "Steamer" ? `${+sport.data.season + 1} Steamer projections` : l.replace(/rest-of-season projection/, "projections, rest of season").replace(/season projection/, "projections"); };
   const statsLabel = (sport) => `${sport.data.season} stats`;
   const lineOf = (sport, p, line) => { const pl = PROJ_OF[line]; return sport.statView === "proj" && pl && sport.data.lines[pl] ? pl : line; };
   // last season's line (p.l0, data.prev): what Yahoo shows as the season before this one
@@ -465,8 +465,9 @@
     return S.stat(sport, P, line, c.col);
   }
   function statCell(sport, p, c) {
-    if (c.fpts) return sport.statView === "prev" ? (p.fpts0 != null ? p.fpts0 : null) : p.fpts;
-    if (c.fpg) return sport.statView === "prev" ? (p.fpg0 != null ? p.fpg0 : null) : p.fpg;
+    // projected fantasy points come from the projected stat line where a sport has one (football's ptot, value.js fptsP)
+    if (c.fpts) return sport.statView === "prev" ? (p.fpts0 != null ? p.fpts0 : null) : sport.statView === "proj" && p.fptsP !== undefined ? p.fptsP : p.fpts;
+    if (c.fpg) return sport.statView === "prev" ? (p.fpg0 != null ? p.fpg0 : null) : sport.statView === "proj" && p.fpgP !== undefined ? p.fpgP : p.fpg;
     if (sport.statView === "prev" && c.line && !c.fpts) return prevStat(sport, p, c);
     const line = c.line ? lineOf(sport, p, c.line) : c.line;
     if (line !== c.line && !(p.l && p.l[line])) return null;
@@ -616,7 +617,7 @@
     const compact = !!opts.compact && !opts.group;
     // opts.allLine (Rankings, a league's Players): football with no position picked shows the season as one line per
     // player, not every position's columns side by side (passing yards for running backs, mostly zeros)
-    const lineAll = !!opts.allLine && !opts.group && (sport.key === "nfl" || sport.key === "cfb") && sport.statView !== "proj" && statSet(sport) === "std";
+    const lineAll = !!opts.allLine && !opts.group && (sport.key === "nfl" || sport.key === "cfb") && (sport.statView !== "proj" || hasProj(sport)) && statSet(sport) === "std";
     if (opts.age !== false && sport.hasAge && !(opts.compact && !opts.dynasty)) cols.push({ k: "age", label: "Age", cls: "r num", hide: "s", sort: (p) => p.age, asc: true, html: (p) => (p.age ? Number(p.age).toFixed(1) : `<span class="ps">-</span>`) });
     if (opts.owner) cols.push({ k: "owner", label: "Status", cls: "st", hide: opts.ownerHide ? "s" : undefined, sort: opts.ownerSort, html: opts.owner });
     // the market, when the page loaded it (value.js market): ESPN's rank and what players go for in real ESPN auctions
@@ -657,8 +658,8 @@
         html: (p) => { const v = statCell(sport, p, c); return v == null ? `<span class="ps">-</span>` : small(p) ? `<span class="ps" title="Small sample: too little volume to rank">${c.fmt(v)}</span>` : v === 0 && !c.fpts && !c.fpg ? `<span class="zero">${c.fmt(v)}</span>` : c.fmt(v); } });
     }
     // the draft room's All view in football: the season's key stats as one line, instead of a wide empty name column
-    if ((compact || lineAll) && opts.stats !== false && sport.statView !== "proj" && statSet(sport) === "std" && (sport.key === "nfl" || sport.key === "cfb"))
-      cols.push({ k: "fbl", label: sport.statView === "prev" ? `${sport.data.prev}` : "Season", td: "fbl-c", hide: "s", title: "His key stats at his position", html: (p) => fbLine(sport, p) });
+    if ((compact || lineAll) && opts.stats !== false && (sport.statView !== "proj" || hasProj(sport)) && statSet(sport) === "std" && (sport.key === "nfl" || sport.key === "cfb"))
+      cols.push({ k: "fbl", label: sport.statView === "prev" ? `${sport.data.prev}` : sport.statView === "proj" ? "Projected" : "Season", td: "fbl-c", hide: "s", title: "His key stats at his position", html: (p) => fbLine(sport, p) });
     if (opts.actions) cols.push({ k: "act", label: '<span class="sr">Actions</span>', raw: true, cls: "r act", html: opts.actions });
     return (opts.lead || []).concat(cols);
   }
