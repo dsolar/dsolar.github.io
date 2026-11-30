@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   // ESPN market data (ranks, ADP, auction prices) exists for these sports only: tools/market_pull.py
-  const MARKET_SPORTS = new Set(["nfl", "nba", "mlb"]);
+  const MARKET_SPORTS = new Set(["nfl", "nba", "mlb", "nhl"]);
   const { sports: S, value: V, draft: F, league: G, season: Z, ui: U, cloud: C } = window.FK;
   const { esc, $ } = U;
   const theme = U.theme("fk-lab");

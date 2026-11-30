@@ -30,7 +30,7 @@ UA = "Mozilla/5.0 (compatible; davidsolar-draftlab/1.0; +https://davidsolar.dev/
 NOW = datetime.now(timezone.utc).isoformat(timespec="seconds")
 ESPN = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/{game}/seasons/{season}/segments/0/leaguedefaults/3?view=kona_player_info"
 # each sport's ESPN game, the seasons to try (the newest first), and the rank type to sort by
-GAMES = {"nfl": ("ffl", (2026,), "PPR"), "nba": ("fba", (2027,), "STANDARD"), "mlb": ("flb", (2027,), "STANDARD")}   # last season's ranks go stale once it ends
+GAMES = {"nfl": ("ffl", (2026,), "PPR"), "nba": ("fba", (2027,), "STANDARD"), "mlb": ("flb", (2027,), "STANDARD"), "nhl": ("fhl", (2027,), "STANDARD")}   # last season's ranks go stale once it ends
 DP_IDS = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv"
 SLEEPER_TRENDING = "https://api.sleeper.app/v1/players/nfl/trending/add?lookback_hours=24&limit=100"
 # FantasyPros expert consensus: rest of season while a sport is playing, the draft rankings otherwise. Each page's
@@ -45,7 +45,8 @@ DP_FP = "fantasypros_id"
 # ESPN's default position ids
 POS = {"nfl": {1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "DEF"},
        "nba": {1: "PG", 2: "SG", 3: "SF", 4: "PF", 5: "C"},
-       "mlb": {1: "SP", 2: "C", 3: "1B", 4: "2B", 5: "3B", 6: "SS", 7: "OF", 8: "OF", 9: "OF", 10: "UT", 11: "RP"}}
+       "mlb": {1: "SP", 2: "C", 3: "1B", 4: "2B", 5: "3B", 6: "SS", 7: "OF", 8: "OF", 9: "OF", 10: "UT", 11: "RP"},
+       "nhl": {1: "C", 2: "LW", 3: "RW", 4: "D", 5: "G"}}
 
 
 def fetch(url, headers=None, accept="application/json"):
@@ -104,7 +105,7 @@ def fantasypros(sport, find):
     """{kit id: {rank type: consensus rank}} from FantasyPros, and how many experts' pages loaded."""
     xw = to_sleeper(DP_FP) if sport == "nfl" else {}
     out, n = {}, 0
-    for kind, page in FP_PAGES[sport].items():
+    for kind, page in FP_PAGES.get(sport, {}).items():
         try:
             m = re.search(r"ecrData\s*=\s*(\{.*?\});", fetch(FP + page), re.S)
             rows = json.loads(m.group(1)).get("players", []) if m else []
@@ -208,7 +209,7 @@ def build(sport):
     old = load(os.path.join(OUT, f"market-{sport}.json")) or {}
     status = dict(old.get("status") or {})
     fields = {"espn": ("r", "a", "adp", "aav", "own"), "fp": ("fp",), "tr": ("tr",)}
-    ok = {"espn": bool(rows), "fp": bool(pages), "tr": bool(tr) if sport == "nfl" else None}
+    ok = {"espn": bool(rows), "fp": bool(pages) if sport in FP_PAGES else None, "tr": bool(tr) if sport == "nfl" else None}
     for src, good in ok.items():
         if good is None:
             continue
@@ -224,7 +225,7 @@ def build(sport):
                 out.setdefault(pid, {"r": {}, "a": {}}).update(vals); n += 1
         if n:
             print(f"  {src}: failed today, kept the last numbers for {n} players")
-    fp_kind = FP_KIND[sport] if pages else old.get("fp")
+    fp_kind = FP_KIND.get(sport) if pages else old.get("fp")
     print(f"  matched {len(out)} of the kit's {len(pool)} players")
     with open(os.path.join(OUT, f"market-{sport}.json"), "w", encoding="utf-8") as f:
         json.dump({"sport": sport, "updated": NOW, "source": ", ".join(x for x in [f"ESPN fantasy ({season})" if season else "", "FantasyPros consensus" if fp_kind else "", "FantasyCalc trades" if sport == "nfl" else "", "Sleeper trending adds" if sport == "nfl" else ""] if x),
@@ -233,7 +234,7 @@ def build(sport):
 
 
 if __name__ == "__main__":
-    for s in ("nfl", "nba", "mlb"):
+    for s in ("nfl", "nba", "mlb", "nhl"):
         try:
             build(s)
         except Exception as e:

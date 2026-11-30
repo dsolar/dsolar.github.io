@@ -934,14 +934,14 @@
       mk.r && !shown.has("ESPN rank") && ["ESPN rank", `#${mk.r}`, null, "ESPN's rank for this kind of scoring"],
       mk.adp && !ros && ["ADP", mk.adp.toFixed(1), null, "Average draft position in ESPN leagues"],
       mk.tr && ["Trade value", `#${mk.tr}`, null, "His rank by FantasyCalc's values from real trades this season"],
-      mk.own != null && ["Rostered", `${mk.own >= 99.95 ? "100" : mk.own.toFixed(mk.own >= 10 ? 0 : 1)}%`, null, "Share of ESPN leagues with him on a roster"],
+      mk.own != null && ["Rostered, ESPN", `${mk.own >= 99.95 ? "100" : mk.own.toFixed(mk.own >= 10 ? 0 : 1)}%`, null, "Share of ESPN leagues with him on a roster"],
       mk.add && ["Adds, last day", k(mk.add), null, "Sleeper leagues that picked him up in the last 24 hours"],
       p.cons && ["Dynasty consensus", `#${p.cons}`, null, "His place in outside dynasty rankings (FantasyPros, FantasyCalc)"],
       p.dyn != null && Math.abs(p.dyn - 1) >= 0.03 && ["Age outlook", `${p.dyn > 1 ? "↑" : "↓"} ${p.dyn.toFixed(2)}`, null, "How age moves his value over the next five seasons: above 1 he's still climbing, below 1 he's fading"]
     ].filter(Boolean);
-    // baseball has no ESPN roster share right now: Yahoo's % rostered (data/own-mlb.json, pulled daily) fills in once
-    // the card is open (fillYahooOwn). A box with nothing else in it stays hidden until it does.
-    const yown = sport.key === "mlb" && mk.own == null && opts.yahooOwn !== false && /^\d+$/.test(String(p.id)) ? `<span class="pc-trk" data-yown="${esc(p.id)}" hidden></span>` : "";
+    // Yahoo's % rostered and its change over the week (data/own-<sport>.json, pulled daily for the pro sports) fills in
+    // once the card is open (fillYahooOwn). A box with nothing else in it stays hidden until it does.
+    const yown = YOWN.has(sport.key) && opts.yahooOwn !== false && p.id != null && !String(p.id).includes(":") ? `<span class="pc-trk" data-yown="${esc(p.id)}" data-ys="${sport.key}" hidden></span>` : "";
     return chips.length || yown ? `<div class="pc-line pc-trackrow pc-mkt"${chips.length ? "" : " hidden"}><div class="pc-trkh"><span class="ps"${m.source ? ` title="${esc(m.source)}"` : ""}><b>Market</b></span></div><div class="pc-trks">${chips.map(trkChip).join("")}${yown}</div></div>` : "";
   }
   // A prospect (sports.js prospects: p.pro, his rank on the board p.prk, and for baseball FanGraphs' FV, ETA and level)
@@ -1066,11 +1066,12 @@
   // The NBA's contracts, from the cap sheet Hard Cap uses (data/contracts-nba.json: { season, year, cap, players: { id:
   // [this season's salary, next, ...] } }). A Hard Cap league's card already carries his run (p.sals); any other card
   // loads the file the first time it's asked for.
-  // Yahoo's % rostered on a baseball card: today's share and the change over the last week
-  let yOwn = null;
+  // Yahoo's % rostered on a pro player's card: today's share and the change over the last week
+  const YOWN = new Set(["mlb", "nfl", "nba", "nhl"]), yOwn = {};
   function fillYahooOwn(root) {
     $$("[data-yown]", root).forEach((el) => {
-      (yOwn = yOwn || getJson("/fantasy-kit/data/own-mlb.json")).then((f) => {
+      const k = el.dataset.ys;
+      (yOwn[k] = yOwn[k] || getJson(`/fantasy-kit/data/own-${k}.json`)).then((f) => {
         if (!el.isConnected) return;
         const row = (f && f.players && f.players[el.dataset.yown]) || [], cur = row[row.length - 1];
         el.removeAttribute("data-yown");

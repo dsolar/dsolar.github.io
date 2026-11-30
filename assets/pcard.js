@@ -162,7 +162,7 @@
   // there), only when one player in the pool has that name. The numbers are the draft market's, for the sports that
   // have a market file (market-<sport>.json: ESPN's average draft position and roster share, FantasyPros' rank).
   // Both files load the first time a card asks, and are kept for the visit.
-  var FAN = { index: null, market: {} }, MARKET = { nba: 1, nfl: 1, mlb: 1 };
+  var FAN = { index: null, market: {} }, MARKET = { nba: 1, nfl: 1, mlb: 1, nhl: 1 };
   var nkey = function (s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g, "").replace(/[^a-z]/g, ""); };
   var getJson = function (url) { return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
   function fanIndex() {
