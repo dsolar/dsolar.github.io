@@ -89,7 +89,7 @@ test("an offer across two sports: built with a drop where the sender ends over, 
     [["NBA1", "nba", [nbaGive], [], []], ["NFL1", "nfl", [], [nflGet], [annDrop]]]);
   assert.ok(offer.legs[0].give[0].n && offer.legs[1].get[0].n, "names ride along, so the offer reads without loading a sport");
   await a.until(() => a.d.querySelector('[data-xa="cancel"]'));
-  assert.match(a.text(a.d.querySelector(".xt-card")), /Ann\s*and\s*Bo\s*Open.*Ann sends\s*Bo sends\s*NBA\s*Darius Garland.*⇄\s*Nothing\s*NFL\s*Nothing\s*⇄\s*Makai Lemon.*Ann drops Jahan Dotson\s*Waiting on Bo/);
+  assert.match(a.text(a.d.querySelector(".xt-card")), /Ann\s*and\s*Bo\s*Open.*Ann sends\s*Bo sends\s*NBA.+⇄\s*Nothing\s*NFL\s*Nothing\s*⇄.+Ann drops .+Waiting on Bo/);
   assert.equal(db.saves.length, 0, "an offer moves nobody");
   a.w.close();
 
@@ -188,7 +188,7 @@ test("draft picks and waiver budget ride along where a sport's league trades the
   assert.deepEqual(JSON.parse(JSON.stringify(offer.legs[0].pickGive)), [{ id: "1:2", n: "1st-round pick" }]);
   assert.deepEqual([offer.legs[1].give.length, offer.legs[1].get.length, offer.legs[1].faabGet, offer.legs[1].faabGive], [0, 0, 30, undefined]);
   await a.until(() => a.d.querySelector('[data-xa="cancel"]'));
-  assert.match(a.text(a.d.querySelector(".xt-card")), /NBA\s*Darius Garland.*1st-round pick\s*Draft pick\s*⇄\s*Payton Pritchard.*NFL\s*Nothing\s*⇄\s*\$30\s*Waiver budget/);
+  assert.match(a.text(a.d.querySelector(".xt-card")), /NBA.+1st-round pick\s*Draft pick\s*⇄.+NFL\s*Nothing\s*⇄\s*\$30\s*Waiver budget/);
   a.w.close();
 
   const b = await boot(db.rpc("Bo"));

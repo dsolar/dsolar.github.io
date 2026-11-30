@@ -709,10 +709,12 @@
   // Next season's draft: the same teams, rules and scoring, worst-to-first order, keepers already on the board.
   function nextDraft(L, ctx, sport, picks, o = {}) {
     const D0 = L.draft || {}, now = o.now || Date.now(), n = L.teams.length;
-    // the commissioner's order (L.nextOrder, round 1 first to last: a lottery, say), or worst to first
+    // the commissioner's order (L.nextOrder, round 1 first to last: a lottery, say), or worst to first by where each
+    // team finished: the playoffs decide the top places (the champion picks last), the standings the rest
     const want = L.nextOrder || (L.next && L.next.order);
     const set = Array.isArray(want) && want.length === n && new Set(want).size === n ? want.slice() : null;
-    const order = set || standings(L).map((r) => r.team).reverse();
+    const placed = summary(L).standings.slice().sort((a, b) => (b.place || 0) - (a.place || 0)).map((r) => r.team);
+    const order = set || (placed.length === n ? placed : standings(L).map((r) => r.team).reverse());
     if (L.settings.dynasty) return rookieDraft(L, ctx, sport, order, o);
     const hcNext = nextHardCap(L, ctx, null);
     // prospect rounds come back each season: taxi prospects carry over in them (each costs one of his team's prospect

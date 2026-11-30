@@ -1796,7 +1796,7 @@
         if (L.settings.deadline && L.settings.trades !== false) deadline = G.weekStart(L, L.settings.deadline) + WK;
         draft = D && D.done ? `Drafted ${dayFmt(D.done)}` : "Drafted";
         // over: next season starts from the league's page (a rookie draft in a dynasty, keepers first in a keeper league)
-        if (L.week > total) choice = { link: `/fantasy/league/?id=${encodeURIComponent(m.id)}#league`, label: "Start next season", note: `Season over. ${clubKind(v) === "dynasty" ? "Rosters carry over; next comes a 3-round rookie draft, set for just before the real season." : clubKind(v) === "keeper" ? "Keepers come first, then the draft, set for just before the real season." : "Next season's draft is set for just before the real season."}` };
+        if (L.week > total) choice = { link: `/fantasy/league/?id=${encodeURIComponent(m.id)}#league`, label: "Start next season", note: `Season over. ${clubKind(v) === "dynasty" ? "Rosters carry over; next comes a 3-round rookie draft, set for just before the real season. Until you start it, rosters keep trading, across sports too; after, trades move to the rookie draft room." : clubKind(v) === "keeper" ? "Keepers come first, then the draft, set for just before the real season." : "Next season's draft is set for just before the real season."}` };
       } else if (D) {
         const plan = clubPlan(m.sport, s, now), po = poWeeks(s);
         draft = D.phase === "live" ? "Drafting now" : D.startAt ? `Draft ${new Date(D.startAt).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: new Date(D.startAt).getFullYear() !== new Date(now).getFullYear() ? "numeric" : undefined, hour: "numeric", minute: "2-digit" }).replace(":00", "")}` : "No draft time set";
