@@ -111,6 +111,8 @@
     if (rent && D.season && D.season.rental) settings.rental = D.season.rental;
     const lg = G.create({ sport, draft: D, name: nameOf(sportKey, fmt), season: data.season + (cal.replay ? " replay" : ""), now: start, start, scoring: D.scoring, settings });
     lg.demo = 2;
+    // a rental demo plays your seat too until you arrive, so your team shows live deals, not a roster that ran dry
+    if (rent) lg.autoMe = true;
     lg.teams.forEach((t, i) => (t.color = [0, 1, 2, 3, 4, 5, 6, 7, 11, 9, 8, 10][i % 12]));
     return lg;
   }
@@ -119,6 +121,8 @@
   function catchUp() {
     const ctx = ctxOf();
     let moved = false;
+    const auto = L.autoMe && L.teams[0].owner, owner = auto ? L.teams[0].owner : null;
+    if (auto) L.teams[0].owner = null;
     // guillotine bots bid on the chopped roster early in the week, before the midweek waiver run; rental bots on the
     // players whose deals just ended
     const bids = () => {
@@ -140,6 +144,7 @@
       moved = true;
     }
     bids();
+    if (auto) { L.teams[0].owner = owner; delete L.autoMe; }
     G.tick(L, ctx, Date.now());
     save();
   }

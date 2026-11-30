@@ -1706,6 +1706,44 @@
       const mm = (x) => (Math.abs(room) < 10e6 && Math.abs(x) >= 100e6 ? `$${(x / 1e6).toFixed(1)}M` : S.money(x));
       return `<div class="pkd-money hc-bar${room < 0 ? " over" : ""}"><span><b>${mm(pay)}</b> of the ${mm(h.line)} line</span><span>${room < 0 ? `<b class="loss">${S.money(-room)} over</b>: no adds until you're back under` : `${S.money(room)} room`}</span>${exp.length ? `<span class="ps">${exp.length} contract${exp.length === 1 ? "" : "s"} expiring this season${L().settings.dynasty ? ": re-sign or let go when it ends" : ""}</span>` : ""}</div>`;
     }
+    /* A rental league: your rentals, scarcest first, and this week's call. The call is the bots' own rule (G.rentalSits):
+       a rental with fewer starts left than weeks is scarce, and you sit the scarcest while your lineup without them still
+       projects ahead of the team you play. Rentals leaving soon wear the gold chip. */
+    function rentCard(id, w, lu, game, locked) {
+      if (!L().settings.rental || !isMe(id) || over() || G.offseason(L())) return "";
+      const ps = L().rosters[id].map((x) => ctx.byId[x]).filter((p) => p && G.leaseLeft(L(), p.id));
+      if (!ps.length) return "";
+      const left = G.totalWeeks(L()) - w + 1, playoffs = w > L().settings.weeks;
+      const lfOf = (p) => G.leaseLeft(L(), p.id, w), wks = (lf) => (lf.weeks != null ? lf.weeks : left);
+      const ratio = (p) => { const lf = lfOf(p); return lf.starts / Math.max(1, wks(lf)); };
+      ps.sort((a, b) => ratio(a) - ratio(b) || (b.v || 0) - (a.v || 0));
+      const scarce = ps.filter((p) => { const lf = lfOf(p); return lf.starts < wks(lf); });
+      const opp = game ? T(game.a === id ? game.b : game.a).name : null;
+      const names = (xs) => { const n = xs.map((p) => `<b>${esc(p.n)}</b>`); return n.length < 2 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`; };
+      const inLu = new Set(lu.filter(Boolean));
+      const sit = !playoffs && opp ? G.rentalSits(L(), ctx, id, w) : [];
+      const sitPs = sit.map((x) => ctx.byId[x]).filter(Boolean), starting = sitPs.filter((p) => inLu.has(p.id));
+      let call, btn = "";
+      if (playoffs) call = `Playoffs: every start goes${L().settings.rental.playoffs === "stop" ? ", and the clocks are stopped" : ""}. Play your best lineup.`;
+      else if (!opp) call = "No game this week, so there's nothing to save starts for.";
+      else if (sitPs.length) {
+        call = `You project ahead of ${esc(opp)} without ${names(sitPs)}. Sit ${sitPs.length === 1 ? "him" : "them"} this week to save ${sitPs.length === 1 ? "his starts" : "their starts"} for a week you need ${sitPs.length === 1 ? "him" : "them"}.`;
+        if (!starting.length) call += ` ${sitPs.length === 1 ? "He's" : "They're"} already on your bench.`;
+        else if (!locked && !G.daily(L())) btn = `<button type="button" class="btn sm go" data-rentsit="${esc(sit.join(","))}">Sit ${sitPs.length === 1 ? "him" : "them"}</button>`;
+        else if (G.daily(L())) call += " Keep them out of your lineup every day this week: a start counts once if he plays any day.";
+      } else if (scarce.length) call = `Start your rentals: without ${names(scarce.slice(0, 2))} you don't project ahead of ${esc(opp)}.`;
+      else call = "Every rental has a start for each week he has left, so play them all.";
+      const row = (p) => {
+        const lf = lfOf(p), tight = lf.starts < wks(lf);
+        const note = sit.includes(p.id) ? (inLu.has(p.id) ? `<span class="tag">Sit</span>` : `<span class="ps">Saved</span>`) : !inLu.has(p.id) ? `<span class="ps">Bench</span>` : tight ? `<span class="ps">Scarce</span>` : "";
+        return `<li style="grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 16px"><span data-player="${esc(p.id)}" style="cursor:pointer;min-width:0">${pname(sport, p, "")}</span><span class="rent-r">${dealTag(p).trim()}${note}</span></li>`;
+      };
+      const soon = ps.filter((p) => { const lf = lfOf(p); return lf.starts <= 1 || (lf.weeks != null && lf.weeks <= 1 && !lf.toEnd); }).length;
+      return `<div class="card rent-card"><div class="mod-h"><h2>Your rentals</h2><span class="ps">${ps.length} on deals${soon ? `, ${soon} leaving soon` : ""}</span><a href="#league/rules">Rules</a></div>
+        <div class="alert rent-call"><span>${call}</span>${btn}</div>
+        <ul class="feed">${ps.map(row).join("")}</ul>
+        <p class="ps" style="padding:0 16px 12px">A start counts when a week ends with him in your lineup. When his starts or his clock run out, he goes back on waivers.</p></div>`;
+    }
     function rosterPage(arg) {
       const id = arg !== "" && arg != null && L().teams[+arg] ? +arg : me() != null ? me() : 0;
       if (arg !== "" && arg != null && !L().teams[+arg]) badLink(`There's no team ${arg} in this league, so here's ${isMe(id) ? "yours" : T(id).name}.`);
@@ -1890,6 +1928,7 @@
         ${moving ? `<div class="movebar" role="status"><span>Moving <b>${esc(moving.n)}</b>. Pick a highlighted spot${movingSlot >= 0 ? ", or swap with a bench player" : ""}.</span><span class="grow"></span>${movingSlot >= 0 ? `<button class="btn sm" data-here="BN">To bench</button>` : ""}<button class="btn sm" data-move="">Cancel</button></div>` : ""}
         ${gl() && !alive ? `<div class="banner loss"><b>Chopped in week ${(L().chopped.find((c) => c.team === id) || {}).week}.</b> <span class="muted">This roster went back on waivers.</span></div>` : ""}
         ${mine && L().settings.frozen && L().heist && L().rosters[id].length < G.maxRoster(L()) && !over() ? `<div class="alert"><span>A steal left a spot open in your lineup. Pick up a free agent for it before his game starts: he scores normal points.</span><a class="btn sm go" href="#players/fa">Free agents</a></div>` : ""}
+        ${rentCard(id, w, lu, game, locked)}
         ${claims.length ? `<div class="card"><div class="mod-h"><h2>Pending waiver claims</h2><span class="ps">${esc(claimsRun())}</span><a href="#players/claims">All claims</a></div>${claimList(claims)}</div>` : ""}
         ${groupedTables()}
         ${mine ? `<p class="ps">${bb() ? "Best ball: there's no lineup to set. Each week your best possible lineup scores, picked from what your players actually did." : !alive ? "" : G.offseason(L()) ? "Between seasons your roster stays open: drag a player or tap his slot to move him, and bring players off IR. Nothing counts until next season." : locked ? "This week is locked." : w === L().week && frac(w) > 0 ? `Drag a player onto a slot, or tap a slot, to move him. ${L().kick ? (S.football(sport) ? "Players lock when their game kicks off." : "Players lock for the week when their team's first game starts.") : `${weekLabel(w)} is under way; in this demo a change counts for the whole week.`} Starters left empty score nothing.` : `Drag a player onto a slot, or tap a slot, to move him. ${L().settings.real ? (S.football(sport) ? "Each player locks when his game kicks off" : "Each player locks for the week when his team's first game starts") : `${weekLabel(w)} lineups lock when it starts`}, and starters left empty score nothing.`}${irMax && alive ? " Drag a player who's out onto injured reserve to open a spot; IR spots don't count against your roster." : ""}${txMax && alive ? " Neither do taxi spots: stash rookies there, and promote one when he's ready to play. A promotion is for good." : ""}</p>` : ""}</div>`;
@@ -3611,7 +3650,7 @@
       if (tone) { stories.set("tone", tone.dataset.storyTone === "banter" ? "banter" : "straight"); render(); return; }
       const mb = e.target.closest("[data-more]");
       if (mb) { ui.plimit = (ui.plimit || 250) + 250; render(); return; }
-      const b = e.target.closest("[data-ctsave],[data-ctinv],[data-ctall],[data-day],[data-tssort],[data-tfmode],[data-tfprop],[data-dview],[data-rview],[data-rspan],[data-prange],[data-pflag],[data-pfopen],[data-txmore],[data-tr-rival],[data-rematch],[data-pyo],[data-ladder],[data-deal],[data-mgr],[data-editprofile],[data-unblock],[data-editteam],[data-toir],[data-activate],[data-totaxi],[data-promote],[data-bite],[data-swapb],[data-add],[data-drop],[data-trade],[data-move],[data-here],[data-optimize],[data-week],[data-watch],[data-unclaim],[data-editclaim],[data-cup],[data-cdown],[data-sbweek],[data-mweek],[data-mday],[data-nkind],[data-nmore],[data-trwin],[data-trsl],[data-mbtab],[data-statview],[data-statset],[data-autostart],[data-txf],[data-fpos],[data-tr-accept],[data-tr-reject],[data-tr-counter],[data-tr-cancel],[data-tr-ok],[data-tr-veto],[data-tr-cmveto],[data-copyfinal],[data-rcweek],[data-copyrecap],[data-sharerecap],th[data-sort]");
+      const b = e.target.closest("[data-ctsave],[data-ctinv],[data-ctall],[data-day],[data-tssort],[data-tfmode],[data-tfprop],[data-dview],[data-rview],[data-rspan],[data-prange],[data-pflag],[data-pfopen],[data-txmore],[data-tr-rival],[data-rematch],[data-pyo],[data-ladder],[data-deal],[data-mgr],[data-editprofile],[data-unblock],[data-editteam],[data-toir],[data-activate],[data-totaxi],[data-promote],[data-bite],[data-swapb],[data-add],[data-drop],[data-trade],[data-move],[data-here],[data-optimize],[data-rentsit],[data-week],[data-watch],[data-unclaim],[data-editclaim],[data-cup],[data-cdown],[data-sbweek],[data-mweek],[data-mday],[data-nkind],[data-nmore],[data-trwin],[data-trsl],[data-mbtab],[data-statview],[data-statset],[data-autostart],[data-txf],[data-fpos],[data-tr-accept],[data-tr-reject],[data-tr-counter],[data-tr-cancel],[data-tr-ok],[data-tr-veto],[data-tr-cmveto],[data-copyfinal],[data-rcweek],[data-copyrecap],[data-sharerecap],th[data-sort]");
       if (b) {
         e.preventDefault(); e.stopPropagation();
         const d = b.dataset, mid = me();
@@ -3655,6 +3694,11 @@
         else if (d.trade !== undefined && b.hasAttribute("data-trade")) openTrade(d.trade === "" ? null : +d.trade, d.want || null);
         else if (d.move !== undefined && b.hasAttribute("data-move")) { ui.moving = d.move || null; render(); }
         else if (d.here !== undefined && b.hasAttribute("data-here")) { const w = ui.week && ui.week >= L().week ? ui.week : curWeek(); const pid = ui.moving; ui.moving = null; act(() => G.move(L(), ctx, mid, w, pid, d.here === "BN" ? "BN" : +d.here, now(), rosterDay(w))); }
+        else if (d.rentsit) {
+          // the rentals call: your best lineup without the rentals it says to sit
+          const w = ui.week && ui.week >= L().week ? ui.week : curWeek(), out = new Set(d.rentsit.split(","));
+          act(() => G.setLineup(L(), ctx, mid, w, G.bestLineup(L(), ctx, mid, w, now(), { only: (p) => !out.has(p.id) }), now()), out.size === 1 ? "Benched. His start is saved." : "Benched. Their starts are saved.");
+        }
         else if (b.hasAttribute("data-optimize")) {
           const w = ui.week && ui.week >= L().week ? ui.week : curWeek(), active = b.dataset.optimize === "active";
           // daily lineups: a game that day (Yahoo's Start Active Players); weekly: a game this week
