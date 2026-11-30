@@ -31,7 +31,9 @@ test("Up next follows the calendar through the year", async () => {
     ["2027-03-15", "March Madness bracket"],         // the field is out
     ["2027-03-17", "March Madness bracket"],         // during the Opening Round, before the lock
     ["2027-03-20", null],                            // the tournament is on: nothing new to start
-    ["2027-06-15", null],                            // summer
+    ["2027-04-10", null],                            // April: nothing opens
+    ["2027-05-15", "Roland Garros Slam draft"],      // the two weeks before each Slam
+    ["2027-06-15", "Wimbledon Slam draft"],
     ["2027-08-15", "NFL survivor"],                  // the next NFL season
   ];
   for (const [day, title] of want) {

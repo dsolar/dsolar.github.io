@@ -9,7 +9,8 @@ const at = (d) => Date.parse(d + "T17:00:00Z");
 test("the shared calendar: what's open on a few days, in the order a nudge picks from", () => {
   assert.deepEqual(P.upNextAt(at("2026-12-10")).map((u) => u.key), ["bowls", "cfpo"]);
   assert.deepEqual(P.upNextAt(at("2027-03-15")).map((u) => u.key), ["bracket", "survivor", "five", "mmff"]);
-  assert.deepEqual(P.upNextAt(at("2027-06-15")), []);
+  assert.deepEqual(P.upNextAt(at("2027-04-10")), []);
+  assert.deepEqual(P.upNextAt(at("2027-06-15")).map((u) => u.key), ["slam"]);   // a Slam draft: a wins pool, which the nudge leaves alone
   // every window ends after it starts, and names a game the Pools page has
   const pools = src("fantasy-kit/pools.js");
   for (const u of P.UP_NEXT) { assert.ok(P.day0(u.until) > P.day0(u.from), `${u.key} ${u.from}`); assert.match(pools, new RegExp(`key: "${u.key}"`)); }

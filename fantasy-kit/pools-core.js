@@ -1063,7 +1063,10 @@
     mmOpen: "2027-03-16", mmR64: "2027-03-18",
     // next NFL season: expected, the Thursday after Labor Day. The league sets it in May: check it then.
     nflNext: "2027-09-09",
+    // the four Slams' main draws (the ATP's 2027 calendar), for the tennis Slam draft (tools/tennis_slam.py has the same)
+    ao: "2027-01-17", aoEnd: "2027-01-31", rg: "2027-05-23", rgEnd: "2027-06-06", wim: "2027-06-28", wimEnd: "2027-07-11", uso: "2027-08-29", usoEnd: "2027-09-12",
   };
+  var SLAMS = [["Australian Open", CAL.ao, CAL.aoEnd], ["Roland Garros", CAL.rg, CAL.rgEnd], ["Wimbledon", CAL.wim, CAL.wimEnd], ["US Open", CAL.uso, CAL.usoEnd]];
   function day0(d) { return Date.parse(d + "T05:00:00Z"); }
   function shortDate(d) { return new Date(day0(d) + 12 * 3600e3).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }); }
 
@@ -1088,6 +1091,11 @@
     { key: "wins", from: "2027-08-01", until: CAL.nflNext, title: "NFL wins pool", text: "Draft real teams before week 1 in early September and ride their wins all season." },
     { key: "oscars", from: "2027-02-15", until: "2027-03-15", title: "Oscars ballot", text: "The Oscars are " + shortDate(CAL.oscars) + ". Make a ballot pool for your watch party: every category, and it locks when the show starts." },
   ];
+  // each Slam: the two weeks before its main draw, after everything else on the calendar
+  SLAMS.forEach(function (x) {
+    UP_NEXT.push({ key: "slam", from: new Date(day0(x[1]) - 14 * 864e5 + 12 * 3600e3).toISOString().slice(0, 10), until: x[1], title: x[0] + " Slam draft",
+      text: "The " + x[0] + " starts " + shortDate(x[1]) + ". Its draw comes out a few days before: draft the men's and women's draws once it's out." });
+  });
   function upNextAt(now) { return UP_NEXT.filter(function (x) { return now >= day0(x.from) && now < day0(x.until); }); }
 
   var api = { PTS: PTS, ROUNDS: ROUNDS, MIN_SEEDS: MIN_SEEDS, days: days, field: field, seedOf: seedOf, survivor: survivor, choices: choices, five: five, fiveCheck: fiveCheck, xPts: xPts, winProb: winProb, NFL_LAST: NFL_LAST, nflWeeks: nflWeeks, nfl: nfl, nflChoices: nflChoices, lineProb: lineProb, normCdf: normCdf,
@@ -1096,7 +1104,7 @@
     props: props, propsAnswer: propsAnswer, propsAuto: propsAuto, propsGame: propsGame, propsConf: propsConf,
     OSC_NOMS: OSC_NOMS, oscars: oscars, oscarsWin: oscarsWin,
     MMFF_SLOTS: MMFF_SLOTS, mmffSlots: mmffSlots, MMFF_PTS: MMFF_PTS, MMFF_ROUND: MMFF_ROUND, mmffPoints: mmffPoints, mmff: mmff,
-    CAL: CAL, day0: day0, shortDate: shortDate, UP_NEXT: UP_NEXT, upNextAt: upNextAt };
+    CAL: CAL, day0: day0, shortDate: shortDate, UP_NEXT: UP_NEXT, upNextAt: upNextAt, SLAMS: SLAMS };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.FK = root.FK || {}; root.FK.pools = api; }
 })(typeof window !== "undefined" ? window : this);

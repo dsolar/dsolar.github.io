@@ -12,7 +12,7 @@
   const params = new URLSearchParams(location.search);
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const KIND = { nfl: "Survivor", nflpo: "Playoff bracket", cfpo: "Playoff bracket", nflff: "Playoff fantasy", bowls: "Bowl pick'em", survivor: "Survivor", five: "5 teams", squares: "Super Bowl squares", bracket: "Bracket", props: "Prop sheet", oscars: "Oscars ballot", mmff: "Tournament fantasy" };
-  const SPORT = { nfl: "NFL", nflpo: "NFL", cfpo: "College football", nflff: "NFL", squares: "NFL", props: "NFL", bowls: "College football", survivor: "March Madness", five: "March Madness", bracket: "March Madness", oscars: "Oscars", mmff: "March Madness" };
+  const SPORT = { slam: "Tennis", nfl: "NFL", nflpo: "NFL", cfpo: "College football", nflff: "NFL", squares: "NFL", props: "NFL", bowls: "College football", survivor: "March Madness", five: "March Madness", bracket: "March Madness", oscars: "Oscars", mmff: "March Madness" };
   const kindName = (k) => k === "cfpo" ? "College Football Playoff bracket" : k === "squares" ? "Super Bowl squares" : k === "props" ? "Super Bowl prop sheet" : k === "oscars" ? "Oscars ballot" : k === "mmff" ? "March Madness fantasy" : `${SPORT[k] || ""} ${(KIND[k] || "").toLowerCase()}`.trim();
   const ET = { timeZone: "America/New_York" };
   /* Each game has its own address, /pools/<slug>/ (pages written by tools/pools_pages.py, each a copy of this page with
@@ -97,7 +97,11 @@
   const CHIP_ART = `<svg class="pl-art chip-art" viewBox="0 0 240 180" aria-hidden="true"><g stroke-width="3">${[[32, 98], [74, 86], [118, 80], [162, 86], [204, 98]].map(([x, y], i) => `<g transform="translate(${x} ${y})"><circle r="25" fill="${i % 2 ? "var(--fv-lime,#C6F432)" : "#fff"}" fill-opacity=".9"/><circle r="25" fill="none" stroke="#1E1238" stroke-dasharray="8 7" opacity=".55"/><circle r="16" fill="none" stroke="#1E1238" opacity=".5"/><text y="7" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="21" fill="#1E1238">${[1, 4, 6, 11, 3][i]}</text></g>`).join("")}</g></svg>`;
   const CARDS_ART = `<svg class="pl-art cards-art" viewBox="0 0 240 180" aria-hidden="true">${[["QB", "#E5484D", -10, 52], ["RB", "#12A594", 0, 122], ["WR", "#3E63DD", 10, 192]].map(([t, c, r, x]) => `<g transform="translate(${x} 92) rotate(${r})"><rect x="-34" y="-48" width="68" height="96" rx="7" fill="#0E1A2B" stroke="#8FD3FF" stroke-opacity=".55" stroke-width="2"/><rect x="-26" y="-40" width="52" height="54" rx="4" fill="${c}" fill-opacity=".85"/><circle cx="0" cy="-18" r="11" fill="#0E1A2B" fill-opacity=".45"/><path d="M-17 14a17 13 0 0 1 34 0" fill="#0E1A2B" fill-opacity=".45"/><text y="36" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="17" fill="#fff">${t}</text></g>`).join("")}</svg>`;
   const artOf = (k) => (k === "oscars" ? OSC_ART : k === "bowls" ? BOWL_ART : k === "squares" ? GRID_ART : k === "props" ? SLIP_ART : k === "mmff" ? COURT_ART : k === "survivor" || k === "nfl" ? STRIKE_ART : k === "five" ? CHIP_ART : k === "nflff" ? CARDS_ART : k === "nfl" || k === "bowls" || k === "squares" ? GOAL_ART : BRACKET_ART);
-  const rulesHtml = (kind) => kind === "squares" ? `<ul class="pl-rules">
+  const rulesHtml = (kind) => kind === "slam" ? `<ul class="pl-rules">
+      <li>Friends <b>snake-draft players</b> from the men's and women's singles draws at a Grand Slam. Every entry gets the same number.</li>
+      <li><b>Every match won counts</b>: a champion wins 7. The most combined main-draw wins takes it, and fewer losses breaks a tie.</li>
+      <li>Draft <b>once the draw is out</b>, a few days before the main draw starts. No clock: whoever is up picks on their own time.</li></ul>`
+    : kind === "squares" ? `<ul class="pl-rules">
       <li>A <b>10 by 10 board</b>: the AFC champion across the top, the NFC champion down the side. Tap a square to claim it.</li>
       <li>The pool's owner sets how many squares each person can take, and can put names on squares for people without an account.</li>
       <li>The <b>numbers are drawn at random</b> once the owner says so, or half an hour before kickoff, and the board locks.</li>
@@ -185,7 +189,7 @@
   const nflSeason = () => { const m = new Date().getMonth(); return m >= 8 || m === 0; };
   // each sport's color, and a small drawn icon for each game
   // the same colors as the fantasy pages (fantasy/hub.css): NFL green, NBA orange, college football red, college hoops purple
-  const SPORT_C = { NFL: "#10A36B", NBA: "#C2410C", "College football": "#C8102E", "March Madness": "#7C4DDB", Oscars: "#B8892B" };
+  const SPORT_C = { NFL: "#10A36B", NBA: "#C2410C", "College football": "#C8102E", "March Madness": "#7C4DDB", Oscars: "#B8892B", Tennis: "#2E7D32" };
   const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const ICON = {
     pickem: ico('<path d="M4 6h10M4 12h10M4 18h7"/><path d="m15 17 2.5 2.5L22 15"/>'),
@@ -198,6 +202,7 @@
     survivor: ico('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-2.5 2.4-3.6 5.2-3.6 8.5s1.1 6.1 3.6 8.5M12 3.5c2.5 2.4 3.6 5.2 3.6 8.5s-1.1 6.1-3.6 8.5"/>'),
     squares: ico('<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/>'),
     wins: ico('<path d="M4 20h16M6 20v-5h3v5M10.5 20V10h3v10M15 20V5h3v15"/>'),
+    slam: ico('<circle cx="12" cy="12" r="8.5"/><path d="M5.2 6.6c3.2 2.4 3.2 8.4 0 10.8M18.8 6.6c-3.2 2.4-3.2 8.4 0 10.8"/>'),
     props: ico('<path d="M9 5h11M9 12h11M9 19h11"/><path d="m3 5 1.5 1.5L7 4M3 12l1.5 1.5L7 11M3 19l1.5 1.5L7 18"/>'),
     bracket: ico('<path d="M3 5h5v4H3M3 15h5v4H3M8 7h3v10H8M11 12h4M16 9h5v6h-5z"/>'),
     oscars: ico('<circle cx="12" cy="4.5" r="2.2"/><path d="M10.4 7.2h3.2l-.6 3.2 1 1.1-.6 5.5h-2.8l-.6-5.5 1-1.1z"/><path d="M8.5 17h7v2.4h-7zM7 19.4h10V22H7z"/>'),
@@ -212,6 +217,9 @@
     { sport: "NFL", key: "nfl", name: "Survivor", tag: "One team a week to win. Lose and you're out.", facts: ["1 team a week", "Each team once", "Through week 18"], live: "Live now", open: CAL.nflWeek1, end: CAL.nflField },
     { sport: "NFL", key: "wins", name: "Wins pool", tag: "Draft real teams in a snake. Most combined wins from draft day forward takes it, or play it over/under against win-total lines.", facts: ["Draft teams", "Wins or over/under", "No clock"], href: "/pools/wins/?make=nfl", cta: "Start a wins pool", open: CAL.nflWeek1, end: CAL.nflField },
     { sport: "NBA", key: "wins", name: "Wins pool", tag: "Draft real teams in a snake. Most combined wins from draft day forward takes it, or play it over/under against win-total lines.", facts: ["Draft teams", "Wins or over/under", "No clock"], href: "/pools/wins/?make=nba", cta: "Start a wins pool", open: CAL.nbaTip, end: CAL.nbaEnd },
+    // the next Slam (pools-core.js SLAMS): "live" through its final, then the one after
+    (() => { const today = new Date().toISOString().slice(0, 10), x = P.SLAMS.find((z) => z[2] >= today) || P.SLAMS[P.SLAMS.length - 1];
+      return { sport: "Tennis", key: "slam", name: `${x[0]} Slam draft`, tag: "Draft players from the men's and women's singles draws. Every match they win counts, and the most combined wins takes it.", facts: ["Men and women", "Every match counts", "No clock"], href: "/pools/wins/?make=tennis", cta: "Start a Slam draft", open: x[1], end: x[2], soon: `Opens ${shortDate(x[1])}` }; })(),
     { sport: "NFL", key: "nflpo", name: "Playoff bracket", tag: "The 14-team bracket, reseeded the NFL's way.", facts: ["14 teams", "1-2-4-8 points", "Locks at the Wild Card"], soon: "Practice now", open: CAL.nflField, end: CAL.superBowl },
     { sport: "NFL", key: "nflff", name: "Playoff fantasy", tag: "A fantasy lineup every playoff round, and each player only once.", facts: ["9-man lineups", "Each player once", "Half PPR"], soon: "Opens in January", open: CAL.nflField, end: CAL.superBowl },
     { sport: "NFL", key: "props", name: "Super Bowl prop sheet", tag: "Nineteen questions on the big game, from the coin toss to the Gatorade.", facts: ["19 questions", "Locks at kickoff", "Edit the sheet"], soon: "Fill it now", open: CAL.nflField, end: CAL.superBowl },
@@ -232,6 +240,7 @@
     { k: "cfb", sport: "College football", name: "College football", bar: "NCAAF", blurb: "Bowl season and the College Football Playoff, every game.", dates: [[CAL.bowlsSet, "Matchups set"], [CAL.bowls, "Bowls start"], [CAL.cfpTitle, "Title game"]] },
     { k: "nba", sport: "NBA", name: "NBA", bar: "NBA", blurb: "Draft real teams and ride their wins all season.", dates: [[CAL.nbaEnd, "Regular season ends"]] },
     { k: "cbb", sport: "March Madness", name: "March Madness", bar: "NCAAB", blurb: "Survivor and 5 teams, from Selection Sunday to the title game.", dates: [[CAL.selection, "Selection Sunday"], [CAL.mmTitle, "Title game"]] },
+    { k: "ten", sport: "Tennis", name: "Tennis", bar: "Tennis", blurb: "A draft at every Grand Slam: the men's and women's draws, and every match won counts.", dates: P.SLAMS.map((x) => [x[1], `${x[0]} starts`]) },
     { k: "osc", sport: "Oscars", name: "The Oscars", bar: "Oscars", blurb: "A ballot for every category on Hollywood's big night.", dates: [[CAL.oscarNoms, "Nominations"], [CAL.oscars, "The show"]] },
   ];
   const sportKeyOf = (kind) => (SPORTS_P.find((x) => x.sport === SPORT[kind]) || SPORTS_P[0]).k;

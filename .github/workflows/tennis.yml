@@ -1,0 +1,52 @@
+# The Grand Slam for tennis wins pools (tools/tennis_slam.py -> tennis/data/slam.json): who's in each singles draw and
+# how many matches each player has won, from ESPN. Once a day all year (the next Slam, and its draw once it's out),
+# and every 30 minutes through each Slam's qualifying and main draw. Commits only when something changed.
+# By hand, slam and out fetch a given Slam to a given file (the tests' past Slam: uso-2026 to tests/fixtures/).
+name: Tennis Slam
+on:
+  schedule:
+    - cron: "23 10 * * *"
+    - cron: "17,47 * 11-31 1 *"
+    - cron: "17,47 * 17-31 5 *"
+    - cron: "17,47 * 1-7 6 *"
+    - cron: "17,47 * 22-30 6 *"
+    - cron: "17,47 * 1-12 7 *"
+    - cron: "17,47 * 23-31 8 *"
+    - cron: "17,47 * 1-14 9 *"
+  push:
+    branches: [main]
+    paths: [tools/tennis_slam.py, .github/workflows/tennis.yml]
+  workflow_dispatch:
+    inputs:
+      slam:
+        description: "A Slam's key (ao-2027, uso-2026, ...). Empty: the current or next one."
+        required: false
+      out:
+        description: "Where to write it (empty: tennis/data/slam.json)"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: tennis-slam-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Pull the Slam
+        env:
+          SLAM: ${{ github.event.inputs.slam }}
+          OUT: ${{ github.event.inputs.out }}
+        run: python3 tools/tennis_slam.py
+      - name: Commit it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tennis/data/ ${{ github.event.inputs.out }}
+          git diff --cached --quiet && exit 0
+          git commit -m "Tennis Slam data"
+          git pull --rebase && git push
