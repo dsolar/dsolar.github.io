@@ -47,7 +47,7 @@ window.__fgProgress = "starting";
     other: ["Season", "PaymentAmount", "PaymentDescription"],
   };
   const nextData = (data) => '<script id="__NEXT_DATA__" type="application/json">' +
-    JSON.stringify({ props: { pageProps: { dehydratedState: { queries: [{ state: { data } }] } } } }).replace(/</g, "\\u003c") + "</script>";
+    JSON.stringify({ props: { pageProps: { dehydratedState: { queries: [{ state: { data } }] } } } }).replace(/</g, "\x5cu003c") + "</script>";
   const trim = (p, txt) => {
     if (p.startsWith("/roster-resource/")) {
       const m = txt.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
