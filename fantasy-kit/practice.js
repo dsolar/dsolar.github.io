@@ -16,7 +16,7 @@
   if (!Q.has("practice")) return;
 
   // the page's game, from its address (fantasy-kit/pools.js SLUG)
-  var KIND = { bowls: "bowls", "cfp-bracket": "cfpo", "nfl-bracket": "nflpo", "nfl-survivor": "nfl", "march-madness": "bracket", "march-madness-survivor": "survivor", "five-teams": "five" };
+  var KIND = { bowls: "bowls", "cfp-bracket": "cfpo", "nfl-bracket": "nflpo", "nfl-survivor": "nfl", "march-madness": "bracket", "march-madness-survivor": "survivor", "five-teams": "five", squares: "squares", props: "props", oscars: "oscars" };
   var slug = location.pathname.split("/").filter(Boolean)[1] || "", kind = KIND[slug];
   // each game: its data, where practice starts (a few days before the first pick locks), and how long a game runs
   var SET = {
@@ -27,11 +27,32 @@
     bracket: { file: "mm-2026", start: "2026-03-16T15:00:00Z", hours: 2.25, name: "March Madness 2026" },
     survivor: { file: "mm-2026", start: "2026-03-16T15:00:00Z", hours: 2.25, name: "March Madness 2026" },
     five: { file: "mm-2026", start: "2026-03-16T15:00:00Z", hours: 2.25, name: "March Madness 2026" },
+    squares: { file: "nfl-2025", start: "2026-01-27T15:00:00Z", hours: 3.5, name: "Super Bowl LX" },
+    props: { file: "nfl-2025", start: "2026-01-27T15:00:00Z", hours: 3.5, name: "Super Bowl LX" },
+    oscars: { file: "oscars-2026", start: "2026-03-08T15:00:00Z", hours: 3.75, name: "The 98th Oscars" },
   };
-  var PICK = [["bowls", "Bowls"], ["cfp-bracket", "CFP bracket"], ["nfl-bracket", "NFL bracket"], ["nfl-survivor", "NFL survivor"], ["march-madness", "March Madness"], ["march-madness-survivor", "Survivor"], ["five-teams", "5 teams"]];
+  var PICK = [["bowls", "Bowls"], ["cfp-bracket", "CFP bracket"], ["nfl-bracket", "NFL bracket"], ["nfl-survivor", "NFL survivor"], ["march-madness", "March Madness"], ["march-madness-survivor", "Survivor"], ["five-teams", "5 teams"], ["squares", "Squares"], ["props", "Prop sheet"], ["oscars", "Oscars"]];
   var BOTS = [["b1", "Mike"], ["b2", "Nick"], ["b3", "Sam"], ["b4", "Jess"], ["b5", "Pat"]];
   // last season's College Football Playoff seeds (the committee's twelve, by ESPN id)
   var CFP_SEEDS_2025 = ["84", "194", "61", "2641", "2483", "145", "245", "201", "333", "2390", "2655", "256"];
+  /* Super Bowl LX's prop sheet answers (the sheet is mm_props_default, by choice number), from the box score and the
+     sportsbooks' novelty results: the coin came up heads and the Patriots won the toss; Seattle kicked a field goal
+     first and led 9-0 at the half; the 4th quarter scored 30; the longest touchdown was a 45-yard interception return;
+     7 sacks; New England tried (and missed) a two-point conversion; no safety, no overtime, no missed kicks; each team
+     had 25 penalty yards (a push, so nobody scores it: -1); Kenneth Walker III, a running back, was MVP; the anthem ran
+     1:57; the Gatorade was yellow-green. Winner, total and margin grade themselves from the final. */
+  var SB_ANSWERS = { toss: 0, tosswin: 0, first: 1, firstteam: 1, half: 1, qtr: 3, longtd: 1, sacks: 0, two: 0, safety: 1, ot: 1, fgmiss: 1, pen: -1, mvp: 1, anthem: 1, gatorade: 1 };
+  var PROPS = [["toss", "Coin toss: heads or tails?", ["Heads", "Tails"]], ["tosswin", "Who wins the coin toss?", ["{AFC}", "{NFC}"]],
+    ["first", "First score of the game", ["Touchdown", "Field goal", "Safety"]], ["firstteam", "First team to score", ["{AFC}", "{NFC}"]],
+    ["half", "Who leads at halftime?", ["{AFC}", "{NFC}", "Tied"]], ["qtr", "Highest-scoring quarter (both teams)", ["1st", "2nd", "3rd", "4th"]],
+    ["longtd", "Longest touchdown: over or under {line} yards?", ["Over", "Under"], { line: 45.5 }], ["sacks", "Total sacks: over or under {line}?", ["Over", "Under"], { line: 4.5 }],
+    ["two", "Will anyone try a two-point conversion?", ["Yes", "No"]], ["safety", "Will there be a safety?", ["Yes", "No"]], ["ot", "Will it go to overtime?", ["Yes", "No"]],
+    ["fgmiss", "Will a field goal or extra point be missed?", ["Yes", "No"]], ["pen", "More penalty yards", ["{AFC}", "{NFC}"]],
+    ["mvp", "Super Bowl MVP plays", ["Quarterback", "Running back", "Receiver or tight end", "Defense or special teams"]],
+    ["anthem", "National anthem: over or under {line}?", ["Over", "Under"], { line: 120, lineText: "2:00" }],
+    ["gatorade", "Color of the Gatorade shower", ["Orange", "Yellow, green or lime", "Blue", "Purple", "Clear or water", "Red or anything else"]],
+    ["total", "Total points: over or under {line}?", ["Over", "Under"], { line: 47.5, auto: "total" }], ["margin", "Winning margin", ["1 to 3", "4 to 7", "8 to 14", "15 or more"], { auto: "margin" }],
+    ["winner", "Who wins the Super Bowl?", ["{AFC}", "{NFC}"], { auto: "winner", pts: 2 }]].map(function (x) { return Object.assign({ id: x[0], q: x[1], opts: x[2], pts: 1 }, x[3] || {}); });
   var KEY = "ds-practice:" + kind;
   var RealDate = Date, realNow = RealDate.now;
 
@@ -64,6 +85,15 @@
   }
   var ms = function (t) { return typeof t === "number" ? t : RealDate.parse(t); };
   var endOf = function (t) { return ms(t) + SET[kind].hours * 36e5; };
+  // the Oscars: the categories announced one by one through the show, in about the order a show runs, Best Picture last
+  function awards(d) {
+    var SHOW = ["supactress", "animated", "costume", "makeup", "animshort", "supactor", "liveshort", "docshort", "prod", "casting", "doc", "intl", "vfx", "sound", "editing", "cine", "score", "song", "origscreen", "adaptscreen", "dir", "actress", "actor", "pic"];
+    var rank = function (c) { var i = SHOW.indexOf(c.id); return i < 0 ? 20 : i; };
+    var order = d.cats.filter(function (c) { return c.noms.length; }).sort(function (x, y) { return rank(x) - rank(y); });
+    var t0 = ms(d.start), step = d.runtime * 60000 / order.length, at = {};
+    order.forEach(function (c, i) { at[c.id] = t0 + Math.round((i + 1) * step) - 60000; });
+    return at;
+  }
   // a deterministic coin for a bot and a pick: the same every visit, so the bots don't change their minds
   function coin(bot, slot) {
     var h = 2166136261, s = bot + "|" + slot;
@@ -104,6 +134,11 @@
     });
   }
 
+  // the squares numbers: a shuffle of 0-9 for each side, the same every visit
+  function shuffle(seed) {
+    var one = function (k) { return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].sort(function (x, y) { return coin(seed + k, String(x)) - coin(seed + k, String(y)); }); };
+    return { r: one("r"), c: one("c") };
+  }
   // ---------- the bots' picks ----------
   var P = function () { return window.FK && window.FK.pools; };
   // a bot leans to the better seed (lower number) about two times in three, with its own lean
@@ -233,6 +268,43 @@
           Object.keys(p).forEach(function (s) { b.picks.push({ user: bot[0], slot: s, team: p[s], pts: null }); });
           b.picks.push({ user: bot[0], slot: "tb", team: String(38 + Math.floor(coin(bot[0], "tb") * 30)), pts: null });
         });
+      } else if (kind === "squares" || kind === "props") {
+        // the NFL playoffs as the pool has them; the board is about the Super Bowl
+        b.games = poGames(d.post, t); b.field = d.field;
+        var sb = d.post.filter(function (g) { return g.round === 4; })[0], kick = ms(sb.kickoff);
+        b.lock = sb.kickoff;
+        if (kind === "squares") {
+          // the bots take their ten squares each from the start; the numbers draw themselves half an hour before kickoff if you
+          // haven't drawn them (the owner's button), and then the board is locked
+          if (!state.nums && t >= kick - 18e5) { state.nums = shuffle("auto"); save(state); }
+          pool.extra = { cap: 10, pay: [20, 20, 20, 40], price: null };
+          if (state.nums) { pool.extra.nums = state.nums; pool.extra.drawn = new RealDate(Math.min(t, kick - 18e5)).toISOString(); }
+          var taken = {}; Object.keys(state.me).forEach(function (sl) { if (/^s\d+$/.test(sl)) taken[sl] = 1; });
+          var cells = []; for (var i = 0; i < 100; i++) cells.push("s" + i);
+          BOTS.forEach(function (bot) {
+            var mineB = cells.filter(function (c) { return !taken[c]; }).sort(function (x, y) { return coin(bot[0], x) - coin(bot[0], y); }).slice(0, 10);
+            mineB.forEach(function (c) { taken[c] = 1; b.picks.push({ user: bot[0], slot: c, team: "x", pts: null }); });
+          });
+        } else {
+          pool.extra = { props: PROPS, answers: endOf(sb.kickoff) <= t ? SB_ANSWERS : {} };
+          if (kick <= t) BOTS.forEach(function (bot) {
+            PROPS.forEach(function (q) { b.picks.push({ user: bot[0], slot: "p:" + q.id, team: String(Math.floor(coin(bot[0], q.id) * q.opts.length)), pts: null }); });
+            b.picks.push({ user: bot[0], slot: "tb", team: String(35 + Math.floor(coin(bot[0], "tb") * 25)), pts: null });
+          });
+        }
+      } else if (kind === "oscars") {
+        // the ballot comes from the page's own fetch (the practice ballot stands in for it); everyone's picks show at the start
+        b.games = []; b.lock = d.start;
+        if (ms(d.start) <= t) BOTS.forEach(function (bot) {
+          d.cats.forEach(function (c) {
+            if (!c.noms.length) return;
+            // the bots lean to who won (four times in ten, about as often as a good guesser), else any nominee
+            var x = coin(bot[0], c.id), win = String(c.win || "").split("|")[0];
+            var pick = x < 0.4 && win ? win : c.noms[Math.floor(coin(bot[0], c.id + "n") * c.noms.length)].id;
+            b.picks.push({ user: bot[0], slot: "p:" + c.id, team: pick, pts: null });
+          });
+          b.picks.push({ user: bot[0], slot: "tb", team: String(195 + Math.floor(coin(bot[0], "tb") * 45)), pts: null });
+        });
       } else if (kind === "nfl") {
         b.games = pkGames(d.reg, t);
         BOTS.forEach(function (bot) {
@@ -297,6 +369,29 @@
         if (!(b.lock && ms(b.lock) <= t)) put("tb", a.p_tb == null ? "" : String(a.p_tb));
         save(state); return { ok: true, saved: Object.keys(state.me).filter(function (s) { return s[0] === "g" && state.me[s].team; }).length };
       }
+      if (fn === "mm_squares_claim") {
+        // as mm_squares_claim: open squares only, ten at most, nothing once the numbers are drawn
+        if (state.nums) return err("The numbers are drawn, so the board is locked.");
+        var sq = "s" + a.p_sq, held = b.picks.filter(function (k) { return k.slot === sq; })[0];
+        if (a.p_on === false) { if (held && held.user !== "me") return err("That square isn't yours."); delete state.me[sq]; save(state); return { ok: true }; }
+        if (a.p_name) return err("Practice has no room for extra names.");
+        if (held && held.user !== "me") return err("Someone already has that square.");
+        if (Object.keys(state.me).filter(function (k) { return /^s\d+$/.test(k); }).length >= 10 && !held) return err("That's your 10 squares, the most anyone can have here.");
+        put(sq, "x"); save(state); return { ok: true };
+      }
+      if (fn === "mm_squares_draw") {
+        if (state.nums) return err("The numbers are already drawn.");
+        state.nums = shuffle("you" + t); save(state); return { ok: true };
+      }
+      if (fn === "mm_save_props") {
+        // props and the Oscars: your whole sheet replaced, until the lock (kickoff, or the show's start)
+        if (b.lock && ms(b.lock) <= t) return err(kind === "oscars" ? "Ballots locked when the show started." : "The sheet locked at kickoff.");
+        Object.keys(state.me).forEach(function (k) { if (k.indexOf("p:") === 0 || k === "tb") delete state.me[k]; });
+        var pk = a.p_picks || {}, n3 = 0;
+        Object.keys(pk).forEach(function (k) { put("p:" + k, String(pk[k])); n3++; });
+        if (a.p_tb != null) put("tb", String(a.p_tb));
+        save(state); return { ok: true, saved: n3 };
+      }
       if (fn === "mm_save_cfpo" || fn === "mm_save_nflpo" || fn === "mm_save_bracket") {
         var lk = fn === "mm_save_bracket" ? b.fiveLock : b.lock;
         if (lk && ms(lk) <= t) return err("Brackets locked at the first game.");
@@ -337,6 +432,13 @@
   window.fetch = function (u, o) {
     var url = String(u && u.url || u);
     if (kind === "cfpo" && /\/cfb\/data\/extras\.json/.test(url)) return Promise.resolve(new Response(JSON.stringify({ season_sim: { official: { seeds: CFP_SEEDS_2025, auto: [] } } }), { headers: { "content-type": "application/json" } }));
+    // the Oscars ballot: last year's, each winner showing only once it's announced, and the show's length at the end
+    if (kind === "oscars" && /\/fantasy\/pools\/oscars-2026\.json/.test(url)) return games().then(function (d) {
+      var at = awards(d), t = now(), bal = JSON.parse(JSON.stringify(d));
+      bal.cats.forEach(function (c) { if (!(at[c.id] <= t)) c.win = null; });
+      if (t < ms(d.start) + d.runtime * 60000) bal.runtime = null;
+      return new Response(JSON.stringify(bal), { headers: { "content-type": "application/json" } });
+    });
     // the college hub is this season's: keep its team names and colors, not this season's records, rankings or games
     if ((kind === "bowls" || kind === "cfpo") && /\/cfb\/data\/hub\.json/.test(url)) return RealFetch(u, o).then(function (r) { return r.json(); }).then(function (h) {
       var keep = ["id", "name", "short", "nick", "abbr", "conference", "logo", "color"];
@@ -353,6 +455,7 @@
     if (/^mm_(save_|pick)/.test(fn)) return saveCall(fn, a);
     if (fn === "mm_remind_get") return Promise.resolve({ remind: false, recap: false });
     if (fn === "mm_pools_mine" || fn === "pk_groups_mine" || fn === "wn_mine" || fn === "mm_invites_mine") return Promise.resolve([]);
+    if (fn === "mm_squares_claim" || fn === "mm_squares_draw") return saveCall(fn, a);
     if (/^mm_(pool_spawn|pool_delete|pool_transfer|pool_leave|member_remove|remind_set|recap_set|squares)/.test(fn)) return Promise.resolve(err("That's for a real pool: practice keeps nothing."));
     return Promise.resolve({ ok: true });
   }
@@ -372,7 +475,8 @@
   var ET = { timeZone: "America/New_York" };
   function when(t) { return new RealDate(t).toLocaleString("en-US", Object.assign({ month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }, ET)).replace(":00 ", " "); }
   function moments(d) {
-    var list = kind === "nfl" ? d.reg : kind === "nflpo" ? d.post : kind === "cfpo" ? d.games.filter(function (g) { return g.round >= 1; }) : d.games, ks = list.map(function (g) { return ms(g.kickoff || g.tip); }).sort(function (x, y) { return x - y; });
+    if (kind === "oscars") { var at = awards(d), ts = Object.keys(at).map(function (k) { return at[k]; }).sort(function (x, y) { return x - y; }); return { kicks: [ms(d.start)], ends: ts.map(function (x) { return x + 60000; }) }; }
+    var list = kind === "nfl" ? d.reg : kind === "nflpo" || kind === "squares" || kind === "props" ? d.post : kind === "cfpo" ? d.games.filter(function (g) { return g.round >= 1; }) : d.games, ks = list.map(function (g) { return ms(g.kickoff || g.tip); }).sort(function (x, y) { return x - y; });
     return { kicks: ks, ends: ks.map(function (k) { return k + SET[kind].hours * 36e5; }) };
   }
   function bar() {
@@ -385,15 +489,15 @@
       ".px-bar .px-b{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%}" +
       ".px-bar button,.px-bar a{appearance:none;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:7px 11px;font:700 13px/1 inherit;font-family:inherit;cursor:pointer;text-decoration:none;white-space:nowrap;flex:none}" +
       ".px-bar .px-t small a.px-l{display:inline-block;margin:6px 6px 0 0;padding:5px 10px;font-size:12px}.px-bar .px-go{background:#F6C445;border-color:#F6C445;color:#101826}.px-bar button:disabled{opacity:.45;cursor:default}" +
-      // a practice pool has no one to invite and nothing to set
-      "body{padding-bottom:104px}.pl-share .pl-code,.pl-share [data-invite],.pl-inv,.pl-tabs [data-tab=settings],[data-plpush]{display:none!important}";
+      // a practice pool has no one to invite and nothing to set (and last year's ballot has no pundits' favorites saved)
+      "body{padding-bottom:104px}" + (kind === "oscars" ? "[data-oscfav]{display:none!important}" : "") + ".pl-share .pl-code,.pl-share [data-invite],.pl-inv,.pl-tabs [data-tab=settings],[data-plpush]{display:none!important}";
     document.head.appendChild(css);
     var el = document.createElement("div");
     el.className = "px-bar"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "Practice");
     el.innerHTML = '<div class="px-in"><div class="px-t"><div class="px-top"><b>Practice</b><span data-px-now></span>' +
       (kind ? '<button type="button" class="px-x" data-px="reset">Restart</button>' : "") + '<a class="px-x" href="' + location.pathname + '">Exit</a></div><small>' +
       (kind ? "Last season's games against five bots. Nothing is saved to your account." : "Pick a game to practice: " + PICK.map(function (x) { return '<a class="px-l" href="/pools/' + x[0] + '/?practice=1">' + x[1] + "</a>"; }).join(" ")) + "</small></div>" +
-      (kind ? '<div class="px-b"><button type="button" class="px-go" data-px="next">' + (kind === "nfl" ? "Finish the week" : "Next game") + '</button><button type="button" data-px="day">Next game day</button><button type="button" data-px="end">To the end</button></div>' : "") + "</div>";
+      (kind ? '<div class="px-b"><button type="button" class="px-go" data-px="next">' + (kind === "nfl" ? "Finish the week" : kind === "oscars" ? "Next award" : "Next game") + '</button><button type="button" data-px="day">Next game day</button><button type="button" data-px="end">To the end</button></div>' : "") + "</div>";
     document.body.appendChild(el);
     var tick = function () { var x = el.querySelector("[data-px-now]"); if (x && kind) x.textContent = when(now()) + " ET"; };
     tick(); setInterval(tick, 30000);

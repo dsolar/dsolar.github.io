@@ -22,7 +22,7 @@
   const GAME = SLUG[document.documentElement.dataset.game] ? document.documentElement.dataset.game : null;
   const gameUrl = (kind) => (SLUG[kind] ? `/pools/${SLUG[kind]}/` : "/pools/");
   // the games practice mode can play (fantasy-kit/practice.js)
-  const PRACTICE = new Set(["bowls", "cfpo", "nflpo", "nfl", "bracket", "survivor", "five"]);
+  const PRACTICE = new Set(["bowls", "cfpo", "nflpo", "nfl", "bracket", "survivor", "five", "squares", "props", "oscars"]);
   const poolUrl = (id, kind, join) => `${gameUrl(kind)}?${join ? "join" : "p"}=${encodeURIComponent(id)}`;
   // the games with a look of their own (the Oscars black tie, the bowls' stadium and tickets)
   const themeOf = (kind) => ({ oscars: " osc-night", bowls: " g-bowls", cfpo: " g-bowls g-cfpo", nflpo: " g-nflpo", squares: " g-squares", props: " g-props", mmff: " g-mmff", bracket: " g-bracket", nflff: " g-nflff", survivor: " g-surv", nfl: " g-surv", five: " g-five" })[kind] || "";
@@ -524,8 +524,10 @@
       </div></div></section>`;
   }
   function poolHead(b) {
+    // the Super Bowl's (or the show's) own date once the board has it, so an old season's pool shows its own
+    const sbGame = (b.games || []).find((g) => g.round === 4), sbDate = (t) => new Date(t).toLocaleDateString("en-US", Object.assign({ month: "short", day: "numeric" }, ET));
     const p = b.pool, url = `${location.origin}${poolUrl(p.id, p.kind, true)}`;
-    const when = p.kind === "nfl" ? `${p.season} season from week ${p.startWeek}` : p.kind === "bowls" ? `${p.season}-${String((p.season + 1) % 100).padStart(2, "0")} bowl season` : p.kind === "cfpo" ? `${p.season}-${String((p.season + 1) % 100).padStart(2, "0")} playoff` : p.kind === "nflpo" || p.kind === "nflff" ? `${p.season} season playoffs` : p.kind === "squares" || p.kind === "props" ? `Super Bowl, ${shortDate(CAL.superBowl)}` : p.kind === "oscars" ? `The Oscars, ${shortDate(CAL.oscars)}` : `${p.season} tournament`;
+    const when = p.kind === "nfl" ? `${p.season} season from week ${p.startWeek}` : p.kind === "bowls" ? `${p.season}-${String((p.season + 1) % 100).padStart(2, "0")} bowl season` : p.kind === "cfpo" ? `${p.season}-${String((p.season + 1) % 100).padStart(2, "0")} playoff` : p.kind === "nflpo" || p.kind === "nflff" ? `${p.season} season playoffs` : p.kind === "squares" || p.kind === "props" ? `Super Bowl, ${sbGame && sbGame.kickoff ? sbDate(sbGame.kickoff) : shortDate(CAL.superBowl)}` : p.kind === "oscars" ? `The Oscars, ${b.ballot && b.ballot.start ? sbDate(b.ballot.start) : shortDate(CAL.oscars)}` : `${p.season} tournament`;
     return band(esc(p.name), `${KIND[p.kind]} &middot; ${when} &middot; ${b.members.length} ${b.members.length === 1 ? "entry" : "entries"}`,
       `<div class="pl-share"><span class="pl-code" title="Pool code">${esc(p.id)}</span><button class="btn sm go" data-invite aria-expanded="${!!st.invite}">Invite people</button><a class="btn sm ghost" href="${gameUrl(p.kind)}" title="This game's page: how it works, and your other pools">${esc(kindName(p.kind))}</a></div>`, SPORT[p.kind], artOf(p.kind), " pl-in");   // pl-in: inside a pool the band is a slim header, so the picks start on the first screen
   }
@@ -958,16 +960,16 @@
       : missed ? `<div class="pl-note"><b>${missed === 1 ? "One of your practice picks wasn't" : `${missed} of your practice picks weren't`} nominated.</b> Pick again where it says so below.</div>` : "";
     const bar = `<div class="card pl-bar pl-bbar"><div class="bd">
       <div class="pl-bstat"><span><b>${n}</b> of ${O.cats.length} picked</span>${lock ? `<span><b>${row.points || 0}</b> points, ${row.right || 0} right</span>` : `<span>${O.total} points up for grabs</span>`}</div>
-      <div class="osc-meter" aria-hidden="true">${O.cats.map((c) => `<i class="${ok1(c) ? "on" : ""}${O.answers[c.id] != null && ok1(c) ? (st.osc[c.id] === O.answers[c.id] ? " won" : " lost") : ""}" title="${esc(c.name)}"></i>`).join("")}</div>
+      <div class="osc-meter" aria-hidden="true">${O.cats.map((c) => `<i class="${ok1(c) ? "on" : ""}${O.answers[c.id] != null && ok1(c) ? (P.oscRight(O.answers[c.id], st.osc[c.id]) ? " won" : " lost") : ""}" title="${esc(c.name)}"></i>`).join("")}</div>
       <p class="pl-bhint">${lock ? "Ballots locked when the show started. Winners show here as they're marked." : `Ballots lock when the show starts, ${esc(showTime(lk || CAL.oscars + "T23:00:00Z"))}. Everyone's picks show then.`}</p>
       <label class="pl-tb">How long the show runs, in minutes<input type="number" inputmode="numeric" min="60" max="400" data-osctb value="${esc(st.osctb || "")}" placeholder="e.g. 215"${lock ? " disabled" : ""}></label>
       ${lock ? "" : `<div class="pl-save">${n < O.cats.length ? `<button type="button" class="btn sm" data-oscfav title="Pick the pundits' favorite in every category you haven't picked">Pick the favorites</button>` : ""}<span class="ps">${dirty ? "Not saved yet." : n ? "Saved." : "Tap a nominee to pick it."}</span><button type="button" class="btn go" data-oscsave${dirty ? "" : " disabled"}>Save ballot</button></div>`}</div></div>`;
     const list = O.cats.map((c) => {
       const mine = st.osc[c.id], ans = O.answers[c.id], pts = +c.pts || 1;
-      const res = ans != null && ok1(c) ? (mine === ans ? `<span class="pl-pick win">+${pts}</span>` : `<span class="pl-pick loss">0</span>`) : "";
+      const res = ans != null && ok1(c) ? (P.oscRight(ans, mine) ? `<span class="pl-pick win">+${pts}</span>` : `<span class="pl-pick loss">0</span>`) : "";
       return `<section class="pl-oc${c.noms.length > 6 ? " wide" : ""}${pts >= 3 ? " big" : ""}"><header class="pl-oc-h"><h3>${esc(c.name)}</h3><small>${pts} ${pts === 1 ? "point" : "points"}</small>${res}</header>
         ${mine && !ok1(c) ? `<p class="pl-oc-miss">Your practice pick wasn't nominated. Pick again.</p>` : ""}
-        <div class="pl-oc-n">${c.noms.map((x) => `<button type="button" class="pl-on${mine === x.id ? " on" : ""}${ans === x.id ? " right" : ans != null && mine === x.id ? " wrong" : ""}" data-osc="${esc(c.id)}|${esc(x.id)}" aria-pressed="${mine === x.id}"${lock ? " disabled" : ""}><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</button>`).join("")}</div></section>`;
+        <div class="pl-oc-n">${c.noms.map((x) => `<button type="button" class="pl-on${mine === x.id ? " on" : ""}${P.oscRight(ans, x.id) ? " right" : ans != null && mine === x.id ? " wrong" : ""}" data-osc="${esc(c.id)}|${esc(x.id)}" aria-pressed="${mine === x.id}"${lock ? " disabled" : ""}><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</button>`).join("")}</div></section>`;
     }).join("");
     const tail = later.length ? `<p class="ps pl-oc-later">${esc(later.map((c) => c.name).join(", "))}: the nominees come out ${shortDate(CAL.oscarNoms)}.</p>` : "";
     const float = dirty ? `<div class="pl-float"><span>${n} of ${O.cats.length} picked</span><button type="button" class="btn go" data-oscsave>Save ballot</button></div>` : "";
@@ -985,7 +987,7 @@
       const by = {}; (b.picks || []).forEach((k) => { if (k.slot === "p:" + c.id && k.team != null) (by[k.team] = by[k.team] || []).push(k.user); });
       const tot = c.noms.reduce((x, nm) => x + (by[nm.id] || []).length, 0) || 1, ans = O.answers[c.id];
       return `<section class="pl-oc${c.noms.length > 6 ? " wide" : ""}${(+c.pts || 1) >= 3 ? " big" : ""}"><header class="pl-oc-h"><h3>${esc(c.name)}</h3><small>${+c.pts || 1} ${(+c.pts || 1) === 1 ? "point" : "points"}</small></header>
-        <div class="pl-oc-n">${c.noms.map((x) => { const ids = by[x.id] || []; const pc = Math.round((100 * ids.length) / tot); return `<button type="button" class="pl-on stat${ans === x.id ? " right" : ""}" style="--w:${pc}%"${owner ? ` data-oscans="${esc(c.id)}|${esc(x.id)}"` : " disabled"}><b>${esc(x.t)}</b><em>${pc}%</em>${x.s ? `<small>${esc(x.s)}</small>` : ""}${ids.length ? `<small class="pl-on-who">${ids.map((id) => esc(nameOf(b, id))).join(", ")}</small>` : ""}</button>`; }).join("")}</div></section>`;
+        <div class="pl-oc-n">${c.noms.map((x) => { const ids = by[x.id] || []; const pc = Math.round((100 * ids.length) / tot); return `<button type="button" class="pl-on stat${P.oscRight(ans, x.id) ? " right" : ""}" style="--w:${pc}%"${owner ? ` data-oscans="${esc(c.id)}|${esc(x.id)}"` : " disabled"}><b>${esc(x.t)}</b><em>${pc}%</em>${x.s ? `<small>${esc(x.s)}</small>` : ""}${ids.length ? `<small class="pl-on-who">${ids.map((id) => esc(nameOf(b, id))).join(", ")}</small>` : ""}</button>`; }).join("")}</div></section>`;
     }).join("") + `</div>`;
   }
   function oscTable(b) {

@@ -1,0 +1,828 @@
+{
+ "season": 2026,
+ "show": "The 98th Oscars",
+ "start": "2026-03-15T23:00:00Z",
+ "noms": "2026-01-22T13:30:00Z",
+ "projected": false,
+ "note": "Last year's real ballot and winners, for practice mode. The Live Action Short was a tie, so either winner counts.",
+ "runtime": 225,
+ "cats": [
+  {
+   "id": "pic",
+   "name": "Best Picture",
+   "pts": 5,
+   "win": "one-battle-after-another",
+   "noms": [
+    {
+     "id": "bugonia",
+     "t": "Bugonia",
+     "s": ""
+    },
+    {
+     "id": "f1",
+     "t": "F1",
+     "s": ""
+    },
+    {
+     "id": "frankenstein",
+     "t": "Frankenstein",
+     "s": ""
+    },
+    {
+     "id": "hamnet",
+     "t": "Hamnet",
+     "s": ""
+    },
+    {
+     "id": "marty-supreme",
+     "t": "Marty Supreme",
+     "s": ""
+    },
+    {
+     "id": "one-battle-after-another",
+     "t": "One Battle After Another",
+     "s": ""
+    },
+    {
+     "id": "the-secret-agent",
+     "t": "The Secret Agent",
+     "s": ""
+    },
+    {
+     "id": "sentimental-value",
+     "t": "Sentimental Value",
+     "s": ""
+    },
+    {
+     "id": "sinners",
+     "t": "Sinners",
+     "s": ""
+    },
+    {
+     "id": "train-dreams",
+     "t": "Train Dreams",
+     "s": ""
+    }
+   ]
+  },
+  {
+   "id": "dir",
+   "name": "Best Director",
+   "pts": 3,
+   "win": "paul-thomas-anderson",
+   "noms": [
+    {
+     "id": "chloe-zhao",
+     "t": "Chloé Zhao",
+     "s": "Hamnet"
+    },
+    {
+     "id": "josh-safdie",
+     "t": "Josh Safdie",
+     "s": "Marty Supreme"
+    },
+    {
+     "id": "paul-thomas-anderson",
+     "t": "Paul Thomas Anderson",
+     "s": "One Battle After Another"
+    },
+    {
+     "id": "joachim-trier",
+     "t": "Joachim Trier",
+     "s": "Sentimental Value"
+    },
+    {
+     "id": "ryan-coogler",
+     "t": "Ryan Coogler",
+     "s": "Sinners"
+    }
+   ]
+  },
+  {
+   "id": "actor",
+   "name": "Best Actor",
+   "pts": 3,
+   "win": "michael-b-jordan",
+   "noms": [
+    {
+     "id": "timothee-chalamet",
+     "t": "Timothée Chalamet",
+     "s": "Marty Supreme"
+    },
+    {
+     "id": "leonardo-dicaprio",
+     "t": "Leonardo DiCaprio",
+     "s": "One Battle After Another"
+    },
+    {
+     "id": "ethan-hawke",
+     "t": "Ethan Hawke",
+     "s": "Blue Moon"
+    },
+    {
+     "id": "michael-b-jordan",
+     "t": "Michael B. Jordan",
+     "s": "Sinners"
+    },
+    {
+     "id": "wagner-moura",
+     "t": "Wagner Moura",
+     "s": "The Secret Agent"
+    }
+   ]
+  },
+  {
+   "id": "actress",
+   "name": "Best Actress",
+   "pts": 3,
+   "win": "jessie-buckley",
+   "noms": [
+    {
+     "id": "jessie-buckley",
+     "t": "Jessie Buckley",
+     "s": "Hamnet"
+    },
+    {
+     "id": "rose-byrne",
+     "t": "Rose Byrne",
+     "s": "If I Had Legs I'd Kick You"
+    },
+    {
+     "id": "kate-hudson",
+     "t": "Kate Hudson",
+     "s": "Song Sung Blue"
+    },
+    {
+     "id": "renate-reinsve",
+     "t": "Renate Reinsve",
+     "s": "Sentimental Value"
+    },
+    {
+     "id": "emma-stone",
+     "t": "Emma Stone",
+     "s": "Bugonia"
+    }
+   ]
+  },
+  {
+   "id": "supactor",
+   "name": "Best Supporting Actor",
+   "pts": 3,
+   "win": "sean-penn",
+   "noms": [
+    {
+     "id": "benicio-del-toro",
+     "t": "Benicio del Toro",
+     "s": "One Battle After Another"
+    },
+    {
+     "id": "jacob-elordi",
+     "t": "Jacob Elordi",
+     "s": "Frankenstein"
+    },
+    {
+     "id": "delroy-lindo",
+     "t": "Delroy Lindo",
+     "s": "Sinners"
+    },
+    {
+     "id": "sean-penn",
+     "t": "Sean Penn",
+     "s": "One Battle After Another"
+    },
+    {
+     "id": "stellan-skarsg-rd",
+     "t": "Stellan Skarsgård",
+     "s": "Sentimental Value"
+    }
+   ]
+  },
+  {
+   "id": "supactress",
+   "name": "Best Supporting Actress",
+   "pts": 3,
+   "win": "amy-madigan",
+   "noms": [
+    {
+     "id": "elle-fanning",
+     "t": "Elle Fanning",
+     "s": "Sentimental Value"
+    },
+    {
+     "id": "inga-ibsdotter-lilleaas",
+     "t": "Inga Ibsdotter Lilleaas",
+     "s": "Sentimental Value"
+    },
+    {
+     "id": "amy-madigan",
+     "t": "Amy Madigan",
+     "s": "Weapons"
+    },
+    {
+     "id": "wunmi-mosaku",
+     "t": "Wunmi Mosaku",
+     "s": "Sinners"
+    },
+    {
+     "id": "teyana-taylor",
+     "t": "Teyana Taylor",
+     "s": "One Battle After Another"
+    }
+   ]
+  },
+  {
+   "id": "origscreen",
+   "name": "Original Screenplay",
+   "pts": 2,
+   "win": "sinners",
+   "noms": [
+    {
+     "id": "blue-moon",
+     "t": "Blue Moon",
+     "s": "Robert Kaplow"
+    },
+    {
+     "id": "it-was-just-an-accident",
+     "t": "It Was Just an Accident",
+     "s": "Jafar Panahi"
+    },
+    {
+     "id": "marty-supreme",
+     "t": "Marty Supreme",
+     "s": "Ronald Bronstein and Josh Safdie"
+    },
+    {
+     "id": "sentimental-value",
+     "t": "Sentimental Value",
+     "s": "Eskil Vogt and Joachim Trier"
+    },
+    {
+     "id": "sinners",
+     "t": "Sinners",
+     "s": "Ryan Coogler"
+    }
+   ]
+  },
+  {
+   "id": "adaptscreen",
+   "name": "Adapted Screenplay",
+   "pts": 2,
+   "win": "one-battle-after-another",
+   "noms": [
+    {
+     "id": "bugonia",
+     "t": "Bugonia",
+     "s": "Will Tracy"
+    },
+    {
+     "id": "frankenstein",
+     "t": "Frankenstein",
+     "s": "Guillermo del Toro"
+    },
+    {
+     "id": "hamnet",
+     "t": "Hamnet",
+     "s": "Chloé Zhao and Maggie O'Farrell"
+    },
+    {
+     "id": "one-battle-after-another",
+     "t": "One Battle After Another",
+     "s": "Paul Thomas Anderson"
+    },
+    {
+     "id": "train-dreams",
+     "t": "Train Dreams",
+     "s": "Clint Bentley and Greg Kwedar"
+    }
+   ]
+  },
+  {
+   "id": "animated",
+   "name": "Animated Feature",
+   "pts": 2,
+   "win": "kpop-demon-hunters",
+   "noms": [
+    {
+     "id": "arco",
+     "t": "Arco",
+     "s": ""
+    },
+    {
+     "id": "elio",
+     "t": "Elio",
+     "s": ""
+    },
+    {
+     "id": "kpop-demon-hunters",
+     "t": "KPop Demon Hunters",
+     "s": ""
+    },
+    {
+     "id": "little-amelie-or-the-character-of-rain",
+     "t": "Little Amélie or the Character of Rain",
+     "s": ""
+    },
+    {
+     "id": "zootopia-2",
+     "t": "Zootopia 2",
+     "s": ""
+    }
+   ]
+  },
+  {
+   "id": "intl",
+   "name": "International Feature",
+   "pts": 2,
+   "win": "sentimental-value",
+   "noms": [
+    {
+     "id": "the-secret-agent",
+     "t": "The Secret Agent",
+     "s": "Brazil"
+    },
+    {
+     "id": "it-was-just-an-accident",
+     "t": "It Was Just an Accident",
+     "s": "France"
+    },
+    {
+     "id": "sentimental-value",
+     "t": "Sentimental Value",
+     "s": "Norway"
+    },
+    {
+     "id": "sirat",
+     "t": "Sirât",
+     "s": "Spain"
+    },
+    {
+     "id": "the-voice-of-hind-rajab",
+     "t": "The Voice of Hind Rajab",
+     "s": "Tunisia"
+    }
+   ]
+  },
+  {
+   "id": "doc",
+   "name": "Documentary Feature",
+   "pts": 2,
+   "win": "mr-nobody-against-putin",
+   "noms": [
+    {
+     "id": "the-alabama-solution",
+     "t": "The Alabama Solution",
+     "s": ""
+    },
+    {
+     "id": "come-see-me-in-the-good-light",
+     "t": "Come See Me in the Good Light",
+     "s": ""
+    },
+    {
+     "id": "cutting-through-rocks",
+     "t": "Cutting Through Rocks",
+     "s": ""
+    },
+    {
+     "id": "mr-nobody-against-putin",
+     "t": "Mr. Nobody Against Putin",
+     "s": ""
+    },
+    {
+     "id": "the-perfect-neighbor",
+     "t": "The Perfect Neighbor",
+     "s": ""
+    }
+   ]
+  },
+  {
+   "id": "casting",
+   "name": "Casting",
+   "pts": 1,
+   "win": "one-battle-after-another",
+   "noms": [
+    {
+     "id": "hamnet",
+     "t": "Hamnet",
+     "s": "Nina Gold"
+    },
+    {
+     "id": "marty-supreme",
+     "t": "Marty Supreme",
+     "s": "Jennifer Venditti"
+    },
+    {
+     "id": "one-battle-after-another",
+     "t": "One Battle After Another",
+     "s": "Cassandra Kulukundis"
+    },
+    {
+     "id": "the-secret-agent",
+     "t": "The Secret Agent",
+     "s": "Gabriel Domingues"
+    },
+    {
+     "id": "sinners",
+     "t": "Sinners",
+     "s": "Francine Maisler"
+    }
+   ]
+  },
+  {
+   "id": "cine",
+   "name": "Cinematography",
+   "pts": 1,
+   "win": "sinners",
+   "noms": [
+    {
+     "id": "frankenstein",
+     "t": "Frankenstein",
+     "s": "Dan Laustsen"
+    },
+    {
+     "id": "marty-supreme",
+     "t": "Marty Supreme",
+     "s": "Darius Khondji"
+    },
+    {
+     "id": "one-battle-after-another",
+     "t": "One Battle After Another",
+     "s": "Michael Bauman"
+    },
+    {
+     "id": "sinners",
+     "t": "Sinners",
+     "s": "Autumn Durald Arkapaw"
+    },
+    {
+     "id": "train-dreams",
+     "t": "Train Dreams",
+     "s": "Adolpho Veloso"
+    }
+   ]
+  },
+  {
+   "id": "costume",
+   "name": "Costume Design",
+   "pts": 1,
+   "win": "frankenstein",
+   "noms": [
+    {
+     "id": "avatar-fire-and-ash",
+     "t": "Avatar: Fire and Ash",
+     "s": "Deborah L. Scott"
+    },
+    {
+     "id": "frankenstein",
+     "t": "Frankenstein",
+     "s": "Kate Hawley"
+    },
+    {
+     "id": "hamnet",
+     "t": "Hamnet",
+     "s": "Malgosia Turzanska"
+    },
+    {
+     "id": "marty-supreme",
+     "t": "Marty Supreme",
+     "s": "Miyako Bellizzi"
+    },
+    {
+     "id": "sinners",
+     "t": "Sinners",
+     "s": "Ruth E. Carter"
+    }
+   ]
+  },
+  {
+   "id": "editing",
+   "name": "Film Editing",
+   "pts": 1,
+   "win": "one-battle-after-another",
+   "noms": [
+    {
+     "id": "f1",
+     "t": "F1",
+     "s": "Stephen Mirrione"
+    },
+    {
+     "id": "marty-supreme",
+     "t": "Marty Supreme",
+     "s": "Ronald Bronstein and Josh Safdie"
+    },
+    {
+     "id": "one-battle-after-another",
+     "t": "One Battle After Another",
+     "s": "Andy Jurgensen"
+    },
+    {
+     "id": "sentimental-value",
+     "t": "Sentimental Value",
+     "s": "Olivier Bugge Coutté"
+    },
+    {
+     "id": "sinners",
+     "t": "Sinners",
+     "s": "Michael P. Shawver"
+    }
+   ]
+  },
+  {
+   "id": "makeup",
+   "name": "Makeup and Hairstyling",
+   "pts": 1,
+   "win": "frankenstein",
+   "noms": [
+    {
+     "id": "frankenstein",
+     "t": "Frankenstein",
+     "s": ""
+    },
+    {
+     "id": "kokuho",
+     "t": "Kokuho",
+     "s": ""
+    },
+    {
+     "id": "sinners",
+     "t": "Sinners",
+     "s": ""
+    },
+    {
+     "id": "the-smashing-machine",
+     "t": "The Smashing Machine",
+     "s": ""
+    },
+    {
+     "id": "the-ugly-stepsister",
+     "t": "The Ugly Stepsister",
+     "s": ""
+    }
+   ]
+  },
+  {
+   "id": "score",
+   "name": "Original Score",
+   "pts": 1,
+   "win": "sinners",
+   "noms": [
+    {
+     "id": "bugonia",
+     "t": "Bugonia",
+     "s": "Jerskin Fendrix"
+    },
+    {
+     "id": "frankenstein",
+     "t": "Frankenstein",
+     "s": "Alexandre Desplat"
+    },
+    {
+     "id": "hamnet",
+     "t": "Hamnet",
+     "s": "Max Richter"
+    },
+    {
+     "id": "one-battle-after-another",
+     "t": "One Battle After Another",
+     "s": "Jonny Greenwood"
+    },
+    {
+     "id": "sinners",
+     "t": "Sinners",
+     "s": "Ludwig Göransson"
+    }
+   ]
+  },
+  {
+   "id": "song",
+   "name": "Original Song",
+   "pts": 1,
+   "win": "golden",
+   "noms": [
+    {
+     "id": "dear-me",
+     "t": "Dear Me",
+     "s": "Diane Warren: Relentless"
+    },
+    {
+     "id": "golden",
+     "t": "Golden",
+     "s": "KPop Demon Hunters"
+    },
+    {
+     "id": "i-lied-to-you",
+     "t": "I Lied to You",
+     "s": "Sinners"
+    },
+    {
+     "id": "sweet-dreams-of-joy",
+     "t": "Sweet Dreams of Joy",
+     "s": "Viva Verdi!"
+    },
+    {
+     "id": "train-dreams",
+     "t": "Train Dreams",
+     "s": "Train Dreams"
+    }
+   ]
+  },
+  {
+   "id": "prod",
+   "name": "Production Design",
+   "pts": 1,
+   "win": "frankenstein",
+   "noms": [
+    {
+     "id": "frankenstein",
+     "t": "Frankenstein",
+     "s": ""
+    },
+    {
+     "id": "hamnet",
+     "t": "Hamnet",
+     "s": ""
+    },
+    {
+     "id": "marty-supreme",
+     "t": "Marty Supreme",
+     "s": ""
+    },
+    {
+     "id": "one-battle-after-another",
+     "t": "One Battle After Another",
+     "s": ""
+    },
+    {
+     "id": "sinners",
+     "t": "Sinners",
+     "s": ""
+    }
+   ]
+  },
+  {
+   "id": "sound",
+   "name": "Sound",
+   "pts": 1,
+   "win": "f1",
+   "noms": [
+    {
+     "id": "f1",
+     "t": "F1",
+     "s": ""
+    },
+    {
+     "id": "frankenstein",
+     "t": "Frankenstein",
+     "s": ""
+    },
+    {
+     "id": "one-battle-after-another",
+     "t": "One Battle After Another",
+     "s": ""
+    },
+    {
+     "id": "sinners",
+     "t": "Sinners",
+     "s": ""
+    },
+    {
+     "id": "sirat",
+     "t": "Sirât",
+     "s": ""
+    }
+   ]
+  },
+  {
+   "id": "vfx",
+   "name": "Visual Effects",
+   "pts": 1,
+   "win": "avatar-fire-and-ash",
+   "noms": [
+    {
+     "id": "avatar-fire-and-ash",
+     "t": "Avatar: Fire and Ash",
+     "s": ""
+    },
+    {
+     "id": "f1",
+     "t": "F1",
+     "s": ""
+    },
+    {
+     "id": "jurassic-world-rebirth",
+     "t": "Jurassic World Rebirth",
+     "s": ""
+    },
+    {
+     "id": "the-lost-bus",
+     "t": "The Lost Bus",
+     "s": ""
+    },
+    {
+     "id": "sinners",
+     "t": "Sinners",
+     "s": ""
+    }
+   ]
+  },
+  {
+   "id": "animshort",
+   "name": "Animated Short",
+   "pts": 1,
+   "win": "the-girl-who-cried-pearls",
+   "noms": [
+    {
+     "id": "butterfly",
+     "t": "Butterfly",
+     "s": ""
+    },
+    {
+     "id": "forevergreen",
+     "t": "Forevergreen",
+     "s": ""
+    },
+    {
+     "id": "the-girl-who-cried-pearls",
+     "t": "The Girl Who Cried Pearls",
+     "s": ""
+    },
+    {
+     "id": "retirement-plan",
+     "t": "Retirement Plan",
+     "s": ""
+    },
+    {
+     "id": "the-three-sisters",
+     "t": "The Three Sisters",
+     "s": ""
+    }
+   ]
+  },
+  {
+   "id": "liveshort",
+   "name": "Live Action Short",
+   "pts": 1,
+   "win": "the-singers|two-people-exchanging-saliva",
+   "noms": [
+    {
+     "id": "butchers-stain",
+     "t": "Butcher's Stain",
+     "s": ""
+    },
+    {
+     "id": "a-friend-of-dorothy",
+     "t": "A Friend of Dorothy",
+     "s": ""
+    },
+    {
+     "id": "jane-austens-period-drama",
+     "t": "Jane Austen's Period Drama",
+     "s": ""
+    },
+    {
+     "id": "the-singers",
+     "t": "The Singers",
+     "s": ""
+    },
+    {
+     "id": "two-people-exchanging-saliva",
+     "t": "Two People Exchanging Saliva",
+     "s": ""
+    }
+   ]
+  },
+  {
+   "id": "docshort",
+   "name": "Documentary Short",
+   "pts": 1,
+   "win": "all-the-empty-rooms",
+   "noms": [
+    {
+     "id": "all-the-empty-rooms",
+     "t": "All the Empty Rooms",
+     "s": ""
+    },
+    {
+     "id": "armed-only-with-a-camera-the-life-and-de",
+     "t": "Armed Only With a Camera: The Life and Death of Brent Renaud",
+     "s": ""
+    },
+    {
+     "id": "children-no-more-were-and-are-gone",
+     "t": "Children No More: Were and Are Gone",
+     "s": ""
+    },
+    {
+     "id": "the-devil-is-busy",
+     "t": "The Devil Is Busy",
+     "s": ""
+    },
+    {
+     "id": "perfectly-a-strangeness",
+     "t": "Perfectly a Strangeness",
+     "s": ""
+    }
+   ]
+  }
+ ]
+}

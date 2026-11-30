@@ -980,6 +980,8 @@
      nominee who missed) doesn't count. Most points wins; ties go to the closest guess at the show's length. Before the
      nominations (OSC_NOMS) the ballot is the pundits' predicted nominees, for practice. */
   var OSC_NOMS = { 2027: "2027-01-21T13:30:00Z", 2028: "2028-01-20T13:30:00Z" };
+  // a right pick: the winner, or either winner of a tie (two ids joined by "|", as the Live Action Short in 2026)
+  var oscRight = function (ans, v) { return ans != null && v != null && String(ans).split("|").indexOf(String(v)) >= 0; };
   function oscarsWin(c, board) {
     var a = ((board.pool && board.pool.extra) || {}).answers || {};
     return a[c.id] != null ? String(a[c.id]) : c.win != null ? String(c.win) : null;
@@ -1000,7 +1002,7 @@
         if (v == null || !c.noms.some(function (n) { return n.id === v; })) return;
         picked++;
         if (ans[c.id] == null) left += w;
-        else if (v === ans[c.id]) { pts += w; right++; }
+        else if (oscRight(ans[c.id], v)) { pts += w; right++; }
       });
       var tb = mine.tb != null && mine.tb !== "" ? Number(mine.tb) : null;
       return { id: m.id, name: m.name, me: !!m.me, points: pts, right: right, picked: bal.cats ? picked : raw, max: pts + left, tb: tb, off: tbOff(tb, run) };
@@ -1104,7 +1106,7 @@
     props: props, propsAnswer: propsAnswer, propsAuto: propsAuto, propsGame: propsGame, propsConf: propsConf,
     OSC_NOMS: OSC_NOMS, oscars: oscars, oscarsWin: oscarsWin,
     MMFF_SLOTS: MMFF_SLOTS, mmffSlots: mmffSlots, MMFF_PTS: MMFF_PTS, MMFF_ROUND: MMFF_ROUND, mmffPoints: mmffPoints, mmff: mmff,
-    CAL: CAL, day0: day0, shortDate: shortDate, UP_NEXT: UP_NEXT, upNextAt: upNextAt, SLAMS: SLAMS };
+    oscRight: oscRight, CAL: CAL, day0: day0, shortDate: shortDate, UP_NEXT: UP_NEXT, upNextAt: upNextAt, SLAMS: SLAMS };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.FK = root.FK || {}; root.FK.pools = api; }
 })(typeof window !== "undefined" ? window : this);

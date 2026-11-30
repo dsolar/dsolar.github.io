@@ -10,7 +10,7 @@ const same = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.p
 // a pool page at a practice moment (an ISO time), with pools-core and practice.js loaded and a stand-in cloud
 function boot(slug, at, { practice = true, me, page = false } = {}) {
   const dom = new JSDOM('<!doctype html><body><main><div id="app"></div></main></body>', { url: `https://davidsolar.dev/pools/${slug}/${practice ? "?practice=1" : ""}`, runScripts: "outside-only", pretendToBeVisual: true });
-  const w = dom.window, kind = { bowls: "bowls", "cfp-bracket": "cfpo", "nfl-bracket": "nflpo", "nfl-survivor": "nfl", "march-madness": "bracket", "march-madness-survivor": "survivor", "five-teams": "five" }[slug];
+  const w = dom.window, kind = { bowls: "bowls", "cfp-bracket": "cfpo", "nfl-bracket": "nflpo", "nfl-survivor": "nfl", "march-madness": "bracket", "march-madness-survivor": "survivor", "five-teams": "five", squares: "squares", props: "props", oscars: "oscars" }[slug];
   if (at) w.localStorage.setItem("ds-practice:" + kind, JSON.stringify({ t: Date.parse(at), me: me || {} }));
   w.scrollTo = () => {}; w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); w.confirm = () => true;
   w.Response = Response;
@@ -212,4 +212,67 @@ test("the page: a practice bowl pool loads with the bar, no invite or settings, 
     const t = JSON.parse(w.localStorage.getItem("ds-practice:bowls")).t, first = JSON.parse(src("fantasy-kit/data/practice/cfb-2025.json")).games.map((g) => Date.parse(g.kickoff)).sort((x, y) => x - y)[0];
     assert.equal(t, first + 3.5 * 36e5 + 60000);
   } finally { w.close(); }
+});
+
+test("squares: the bots hold fifty squares, you get ten at most, the numbers draw themselves half an hour before kickoff, and the quarters pay out", async () => {
+  const { w, rpc, P } = boot("squares", "2026-01-27T15:00:00Z");
+  try {
+    const b = await rpc("mm_board", {}), mine = [];
+    assert.equal(b.picks.length, 50); assert.ok(!b.pool.extra.nums);
+    const open = Array.from({ length: 100 }, (_, i) => i).filter((i) => !b.picks.some((p) => p.slot === "s" + i));
+    for (let i = 0; i < 10; i++) assert.equal((await rpc("mm_squares_claim", { p_sq: open[i], p_on: true })).ok, true);
+    assert.match((await rpc("mm_squares_claim", { p_sq: open[10], p_on: true })).error, /your 10 squares/);
+    const taken = b.picks[0].slot.slice(1);
+    assert.match((await rpc("mm_squares_claim", { p_sq: +taken, p_on: true })).error, /Someone already has/);
+    mine.push(...open.slice(0, 10));
+  } finally { w.close(); }
+  const at = boot("squares", "2026-02-08T23:05:00Z");
+  try {
+    const b = await at.rpc("mm_board", {});
+    assert.ok(b.pool.extra.nums && b.pool.extra.nums.r.length === 10 && b.pool.extra.nums.c.length === 10);
+    assert.match((await at.rpc("mm_squares_claim", { p_sq: 0, p_on: true })).error, /drawn/);
+  } finally { at.w.close(); }
+  const end = boot("squares", "2026-02-09T12:00:00Z");
+  try {
+    const S = end.P.squares(await end.rpc("mm_board", {}));
+    same(S.periods.map((x) => [x.top, x.side]), [[0, 3], [0, 9], [0, 12], [13, 29]]);
+  } finally { end.w.close(); }
+});
+
+test("props: last year's Super Bowl sheet, answers once the game's over (penalty yards a push), the bots' answers at kickoff", async () => {
+  const before = boot("props", "2026-01-27T15:00:00Z");
+  try {
+    const b = await before.rpc("mm_board", {});
+    assert.equal(b.pool.extra.props.length, 19); same(b.pool.extra.answers, {}); assert.equal(b.picks.length, 0);
+    assert.equal((await before.rpc("mm_save_props", { p_picks: { toss: 0, winner: 1 }, p_tb: 44 })).saved, 2);
+  } finally { before.w.close(); }
+  const end = boot("props", "2026-02-09T12:00:00Z", { me: { "p:toss": { team: "0" }, "p:winner": { team: "1" }, tb: { team: "44" } } });
+  try {
+    const b = await end.rpc("mm_board", {}), PR = end.P.props(b, end.w.Date.now());
+    assert.equal(PR.answers.winner, 1); assert.equal(PR.answers.total, 1); assert.equal(PR.answers.margin, 3); assert.equal(PR.answers.pen, -1);
+    assert.ok(PR.done);
+    const me = PR.rows.find((r) => r.me); assert.equal(me.points, 3); assert.equal(me.right, 2);
+    for (const u of BOTS) assert.equal(b.picks.filter((p) => p.user === u).length, 20);
+    assert.match((await end.rpc("mm_save_props", { p_picks: {} })).error, /locked at kickoff/);
+  } finally { end.w.close(); }
+});
+
+test("the Oscars: last year's ballot, each winner showing as it's announced, a tie counting either winner", async () => {
+  const mid = boot("oscars", "2026-03-16T00:00:00Z");
+  try {
+    const b = await mid.rpc("mm_board", {});
+    const bal = await (await mid.w.fetch("/fantasy/pools/oscars-2026.json")).json();
+    const won = bal.cats.filter((c) => c.win).map((c) => c.id);
+    assert.ok(won.includes("supactress")); assert.ok(!won.includes("pic")); assert.equal(bal.runtime, null);
+    for (const u of BOTS) assert.equal(b.picks.filter((p) => p.user === u && p.slot.startsWith("p:")).length, 24);
+  } finally { mid.w.close(); }
+  const end = boot("oscars", "2026-03-16T12:00:00Z", { me: { "p:liveshort": { team: "two-people-exchanging-saliva" }, "p:pic": { team: "sinners" } } });
+  try {
+    const b = await end.rpc("mm_board", {});
+    b.ballot = await (await end.w.fetch("/fantasy/pools/oscars-2026.json")).json();
+    assert.equal(b.ballot.runtime, 225);
+    const O = end.P.oscars(b, end.w.Date.now()), me = O.rows.find((r) => r.me);
+    assert.ok(O.done); assert.equal(me.points, 1); assert.equal(me.right, 1);
+    assert.ok(end.P.oscRight("the-singers|two-people-exchanging-saliva", "the-singers")); assert.ok(!end.P.oscRight("a|b", "c")); assert.ok(!end.P.oscRight(null, "a"));
+  } finally { end.w.close(); }
 });
