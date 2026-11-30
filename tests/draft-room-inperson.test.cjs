@@ -1,6 +1,6 @@
 // An in-person snake draft in the room (fantasy-kit/ui.js, draft.js): the room's team counts down the pick clock and
 // shows "Time's up" without picking, the commissioner picks best available for it, a remote team keeps its clock,
-// the pick screen for a second TV (?tv=card) shows each pick as a draft card, and a player's card opens on Draft
+// the pick screen for a second TV (?tv=card) shows the team on the clock, then each pick as a draft-night graphic, and a player's card opens on Draft
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), { JSDOM } = require("jsdom");
 const ROOT = path.join(__dirname, ".."), read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8"), pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const html = read("fantasy/mock/index.html"), list = JSON.parse(html.match(/\n(\[\s*"[^\]]*"lab\.js[^\]]*\])/)[1]);
@@ -61,14 +61,15 @@ test("a player's card opens on its Draft tab in the draft room", async () => {
 test("the pick screen for a second TV (?tv=card): each pick as a draft card, who's on the clock along the bottom", async () => {
   const R = room("?tv=card"), { D, F } = R; try {
   assert.ok(R.q(".droom.tv.tvc"), "opens straight into the pick screen");
-  assert.match(text(R.q(".dcard")), /On the clock/);
-  assert.match(text(R.q(".tvc-otc")), new RegExp(`On the clock · .*${D.teams[D.order[0]].name}`));
+  assert.match(text(R.q(".dg.dg-otc")), new RegExp(`On the clock.*${D.teams[D.order[0]].name}`), "the team on the clock fills the screen");
+  assert.ok(R.q(".dg-otc #fk-timer3"), "with its countdown");
   const p = R.F.context(D, R.players, R.ctl.ctx.sport).available[0];
   R.F.pick(D, R.ctl.ctx, D.order[0], R.ctl.ctx.available[0].id, R.T); R.ctl.refresh(); await pause(50);
   const pk = D.board[0], who = R.ctl.ctx.byId[pk.pid];
-  const card = R.q(".dcard");
+  const card = R.q(".dg.dg-pick");
   assert.ok(card.classList.contains("fresh"), "it comes in with a flourish");
-  assert.match(text(card), new RegExp(`The pick is in\\s*Round 1 · Pick 1\\s*1st overall.*${D.teams[pk.team].name}.*select.*${who.n.split(" ").pop()}`, "i"));
+  assert.match(text(card), new RegExp(`${D.teams[pk.team].name}.*Round\\s*1\\s*Pick\\s*1\\s*Overall\\s*1.*The pick is in.*select.*${who.n.split(" ").pop()}`, "i"));
+  assert.match(text(R.q(".tvc-otc")), new RegExp(`On the clock · .*${D.teams[D.order[1]].name}`), "the next team's clock runs along the bottom");
   await pause(800);       // the announcer speaks just after the chime
   assert.ok(R.said.some((s) => s.includes(who.n.split(" ").pop())), "the announcer reads it out");
   assert.ok(!R.q(".tv-pick"), "no pop-up over it: the card is the screen");

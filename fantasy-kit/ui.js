@@ -422,6 +422,34 @@
   /* ---------- players ---------- */
   // Stats or projections: a sport with projection lines (baseball's pbat and ppit, basketball's ppg) can show either
   // in its tables. sport.statView = "proj" reads the projection, and a player without one shows a dash.
+  /* Names never break inside a word ("William / s"): a name may wrap between its words, and where one word is too wide
+     for its space the type shrinks a little until it fits (to 60% at most). Anything matching FIT_SEL, or marked
+     data-fit, is fitted whenever it's drawn and when the window changes size. */
+  const FIT_SEL = "[data-fit],table.vs .pname .pn,.pkd-n,.versus .nm,.cell.f b,.dg-team b,.dg-name b,.dg-name small,.dg-last b,.dg-prior b,.tvc-otc b,.tv-who b";
+  function fitNames(root) {
+    if (!root || !root.querySelectorAll) return;
+    const els = [...(root.matches && root.matches(FIT_SEL) ? [root] : []), ...root.querySelectorAll(FIT_SEL)];
+    for (const el of els) {
+      if (el.dataset.fitPx) { el.style.fontSize = ""; delete el.dataset.fitPx; }
+      if (!el.clientWidth || el.scrollWidth <= el.clientWidth + 1) continue;
+      let fs = parseFloat(getComputedStyle(el).fontSize) || 16; const min = fs * 0.6;
+      for (let i = 0; i < 24 && fs > min && el.scrollWidth > el.clientWidth + 1; i++) { fs *= 0.95; el.style.fontSize = fs.toFixed(1) + "px"; el.dataset.fitPx = 1; }
+    }
+  }
+  if (typeof document !== "undefined" && typeof MutationObserver !== "undefined" && !root.__fkFit) {
+    root.__fkFit = true;
+    let queued = new Set(), raf = 0;
+    const flush = () => { raf = 0; const q = [...queued]; queued = new Set(); q.forEach((n) => { if (n.isConnected) fitNames(n); }); };
+    const ask = (n) => { queued.add(n); if (!raf) raf = (root.requestAnimationFrame || setTimeout)(flush); };
+    const start = () => {
+      new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) ask(n); }).observe(document.body, { childList: true, subtree: true });
+      ask(document.body);
+      let rt = 0; root.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => ask(document.body), 150); });
+      // the display font arriving changes every width
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ask(document.body));
+    };
+    if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+  }
   const PROJ_OF = { bat: "pbat", pit: "ppit", pg: "ppg", sk: "psk", goalie: "pgoalie" };
   const hasProj = (sport) => !!(sport && sport.data && sport.data.lines && Object.values(PROJ_OF).some((k) => sport.data.lines[k]));
   const projLabel = (sport) => { const L = sport.data.lines, l = ((L.pbat || L.ppg || L.psk || {}).label || "Projections").replace(/, (batting|per game|skaters)$/, ""); return sport.key === "mlb" && l === "Steamer" ? `${+sport.data.season + 1} Steamer projections` : l.replace(/season projection/, "projections"); };
@@ -469,9 +497,9 @@
   // the switch itself, a small select; the choice sticks per sport in this browser
   const viewKey = (sport) => `fk-statview:${sport.key}`;
   function initView(sport) {
-    if (!hasProj(sport)) { sport.statView = "stats"; return; }
+    if (!hasProj(sport) && !hasPrev(sport)) { sport.statView = "stats"; return; }
     let v = null; try { v = localStorage.getItem(viewKey(sport)); } catch (e) { /* no storage */ }
-    sport.statView = v === "stats" || v === "proj" || (v === "prev" && hasPrev(sport)) ? v : sport.key === "mlb" ? "proj" : "stats";
+    sport.statView = v === "stats" || (v === "proj" && hasProj(sport)) || (v === "prev" && hasPrev(sport)) ? v : sport.key === "mlb" && hasProj(sport) ? "proj" : "stats";
   }
   function viewSelect(sport, id) {
     if (!hasProj(sport) && !hasPrev(sport)) return "";
@@ -1594,7 +1622,7 @@
       if (opts.commish && d.inPerson && !auction() && (d.phase === "setup" || d.phase === "live")) menu.push(`<button class="btn sm" data-act="room">Who's in the room</button>`);
       if (opts.commish && ipOk() && (d.phase === "setup" || d.phase === "live")) menu.push(`<button class="btn sm${d.inPerson ? " on" : ""}" data-act="inperson" aria-pressed="${!!d.inPerson}" title="${auction() ? "Bidding out loud in one room: no clock, and you record every sale here" : "Drafting in one room: no clock, and you enter every pick here"}">In-person ${auction() ? "auction" : "draft"}${d.inPerson ? ": on" : ""}</button>`);
       if (opts.commish && d.phase === "live" && !auction() && !d.packs && !enterAll() && F.onClock(d, n) && !Number.isFinite(F.onClock(d, n).left)) menu.push(`<button class="btn sm" data-act="shot" title="60 seconds on the TV for whoever is up; nothing is picked when it runs out">${d.shot && d.shot.k === F.onClock(d, n).index ? "Stop the shot clock" : "Shot clock (60 sec)"}</button>`);
-      if (d.phase !== "heist") menu.push(`<button class="btn sm" data-act="tv" title="The board full screen for a TV, with each ${auction() ? "sale" : "pick"} announced">TV mode</button>`, `<button class="btn sm" data-act="tvcard" title="Two screens: the board on one, and the latest ${auction() ? "sale" : "pick"} full screen as a draft card on the other. Opens in a new window: drag it to the second TV">Pick screen (second TV)</button>`);
+      if (d.phase !== "heist") menu.push(`<button class="btn sm" data-act="tv" title="The board full screen for a TV, with each ${auction() ? "sale" : "pick"} announced">TV mode</button>`, `<button class="btn sm" data-act="tvcard" title="The team on the clock and each ${auction() ? "sale" : "pick"} as a draft-night graphic, in a new window for a TV or projector. This screen stays the draft room">Pick screen (second TV)</button>`);
       if (opts.commish && d.phase === "live") menu.push(`${d.paused && !d.hold ? "" : `<button class="btn sm" data-act="pause">${d.paused ? "Resume" : "Pause the draft"}</button>`}<button class="btn sm" data-act="undo">Undo the last ${auction() ? "sale" : "pick"}</button>`);
       if (d.phase === "done" && opts.extra) prim.push(opts.extra());
       if (opts.tools) side.push(opts.tools());
@@ -2026,11 +2054,12 @@
     const lastOf = (p) => { if (S.positions(p).includes("DEF")) return `${p.t} D/ST`; const w = String(p.n).split(" "); return w.length > 1 ? w.slice(1).join(" ") : p.n; };
     const shortName = (p) => { if (S.positions(p).includes("DEF")) return `${p.t} D/ST`; const w = String(p.n).split(" "); return w.length > 1 && !/^(Jr\.?|Sr\.?|II|III|IV)$/.test(w[1]) ? `${w[0][0]}. ${w.slice(1).join(" ")}` : p.n; };
     // projections or last season's stats, side by side as a switch
+    // which numbers the table shows, as dropdowns the way Yahoo and ESPN have them: this season's projections, this
+    // season's stats or last season's (the columns and their sorts follow), and standard or advanced stat columns
     function statSeg() {
-      if (!hasProj(sport)) return "";
-      if (!sport.statView) initView(sport);
-      const yr = +(sport.data && sport.data.season) || null, pl = sport.key === "mlb" && yr ? `${yr + 1} projected` : "Projected", sl = yr ? `${yr} stats` : "Stats";
-      return `<div class="seg sv" role="group" aria-label="Numbers">${[["proj", pl], ["stats", sl]].concat(hasPrev(sport) ? [["prev", `${sport.data.prev}`]] : []).map(([v, l]) => `<button type="button" data-act="sview" data-v="${v}" aria-pressed="${sport.statView === v}">${esc(l)}</button>`).join("")}</div>`;
+      const view = viewSelect(sport, "fk-statv");
+      const set = hasAdv(sport) ? `<label class="sr" for="fk-statset">Stat columns</label><select id="fk-statset" class="pill-sel">${[["std", "Standard stats"], ["adv", "Advanced stats"]].map(([k, l]) => `<option value="${k}"${statSet(sport) === k ? " selected" : ""}>${l}</option>`).join("")}</select>` : "";
+      return view || set ? `<span class="stsel">${view}${set}</span>` : "";
     }
     // big: the TV's board, where each pick is a card with his picture
     function board(big) {
@@ -2436,7 +2465,7 @@
       // the lobby (opts.lobby) is the first tab until the draft starts, and opens first
       const lobbyOn = !!opts.lobby && d.phase === "setup";
       if (lobbyOn && !ui.lobbySeen) { ui.lobbySeen = true; if (opts.lobbyFirst !== false) ui.left = "lobby"; }
-      const lefts = (lobbyOn ? [["lobby", "Lobby"]] : []).concat([["players", "Players"], ["board", "Board"], ["picks", auction() ? "Sales" : "Picks"], ["proj", "Projected"]].concat(mystery() ? [["packages", "Packages"]] : [], elephant() && d.phase !== "done" ? [["steal", "Steal"]] : [], d.phase === "done" ? [["results", "Results"]] : []));
+      const lefts = (lobbyOn ? [["lobby", "Lobby"]] : []).concat([["players", "Players"], ["board", "Board"], ["picks", auction() ? "Sales" : "Picks"], ["proj", "Standings"]].concat(mystery() ? [["packages", "Packages"]] : [], elephant() && d.phase !== "done" ? [["steal", "Steal"]] : [], d.phase === "done" ? [["results", "Results"]] : []));
       if (!lefts.some((x) => x[0] === ui.left)) ui.left = "players";
       const offers = me() != null ? d.trades.filter((T) => T.status === "pending" && T.to === me()).length : 0;
       const unread = opts.chat && ui.right !== "chat" ? opts.chat.unread() : 0;
@@ -2538,15 +2567,14 @@
        teams up and the last few picks along the bottom, and each new pick announced across the screen for a few
        seconds with a fanfare. No controls but the way out (Esc, or the button that shows when the mouse moves).
        Anyone with the league's link can put it up, signed in or not; ?tv=1 on the link opens straight into it. */
-    // the pick screen in a new window, for a second TV: the board stays here (in TV mode, with no pop-up of each pick,
-    // since the other screen shows it). Same address with ?tv=card; any device with the link can put it up too.
+    // the pick screen in a new window, for a second TV: this window stays the draft room. Same address with ?tv=card; any device with the link can put it up too.
     function openPickScreen() {
       let url = "";
       try { const u = new URL(location.href); u.searchParams.set("tv", "card"); url = u.toString(); } catch (e) { return; }
       const w = window.open(url, "fk-pick-screen", "popup,width=1280,height=720");
       if (!w) { toast("Your browser blocked the new window. Allow pop-ups for this site, or open this page with ?tv=card on the other screen.", true); return; }
-      ui.tvNoPop = true; ui.tvView = "board";
-      tvMode(true);
+      // this screen stays as it is (the draft room, controls and all); the new window is the one to put on the TV
+      toast("The pick screen opened in a new window. Drag it to the TV and make it full screen there.");
     }
     function tvMode(on) {
       ui.tv = on; ui.tvSeen = F.made(D()).length; ui.tvShow = null; if (!on) ui.tvView = "board";
@@ -2572,24 +2600,175 @@
        of round 3, Hail Mary selects Jahmyr Gibbs, running back"). On unless turned off on this device. */
     const tvVoiceOn = () => { try { return localStorage.getItem("fk-tv-voice") !== "0" && typeof speechSynthesis !== "undefined"; } catch (e) { return false; } };
     const POS_SAY = { QB: "quarterback", RB: "running back", WR: "wide receiver", TE: "tight end", K: "kicker", DEF: "defense", PG: "point guard", SG: "shooting guard", SF: "small forward", PF: "power forward", C: "center", G: "guard", F: "forward", SP: "starting pitcher", RP: "relief pitcher", "1B": "first baseman", "2B": "second baseman", "3B": "third baseman", SS: "shortstop", OF: "outfielder", LW: "left wing", RW: "right wing", D: "defenseman" };
+    // the announcer's voice: a man's, the deepest-sounding this device has. Edge's and Windows' natural voices first
+    // (Guy, Andrew, Christopher...), then the built-in ones (Microsoft David, Google UK English Male, Apple's Alex)
+    const MALE_VOICES = [/\b(Guy|Andrew|Christopher|Eric|Roger|Steffan|Brian|Davis|Tony|Jason)\b.*(natural|online)/i, /\b(Guy|Andrew|Christopher|Eric|Roger|Steffan|Brian|Davis)\b/i,
+      /Microsoft (David|Mark|George|Richard)/i, /Google UK English Male/i, /\b(Alex|Aaron|Evan|Nathan|Reed|Tom|Fred|Daniel|Arthur|Oliver|Rishi)\b/i, /\bmale\b/i];
+    const FEMALE = /female|zira|aria|jenny|michelle|ana\b|samantha|victoria|karen|moira|tessa|susan|hazel|libby|sonia|emma|ava\b|allison|google us english/i;
+    let tvVoiceCache = null;
+    function tvVoice() {
+      if (tvVoiceCache) return tvVoiceCache;
+      const all = speechSynthesis.getVoices().filter((x) => /^en(-|_)/i.test(x.lang) && !FEMALE.test(x.name));
+      for (const re of MALE_VOICES) { const hit = all.filter((x) => re.test(x.name)).sort((a, b) => (/^en(-|_)US/i.test(b.lang) ? 1 : 0) - (/^en(-|_)US/i.test(a.lang) ? 1 : 0))[0]; if (hit) return (tvVoiceCache = hit); }
+      return all.find((x) => /^en(-|_)US/i.test(x.lang)) || null;
+    }
+    try { if (typeof speechSynthesis !== "undefined" && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", () => { tvVoiceCache = null; }); } catch (e) { /* no speech here */ }
     function tvSpeak(text) {
       if (!tvVoiceOn()) return;
       try {
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        const v = speechSynthesis.getVoices().filter((x) => /^en(-|_)US/i.test(x.lang));
-        if (v.length) u.voice = v.find((x) => /natural|premium|enhanced|google/i.test(x.name)) || v[0];
-        u.rate = 0.98; u.pitch = 1;
+        const v = tvVoice();
+        if (v) u.voice = v;
+        // a deep, unhurried read, like the man at the podium (the natural voices sound best near their own pitch)
+        u.pitch = v && /natural|online/i.test(v.name) ? 0.8 : 0.62; u.rate = 0.9;
         setTimeout(() => speechSynthesis.speak(u), 650);
       } catch (e) { /* no speech here */ }
     }
+    // the pro teams by name, for the announcer and the pick card ("Las Vegas Raiders")
+    const PRO_TEAMS = {
+      nfl: "ARI Arizona Cardinals|ATL Atlanta Falcons|BAL Baltimore Ravens|BUF Buffalo Bills|CAR Carolina Panthers|CHI Chicago Bears|CIN Cincinnati Bengals|CLE Cleveland Browns|DAL Dallas Cowboys|DEN Denver Broncos|DET Detroit Lions|GB Green Bay Packers|HOU Houston Texans|IND Indianapolis Colts|JAX Jacksonville Jaguars|KC Kansas City Chiefs|LAC Los Angeles Chargers|LAR Los Angeles Rams|LV Las Vegas Raiders|MIA Miami Dolphins|MIN Minnesota Vikings|NE New England Patriots|NO New Orleans Saints|NYG New York Giants|NYJ New York Jets|PHI Philadelphia Eagles|PIT Pittsburgh Steelers|SEA Seattle Seahawks|SF San Francisco 49ers|TB Tampa Bay Buccaneers|TEN Tennessee Titans|WAS Washington Commanders",
+      nba: "ATL Atlanta Hawks|BOS Boston Celtics|BRK Brooklyn Nets|CHI Chicago Bulls|CHO Charlotte Hornets|CLE Cleveland Cavaliers|DAL Dallas Mavericks|DEN Denver Nuggets|DET Detroit Pistons|GSW Golden State Warriors|HOU Houston Rockets|IND Indiana Pacers|LAC Los Angeles Clippers|LAL Los Angeles Lakers|MEM Memphis Grizzlies|MIA Miami Heat|MIL Milwaukee Bucks|MIN Minnesota Timberwolves|NOP New Orleans Pelicans|NYK New York Knicks|OKC Oklahoma City Thunder|ORL Orlando Magic|PHI Philadelphia 76ers|PHO Phoenix Suns|POR Portland Trail Blazers|SAC Sacramento Kings|SAS San Antonio Spurs|TOR Toronto Raptors|UTA Utah Jazz|WAS Washington Wizards",
+      mlb: "ARI Arizona Diamondbacks|ATH Athletics|ATL Atlanta Braves|BAL Baltimore Orioles|BOS Boston Red Sox|CHC Chicago Cubs|CIN Cincinnati Reds|CLE Cleveland Guardians|COL Colorado Rockies|CWS Chicago White Sox|DET Detroit Tigers|HOU Houston Astros|KC Kansas City Royals|LAA Los Angeles Angels|LAD Los Angeles Dodgers|MIA Miami Marlins|MIL Milwaukee Brewers|MIN Minnesota Twins|NYM New York Mets|NYY New York Yankees|PHI Philadelphia Phillies|PIT Pittsburgh Pirates|SD San Diego Padres|SEA Seattle Mariners|SF San Francisco Giants|STL St. Louis Cardinals|TB Tampa Bay Rays|TEX Texas Rangers|TOR Toronto Blue Jays|WSH Washington Nationals",
+      nhl: "ANA Anaheim Ducks|BOS Boston Bruins|BUF Buffalo Sabres|CAR Carolina Hurricanes|CBJ Columbus Blue Jackets|CGY Calgary Flames|CHI Chicago Blackhawks|COL Colorado Avalanche|DAL Dallas Stars|DET Detroit Red Wings|EDM Edmonton Oilers|FLA Florida Panthers|LAK Los Angeles Kings|MIN Minnesota Wild|MTL Montreal Canadiens|NJD New Jersey Devils|NSH Nashville Predators|NYI New York Islanders|NYR New York Rangers|OTT Ottawa Senators|PHI Philadelphia Flyers|PIT Pittsburgh Penguins|SEA Seattle Kraken|SJS San Jose Sharks|STL St. Louis Blues|TBL Tampa Bay Lightning|TOR Toronto Maple Leafs|UTA Utah Mammoth|VAN Vancouver Canucks|VGK Vegas Golden Knights|WPG Winnipeg Jets|WSH Washington Capitals" };
+    const proTeam = (p) => {
+      if (!p || !p.t || p.t === "FA") return p && p.school ? p.school : "";
+      if (p.school) return p.school;
+      const row = String(PRO_TEAMS[sport.key] || "").split("|").find((x) => x.startsWith(p.t + " "));
+      const tm = sport.data && sport.data.teams && sport.data.teams[p.t];
+      return row ? row.slice(p.t.length + 1) : tm && tm.n ? tm.n : p.t;
+    };
     function tvSay(pk) {
       const p = ctx.byId[pk.pid], t = team(pk.team);
       if (!p || !t) return;
       const pos = POS_SAY[S.positions(p)[0]] || S.positions(p)[0] || "";
-      if (auction()) { tvSpeak(`Sold! ${p.n}, to ${t.name}, for ${pk.price} dollars.`); return; }
+      if (auction()) { const tm = proTeam(p); tvSpeak(`Sold! ${p.n}.${pos ? ` ${pos[0].toUpperCase()}${pos.slice(1)}.` : ""}${tm ? ` ${tm}.` : ""} To ${t.name}, for ${pk.price} dollars.`); return; }
       const nTeams = D().round1.length, r = Math.ceil(pk.n / nTeams), k = pk.n - (r - 1) * nTeams;
-      tvSpeak(`With the ${ord(k)} pick of round ${r}, ${t.name} selects ${p.n}${pos ? `, ${pos}` : ""}.`);
+      const tm = proTeam(p);
+      tvSpeak(`With the ${ord(k)} pick in round ${r}... ${t.name} select... ${p.n}.${pos ? ` ${pos[0].toUpperCase()}${pos.slice(1)}.` : ""}${tm ? ` ${tm}.` : ""}`);
+    }
+    /* ---------- the draft-night graphics: the team on the clock, then "the pick is in" ----------
+       Built like the NFL and NBA drafts' own: the team making the pick owns the screen (its crest, its color, the
+       round and pick), the player comes in big (the sharpest photo his source has, cut out where it's a cutout), with
+       last season's line and what he's projected for, and the pick before his along the bottom. */
+    const TV_HOLD = 20000;
+    // the picks made at the draft (keepers were placed before it, so they're never "the pick")
+    const realPicks = (d) => F.made(d).filter((x) => !x.keeper);   // the pick card stays up this long, then the screen turns to the next team on the clock
+    const tvTeamColor = (t) => `var(--t${((t && t.color) || 0) % 12})`;
+    // the biggest headshot each source has: ESPN's and the NHL's are cutouts (transparent), MLB's "silo" too
+    function bigFace(p) {
+      const k = sport.key;
+      if (!p || S.positions(p).includes("DEF")) return null;
+      if (k === "nhl" && p.head && /^https:\/\/assets\.nhle\.com\//.test(p.head)) return { src: p.head, cut: true };
+      if (k === "mlb" && /^\d{5,7}$/.test(String(p.id))) return { src: `https://img.mlbstatic.com/mlb-photos/image/upload/w_640,q_auto:best,f_png/v1/people/${p.id}/headshot/silo/current`, alt: `https://img.mlbstatic.com/mlb-photos/image/upload/w_640,q_auto:best/v1/people/${p.id}/headshot/67/current`, cut: true };
+      const lg = { nba: "nba", nfl: "nfl", cbb: "mens-college-basketball", cfb: "college-football" }[k];
+      let id = p.espn;
+      // a face the page only knows by name (the faces registry)
+      if (!id && window.DSFaces && DSFaces.find && /^(nba|nfl)$/.test(k)) id = DSFaces.find(k, p.n);
+      if (id && /^nbacom:\d+$/.test(String(id))) return { src: `https://cdn.nba.com/headshots/nba/latest/1040x760/${String(id).slice(7)}.png`, cut: true };
+      if (lg && id && /^\d+$/.test(String(id))) return { src: `https://a.espncdn.com/i/headshots/${lg}/players/full/${id}.png`, cut: true };
+      return null;
+    }
+    function tvPhoto(p) {
+      const f = bigFace(p), logo = p.t && p.t !== "FA" && S.teamLogo ? S.teamLogo(sport.key, p.t, 500) : null;
+      const ini = esc(String(p.n).split(" ").filter((w) => !/^(Jr\.?|Sr\.?|II|III|IV)$/.test(w)).map((w, i, a) => (i === 0 || i === a.length - 1 ? w[0] : "")).join("").toUpperCase());
+      // a photo that won't load: his other photo, then his team's logo, then his initials
+      const steps = [f && f.alt, logo].filter(Boolean);
+      const fall = `var s=JSON.parse(this.dataset.next||'[]');if(s.length){this.src=s.shift();this.dataset.next=JSON.stringify(s);if(!s.length&&${logo ? "true" : "false"})this.parentNode.classList.add('lgo')}else{this.parentNode.classList.add('none');this.remove()}`;
+      const src = f ? f.src : logo;
+      return `<div class="dg-photo${f && f.cut ? " cut" : ""}${!f && logo ? " lgo" : ""}${!src ? " none" : ""}"><span class="dg-ini">${ini}</span>${src ? `<img src="${esc(src)}" alt="" data-next="${esc(JSON.stringify(f ? steps : []))}" onerror="${fall}">` : ""}</div>`;
+    }
+    // his last season's line, the numbers that matter at his position (this season's so far when he has no last season)
+    const TV_COLS = { nba: { pg: ["pts", "reb", "ast", "stl", "blk", "tpm"] }, cbb: { pg: ["pts", "reb", "ast", "stl", "blk", "tpm"] }, nhl: { sk: ["g", "a", "pts", "ppp", "sog", "hits"], goalie: ["w", "gaa", "svp", "so"] }, mlb: { bat: ["hr", "r", "rbi", "sb", "avg", "ops"], pit: ["w", "k", "era", "whip", "sv", "ip"] } };
+    const TV_FB = { QB: ["pass_yd", "pass_td", "pass_int", "rush_yd"], RB: ["rush_yd", "rush_td", "rec", "rec_yd"], WR: ["rec", "rec_yd", "rec_td", "rec_tgt"], TE: ["rec", "rec_yd", "rec_td", "rec_tgt"], K: ["fgm", "fga", "fgm_50p", "xpm"], DEF: ["def_sack", "def_int", "fum_rec", "def_td", "pts_allow"] };
+    function tvLine(p) {
+      const L = (sport.data && sport.data.lines) || {};
+      const rows = (src) => Object.entries(L).filter(([k, def]) => !def.proj && def.week == null && !/projection/i.test(def.label || "") && src && Array.isArray(src[k]) && src[k].some((x) => x));
+      let src = p.l0, season = sport.data && sport.data.prev, now0 = false, rs = rows(p.l0);
+      if (!rs.length) { src = p.l; season = sport.data && sport.data.season; now0 = true; rs = rows(p.l); }
+      if (!rs.length) return null;
+      const pos = S.positions(p), pitcher = pos.some((x) => /^(SP|RP|P)$/.test(x)), goalie = pos.includes("G") && sport.key === "nhl";
+      const [k, def] = rs.find(([kk]) => (pitcher ? kk === "pit" : goalie ? kk === "goalie" : kk === "bat" || kk === "sk")) || rs[0];
+      const P = { l: src }, perGame = /per game/i.test(def.label || "") || /^p?pg$/.test(k);
+      const want = (S.football(sport) ? TV_FB[pos[0]] : (TV_COLS[sport.key] || {})[k]) || def.cols.filter((c) => !/^(gp|g|eg|gs|min)$/.test(c)).slice(0, 5);
+      const cells = want.filter((c) => def.cols.includes(c)).map((c) => {
+        const v = S.stat(sport, P, k, c);
+        if (v == null) return null;
+        const f = /^(avg|obp|ops|slg|svp)$/.test(c) ? S.fmt.r3 : /^(era|whip|gaa)$/.test(c) ? S.fmt.f2 : perGame ? S.fmt.f1 : Number.isInteger(v) || Math.abs(v) >= 100 ? S.fmt.f0 : S.fmt.f1;
+        return [label(c), commas(f(v), v)];
+      }).filter(Boolean);
+      const g = ["gp", "g"].map((c) => (def.cols.includes(c) ? S.stat(sport, P, k, c) : null)).find((x) => x != null);
+      if (!now0) cells.push(...lastYear(p).map(([, v]) => ["Fantasy pts", String(v).replace(/<em>.*<\/em>/, "").replace(/ pts$/, "")]));
+      return cells.length ? { title: `${season ? season : now0 ? "This season" : "Last season"}${now0 ? " so far" : ""}${perGame ? ", per game" : ""}`, games: g ? Math.round(g) : null, cells } : null;
+    }
+    // what he's projected for: fantasy points in a points league (rest of season once one's underway), else his best categories
+    function tvProj(p) {
+      const sc = sport.scorings[D().scoring] || Object.values(sport.scorings)[0];
+      if (sc.type !== "points") return valueCell(sport, sc, p);
+      if (p.v == null) return null;
+      if (sport.weekOf != null) return [`Proj. pts, week ${sport.weekOf}`, (p.v / 17).toFixed(1)];
+      const ros = sport.market && sport.market.fp === "rest of season", fb = S.football(sport);
+      return [ros ? "Proj. pts (ROS)" : "Proj. pts", `${commas(String(Math.round(p.v)), p.v)}${fb && !ros ? `<em>${(p.v / 17).toFixed(1)} a game</em>` : ""}`];
+    }
+    function tvRanks(p) {
+      const mk = p.mk || {}, out = [];
+      const pj = tvProj(p); if (pj) out.push(pj);
+      out.push(["Rank", `${esc(String(proRank(p)))}${p.prank ? `<em>${esc(p.prank)}</em>` : ""}`]);
+      if (auction() && p.$) out.push(["Value", money(p.$)]);
+      else if (mk.adp && !(sport.market && sport.market.fp === "rest of season")) out.push(["ADP", String(Math.round(mk.adp * 10) / 10)]);
+      else if (mk.fp) out.push(["Expert rank", `#${mk.fp}`]);
+      return out.slice(0, 3);
+    }
+    const slotBits = (pk) => {
+      if (auction()) return `<span><small>Sold for</small><b>${money(pk.price)}</b></span>`;
+      const si = F.slotInfo(D(), pk.n - 1);
+      return `<span><small>Round</small><b>${si.round}</b></span><span><small>Pick</small><b>${si.inRound}</b></span><span><small>Overall</small><b>${pk.n}</b></span>`;
+    };
+    // the pick before this one, for the bottom of the card
+    function tvPrior(pk) {
+      const made = realPicks(D()), i = made.indexOf(pk), q = i > 0 ? made[i - 1] : null, p = q && ctx.byId[q.pid], t = q && team(q.team);
+      if (!p) return "";
+      return `<div class="dg-prior"><small>Previous pick${auction() ? "" : ` · ${esc(plab(q.n - 1))}`}</small>${playerAv(sport, p, "sm")}<b>${esc(p.n)}</b><span>${esc(S.positions(p)[0] || "")}${p.t && p.t !== "FA" ? ` · ${esc(p.t)}` : ""}</span><span class="dg-by">${teamAv(t, "sm")}${esc(t.name)}</span></div>`;
+    }
+    function pickGraphic(pk, fresh) {
+      const d = D(), p = ctx.byId[pk.pid], by = team(pk.team), brand = opts.brand || {};
+      if (!p || !by) return "";
+      const tc = S.teamColor ? S.teamColor(sport.key, p.t) : null, plogo = p.t && p.t !== "FA" && S.teamLogo ? S.teamLogo(sport.key, p.t, 120) : null;
+      const words = String(p.n).split(" "), first = words.length > 1 ? words[0] : "", last = words.length > 1 ? words.slice(1).join(" ") : p.n;
+      const ln = tvLine(p), rk = tvRanks(p), made = F.made(d);
+      return `<article class="dg dg-pick${fresh ? " fresh" : ""}" style="--tc:${tvTeamColor(by)};${tc && tc.bg ? `--pc:${esc(tc.bg)};` : ""}" role="status" aria-live="assertive">
+        <aside class="dg-side"><div class="dg-crest">${teamAv(by, "xl")}</div><p class="dg-team"><b>${esc(by.name)}</b>${by.owner ? `<em>${esc(by.owner)}</em>` : ""}</p><p class="dg-slot">${slotBits(pk)}</p></aside>
+        <div class="dg-main">
+          <header class="dg-top"><span class="dg-k">${auction() ? "Sold" : "The pick is in"}</span><span class="dg-sel">${esc(by.name)} ${auction() ? "buys" : "select"}</span></header>
+          <div class="dg-hero">${tvPhoto(p)}
+            <div class="dg-id"><h1 class="dg-name" style="--nl:${Math.max(6, last.length)}">${first ? `<small>${esc(first)}</small>` : ""}<b>${esc(last)}</b></h1>
+              <p class="dg-meta"><span class="dg-pos">${esc(S.positions(p).join(" / "))}</span>${plogo ? `<img src="${esc(plogo)}" alt="" onerror="this.remove()">` : ""}${proTeam(p) ? `<span>${esc(proTeam(p))}</span>` : ""}${p.col && !p.school ? `<span>${esc(p.col)}</span>` : ""}${p.age ? `<span>Age ${Math.floor(p.age)}</span>` : ""}</p></div></div>
+          <div class="dg-stats">${ln ? `<section class="dg-ln"><h4>${esc(ln.title)}${ln.games ? `<em>${ln.games} games</em>` : ""}</h4><dl>${ln.cells.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></section>` : ""}
+            ${rk.length ? `<section class="dg-rk"><h4>Outlook</h4><dl>${rk.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></section>` : ""}</div>
+        </div>
+        <footer class="dg-foot">${tvPrior(pk)}<span class="dg-count">${auction() ? `${made.indexOf(pk) + 1} of ${d.teams.length * d.rounds} bought` : `Pick ${pk.n} of ${d.order.length}`}</span></footer>
+      </article>`;
+    }
+    // the team on the clock, big: its crest, the countdown, what it still needs, and the pick just made
+    function clockGraphic(c) {
+      const d = D(), t = team(c.team), made = realPicks(d), last = made[made.length - 1];
+      const si = F.slotInfo(d, c.index), fin = Number.isFinite(c.left) || c.soft != null;
+      const ps = (F.rosters(d)[t.id] || []).map((id) => ctx.byId[id]).filter(Boolean), asg = F.assign(sport, ps, d.lineup);
+      const need = [...new Set(d.lineup.filter((_, i) => !asg[i]))];
+      const lp = last && ctx.byId[last.pid], lt = last && team(last.team);
+      const best = ctx.available.slice(0, 3);
+      const clock = fin ? `<div class="dg-clock"><b id="fk-timer3"></b><span class="dg-bar ring" id="fk-ring3"><i></i></span></div>`
+        : d.paused ? `<div class="dg-clock"><b>Paused</b></div>` : `<div class="dg-clock"><span class="tv-up" id="fk-up" data-since="${d.clockStart}" data-k="${c.index}"><small></small><b></b></span></div>`;
+      return `<article class="dg dg-otc" style="--tc:${tvTeamColor(t)}">
+        <aside class="dg-side"><div class="dg-crest">${teamAv(t, "xl")}</div><p class="dg-team"><b>${esc(t.name)}</b>${t.owner ? `<em>${esc(t.owner)}</em>` : ""}${inPerson() && !F.inRoom(d, c.team) ? `<em>picking remotely</em>` : ""}</p><p class="dg-slot"><span><small>Round</small><b>${si.round}</b></span><span><small>Pick</small><b>${si.inRound}</b></span><span><small>Overall</small><b>${c.index + 1}</b></span></p></aside>
+        <div class="dg-main">
+          <header class="dg-top"><span class="dg-k">On the clock${d.paused ? ", paused" : ""}</span><span class="dg-sel">${esc(t.name)}</span></header>
+          ${clock}
+          ${best.length ? `<p class="dg-best"><small>Best available</small>${best.map((q) => `<span><b>${esc(q.n)}</b><em>${esc(S.positions(q)[0] || "")}</em></span>`).join("")}</p>` : ""}
+          <p class="dg-need">${need.length ? `<small>Still needs</small><b>${esc(need.join(" · "))}</b>` : `<small>Starters set</small><b>Drafting depth</b>`}</p>
+          ${lp ? `<div class="dg-last"><small>${auction() ? "Last sold" : `The last pick · ${esc(plab(last.n - 1))}`}</small><div>${playerAv(sport, lp, "lg")}<span><b>${esc(lp.n)}</b><em>${esc(S.positions(lp).join(", "))}${lp.t && lp.t !== "FA" ? ` · ${esc(lp.t)}` : ""} · to ${esc(lt.name)}</em></span></div></div>` : ""}
+        </div>
+      </article>`;
     }
     /* The TV's side panel while the draft is on: the best players left (overall, then the top few at each position the
        lineup has a spot for) and a position run when one is going ("RB run: 4 of the last 6 picks"). */
@@ -2654,39 +2833,26 @@
         clearTimeout(ui.tvcT); ui.tvcT = setTimeout(() => { if (ui.tv) render(); }, 1900);
       }
       ui.tvcSeen = made.length;
-      const pk = made[made.length - 1], p = pk && ctx.byId[pk.pid], by = pk && team(pk.team);
+      // the pick card for TV_HOLD after each pick, then the team on the clock (a finished draft keeps the last pick up)
+      const real = realPicks(d), pk = real[real.length - 1], p = pk && ctx.byId[pk.pid];
+      if (pk && ui.tvcPk !== pk) { ui.tvcPk = pk; ui.tvcUntil = ui.tvcSeen0 === undefined ? 0 : Date.now() + TV_HOLD; clearTimeout(ui.tvcH); ui.tvcH = setTimeout(() => { if (ui.tv) render(); }, TV_HOLD + 50); }
+      ui.tvcSeen0 = made.length;
       const fresh = ui.tvcFresh && Date.now() < ui.tvcFresh;
-      const tc = p && S.teamColor ? S.teamColor(sport.key, p.t) : null, logo = p && p.t && p.t !== "FA" && S.teamLogo ? S.teamLogo(sport.key, p.t, 256) : null;
-      const words = p ? String(p.n).split(" ") : [], first = words.length > 1 ? words[0] : "", last = words.length > 1 ? words.slice(1).join(" ") : p ? p.n : "";
-      const k = pk ? pk.n - 1 : 0, si = pk && !auction() ? F.slotInfo(d, k) : null;
-      const stats = p ? cardStats(p).slice(0, 4).concat(lastYear(p)) : [];
-      const card = p ? `<article class="dcard${fresh ? " fresh" : ""}" style="${tc && tc.bg ? `--tc:${esc(tc.bg)};` : ""}" role="status" aria-live="assertive">
-          <header class="dc-top"><span class="dc-k">${auction() ? "Sold" : "The pick is in"}</span><span class="dc-pk">${auction() ? money(pk.price) : `Round ${si.round} · Pick ${si.inRound}`}</span>${auction() ? "" : `<span class="dc-ov">${ord(pk.n)} overall</span>`}</header>
-          <div class="dc-body">
-            <div class="dc-face">${playerAv(sport, p, "lg")}</div>
-            <div class="dc-main">
-              <p class="dc-by">${teamAv(by, "md")}<span><b>${esc(by.name)}</b>${by.owner ? `<em>${esc(by.owner)}</em>` : ""}</span><i>${auction() ? "buys" : "select"}</i></p>
-              <h1 class="dc-name">${first ? `<small>${esc(first)}</small>` : ""}<b>${esc(last)}</b></h1>
-              <p class="dc-meta"><span class="dc-pos">${esc(S.positions(p).join(" / "))}</span>${p.t ? `<span>${esc(p.t)}</span>` : ""}${p.school || p.col ? `<span>${esc(p.school || p.col)}</span>` : ""}${p.age ? `<span>Age ${Math.floor(p.age)}</span>` : ""}</p>
-            </div>
-            ${logo ? `<img class="dc-logo" src="${esc(logo)}" alt="" onerror="this.remove()">` : ""}
-          </div>
-          ${stats.length ? `<dl class="dc-st">${stats.map(([kk, v]) => `<div><dt>${esc(kk)}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
-          <footer class="dc-foot"><span>${brand.mark || ""}${esc(d.name || brand.name || "Draft")}</span><span>${made.length} of ${auction() ? d.teams.length * d.rounds : d.order.length} ${auction() ? "bought" : "picks"}</span></footer>
-        </article>`
-        : `<article class="dcard dc-wait"><header class="dc-top"><span class="dc-k">${d.phase === "setup" ? "The draft starts soon" : "On the clock"}</span></header><div class="dc-body"><div class="dc-main"><h1 class="dc-name"><b>${esc(d.name || brand.name || "Draft")}</b></h1><p class="dc-meta"><span>${d.teams.length} teams</span><span>${esc(F.FORMATS[F.formatOf(d)])}</span></p></div></div></article>`;
-      // the bar: on the clock, then up next, then the picks before this one
+      const c = d.phase === "live" && !auction() && !d.packs ? F.onClock(d, n) : null;
+      const showPick = p && (!c || Date.now() < (ui.tvcUntil || 0));
+      const card = showPick ? pickGraphic(pk, fresh)
+        : c ? clockGraphic(c)
+        : `<article class="dg dg-wait"><div class="dg-main"><header class="dg-top"><span class="dg-k">${d.phase === "setup" ? "The draft starts soon" : "On the clock"}</span></header><h1 class="dg-name"><b>${esc(d.name || brand.name || "Draft")}</b></h1><p class="dg-meta"><span>${d.teams.length} teams</span><span>${esc(F.FORMATS[F.formatOf(d)])}</span></p></div></article>`;
+      // the bar: on the clock (while the pick card is up), then up next, then the picks before
       let otc = "";
-      if (d.phase === "live" && !auction() && !d.packs) {
-        const c = F.onClock(d, n), t = c && team(c.team);
-        if (t) {
-          const ring = Number.isFinite(c.left) || c.soft != null ? `<span class="ring tv-ring" id="fk-ring2"><span id="fk-timer2"></span></span>` : "";
-          const up = d.order.slice(c.index + 1, c.index + 3).map((id, i) => ({ t: team(id), k: c.index + 1 + i }));
-          otc = `<div class="tvc-otc">${ring}${teamAv(t, "md")}<span><small>On the clock${d.paused ? ", paused" : ""} · ${esc(plab(c.index))}</small><b>${esc(t.name)}</b>${inPerson() && !F.inRoom(d, c.team) ? `<em>picking remotely</em>` : t.owner ? `<em>${esc(t.owner)}</em>` : ""}</span></div>
-            ${up.length ? `<div class="tvc-next"><small>Up next</small>${up.map((x) => `<span>${teamAv(x.t, "sm")}<b>${esc(x.t.name)}</b></span>`).join("")}</div>` : ""}`;
-        }
+      if (c) {
+        const t = team(c.team);
+        const ring = Number.isFinite(c.left) || c.soft != null ? `<span class="ring tv-ring" id="fk-ring2"><span id="fk-timer2"></span></span>` : "";
+        const up = d.order.slice(c.index + 1, c.index + 3).map((id, i) => ({ t: team(id), k: c.index + 1 + i }));
+        otc = (showPick ? `<div class="tvc-otc">${ring}${teamAv(t, "md")}<span><small>On the clock${d.paused ? ", paused" : ""} · ${esc(plab(c.index))}</small><b>${esc(t.name)}</b>${inPerson() && !F.inRoom(d, c.team) ? `<em>picking remotely</em>` : t.owner ? `<em>${esc(t.owner)}</em>` : ""}</span></div>` : "")
+          + (up.length ? `<div class="tvc-next"><small>Up next</small>${up.map((x) => `<span>${teamAv(x.t, "sm")}<b>${esc(x.t.name)}</b><em>${esc(plab(x.k))}</em></span>`).join("")}</div>` : "");
       } else if (d.phase === "done") otc = `<div class="tvc-otc"><span><small>Draft complete</small><b>${made.length} ${auction() ? "players bought" : "picks"}</b></span></div>`;
-      const before = made.slice(-6, -1).reverse().map((x) => { const q = ctx.byId[x.pid], t = team(x.team); return q ? `<li><em>${auction() ? money(x.price) : esc(plab(x.n - 1))}</em><b>${esc(shortName(q))}</b><small>${esc(S.positions(q)[0] || "")} · ${esc(t.abbr || t.name)}</small></li>` : ""; }).join("");
+      const before = showPick ? "" : real.slice(-6, -1).reverse().map((x) => { const q = ctx.byId[x.pid], t = team(x.team); return q ? `<li><em>${auction() ? money(x.price) : esc(plab(x.n - 1))}</em><b>${esc(shortName(q))}</b><small>${esc(S.positions(q)[0] || "")} · ${esc(t.abbr || t.name)}</small></li>` : ""; }).join("");
       el.innerHTML = `<div class="droom fk-dark tv tvc">
         <div class="tvc-stage">${card}</div>
         <footer class="tvc-bar">${otc}${before ? `<ol class="tvc-prev" aria-label="Picks before">${before}</ol>` : ""}</footer>
@@ -2731,14 +2897,10 @@
         const up = c ? d.order.slice(c.index + 1, c.index + 3).map((id, i) => ({ t: team(id), k: c.index + 1 + i })) : [];
         if (up.length) next = `<div class="tv-next"><small>Up next</small>${up.map((x) => `<span>${teamAv(x.t, "sm")}<b>${esc(x.t.name)}</b><em>${esc(plab(x.k))}</em></span>`).join("")}</div>`;
       }
-      const last = made.slice(-8).reverse().map((pk) => { const p = ctx.byId[pk.pid], t = team(pk.team); return p ? `<li class="c${colorOf(sport, p)}"><em>${auction() ? money(pk.price) : esc(plab(pk.n - 1))}</em><b>${esc(shortName(p))}</b><small>${esc(S.positions(p)[0] || "")} · ${esc(t.abbr || t.name)}</small></li>` : ""; }).join("");
+      const last = made.filter((x) => !x.keeper).slice(-8).reverse().map((pk) => { const p = ctx.byId[pk.pid], t = team(pk.team); return p ? `<li class="c${colorOf(sport, p)}"><em>${auction() ? money(pk.price) : esc(plab(pk.n - 1))}</em><b>${esc(shortName(p))}</b><small>${esc(S.positions(p)[0] || "")} · ${esc(t.abbr || t.name)}</small></li>` : ""; }).join("");
       const sh = ui.tvShow && Date.now() < ui.tvShow.until ? ui.tvShow.pk : null;
       const shP = sh && ctx.byId[sh.pid], shT = sh && team(sh.team);
-      const reveal = shP ? `<div class="tv-pick" role="status" aria-live="assertive"><div class="tv-card"><p class="tv-k">${auction() ? `Sold for ${money(sh.price)}` : `With pick ${esc(plab(sh.n - 1))}`}</p>
-        <p class="tv-by">${teamAv(shT, "md")}<span>${esc(shT.name)} ${auction() ? "buys" : "selects"}</span></p>
-        <div class="tv-pl">${playerAv(sport, shP, "lg")}<h2 class="disp">${esc(shP.n)}</h2></div>
-        <p class="tv-sub">${esc(S.positions(shP).join(", "))}${shP.t ? ` · ${esc(shP.t)}` : ""}${shP.age ? ` · age ${Math.floor(shP.age)}` : ""}</p>
-        <dl class="tv-st">${cardStats(shP).slice(0, 4).concat(lastYear(shP)).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div>` : "";
+      const reveal = shP ? `<div class="tv-pick">${pickGraphic(sh, true)}</div>` : "";
       el.innerHTML = `<div class="droom fk-dark tv">
         <header class="tv-h"><div class="tv-lg">${brand.mark || ""}<span><b>${esc(d.name || brand.name || "Draft")}</b><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} teams, ${auction() && d.auction && d.auction.budget ? `$${d.auction.budget} budgets` : `${d.rounds} rounds`}</small></span></div>
           <div class="tv-otc">${clock}<div class="tv-who">${who}</div></div>${next}
@@ -3097,6 +3259,7 @@
       if (e.target.id === "fk-show") { ui.show = e.target.value; renderLeft(); }
       if (e.target.id === "fk-psort") { const k = e.target.value, c = poolColumns(sport, { scoring: D().scoring, salary: !!D().hardCap }).find((x) => x.k === k); ui.sort = { k, dir: c && c.asc ? 1 : -1 }; render(); return; }
       if (e.target.id === "fk-statv" || e.target.id === "fk-statv2") { setView(sport, e.target.value); render(); }
+      if (e.target.id === "fk-statset") { setStatSet(sport, e.target.value); render(); }
       if (e.target.id === "fk-view") { ui.view = +e.target.value; render(); }
     });
 

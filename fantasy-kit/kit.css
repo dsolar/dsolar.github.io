@@ -729,7 +729,7 @@ td.more{text-align:center;padding:12px}
   .catgrid .who b:last-of-type::before{content:"Bottom: "}
   table.t.vs td.nm{min-width:0 !important;max-width:118px}
   table.t.vs .pname .pav{display:none}
-  table.t.vs .pname .pn{display:block;overflow-wrap:anywhere;white-space:normal;font-size:13px;line-height:1.15}
+  table.t.vs .pname .pn{display:block;overflow-wrap:normal;white-space:normal;font-size:13px;line-height:1.15}
   table.t.vs .pname .sub{font-size:10.5px}
   table.t.vs td{padding-left:6px;padding-right:6px}
 }
@@ -763,7 +763,7 @@ table.t.vs .wl b{font-weight:800}
 /* small phones: the league switcher gets the room the brand name would take */
 @media (max-width:400px){.fk-mast:has(.switch) .fk-brand b{display:none}.switch summary{max-width:58vw}}
 /* matchup header on a phone: long team names wrap to two lines instead of cutting off */
-@media (max-width:600px){.versus .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}}
+@media (max-width:600px){.versus .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:normal}}
 @media (max-width:380px){.versus .side>.av{display:none}.versus .score{font-size:30px}}
 /* the trade window on a small phone: both lists open in one scroll, instead of two tiny boxes */
 @media (max-width:420px),(max-height:700px){.tw-list{max-height:none}.tw-h{padding:12px 52px 10px 14px}.tw-f{padding:10px 14px}}
@@ -1588,7 +1588,7 @@ tr.sec.dz-ok>td{color:var(--ink)}
 .pkd-sx h3{margin:0 0 6px;font-size:22px}.pkd-sx p{margin:0 0 14px;color:var(--muted);max-width:44ch}
 .pkd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pkd{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:center;cursor:pointer;min-width:0}
-.pkd .pkd-n{font-size:14.5px;line-height:1.2;margin-top:4px;max-width:100%;overflow-wrap:anywhere}
+.pkd .pkd-n{font-size:14.5px;line-height:1.2;margin-top:4px;max-width:100%;overflow-wrap:normal}
 .pkd-s{font-size:12px;color:var(--muted);display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center}
 .pkd-r{display:flex;gap:14px;margin:4px 0 6px}.pkd-r span{display:flex;flex-direction:column}.pkd-r small{font-size:10.5px;color:var(--muted)}.pkd-r b{font-size:14px;font-variant-numeric:tabular-nums}
 .pkd .btn{margin-top:auto;width:100%}
@@ -1698,7 +1698,7 @@ body.fk-room .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px));top:auto
   table.vs td.sl .slot{min-width:0;padding:2px 5px;font-size:10px}
   table.vs td.pa,table.vs td.pb{width:44px;font-size:14px}
   table.vs td.pa small,table.vs td.pb small{font-size:10px}
-  table.vs .pname .pn{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:13px;line-height:1.15}
+  table.vs .pname .pn{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;font-size:13px;line-height:1.15}
   table.vs .pname .sub{white-space:normal;font-size:10.5px}
 }
 /* "Show more" stays in view at the left of a wide table */
@@ -3705,7 +3705,7 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .dc-by i{font-style:normal;font:800 .7em var(--f-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
 .dc-name{margin:0;display:grid;line-height:.92;font-family:var(--f-disp,inherit)}
 .dc-name small{font-size:clamp(26px,3.2vw,72px);font-weight:700;opacity:.88}
-.dc-name b{font-size:clamp(48px,7.4vw,170px);font-weight:900;letter-spacing:-.01em;text-transform:uppercase;overflow-wrap:anywhere}
+.dc-name b{font-size:clamp(48px,7.4vw,170px);font-weight:900;letter-spacing:-.01em;text-transform:uppercase}
 .dc-meta{display:flex;flex-wrap:wrap;gap:clamp(6px,.8vw,14px);margin:0;font:700 clamp(14px,1.5vw,30px) var(--f-cond);letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.8)}
 .dc-meta span+span::before{content:"·";margin-right:clamp(6px,.8vw,14px);color:rgba(255,255,255,.4)}
 .dc-pos{color:#fff;background:rgba(255,255,255,.14);border-radius:8px;padding:0 .45em}
@@ -3739,3 +3739,91 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .dc-face .pav{width:clamp(130px,16vw,320px);height:clamp(130px,16vw,320px);font-size:clamp(40px,4.4vw,96px);box-shadow:0 14px 44px rgba(0,0,0,.5);border-radius:50%}
 .dc-face .pav.face .pav-b{width:34%;height:34%;right:2%;bottom:2%;padding:4px}
 .dc-face .pav.lg.face::after,.dc-face .pav.lg.has-face::after{box-shadow:inset 0 0 0 5px var(--brand)}
+
+/* ---------- draft-night graphics (ui.js pickGraphic, clockGraphic): the team on the clock, then "the pick is in" ----------
+   The team making the pick owns the left third in its own color, the player fills the rest. Sized off the screen, for a TV. */
+.dg{--tc:var(--t0);--pc:#1b2a44;position:relative;width:min(96vw,1680px);height:min(100%,86vh);min-height:min(560px,80vh);display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  border-radius:clamp(12px,1.4vw,26px);overflow:hidden;color:#fff;background:#070b12;box-shadow:0 30px 90px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.1)}
+.tv-pick .dg{height:min(88vh,940px)}
+.dg-side{position:relative;display:grid;align-content:center;justify-items:center;gap:clamp(10px,2.2vh,34px);padding:clamp(16px,3vh,48px) clamp(14px,1.6vw,36px);text-align:center;isolation:isolate;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 92%,#fff) 0%,var(--tc) 40%,color-mix(in srgb,var(--tc) 55%,#000) 100%)}
+.dg-side::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(120deg,rgba(255,255,255,.07) 0 3px,transparent 3px 28px)}
+.dg-side::after{content:"";position:absolute;top:0;bottom:0;right:calc(-1 * clamp(30px,4vw,80px));width:clamp(60px,8vw,160px);background:inherit;transform:skewX(-8deg);z-index:-1}
+.dg-crest .av{width:clamp(140px,min(34vh,22vw),420px);height:clamp(140px,min(34vh,22vw),420px);border-radius:24%;font-size:clamp(40px,8vh,120px);background:color-mix(in srgb,var(--c) 70%,#000);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 clamp(4px,.5vw,9px) rgba(255,255,255,.9)}
+.dg-crest .av svg{width:86%;height:86%}.dg-crest .av.img img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.dg-team{margin:0;display:grid;gap:4px;line-height:1.02;width:100%;min-width:0}
+.dg-team b{font:900 clamp(26px,min(5.2vh,3.2vw),68px)/1 var(--f-cond);letter-spacing:.02em;text-transform:uppercase;overflow-wrap:normal;text-shadow:0 3px 14px rgba(0,0,0,.35)}
+.dg-team em{font-style:normal;font-size:clamp(14px,min(2.4vh,1.5vw),30px);font-weight:650;opacity:.85}
+.dg-slot{margin:0;display:flex;gap:clamp(6px,.6vw,12px)}
+.dg-slot span{display:grid;justify-items:center;min-width:clamp(60px,5.6vw,120px);padding:clamp(6px,1vh,14px) clamp(8px,.8vw,16px);border-radius:clamp(8px,.8vw,14px);background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.18)}
+.dg-slot small{font:800 clamp(10px,min(1.5vh,.9vw),17px) var(--f-cond);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.dg-slot b{font:900 clamp(26px,min(5.6vh,3.4vw),72px)/1 var(--f-cond);font-variant-numeric:tabular-nums}
+.dg-main{position:relative;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.6vh,26px);padding:clamp(16px,3vh,48px) clamp(18px,2.6vw,60px) clamp(12px,2vh,30px) clamp(40px,5vw,110px);
+  background:radial-gradient(90% 120% at 70% 40%,color-mix(in srgb,var(--pc) 55%,#0a0f18) 0%,#070b12 75%)}
+.dg-main::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 24px);pointer-events:none}
+.dg-top{position:relative;display:flex;align-items:baseline;flex-wrap:wrap;gap:clamp(10px,1.2vw,26px);font:900 clamp(16px,min(3.4vh,2vw),44px)/1 var(--f-cond);letter-spacing:.14em;text-transform:uppercase}
+.dg-k{color:var(--brand);padding:.18em .5em;background:rgba(255,255,255,.06);border-left:clamp(4px,.4vw,8px) solid var(--brand)}
+.dg-sel{color:rgba(255,255,255,.75);font-size:.72em}
+.dg-hero{position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);align-items:end;gap:clamp(10px,1.6vw,40px)}
+.dg-photo{position:relative;align-self:stretch;min-height:0;display:grid;place-items:end center}
+.dg-photo img{position:relative;max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 16px 40px rgba(0,0,0,.6))}
+.dg-photo:not(.cut) img{height:auto;width:min(100%,46vh);aspect-ratio:1;object-fit:cover;border-radius:clamp(14px,1.4vw,28px);box-shadow:0 0 0 4px rgba(255,255,255,.85),0 20px 50px rgba(0,0,0,.55);align-self:center}
+.dg-photo.lgo img{width:70%;height:auto;max-height:80%;object-fit:contain;box-shadow:none;border-radius:0;align-self:center;opacity:.95}
+.dg-photo::before{content:"";position:absolute;left:8%;right:8%;bottom:0;height:72%;border-radius:50% 50% 0 0;background:radial-gradient(closest-side,color-mix(in srgb,var(--pc) 75%,transparent),transparent);opacity:.9}
+.dg-ini{display:none}.dg-photo.none .dg-ini{display:grid;place-items:center;align-self:center;width:min(100%,40vh);aspect-ratio:1;border-radius:50%;background:var(--pc);font:900 clamp(60px,12vh,180px) var(--f-cond)}
+.dg-id{min-width:0;container-type:inline-size;display:grid;gap:clamp(8px,1.6vh,22px);padding-bottom:clamp(6px,1.4vh,20px)}
+.dg-name{margin:0;display:grid;line-height:.9;font-family:var(--f-cond,inherit)}
+.dg-name small{font-size:clamp(26px,min(6vh,3.6vw),80px);font-weight:700;opacity:.9;text-transform:uppercase;letter-spacing:.04em}
+.dg-name b{font-size:min(13vh,8vw,180px,calc(100cqw / (var(--nl,8) * .72)));font-weight:900;letter-spacing:-.005em;text-transform:uppercase;white-space:nowrap;text-shadow:0 6px 30px rgba(0,0,0,.45)}
+.dg-meta{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(4px,.6vw,12px) clamp(6px,.8vw,16px);margin:0;font:800 clamp(14px,min(2.6vh,1.5vw),32px) var(--f-cond);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.dg-meta img{height:1.5em;width:auto}
+.dg-pos{color:#111;background:#fff;border-radius:6px;padding:.05em .45em}
+.dg-meta>span:not(.dg-pos)+span{opacity:.75}
+.dg-stats{position:relative;display:flex;flex-wrap:wrap;gap:clamp(8px,1vw,22px)}.dg-stats .dg-ln{flex:1 1 auto}.dg-stats .dg-rk{flex:0 1 auto}
+.dg-stats section{min-width:0;padding:clamp(8px,1.4vh,18px) clamp(10px,1vw,20px);border-radius:clamp(10px,1vw,18px);background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1)}
+.dg-stats h4{margin:0 0 clamp(4px,.8vh,10px);display:flex;gap:.6em;align-items:baseline;font:800 clamp(12px,min(1.9vh,1.1vw),22px) var(--f-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+.dg-stats h4 em{font-style:normal;color:rgba(255,255,255,.55)}
+.dg-stats dl{margin:0;display:flex;gap:clamp(14px,1.6vw,36px)}
+.dg-stats dt{font:800 clamp(10px,min(1.6vh,.95vw),19px) var(--f-cond);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6);white-space:nowrap}
+.dg-stats dd{margin:0;font:900 clamp(20px,min(4.4vh,2.4vw),54px)/1.05 var(--f-cond);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dg-stats dd em{display:block;font-style:normal;font-size:.4em;font-weight:700;color:rgba(255,255,255,.6)}
+.dg-foot{grid-column:1/-1;display:flex;align-items:center;gap:clamp(10px,1.4vw,30px);padding:clamp(8px,1.4vh,18px) clamp(14px,1.6vw,36px);background:#03060a;border-top:clamp(3px,.35vw,6px) solid var(--tc);font-size:clamp(13px,min(2.2vh,1.3vw),28px)}
+.dg-prior{display:flex;align-items:center;gap:clamp(8px,.8vw,16px);min-width:0}
+.dg-prior small{font:800 .75em var(--f-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--brand);white-space:nowrap}
+.dg-prior b{font-weight:850;white-space:nowrap}.dg-prior>span{color:rgba(255,255,255,.65);white-space:nowrap}
+.dg-by{display:inline-flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis}
+.dg-count{margin-left:auto;font:800 .8em var(--f-cond);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);white-space:nowrap}
+/* on the clock */
+.dg-otc{grid-template-rows:minmax(0,1fr)}
+.dg-otc .dg-main{grid-template-rows:auto minmax(0,1fr) auto auto auto;align-content:stretch}
+.dg-clock{position:relative;display:grid;align-content:center;justify-items:start;gap:clamp(8px,1.6vh,24px)}
+.dg-clock>b,.dg-clock .tv-up b{font:900 clamp(90px,min(30vh,16vw),380px)/.85 var(--f-cond);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dg-clock .tv-up{background:none;border:0;justify-items:start;padding:0}.dg-clock .tv-up small{font:800 clamp(14px,min(2.6vh,1.5vw),32px) var(--f-cond);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.dg-clock .tv-up.hot b,.dg-clock:has(.ring.hot)>b,.dg-clock:has(.ring.over)>b{color:#FF6B78}
+.dg-bar.ring::before{display:none}
+.dg-bar.ring{width:100%;height:clamp(10px,1.6vh,22px);border-radius:99px;background:rgba(255,255,255,.12);display:block;overflow:hidden}
+.dg-bar i{display:block;height:100%;width:calc(var(--p) * 100%);background:var(--rc,#3DD68C);border-radius:inherit;transition:width .9s linear}
+.dg-bar.ring.hot{--rc:#FF6B78}.dg-bar.ring.over{--rc:#FF6B78}
+.dg-best{position:relative;margin:0;display:flex;align-items:baseline;gap:.5em clamp(12px,1.4vw,30px);flex-wrap:wrap;font-size:clamp(14px,min(2.6vh,1.5vw),32px)}
+.dg-best small{font:800 clamp(12px,min(2vh,1.2vw),24px) var(--f-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}.dg-best b{font-weight:850}.dg-best em{font-style:normal;color:rgba(255,255,255,.6);margin-left:.3em}
+.dg-need{position:relative;margin:0;display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap}
+.dg-need small,.dg-last small{font:800 clamp(12px,min(2vh,1.2vw),24px) var(--f-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+.dg-need b{font:900 clamp(22px,min(4.6vh,2.8vw),58px) var(--f-cond);letter-spacing:.04em;text-transform:uppercase}
+.dg-last{position:relative;display:grid;gap:clamp(4px,.8vh,10px);padding:clamp(8px,1.4vh,18px) clamp(12px,1.2vw,22px);border-radius:clamp(10px,1vw,18px);background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1)}
+.dg-last>div{display:flex;align-items:center;gap:clamp(10px,1vw,20px)}.dg-last>div>span{display:grid;line-height:1.1}
+.dg-last b{font:900 clamp(20px,min(4vh,2.4vw),50px) var(--f-cond);text-transform:uppercase}.dg-last em{font-style:normal;font-size:clamp(13px,min(2.2vh,1.3vw),28px);color:rgba(255,255,255,.7)}
+.dg-wait{grid-template-columns:1fr;place-items:center;text-align:center}.dg-wait .dg-main{grid-template-rows:auto;align-content:center;justify-items:center;padding:4vh 4vw;background:radial-gradient(90% 120% at 50% 40%,#16233a,#070b12 75%)}
+/* the entrance: the team's panel sweeps in, then the name, the photo rises */
+.dg.fresh .dg-side{animation:dgSide .7s cubic-bezier(.2,.9,.25,1) both}
+.dg.fresh .dg-name b{animation:dgName .8s .35s cubic-bezier(.2,.9,.25,1.1) both}
+.dg.fresh .dg-photo img{animation:dgUp .9s .2s cubic-bezier(.2,.9,.25,1) both}
+.dg.fresh .dg-stats{animation:dgFade .6s .8s both}
+@keyframes dgSide{from{transform:translateX(-105%)}to{transform:none}}
+@keyframes dgName{from{opacity:0;transform:translateX(8%);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+@keyframes dgUp{from{opacity:0;transform:translateY(12%)}to{opacity:1;transform:none}}
+@keyframes dgFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dg.fresh .dg-side,.dg.fresh .dg-name b,.dg.fresh .dg-photo img,.dg.fresh .dg-stats{animation:none}}
+@media (max-width:900px),(max-aspect-ratio:1/1){.dg{grid-template-columns:1fr;height:auto}.dg-side{grid-template-columns:auto 1fr;justify-items:start;text-align:left}.dg-side::after{display:none}.dg-crest .av{width:90px;height:90px}
+  .dg-main{padding-left:clamp(18px,2.6vw,60px)}.dg-hero{grid-template-columns:1fr}.dg-photo{height:34vh}.dg-stats{grid-template-columns:1fr}.dg-stats dl{flex-wrap:wrap}.dg-prior>span{display:none}}
+.stsel{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}.stsel .pill-sel{width:auto;min-height:36px;font-size:13px}
+.dg-team b,.dg-team em,.dg-name b,.dg-name small,.dg-last b,.dg-id{min-width:0;max-width:100%}

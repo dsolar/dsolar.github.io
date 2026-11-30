@@ -100,8 +100,9 @@ test("TV mode at an in-person auction shows each sale and the announcer calls it
   const ctx = F.context(D, R.players, R.w.FK.sports.attach(Object.assign({}, R.w.FK.sports.nfl), JSON.parse(read("fantasy-kit/data/nfl.json")))), p = ctx.available.find((x) => F.canAdd(D, ctx, 3, x).ok);
   assert.equal(F.record(D, ctx, 3, p.id, 55, R.T).ok, true);
   R.T += 1000; R.ctl.refresh(); await pause(1100);
-  assert.match(text(R.q(".tv-pick")), new RegExp(`^Sold for \\$55\\s*${D.teams[3].name} buys.*${p.n.split(" ").pop()}`));
-  assert.deepEqual(R.said, [`Sold! ${p.n}, to ${D.teams[3].name}, for 55 dollars.`]);
+  assert.match(text(R.q(".tv-pick")), new RegExp(`^${D.teams[3].name}.*Sold for\\s*\\$55\\s*Sold\\s*${D.teams[3].name} buys.*${p.n.split(" ").pop()}`));
+  assert.equal(R.said.length, 1);
+  assert.match(R.said[0], new RegExp(`^Sold! ${p.n}\\..* To ${D.teams[3].name}, for 55 dollars\\.$`), "name, position and team, then who bought him");
   assert.match(text(R.q(".tv-lg small")), /10 teams, \$200 budgets$/);
   assert.equal(R.q(".tv-last").getAttribute("aria-label"), "Latest sales");
   // back out of TV mode and in person: it's the bid clock that returns
