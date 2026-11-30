@@ -133,7 +133,8 @@ test("search finds players and teams as you type and opens them",async()=>{
   assert.ok(w.document.querySelector(".mast .ds-sbtn"),"a Search button in the header");
   const p=data.players.find(x=>x.name&&x.name.split(" ").length>=2);
   w.Search.open();const inp=w.document.querySelector("dialog.ds-srch input");
-  inp.value=p.name.split(" ").slice(-1)[0].slice(0,4);inp.dispatchEvent(new w.Event("input"));
+  // the whole name: a common surname's first letters ("Brow") can match more players than the list shows
+  inp.value=p.name;inp.dispatchEvent(new w.Event("input"));
   const names=[...w.document.querySelectorAll(".ds-sr b")].map(b=>b.textContent);assert.ok(names.includes(p.name),"finds "+p.name);
   const t=data.teams[0];inp.value=t.name;inp.dispatchEvent(new w.Event("input"));
   inp.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Enter"}));await pause(20);assert.ok(w.location.hash.includes("team?id="+t.id),"Enter opens the top match");
