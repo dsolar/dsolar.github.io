@@ -799,7 +799,8 @@ function openPlayer(id) {
     P.facts([[f1(stat(p, "threeAtt")), "Threes tried a game"], [f1(stat(p, "fga")), "Shots a game"], [fin(stat(p, "tov")) && stat(p, "tov") >= 0.5 ? f1((stat(p, "ast") || 0) / stat(p, "tov"), 2) : "", "Assists per turnover"]]) +
     '<p class="note">Season line: ' + esc(p.source || "ESPN") + ".</p>") : "";
   // draft: the NBA Big Board
-  const dr = b ? P.sec("NBA Big Board", "consensus of " + b.on + " boards") + P.facts([["#" + b.rank, "Consensus rank"], [b.hi + "-" + b.lo, "Range"], [b.on, "Boards"], fin(b.age) ? [f1(b.age), "Age on draft night"] : null]) +
+  const dr = b ? P.sec("NBA Big Board", "consensus of " + b.on + " boards") + P.facts([["#" + b.rank, "Consensus rank"], [b.hi === b.lo ? "#" + b.hi : b.hi + "-" + b.lo, b.on === 1 ? "The one board's rank" : "Boards' best-worst"], [b.on, "Boards"], fin(b.age) ? [f1(b.age), "Age on draft night"] : null]) +
+    (b.rank > b.lo ? '<p class="note">Only ' + b.on + " board" + (b.on === 1 ? " ranks" : "s rank") + " him. The boards that leave him out count against him, which is why his consensus sits below " + (b.on === 1 ? "that rank" : "his best-worst range") + ".</p>" : "") +
       (b.stats && b.stats.length ? '<p class="note">' + b.stats.map(s2 => esc(s2[0]) + " " + esc(s2[1])).join(", ") + "</p>" : "") + '<p class="note">' + spark(b.hist) + ' <a href="../draft/">See him on the Big Board</a></p>'
     : fin(p.draftRank) ? P.sec("NBA Big Board") + '<p class="note">Consensus #' + p.draftRank + '. <a href="../draft/">Big Board</a></p>' : "";
   $("#cardBody").innerHTML = P.html({ face: face(p, 60), name: p.name, color: t.color || "var(--ink)", team: '<a href="#/team?id=' + esc(t.id) + '">' + logo(t) + " " + esc(t.short) + "</a>",

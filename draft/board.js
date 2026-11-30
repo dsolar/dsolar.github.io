@@ -45,7 +45,7 @@
     $("#thead").innerHTML = `<tr>${th("rank", "#", "r")}${moved ? th("move", "Move", "hide-s", prev ? `Spots since ${prev}` : "") : ""}${th("name", "Player")}
       ${hasStats() ? th("prod", D.league === "nba" ? "This season" : "2026 season", "hide-m", D.league === "nba" ? "Sort by production: box plus-minus where the board has it, else points, rebounds, assists, steals and blocks, as a percentile of the class" : "Sort by production against his position on this board: yards a game for passers, runners and receivers, tackles and sacks for defenders") : ""}${th("score", "Avg", "r", "Weighted average rank")}
       ${live.map((s) => th("s:" + s.id, esc(s.abbr), "r col-src", `${s.name}${s.analyst ? `, ${s.analyst}` : ""}, ${fmtDay(s.date)}`)).join("")}
-      ${live.length > 1 ? `${th("spread", "Range", "rng", "Best and worst rank across the boards")}` : ""}${mk.length ? th("mock", "Mock", "hide-s", mk.map((m) => `${m.name}, ${fmtDay(m.date)}`).join("; ")) : ""}</tr>`;
+      ${live.length > 1 ? `${th("spread", "Range", "rng", "Best and worst rank among the boards that rank him. A board that leaves him out counts him one past its end, so his consensus can sit outside this range")}` : ""}${mk.length ? th("mock", "Mock", "hide-s", mk.map((m) => `${m.name}, ${fmtDay(m.date)}`).join("; ")) : ""}</tr>`;
   }
 
   function cols() { return 3 + (D.players.some((p) => { const m = move(p); return m != null && m !== 0; }) ? 1 : 0) + (hasStats() ? 1 : 0) + liveBoards().length + (liveBoards().length > 1 ? 1 : 0) + (mocks().length ? 1 : 0); }

@@ -723,7 +723,9 @@ function openPlayer(id) {
     (WEPA(p.id) || USE(p.id) ? PC.sec("Adjusted for opponents", "CollegeFootballData") + PC.facts([WEPA(p.id) && WEPA(p.id).pass ? [e3(WEPA(p.id).pass[0]), "Adj EPA per pass"] : null, WEPA(p.id) && WEPA(p.id).rush ? [e3(WEPA(p.id).rush[0]), "Adj EPA per rush"] : null,
       USE(p.id) ? [p1(USE(p.id)[0]), "Usage (share of plays)"] : null, USE(p.id) && fin(USE(p.id)[3]) ? [p1(USE(p.id)[3]), "Usage on passing downs"] : null, USE(p.id) && fin(USE(p.id)[4]) ? [p1(USE(p.id)[4]), "Usage on third down"] : null]) : "") +
     '<p class="note">Season stats from ESPN.</p>';
-  const dr = p.nfl ? PC.sec("NFL Big Board", "consensus of " + p.nfl.on + " boards") + PC.facts([["#" + p.nfl.rank, "Consensus rank"], [p.nfl.hi + "-" + p.nfl.lo, "Range"], [p.nfl.on, "Boards"], [p.nfl.pos, "Position"]]) +
+  const dr = p.nfl ? PC.sec("NFL Big Board", "consensus of " + p.nfl.on + " boards") + PC.facts([["#" + p.nfl.rank, "Consensus rank"], [p.nfl.hi === p.nfl.lo ? "#" + p.nfl.hi : p.nfl.hi + "-" + p.nfl.lo, p.nfl.on === 1 ? "The one board's rank" : "Boards' best-worst"], [p.nfl.on, "Boards"], [p.nfl.pos, "Position"]]) +
+    // a consensus outside his own boards' ranks: the boards that leave him out count him one past their end
+    (p.nfl.rank > p.nfl.lo ? '<p class="note">Only ' + p.nfl.on + " board" + (p.nfl.on === 1 ? " ranks" : "s rank") + " him. The boards that leave him out count against him, which is why his consensus sits below " + (p.nfl.on === 1 ? "that rank" : "his best-worst range") + ".</p>" : "") +
     '<p class="note">' + spark(p.nfl.hist) + ' <a href="../draft/">See him on the Big Board</a></p>' : "";
   const chips = [hz ? ["Heisman ladder #" + hz.rank, "tag"] : null, p.nfl ? ["NFL Board #" + p.nfl.rank, "tag"] : null];
   $("#cardBody").innerHTML = PC.html({ face: face(p, 60), name: p.name, color: t.color || "var(--ink)", team: '<a href="#/team?id=' + esc(t.id) + '">' + logo(t) + " " + esc(t.short) + "</a>",
