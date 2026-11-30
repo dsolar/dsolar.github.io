@@ -3664,3 +3664,19 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .pc-projt td:first-child{font-weight:650;font-size:13px}
 .pc-projt tr.cur td{background:var(--surface-2)}
 .pc-projt + .table-wrap{margin-top:6px}
+
+/* phones: the all-sport league's tab row fades at an edge with more tabs past it; the schedule's months thin out */
+.cl-tabs.more-r{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.cl-tabs.more-l{-webkit-mask-image:linear-gradient(270deg,#000 80%,transparent);mask-image:linear-gradient(270deg,#000 80%,transparent)}
+.cl-tabs.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+@media (max-width:640px){.tl-m span:nth-child(even){display:none}.tl-m span{font-size:10px}}
+/* phones: a trade's two sides say whose they are, since they stack instead of sitting in columns */
+@media (max-width:560px){.xt-leg .xt-side::before{content:attr(aria-label);display:block;font:700 10.5px var(--f-cond);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}}
+/* phones: a roster list grows with the page instead of scrolling inside it, first eight players, then "Show all" */
+.xt-all{display:none}
+@media (max-width:560px){
+  .xt-list{max-height:none;overflow:visible;margin:0;padding:0}
+  .xt-list.cut .xt-pl:nth-child(n+9):not(:has(input:checked)){display:none}
+  .xt-all{display:block;width:100%;margin-top:4px;padding:8px;border:1px dashed var(--line-2);border-radius:8px;background:transparent;color:var(--ink);font:600 13px var(--f-body);cursor:pointer}
+  .xt-drop .xt-list{max-height:none}
+}

@@ -1669,7 +1669,16 @@
   }
   const hubReset = () => Object.assign(hub, { id: null, lgs: {}, loading: false, done: false });
   function hubDraw() { const el = $("#cl-body"); if (el && clubV) { el.innerHTML = clubBody(clubV); markTabs(clubV); } }
-  function markTabs(v) { const on = clubTabNow(v); document.querySelectorAll("[data-ct]").forEach((b) => { const sel = b.dataset.ct === on; b.classList.toggle("on", sel); b.setAttribute("aria-current", sel ? "page" : "false"); }); }
+  function markTabs(v) { const on = clubTabNow(v); document.querySelectorAll("[data-ct]").forEach((b) => { const sel = b.dataset.ct === on; b.classList.toggle("on", sel); b.setAttribute("aria-current", sel ? "page" : "false"); }); tabEdges(true); }
+  // a phone's tab row scrolls: fade the side with more tabs past it, and keep the current tab in view
+  function tabEdges(center) {
+    const row = $(".cl-tabs"); if (!row) return;
+    const cur = row.querySelector("a.on");
+    if (center && cur && (cur.offsetLeft < row.scrollLeft || cur.offsetLeft + cur.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2;
+    row.classList.toggle("more-r", row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+    row.classList.toggle("more-l", row.scrollLeft > 4);
+    if (!row.dataset.edges) { row.dataset.edges = "1"; row.addEventListener("scroll", () => tabEdges(false), { passive: true }); }
+  }
 
   // every team's place in one sport, from the league itself: {team: {place, final, rec}}, or null when it isn't loaded.
   // Head to head: the playoff finish once the season is over (champion, runner-up, third, then the standings), the
@@ -2157,7 +2166,9 @@
         const cash = ex.faab != null ? `<label class="xt-faab"><span>Waiver budget</span><span class="xt-money">$<input type="number" inputmode="numeric" min="0" max="${ex.faab}" step="1" data-xfaab="${fk}" data-lg="${esc(meta.id)}" value="${sel[fk] || ""}" placeholder="0" aria-label="Waiver budget, dollars"></span><small>of $${ex.faab}</small></label>` : "";
         return picks + cash;
       };
-      const col = (team, kind, picked, title, key) => `<fieldset class="xt-col"><legend>${xtCrest(key)}<span>${title}</span>${picked.length ? `<small class="xt-n">${picked.length}</small>` : ""}</legend><div class="xt-list">${lg.L.rosters[team].filter((id) => lg.ctx.byId[id]).sort((x, y) => G.pValue(lg.ctx, y) - G.pValue(lg.ctx, x)).map((id) => xtRow(Object.assign({ id: meta.id }, lg), id, kind, picked)).join("")}</div>${more(team, kind)}</fieldset>`;
+      // on a phone a list shows its first eight (and anyone picked) until "Show all": kit.css .xt-list.cut
+      const col = (team, kind, picked, title, key) => { const ids = lg.L.rosters[team].filter((id) => lg.ctx.byId[id]).sort((x, y) => G.pValue(lg.ctx, y) - G.pValue(lg.ctx, x)), all = b.open[meta.id + ":" + kind];
+        return `<fieldset class="xt-col"><legend>${xtCrest(key)}<span>${title}</span>${picked.length ? `<small class="xt-n">${picked.length}</small>` : ""}</legend><div class="xt-list${all ? "" : " cut"}">${ids.map((id) => xtRow(Object.assign({ id: meta.id }, lg), id, kind, picked)).join("")}</div>${ids.length > 8 && !all ? `<button type="button" class="xt-all" data-xall="${esc(meta.id + ":" + kind)}">Show all ${ids.length}</button>` : ""}${more(team, kind)}</fieldset>`; };
       const need = sel.give.length || sel.get.length ? X().need(Object.assign({}, lg, { from: mine, to: theirs }), sel).from : 0;
       sel.drop = sel.drop.filter((id) => lg.L.rosters[mine].includes(id) && !sel.give.includes(id)).slice(0, need);
       const drops = need ? `<fieldset class="xt-drop"><legend>Your roster would be ${need} over: pick ${need} to drop <small>${sel.drop.length} of ${need}</small></legend><div class="xt-list">${lg.L.rosters[mine].filter((id) => !sel.give.includes(id) && lg.ctx.byId[id]).sort((x, y) => G.pValue(lg.ctx, x) - G.pValue(lg.ctx, y)).map((id) => xtRow(Object.assign({ id: meta.id }, lg), id, "drop", sel.drop, "dr")).join("")}</div></fieldset>` : "";
@@ -2558,6 +2569,8 @@
     const ca = e.target.closest("[data-ca]");
     if (ca) { clubAct(ca.dataset.ca, ca); return; }
     const cc = e.target.closest("[data-clubcopy]");
+    const xal = e.target.closest("[data-xall]");
+    if (xal && xt.build) { xt.build.open[xal.dataset.xall] = true; const y = scrollY; xtDraw(); scrollTo(0, y); return; }
     const ct = e.target.closest("a[data-ct]");
     if (ct && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       e.preventDefault();
