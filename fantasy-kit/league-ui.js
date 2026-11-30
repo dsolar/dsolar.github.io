@@ -211,7 +211,7 @@
       if (tab === "league") return [["overview", "Overview"]].concat([["standings", gl() ? "Survivors" : "Standings"], ["scoreboard", gl() ? "Weekly results" : flat() ? "By week" : "Scoreboard"]].concat(recapOn() && lastDone() >= 1 ? [["recap", "Recap"]] : []).concat(pickOn() ? [["picks", "Pick'em"]] : []).concat(betOn() ? [["bets", "Side bets"]] : []).concat(!pts() && !gl() && sc().type === "cats" ? [["teamstats", "Team stats"]] : []).concat([["rosters", "Rosters"], ["transactions", "Transactions"], ["managers", "Managers"]]).concat(opts.dues ? [["dues", "Dues"]] : []).concat([["history", "History"], ["rules", "Rules"]]).concat(opts.chat ? [["chat", "Chat", opts.chat.unread()]] : []));
       if (tab === "commish") return [["home", "Overview"], ["season", "Season"], ["managers", "Managers"], ["rules", "Rules"], ["rosters", "Rosters & trades"]];
       if (tab === "team") return [["roster", "Roster"]].concat(flat() ? [] : [["schedule", gl() ? "History" : "Schedule"]]).concat(L().settings.trades === false ? [] : [["trades", "Trades", pendingTrades()]]);
-      if (tab === "players") return [["fa", "Free agents"], ["all", "All players"], ["watch", "Watch list"]].concat(L().settings.trades !== false && me() != null && !gl() ? [["finder", "Trade finder"]] : []).concat([ ["claims", "Waiver claims", L().claims.filter((c) => c.team === me() && c.status === "open").length]]).concat(hasNews() ? [["news", "News"]] : [], [["trends", "Trends"], ["tx", "Transactions"]]);
+      if (tab === "players") return [["fa", "Free agents"]].concat(L().settings.rental && !over() ? [["market", "Rental market"]] : []).concat([["all", "All players"], ["watch", "Watch list"]]).concat(L().settings.trades !== false && me() != null && !gl() ? [["finder", "Trade finder"]] : []).concat([ ["claims", "Waiver claims", L().claims.filter((c) => c.team === me() && c.status === "open").length]]).concat(hasNews() ? [["news", "News"]] : [], [["trends", "Trends"], ["tx", "Transactions"]]);
       return [];
     }
     const pendingTrades = () => L().trades.filter((t) => (t.status === "pending" && t.to === me()) || (t.status === "review" && G.voters(L(), t).includes(me()) && !(t.votes || {})[me()])).length;
@@ -1739,7 +1739,7 @@
         return `<li style="grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 16px"><span data-player="${esc(p.id)}" style="cursor:pointer;min-width:0">${pname(sport, p, "")}</span><span class="rent-r">${dealTag(p).trim()}${note}</span></li>`;
       };
       const soon = ps.filter((p) => { const lf = lfOf(p); return lf.starts <= 1 || (lf.weeks != null && lf.weeks <= 1 && !lf.toEnd); }).length;
-      return `<div class="card rent-card"><div class="mod-h"><h2>Your rentals</h2><span class="ps">${ps.length} on deals${soon ? `, ${soon} leaving soon` : ""}</span><a href="#league/rules">Rules</a></div>
+      return `<div class="card rent-card"><div class="mod-h"><h2>Your rentals</h2><span class="ps">${ps.length} on deals${soon ? `, ${soon} leaving soon` : ""}</span><a href="#players/market">Rental market</a></div>
         <div class="alert rent-call"><span>${call}</span>${btn}</div>
         <ul class="feed">${ps.map(row).join("")}</ul>
         <p class="ps" style="padding:0 16px 12px">A start counts when a week ends with him in your lineup. When his starts or his clock run out, he goes back on waivers.</p></div>`;
@@ -2790,6 +2790,7 @@
       if (sub === "news" && hasNews()) return newsPage();
       if (sub === "trends") return trendsPage();
       if (sub === "finder") return finderPage();
+      if (sub === "market" && L().settings.rental) return marketPage();
       let rows = opts.players.filter((p) => U.passes(sport, p, ui.pf));
       // who's shown, Yahoo's way: everyone, available (free agents and waivers), either alone, all taken, your team,
       // or any one team. Free agents opens on available, All players on everyone
@@ -2847,6 +2848,51 @@
         })()}
         <div class="tools pf-more${ui.pfOpen ? " open" : ""}">${U.statSwitch ? U.statSwitch(sport) : ""}${recentOn() ? `<div class="seg stsw" role="group" aria-label="Stats from"><button type="button" data-prange="0" aria-pressed="${!range}">Season</button>${RECENT.map(([k, n]) => `<button type="button" data-prange="${k}" aria-pressed="${range === k}">${n.replace(/^Last 2 weeks$/, "2 weeks").replace(/^Last 4 weeks$/, "4 weeks")}</button>`).join("")}</div>` : ""}${U.setSwitch ? U.setSwitch(sport) : ""}${sub === "watch" ? "" : `<label class="sr" for="fk-pshow">Show</label><select id="fk-pshow" class="txsel"><optgroup label="Players">${[["all", "All players"], ["avail", "All available"], ["fa", "Free agents only"], ["w", "Waivers only"], ["il", "IL eligible, available"], ["keep", "Kept this season"], ["watch", "My watch list"], ["taken", "All taken"]].map(([k, n]) => `<option value="${k}"${show === k ? " selected" : ""}>${n}</option>`).join("")}${mid != null ? `<option value="mine"${show === "mine" ? " selected" : ""}>My team</option>` : ""}</optgroup><optgroup label="A team">${L().teams.filter((t) => t.id !== mid).map((t) => `<option value="${t.id}"${show === String(t.id) ? " selected" : ""}>${esc(t.name)}</option>`).join("")}</optgroup></select>`}${proTeams.length > 1 ? `<label class="sr" for="fk-pro">Pro team</label><select id="fk-pro" class="txsel"><option value="">Every ${esc(sport.league || "pro")} team</option>${proTeams.map((t) => `<option value="${esc(t)}"${ui.ppro === t ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>` : ""}<div class="pf-tg" role="group" aria-label="Quick filters"><button type="button" class="tgl${ui.phealthy ? " on" : ""}" data-pflag="phealthy" aria-pressed="${!!ui.phealthy}">Healthy only</button>${mid != null ? `<button type="button" class="tgl${ui.pstarts ? " on" : ""}" data-pflag="pstarts" aria-pressed="${!!ui.pstarts}" title="Players who'd start for you over someone in your lineup now">Would start for me</button>` : ""}</div></div>${range ? `<p class="ps rc-note">${(() => { const ws = recentWeeks(range), md2 = (t) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" }); return ws.length ? `Stats from ${md2(G.weekStart(L(), ws[ws.length - 1]))} to ${md2(Math.min(now(), G.weekStart(L(), ws[0] + 1) - 864e5))}. Rank and projection stay season-long.` : "No games yet."; })()}</p>` : ""}${U.posFilter(sport, ui.pf.pos, [], L().settings.lineup)}
         ${U.table({ cols, rows, sort: psort, dense: true, limit: ui.plimit || 250, id: "fk-players", empty: sub === "watch" ? "Star players to watch them here." : "No one matches.", rowAttr: (p) => `data-player="${esc(p.id)}"${ctx.own[p.id] === mid ? ' class="me"' : ""}` })}</div>`;
+    }
+    /* A rental league's market: this week's price lines, the players back on waivers from finished deals (claim only,
+       $1 or more), and the ones whose deals end this week, so you can line up next week's claims. */
+    function marketPage() {
+      const mid = me(), w = L().week, RT = G.rentalNow(L()), wl = watch();
+      const total = G.totalWeeks(L()), left = Math.max(0, total - w + 1);
+      const lastDeal = (pid) => { for (let i = L().tx.length - 1; i >= 0; i--) { const x = L().tx[i]; if (x.type === "lease" && x.drops && x.drops.includes(pid)) return x; } return null; };
+      const star = (p) => (mid != null ? `<button class="star${wl.includes(p.id) ? " on" : ""}" data-watch="${esc(p.id)}" aria-label="Watch ${esc(p.n)}" aria-pressed="${wl.includes(p.id)}">${wl.includes(p.id) ? "&#9733;" : "&#9734;"}</button>` : "");
+      // what a line buys from here: a deal can't outlast the season, so late on a line can mean the rest of it
+      const eff = (x) => (!x || x.starts >= left ? "Rest of season" : x.weeks && x.weeks < left ? F.rentalLabel(x) : `${x.starts} starts by season's end`);
+      const allSeason = RT.tiers.every((x) => x.starts >= left);
+      const byVal = (a, b) => (b.$ || 0) - (a.$ || 0) || (a.rank || 1e5) - (b.rank || 1e5);
+      // back on waivers: off a rental this season and on nobody's roster
+      const back = Object.keys(L().leased || {}).filter((pid) => ctx.byId[pid] && ctx.own[pid] == null && U.passes(sport, ctx.byId[pid], ui.pf)).map((pid) => ctx.byId[pid]).sort(byVal);
+      const backRow = (p) => {
+        const x = lastDeal(p.id), had = x && x.team != null && L().teams[x.team] ? T(x.team) : null;
+        const R = mid != null ? bidRange(p, mid) : null, fair = R ? Math.max(1, R.mid) : null;
+        const blocked = mid != null && G.rebidBlocked(L(), mid, p.id, now());
+        const terms = fair != null ? F.rentalTerms(RT, { price: fair }) : null;
+        const act = mid == null ? "" : blocked ? `<span class="ps" title="Your deal with him just ended, so you sit out this waiver run on him">Not this run</span>` : `<button class="btn xs" data-add="${esc(p.id)}">Claim</button>`;
+        return `<li class="mk-row"><span data-player="${esc(p.id)}" style="cursor:pointer;min-width:0">${pname(sport, p, had ? `last with ${esc(had.abbr)}${x.why === "clock" ? ", clock ran out" : ""}` : "")}</span><span class="mk-r">${fair != null ? `<span class="mk-fair" title="Fair claim for you, and the deal it buys this week">Fair $${fair}<small>${esc(eff(terms))}</small></span>` : ""}${star(p)}${act}</span></li>`;
+      };
+      // coming back after this week: the clock's last week, or his last start if he starts
+      const soon = [];
+      if (w <= total - 1) for (const t of L().teams) {
+        if (!G.isAlive(L(), t.id)) continue;
+        const lu = new Set(G.lineupFor(L(), ctx, t.id, w).filter(Boolean));
+        for (const pid of L().rosters[t.id]) {
+          const lf = G.leaseLeft(L(), pid, w), p = ctx.byId[pid];
+          if (!lf || !p || !U.passes(sport, p, ui.pf)) continue;
+          const clock = lf.weeks === 1 && !lf.toEnd, last = lf.starts <= 1;
+          if (clock || (last && lu.has(pid))) soon.push({ p, t, why: clock ? (lf.starts > 1 ? `clock ends with ${lf.starts} starts unused` : "last week on his clock") : "last start, if he plays" });
+          else if (last) soon.push({ p, t, why: "one start left, on the bench this week", maybe: true });
+        }
+      }
+      soon.sort((a, b) => !!a.maybe - !!b.maybe || byVal(a.p, b.p));
+      const soonRow = ({ p, t, why, maybe }) => `<li class="mk-row${maybe ? " maybe" : ""}"><span data-player="${esc(p.id)}" style="cursor:pointer;min-width:0">${pname(sport, p, `${isMe(t.id) ? "yours" : esc(t.abbr)}, ${why}`)}</span><span class="mk-r">${dealTag(p).trim()}${isMe(t.id) ? "" : star(p)}</span></li>`;
+      const lines = RT.tiers.map((x) => `<li><b>$${x.at}+</b><span>${esc(eff(x))}</span></li>`).join("") + `<li><b>Under $${RT.tiers[RT.tiers.length - 1].at}</b><span>All season</span></li>`;
+      const cap = 20, more = (n) => (n > cap ? `<li class="empty">And ${n - cap} more. Narrow it by position above.</li>` : "");
+      return `<div class="wrap page"><div class="head"><h1 class="disp">Rental market</h1><span class="ps">Players back from rentals come only through a claim of $1 or more, and the claim's price sets the deal. ${esc(claimsRun())}</span></div>
+        <div class="card mk-lines"><div class="mod-h"><h2>This week's prices</h2><span class="ps">${L().settings.rental.scale !== false && w > 1 ? "They fall as the season goes." : "The draft's lines."} ${allSeason ? `With ${left} week${left === 1 ? "" : "s"} left, every deal lasts the season: the price only decides who gets him.` : `${left} week${left === 1 ? "" : "s"} left, playoffs included: no deal runs past the season.`}</span></div><ul class="mk-tiers">${lines}</ul></div>
+        <div class="tools" style="margin:12px 0">${U.posFilter(sport, ui.pf.pos, [], L().settings.lineup)}</div>
+        <div class="card"><div class="mod-h"><h2>Back on waivers</h2><span class="ps">${back.length} off a rental</span></div><ul class="feed">${back.slice(0, cap).map(backRow).join("") || `<li class="empty">Nobody yet. When a deal's starts or clock run out, he lands here.</li>`}${more(back.length)}</ul></div>
+        <div class="card"><div class="mod-h"><h2>Coming back after ${esc(weekLabel(w).toLowerCase())}</h2><span class="ps">${w > total - 1 ? "The season ends first" : `${soon.filter((x) => !x.maybe).length} deal${soon.filter((x) => !x.maybe).length === 1 ? "" : "s"} ending`}</span></div><ul class="feed">${soon.slice(0, cap).map(soonRow).join("") || `<li class="empty">${w > total - 1 ? "No deal ends before the season does." : "No deal ends this week."}</li>`}${more(soon.length)}</ul>
+          <p class="ps" style="padding:0 16px 12px">Star the ones you want: they hit waivers when the week ends${L().settings.rental.rebid ? "" : ", and their old team sits out the first run"}.</p></div></div>`;
     }
     function claimsPage() {
       const mid = me();
