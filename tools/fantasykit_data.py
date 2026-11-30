@@ -600,7 +600,13 @@ def projection_systems(by, base_label, season):
         print(f"  FanGraphs {name}: {nb} hitters, {np_} pitchers")
     default, label = "steamer", base_label
     dc = next((x for x in systems if x["k"] == "fangraphsdc"), None)
-    if dc and dc["bat"] >= 0.9 * len(base["bat"]) and dc["pit"] >= 0.9 * len(base["pit"]):
+    # "full": it projects nearly everyone Steamer gives real playing time (150 PA or 30 IP); Steamer's long tail of
+    # fringe players without a role is left to Steamer's lines
+    def covers(k, i, need):
+        regs = [pid for pid, l in base[k].items() if l[i] >= need]
+        have = lines[k].get("fangraphsdc") or {}
+        return not regs or sum(1 for pid in regs if pid in have) >= 0.95 * len(regs)
+    if dc and covers("bat", 1, 150) and covers("pit", 2, 30):
         default, label = "fangraphsdc", "Depth Charts rest of season" if in_season else "Depth Charts"
         for k, line in (("bat", "pbat"), ("pit", "ppit")):
             for pid, l in lines[k]["fangraphsdc"].items():
