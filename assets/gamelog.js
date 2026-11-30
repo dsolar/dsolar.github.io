@@ -200,7 +200,7 @@
   function hydrate(root) { (root || document).querySelectorAll(".pc-gl:not([data-gl-on])").forEach(fill); }
   if (typeof document !== "undefined") {
     var queued = false;
-    new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; hydrate(); }); })
+    new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; if (window.document) hydrate(); }); })
       .observe(document.documentElement, { childList: true, subtree: true });
     document.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-glm]"), el = b && b.closest(".pc-gl");

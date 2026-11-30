@@ -38,7 +38,7 @@
     document.body.classList.add("ds-own-header");
     var own = function () { var slot = document.getElementById("ds-account"); if (slot && !slot.firstElementChild) window.dispatchEvent(new Event("dsolar:nav-render")); };
     var queued = false;
-    new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; own(); }); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; if (window.document) own(); }); }).observe(document.body, { childList: true, subtree: true });
     if (!window.DSAccount && !document.querySelector('script[src*="assets/account.js"]')) {
       var a0 = document.createElement("script"); a0.src = new URL("../", script.src).pathname + "assets/account.js?v=20261129sy"; a0.defer = true;
       a0.onload = own; document.head.appendChild(a0);

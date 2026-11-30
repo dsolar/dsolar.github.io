@@ -130,7 +130,8 @@
   function queue() {
     if (queued) return; queued = true;
     requestAnimationFrame(function () {
-      queued = false; annotate(document);
+      queued = false; if (!window.document) return;   // the page closed while the frame waited
+      annotate(document);
       if (lastTap && Date.now() - lastTap.t < 900 && (!cur || !document.body.contains(cur))) {
         var again = [].find.call(document.querySelectorAll("[data-hint]"), function (x) { return x.dataset.hint === lastTap.hint; });
         if (again) { show(again); clearTimeout(timer); timer = setTimeout(hide, 2600); }

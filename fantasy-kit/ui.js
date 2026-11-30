@@ -439,7 +439,7 @@
   if (typeof document !== "undefined" && typeof MutationObserver !== "undefined" && !root.__fkFit) {
     root.__fkFit = true;
     let queued = new Set(), raf = 0;
-    const flush = () => { raf = 0; const q = [...queued]; queued = new Set(); q.forEach((n) => { if (n.isConnected) fitNames(n); }); };
+    const flush = () => { raf = 0; if (!root.document) return; const q = [...queued]; queued = new Set(); q.forEach((n) => { if (n.isConnected) fitNames(n); }); };
     const ask = (n) => { queued.add(n); if (!raf) raf = (root.requestAnimationFrame || setTimeout)(flush); };
     const start = () => {
       new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) ask(n); }).observe(document.body, { childList: true, subtree: true });
@@ -3574,7 +3574,7 @@
   }
   if (typeof document !== "undefined" && typeof MutationObserver !== "undefined") {
     let raf = 0;
-    const kick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(hintStrips); };
+    const kick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (window.document) hintStrips(); }); };
     const start = () => { new MutationObserver(kick).observe(document.body, { childList: true, subtree: true }); window.addEventListener("resize", kick); kick(); };
     if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
   }

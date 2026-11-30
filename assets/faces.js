@@ -157,7 +157,7 @@
     new MutationObserver(function () {
       if (pending) return;
       pending = true;
-      (window.requestAnimationFrame || setTimeout)(function () { pending = false; hydrate(document); });
+      (window.requestAnimationFrame || setTimeout)(function () { pending = false; if (window.document) hydrate(document); });
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
