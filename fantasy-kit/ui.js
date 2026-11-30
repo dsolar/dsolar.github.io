@@ -1094,33 +1094,41 @@
       });
     });
   }
-  // Baseball's projection systems side by side on the Stats tab (data/projections-mlb.json, sports.js withProjection):
-  // a few headline numbers from each system that projects him, the one valuing this pool marked
-  const PROJ_SHOW = { bat: [["pa", "PA"], ["r", "R"], ["hr", "HR"], ["rbi", "RBI"], ["sb", "SB"], ["avg", "AVG"], ["obp", "OBP"], ["ops", "OPS"]], pit: [["ip", "IP"], ["w", "W"], ["sv", "SV"], ["k", "K"], ["era", "ERA"], ["whip", "WHIP"]] };
+  // Projection systems side by side on the Stats tab (data/projections-<sport>.json, sports.js withProjection): a few
+  // headline numbers from each system that projects him, the one valuing this pool marked. The file's parts, by the
+  // pool line they replace: baseball's bat and pit (pbat, ppit), basketball's ppg, football's proj.
+  const PROJ_SHOW = { pbat: [["pa", "PA"], ["r", "R"], ["hr", "HR"], ["rbi", "RBI"], ["sb", "SB"], ["avg", "AVG"], ["obp", "OBP"], ["ops", "OPS"]], ppit: [["ip", "IP"], ["w", "W"], ["sv", "SV"], ["k", "K"], ["era", "ERA"], ["whip", "WHIP"]],
+    ppg: [["min", "MIN"], ["pts", "PTS"], ["reb", "REB"], ["ast", "AST"], ["stl", "STL"], ["blk", "BLK"], ["tpm", "3PM"], ["tov", "TO"]], proj: [["pts_std", "Standard"], ["pts_half_ppr", "Half PPR"], ["pts_ppr", "PPR"]] };
+  const PROJ_HEAD = { pbat: "Batting", ppit: "Pitching", ppg: "Per game", proj: "Fantasy points" };
+  const PROJ_LINES = { mlb: { bat: "pbat", pit: "ppit" }, nba: { ppg: "ppg" }, nfl: { proj: "proj" } };
   function projCmpSlot(sport, p) {
-    if (sport.key !== "mlb" || !p || !p.l || (!p.l.pbat && !p.l.ppit)) return "";
-    const kinds = [p.l.pbat && "bat", p.l.ppit && "pit"].filter(Boolean), ix = {};
-    for (const k of kinds) ix[k] = Object.fromEntries(PROJ_SHOW[k].map(([c]) => [c, (sport.cols[k === "bat" ? "pbat" : "ppit"] || {})[c]]));
-    const season = ((sport.data.lines || {}).pbat || {}).season || "";
-    return `<div class="pc-projcmp" data-id="${esc(p.id)}" data-ix="${esc(JSON.stringify(ix))}" data-cur="${esc(sport.data.projKey || "")}" data-yr="${esc(season)}" hidden></div>`;
+    const want = PROJ_LINES[sport.key];
+    if (!want || !p || !p.l) return "";
+    const ix = {};
+    for (const [kind, line] of Object.entries(want)) if (p.l[line] && sport.cols[line]) ix[kind] = { line, at: Object.fromEntries(PROJ_SHOW[line].map(([c]) => [c, sport.cols[line][c]])) };
+    if (!Object.keys(ix).length) return "";
+    const season = ((sport.data.lines || {})[Object.values(ix)[0].line] || {}).season || sport.data.season || "";
+    return `<div class="pc-projcmp" data-id="${esc(p.id)}" data-sport="${sport.key}" data-ix="${esc(JSON.stringify(ix))}" data-cur="${esc(sport.data.projKey || "")}" data-yr="${esc(season)}" hidden></div>`;
   }
-  let projCmpF = null;
+  const projCmpF = {};
   function fillProjCmp(root) {
     $$(".pc-projcmp[data-id]", root).forEach((el) => {
-      (projCmpF = projCmpF || getJson("/fantasy-kit/data/projections-mlb.json")).then((f) => {
+      const k = el.dataset.sport;
+      (projCmpF[k] = projCmpF[k] || getJson(`/fantasy-kit/data/projections-${k}.json`)).then((f) => {
         if (!el.isConnected) return;
         const id = el.dataset.id, ix = JSON.parse(el.dataset.ix || "{}"), cur = el.dataset.cur && el.dataset.cur !== "auto" ? el.dataset.cur : f && f.default;
         el.removeAttribute("data-id");
         if (!f || !Array.isArray(f.systems) || f.systems.length < 2) return el.remove();
-        const fmt = (c, v) => (v == null ? "" : /^(avg|obp|ops|whip)$/.test(c) ? v.toFixed(3).replace(/^0/, "") : c === "era" ? v.toFixed(2) : String(Math.round(v)));
-        const blocks = Object.keys(ix).map((k) => {
-          const rows = f.systems.map((s) => [s, ((f[k] || {})[s.k] || {})[id]]).filter(([, l]) => Array.isArray(l));
+        const fmt = (c, v) => (v == null ? "" : /^(avg|obp|ops|whip)$/.test(c) ? v.toFixed(3).replace(/^0/, "") : c === "era" ? v.toFixed(2) : k === "mlb" ? String(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(1));
+        const blocks = Object.entries(ix).map(([kind, { line, at }]) => {
+          const rows = f.systems.map((s) => [s, ((f[kind] || {})[s.k] || {})[id]]).filter(([, l]) => Array.isArray(l));
           if (rows.length < 2) return "";
-          const cols = PROJ_SHOW[k].filter(([c]) => ix[k][c] != null);
-          return `<div class="table-wrap"><table class="t dense pc-tbl pc-projt"><thead><tr><th>${k === "bat" ? "Batting" : "Pitching"}</th>${cols.map(([, l]) => `<th class="r">${esc(l)}</th>`).join("")}</tr></thead><tbody>${rows.map(([s, l]) => `<tr${s.k === cur ? ' class="cur"' : ""}><td>${esc(s.name)}${s.k === cur ? ' <span class="tag" title="The projections valuing players here">In use</span>' : ""}</td>${cols.map(([c]) => `<td class="r num">${fmt(c, l[ix[k][c]])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+          const cols = PROJ_SHOW[line].filter(([c]) => at[c] != null);
+          return `<div class="table-wrap"><table class="t dense pc-tbl pc-projt"><thead><tr><th>${PROJ_HEAD[line]}</th>${cols.map(([, l]) => `<th class="r">${esc(l)}</th>`).join("")}</tr></thead><tbody>${rows.map(([s, l]) => `<tr${s.k === cur ? ' class="cur"' : ""}><td>${esc(s.name)}${s.k === cur ? ' <span class="tag" title="The projections valuing players here">In use</span>' : ""}</td>${cols.map(([c]) => `<td class="r num">${fmt(c, l[at[c]])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
         }).filter(Boolean);
         if (!blocks.length) return el.remove();
-        el.innerHTML = `<div class="pc-line"><div class="ps"><b>Projection systems</b>${el.dataset.yr ? `, ${esc(el.dataset.yr)}` : ""}${f.kind === "rest of season" ? ", rest of season" : ""}</div>${blocks.join("")}<p class="ps" style="margin:4px 0 0">From <a href="https://www.fangraphs.com/projections" target="_blank" rel="noopener">FanGraphs</a>. Pick which one values players in a league's rules or on the rankings page.</p></div>`;
+        const from = k === "mlb" ? `<a href="https://www.fangraphs.com/projections" target="_blank" rel="noopener">FanGraphs</a>` : "Sleeper and ESPN";
+        el.innerHTML = `<div class="pc-line"><div class="ps"><b>Projection systems</b>${el.dataset.yr ? `, ${esc(el.dataset.yr)}` : ""}${f.kind === "rest of season" ? ", rest of season" : ""}</div>${blocks.join("")}<p class="ps" style="margin:4px 0 0">From ${from}. Pick which one values players in a league's rules or on the rankings page.</p></div>`;
         el.hidden = false;
       });
     });

@@ -83,8 +83,8 @@
     if (L && L.settings.daily) weeksP = Promise.all([weeksP, getJSON(`data/days-${k}.json`).catch(() => null)]).then(([w, dd]) => { if (w && dd && String(dd.season) === String(w.season)) w.days = dd; return w; });
     const extras = Promise.all([MARKET_SPORTS.has(k) ? getJSON(`data/market-${k}.json`) : null, dyn ? dynastyRanks(k) : null, dyn ? getJSON(`../draft/${k}.json`) : null]);
     // baseball: the projection system this league values players by (sports.js withProjection), if not the default
-    const projKey = k === "mlb" ? (L && L.settings.proj) || (D.season && D.season.proj) || null : null;
-    if (k === "mlb") { projP = getJSON("data/projections-mlb.json").catch(() => null); projP.then((x) => { projFileLive = x || null; }); }
+    const projKey = S.PROJ_SPORTS.has(k) ? (L && L.settings.proj) || (D.season && D.season.proj) || null : null;
+    if (S.PROJ_SPORTS.has(k)) { projP = getJSON(`data/projections-${k}.json`).catch(() => null); projP.then((x) => { projFileLive = x || null; }); }
     if (projKey && projKey !== "auto") dataP = Promise.all([dataP, projP]).then(([d, x]) => S.withProjection(d, x, projKey));
     data = await dataP;
     if (!data || !Array.isArray(data.players)) return fatal("Couldn't load the players.", `<span class="muted">Reload the page to try again.</span>`);
@@ -1499,7 +1499,7 @@
       </div>
       ${s.tradeReview === "counter" ? `<p class="ps" style="margin:0">In the counter window any other team can bid for the same players, offering no more than the deal does. The selling team can take a bid; if it doesn't, the trade goes through when the window closes.</p>` : ""}`}
       ${gl ? "" : `<div class="row3">
-        ${sport.key === "mlb" && projFileLive && S.projOptions(projFileLive).length > 1 ? sel("proj", "Projections", [["auto", `${(S.projOptions(projFileLive).find((x) => x[0] === projFileLive.default) || [, "Default"])[1]} (default)`]].concat(S.projOptions(projFileLive).filter((x) => x[0] !== projFileLive.default)), s.proj || "auto") : ""}
+        ${projFileLive && S.projOptions(projFileLive).length > 1 ? sel("proj", "Projections", [["auto", `${(S.projOptions(projFileLive).find((x) => x[0] === projFileLive.default) || [, "Default"])[1]} (default)`]].concat(S.projOptions(projFileLive).filter((x) => x[0] !== projFileLive.default)), s.proj || "auto") : ""}
         ${sport.key === "mlb" ? sel("elig", "Position eligibility", Object.entries(S.ELIG_PRESETS).map(([k2, [lab]]) => [k2, lab]), Object.keys(S.ELIG_PRESETS).find((k2) => JSON.stringify(S.ELIG_PRESETS[k2][1]) === JSON.stringify(s.elig || S.ELIG)) || "yahoo") : ""}
         ${sport.key === "mlb" && G.scoring(L, lctx()).type !== "points" ? sel("minIP", "Innings a week", [0, 10, 15, 20, 25, 30, 35, 40, 50].map((x) => [x, x ? `At least ${x}, or lose ERA and WHIP` : "No minimum"]), s.minIP || 0) : ""}
         ${sport.key === "nhl" && s.format !== "roto" && G.scoring(L, lctx()).type !== "points" ? sel("minGoalieGames", "Goalie appearances a week", [0, 1, 2, 3, 4, 5].map((x) => [x, x ? `At least ${x}, or lose goalie categories` : "No minimum"]), s.minGoalieGames || 0) : ""}
