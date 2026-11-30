@@ -46,11 +46,13 @@ test("the college hubs load their shared styles right before their own, and don'
 });
 
 // The hub bar shows the same league logos Draft Lab's sport bar does for the four pro leagues
-test("the hub bar shows league logos for the pros (Draft Lab's own), drawings for college, and the drawing if a logo fails", () => {
+test("the hub bar shows league logos for the pros (Draft Lab's own), drawings for college, and the drawing if a logo fails", async () => {
   const { JSDOM } = require("jsdom");
   const dom = new JSDOM('<!doctype html><body><header class="mast"></header><main id="view"></main></body>', { url: "https://davidsolar.dev/nba/", runScripts: "outside-only", pretendToBeVisual: true }), w = dom.window;
   w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
   w.eval(read("assets/hubswitch.js"));
+  // the bar goes in once the page has loaded (a fresh jsdom page is still "loading")
+  if (w.document.readyState === "loading") await new Promise((r) => w.document.addEventListener("DOMContentLoaded", r));
   const tab = (k) => w.document.querySelector('.hubswitch a[data-hub="' + k + '"]');
   const lab = /leagueLogo = [^\n]*?`(https:[^`]*?)\$\{sportKey\}/.exec(read("fantasy-kit/sports.js"))[1];
   for (const k of ["nba", "nfl", "nhl", "mlb"]) {
