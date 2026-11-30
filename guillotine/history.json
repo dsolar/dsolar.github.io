@@ -8133,7 +8133,7 @@
       "nfl": "SF",
       "claimed_by": "Drake Mayezini",
       "bid": 40,
-      "next_proj": 17.88
+      "next_proj": 17.9
      },
      {
       "n": "James Cook III",
@@ -8157,7 +8157,7 @@
       "nfl": "LV",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 21,
-      "next_proj": 0
+      "next_proj": 0.0
      },
      {
       "n": "Kenneth Walker III",
@@ -8173,7 +8173,7 @@
       "nfl": "GB",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 14.41
+      "next_proj": 14.45
      },
      {
       "n": "Tetairoa McMillan",
@@ -8181,7 +8181,7 @@
       "nfl": "CAR",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 2,
-      "next_proj": 10.9
+      "next_proj": 10.8
      },
      {
       "n": "C.J. Stroud",
@@ -8197,7 +8197,7 @@
       "nfl": "CHI",
       "claimed_by": "A Warren Boston",
       "bid": 0,
-      "next_proj": 14
+      "next_proj": 14.0
      },
      {
       "n": "Zay Flowers",
@@ -8205,7 +8205,7 @@
       "nfl": "BAL",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 0,
-      "next_proj": 0
+      "next_proj": 0.0
      },
      {
       "n": "DK Metcalf",
@@ -8217,19 +8217,19 @@
       "n": "Jordan Love",
       "pos": "QB",
       "nfl": "GB",
-      "next_proj": 20.46
+      "next_proj": 20.65
      },
      {
       "n": "Sam LaPorta",
       "pos": "TE",
       "nfl": "DET",
-      "next_proj": 9.92
+      "next_proj": 10.06
      },
      {
       "n": "Tony Pollard",
       "pos": "RB",
       "nfl": "TEN",
-      "next_proj": 13.41
+      "next_proj": 13.3
      }
     ]
    },
