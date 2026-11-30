@@ -21,6 +21,9 @@ async function boot(query, rpc, extra) {
     if (/cloud\.js/.test(s)) { const C = w.FK.cloud; C.user = () => ({ id: "u1", email: "d@x.com" }); C.rpc = async (fn, a) => { calls.push([fn, a]); const r = await rpc(fn, a); return r === undefined ? {} : r; }; }
   }
   const d = w.document, until = async (ok, ms) => { for (let i = 0; i < (ms || 4000) / 20 && !ok(); i++) await pause(20); return ok(); };
+  // a page often goes on working after a test's last check (a join opening the league's page, a save finishing):
+  // closing the window a moment later keeps that work from landing in a closed window
+  const close0 = w.close.bind(w); w.close = () => setTimeout(close0, 200);
   return { w, d, errs, calls, until, text: (el) => (el || d.body).textContent.replace(/\s+/g, " ").trim() };
 }
 // Start a league, then "All sports" in its sport row

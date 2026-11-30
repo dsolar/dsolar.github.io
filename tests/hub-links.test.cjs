@@ -156,12 +156,13 @@ test("the fantasy line: no line for a player Draft Lab doesn't have, a link alon
   const gone = card({ sport: "nba", id: "nobody-at-all" });
   await w.PCard.fantasy(gone);
   assert.equal(gone.querySelector(".pc-fan"), null);
-  const row = JSON.parse(read("fantasy-kit/data/search.json")).players.find((r) => r[0] === "nhl"), nhl = card({ sport: "nhl", id: row[1] });
-  await w.PCard.fantasy(nhl);
-  const el = nhl.querySelector(".pc-fan");
+  // college has no draft market file (the four pro leagues all do now), so its line is the link alone
+  const row = JSON.parse(read("fantasy-kit/data/search.json")).players.find((r) => r[0] === "cbb"), one = card({ sport: "cbb", id: row[1] });
+  await w.PCard.fantasy(one);
+  const el = one.querySelector(".pc-fan");
   assert.ok(el && !el.hidden);
   assert.equal(el.querySelectorAll("b").length, 0, "no numbers");
-  assert.equal(el.querySelector("a").getAttribute("href"), "/fantasy/rankings/?s=nhl&p=" + encodeURIComponent(row[1]));
+  assert.equal(el.querySelector("a").getAttribute("href"), "/fantasy/rankings/?s=cbb&p=" + encodeURIComponent(row[1]));
 });
 
 test("the fantasy line: the NFL hub's players are matched by name and position, never across positions", async () => {
