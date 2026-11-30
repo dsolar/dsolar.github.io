@@ -1603,7 +1603,7 @@
     const c = lg.card || {};
     if (lg.phase === "season") {
       const total = c.weeks != null ? c.weeks + (c.playoffWeeks || 0) : null;
-      if (c.start && Date.now() < c.start) return `Drafted, starts ${new Date(c.start).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+      if (c.start && Date.now() < c.start) return `Drafted, starts ${new Date(c.start).toLocaleDateString("en-US", { month: "short", day: "numeric", year: new Date(c.start).getFullYear() !== new Date().getFullYear() ? "numeric" : undefined })}`;
       if (total != null && c.week > total) return "Season over";
       return c.weeks != null && c.week > c.weeks ? `Playoffs, week ${c.week}` : `Week ${c.week || 1}${c.weeks ? ` of ${c.weeks}` : ""}`;
     }
