@@ -594,3 +594,12 @@ begin
   return jsonb_build_object('ok', true, 'settings', out);
 end $$;
 grant execute on function public.fk_club_settings(text, jsonb) to authenticated;
+
+-- ---------- bot teams offering cross-sport trades (migration fk_club_bot_offers) ----------
+-- The offer is worked out on the receiving manager's page (fantasy-kit/xtrade.js botOffer) and recorded as a pending
+-- trade from "bot:<team>". One open bot offer per manager per club, at most one new one every three days; an open one
+-- goes stale after four days. fk_club_trades reads a bot's side either way ('from' or 'to' as bot:<team>).
+alter table public.fk_club_trades alter column from_user drop not null;
+alter table public.fk_club_trades add column if not exists from_team int;
+alter table public.fk_club_trades add column if not exists from_name text;
+-- fk_club_bot_offer(p_club, p_team, p_legs, p_note) and the updated fk_club_trades: full text in the migration

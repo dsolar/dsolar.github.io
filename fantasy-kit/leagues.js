@@ -2045,6 +2045,29 @@
     const r = await C.rpc("fk_club_trades", { p_club: xt.v.id }).catch((e) => ({ error: e.message }));
     if (r && r.ok) { xt.trades = r.trades || []; xt.err = ""; } else { xt.trades = xt.trades || []; xt.err = (r && r.error) || "Couldn't load the trades."; }
     xtDraw();
+    if (r && r.ok) xtBotOffer().catch(() => {});
+  }
+  /* Now and then a bot team makes you an offer: a star in one sport for one of yours in another (xtrade.js botOffer).
+     One open at a time, a new one at most every three days (fk_club_bot_offer keeps to that too). */
+  async function xtBotOffer() {
+    const v = xt.v, me = xtMe();
+    if (!v || !me || xt.offering || xt.offered === v.id || xtLive().length < 2) return;
+    const fromBot = (xt.trades || []).filter((t) => xtBot(t.from) && t.mine === "to");
+    if (fromBot.some((t) => t.status === "pending" || t.status === "accepting" || Date.now() - t.at < 3 * 864e5)) return;
+    const bots = [];
+    for (let t = 0; t < (v.teams || 0); t++) { const key = "bot:" + t; if (xtShared(key).length >= 2) bots.push(key); }
+    if (!bots.length) return;
+    xt.offering = true; xt.offered = v.id;
+    try {
+      const key = bots[Math.floor(Math.random() * bots.length)], metas = xtShared(key);
+      await xtOpen(metas);
+      const lgs = {};
+      for (const m of metas) if (xt.lgs[m.id]) lgs[m.id] = Object.assign({}, xt.lgs[m.id], { from: xtSeat(m, key).team, to: xtSeat(m, me).team });
+      const o = X().botOffer(lgs, Math.random, Date.now());
+      if (!o) return;
+      const r = await C.rpc("fk_club_bot_offer", { p_club: v.id, p_team: Number(key.slice(4)), p_legs: o.legs, p_note: o.note }).catch(() => null);
+      if (r && r.ok) { const t2 = await C.rpc("fk_club_trades", { p_club: v.id }).catch(() => null); if (t2 && t2.ok) { xt.trades = t2.trades || []; xtDraw(); hubDraw(); } }
+    } finally { xt.offering = false; }
   }
   const xtWhen = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const xtNames = (list) => list.map((q) => `<b>${esc(q.n)}</b>${q.pos ? ` <small>${esc(q.pos)}${q.t ? ", " + esc(q.t) : ""}</small>` : ""}`).join(", ");
@@ -2059,7 +2082,7 @@
     const taking = xt.take && xt.take.id === t.id ? xt.take : null, busy = xt.busy === "t" + t.id;
     let act = "";
     if (taking) act = xtTake(t, taking);
-    else if (t.status === "pending" && t.mine === "to") act = `<div class="row xt-act"><button type="button" class="btn go" data-xa="accept" data-id="${t.id}"${busy ? " disabled" : ""}>${busy ? "Checking the rosters…" : "Accept"}</button><button type="button" class="btn" data-xa="reject" data-id="${t.id}"${busy ? " disabled" : ""}>Decline</button></div>`;
+    else if (t.status === "pending" && t.mine === "to") act = `<div class="row xt-act">${xtBot(t.from) ? `<span class="ps">${esc(t.fromName)} is a bot: it holds this offer for four days.</span>` : ""}<button type="button" class="btn go" data-xa="accept" data-id="${t.id}"${busy ? " disabled" : ""}>${busy ? "Checking the rosters…" : "Accept"}</button><button type="button" class="btn" data-xa="reject" data-id="${t.id}"${busy ? " disabled" : ""}>Decline</button></div>`;
     else if (t.status === "pending" && t.mine === "from") act = `<div class="row xt-act"><span class="ps">Waiting on ${esc(t.toName)}.</span><button type="button" class="btn" data-xa="cancel" data-id="${t.id}">Cancel the offer</button></div>`;
     else if (t.status === "accepting" && t.mine === "to") act = `<div class="row xt-act"><span class="ps">This one was interrupted partway.</span><button type="button" class="btn go" data-xa="accept" data-id="${t.id}"${busy ? " disabled" : ""}>${busy ? "Finishing…" : "Finish it"}</button></div>`;
     return `<article class="xt-card st-${esc(t.status)}"><header><span class="xt-who2">${xtCrest(t.from)}<b>${esc(t.fromName)}</b><span class="xt-and">and</span>${xtCrest(t.to)}<b>${esc(t.toName)}</b></span><span class="xt-st">${LABEL[t.status] || esc(t.status)}</span><small>${xtWhen(t.done || t.at)}</small></header>
