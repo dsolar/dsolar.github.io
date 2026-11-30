@@ -408,6 +408,61 @@
       "tot": 2600000,
       "ctype": "Free Agent",
       "source": "https://pitcherlist.com/mlb-free-agent-tracker/"
+    },
+    {
+      "fg": "30116",
+      "id": 673548,
+      "n": "Seiya Suzuki",
+      "to": "SD",
+      "yrs": 5,
+      "tot": 110000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50641289/padres-sign-suzuki-bieber-abreu-king-france-flurry"
+    },
+    {
+      "fg": "19853",
+      "id": 650633,
+      "n": "Michael King",
+      "to": "SD",
+      "yrs": 4,
+      "tot": 108000000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50641289/padres-sign-suzuki-bieber-abreu-king-france-flurry"
+    },
+    {
+      "fg": "16609",
+      "id": 650556,
+      "n": "Bryan Abreu",
+      "to": "SD",
+      "yrs": 3,
+      "tot": 37500000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50641289/padres-sign-suzuki-bieber-abreu-king-france-flurry"
+    },
+    {
+      "fg": "19427",
+      "id": 669456,
+      "n": "Shane Bieber",
+      "to": "SD",
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50641289/padres-sign-suzuki-bieber-abreu-king-france-flurry"
+    },
+    {
+      "fg": "17982",
+      "id": 664034,
+      "n": "Ty France",
+      "to": "SD",
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50641289/padres-sign-suzuki-bieber-abreu-king-france-flurry"
+    },
+    {
+      "fg": "3096",
+      "id": 445276,
+      "n": "Kenley Jansen",
+      "to": "SF",
+      "yrs": 1,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50642323/san-francisco-giants-kenley-jansen-reach-1-year-deal"
     }
   ]
 }
