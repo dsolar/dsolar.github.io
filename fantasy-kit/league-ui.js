@@ -203,11 +203,13 @@
 
     /* ---------- routing ---------- */
     const TABS = () => pre() ? [["league", "League"], ["team", "My Team"], ["players", "Players"], ["draft", "Draft"]].concat(opts.commishTools ? [["commish", "Commissioner"]] : []) : [["league", "League"], ["team", "My Team"], ["matchup", gl() ? "The block" : roto() ? "Categories" : tot() ? "This week" : allplay1() ? "Board" : "Matchup"], ["players", "Players"], ["draft", "Draft"]].concat(opts.commishTools ? [["commish", "Commissioner"]] : []);
+    // the sports with Yahoo's daily % rostered (the Trends page, tools/ownership_pull.py)
+    const OWN_SPORTS = new Set(["mlb", "nfl", "nba", "nhl"]);
     function subsOf(tab) {
       // before the draft: what Yahoo shows then, standings at 0-0, every roster's empty spots, the player pool
       if (pre()) return tab === "league" ? [["overview", "Overview"], ["standings", gl() ? "Survivors" : "Standings"], ["managers", "Managers"], ["rules", "Rules"]].concat(opts.chat ? [["chat", "Chat", opts.chat.unread()]] : [])
         : tab === "team" ? [["roster", "Roster"]].concat(flat() ? [] : [["schedule", gl() ? "History" : "Schedule"]])
-        : tab === "players" ? [["all", "All players"], ["watch", "Your queue"]].concat(sport.key === "mlb" ? [["trends", "Trends"], ["news", "News"]] : sport.key === "nfl" ? [["trends", "Trends"], ["news", "News"]] : hasNews() ? [["news", "News"]] : []) : [];
+        : tab === "players" ? [["all", "All players"], ["watch", "Your queue"]].concat(OWN_SPORTS.has(sport.key) ? [["trends", "Trends"]].concat(hasNews() || sport.key === "mlb" ? [["news", "News"]] : []) : hasNews() ? [["news", "News"]] : []) : [];
       if (tab === "league") return [["overview", "Overview"]].concat([["standings", gl() ? "Survivors" : "Standings"], ["scoreboard", gl() ? "Weekly results" : flat() ? "By week" : "Scoreboard"]].concat(recapOn() && lastDone() >= 1 ? [["recap", "Recap"]] : []).concat(pickOn() ? [["picks", "Pick'em"]] : []).concat(betOn() ? [["bets", "Side bets"]] : []).concat(!pts() && !gl() && sc().type === "cats" ? [["teamstats", "Team stats"]] : []).concat([["rosters", "Rosters"], ["transactions", "Transactions"], ["managers", "Managers"]]).concat(opts.dues ? [["dues", "Dues"]] : []).concat([["history", "History"], ["rules", "Rules"]]).concat(opts.chat ? [["chat", "Chat", opts.chat.unread()]] : []));
       if (tab === "commish") return [["home", "Overview"], ["season", "Season"], ["managers", "Managers"], ["rules", "Rules"], ["rosters", "Rosters & trades"]];
       if (tab === "team") return [["roster", "Roster"]].concat(flat() ? [] : [["schedule", gl() ? "History" : "Schedule"]]).concat(L().settings.trades === false ? [] : [["trades", "Trades", pendingTrades()]]);
@@ -3213,8 +3215,9 @@
       return `<div class="card nw-card"><div class="mod-h"><h2>Player news</h2><a href="#players/news">All news</a></div><ul class="nw-l">${pick.map((n) => newsLi(n)).join("")}</ul></div>`;
     }
     /* ---------- Ownership trends ----------
-       Yahoo's % rostered, pulled once a day into data/own-mlb.json ({ dates, players: { id: [% each date] } }),
-       for who's rising and falling across all of Yahoo; and this league's own adds and drops. */
+       Yahoo's % rostered, pulled once a day into data/own-<sport>.json for the pro sports ({ dates, players: { id:
+       [% each date] } }, tools/ownership_pull.py), for who's rising and falling across all of Yahoo; and this league's
+       own adds and drops. */
     let ownFile, ownAsked = false, trendFile, trendAsked = false;
     // football: Sleeper's trending adds and drops across its leagues (data/trend-nfl.json, tools/fantasykit_data.py)
     function trendData() {
@@ -3223,8 +3226,8 @@
       return trendFile;
     }
     function ownData() {
-      if (sport.key !== "mlb") return null;
-      if (!ownAsked) { ownAsked = true; fetch("data/own-mlb.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { ownFile = j && Array.isArray(j.dates) ? j : null; const r = route(); if (r.tab === "players" && r.sub === "trends") render(); }).catch(() => { ownFile = null; }); }
+      if (!OWN_SPORTS.has(sport.key)) return null;
+      if (!ownAsked) { ownAsked = true; fetch(`data/own-${sport.key}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { ownFile = j && Array.isArray(j.dates) ? j : null; const r = route(); if (r.tab === "players" && r.sub === "trends") render(); }).catch(() => { ownFile = null; }); }
       return ownFile;
     }
     // his % now and its change over the last n days (or as far back as the history goes)
@@ -3251,7 +3254,7 @@
       const prow = (id, right) => `<li class="tr-r"><span data-player="${esc(id)}" style="cursor:pointer;min-width:0">${pname(sport, ctx.byId[id], "", { size: "sm" })}</span>${right}${whoCell(id)}</li>`;
       // Yahoo: the biggest movers over the window, then the most rostered players still free here
       let yahoo = "";
-      if (sport.key === "mlb") {
+      if (OWN_SPORTS.has(sport.key)) {
         if (od === undefined) yahoo = `<div class="card"><div class="bd"><p class="ps" style="margin:0">Loading Yahoo's % rostered…</p></div></div>`;
         else if (od) {
           const n = win || od.dates.length, rows = Object.keys(od.players).filter((id) => ctx.byId[id]).map((id) => [id, ownOf(od, id, n)]).filter((x) => x[1]);

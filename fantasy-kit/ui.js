@@ -983,7 +983,7 @@
       if (fb && ptsCol && !def.proj) { const g = S.stat(sport, pp, k, "g"), t = S.stat(sport, pp, k, ptsCol); if (g && t != null) cells.push(["FP/G", S.fmt.f1(t / g)]); }
       // a week's projection with nothing in it but his game count is a bye (the first one coming is the chip)
       if (def.week != null && !cells.some(([l, v]) => l !== "G" && v !== "0" && v !== "0.0")) { if (bye == null) bye = def.week; return ""; }
-      return tbl(def.label, cells, season);
+      return tbl(def.label, cells, season || def.season);
     };
     const lines = Object.entries(sport.data.lines || {}).filter(([k]) => p.l[k]).map(([k, def]) => lineHtml(p, k, def)).filter(Boolean);
     // his last season (p.l0, the pool's data.prev), on the same lines as this season's

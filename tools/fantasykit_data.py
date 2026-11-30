@@ -455,8 +455,13 @@ def mlb():
     print(f"MLB ages: {sum(1 for r in by.values() if r.get('age'))} of {len(by)}")
     lines = {"bat": {"label": "Batting", "cols": BAT_COLS}, "pit": {"label": "Pitching", "cols": PIT_COLS}}
     if proj_src:
-        lines["pbat"] = {"label": f"{proj_src}, batting", "cols": BAT_COLS, "proj": True}
-        lines["ppit"] = {"label": f"{proj_src}, pitching", "cols": PIT_COLS, "proj": True}
+        # the full-season Steamer between seasons (October on, or once the calendar has turned) is next season's, not
+        # the one the stats come from: the line says which, so the card doesn't call 2027 projections "2026"
+        today = datetime.now(timezone.utc)
+        yr = int(years[-1])
+        proj_yr = yr + 1 if proj_src == "Steamer" and (today.year > yr or today.month >= 10) else yr
+        lines["pbat"] = {"label": f"{proj_src}, batting", "cols": BAT_COLS, "proj": True, "season": str(proj_yr)}
+        lines["ppit"] = {"label": f"{proj_src}, pitching", "cols": PIT_COLS, "proj": True, "season": str(proj_yr)}
     write("mlb", {"sport": "mlb", "season": years[-1], "updated": NOW, "source": "MLB Stats API (statsapi.mlb.com)" + (f", projections from {proj_src} (fangraphs.com)" if proj_src else ""),
                   "lines": lines,
                   "players": list(by.values())})
