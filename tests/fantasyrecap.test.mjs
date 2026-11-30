@@ -50,7 +50,8 @@ test('recap: a points week tells the results, the top players and each lineup ca
   assert.equal(rc.calls.length, 10, 'every team gets a lineup call');
   for (const c of rc.calls) {
     assert.ok(Math.abs(c.best - c.gap - c.score) < 0.05, `${c.team}: best ${c.best} = score ${c.score} + gap ${c.gap}`);
-    if (c.gap > 0.05) assert.ok(c.miss && c.over && c.miss.pts > c.over.pts, 'the bench player outscored the starter he should have replaced');
+    // the recap calls a lineup perfect under a 0.05 gap (league.js recap), so a gap of exactly 0.05 is a miss
+    if (c.gap >= 0.05) assert.ok(c.miss && c.over && c.miss.pts > c.over.pts, 'the bench player outscored the starter he should have replaced');
     else assert.ok(rc.perfect.includes(c.team));
     if (c.cost) { const g = rc.games.find((x) => x.a === c.team || x.b === c.team); assert.ok(c.best > (g.a === c.team ? g.sb : g.sa)); }
   }

@@ -579,7 +579,10 @@
     const ros = L.rosters[teamId], ir = held(L, teamId);
     if (saved) return saved.map((id) => (id && ros.includes(id) && !ir.includes(id) ? id : null));
     const sit = L.rentSit && L.rentSit[w] && L.rentSit[w][teamId];
-    return weighted(L, ctx, fillLineup(L, ctx, teamId, sit && sit.length ? new Set(sit) : null).map((p) => (p ? p.id : null)));
+    let lu = fillLineup(L, ctx, teamId, sit && sit.length ? new Set(sit) : null);
+    // the roster can change after the bot decided (a trade, a claim): if sitting them now leaves a slot empty, they play
+    if (sit && sit.length) { const full = fillLineup(L, ctx, teamId), empty = (x) => x.filter((p) => !p).length; if (empty(lu) > empty(full)) lu = full; }
+    return weighted(L, ctx, lu.map((p) => (p ? p.id : null)));
   }
   function setLineup(L, ctx, teamId, w, slots, now, d) {
     if (L.settings.bestBall) return { ok: false, why: "Best ball sets your lineup for you" };
