@@ -27,6 +27,8 @@ function finished(key, season, opts = {}) {
   const T0 = Date.UTC(2026, 9, 1);
   const D = F.create({ sport, type: opts.type || 'snake', teams: 6, seed: 7, now: T0, lineup, scoring, botDelay: 0, budget: 200 });
   D.teams.forEach((t, i) => (t.color = i));
+  // a managed team 0 makes its own moves; bots stash their bench rookies on the taxi squad by themselves
+  if (opts.human) D.teams[0].owner = 'Ann';
   D.season = season;
   const now = drive(D, F.context(D, players, sport), T0);
   assert.equal(D.phase, 'done');
@@ -173,9 +175,11 @@ test('dynasty: picks trade like players, rosters carry over, a short rookie draf
 });
 
 test('taxi squads: rookies stash off the roster, promote for good, carry into next season', () => {
-  const s = finished('nfl', { format: 'h2h', weeks: 3, playoffTeams: 2, dynasty: { rounds: 3, picks: true }, taxi: 2 });
+  const s = finished('nfl', { format: 'h2h', weeks: 3, playoffTeams: 2, dynasty: { rounds: 3, picks: true }, taxi: 2 }, { human: true });
   const { L, ctx, sport } = s;
   assert.equal(L.settings.taxi, 2);
+  assert.deepEqual(L.taxi[0], [], "nobody stashes a manager's rookies for him");
+  assert.ok(L.taxi.slice(1).some((x) => x.length), 'bots stash theirs');
   assert.equal(G.taxiSlots(L), 2);
   // rewind so moves are open, and hand team 0 a rookie it can stash
   const week = L.week; L.week = 2; delete L.openWaivers;
