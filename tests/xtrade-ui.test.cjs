@@ -32,6 +32,7 @@ function world(nbaSettings) {
     if (fn === "fk_view") { const l = db.leagues[a.p_id]; return { version: l.version, name: l.name, sport: l.sport, me: who === "Ann" ? 2 : 5, seats: {}, draft: JSON.parse(JSON.stringify(l.draft)), league: JSON.parse(JSON.stringify(l.league)) }; }
     if (fn === "fk_save") { const l = db.leagues[a.p_id]; if (a.p_version !== l.version) return { error: "stale", version: l.version }; l.league = JSON.parse(JSON.stringify(a.p_league)); l.version++; db.saves.push({ id: a.p_id, events: JSON.parse(JSON.stringify(a.p_events)) }); return { ok: true, version: l.version }; }
     if (fn === "fk_post") { db.posts.push([a.p_id, a.p_body]); return { ok: true }; }
+    if (fn === "fk_club_trade_bot") { (db.bot = db.bot || []).push(JSON.parse(JSON.stringify(a))); return { ok: true, id: 99 }; }
     return [];
   };
   return db;
@@ -65,7 +66,8 @@ test("an offer across two sports: built with a drop where the sender ends over, 
   assert.ok(await a.until(() => a.d.querySelector('[data-xa="new"]')), "the trades card is on the all-sport page: " + a.errs.join(" | "));
   a.d.querySelector('[data-xa="new"]').click();
   await a.until(() => a.d.querySelector("#xt-to"));
-  assert.deepEqual([...a.d.querySelectorAll("#xt-to option")].map((o) => o.textContent), ["Pick a manager", "Bo"]);
+  assert.deepEqual([...a.d.querySelectorAll('#xt-to optgroup[label="Managers"] option')].map((o) => o.textContent), ["Bo"]);
+  assert.equal(a.d.querySelectorAll('#xt-to optgroup[label="Bots"] option').length, 8, "and the eight bot teams");
   a.d.querySelector("#xt-to").value = "kBo"; a.d.querySelector("#xt-to").dispatchEvent(new a.w.Event("change", { bubbles: true }));
   assert.ok(await a.until(() => a.d.querySelectorAll(".xt-sport").length === 2, 20000), "both sports' rosters load: " + a.errs.join(" | "));
   assert.equal(a.d.querySelector('[data-xa="send"]').disabled, true, "nothing picked yet");
@@ -204,4 +206,57 @@ test("draft picks and waiver budget ride along where a sport's league trades the
   assert.match(db.posts[0][1], /NBA: Ann sends .*1st-round pick; Bo sends .*\. NFL: Bo sends \$30 of waiver budget/);
   assert.deepEqual(b.errs, []);
   b.w.close();
+});
+
+test("a bot team answers a cross-sport offer at once: a good one goes through in both sports, a lopsided one is turned down", async () => {
+  const db = world(), G = require("../fantasy-kit/league.js");
+  const nba = db.leagues.NBA1.league, nfl = db.leagues.NFL1.league;
+  // Ann's best basketball player for the bot's least valuable football player: the bot says yes
+  const order = (L, team, key) => { const data = JSON.parse(read(`fantasy-kit/data/${key}.json`)); const by = Object.fromEntries(data.players.map((p) => [p.id, p])); return L.rosters[team].slice().sort((x, y) => ((by[y] && by[y].rank) ? -by[y].rank : -9999) - ((by[x] && by[x].rank) ? -by[x].rank : -9999)); };
+  const annBest = order(nba, 2, "nba")[0], botWorst = order(nfl, 0, "nfl").slice(-1)[0];
+  const a = await boot(db.rpc("Ann"));
+  await a.until(() => a.d.querySelector('[data-xa="new"]'), 15000);
+  a.d.querySelector('[data-xa="new"]').click();
+  await a.until(() => a.d.querySelector('#xt-to optgroup[label="Bots"] option'));
+  const bot = a.d.querySelector('#xt-to option[value="bot:0"]');
+  assert.match(bot.textContent, /\(bot\)$/);
+  a.d.querySelector("#xt-to").value = "bot:0"; a.d.querySelector("#xt-to").dispatchEvent(new a.w.Event("change", { bubbles: true }));
+  assert.ok(await a.until(() => a.d.querySelectorAll(".xt-sport").length === 2, 20000), a.errs.join(" | "));
+  assert.match(a.text(a.d.querySelector(".xt-build")), /answers right away/);
+  assert.equal(a.d.querySelector('[data-xa="send"]').textContent, "Offer it");
+  a.tick(a.d.querySelector(`[data-xsel="give"][data-lg="NBA1"][value="${annBest}"]`));
+  a.tick(a.d.querySelector(`[data-xsel="get"][data-lg="NFL1"][value="${botWorst}"]`));
+  await a.until(() => a.d.querySelector('[data-xsel="drop"][data-lg="NFL1"]'));
+  const annDrop = a.d.querySelector('[data-xsel="drop"][data-lg="NFL1"]').value;
+  a.tick(a.d.querySelector('[data-xsel="drop"][data-lg="NFL1"]'));
+  a.d.querySelector('[data-xa="send"]').click();
+  assert.ok(await a.until(() => (db.bot || []).length === 1, 30000), "the bot answered: " + a.text(a.d.querySelector(".xt")) + a.errs.join(" | "));
+  assert.equal(db.bot[0].p_status, "done"); assert.equal(db.bot[0].p_team, 0);
+  assert.deepEqual(db.saves.map((x) => x.id), ["NBA1", "NFL1"], "each league saved once");
+  const nba2 = db.leagues.NBA1.league, nfl2 = db.leagues.NFL1.league;
+  assert.ok(nba2.rosters[0].includes(annBest) && !nba2.rosters[2].includes(annBest), "basketball: the bot has him");
+  assert.ok(nfl2.rosters[2].includes(botWorst) && !nfl2.rosters[2].includes(annDrop), "football: Ann has hers, and made her drop");
+  assert.equal(nba2.rosters[0].length, nba.rosters[0].length, "the bot dropped one to fit him");
+  assert.equal(db.bot[0].p_legs.find((g) => g.league === "NBA1").dropsTo.length, 1, "and the trade says who");
+  a.w.close();
+
+  // the bot's best football player for Ann's least valuable basketball player: no
+  const saves = db.saves.length, annWorst = order(db.leagues.NBA1.league, 2, "nba").slice(-1)[0], botBest = order(db.leagues.NFL1.league, 0, "nfl")[0];
+  const c = await boot(db.rpc("Ann"));
+  await c.until(() => c.d.querySelector('[data-xa="new"]'), 15000);
+  c.d.querySelector('[data-xa="new"]').click();
+  await c.until(() => c.d.querySelector('#xt-to option[value="bot:0"]'));
+  c.d.querySelector("#xt-to").value = "bot:0"; c.d.querySelector("#xt-to").dispatchEvent(new c.w.Event("change", { bubbles: true }));
+  await c.until(() => c.d.querySelectorAll(".xt-sport").length === 2, 20000);
+  c.tick(c.d.querySelector(`[data-xsel="give"][data-lg="NBA1"][value="${annWorst}"]`));
+  c.tick(c.d.querySelector(`[data-xsel="get"][data-lg="NFL1"][value="${botBest}"]`));
+  await c.until(() => c.d.querySelector('[data-xsel="drop"][data-lg="NFL1"]'));
+  c.tick(c.d.querySelector('[data-xsel="drop"][data-lg="NFL1"]'));
+  c.d.querySelector('[data-xa="send"]').click();
+  assert.ok(await c.until(() => db.bot.length === 2, 30000));
+  assert.equal(db.bot[1].p_status, "rejected"); assert.match(db.bot[1].p_why, /enough|close/i);
+  await c.until(() => /says no/.test(c.text(c.d.querySelector(".xt-build"))));
+  assert.equal(db.saves.length, saves, "nothing moved");
+  assert.deepEqual(c.errs, []);
+  c.w.close();
 });
