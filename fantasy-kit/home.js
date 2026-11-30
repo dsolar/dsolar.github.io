@@ -24,6 +24,8 @@
   function statusOf(l) {
     const c = l.card || {};
     if (l.phase === "season") {
+      // drafted, waiting for its real season (an all-sport league holds a sport until then)
+      if (c.start && Date.now() < c.start) return `Drafted, starts ${new Date(c.start).toLocaleDateString("en-US", { month: "short", day: "numeric", year: new Date(c.start).getFullYear() !== new Date().getFullYear() ? "numeric" : undefined })}`;
       if (c.format === "guillotine") return c.alive === false ? "Chopped" : `Week ${c.week || 1}, still standing`;
       const over = c.over || (c.weeks != null && c.week > c.weeks + (c.playoffWeeks || 4));
       if (over) return c.place ? `Finished ${ord(c.place)}` : "Season over";
