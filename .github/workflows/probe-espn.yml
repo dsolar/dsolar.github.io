@@ -1,0 +1,25 @@
+name: probe espn
+on:
+  push:
+    branches: [probe-espn]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat > p.py <<'PY'
+          import json, urllib.request
+          def go(game, season, n=4):
+              url = f"https://lm-api-reads.fantasy.espn.com/apis/v3/games/{game}/seasons/{season}/segments/0/leaguedefaults/3?view=kona_player_info"
+              flt = json.dumps({"players": {"limit": n, "sortDraftRanks": {"sortPriority": 100, "sortAsc": True, "value": "STANDARD"}}})
+              req = urllib.request.Request(url, headers={"X-Fantasy-Filter": flt, "User-Agent": "Mozilla/5.0"})
+              d = json.loads(urllib.request.urlopen(req, timeout=40).read())
+              for r in d["players"][:n]:
+                  pl = r["player"]
+                  print("==", game, pl["fullName"], pl.get("proTeamId"))
+                  for s in pl.get("stats", []):
+                      print("  src", s.get("statSourceId"), "split", s.get("statSplitTypeId"), "season", s.get("seasonId"), "period", s.get("scoringPeriodId"), "id", s.get("id"), "keys", sorted((s.get("stats") or {}).items(), key=lambda x: int(x[0]))[:60] if s.get("statSourceId")==1 and s.get("statSplitTypeId")==0 else len(s.get("stats") or {}))
+          go("fba", 2027, 2)
+          go("ffl", 2026, 3)
+          PY
+          python3 p.py
