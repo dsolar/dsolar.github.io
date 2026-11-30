@@ -1193,20 +1193,29 @@
     if (!tiers.length) return null;
     // a cheaper tier's rounds can't end before a pricier tier's
     for (let i = 1; i < tiers.length; i++) if (tiers[i].round && tiers[i - 1].round && tiers[i].round < tiers[i - 1].round) tiers[i].round = tiers[i - 1].round;
-    return Object.assign({ tiers, rebid: !!r.rebid, scale: r.scale !== false, playoffs: r.playoffs === "stop" ? "stop" : "run" }, r.preset && RENTAL_PRESETS[r.preset] ? { preset: r.preset } : { preset: "custom" });
+    return Object.assign({ tiers, rebid: !!r.rebid, scale: r.scale !== false, shrink: !!r.shrink, playoffs: r.playoffs === "stop" ? "stop" : "run" }, r.preset && RENTAL_PRESETS[r.preset] ? { preset: r.preset } : { preset: "custom" });
   }
   // Late in a season a price buys less: after week 1 every line shrinks with the share of the season left (R.scale,
   // on unless set false), so in week 12 of 16 a $150 line is $47. Lines stay whole dollars, top first, a dollar apart
   // at least; the tiers keep their starts and clocks (and `base`, the draft-day line).
+  // Deals can shrink too (R.shrink, off unless set): every line's starts and clock shrink by the same share, at least one
+  // start and a clock no shorter than its starts, so a late top-line claim stays a short rental instead of the rest of
+  // the season. Off, a deal can't outlast the season anyway, so late on every line buys the rest of it.
   function rentalAt(R, week, total) {
-    if (!R || !R.tiers || R.scale === false || !(week > 1) || !(total > 0)) return R;
+    if (!R || !R.tiers || (R.scale === false && !R.shrink) || !(week > 1) || !(total > 0)) return R;
     const f = Math.max(0.05, Math.min(1, (total - week + 1) / total));
     const tiers = [];
     let last = Infinity;
     for (const t of R.tiers) {
-      const at = Math.min(last - 1, Math.max(1, Math.round(t.at * f)));
+      const at = R.scale === false ? t.at : Math.min(last - 1, Math.max(1, Math.round(t.at * f)));
       if (at < 1) break;
-      tiers.push(Object.assign({}, t, { at, base: t.base || t.at }));
+      const x = Object.assign({}, t, { at, base: t.base || t.at });
+      if (R.shrink) {
+        x.starts = Math.max(1, Math.round(t.starts * f));
+        if (t.weeks) x.weeks = Math.max(x.starts, Math.round(t.weeks * f));
+        x.baseStarts = t.baseStarts || t.starts;
+      }
+      tiers.push(x);
       last = at;
     }
     return Object.assign({}, R, { tiers, week });

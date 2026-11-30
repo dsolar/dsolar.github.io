@@ -314,6 +314,33 @@ test('prices fall with the season: the lines shrink after the draft, and a late 
   assert.equal(G.leaseOf(L, fa.id).starts, now.tiers[0].starts, `$${price} in week ${L.week} buys the top tier`);
 });
 
+test('deals get shorter (a setting): starts and clocks shrink with the season, off by default', () => {
+  assert.equal(table().shrink, false, 'off unless set');
+  const R = table({ shrink: true });
+  assert.equal(F.rentalAt(R, 1, 16), R, 'draft day: the table as set');
+  const late = F.rentalAt(R, 13, 16).tiers;   // a quarter of the season left
+  assert.deepEqual(late.map((t) => t.starts), [1, 2, 3]);
+  assert.deepEqual(late.map((t) => t.weeks), [2, 3, 3]);
+  assert.ok(late.every((t) => t.weeks >= t.starts), 'a clock is never shorter than its starts');
+  assert.equal(late[0].baseStarts, 5, 'the draft-day starts are kept');
+  assert.deepEqual(late.map((t) => t.at), [38, 19, 6], 'prices still fall');
+  const fixed = F.rentalAt(table({ shrink: true, scale: false }), 13, 16).tiers;
+  assert.deepEqual(fixed.map((t) => t.at), [150, 75, 25], 'prices can stay put while deals shrink');
+  assert.deepEqual(fixed.map((t) => t.starts), [1, 2, 3]);
+  assert.deepEqual(F.rentalAt(table(), 13, 16).tiers.map((t) => t.starts), [5, 8, 10], 'off: deals keep their length');
+  // in a league: a late top-line claim is a short rental
+  const { L, ctx } = league({ rental: table({ shrink: true }) });
+  for (let i = 0; i < 8; i++) closeWeek(L, ctx, {});
+  const now = G.rentalNow(L), at = G.weekStart(L, L.week) + 3600e3;
+  assert.ok(now.tiers[0].starts < 5, `week ${L.week}: top line ${now.tiers[0].starts} starts`);
+  const fa = ctx.free.find((p) => !G.needsClaim(L, p.id, at) && p.pos[0] === 'WR');
+  const team = 4, bench = L.rosters[team].filter((id) => !G.lineupFor(L, ctx, team, L.week).includes(id) && !G.leaseOf(L, id))[0];
+  L.teams[team].faab = 500;
+  assert.ok(G.claim(L, ctx, team, fa.id, bench, now.tiers[0].at, at).ok);
+  G.runDue(L, ctx, at + 1);
+  assert.equal(G.leaseOf(L, fa.id).starts, now.tiers[0].starts);
+});
+
 test('playoff clocks: running, a deal can end mid-playoffs; stopped, it lasts until its starts run out', () => {
   for (const playoffs of ['run', 'stop']) {
     const { L, ctx } = league({ rental: table({ playoffs }) });
