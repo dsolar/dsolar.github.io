@@ -31,8 +31,6 @@ window.addEventListener("click", function (e) {
 <meta name="theme-color" content="#13233A">
 <script>try{var t=localStorage.getItem("fk-lab:theme");t=t&&t.replace(/"/g,"");if(t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Draft Lab">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -49,6 +47,8 @@ window.addEventListener("click", function (e) {
 <script src="../assets/projects.js?v=20261124-bb" defer></script>
 <script src="../assets/navigation.js?v=20261129sy" defer></script>
 <script src="../assets/theme.js?v=20261129th"></script>
+<link rel="manifest" href="/site.webmanifest">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 </head>
 <body>
 <div data-ds-navigation data-ds-own hidden></div>
@@ -58,7 +58,7 @@ window.addEventListener("click", function (e) {
 /* The app's scripts, run in this order. Loaded from here rather than as <script src> tags so they start once the
    stylesheets are in (an inline script waits for them): the first screen above paints without the JavaScript
    sharing the connection with kit.css. Bump a file's ?v= here when it changes. */
-["nav.js?v=20261128fl", "sports.js?v=20261129ci", "experience.js?v=20261125sl", "value.js?v=20261124ij", "draft.js?v=20261129dr", "rules.js?v=202611201102", "league.js?v=20261129cp", "season.js?v=20261127bd", "pyramid.js?v=202611201102", "cloud.js?v=20261121ff1", "../assets/faces.js?v=20261121b", "../assets/pcard.js?v=20261128sf", "ui.js?v=20261129sw", "gameday.js?v=202611201102", "league-ui.js?v=20261129sw", "demo.js?v=20261120mk"].forEach(function (src) { var s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });
+["nav.js?v=20261128fl", "sports.js?v=20261129ci", "experience.js?v=20261125sl", "value.js?v=20261124ij", "draft.js?v=20261129dr", "rules.js?v=202611201102", "league.js?v=20261129cp", "season.js?v=20261127bd", "pyramid.js?v=202611201102", "cloud.js?v=20261129ap", "../assets/faces.js?v=20261121b", "../assets/pcard.js?v=20261128sf", "ui.js?v=20261129ap", "gameday.js?v=202611201102", "league-ui.js?v=20261129sw", "demo.js?v=20261120mk"].forEach(function (src) { var s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });
 </script>
 </body>
 </html>

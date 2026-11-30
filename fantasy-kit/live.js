@@ -589,7 +589,7 @@
     return `<div class="wrap" style="padding-top:12px"><div class="banner"><b>${esc(FK.experience.weekLabel(sport, 1, L.start, L.settings.slate))} starts ${esc(d)}.</b> <span class="muted">Until then, set your lineup, work the waiver wire and make trades.</span></div></div>`;
   }
   /* ---------- alerts: a one-line nudge on the overview for a manager whose device doesn't get them yet ----------
-     "off": one tap turns them on. "install": an iPhone needs Draft Lab on the home screen first. "Not now" hides it
+     "off": one tap turns them on. "install": an iPhone needs the site on the home screen first. "Not now" hides it
      for 30 days on this device. */
   let pushSt = null;
   const NUDGE = "fk-alert-nudge";
@@ -600,7 +600,7 @@
     if (pushSt !== "off" && pushSt !== "install") return "";
     const what = "when a starter is ruled out, a trade offer comes in, your waiver claims run and each week ends";
     const body = pushSt === "off" ? `<b>Get alerts on this device</b> <span class="muted">${esc(what)}.</span> <button class="btn sm go" data-live="alerts-on">Turn on alerts</button>`
-      : `<b>Get alerts on this iPhone</b> <span class="muted">${esc(what)}. Tap Share, then Add to Home Screen, then open Draft Lab from your home screen and turn alerts on.</span>`;
+      : `<b>Get alerts on this iPhone</b> <span class="muted">${esc(what)}. Tap Share, then Add to Home Screen, then open the David Solar app from your home screen and turn alerts on.</span>`;
     return `<div class="wrap" style="padding-top:12px"><div class="banner">${body} <button class="btn sm ghost" data-live="alerts-later">Not now</button></div></div>`;
   }
   function guestNote() {

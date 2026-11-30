@@ -233,7 +233,7 @@
     },
     async on() {
       if (!user()) throw new Error("Sign in first, so alerts know who you are.");
-      if (!push.can()) throw new Error(push.ios() && !push.installed() ? "On an iPhone, add Draft Lab to your home screen first: Share, then Add to Home Screen. Then open it from there and turn alerts on." : "This browser can't show alerts.");
+      if (!push.can()) throw new Error(push.ios() && !push.installed() ? "On an iPhone, add this site to your home screen first: Share, then Add to Home Screen. Then open the David Solar app from there and turn alerts on." : "This browser can't show alerts.");
       const perm = await Notification.requestPermission();
       if (perm !== "granted") throw new Error("Alerts are blocked for this site. Allow notifications in your browser's settings, then try again.");
       const reg = await push.reg();

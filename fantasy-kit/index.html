@@ -9,6 +9,8 @@
    them on with their ?query and #hash. */
 (function () { var q = location.search, h = location.hash; location.replace((/^#rankings/.test(h) ? "/fantasy/rankings/" + q + h.replace(/^#rankings\/?/, h.indexOf("/") > 0 ? "#rankings/" : "") : "/fantasy/mock/" + q + (h === "#home" ? "" : h))); })();
 </script>
+<link rel="manifest" href="/site.webmanifest">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 </head>
 <body style="font:16px/1.5 system-ui,sans-serif;max-width:36em;margin:3em auto;padding:0 1em"><p>Draft Lab has moved. <a href="/fantasy/">Go to Draft Lab</a>.</p></body>
 </html>
