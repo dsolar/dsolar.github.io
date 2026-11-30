@@ -49,6 +49,12 @@ def pick_slam(today, key=None):
     return SLAMS[-1]
 
 
+def country(a):
+    # a match's athlete has flag { alt: "Italy", href }; the rankings' has flag as a plain link
+    f = (a or {}).get("flag")
+    return f.get("alt") if isinstance(f, dict) else None
+
+
 def short(name):
     parts = (name or "").split()
     return parts[-1] if parts else name
@@ -65,7 +71,7 @@ def rankings():
         for r in ((d.get("rankings") or [{}])[0].get("ranks") or []):
             a = r.get("athlete") or {}
             if a.get("id"):
-                out[tour + str(a["id"])] = {"rk": r.get("current"), "n": a.get("displayName"), "c": (a.get("flag") or {}).get("alt")}
+                out[tour + str(a["id"])] = {"rk": r.get("current"), "n": a.get("displayName"), "c": country(a)}
     return out
 
 
@@ -105,7 +111,7 @@ def build(slam, ranks, event):
                 who.append((pid, x))
                 if pid not in players:
                     rk = ranks.get(pid) or {}
-                    players[pid] = {"n": a.get("displayName"), "s": short(a.get("displayName")), "t": tour.upper(), "rk": rk.get("rk"), "c": (a.get("flag") or {}).get("alt") or rk.get("c")}
+                    players[pid] = {"n": a.get("displayName"), "s": short(a.get("displayName")), "t": tour.upper(), "rk": rk.get("rk"), "c": country(a) or rk.get("c")}
                     records[pid] = {"w": 0, "l": 0}
             if st.get("completed") and len(who) == 2 and any(x.get("winner") for _, x in who):
                 for pid, x in who:
