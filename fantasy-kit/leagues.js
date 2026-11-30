@@ -1614,7 +1614,7 @@
     }
     // the most still to win: points banked in finished sports, plus first place in every sport still going
     for (const r of rows) r.max = lgs.reduce((s, m) => { const c = r.cells[m.id]; return s + (c && c.final ? c.pts : n); }, 0);
-    rows.sort((a, b) => b.pts - a.pts || b.firsts - a.firsts || (a.look ? a.look.name : "").localeCompare(b.look ? b.look.name : ""));
+    rows.sort((a, b) => b.pts - a.pts || b.firsts - a.firsts || a.t - b.t);
     rows.forEach((r, i) => { r.rank = i && rows[i - 1].pts === r.pts && rows[i - 1].firsts === r.firsts ? rows[i - 1].rank : i + 1; });
     return { lgs, rows };
   }
@@ -1641,7 +1641,8 @@
   // ---- this week, sport by sport ----
   function hubWeek(v, m) {
     const o = lgOf(m), me = myTeam(v, m), G = G0(), href = `/fantasy/league/?id=${encodeURIComponent(m.id)}`;
-    const box = (main, sub, link, cls, extra) => `<a class="card hw sp-${esc(m.sport)}${cls ? " " + cls : ""}" href="${esc(link || href)}"><span class="hw-h">${icon(m.sport, "sp-ic")}<b>${esc(sportShort(m.sport))}</b><small>${esc(clubStatus(m))}</small></span><span class="hw-main">${main}</span><span class="hw-sub ps">${sub}</span>${extra || ""}</a>`;
+    // the status line only until the league itself is loaded: then the card says it in full
+    const box = (main, sub, link, cls, extra) => `<a class="card hw sp-${esc(m.sport)}${cls ? " " + cls : ""}" href="${esc(link || href)}"><span class="hw-h">${icon(m.sport, "sp-ic")}<b>${esc(sportShort(m.sport))}</b>${o && (o.L || o.D) ? "" : `<small>${esc(clubStatus(m))}</small>`}</span><span class="hw-main">${main}</span><span class="hw-sub ps">${sub}</span>${extra || ""}</a>`;
     if (!o) return box(`<span class="ps">${hub.loading ? "Loading…" : "Open the league"}</span>`, "", href, "ld");
     const D = o.D, L = o.L;
     if (L && G) {
@@ -1717,13 +1718,15 @@
         }
       }
       if (start) spans.push([start, end]);
-      return { m, start, regEnd, end, deadline, est, draft, real: L ? !!L.settings.real : null, weeks: L ? L.settings.weeks : s.weeks };
+      // a league drafted out of its real season plays on simulated scores (fantasy-kit/season.js realCovers)
+      const real = L ? !!L.settings.real : start ? !!(S.seasonOn && S.seasonOn(m.sport, new Date(start))) : null;
+      return { m, start, regEnd, end, deadline, est, draft, real, weeks: L ? L.settings.weeks : s.weeks };
     });
     const lo = Math.min(now, ...spans.map((x) => x[0])), hi = Math.max(now + WK, ...spans.map((x) => x[1]));
     const pct = (t) => Math.max(0, Math.min(100, ((t - lo) / Math.max(1, hi - lo)) * 100)).toFixed(2);
     const months = []; for (let d = new Date(new Date(lo).getFullYear(), new Date(lo).getMonth() + 1, 1); d.getTime() < hi; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(d.getTime());
     const bar = (r) => !r.start ? `<div class="tl-b none">No dates yet</div>` : `<div class="tl-b sp-${esc(r.m.sport)}${r.est ? " est" : ""}" style="left:${pct(r.start)}%;width:${(pct(r.regEnd) - pct(r.start)).toFixed(2)}%" title="Regular season"></div>${r.end > r.regEnd ? `<div class="tl-b po sp-${esc(r.m.sport)}${r.est ? " est" : ""}" style="left:${pct(r.regEnd)}%;width:${(pct(r.end) - pct(r.regEnd)).toFixed(2)}%" title="Playoffs"></div>` : ""}${r.deadline ? `<i class="tl-dl" style="left:${pct(r.deadline)}%" title="Trade deadline"></i>` : ""}`;
-    const line = (r) => !r.start ? "" : `${r.est ? "If it drafts today: " : ""}${dayFmt(r.start)} to ${dayFmt(r.regEnd - 864e5)}${r.end > r.regEnd ? `, playoffs to ${dayFmt(r.end - 864e5)}` : ""}${r.deadline ? ` · trade deadline ${dayFmt(r.deadline)}` : ""}${r.real === false ? " · simulated scores" : ""}`;
+    const line = (r) => !r.start ? "" : `${r.est ? "If it drafts today: " : ""}${dayFmt(r.start)} to ${dayFmt(r.regEnd - 864e5)}${r.end > r.regEnd ? `, playoffs to ${dayFmt(r.end - 864e5)}` : ""}${r.deadline ? ` · trade deadline ${dayFmt(r.deadline)}` : ""}${r.real === false ? (r.est ? " · out of season, so scores would be simulated" : " · simulated scores") : ""}`;
     return `<div class="card cl-tl"><div class="hd"><h2>Schedule</h2><span class="ps">Regular season, playoffs (lighter) and each trade deadline (tick).</span></div>
       <div class="tl"><div class="tl-m">${months.map((t) => `<span style="left:${pct(t)}%">${esc(new Date(t).toLocaleDateString("en-US", { month: "short" }))}</span>`).join("")}<i class="tl-now" style="left:${pct(now)}%" title="Today"></i></div>
       ${rows.map((r) => `<div class="tl-r"><a class="tl-n" href="/fantasy/league/?id=${esc(r.m.id)}">${icon(r.m.sport, "sp-ic")}<b>${esc(sportShort(r.m.sport))}</b></a><div class="tl-t">${bar(r)}</div></div>`).join("")}</div>
