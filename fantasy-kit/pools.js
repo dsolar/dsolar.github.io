@@ -480,6 +480,8 @@
     try { st.board = await (st.as ? C.rpc("mm_board_as", { p_pool: st.code, p_user: st.as }) : C.rpc("mm_board", { p_pool: st.code })); } catch (e) { st.board = { error: e.message }; }
     if (st.as && st.board && st.board.error) { st.msg = st.board.error; st.as = null; st.board = await C.rpc("mm_board", { p_pool: st.code }).catch((e) => ({ error: e.message })); }
     if (st.board && st.board.ok && st.remind == null) { try { const g = await C.rpc("mm_remind_get", { p_pool: st.code }); st.remind = !!g.remind; st.recap = !!g.recap; } catch (e) { st.remind = false; st.recap = false; } }
+    // this device's phone alerts (on, off, blocked, install or no): a reminder also goes out as an alert where they're on
+    if (st.pushSt == null && C.push) { try { st.pushSt = await C.push.state(); } catch (e) { st.pushSt = "no"; } }
     if (st.board && st.board.pool && st.board.pool.kind === "nflff") await ffLoad(st.board);
     if (st.board && st.board.ok && st.board.pool.kind === "mmff") await mfLoad(st.board);
     if (st.board && st.board.ok && st.board.pool.kind === "oscars") st.board.ballot = await loadBallot(st.board.pool.season);
@@ -552,7 +554,7 @@
     const how = `<details class="card pl-set" open><summary class="mod-h"><h2>How it works</h2></summary><div class="bd">${rulesHtml(p.kind)}</div></details>`;
     const you = `<section class="card pl-set"><div class="mod-h"><h2>You</h2></div><div class="bd pl-setb">
       <form id="pl-entry" class="pl-row"><label>Your name in this pool<input name="entry" maxlength="28" value="${esc(mine.name || "")}"></label><button class="btn sm">Save</button></form>
-      ${remindable(b) ? `<label class="pl-remind"><input type="checkbox" data-remind${st.remind ? " checked" : ""}><span><b>Email me before a pick is due</b> <span class="ps">About 3 hours ahead, only if I haven't made it</span></span></label>` : ""}
+      ${remindable(b) ? `<label class="pl-remind"><input type="checkbox" data-remind${st.remind ? " checked" : ""}><span><b>Remind me before a pick is due</b> <span class="ps">About 3 hours ahead, only if I haven't made it. By email, and as a phone alert on devices where alerts are on.</span></span></label>${st.remind ? pushLine() : ""}` : ""}
       ${p.kind !== "squares" ? `<label class="pl-remind"><input type="checkbox" data-recap${st.recap ? " checked" : ""}><span><b>Email me a weekly recap</b> <span class="ps">Tuesday mornings: ${p.kind === "nfl" || p.kind === "survivor" ? "who went out, the standings" : "the week's results, the standings"} and what's due</span></span></label>` : ""}
       <div class="pl-row"><button type="button" class="btn sm go" data-invite>Invite people</button>${owner ? "" : `<button type="button" class="btn sm ghost${st.leave ? " danger" : ""}" data-leave>${st.leave ? "Tap again to leave. Your picks go too" : "Leave this pool"}</button>`}</div></div></section>`;
     const members = `<section class="card pl-set"><div class="mod-h"><h2>Members</h2><span class="grow"></span><span class="ps">${b.members.length}</span></div>
@@ -580,6 +582,14 @@
       <form id="pl-del" class="pl-row pl-del"><label>Delete this pool <small class="ps">Type its code, ${esc(p.id)}, to confirm. Every pick goes with it.</small><input name="code" maxlength="6" autocomplete="off" placeholder="Pool code"></label><button class="btn sm danger">Delete</button></form>
       </div></section>`;
     return how + you + members + (p.kind === "props" ? propsEditor(b) : "") + nextGameCard(b) + commish + log;
+  }
+  // under the reminder: whether this device gets it as an alert too, and the one tap that turns that on
+  function pushLine() {
+    const s = st.pushSt;
+    if (s === "on") return `<p class="pl-push ps">This device gets reminders as alerts too.</p>`;
+    if (s === "off") return `<p class="pl-push ps">Get it as an alert on this device too. <button type="button" class="btn xs" data-plpush>Turn on alerts</button></p>`;
+    if (s === "install") return `<p class="pl-push ps">To get reminders as alerts on this iPhone: Share, then Add to Home Screen, then open the David Solar app and turn them on here.</p>`;
+    return "";
   }
   // a reminder only helps while there's a pick still ahead of you: not once you're out, the pool is over, or a
   // lock-once game (5 teams, the NFL bracket) has locked
@@ -1728,9 +1738,15 @@
     draw();
   });
   app.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-plhide],[data-tab],[data-inv],[data-day],[data-week],[data-pick],[data-unpick],[data-npick],[data-nunpick],[data-five],[data-save5],[data-copy],[data-make],[data-sport],[data-panel],[data-pp],[data-ppans],[data-ppsave],[data-osc],[data-oscans],[data-oscsave],[data-oscfav],[data-mfr],[data-mfslot],[data-mfadd],[data-mfclear],[data-mfsave],[data-pedadd],[data-peddel],[data-pedsave],[data-bk],[data-bkreg],[data-bkfill],[data-bkclear],[data-bkview],[data-bksave],[data-bteam],[data-bauto],[data-bfav],[data-bremind],[data-bsave],[data-kb],[data-ksave],[data-ffr],[data-ffslot],[data-ffpick],[data-ffsave],[data-sq],[data-sqdraw],[data-invite],[data-gsel],[data-leave],[data-rm],[data-ffcard],[data-luview],[data-champrm],[data-xferb],[data-as],[data-asdone],[data-planall],[data-ffstat],[data-ffview],[data-ffcol],[data-ffback]");
+    const t = e.target.closest("[data-plhide],[data-plpush],[data-tab],[data-inv],[data-day],[data-week],[data-pick],[data-unpick],[data-npick],[data-nunpick],[data-five],[data-save5],[data-copy],[data-make],[data-sport],[data-panel],[data-pp],[data-ppans],[data-ppsave],[data-osc],[data-oscans],[data-oscsave],[data-oscfav],[data-mfr],[data-mfslot],[data-mfadd],[data-mfclear],[data-mfsave],[data-pedadd],[data-peddel],[data-pedsave],[data-bk],[data-bkreg],[data-bkfill],[data-bkclear],[data-bkview],[data-bksave],[data-bteam],[data-bauto],[data-bfav],[data-bremind],[data-bsave],[data-kb],[data-ksave],[data-ffr],[data-ffslot],[data-ffpick],[data-ffsave],[data-sq],[data-sqdraw],[data-invite],[data-gsel],[data-leave],[data-rm],[data-ffcard],[data-luview],[data-champrm],[data-xferb],[data-as],[data-asdone],[data-planall],[data-ffstat],[data-ffview],[data-ffcol],[data-ffback]");
     if (!t || t.disabled) return;
     st.msg = "";
+    if (t.hasAttribute("data-plpush")) {
+      t.disabled = true;
+      C.push.on().then(() => { st.pushSt = "on"; st.msg = "Alerts are on for this device."; render(); })
+        .catch((x) => { st.msg = x.message; return C.push.state().then((v) => { st.pushSt = v; }).catch(() => {}).then(render); });
+      return;
+    }
     if (t.dataset.plhide) { setHiddenPool(t.dataset.plhide, t.dataset.on !== "1"); return render(); }
     if (t.dataset.tab) { st.tab = t.dataset.tab; return draw(); }
     if (t.dataset.inv) {
@@ -1920,7 +1936,7 @@
     if (t.hasAttribute("data-sqname")) { st.sqName = t.value.trim(); st.sqOwn = true; render(); return; }
     if (t.hasAttribute("data-remind")) {
       const on = t.checked;
-      C.rpc("mm_remind_set", { p_pool: st.code, p_on: on }).then(ok).then(() => { st.remind = on; st.msg = on ? "Reminders on. You'll get an email about 3 hours before a pick is due, if it isn't in." : "Reminders off."; render(); }).catch((e) => { t.checked = !on; fail(e); });
+      C.rpc("mm_remind_set", { p_pool: st.code, p_on: on }).then(ok).then(() => { st.remind = on; st.msg = on ? "Reminders on. About 3 hours before a pick is due, if it isn't in, you'll get an email, and an alert on any device with alerts on." : "Reminders off."; render(); }).catch((e) => { t.checked = !on; fail(e); });
       return;
     }
     if (t.dataset.bpts != null) {

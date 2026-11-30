@@ -997,7 +997,9 @@ begin
     perform set_config('request.jwt.claims', jsonb_build_object('sub', m.user_id, 'role', 'authenticated')::text, true);
     b := mm_board(m.pool);
     if b ? 'ok' then
-      out := out || jsonb_build_array(jsonb_build_object('pool', m.pool, 'user', m.user_id, 'email', m.email, 'name', m.nm, 'pool_name', m.pool_name, 'kind', m.kind, 'board', b));
+      -- push: the member's devices with alerts on (fk_push), so the reminder goes out as an alert too
+      out := out || jsonb_build_array(jsonb_build_object('pool', m.pool, 'user', m.user_id, 'email', m.email, 'name', m.nm, 'pool_name', m.pool_name, 'kind', m.kind, 'board', b,
+        'push', (select coalesce(jsonb_agg(fp.sub), '[]'::jsonb) from fk_push fp where fp.user_id = m.user_id)));
     end if;
   end loop;
   perform set_config('request.jwt.claims', '', true);

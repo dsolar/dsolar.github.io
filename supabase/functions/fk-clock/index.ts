@@ -295,20 +295,26 @@ async function vapid(token: string) {
   if (vapidOk) webpush.setVapidDetails(v.vapid_subject || "mailto:leagues@davidsolar.dev", v.vapid_public, v.vapid_private);
   return vapidOk;
 }
+// one alert to each of a person's devices; a device the push service says is gone is dropped from fk_push
+async function pushSubs(token: string, subs: any, msg: Record<string, string>) {
+  const list = Array.isArray(subs) ? subs : [];
+  if (!list.length || !(await vapid(token))) return 0;
+  let sent = 0;
+  for (const sub of list) {
+    try { await webpush.sendNotification(sub, JSON.stringify(msg), { TTL: 6 * 3600 }); sent++; }
+    catch (err: any) { if (err && (err.statusCode === 404 || err.statusCode === 410)) await rpc("fk_clock_push_gone", { p_token: token, p_endpoint: sub.endpoint }).catch(() => null); }
+  }
+  return sent;
+}
 async function pushOne(token: string, e: any) {
   const subs = Array.isArray(e.push) ? e.push : [];
-  if (!subs.length || !(await vapid(token))) return 0;
+  if (!subs.length) return 0;
   const line = String(e.subject || "").replace(/^[^:]*:\s*/, "");
   const first = String(e.body || "").split("\n\n")[0].slice(0, 160);
   const link = /^Open the league: (\S+)$/m.exec(String(e.body || ""));
   const msg = { title: e.league_name || "Draft Lab", body: line ? `${line.charAt(0).toUpperCase() + line.slice(1)}. ${first}`.slice(0, 220) : first,
     url: (link && link[1]) || (e.data && e.data.url) || `https://davidsolar.dev/fantasy/league/?id=${encodeURIComponent(e.league)}`, tag: `${e.league}:${e.kind || "alert"}` };
-  let sent = 0;
-  for (const sub of subs) {
-    try { await webpush.sendNotification(sub, JSON.stringify(msg), { TTL: 6 * 3600 }); sent++; }
-    catch (err: any) { if (err && (err.statusCode === 404 || err.statusCode === 410)) await rpc("fk_clock_push_gone", { p_token: token, p_endpoint: sub.endpoint }).catch(() => null); }
-  }
-  return sent;
+  return pushSubs(token, subs, msg);
 }
 
 async function sendMail(token: string) {
@@ -374,7 +380,7 @@ async function poolReminders(token: string) {
   if (!due.length) return { due: 0 };
   const c = await rpc("mm_remind_claim", { p_token: token, p_rows: due.map((x) => ({ pool: x.pool, user: x.user, due: x.due })) });
   const claimed = new Set(((c && c.claimed) || []).map((k: any) => `${k.pool}|${k.user}|${k.due}`));
-  let sent = 0, failed = 0;
+  let sent = 0, failed = 0, pushed = 0;
   for (const x of due) {
     if (!claimed.has(`${x.pool}|${x.user}|${Math.round(x.due)}`)) continue;
     const url = poolLink(x.pool, x.kind), when = etTime(x.due);
@@ -401,9 +407,12 @@ async function poolReminders(token: string) {
       body: JSON.stringify({ from, to: [x.email], subject, text, html }),
     }).catch(() => null);
     if (res && res.ok) sent++; else failed++;
+    // and as an alert on each device where they turned alerts on: the pool as the title, what's due under it
+    const what = POOL_WHAT[x.kind] || "your pick";
+    pushed += await pushSubs(token, x.push, { title: x.pool_name || "Pools", body: `${what.charAt(0).toUpperCase() + what.slice(1)} is due ${when}.${where ? ` ${where}` : ""}`.slice(0, 220), url, tag: `${x.pool}:remind` }).catch(() => 0);
     await new Promise((ok) => setTimeout(ok, 550)); // Resend allows two a second
   }
-  return { due: due.length, sent, failed };
+  return { due: due.length, sent, failed, pushed };
 }
 
 // A pool's group, game after game: when the owner starts another game for the same people (mm_pool_spawn), each of them
