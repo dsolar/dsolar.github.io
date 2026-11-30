@@ -370,7 +370,7 @@
       const hid = hiddenPools();
       every = mine.map((p) => ({ key: "mm:" + p.id, name: p.name, href: poolUrl(p.id, p.kind), what: kindName(p.kind), kind: p.kind }))
         .concat(groups.map((g) => ({ key: "pk:" + g.id, name: g.name, href: "/pickem/", what: "NFL pick'em group" })))
-        .concat(wins.map((p) => ({ key: "wn:" + p.id, name: p.name, href: `/pools/wins/?p=${encodeURIComponent(p.id)}`, what: `${p.sport === "nba" ? "NBA" : "NFL"} ${p.mode === "ou" ? "over/under pool" : "wins pool"}` })));
+        .concat(wins.map((p) => ({ key: "wn:" + p.id, name: p.name, href: `/pools/wins/?p=${encodeURIComponent(p.id)}`, what: p.sport === "tennis" ? "Slam draft" : `${p.sport === "nba" ? "NBA" : "NFL"} ${p.mode === "ou" ? "over/under pool" : "wins pool"}` })));
       every.forEach((x) => { x.hid = !!hid[x.key]; });
       mine = mine.filter((p) => !hid["mm:" + p.id]); groups = groups.filter((g) => !hid["pk:" + g.id]); wins = wins.filter((p) => !hid["wn:" + p.id]);
       stat = await statuses(mine || []);
@@ -431,7 +431,8 @@
     const winStat = wins.map((p) => (window.FK.wins ? window.FK.wins.status(p) : null));
     const rows = sorted.filter((p) => inSport(sportKeyOf(p.kind))).map((p) => { const x = stat[p.id]; return { x, html: row(esc(poolUrl(p.id, p.kind)), p.kind, sportC(p.kind), p.name, `${esc(kindName(p.kind))} &middot; ${x && x.text ? esc(x.text) : `${p.members} ${p.members === 1 ? "entry" : "entries"}`}`, x) }; })
       .concat((groups || []).filter(() => inSport("nfl")).map((g) => ({ x: st.pkStat, html: row("/pickem/", "pickem", SPORT_C.NFL, g.name, `NFL pick'em group &middot; ${st.pkStat ? esc(st.pkStat.text) : `${g.members} ${g.members === 1 ? "member" : "members"}`}`, st.pkStat) })))
-      .concat(wins.map((p, i) => ({ sk: p.sport === "nba" ? "nba" : "nfl", p, i })).filter((w) => inSport(w.sk)).map(({ p, i }) => ({ x: winStat[i], html: row(`/pools/wins/?p=${esc(p.id)}`, "wins", SPORT_C[p.sport === "nba" ? "NBA" : "NFL"], p.name, `${p.sport === "nba" ? "NBA" : "NFL"} ${p.mode === "ou" ? "over/under pool" : "wins pool"} &middot; ${winStat[i] ? esc(winStat[i].text) : `${p.members} ${p.members === 1 ? "entry" : "entries"}`}`, winStat[i]) })));
+      // a wins pool: its league's color and filter; a tennis one is a Slam draft, under Tennis
+      .concat(wins.map((p, i) => ({ sk: p.sport === "tennis" ? "ten" : p.sport === "nba" ? "nba" : "nfl", p, i })).filter((w) => inSport(w.sk)).map(({ p, i }) => ({ x: winStat[i], html: row(`/pools/wins/?p=${esc(p.id)}`, p.sport === "tennis" ? "slam" : "wins", SPORT_C[p.sport === "tennis" ? "Tennis" : p.sport === "nba" ? "NBA" : "NFL"], p.name, `${p.sport === "tennis" ? "Slam draft" : `${p.sport === "nba" ? "NBA" : "NFL"} ${p.mode === "ou" ? "over/under pool" : "wins pool"}`} &middot; ${winStat[i] ? esc(winStat[i].text) : `${p.members} ${p.members === 1 ? "entry" : "entries"}`}`, winStat[i]) })));
     const rank = (x) => TONE_ORDER[(x && x.tone) || "ok"];
 
     const items = rows.map((r, i) => Object.assign(r, { i })).sort((a, c) => (rank(a.x) - rank(c.x)) || (((a.x && a.x.due) || Infinity) - ((c.x && c.x.due) || Infinity)) || (a.i - c.i)).map((r) => r.html);

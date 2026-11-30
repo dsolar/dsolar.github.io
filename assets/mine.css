@@ -34,6 +34,14 @@
 .mine .mt-pool b{display:block;font:700 .95rem/1.2 var(--f-body)}
 .mine .mt-pool small{display:block;margin-top:2px;color:var(--muted);font-size:.8rem}
 .mine .mt-pool i{font-style:normal;color:var(--muted);font-size:1.2rem;line-height:1}
+/* where a pool stands for you: waiting on your picks (red, with when), won, out; the heading counts what's waiting */
+.mine .mt-pool > span{flex:1;min-width:0}
+.mine .mt-pool .mt-due{flex:none;font:700 .74rem/1 var(--f-body);font-style:normal;letter-spacing:.02em;padding:5px 8px;border-radius:999px;color:#fff;background:var(--red);white-space:nowrap}
+.mine .mt-pool .mt-due.won{background:#1E7A46}
+.mine .mt-pool .mt-due.out{background:transparent;color:var(--muted);border:1px solid var(--rule)}
+.mine .mt-pool .mt-due:empty{display:none}
+.mine .mt-pool.todo{border-color:var(--red)}
+.mine .mt-todo{color:var(--red)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mine .ym-sc.up{color:#4CC38A}}
 :root[data-theme="dark"] .mine .ym-sc.up{color:#4CC38A}
 @media (max-width:860px){.mine .wrap{grid-template-columns:1fr}}
