@@ -137,8 +137,10 @@ test("My leagues lists the all-sport leagues you're in, each one tap from its ta
   await p.until(() => p.d.querySelector(".cl-card"));
   const c = p.d.querySelector(".cl-card");
   assert.equal(c.getAttribute("href"), "/fantasy/leagues/?club=CLUB1");
-  assert.match(p.text(c), /The Decathlon\s*NBA, NFL\s*Overall table/);
+  assert.match(p.text(c), /The Decathlon\s*NBA: draft room open.*· NFL: draft room open.*Overall table/);
   assert.equal(p.d.querySelectorAll(".cl-card").length, 1, "one card for the group, not one per sport");
+  assert.ok(![...p.d.querySelectorAll("a[href*='league/?id=']")].some((a) => /id=(A|B)\b/.test(a.getAttribute("href"))), "and its sports aren't listed again on their own");
+  assert.match(p.text(p.d.querySelector(".dl-lede")), new RegExp(`^${MINE.length + 1} leagues`), "it counts as one league");
   p.w.close();
 });
 
