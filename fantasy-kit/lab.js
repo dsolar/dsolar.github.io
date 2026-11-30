@@ -52,10 +52,14 @@
   const dynCache = {};
   const mktCache = {};
   async function loadMarket(k) {
-    if (k === "nhl") return null;
     if (!(k in mktCache)) mktCache[k] = !MARKET_SPORTS.has(k) ? null : fetch(`data/market-${k}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     return mktCache[k];
   }
+  // Baseball's projection systems (data/projections-mlb.json; sports.js withProjection): which one values the pool is
+  // cfg.proj, "auto" (or unset) for the file's default. projFile holds the file once it's in, for the pickers.
+  let projFile, projP = null;
+  const loadProj = () => projP || (projP = fetch("data/projections-mlb.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => (projFile = j || null)));
+  const projPick = (id, cur) => { const o = S.projOptions(projFile); return o.length > 1 ? `<label class="sr" for="${id}">Projections</label><select id="${id}" data-f="proj">${[["auto", `${(o.find((x) => x[0] === projFile.default) || [, "Default"])[1]} (default)`]].concat(o.filter((x) => x[0] !== projFile.default)).map(([v, l]) => `<option value="${esc(v)}"${v === (cur || "auto") ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>` : ""; };
   async function loadDynasty(k) {
     if (k === "nhl") return null;
     if (!(k in dynCache)) dynCache[k] = fetch(`data/dynasty-${k}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -64,7 +68,8 @@
   async function pool(c) {
     // the outside rankings download alongside the players rather than after them
     const mkt = loadMarket(c.sport), dynP = c.dynasty ? loadDynasty(c.sport) : null;
-    const data = await loadSport(c.sport);
+    let data = await loadSport(c.sport);
+    if (c.sport === "mlb" && c.proj && c.proj !== "auto") data = S.withProjection(data, await loadProj(), c.proj);
     const sport = S.attach(Object.assign({}, S[c.sport]), data);
     const have = new Set(data.players.flatMap((p) => p.pos));
     const ds = dayOn(c) ? daySlate(c) : null;
@@ -336,6 +341,8 @@
     if (S.hardCapOk(c.sport) && rlFits(c) && !c.day) rows.push(K.toggle("hc", "Hard Cap", `Real ${S[c.sport].league} contracts under a salary line: every player carries his real salary, and you keep room to fill the roster at the minimum. The line is set from what this league's players are paid.`, c.hc));
     if (rentFits(c)) rows.push(K.toggle("rent", "Rental league", `Practice for a rental league: what you pay sets how long he's yours (the Softer table on a $${c.budget || 200} budget: ${F.rentalPreset("softer", c.budget || 200).tiers.map((t) => `$${t.at}+ ${t.starts} starts`).join(", ")}, all season under that). Every bid shows the deal it buys.`, c.rent));
     if (rlOn(c)) rows.push(K.toggle("rl", "Team roulette", `Each pick has to come from the ${S[c.sport].college ? "school" : "pro team"} the wheel lands on. One re-spin each.`, c.rl, K.fld("The wheel spins", K.seg("rlRound", [[0, "Every pick"], [1, "Every round"]], c.rlRound ? 1 : 0, "The wheel spins"))));
+    if (c.sport === "mlb" && projFile === undefined) loadProj().then(() => { if ($("#app .su") && cfg.sport === "mlb") setupPage(); });
+    if (c.sport === "mlb" && projFile && S.projOptions(projFile).length > 1 && !c.day) rows.push(K.fld("Projections", projPick("s-proj", c.proj), "Which projection system values the players. The default is FanGraphs' Depth Charts once it's out, Steamer until then."));
     if (nfl && !c.day) rows.push(K.toggle("sd", "Showdown: one game", "Just the players in one game. A captain at 1.5x and five flex spots, no bench.", c.sd, `${c.sd ? fmtPick : ""}${gamePick}`));
     if (nfl && !sdOn(c) && !c.day) rows.push(K.toggle("hz", "Heist after the draft", "Shield three of your starters, steal one of your opponent's and jinx another. The one-week lineup, no bench.", c.hz));
     return rows.length ? `<section class="nl-sec"><h2 class="nl-h">Twists</h2><div class="nl-bb">${rows.join("")}</div></section>` : "";
@@ -521,6 +528,7 @@
   async function rankingsPage() {
     document.body.classList.remove("fk-room");
     const c = Object.assign({}, cfg, { dynasty: rank.dyn, sport: rank.sport, scoring: rank.scoring || (rank.sport === cfg.sport ? cfg.scoring : ""), lineup: rank.sport === cfg.sport ? cfg.lineup : "", bench: rank.sport === cfg.sport ? cfg.bench : null });
+    if (c.sport === "mlb") await loadProj();
     const P = await pool(c);
     const sp = P.sport;
     if (sp.key === "nhl" && rank.mode === "prospects") rank.mode = "default";
@@ -552,6 +560,7 @@
         <label class="sr" for="r-size">Teams</label><select id="r-size">${Array.from({ length: 19 }, (_, i) => i + 2).map((n) => opt(String(n), `${n} teams`, String(c.teams))).join("")}</select>
         <label class="sr" for="r-budget">Auction budget</label><select id="r-budget">${[...new Set([100, 200, 260, 500, 1000, c.budget])].sort((a, b) => a - b).map((n) => opt(String(n), `$${n} budget`, String(c.budget))).join("")}</select>
         ${U.viewSelect(sp, "r-statv")}${U.setSwitch(sp)}
+        ${sp.key === "mlb" ? projPick("r-proj", cfg.proj) : ""}
         <label class="sr" for="r-dyn">League type</label><select id="r-dyn">${opt("", "Redraft", rank.dyn ? "1" : "")}${opt("1", "Dynasty", rank.dyn ? "1" : "")}</select></div></details>
         <div class="seg" role="group" aria-label="Rankings"><button type="button" data-rmode="default" aria-pressed="${rank.mode === "default"}">Rankings</button><button type="button" data-rmode="board" aria-pressed="${mine}">My board</button>${sp.key === "nhl" ? "" : `<button type="button" data-rmode="prospects" aria-pressed="${rank.mode === "prospects"}">Prospects</button>`}</div></div>
       <div class="tools">${U.search(rank.f)}${confs.length ? `<label class="sr" for="fk-conf">Conference</label><select id="fk-conf" class="${rank.f.conf ? "set" : ""}"><option value="">All conferences</option>${confs.map((x) => opt(x, x, rank.f.conf || "")).join("")}</select>` : ""}<label class="sr" for="fk-team">${tinfo ? "School" : `${esc(sp.league)} team`}</label><select id="fk-team" class="${rank.f.team ? "set" : ""}"><option value="">${tinfo ? (rank.f.conf ? `All ${esc(rank.f.conf)} schools` : "All schools") : `All ${esc(sp.league)} teams`}</option>${teams.map((t) => opt(t, tname(t), rank.f.team)).join("")}</select></div>${U.posFilter(sp, rank.f.pos)}
@@ -613,6 +622,7 @@
       else if (id === "r-size") cfg.teams = Number(e.target.value);
       else if (id === "r-budget") cfg.budget = Number(e.target.value);
       else if (id === "r-dyn") rank.dyn = !!e.target.value;
+      else if (id === "r-proj") cfg.proj = e.target.value;
       else if (id === "r-statv") U.setView(sp, e.target.value);
       else if (id === "fk-pos") rank.f.pos = e.target.value;
       else if (id === "fk-team") rank.f.team = e.target.value;

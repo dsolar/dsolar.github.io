@@ -2176,6 +2176,7 @@
     waiverPrice: (v) => (v === "first" || v === "second" ? v : null),
     tradeMax: (v) => clampInt(v, 0, 10), pickTrades: (v) => (v === "offseason" || v === "always" ? v : v === "off" || v === false ? false : null), faabTrades: (v) => !!v, reseed: (v) => !!v, minIP: (v) => clampInt(v, 0, 100), minGoalieGames: (v) => clampInt(v, 0, 14), draftOrder: (v) => (["worst", "lottery"].includes(v) ? v : null),
     lotteryOdds: (v) => (["equal", "weighted"].includes(v) ? v : null), playoffTie: (v) => (v === "seed" || v === "h2h" ? v : null), bots: (v) => !!v, daily: (v) => !!v, showBids: (v) => (v === "all" || v === "won" ? v : null), historyUrl: (v) => (v === "" || /^(https:\/\/|\/)[^\s"<>]{1,200}$/.test(String(v)) ? String(v) : null),
+    proj: (v) => (/^[a-z]{2,12}$/.test(String(v)) ? String(v) : null),
     elig: (v) => (v && typeof v === "object" && ["g", "gs", "sp", "rp"].every((k) => clampInt(v[k], 0, 60) != null) ? { g: clampInt(v.g, 0, 60), gs: clampInt(v.gs, 0, 60), sp: clampInt(v.sp, 0, 60), rp: clampInt(v.rp, 0, 60) } : null),
   };
   const clampInt = (v, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, Math.round(+v))) : null);

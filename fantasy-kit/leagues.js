@@ -121,6 +121,12 @@
     if (!(k in hcFiles)) { hcFiles[k] = null; fetch(`data/contracts-${k}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { hcFiles[k] = j || false; if (form.hcOn && view === "new") render(); }); }
     return hcFiles[k] || null;
   }
+  // baseball's projection systems (data/projections-mlb.json): which one values the pool (D.season.proj, then L.settings.proj)
+  let projF;
+  function projFileL() {
+    if (projF === undefined) { projF = null; fetch("data/projections-mlb.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { projF = j || false; if (j && view === "new" && form.sport === "mlb") render(); }); }
+    return projF || null;
+  }
   function hcHtml(sp) {
     const f = hcFile(sp.key), cap = f && f.cap;
     const at = (x) => (cap ? ` (${S.money(Math.round((cap * x) / 5e5) * 5e5)})` : "");
@@ -1064,6 +1070,7 @@
       + group("Reserves", `<div class="g3">${fld("Bench spots", stepper("bench", [2, 3, 4, 5, 6, 7, 8, 10, 12], bench, String, "Bench spots"))}
         ${fld("IR spots", stepper("ir", [0, 1, 2, 3, 4], form.ir, (x) => (x ? String(x) : "None"), "IR spots"), "For players listed as out.")}</div>`)
       + group("Position limits", `<div class="pml">${pm}</div>`, "The most of one position a team can roster.")
+      + (sp.key === "mlb" && projFileL() && S.projOptions(projF).length > 1 ? group("Projections", fld("Value players by", seg("proj", [["auto", `${(S.projOptions(projF).find((x) => x[0] === projF.default) || [, "Default"])[1]} (default)`]].concat(S.projOptions(projF).filter((x) => x[0] !== projF.default)), form.proj || "auto", "Value players by", { wrap: true }), "The projection system behind rankings, auction values and the bots' picks. The commissioner can change it later.")) : "")
       + (sp.key === "nhl" ? group("Hockey lineups", fld("Set your starters", seg("nhlDaily", [[0, "Weekly"], [1, "Daily"]], form.nhlDaily == null ? 1 : form.nhlDaily, "Set your starters"), "Daily starters lock at their own game time. Weekly starters lock at their first game of the week.")
         + (scoringType(sp) === "cats" && form.season !== "roto" ? fld("Goalie appearances a week", seg("minGoalieGames", [0, 1, 2, 3, 4, 5].map((x) => [x, x ? String(x) : "No minimum"]), form.minGoalieGames == null ? 3 : form.minGoalieGames, "Goalie appearances a week", { wrap: true }), "A team below the minimum loses the goalie categories. Both teams below it tie those categories.") : "")) : "");
   }
@@ -1375,6 +1382,7 @@
       if (form.sport === "cbb" && !oneWeek()) D.season.collegeEnd = form.cbbEnd;
       if (form.sport === "cfb" && !oneWeek()) D.season.collegeEnd = form.cfbEnd;
       if (extraPros) D.extraPlayers = extraPros;
+      if (form.sport === "mlb" && form.proj && form.proj !== "auto") D.season.proj = form.proj;
       if (form.sport === "nhl") Object.assign(D.season, { daily: !bbOn(sport) && (form.nhlDaily == null || !!form.nhlDaily), minGoalieGames: scoringType(sport) === "cats" && fmt !== "roto" ? (form.minGoalieGames == null ? 3 : form.minGoalieGames) : 0 });
       if (heist()) Object.assign(D.season, { heist: { shields: form.hzShields, steals: form.hzSteals, jinxes: form.hzJinxes, clock: form.hzClock }, ir: 0 });
       if (oneWeek()) Object.assign(D.season, { weeks: 1, when: D.season.when || (form.when === "next" || form.sport === "mlb" || form.sport === "nhl" ? "next" : "now"), oneWeek: true });

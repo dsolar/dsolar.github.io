@@ -455,11 +455,15 @@ def mlb():
     print(f"MLB ages: {sum(1 for r in by.values() if r.get('age'))} of {len(by)}")
     lines = {"bat": {"label": "Batting", "cols": BAT_COLS}, "pit": {"label": "Pitching", "cols": PIT_COLS}}
     if proj_src:
-        # the full-season Steamer between seasons (October on, or once the calendar has turned) is next season's, not
-        # the one the stats come from: the line says which, so the card doesn't call 2027 projections "2026"
         today = datetime.now(timezone.utc)
         yr = int(years[-1])
-        proj_yr = yr + 1 if proj_src == "Steamer" and (today.year > yr or today.month >= 10) else yr
+        proj_yr = yr + 1 if not proj_src.endswith("rest of season") and (today.year > yr or today.month >= 10) else yr
+        try:
+            proj_src = projection_systems(by, proj_src, proj_yr) or proj_src
+        except Exception as e:               # the other systems are a bonus: Steamer stays if they fail
+            print(f"MLB projection systems failed: {type(e).__name__}: {e}")
+        # the full-season Steamer between seasons (October on, or once the calendar has turned) is next season's, not
+        # the one the stats come from: the line says which, so the card doesn't call 2027 projections "2026"
         lines["pbat"] = {"label": f"{proj_src}, batting", "cols": BAT_COLS, "proj": True, "season": str(proj_yr)}
         lines["ppit"] = {"label": f"{proj_src}, pitching", "cols": PIT_COLS, "proj": True, "season": str(proj_yr)}
     write("mlb", {"sport": "mlb", "season": years[-1], "updated": NOW, "source": "MLB Stats API (statsapi.mlb.com)" + (f", projections from {proj_src} (fangraphs.com)" if proj_src else ""),
@@ -510,6 +514,110 @@ FG = "https://www.fangraphs.com/api/projections?type={t}&stats={s}&pos=all&team=
 FG_TEAMS = {"CHW": "CWS", "KCR": "KC", "SDP": "SD", "SFG": "SF", "TBR": "TB", "WSN": "WSH"}
 
 
+def fg_num(r, k):
+    return float(r.get(k) or 0)
+
+
+def fg_bat_line(r):
+    """A FanGraphs projection row as Draft Lab's batting line (BAT_COLS)."""
+    num = fg_num
+    return [round(num(r, "G"), 1), round(num(r, "PA"), 1), round(num(r, "AB"), 1), round(num(r, "R"), 1), round(num(r, "H"), 1), round(num(r, "HR"), 1),
+            round(num(r, "RBI"), 1), round(num(r, "SB"), 1), round(num(r, "1B") + 2 * num(r, "2B") + 3 * num(r, "3B") + 4 * num(r, "HR"), 1),
+            round(num(r, "AVG"), 3), round(num(r, "OBP"), 3), round(num(r, "OPS"), 3),
+            round(num(r, "BB"), 1), round(num(r, "HBP"), 1), round(num(r, "SF"), 1), round(num(r, "2B"), 1), round(num(r, "3B"), 1),
+            round(num(r, "SO"), 1), round(num(r, "IBB"), 1), round(num(r, "CS"), 1)]
+
+
+def fg_pit_line(r):
+    """A FanGraphs projection row as Draft Lab's pitching line (PIT_COLS)."""
+    num = fg_num
+    return [round(num(r, "G"), 1), round(num(r, "GS"), 1), round(num(r, "IP"), 1), round(num(r, "W"), 1), round(num(r, "L"), 1), round(num(r, "SV"), 1),
+            round(num(r, "HLD"), 1), round(num(r, "SO"), 1), round(num(r, "ER"), 1), round(num(r, "BB"), 1), round(num(r, "H"), 1),
+            round(num(r, "ERA"), 2), round(num(r, "WHIP"), 3), round(num(r, "QS"), 1),
+            round(num(r, "IP") * 3), round(num(r, "HR"), 1), round(num(r, "HBP"), 1),
+            round(num(r, "TBF") or (num(r, "IP") * 3 + num(r, "H") + num(r, "BB") + num(r, "HBP")), 1)]
+
+
+# Every projection system FanGraphs carries, by its API name: (key, name, rest-of-season API name or None). Steamer
+# is the base the pool is built from (steamer() above); the rest go in fantasy-kit/data/projections-mlb.json for the
+# picker and the player card, and Depth Charts becomes the default once it covers the pool (it's ZiPS and Steamer
+# blended, with FanGraphs' staff setting playing time). A system that hasn't published yet just isn't in the file.
+FG_SYSTEMS = [("steamer", "Steamer", "steamerr"), ("fangraphsdc", "Depth Charts", "rfangraphsdc"), ("zips", "ZiPS", "rzips"), ("zipsdc", "ZiPS DC", "rzipsdc"),
+              ("atc", "ATC", "ratcdc"), ("thebat", "THE BAT", "rthebat"), ("thebatx", "THE BAT X", "rthebatx"), ("oopsy", "OOPSY", "roopsydc")]
+# columns a system may not project at all (ZiPS has no saves or holds, some have no quality starts): those come from
+# the base system's line for that player instead of a zero
+FG_OPTIONAL = {"bat": ["SB", "CS", "IBB", "HBP", "SF"], "pit": ["SV", "HLD", "QS", "GS", "W", "L", "HBP", "TBF"]}
+FG_COLS = {"bat": {"SB": 7, "CS": 19, "IBB": 18, "HBP": 13, "SF": 14}, "pit": {"SV": 5, "HLD": 6, "QS": 13, "GS": 1, "W": 3, "L": 4, "HBP": 16, "TBF": 17}}
+
+
+def projection_systems(by, base_label, season):
+    """Pull every FanGraphs system, write projections-mlb.json, and make Depth Charts the pool's line once it's full.
+    Returns the label the pool's projection lines should carry."""
+    in_season = "rest of season" in (base_label or "")
+    base = {"bat": {}, "pit": {}}
+    for pid, row in by.items():
+        for k, line in (("bat", "pbat"), ("pit", "ppit")):
+            if row.get("l", {}).get(line):
+                base[k][str(pid)] = row["l"][line]
+    systems, lines = [], {"bat": {}, "pit": {}}
+    if base["bat"] or base["pit"]:
+        systems.append({"k": "steamer", "name": "Steamer", "bat": len(base["bat"]), "pit": len(base["pit"])})
+        lines["bat"]["steamer"], lines["pit"]["steamer"] = base["bat"], base["pit"]
+    for key, name, ros in FG_SYSTEMS[1:]:
+        t = ros if in_season else key
+        if not t:
+            continue
+        got = {}
+        for k in ("bat", "pit"):
+            try:
+                rows = get(FG.format(t=t, s=k))
+            except Exception as e:
+                print(f"  FanGraphs {t} {k}: {type(e).__name__}: {e}")
+                rows = []
+            rows = rows if isinstance(rows, list) else []
+            have = {c for r in rows[:300] for c in r.keys()}
+            missing = [c for c in FG_OPTIONAL[k] if c not in have]
+            out = {}
+            for r in rows:
+                pid = r.get("xMLBAMID")
+                if not pid or pid not in by:
+                    continue
+                line = fg_bat_line(r) if k == "bat" else fg_pit_line(r)
+                b = base[k].get(str(pid))
+                if b and missing:
+                    for c in missing:
+                        line[FG_COLS[k][c]] = b[FG_COLS[k][c]]
+                if (line[1] if k == "bat" else line[2]) <= 0:
+                    continue                 # no playing time projected
+                out[str(pid)] = line
+            got[k] = out
+        nb, np_ = len(got.get("bat") or {}), len(got.get("pit") or {})
+        if nb < 150 and np_ < 150:
+            print(f"  FanGraphs {name}: not out yet ({nb} hitters, {np_} pitchers in the pool)")
+            continue
+        systems.append({"k": key, "name": name, "bat": nb, "pit": np_})
+        lines["bat"][key], lines["pit"][key] = got.get("bat") or {}, got.get("pit") or {}
+        print(f"  FanGraphs {name}: {nb} hitters, {np_} pitchers")
+    default, label = "steamer", base_label
+    dc = next((x for x in systems if x["k"] == "fangraphsdc"), None)
+    if dc and dc["bat"] >= 0.9 * len(base["bat"]) and dc["pit"] >= 0.9 * len(base["pit"]):
+        default, label = "fangraphsdc", "Depth Charts rest of season" if in_season else "Depth Charts"
+        for k, line in (("bat", "pbat"), ("pit", "ppit")):
+            for pid, l in lines[k]["fangraphsdc"].items():
+                row = by.get(int(pid)) or by.get(pid)
+                if row is not None:
+                    row["l"][line] = l
+    if len(systems) >= 2 or default != "steamer":
+        with open(os.path.join(OUT, "projections-mlb.json"), "w", encoding="utf-8") as f:
+            json.dump({"season": str(season), "updated": NOW, "kind": "rest of season" if in_season else "full season", "default": default,
+                       "source": "FanGraphs projections (fangraphs.com/projections)", "systems": systems, "bat": lines["bat"], "pit": lines["pit"]},
+                      f, separators=(",", ":"))
+        print(f"MLB projection systems: {', '.join(x['name'] for x in systems)}; the pool uses {label}")
+    else:
+        print("MLB projection systems: only Steamer is out; no projections-mlb.json this run")
+    return label
+
+
 def steamer(by, ab, ip):
     got, label = {}, None
     for t, name in (("steamerr", "Steamer rest of season"), ("steamer", "Steamer")):
@@ -545,16 +653,12 @@ def steamer(by, ab, ip):
         print(f"MLB projections: kept last file's for {kept} players")
         return label or None
     n = {"bat": 0, "pit": 0, "new": 0}
-    num = lambda r, k: float(r.get(k) or 0)
+    num = fg_num
     for r in got["bat"]:
         pid = r.get("xMLBAMID")
         if not pid:
             continue
-        line = [round(num(r, "G"), 1), round(num(r, "PA"), 1), round(num(r, "AB"), 1), round(num(r, "R"), 1), round(num(r, "H"), 1), round(num(r, "HR"), 1),
-                round(num(r, "RBI"), 1), round(num(r, "SB"), 1), round(num(r, "1B") + 2 * num(r, "2B") + 3 * num(r, "3B") + 4 * num(r, "HR"), 1),
-                round(num(r, "AVG"), 3), round(num(r, "OBP"), 3), round(num(r, "OPS"), 3),
-                round(num(r, "BB"), 1), round(num(r, "HBP"), 1), round(num(r, "SF"), 1), round(num(r, "2B"), 1), round(num(r, "3B"), 1),
-                round(num(r, "SO"), 1), round(num(r, "IBB"), 1), round(num(r, "CS"), 1)]
+        line = fg_bat_line(r)
         row = by.get(pid)
         if not row and num(r, "PA") >= 250:
             pos = str(r.get("minpos") or "UT").split("/")[0]
@@ -571,11 +675,7 @@ def steamer(by, ab, ip):
         pid = r.get("xMLBAMID")
         if not pid:
             continue
-        line = [round(num(r, "G"), 1), round(num(r, "GS"), 1), round(num(r, "IP"), 1), round(num(r, "W"), 1), round(num(r, "L"), 1), round(num(r, "SV"), 1),
-                round(num(r, "HLD"), 1), round(num(r, "SO"), 1), round(num(r, "ER"), 1), round(num(r, "BB"), 1), round(num(r, "H"), 1),
-                round(num(r, "ERA"), 2), round(num(r, "WHIP"), 3), round(num(r, "QS"), 1),
-                round(num(r, "IP") * 3), round(num(r, "HR"), 1), round(num(r, "HBP"), 1),
-                round(num(r, "TBF") or (num(r, "IP") * 3 + num(r, "H") + num(r, "BB") + num(r, "HBP")), 1)]
+        line = fg_pit_line(r)
         row = by.get(pid)
         if not row and num(r, "IP") >= 50:
             team = str(r.get("Team") or "FA")

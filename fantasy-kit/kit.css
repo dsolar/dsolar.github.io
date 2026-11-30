@@ -3660,3 +3660,7 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .cl-champs{list-style:none;margin:0;padding:0 16px 10px;display:flex;gap:8px;flex-wrap:wrap}.cl-champs li{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:10px;background:var(--gold-soft);font-size:13px}.cl-champs li b{color:var(--gold);font:700 11px var(--f-cond);letter-spacing:.06em;text-transform:uppercase}.cl-champs small{color:var(--muted)}
 .cl-kind{background:rgba(246,196,69,.2);color:var(--brand)}
 .cl-kd{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:640px){.cl-kd{grid-template-columns:1fr}}
+/* baseball's projection systems side by side on the player card (ui.js fillProjCmp) */
+.pc-projt td:first-child{font-weight:650;font-size:13px}
+.pc-projt tr.cur td{background:var(--surface-2)}
+.pc-projt + .table-wrap{margin-top:6px}

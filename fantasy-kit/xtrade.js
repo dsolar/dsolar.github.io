@@ -176,6 +176,9 @@
       const [xp, xw] = await files.idp;
       data = S.addIdp(data, xp); weeks0 = S.addIdpWeeks(weeks0, xw);
     }
+    // baseball: the league's own projection system (sports.js withProjection)
+    const pk = k === "mlb" ? L.settings.proj || (D && D.season && D.season.proj) : null;
+    if (pk && pk !== "auto" && S.withProjection) { files.proj = files.proj || json("data/projections-mlb.json").catch(() => null); data = S.withProjection(data, await files.proj, pk); }
     const weeks = weeks0 && String(weeks0.season) === String(data.season) ? clone(weeks0) : null;
     if (weeks && L.settings.daily) { files["d" + k] = files["d" + k] || json(`data/days-${k}.json`); const dd = await files["d" + k]; if (dd && String(dd.season) === String(weeks.season)) weeks.days = dd; }
     if (weeks && live && Z.mergeLive) Z.mergeLive(weeks, live);

@@ -431,7 +431,7 @@
     if (data && data.idp && !IDP_POS.every((x) => sport.positions.includes(x))) sport.positions = sport.positions.concat(IDP_POS.filter((x) => !sport.positions.includes(x)));
     sport.cols = {};
     for (const [line, def] of Object.entries(data.lines || {})) sport.cols[line] = Object.fromEntries(def.cols.map((c, i) => [c, i]));
-    sport.data = { season: data.season, prev: data.prev || null, updated: data.updated, source: data.source, lines: data.lines, calendar: data.calendar || null, teams: data.teams && !Array.isArray(data.teams) ? data.teams : null };
+    sport.data = { season: data.season, prev: data.prev || null, updated: data.updated, source: data.source, lines: data.lines, calendar: data.calendar || null, projKey: data.projKey || null, teams: data.teams && !Array.isArray(data.teams) ? data.teams : null };
     // the columns no player in the pool has a number in (a feed that doesn't carry plus-minus or offensive rebounds,
     // say): the player card leaves them out instead of showing everyone a zero
     sport.empty = {};
@@ -1010,6 +1010,46 @@
     const out = (hitter ? (bats.length ? bats : p.pos.filter((x) => x !== "SP" && x !== "RP")) : []).concat(pitcher ? (arms.length ? arms : p.pos.filter((x) => x === "SP" || x === "RP")) : []);
     return out.length ? out.sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)) : null;
   }
+  /* ---------- baseball's projection systems ----------
+     data/projections-mlb.json (tools/fantasykit_data.py projection_systems): { season, kind, default, systems: [{ k,
+     name, bat, pit }], bat: { system: { id: line } }, pit: { ... } }, each line in the pool's own pbat / ppit columns.
+     The pool file already carries the default system. projOptions lists what a league or the rankings can pick;
+     withProjection(data, file, key) returns the pool with that system's lines in place (a copy: the cached file is
+     never touched). "blend" averages every system that projects a player, with the rate stats rebuilt from the
+     counting stats. A player a system leaves out keeps the default's line. */
+  const projOptions = (file) => (!file || !Array.isArray(file.systems) || !file.systems.length ? [] : file.systems.map((x) => [x.k, x.name]).concat(file.systems.length > 1 ? [["blend", "Average of every system"]] : []));
+  function withProjection(data, file, key) {
+    if (!data || !file || !key || key === "auto" || key === file.default || !data.lines || !data.lines.pbat) return data;
+    const sys = file.systems || [], one = sys.find((x) => x.k === key);
+    if (key !== "blend" && !one) return data;
+    const ix = (line) => Object.fromEntries(((data.lines[line] || {}).cols || []).map((c, i) => [c, i]));
+    const B = ix("pbat"), P = ix("ppit");
+    const r1 = (x) => Math.round(x * 10) / 10, r3 = (x) => Math.round(x * 1000) / 1000;
+    const mean = (ls) => ls[0].map((_, i) => ls.reduce((t, l) => t + (+l[i] || 0), 0) / ls.length);
+    const rateBat = (l) => { const ab = l[B.ab], h = l[B.h], bb = l[B.bb] || 0, hbp = l[B.hbp] || 0, sf = l[B.sf] || 0, tb = l[B.tb];
+      const obp = ab + bb + hbp + sf ? (h + bb + hbp) / (ab + bb + hbp + sf) : 0, slg = ab ? tb / ab : 0;
+      return l.map((v, i) => (i === B.avg ? r3(ab ? h / ab : 0) : i === B.obp ? r3(obp) : i === B.ops ? r3(obp + slg) : r1(v))); };
+    const ratePit = (l) => { const ip = l[P.ip];
+      return l.map((v, i) => (i === P.era ? Math.round((ip ? (9 * l[P.er]) / ip : 0) * 100) / 100 : i === P.whip ? r3(ip ? (l[P.bb] + l[P.h]) / ip : 0) : i === P.outs ? Math.round(ip * 3) : r1(v))); };
+    const pick = (kind, id) => {
+      const by = file[kind] || {};
+      if (key !== "blend") return (by[key] || {})[id] || null;
+      const ls = sys.map((x) => (by[x.k] || {})[id]).filter((l) => Array.isArray(l));
+      return ls.length ? (kind === "bat" ? rateBat(mean(ls)) : ratePit(mean(ls))) : null;
+    };
+    const name = key === "blend" ? "Projection average" : one.name, rest = file.kind === "rest of season" ? " rest of season" : "";
+    const lines = Object.assign({}, data.lines, { pbat: Object.assign({}, data.lines.pbat, { label: `${name}${rest}, batting` }) }, data.lines.ppit ? { ppit: Object.assign({}, data.lines.ppit, { label: `${name}${rest}, pitching` }) } : {});
+    const players = data.players.map((p) => {
+      if (!p.l || (!p.l.pbat && !p.l.ppit)) return p;
+      const b = p.l.pbat ? pick("bat", String(p.id)) : null, q = p.l.ppit ? pick("pit", String(p.id)) : null;
+      if (!b && !q) return p;
+      const l = Object.assign({}, p.l);
+      if (b) l.pbat = b;
+      if (q) l.ppit = q;
+      return Object.assign({}, p, { l });
+    });
+    return Object.assign({}, data, { lines, players, projKey: key });
+  }
   function applyElig(players, t) {
     if (!t || (t.g === ELIG.g && t.gs === ELIG.gs && t.sp === ELIG.sp && t.rp === ELIG.rp)) return players;
     for (const p of players) { const ps = eligibleAt(p, t); if (ps) p.pos = ps; }
@@ -1070,5 +1110,5 @@
   // a short label for a tag next to a player's name
   const confShort = (c) => ({ "Conference USA": "C-USA", "Mountain West": "MWC", American: "AAC" })[c] || c;
 
-  return { HARDCAP, hardCapOk, hardCapOf, addContracts, capPool, expiring, money, suggestLine, IDP_POS, IDP_SLOTS, usesIdp, addIdp, addIdpWeeks, leagueLogo, COLLEGE_ICON, collegeIcon, confLogo, football, CFB_COLS, FOOTBALL_ENDS, collegeEnd, COLLEGE_ENDS, cbb, cfb, DAILY, daily, SEASON_SPORTS, lineVal, ratioVal, catCols, catOk, EXTRA_CATS, CAT_PRESETS, refreshProspects, prospectPlayers, withExtras, prospectRule, isProspect, POOL_SETS, POOL_NAMES, poolRuleOf, poolTeams, outOfPool, pointsOf, posMultOf, cleanPos, BONUS_OK, statName, ELIG, ELIG_PRESETS, eligibleAt, applyElig, conference, confOf, power4, confShort, ALL, nba, nfl, mlb, nhl, poolOf, inPool, dayOf, weekFor, SHOWDOWN, attach, TEAM_COLORS, teamColor, teamLogo, stat, positions, fits, isLate, fmt: { r3, f1, f2, f0, ip: fip, pct1 }, POINT_STATS, POINT_DEFAULTS, catCatalog, customScoring, withScoring, extraPts, bonusLines, inSeason, seasonOn, seasonEnd, seasonStart, prospectClass };
+  return { HARDCAP, hardCapOk, hardCapOf, addContracts, capPool, expiring, money, suggestLine, IDP_POS, IDP_SLOTS, usesIdp, addIdp, addIdpWeeks, leagueLogo, COLLEGE_ICON, collegeIcon, confLogo, football, CFB_COLS, FOOTBALL_ENDS, collegeEnd, COLLEGE_ENDS, cbb, cfb, DAILY, daily, SEASON_SPORTS, lineVal, ratioVal, catCols, catOk, EXTRA_CATS, CAT_PRESETS, refreshProspects, prospectPlayers, withExtras, prospectRule, isProspect, POOL_SETS, POOL_NAMES, poolRuleOf, poolTeams, outOfPool, pointsOf, posMultOf, cleanPos, BONUS_OK, statName, ELIG, ELIG_PRESETS, eligibleAt, applyElig, projOptions, withProjection, conference, confOf, power4, confShort, ALL, nba, nfl, mlb, nhl, poolOf, inPool, dayOf, weekFor, SHOWDOWN, attach, TEAM_COLORS, teamColor, teamLogo, stat, positions, fits, isLate, fmt: { r3, f1, f2, f0, ip: fip, pct1 }, POINT_STATS, POINT_DEFAULTS, catCatalog, customScoring, withScoring, extraPts, bonusLines, inSeason, seasonOn, seasonEnd, seasonStart, prospectClass };
 });

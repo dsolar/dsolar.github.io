@@ -179,6 +179,9 @@ test('taxi squads: rookies stash off the roster, promote for good, carry into ne
   assert.equal(G.taxiSlots(L), 2);
   // rewind so moves are open, and hand team 0 a rookie it can stash
   const week = L.week; L.week = 2; delete L.openWaivers;
+  // start team 0 with an empty taxi squad: whether its bot stashed rookies after the draft depends on the day's data
+  for (const id of (L.taxi[0] || []).splice(0)) L.rosters[0] = L.rosters[0].filter((x) => x !== id);
+  G.refresh(L, ctx);
   const rookie = ctx.free.find((p) => p.rk && !G.onWaivers(L, p.id, 0));
   assert.ok(rookie, 'the data flags rookies');
   const vet = ctx.free.find((p) => !p.rk && !G.onWaivers(L, p.id, 0));

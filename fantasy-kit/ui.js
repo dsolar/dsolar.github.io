@@ -53,7 +53,7 @@
       if (keep !== false) D.close();
     });
     if (!D.open) D.showModal();
-    fillTrack(D); fillGameLog(D); fillNext(D); fillContract(D); fillYahooOwn(D);
+    fillTrack(D); fillGameLog(D); fillNext(D); fillContract(D); fillYahooOwn(D); fillProjCmp(D);
     return D;
   }
   /* ---------- manager profiles: one name and photo for every league ---------- */
@@ -1036,7 +1036,7 @@
       tabs: [
         // nothing card-specific to say: skip Overview rather than repeat the season line Stats opens with
         { id: "overview", label: "Overview", html: overview ? `<div class="stack">${overview}</div>` : "" },
-        { id: "stats", label: "Stats", html: [opts.lines !== false && lines.join(""), pastFold, adv].filter(Boolean).join("") },
+        { id: "stats", label: "Stats", html: [opts.lines !== false && lines.join(""), projCmpSlot(sport, p), pastFold, adv].filter(Boolean).join("") },
         { id: "tracking", label: "Tracking", html: tracking && tracking + '<p class="ps track-state" aria-live="polite">Loading tracking data…</p>' },
         { id: "contract", label: "Contract", html: contractPanel(sport, p) },
         { id: "draft", label: "Draft", html: opts.draft }
@@ -1066,6 +1066,37 @@
   // The NBA's contracts, from the cap sheet Hard Cap uses (data/contracts-nba.json: { season, year, cap, players: { id:
   // [this season's salary, next, ...] } }). A Hard Cap league's card already carries his run (p.sals); any other card
   // loads the file the first time it's asked for.
+  // Baseball's projection systems side by side on the Stats tab (data/projections-mlb.json, sports.js withProjection):
+  // a few headline numbers from each system that projects him, the one valuing this pool marked
+  const PROJ_SHOW = { bat: [["pa", "PA"], ["r", "R"], ["hr", "HR"], ["rbi", "RBI"], ["sb", "SB"], ["avg", "AVG"], ["obp", "OBP"], ["ops", "OPS"]], pit: [["ip", "IP"], ["w", "W"], ["sv", "SV"], ["k", "K"], ["era", "ERA"], ["whip", "WHIP"]] };
+  function projCmpSlot(sport, p) {
+    if (sport.key !== "mlb" || !p || !p.l || (!p.l.pbat && !p.l.ppit)) return "";
+    const kinds = [p.l.pbat && "bat", p.l.ppit && "pit"].filter(Boolean), ix = {};
+    for (const k of kinds) ix[k] = Object.fromEntries(PROJ_SHOW[k].map(([c]) => [c, (sport.cols[k === "bat" ? "pbat" : "ppit"] || {})[c]]));
+    const season = ((sport.data.lines || {}).pbat || {}).season || "";
+    return `<div class="pc-projcmp" data-id="${esc(p.id)}" data-ix="${esc(JSON.stringify(ix))}" data-cur="${esc(sport.data.projKey || "")}" data-yr="${esc(season)}" hidden></div>`;
+  }
+  let projCmpF = null;
+  function fillProjCmp(root) {
+    $$(".pc-projcmp[data-id]", root).forEach((el) => {
+      (projCmpF = projCmpF || getJson("/fantasy-kit/data/projections-mlb.json")).then((f) => {
+        if (!el.isConnected) return;
+        const id = el.dataset.id, ix = JSON.parse(el.dataset.ix || "{}"), cur = el.dataset.cur && el.dataset.cur !== "auto" ? el.dataset.cur : f && f.default;
+        el.removeAttribute("data-id");
+        if (!f || !Array.isArray(f.systems) || f.systems.length < 2) return el.remove();
+        const fmt = (c, v) => (v == null ? "" : /^(avg|obp|ops|whip)$/.test(c) ? v.toFixed(3).replace(/^0/, "") : c === "era" ? v.toFixed(2) : String(Math.round(v)));
+        const blocks = Object.keys(ix).map((k) => {
+          const rows = f.systems.map((s) => [s, ((f[k] || {})[s.k] || {})[id]]).filter(([, l]) => Array.isArray(l));
+          if (rows.length < 2) return "";
+          const cols = PROJ_SHOW[k].filter(([c]) => ix[k][c] != null);
+          return `<div class="table-wrap"><table class="t dense pc-tbl pc-projt"><thead><tr><th>${k === "bat" ? "Batting" : "Pitching"}</th>${cols.map(([, l]) => `<th class="r">${esc(l)}</th>`).join("")}</tr></thead><tbody>${rows.map(([s, l]) => `<tr${s.k === cur ? ' class="cur"' : ""}><td>${esc(s.name)}${s.k === cur ? ' <span class="tag" title="The projections valuing players here">In use</span>' : ""}</td>${cols.map(([c]) => `<td class="r num">${fmt(c, l[ix[k][c]])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+        }).filter(Boolean);
+        if (!blocks.length) return el.remove();
+        el.innerHTML = `<div class="pc-line"><div class="ps"><b>Projection systems</b>${el.dataset.yr ? `, ${esc(el.dataset.yr)}` : ""}${f.kind === "rest of season" ? ", rest of season" : ""}</div>${blocks.join("")}<p class="ps" style="margin:4px 0 0">From <a href="https://www.fangraphs.com/projections" target="_blank" rel="noopener">FanGraphs</a>. Pick which one values players in a league's rules or on the rankings page.</p></div>`;
+        el.hidden = false;
+      });
+    });
+  }
   // Yahoo's % rostered on a pro player's card: today's share and the change over the last week
   const YOWN = new Set(["mlb", "nfl", "nba", "nhl"]), yOwn = {};
   function fillYahooOwn(root) {

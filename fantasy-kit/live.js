@@ -53,6 +53,7 @@
   // values. A draft room opens without them, and the season waits for them before it starts (flush).
   const getJSON = (u) => fetch(u, { cache: "no-cache" }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
   let weeksP = null, weeksReady = null;
+  let projP = null, projFileLive = null;   // baseball's projection systems (data/projections-mlb.json), for the rules picker
   const loadWeeks = () => (weeksReady = weeksReady || (weeksP || Promise.resolve(null)).then((w) => (weeks = w && data && String(w.season) === String(data.season) ? w : null)));
   async function boot() {
     if (!id) return fatal("This page needs a league link.", `<span class="muted">Open one from My leagues.</span>`);
@@ -81,6 +82,10 @@
     // daily lineups score day by day: the last two weeks' daily box scores ride along with the weeks file
     if (L && L.settings.daily) weeksP = Promise.all([weeksP, getJSON(`data/days-${k}.json`).catch(() => null)]).then(([w, dd]) => { if (w && dd && String(dd.season) === String(w.season)) w.days = dd; return w; });
     const extras = Promise.all([MARKET_SPORTS.has(k) ? getJSON(`data/market-${k}.json`) : null, dyn ? dynastyRanks(k) : null, dyn ? getJSON(`../draft/${k}.json`) : null]);
+    // baseball: the projection system this league values players by (sports.js withProjection), if not the default
+    const projKey = k === "mlb" ? (L && L.settings.proj) || (D.season && D.season.proj) || null : null;
+    if (k === "mlb") { projP = getJSON("data/projections-mlb.json").catch(() => null); projP.then((x) => { projFileLive = x || null; }); }
+    if (projKey && projKey !== "auto") dataP = Promise.all([dataP, projP]).then(([d, x]) => S.withProjection(d, x, projKey));
     data = await dataP;
     if (!data || !Array.isArray(data.players)) return fatal("Couldn't load the players.", `<span class="muted">Reload the page to try again.</span>`);
     sport = S.withScoring(S.attach(Object.assign({}, S[k]), data), D.scoringSpec);   // the league's custom scoring, if it has one
@@ -1494,6 +1499,7 @@
       </div>
       ${s.tradeReview === "counter" ? `<p class="ps" style="margin:0">In the counter window any other team can bid for the same players, offering no more than the deal does. The selling team can take a bid; if it doesn't, the trade goes through when the window closes.</p>` : ""}`}
       ${gl ? "" : `<div class="row3">
+        ${sport.key === "mlb" && projFileLive && S.projOptions(projFileLive).length > 1 ? sel("proj", "Projections", [["auto", `${(S.projOptions(projFileLive).find((x) => x[0] === projFileLive.default) || [, "Default"])[1]} (default)`]].concat(S.projOptions(projFileLive).filter((x) => x[0] !== projFileLive.default)), s.proj || "auto") : ""}
         ${sport.key === "mlb" ? sel("elig", "Position eligibility", Object.entries(S.ELIG_PRESETS).map(([k2, [lab]]) => [k2, lab]), Object.keys(S.ELIG_PRESETS).find((k2) => JSON.stringify(S.ELIG_PRESETS[k2][1]) === JSON.stringify(s.elig || S.ELIG)) || "yahoo") : ""}
         ${sport.key === "mlb" && G.scoring(L, lctx()).type !== "points" ? sel("minIP", "Innings a week", [0, 10, 15, 20, 25, 30, 35, 40, 50].map((x) => [x, x ? `At least ${x}, or lose ERA and WHIP` : "No minimum"]), s.minIP || 0) : ""}
         ${sport.key === "nhl" && s.format !== "roto" && G.scoring(L, lctx()).type !== "points" ? sel("minGoalieGames", "Goalie appearances a week", [0, 1, 2, 3, 4, 5].map((x) => [x, x ? `At least ${x}, or lose goalie categories` : "No minimum"]), s.minGoalieGames || 0) : ""}
@@ -1522,8 +1528,8 @@
       <p class="ps" style="margin:0">${started ? "The season has started, so its length and schedule are set. " : ""}Changes apply from now on; finished weeks keep their results${medianOk ? ", except that turning the median game on or off recounts every record" : ""}.</p>
       <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn go">Save rules</button></div></form>`, (fd) => {
       const patch = {};
-      for (const [k, v] of fd.entries()) if (k === "elig") patch[k] = (S.ELIG_PRESETS[v] || S.ELIG_PRESETS.yahoo)[1]; else patch[k] = ["trades", "median", "bestBall", "reseed", "bots", "daily", "faabTrades"].includes(k) ? v === "1" : k === "historyUrl" ? String(v).trim() : ["waivers", "tradeReview", "playoffLegs", "consolation", "waiverOrder", "waiverPrice", "gameLock", "draftOrder", "lotteryOdds", "showBids", "pickTrades"].includes(k) ? v : Number(v);
-      const was = (k) => (k === "elig" ? s.elig || S.ELIG : k === "bots" ? s.bots !== false : k === "daily" ? !!s.daily : k === "historyUrl" ? s.historyUrl || "" : k === "trades" ? s.trades !== false : ["median", "bestBall", "reseed"].includes(k) ? !!s[k] : k === "draftOrder" ? s[k] || "worst" : k === "waiverPrice" ? s[k] || "first" : k === "waiverOrder" ? s[k] || "rolling" : k === "maxAddsSeason" ? s[k] || 0 : k === "lotteryOdds" ? s[k] || "weighted" : k === "showBids" ? s[k] || "all" : k === "pickTrades" ? (s[k] === "always" || s[k] === true ? "always" : s[k] ? "offseason" : "off") : k === "faabTrades" ? s[k] !== false : ["tradeMax", "minIP", "minGoalieGames"].includes(k) ? s[k] || 0 : s[k]);
+      for (const [k, v] of fd.entries()) if (k === "elig") patch[k] = (S.ELIG_PRESETS[v] || S.ELIG_PRESETS.yahoo)[1]; else patch[k] = ["trades", "median", "bestBall", "reseed", "bots", "daily", "faabTrades"].includes(k) ? v === "1" : k === "historyUrl" ? String(v).trim() : ["waivers", "tradeReview", "playoffLegs", "consolation", "waiverOrder", "waiverPrice", "gameLock", "draftOrder", "lotteryOdds", "showBids", "pickTrades", "proj"].includes(k) ? v : Number(v);
+      const was = (k) => (k === "elig" ? s.elig || S.ELIG : k === "bots" ? s.bots !== false : k === "daily" ? !!s.daily : k === "historyUrl" ? s.historyUrl || "" : k === "trades" ? s.trades !== false : ["median", "bestBall", "reseed"].includes(k) ? !!s[k] : k === "draftOrder" ? s[k] || "worst" : k === "waiverPrice" ? s[k] || "first" : k === "waiverOrder" ? s[k] || "rolling" : k === "maxAddsSeason" ? s[k] || 0 : k === "lotteryOdds" ? s[k] || "weighted" : k === "showBids" ? s[k] || "all" : k === "proj" ? s[k] || "auto" : k === "pickTrades" ? (s[k] === "always" || s[k] === true ? "always" : s[k] ? "offseason" : "off") : k === "faabTrades" ? s[k] !== false : ["tradeMax", "minIP", "minGoalieGames"].includes(k) ? s[k] || 0 : s[k]);
       for (const k of Object.keys(patch)) if (JSON.stringify(patch[k]) === JSON.stringify(was(k))) delete patch[k];
       if (!Object.keys(patch).length) return;
       const r = G.setRules(L, patch, now());

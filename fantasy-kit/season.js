@@ -102,6 +102,8 @@
     // a climbing keeper rule comes over from last season (nextDraft) or the form
     // next season's draft picks can be traded (keepers leagues; "offseason": only between seasons)
     if (s.pickTrades) settings.pickTrades = s.pickTrades;
+    // baseball: the projection system the league values players by (sports.js withProjection)
+    if (s.proj && /^[a-z]{2,12}$/.test(String(s.proj))) settings.proj = String(s.proj);
     if (D.keeperRule || s.keeperRule) { settings.keeperRule = Object.assign({}, D.keeperRule || s.keeperRule); settings.keepers = D.keepersN || s.keepers || settings.keepers || 5; }
     // a draft that ran out on the clock while nobody was around is "done" in the past; start after now, not then
     // a sport drafted in an all-sport league's combined draft before its real season holds its rosters until then
