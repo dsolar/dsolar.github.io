@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-30T04:52:17Z",
+ "updated": "2026-11-30T05:52:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -150,8 +150,8 @@
      "proj": 15.37,
      "rank": "RB9",
      "date": "2026-11-29",
-     "actual": 21.8,
      "final": true,
+     "actual": 21.8,
      "next_proj": 5.09,
      "in_best": true
     },
@@ -234,8 +234,8 @@
      "proj": 20.37,
      "rank": "WR1",
      "date": "2026-11-29",
-     "actual": 23.3,
      "final": true,
+     "actual": 23.3,
      "next_proj": 24.75,
      "in_best": true
     },
@@ -273,8 +273,8 @@
      "proj": 17.05,
      "rank": "WR3",
      "date": "2026-11-29",
-     "actual": 2.0,
      "final": true,
+     "actual": 2.0,
      "next_proj": 15.39,
      "in_best": true
     },
@@ -313,8 +313,8 @@
      "proj": 9.79,
      "rank": "TE5",
      "date": "2026-11-29",
-     "actual": 12.5,
      "final": true,
+     "actual": 12.5,
      "next_proj": 10.99,
      "in_best": true
     },
@@ -356,8 +356,8 @@
      "proj": 12.2,
      "rank": "RB20",
      "date": "2026-11-29",
-     "actual": 3.5,
      "final": true,
+     "actual": 3.5,
      "next_proj": 11.0
     },
     {
@@ -441,8 +441,8 @@
      "proj": 13.17,
      "rank": "RB17",
      "date": "2026-11-29",
-     "actual": 9.1,
      "final": true,
+     "actual": 9.1,
      "bye_next": true,
      "next_proj": 0.0
     },
@@ -483,8 +483,8 @@
      "proj": 14.94,
      "rank": "RB11",
      "date": "2026-11-29",
-     "actual": 31.4,
      "final": true,
+     "actual": 31.4,
      "bye_next": true,
      "next_proj": 0.0,
      "in_best": true
@@ -711,8 +711,8 @@
      "proj": 15.61,
      "rank": "QB15",
      "date": "2026-11-29",
-     "actual": 17.4,
      "final": true,
+     "actual": 17.4,
      "next_proj": 15.45,
      "in_best": true
     },
@@ -797,7 +797,7 @@
      "date": "2026-11-27",
      "final": true,
      "actual": 11.2,
-     "next_proj": 14.37,
+     "next_proj": 14.82,
      "in_best": true
     },
     {
@@ -834,8 +834,8 @@
      "proj": 12.6,
      "rank": "WR13",
      "date": "2026-11-29",
-     "actual": 16.4,
      "final": true,
+     "actual": 16.4,
      "next_proj": 12.03,
      "in_best": true
     },
@@ -956,8 +956,8 @@
      "proj": 11.94,
      "rank": "TE2",
      "date": "2026-11-29",
-     "actual": 3.5,
      "final": true,
+     "actual": 3.5,
      "next_proj": 11.24,
      "in_best": true
     },
@@ -997,8 +997,8 @@
      "proj": 12.8,
      "rank": "RB18",
      "date": "2026-11-29",
-     "actual": 7.6,
      "final": true,
+     "actual": 7.6,
      "next_proj": 11.44
     },
     {
@@ -1039,8 +1039,8 @@
      "proj": 22.59,
      "rank": "QB1",
      "date": "2026-11-29",
-     "actual": 19.14,
      "final": true,
+     "actual": 19.14,
      "next_proj": 20.97,
      "in_best": true
     },
@@ -1079,8 +1079,8 @@
      "proj": 8.75,
      "rank": "TE7",
      "date": "2026-11-29",
-     "actual": 7.9,
      "final": true,
+     "actual": 7.9,
      "next_proj": 9.56
     },
     {
@@ -1202,8 +1202,8 @@
      "proj": 10.87,
      "rank": "RB26",
      "date": "2026-11-29",
-     "actual": 18.9,
      "final": true,
+     "actual": 18.9,
      "next_proj": 8.03
     },
     {
@@ -1243,14 +1243,14 @@
      "proj": 13.19,
      "rank": "QB25",
      "date": "2026-11-29",
-     "actual": 24.42,
      "final": true,
+     "actual": 24.42,
      "next_proj": 16.55
     }
    ],
    "points_final": 145.04,
    "best": 147.3,
-   "best_next": 142.0,
+   "best_next": 142.4,
    "locked": 145.04,
    "locked_proj": 146.55,
    "games_final": 9
@@ -1396,8 +1396,8 @@
      "proj": 17.74,
      "rank": "RB4",
      "date": "2026-11-29",
-     "actual": 25.3,
      "final": true,
+     "actual": 25.3,
      "next_proj": 18.36,
      "in_best": true
     },
@@ -1438,8 +1438,8 @@
      "proj": 15.16,
      "rank": "WR5",
      "date": "2026-11-29",
-     "actual": 11.4,
      "final": true,
+     "actual": 11.4,
      "next_proj": 14.49,
      "in_best": true
     },
@@ -1480,8 +1480,8 @@
      "proj": 13.55,
      "rank": "WR8",
      "date": "2026-11-29",
-     "actual": 19.5,
      "final": true,
+     "actual": 19.5,
      "bye_next": true,
      "next_proj": 0.0,
      "in_best": true
@@ -1556,8 +1556,8 @@
      "proj": 8.5,
      "rank": "TE9",
      "date": "2026-11-29",
-     "actual": 15.8,
      "final": true,
+     "actual": 15.8,
      "next_proj": 8.15,
      "in_best": true
     },
@@ -1638,8 +1638,8 @@
      "proj": 21.33,
      "rank": "QB3",
      "date": "2026-11-29",
-     "actual": 8.1,
      "final": true,
+     "actual": 8.1,
      "next_proj": 22.77,
      "in_best": true
     },
@@ -1679,8 +1679,8 @@
      "proj": 20.56,
      "rank": "QB6",
      "date": "2026-11-29",
-     "actual": 16.42,
      "final": true,
+     "actual": 16.42,
      "next_proj": 19.69
     },
     {
@@ -1719,8 +1719,8 @@
      "proj": 12.02,
      "rank": "WR15",
      "date": "2026-11-29",
-     "actual": 13.8,
      "final": true,
+     "actual": 13.8,
      "next_proj": 14.99,
      "in_best": true
     },
@@ -1947,8 +1947,8 @@
      "proj": 15.67,
      "rank": "RB8",
      "date": "2026-11-29",
-     "actual": 16.6,
      "final": true,
+     "actual": 16.6,
      "next_proj": 18.09,
      "in_best": true
     },
@@ -2110,8 +2110,8 @@
      "proj": 13.38,
      "rank": "WR10",
      "date": "2026-11-29",
-     "actual": 9.7,
      "final": true,
+     "actual": 9.7,
      "next_proj": 12.28,
      "in_best": true
     },
@@ -2151,8 +2151,8 @@
      "proj": 12.04,
      "rank": "TE1",
      "date": "2026-11-29",
-     "actual": 15.7,
      "final": true,
+     "actual": 15.7,
      "next_proj": 12.8,
      "in_best": true
     },
@@ -2232,8 +2232,8 @@
      "proj": 21.45,
      "rank": "QB2",
      "date": "2026-11-29",
-     "actual": 24.54,
      "final": true,
+     "actual": 24.54,
      "next_proj": 18.69,
      "in_best": true
     },
@@ -2273,8 +2273,8 @@
      "proj": 15.03,
      "rank": "WR6",
      "date": "2026-11-29",
-     "actual": 13.2,
      "final": true,
+     "actual": 13.2,
      "next_proj": 13.35,
      "in_best": true
     },
@@ -3741,7 +3741,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-30T04:52:18Z",
+  "updated": "2026-11-30T05:52:19Z",
   "players": 3046,
   "unmatched": []
  }
