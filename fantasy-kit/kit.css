@@ -3517,3 +3517,82 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .xt-col .xt-money input{width:72px;min-height:34px;padding:4px 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;accent-color:auto}
 .xt-col label.xt-faab small{margin-left:0}
 @media (max-width:560px){.xt-cols{grid-template-columns:1fr}.xt-legs li{grid-template-columns:1fr;gap:2px}}
+/* ---------- the all-sport hub (fantasy-kit/leagues.js clubPage): tabs, this week, the table, rosters, the schedule ---------- */
+#cl-body{--sc-nba:#B4511F;--sc-nfl:#1F6631;--sc-nhl:#2B3F5C;--sc-mlb:#21498F;--sc-cbb:#22528F;--sc-cfb:#7A2E2E}
+.cl-hub .dl-lede{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 0}
+.cl-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 6px;border-radius:999px;background:rgba(255,255,255,.12);font:700 12.5px var(--f-cond);letter-spacing:.04em;text-transform:uppercase}
+.cl-chip .sp-ic,.cl-chip .sp-logo{width:16px;height:16px}
+.cl-tabs{position:relative;display:flex;gap:2px;overflow-x:auto;padding:0 18px;margin-top:14px;scrollbar-width:none;border-top:1px solid rgba(255,255,255,.1)}
+.cl-tabs::-webkit-scrollbar{display:none}
+.cl-tabs a{flex:none;padding:12px 12px 11px;color:rgba(255,255,255,.72);text-decoration:none;font:700 13.5px var(--f-cond);letter-spacing:.05em;text-transform:uppercase;border-bottom:3px solid transparent}
+.cl-tabs a:hover{color:#fff}
+.cl-tabs a.on{color:#fff;border-bottom-color:var(--gold,#F2B33D)}
+#cl-body{display:grid;gap:12px;margin-top:12px}
+#cl-body>.lg-grp{margin:6px 0 -4px}
+#cl-body .cl-inv,#cl-body .cl-tbl{margin-top:0}
+.cl-fr{display:flex;align-items:center;gap:10px;min-width:0}
+.cl-frn{display:grid;min-width:0}
+.cl-frn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-frn small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-t .cl-m{min-width:180px}
+.cl-t td.cl-max{color:var(--muted);font-weight:700}
+.cl-fran{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;flex-wrap:wrap}
+.cl-alert{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;text-decoration:none;color:inherit;border-left:4px solid var(--gold,#F2B33D)}
+.cl-alert span{color:var(--brand);font-weight:800}
+/* this week: one card a sport */
+.hw-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.hw{display:grid;gap:6px;align-content:start;padding:14px 16px;text-decoration:none;color:inherit;border-top:4px solid var(--line);transition:box-shadow .15s,border-color .15s}
+.hw:hover{box-shadow:0 6px 22px rgba(0,0,0,.08)}
+.hw.sp-nba{border-top-color:var(--sc-nba)}.hw.sp-nfl{border-top-color:var(--sc-nfl)}.hw.sp-nhl{border-top-color:var(--sc-nhl)}.hw.sp-mlb{border-top-color:var(--sc-mlb)}.hw.sp-cbb{border-top-color:var(--sc-cbb)}.hw.sp-cfb{border-top-color:var(--sc-cfb)}
+.hw.hot{border-top-color:var(--gold,#F2B33D);background:color-mix(in srgb,var(--gold,#F2B33D) 8%,var(--surface))}
+.hw.ld{opacity:.7}
+.hw-h{display:flex;align-items:center;gap:7px;font:700 12.5px var(--f-cond);letter-spacing:.05em;text-transform:uppercase}
+.hw-h .sp-ic,.hw-h .sp-logo{width:18px;height:18px}
+.hw-h small{margin-left:auto;color:var(--muted);font-weight:600;letter-spacing:.02em;text-transform:none;font-family:inherit;font-size:12px;text-align:right}
+.hw-big{font:800 22px/1.15 var(--f-disp,inherit);letter-spacing:-.01em}
+.hw-sc{display:flex;align-items:baseline;gap:8px;font:800 28px/1 var(--f-cond);font-variant-numeric:tabular-nums}
+.hw-sc i{font-style:normal;color:var(--dim)}
+.hw-sc.up{color:var(--win,#1F7A44)}.hw-sc.down{color:var(--loss,#B23A3A)}
+.hw-sub{font-size:13px;line-height:1.35}
+.hw-flag{justify-self:start;font:700 12px var(--f-cond);letter-spacing:.04em;text-transform:uppercase;color:#7a4a00;background:color-mix(in srgb,var(--gold,#F2B33D) 28%,transparent);border-radius:5px;padding:2px 7px}
+.hw-go{font-weight:800;font-size:13px;color:var(--brand)}
+/* my teams */
+.hr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;align-items:start}
+.hr{padding:0;overflow:hidden}
+.hr-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.hr-h>span{display:grid;flex:1;min-width:0}.hr-h small{color:var(--muted);font-size:12px}
+.hr-h .sp-ic,.hr-h .sp-logo{width:22px;height:22px;flex:none}
+.hr-l{list-style:none;margin:0;padding:4px 0}
+.hr-l li{display:flex;align-items:baseline;gap:8px;padding:5px 14px;font-size:14px}
+.hr-l li small{color:var(--muted);font-size:12px;margin-left:auto;white-space:nowrap}
+.hr-l li b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr-s{flex:none;width:38px;font:700 11.5px var(--f-cond);letter-spacing:.05em;color:var(--muted)}
+.hr-e{margin:0;padding:12px 14px}
+/* the schedule */
+.cl-tl{padding:0;overflow:hidden}.cl-tl .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px 6px}.cl-tl .hd h2{margin:0}
+.tl{padding:6px 16px 10px}
+.tl-m{position:relative;height:22px;margin-left:92px;border-bottom:1px solid var(--line)}
+.tl-m span{position:absolute;top:2px;transform:translateX(-50%);font:700 11px var(--f-cond);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tl-now{position:absolute;top:0;bottom:-999px;width:2px;background:var(--gold,#F2B33D);z-index:1;pointer-events:none}
+.tl{position:relative;overflow:hidden}
+.tl-r{display:flex;align-items:center;height:38px}
+.tl-n{flex:none;width:92px;display:flex;align-items:center;gap:6px;color:inherit;text-decoration:none;font:700 13px var(--f-cond);letter-spacing:.05em;text-transform:uppercase}
+.tl-n .sp-ic,.tl-n .sp-logo{width:18px;height:18px}
+.tl-t{position:relative;flex:1;height:100%}
+.tl-b{position:absolute;top:10px;height:18px;border-radius:5px;background:var(--brand)}
+.tl-b.sp-nba{background:var(--sc-nba)}.tl-b.sp-nfl{background:var(--sc-nfl)}.tl-b.sp-nhl{background:var(--sc-nhl)}.tl-b.sp-mlb{background:var(--sc-mlb)}.tl-b.sp-cbb{background:var(--sc-cbb)}.tl-b.sp-cfb{background:var(--sc-cfb)}
+.tl-b.po{opacity:.5}
+.tl-b.est{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 6px,transparent 6px 12px)}
+.tl-b.none{position:static;background:none;color:var(--dim);font-size:12.5px;height:auto;padding-top:10px}
+.tl-dl{position:absolute;top:6px;width:2px;height:26px;background:var(--ink);border-radius:1px}
+.tl-list{list-style:none;margin:0;padding:6px 16px 14px;display:grid;gap:8px;border-top:1px solid var(--line)}
+.tl-list li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.tl-list li small{color:var(--muted);font-size:12.5px}
+.tl-list .sp-ic,.tl-list .sp-logo{width:20px;height:20px;flex:none;margin-top:2px}
+@media (max-width:640px){.tl-m{margin-left:56px}.tl-n{width:56px}.tl-n b{display:none}}
+/* a sport's league page, when it's part of an all-sport league: the way back to the group's hub */
+.cl-back{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:#13233A;color:#fff;text-decoration:none}
+.cl-back:hover{background:#1b3150}
+.cl-back-k{font:700 11.5px var(--f-cond);letter-spacing:.08em;text-transform:uppercase;color:var(--gold,#F2B33D)}
+.cl-back .ps{color:rgba(255,255,255,.7);font-size:13px}
+.cl-back-go{margin-left:auto;font-weight:800}

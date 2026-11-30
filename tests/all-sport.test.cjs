@@ -82,21 +82,27 @@ const CLUB = { ok: true, id: "CLUB1", name: "The Decathlon", teams: 3, open: 0, 
   { id: "B", name: "The Decathlon NFL", sport: "nfl", phase: "season", card: { teams: 3, week: 18, weeks: 14, playoffWeeks: 3 }, seats: [seat(0, "kA", "Ann", { rank: 1, place: 1, w: 10, l: 4 }), seat(1, "kB", "Dave", { rank: 2, place: 2, w: 8, l: 6 }), seat(2, "kC", "Cy", { rank: 3, w: 3, l: 11 })] },
   { id: "C", name: "The Decathlon NHL", sport: "nhl", phase: "setup", card: { teams: 3, claimed: 2 }, seats: [seat(0, "kA", "Ann", {}), seat(1, "kB", "Dave", {})] }] };
 
-test("the overall table: first of N earns N, standings in progress count as they stand, and a sport with no result counts nothing", async () => {
+test("the hub: this week in every sport, and the overall table with every team, first of N earning N", async () => {
   const p = await boot("?club=CLUB1", (fn) => (fn === "fk_club" ? CLUB : fn === "fk_profile_me" ? { ok: true, name: "Dave" } : fn === "fk_club_trades" ? { ok: true, trades: [] } : []));
   await p.until(() => p.d.querySelector(".cl-t"));
   const rows = [...p.d.querySelectorAll(".cl-t tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent.replace(/\s+/g, " ").trim()));
   assert.deepEqual(rows, [
-    ["1", "Ann", "5", "2nd2 pts so far", "1st3 pts", "–"],
-    ["1", "Dave You", "5", "1st3 pts so far", "2nd2 pts", "–"],
-    ["3", "Cy", "2", "3rd1 pt so far", "3rd1 pt", "not in"]], "Ann and Dave are level on points and on firsts, so they share first; Cy is third");
-  assert.deepEqual([...p.d.querySelectorAll(".cl-t thead th")].map((th) => th.textContent.trim()), ["#", "Manager", "Points", "NBA", "NFL", "NHL"], "the total comes right after the name, so it stays on screen on a phone");
+    ["1", "Team 1Ann", "5", "2nd2 pts so far", "1st3 pts", "–"],
+    ["1", "Team 2 YouDave", "5", "1st3 pts so far", "2nd2 pts", "–"],
+    ["3", "Team 3Cy", "2", "3rd1 pt so far", "3rd1 pt", "–"]], "Ann and Dave are level on points and on firsts, so they share first; Cy is third");
+  assert.deepEqual([...p.d.querySelectorAll(".cl-t thead th")].map((th) => th.textContent.trim()), ["#", "Team", "Points", "NBA", "NFL", "NHL"], "the total comes right after the name, so it stays on screen on a phone");
   assert.ok(p.d.querySelector(".cl-t tbody tr.me .cl-you"), "your row is marked");
-  assert.match(p.d.querySelector(".cl-link").value, /^https:\/\/davidsolar\.dev\/fantasy\/leagues\/\?club=CLUB1&code=zzz$/, "the commissioner gets one invite link");
-  assert.deepEqual([...p.d.querySelectorAll(".lgl a.lgc")].map((a) => a.getAttribute("href")), ["/fantasy/league/?id=A", "/fantasy/league/?id=B", "/fantasy/league/?id=C"], "each sport's league is one tap away");
-  assert.match(p.text(p.d.querySelector(".lgl")), /Week 6 of 20.*Season over.*Draft room open, 2 of 3 teams claimed/);
-  // two of its sports have drafted, so cross-sport trades are offered
-  await p.until(() => /None yet/.test(p.text(p.d.querySelector(".xt"))));
+  assert.deepEqual([...p.d.querySelectorAll(".cl-tabs a")].map((a) => a.textContent), ["Overview", "Standings", "My teams", "Trades", "Schedule", "Commissioner"]);
+  // the week in every sport, each one tap from its league
+  assert.deepEqual([...p.d.querySelectorAll(".hw-g a.hw")].map((a) => a.getAttribute("href").split("#")[0]), ["/fantasy/league/?id=A", "/fantasy/league/?id=B", "/fantasy/league/?id=C"], "each sport's league is one tap away");
+  assert.match(p.text(p.d.querySelector(".hw-g")), /Week 6 of 20.*Season over.*Draft room open, 2 of 3 teams claimed/);
+  // nobody's team is open, so no invite card; the Standings tab adds the most each team can still finish with
+  assert.ok(!p.d.querySelector(".cl-link"));
+  p.w.location.hash = "#table"; await p.until(() => p.d.querySelector(".cl-max"));
+  assert.deepEqual([...p.d.querySelectorAll(".cl-t tbody tr")].map((tr) => tr.cells[3].textContent.trim()), ["9", "8", "7"], "first place in the two sports still going, plus what each banked in the finished one");
+  // two of its sports have drafted, so cross-sport trades are offered on the Trades tab
+  p.w.location.hash = "#trades";
+  await p.until(() => p.d.querySelector(".xt") && /None yet/.test(p.text(p.d.querySelector(".xt"))));
   assert.match(p.text(p.d.querySelector(".xt")), /Cross-sport trades\s*Propose a trade\s*None yet/);
   assert.deepEqual(p.errs, []);
   p.w.close();
@@ -147,7 +153,7 @@ test("the commissioner renames it, takes a sport out, adds one, ends it and dele
   let club = JSON.parse(JSON.stringify(CLUB));
   const mine = [{ id: "M", name: "Roto Ball", sport: "mlb", commish: true, phase: "setup", card: { teams: 3 } }, { id: "M12", name: "Wipe Yoenis", sport: "mlb", commish: true, card: { teams: 12 } },
     { id: "Q", name: "Sunday", sport: "cfb", commish: true, oneWeek: true, card: { teams: 3 } }, { id: "A", name: "The Decathlon NBA", sport: "nba", commish: true, club: "CLUB1", card: { teams: 3 } }, { id: "F", name: "Friend's", sport: "cbb", commish: false, card: { teams: 3 } }];
-  const p = await boot("?club=CLUB1", (fn, a) => {
+  const p = await boot("?club=CLUB1#commish", (fn, a) => {
     if (fn === "fk_club") return club;
     if (fn === "fk_club_trades") return { ok: true, trades: [] };
     if (fn === "fk_mine") return mine;
@@ -194,7 +200,7 @@ test("the commissioner renames it, takes a sport out, adds one, ends it and dele
   p.w.close();
   // a two-sport league can't lose one; a manager who isn't the commissioner gets no controls
   const two = Object.assign({}, CLUB, { leagues: CLUB.leagues.slice(0, 2), sports: ["nba", "nfl"], in: ["nba", "nfl"] });
-  const q = await boot("?club=CLUB1", (fn) => (fn === "fk_club" ? two : fn === "fk_club_trades" ? { ok: true, trades: [] } : []));
+  const q = await boot("?club=CLUB1#commish", (fn) => (fn === "fk_club" ? two : fn === "fk_club_trades" ? { ok: true, trades: [] } : []));
   await q.until(() => q.d.querySelector(".cl-mg"));
   assert.ok([...q.d.querySelectorAll('[data-ca="unlink"]')].every((b) => b.disabled));
   q.w.close();
@@ -251,9 +257,9 @@ test("rotisserie, total points and guillotine sports get a finish from their own
   // total: Dave 120 is first, Ann and Cy level on 90 share second. roto: pts 3/2/1, turnovers (low wins) 1/3/2: Dave 5, Ann 4, Cy 3.
   // guillotine: Cy was chopped third (final); Dave leads Ann among the two still alive.
   assert.deepEqual(rows(), [
-    ["1", "Dave You", "9", "1st3 pts so far", "1st3 pts so far", "1st3 pts so far"],
-    ["2", "Ann", "6", "2nd2 pts so far", "2nd2 pts so far", "2nd2 pts so far"],
-    ["3", "Cy", "4", "2nd2 pts so far", "3rd1 pt", "3rd1 pt so far"]]);
+    ["1", "T1 YouDave", "9", "1st3 pts so far", "1st3 pts so far", "1st3 pts so far"],
+    ["2", "T0Ann", "6", "2nd2 pts so far", "2nd2 pts so far", "2nd2 pts so far"],
+    ["3", "T2Cy", "4", "2nd2 pts so far", "3rd1 pt", "3rd1 pt so far"]]);
   assert.equal(p.calls.filter((c) => c[0] === "fk_view").length, 3, "each of those leagues is read once");
   assert.deepEqual(p.errs, []);
   p.w.close();

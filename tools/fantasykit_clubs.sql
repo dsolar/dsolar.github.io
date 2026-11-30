@@ -340,3 +340,78 @@ end $$;
 revoke all on function public.fk_club_rename(text, text), public.fk_club_link(text, text), public.fk_club_unlink(text, text), public.fk_club_delete(text, text), public.fk_club_undo(text[]) from public, anon;
 grant execute on function public.fk_club_rename(text, text), public.fk_club_link(text, text), public.fk_club_unlink(text, text), public.fk_club_delete(text, text), public.fk_club_undo(text[]) to authenticated;
 notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- The all-sport hub and one team identity across sports. Applied as the migration fk_club_hub.
+--
+-- fk_view also says which all-sport league a league belongs to ('club': { id, name }), so a sport's league page and
+-- draft room can link back to it. (This is the live fk_view, with that one key added.)
+create or replace function public.fk_view(p_id text, p_since int) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare l fk_leagues; uid uuid := auth.uid(); mine int; out jsonb;
+begin
+  select * into l from fk_leagues where id = p_id;
+  if not found then return jsonb_build_object('error', 'No league with that link.'); end if;
+  select team into mine from fk_seats where league = p_id and user_id = uid;
+  out := jsonb_build_object('version', l.version, 'now', (extract(epoch from now()) * 1000)::bigint, 'name', l.name, 'sport', l.sport,
+    'me', mine, 'commish', uid is not null and uid = l.commish, 'seats', fk_seat_map(p_id),
+    'notify', (select notify from fk_seats where league = p_id and user_id = uid),
+    'co', coalesce((select co from fk_seats where league = p_id and user_id = uid), false),
+    'club', (select jsonb_build_object('id', c.id, 'name', c.name) from fk_clubs c where c.id = l.club));
+  -- any manager in the league can share the invite link, and see the dues
+  if uid is not null and (uid = l.commish or mine is not null) then out := out || jsonb_build_object('invite', l.invite, 'dues', l.dues); end if;
+  if p_since is null or l.version > p_since then out := out || jsonb_build_object('draft', l.draft, 'league', l.league); end if;
+  return out;
+end $$;
+
+-- One team look in every sport: name, abbreviation, color, crest shape and icon. p_team null: your own team in each
+-- sport. A team number: that team, which has to be yours, or (for the commissioner) one nobody manages, so the bots
+-- can carry one name too. Every sport is checked first (an abbreviation another team there already uses stops it),
+-- then each league's draft and season documents get the new look, and each league's version moves on.
+create or replace function public.fk_club_team(p_club text, p_team int, p_look jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c fk_clubs; uid uuid := auth.uid(); nm text := fk_clean(p_look->>'name', 28); ab text; patch jsonb; l record; t int; doc jsonb; hit text;
+  plan jsonb := '[]'::jsonb; x jsonb;
+begin
+  if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
+  select * into c from fk_clubs where id = p_club for update;
+  if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
+  if nm = '' then return jsonb_build_object('error', 'Give the team a name.'); end if;
+  ab := left(upper(regexp_replace(coalesce(p_look->>'abbr', ''), '[^A-Za-z0-9]', '', 'g')), 4);
+  patch := jsonb_build_object('name', nm);
+  if ab <> '' then patch := patch || jsonb_build_object('abbr', ab); end if;
+  if coalesce(p_look->>'color', '') ~ '^[0-9]{1,2}$' and (p_look->>'color')::int between 0 and 11 then patch := patch || jsonb_build_object('color', (p_look->>'color')::int); end if;
+  if coalesce(p_look->>'shape', '') ~ '^[a-z]{1,12}$' then patch := patch || jsonb_build_object('shape', p_look->>'shape'); end if;
+  if p_look->'glyph' = 'false'::jsonb then patch := patch || jsonb_build_object('glyph', false);
+  elsif coalesce(p_look->>'glyph', '') ~ '^[a-z]{1,12}$' then patch := patch || jsonb_build_object('glyph', p_look->>'glyph'); end if;
+  -- 1. which team in each sport, and would it go through there?
+  for l in select * from fk_leagues where club = c.id order by sport loop
+    select s.team into t from fk_seats s where s.league = l.id and s.user_id = uid and not s.co limit 1;
+    if p_team is not null and t is distinct from p_team then
+      if uid <> c.commish or exists (select 1 from fk_seats s where s.league = l.id and s.team = p_team and not s.co) then continue; end if;
+      t := p_team;
+    end if;
+    if t is null then continue; end if;
+    doc := coalesce(l.league, l.draft);
+    if t < 0 or t >= jsonb_array_length(doc->'teams') then continue; end if;
+    if ab <> '' then
+      select e.x->>'name' into hit from jsonb_array_elements(doc->'teams') with ordinality e(x, i) where e.i - 1 <> t and upper(coalesce(e.x->>'abbr', '')) = ab limit 1;
+      if hit is not null then return jsonb_build_object('error', format('%s: %s already uses %s. Pick another abbreviation.', upper(l.sport), hit, ab)); end if;
+    end if;
+    plan := plan || jsonb_build_object('id', l.id, 'team', t);
+  end loop;
+  if jsonb_array_length(plan) = 0 then return jsonb_build_object('error', 'You don''t manage that team in any of the sports.'); end if;
+  -- 2. every sport at once
+  for x in select * from jsonb_array_elements(plan) loop
+    t := (x->>'team')::int;
+    update fk_leagues set
+      draft = case when draft is null or draft->'teams'->t is null then draft else jsonb_set(draft, array['teams', t::text], (draft->'teams'->t) || patch) end,
+      league = case when league is null or league->'teams'->t is null then league else jsonb_set(league, array['teams', t::text], (league->'teams'->t) || patch) end,
+      version = version + 1, updated_at = now()
+    where id = x->>'id';
+  end loop;
+  return jsonb_build_object('ok', true, 'leagues', jsonb_array_length(plan), 'look', patch);
+end $$;
+revoke all on function public.fk_club_team(text, int, jsonb) from public, anon;
+grant execute on function public.fk_club_team(text, int, jsonb) to authenticated;
+notify pgrst, 'reload schema';
