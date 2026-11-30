@@ -41,7 +41,9 @@ def out_path(sport):
 
 
 def fold(s):
-    s = unicodedata.normalize("NFKD", s or "")
+    # Yahoo splits a two-way player in two, "Shohei Ohtani (Batter)" and "(Pitcher)": both are the same pool player
+    s = re.sub(r"\s*\((batter|pitcher|hitter)\)\s*$", "", s or "", flags=re.I)
+    s = unicodedata.normalize("NFKD", s)
     s = "".join(c for c in s if not unicodedata.combining(c)).lower().replace(".", "")
     s = re.sub(r"\b(jr|sr|ii|iii|iv)\b", "", s)
     return " ".join(re.sub(r"[^a-z0-9 ]+", " ", s).split())
@@ -52,18 +54,31 @@ def pool(sport):
     by = {}
     for p in d.get("players") or []:
         if p.get("id") and p.get("n") and (sport != "mlb" or str(p["id"]).isdigit()) and "DEF" not in (p.get("pos") or []):
-            by.setdefault(fold(p["n"]), []).append((str(p["id"]), p.get("t")))
+            by.setdefault(fold(p["n"]), []).append((str(p["id"]), p.get("t"), p.get("pos") or []))
     return by
 
 
-def match(by, name, club, sport):
+# Yahoo's positions where they differ from the pool's (hockey's wingers, baseball's outfield and utility)
+POS_ALIAS = {"LW": {"LW", "W", "F"}, "RW": {"RW", "W", "F"}, "C": {"C", "F"}, "OF": {"OF", "LF", "CF", "RF"}, "Util": {"UT", "DH"}, "P": {"SP", "RP"}}
+
+
+def match(by, name, club, sport, pos=""):
     hits = by.get(fold(name)) or []
     if len(hits) == 1:
         return hits[0][0]
     club = (club or "").upper()
     club = CLUB[sport].get(club, club)
-    same = [pid for pid, t in hits if t == club]
-    return same[0] if len(same) == 1 else None
+    same = [h for h in hits if h[1] == club] or hits
+    if len(same) == 1:
+        return same[0][0]
+    # two players with one name on one club (Vancouver's two Elias Petterssons, a center and a defenseman): by position
+    want = set()
+    for x in (pos or "").split(","):
+        x = x.strip()
+        if x:
+            want |= POS_ALIAS.get(x, {x})
+    fit = [h for h in same if want & set(h[2])]
+    return fit[0][0] if len(fit) == 1 else None
 
 
 def pull(y, sport):
@@ -77,22 +92,29 @@ def pull(y, sport):
         print(f"{sport}: already have {today}.")
         return
     by = pool(sport)
-    got, misses = {}, 0
-    for start in range(0, 1200, 25):
-        time.sleep(1.1)
-        r = y.get(f"game/{sport}/players;sort=AR;sort_type=season;start={start};count=25/percent_owned", soft=True)
-        ps = [] if r is None else r.findall(".//player")
-        if not ps:
-            break
-        for p in ps:
-            pct = num(p, "percent_owned/value")
-            if pct is None:
-                continue
-            pid = match(by, text(p, "name/full"), text(p, "editorial_team_abbr"), sport)
-            if pid:
-                got[pid] = round(float(pct))
-            else:
-                misses += 1
+    got, misses, seen = {}, 0, set()
+    # this season's actual rank first, then Yahoo's overall rank, which keeps the injured and the slow starters
+    # (a star out for a month falls far down the actual ranks)
+    for sort, upto in (("AR", 1200), ("OR", 600)):
+        for start in range(0, upto, 25):
+            time.sleep(1.1)
+            r = y.get(f"game/{sport}/players;sort={sort};sort_type=season;start={start};count=25/percent_owned", soft=True)
+            ps = [] if r is None else r.findall(".//player")
+            if not ps:
+                break
+            for p in ps:
+                key = text(p, "player_key")
+                if key in seen:
+                    continue
+                seen.add(key)
+                pct = num(p, "percent_owned/value")
+                if pct is None:
+                    continue
+                pid = match(by, text(p, "name/full"), text(p, "editorial_team_abbr"), sport, text(p, "display_position"))
+                if pid:
+                    got[pid] = max(got.get(pid, 0), round(float(pct)))
+                else:
+                    misses += 1
     if len(got) < MIN_GOT[sport]:
         print(f"::warning::{sport}: only {len(got)} players came back from Yahoo; keeping the old file.")
         return

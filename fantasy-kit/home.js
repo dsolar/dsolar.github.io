@@ -56,6 +56,9 @@
       const [xp, xw] = await files.idp;
       data = S.addIdp(data, xp); weeks0 = S.addIdpWeeks(weeks0, xw);
     }
+    // the league's own projection system (sports.js withProjection), as its pages use
+    const pk = S.PROJ_SPORTS && S.PROJ_SPORTS.has(k) ? L.settings.proj || (D.season && D.season.proj) : null;
+    if (pk && pk !== "auto" && S.withProjection) { files["proj" + k] = files["proj" + k] || json(`data/projections-${k}.json`); data = S.withProjection(data, await files["proj" + k], pk); }
     const weeks = weeks0 && String(weeks0.season) === String(data.season) ? JSON.parse(JSON.stringify(weeks0)) : null;
     if (weeks && live && Z.mergeLive) Z.mergeLive(weeks, live);
     const sport = S.withScoring(S.attach(Object.assign({}, S[k]), data), D.scoringSpec);

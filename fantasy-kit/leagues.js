@@ -980,7 +980,7 @@
     const k = form.sport, sp = S[k];
     if (!prevData[k]) { el.innerHTML = `<p class="fl-h">Working out the ranks…</p>`; try { prevData[k] = await fetch(`data/${k}.json`).then((r) => r.json()); } catch (e) { el.innerHTML = ""; return; } }
     const box = $("#sx-prev"); if (!box || form.sport !== k) return;
-    const data = prevData[k], sport = S.attach(Object.assign({}, sp), data);
+    const data = form.proj && form.proj !== "auto" && projFs[k] ? S.withProjection(prevData[k], projFs[k], form.proj) : prevData[k], sport = S.attach(Object.assign({}, sp), data);
     const extras = scoringExtras(sp);
     const baseSpec = form.scoring === "cp" ? { type: "points", weights: Object.fromEntries(Object.entries(form.weights || S.POINT_DEFAULTS[k]).filter(([, v]) => v)) } : null;
     const baseKey = form.scoring === "cp" ? "custom" : sp.scorings[form.scoring] ? form.scoring : Object.keys(sp.scorings)[0];
@@ -1253,7 +1253,9 @@
       const r0 = await fetch(`data/${form.sport}.json`, { cache: "no-cache" });
       // an IDP lineup drafts defenders too (data/nfl-idp.json)
       const idpOn = form.sport === "nfl" && !oneWeek() && S.usesIdp(lineupOf(S[form.sport]));
-      const data = idpOn ? S.addIdp(await r0.json(), await fetch("data/nfl-idp.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)) : await r0.json();
+      const data0 = idpOn ? S.addIdp(await r0.json(), await fetch("data/nfl-idp.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)) : await r0.json();
+      // the projection system picked for this league (Projections, above) values the pool from the start
+      const data = form.proj && form.proj !== "auto" && projFs[form.sport] ? S.withProjection(data0, projFs[form.sport], form.proj) : data0;
       if (idpOn && !data.idp) throw new Error("Couldn't load the defensive players. Try again, or take the IDP spots out of the lineup.");
       // a custom scoring rides along as plain data (D.scoringSpec) and becomes the sport's "custom" scoring
       const sp0 = S[form.sport], ex = form.scoring !== "cc" ? scoringExtras(sp0) : null;
