@@ -53,7 +53,7 @@
       if (keep !== false) D.close();
     });
     if (!D.open) D.showModal();
-    fillTrack(D); fillGameLog(D); fillNext(D); fillContract(D); fillYahooOwn(D); fillProjCmp(D);
+    fillTrack(D); fillGameLog(D); fillNext(D); fillContract(D); fillYahooOwn(D); fillProjCmp(D); fillWeekActual(D);
     return D;
   }
   /* ---------- manager profiles: one name and photo for every league ---------- */
@@ -923,6 +923,13 @@
   // What the rest of the fantasy world thinks of him, from the market file (value.js market(): p.mk) and, in a dynasty
   // league, the outside consensus and his age outlook (value.js dynasty(): p.cons, p.dyn). Numbers already in the
   // card's headline row (the draft room's ECR, say) stay out.
+  // The card's value number. Points: his projection (or this week's). Categories: a z-score total means little at a
+  // glance, so it names the two categories he helps most instead ("HR, SB"), with the total on hover.
+  function valueCell(sport, sc, p) {
+    if (sc.type === "points") return [sport.weekOf != null ? `Week ${sport.weekOf}` : "Projection", p.v == null ? "-" : sport.weekOf != null ? (p.v / 17).toFixed(1) : String(Math.round(p.v))];
+    const best = p.zc && sc.cats ? sc.cats.filter((c) => p.zc[c.k] != null && p.zc[c.k] >= 0.5).sort((a, b) => p.zc[b.k] - p.zc[a.k]).slice(0, 2).map((c) => c.label) : [];
+    return best.length ? ["Best categories", best.join(", ")] : ["Value", p.v == null ? "-" : p.v.toFixed(1)];
+  }
   // a prospect with no big-league value goes by his place on the prospect board (P12), as the rankings table shows him
   const proRank = (p) => (p.pro && p.prk && !(p.v > 0) ? `P${p.prk}` : p.rank);
   function marketBlock(sport, p, stats, opts = {}) {
@@ -974,16 +981,21 @@
       const pos0 = S.positions(p)[0], quiet = new Set(fb ? [["rush_att", ["rush_att", "rush_yd", "rush_td"], pos0 !== "RB" && pos0 !== "QB"], [def.cols.includes("rec_tgt") ? "rec_tgt" : "rec", ["rec_tgt", "rec", "rec_yd", "rec_td"], pos0 !== "WR" && pos0 !== "TE"]]
         .filter(([lead, , side]) => side && !(S.stat(sport, pp, k, lead) > 0)).flatMap(([, cols]) => cols) : []);
       const minor = (c) => ((hoops && HOOPS_MINOR.has(c)) || (sport.key === "mlb" && MLB_MINOR.has(c))) && !scUses(c);
+      const kept = [];
       const cells = order.filter((c) => c !== "eg" && !empty.has(c) && !quiet.has(c) && !minor(c)).map((c) => {
         const v = S.stat(sport, pp, k, c);
         if (v == null || (S.football(sport) && v === 0 && (kd ? /^(pass|rush|rec|fum)/.test(c) : /^(fg|xpm|def_|pts_allow)/.test(c)))) return null;
         const f = /^(avg|obp|ops|slg|svp)$/.test(c) ? S.fmt.r3 : /^(era|whip|gaa)$/.test(c) ? S.fmt.f2 : /^(gp|g|gs)$/.test(c) ? S.fmt.f0 : perGame ? S.fmt.f1 : Number.isInteger(v) || Math.abs(v) >= 100 ? S.fmt.f0 : S.fmt.f1;
+        kept.push([c, c === ptsCol ? "Fantasy pts" : label(c)]);
         return [c === ptsCol ? "Fantasy pts" : label(c), commas(f(v), v)];
       }).filter(Boolean);
       if (fb && ptsCol && !def.proj) { const g = S.stat(sport, pp, k, "g"), t = S.stat(sport, pp, k, ptsCol); if (g && t != null) cells.push(["FP/G", S.fmt.f1(t / g)]); }
       // a week's projection with nothing in it but his game count is a bye (the first one coming is the chip)
       if (def.week != null && !cells.some(([l, v]) => l !== "G" && v !== "0" && v !== "0.0")) { if (bye == null) bye = def.week; return ""; }
-      return tbl(def.label, cells, season || def.season);
+      const html = tbl(def.label, cells, season || def.season);
+      // this week's NFL projection: once he's played, the slot swaps in what he really did (fillWeekActual)
+      if (sport.key === "nfl" && def.week != null && def.week === curWeek && html && pp === p) return `<div class="pc-wkslot" data-wk="${def.week}" data-pid="${esc(p.id)}" data-cols="${esc(JSON.stringify(kept))}">${html}</div>`;
+      return html;
     };
     const lines = Object.entries(sport.data.lines || {}).filter(([k]) => p.l[k]).map(([k, def]) => lineHtml(p, k, def)).filter(Boolean);
     // his last season (p.l0, the pool's data.prev), on the same lines as this season's
@@ -1010,7 +1022,7 @@
     const zs = sc.type === "cats" && p.zc && !opts.noZ ? `<div class="zbars" aria-label="Category strength">${sc.cats.filter((c) => p.zc[c.k] != null).map((c) => { const z = Math.max(-3, Math.min(3, p.zc[c.k])); const w = (Math.abs(z) / 3) * 50; return `<span class="ps"><b>${esc(c.label)}</b></span><span class="zbar"><i class="${z < 0 ? "n" : ""}" style="${z < 0 ? `right:50%;width:${w}%` : `left:50%;width:${w}%`}"></i></span><span class="num ps" style="text-align:right">${z >= 0 ? "+" : ""}${z.toFixed(1)}</span>`; }).join("")}</div>` : "";
     const zsFold = zs ? `<details class="pc-more"><summary>Strength by category</summary><p class="ps" style="margin:6px 0">Against the player pool, in standard deviations</p>${zs}</details>` : "";
     const pastFold = past ? `<details class="pc-more"><summary>Last season, ${esc(prevSeason)}${p.l0t ? `, at ${esc(p.l0t)}` : ""}</summary><div class="stack">${past}</div></details>` : "";
-    const stats = opts.stats || [["Overall", proRank(p)], ["Position", esc(p.prank)], [sc.type === "points" ? (sport.weekOf != null ? `Week ${sport.weekOf}` : "Projection") : "Value", sc.type === "points" ? (sport.weekOf != null ? (p.v / 17).toFixed(1) : Math.round(p.v)) : p.v.toFixed(1)], ["Auction", p.$ ? money(p.$) : "-"]];
+    const stats = opts.stats || [["Overall", proRank(p)], ["Position", esc(p.prank)], valueCell(sport, sc, p), ["Auction", p.$ ? money(p.$) : "-"]];
     // League-specific values can carry trend markup. Keep those details intact in Overview.
     const head = [], details = [];
     for (const [l, v] of stats) {
@@ -1066,6 +1078,22 @@
   // The NBA's contracts, from the cap sheet Hard Cap uses (data/contracts-nba.json: { season, year, cap, players: { id:
   // [this season's salary, next, ...] } }). A Hard Cap league's card already carries his run (p.sals); any other card
   // loads the file the first time it's asked for.
+  // An NFL card's projection for the week that's on, swapped for his real line once his game is in the week's box
+  // scores (data/weeks-nfl.json, the file leagues score from), so a card on Monday doesn't project Thursday's game.
+  let wkF = null;
+  function fillWeekActual(root) {
+    $$(".pc-wkslot[data-wk]", root).forEach((el) => {
+      (wkF = wkF || getJson("/fantasy-kit/data/weeks-nfl.json")).then((f) => {
+        if (!el.isConnected) return;
+        const wk = el.dataset.wk, w = f && f.weeks && f.weeks[wk], line = w && w.lines && w.lines[el.dataset.pid], cols = (f && f.cols) || [];
+        el.removeAttribute("data-wk");
+        if (!line || !(line[cols.indexOf("g")] >= 1)) return;
+        const cells = JSON.parse(el.dataset.cols || "[]").map(([c, l]) => { const v = line[cols.indexOf(c)]; return cols.indexOf(c) < 0 ? null : [l, v == null ? "0" : Number.isInteger(v) || Math.abs(v) >= 100 ? Math.round(v).toLocaleString("en-US") : (Math.round(v * 10) / 10).toString()]; }).filter(Boolean);
+        if (!cells.length) return;
+        el.innerHTML = `<div class="pc-line"><div class="ps"><b>Week ${esc(wk)}, ${w.final ? "final" : "played"}</b></div><div class="table-wrap"><table class="t dense pc-tbl"><thead><tr>${cells.map(([l]) => `<th class="r">${esc(l)}</th>`).join("")}</tr></thead><tbody><tr>${cells.map(([, v]) => `<td class="r num">${esc(v)}</td>`).join("")}</tr></tbody></table></div></div>`;
+      });
+    });
+  }
   // Baseball's projection systems side by side on the Stats tab (data/projections-mlb.json, sports.js withProjection):
   // a few headline numbers from each system that projects him, the one valuing this pool marked
   const PROJ_SHOW = { bat: [["pa", "PA"], ["r", "R"], ["hr", "HR"], ["rbi", "RBI"], ["sb", "SB"], ["avg", "AVG"], ["obp", "OBP"], ["ops", "OPS"]], pit: [["ip", "IP"], ["w", "W"], ["sv", "SV"], ["k", "K"], ["era", "ERA"], ["whip", "WHIP"]] };
@@ -2721,7 +2749,7 @@
     // The card's top numbers in the draft room: in a snake draft the market's rank stands in for auction dollars
     function cardStats(p) {
       const pts = isPoints(sport, D().scoring), mk = p.mk || {};
-      const out = [["Overall", proRank(p)], ["Position", esc(p.prank)], [pts ? (sport.weekOf != null ? `Week ${sport.weekOf}` : "Projection") : "Value", p.v == null ? "-" : pts ? (sport.weekOf != null ? (p.v / 17).toFixed(1) : Math.round(p.v)) : p.v.toFixed(1)]];
+      const out = [["Overall", proRank(p)], ["Position", esc(p.prank)], valueCell(sport, sport.scorings[D().scoring] || Object.values(sport.scorings)[0], p)];
       if (auction() || D().hardCap) out.push(["Auction", p.$ ? money(p.$) : "-"]);
       if (mk.fp) out.push([sport.market && sport.market.fp === "rest of season" ? "ECR (ROS)" : "ECR", String(mk.fp)]);
       else if (mk.r) out.push(["ESPN rank", String(mk.r)]);

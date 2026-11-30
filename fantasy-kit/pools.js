@@ -1317,7 +1317,7 @@
   };
   // the same player card as the rest of Draft Lab (fantasy-kit/ui.js and friends, loaded the first time one opens)
   let cardLibs = null;
-  const loadCardLibs = () => cardLibs || (cardLibs = ["sports.js?v=20261130pj", "value.js?v=202611201102", "experience.js?v=20261125sl", "../assets/faces.js?v=20261121b", "../assets/pcard.js?v=20261130own", "ui.js?v=20261130pj"].reduce((pr, f) => pr.then(() => new Promise((res) => {
+  const loadCardLibs = () => cardLibs || (cardLibs = ["sports.js?v=20261130hd", "value.js?v=202611201102", "experience.js?v=20261125sl", "../assets/faces.js?v=20261121b", "../assets/pcard.js?v=20261130own", "ui.js?v=20261130hd"].reduce((pr, f) => pr.then(() => new Promise((res) => {
     const sc = document.createElement("script"); sc.src = "/fantasy-kit/" + f; sc.onload = res; sc.onerror = res; document.body.appendChild(sc);
   })), Promise.resolve()));
   async function ffCard(id, b) {
