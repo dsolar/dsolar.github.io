@@ -148,7 +148,7 @@ test('dynasty: picks trade like players, rosters carry over, a short rookie draf
   const D2 = Z.nextDraft(L, ctx, sport, {}, { now: Date.UTC(2027, 7, 1), seed: 0.4 });
   assert.equal(D2.type, 'linear'); assert.equal(D2.rounds, 3); assert.ok(D2.rookie);
   assert.deepEqual(F.rosters(D2).map((r) => r.length), L.rosters.map((r) => r.length));
-  const n = L.teams.length, worst = G.standings(L).map((x) => x.team).reverse();
+  const n = L.teams.length, worst = G.summary(L).standings.slice().sort((a, b) => b.place - a.place).map((x) => x.team);
   const k0 = worst.indexOf(0);
   assert.equal(D2.order[k0], 1, "team 0's first-round slot now belongs to team 1");
   assert.equal(D2.via[k0], 0);
@@ -275,4 +275,18 @@ test("dynasty rookie picks price off next year's class on the Big Board", () => 
   assert.ok(G.pickValue(L, withC, `1:${worst}`) > G.pickValue(L, plain, `1:${worst}`) * 2, 'a top-of-class pick is worth far more than a free agent');
   assert.ok(G.pickValue(L, withC, `1:${worst}`) > G.pickValue(L, withC, `1:${best}`), 'earlier picks are worth more');
   assert.ok(G.pickValue(L, withC, `1:${worst}:2`) < G.pickValue(L, withC, `1:${worst}`));
+});
+
+test('next season drafts worst to first by where teams finished: the playoffs set the top places, so the champion picks last', () => {
+  const s = finished('nfl', { format: 'h2h', weeks: 4, playoffTeams: 4, dynasty: { rounds: 3, picks: true } });
+  const { L, ctx, sport } = s;
+  const fin = G.finish(L), sm = G.summary(L);
+  const byPlace = sm.standings.slice().sort((a, b) => a.place - b.place).map((r) => r.team);
+  assert.equal(byPlace[0], fin.champion);
+  const D2 = Z.nextDraft(L, ctx, sport, {}, { now: Date.UTC(2027, 7, 1), seed: 0.4 });
+  const n = L.teams.length;
+  assert.deepEqual(D2.order.slice(0, n), byPlace.slice().reverse(), 'round 1: last place first, the champion last');
+  // a commissioner's order (a lottery, say) still wins
+  L.nextOrder = byPlace.slice();
+  assert.deepEqual(Z.nextDraft(L, ctx, sport, {}, { now: Date.UTC(2027, 7, 1), seed: 0.4 }).order.slice(0, n), byPlace);
 });
