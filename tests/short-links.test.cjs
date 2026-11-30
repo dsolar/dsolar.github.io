@@ -40,3 +40,12 @@ test("an invite link: the league's name, /join/ and the code, as typed", async (
   r = await go("/fantasy/yoenis/join/Zz9", "", { kind: "league", id: "yoenis", rest: ["join", "zz9"] });
   assert.deepEqual(r.went, ["/fantasy/leagues/?join=yoenis&code=Zz9"]);
 });
+
+test("the rest of a link rides along: ?tv=card for a second screen", async () => {
+  const sent = [], went = [];
+  const location = { pathname: "/fantasy/decathlon-nba", hash: "#draft", search: "?tv=card", replace: (u) => went.push(u) };
+  const fetch = async (u, o) => { sent.push(1); return { json: async () => ({ kind: "league", id: "flg", rest: [] }) }; };
+  vm.runInNewContext(code, { location, fetch, document: { documentElement: { style: {} } }, setTimeout: () => 0, JSON });
+  await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+  assert.deepEqual(went, ["/fantasy/league/?id=flg&tv=card#draft"]);
+});

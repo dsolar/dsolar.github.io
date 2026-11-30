@@ -24,6 +24,8 @@ test('in person snake: no clock runs out and no bot picks; the commissioner ente
   assert.equal(F.tick(D, ctx, 10 * 864e5), 0, 'a day later, nothing moved on its own');
   const c = F.onClock(D, 10 * 864e5);
   assert.equal(c.index, 0); assert.equal(c.left, Infinity);
+  // the screens still count down the pick clock for him, and say time's up, but nothing is picked
+  assert.equal(c.soft, 60000); assert.equal(c.softLeft, 60000 - 10 * 864e5);
   const best = ctx.available[0];
   assert.equal(F.pick(D, ctx, c.team, best.id, 10 * 864e5).ok, true);
   assert.equal(D.board[0].team, c.team);
@@ -46,7 +48,7 @@ test('in person auction: a sale is recorded to any team at any price it can affo
   assert.equal(ctx.own[p.id], undefined);
 });
 
-test('in person with some teams remote: a remote bot picks on its own, the room waits for the commissioner, a remote manager has no clock', () => {
+test('in person with some teams remote: a remote bot picks on its own, the room waits for the commissioner, a remote manager has the pick clock', () => {
   const { D, ctx } = setup('snake');
   const first = D.order[0], second = D.order[1], third = D.order[2];
   D.room = [first];                                  // only the first team is in the room; the others are remote bots
@@ -54,11 +56,14 @@ test('in person with some teams remote: a remote bot picks on its own, the room 
   assert.equal(F.pick(D, ctx, first, ctx.available[0].id, 864e5).ok, true);
   assert.ok(F.tick(D, ctx, 864e5 + 60e3) >= 1, 'the remote bots pick');
   assert.equal(D.board[1].team, second); assert.equal(D.board[2].team, third);
-  // a remote manager (not a bot): no clock runs out on him
+  // a remote manager (not a bot): the pick clock runs as in any draft, and at zero he's autodrafted
   const D2 = setup('snake'), t0 = D2.D.order[0];
   D2.D.teams[t0].owner = 'Pat'; D2.D.room = [];
-  assert.equal(F.onClock(D2.D, 0).left, Infinity);
-  assert.equal(F.tick(D2.D, D2.ctx, 30 * 864e5), 0, 'a month later he still has the pick');
+  const c2 = F.onClock(D2.D, 1000);
+  assert.equal(c2.left, 59000); assert.equal(c2.soft, null, 'a real clock, not a shown one');
+  assert.equal(F.tick(D2.D, D2.ctx, 30000), 0, 'halfway through his clock: still his');
+  assert.ok(F.tick(D2.D, D2.ctx, 61000) >= 1, 'time ran out: his pick is made for him');
+  assert.equal(D2.D.board[0].team, t0); assert.ok(D2.D.board[0].auto);
 });
 
 test('paused with no clock, there is no time left to show: in person, and a draft with the clock off', () => {

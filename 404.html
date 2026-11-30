@@ -24,6 +24,9 @@
       var LEAGUE = { players: 1, league: 1, team: 1, matchup: 1, draft: 1, commish: 1, bid: 1 };
       if (r.kind === "club") url = rest === "draft" && r.combined ? "/fantasy/club-draft/?club=" + encodeURIComponent(r.id) : "/fantasy/leagues/?club=" + encodeURIComponent(r.id) + (CLUB[rest] ? "#" + CLUB[rest] : hash);
       else url = "/fantasy/league/?id=" + encodeURIComponent(r.id) + (LEAGUE[rest] ? "#" + rest : hash);
+      // anything else on the link rides along (?tv=card for a second screen, say)
+      var qs = location.search || "";
+      if (qs.length > 1) { var hi = url.indexOf("#"), head = hi < 0 ? url : url.slice(0, hi), tail = hi < 0 ? "" : url.slice(hi); url = head + (head.indexOf("?") < 0 ? "?" : "&") + qs.slice(1) + tail; }
       location.replace(url);
     })
     .catch(show);

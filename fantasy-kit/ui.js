@@ -1040,6 +1040,7 @@
     const color = S.teamColor && S.teamColor(sport.key, p.t);
     const logo = opts.logo && p.t && p.t !== "FA" && S.teamLogo && S.teamLogo(sport.key, p.t, 32);
     return window.PCard.html({
+      tab: opts.tab,
       name: p.n, face: playerAv(sport, p, "lg"), color: color && color.bg,
       team: (logo ? `<img src="${esc(logo)}" alt="" onerror="this.remove()">` : "") + proTeam(sport, p.t),
       // a pro's college (the NFL's p.col) and how many seasons he's been in the league (p.exp, 0 for a rookie)
@@ -1514,7 +1515,7 @@
     const ui = { left: "players", right: "team", sort: { k: "rank", dir: 1 }, f: { q: "", pos: sport.groups ? "g:" + Object.keys(sport.groups)[0] : "" }, show: "avail", view: null, bidAmt: null, mobileRight: false };
     // a dynasty's rookie draft opens on the rookies
     try { if (opts.draft().rookie && (opts.players || []).some((p) => p.rk)) ui.f.pos = "rk"; } catch (e) { /* no draft yet */ }
-    try { if (new URLSearchParams(location.search).has("tv")) ui.tv = true; } catch (e) { /* no location */ }
+    try { const q = new URLSearchParams(location.search); if (q.has("tv")) { ui.tv = true; ui.tvView = q.get("tv") === "card" ? "card" : "board"; } } catch (e) { /* no location */ }
     let ctx = null, timer = null;
     const D = () => opts.draft();
     const me = () => (opts.me ? opts.me() : null);
@@ -1593,7 +1594,7 @@
       if (opts.commish && d.inPerson && !auction() && (d.phase === "setup" || d.phase === "live")) menu.push(`<button class="btn sm" data-act="room">Who's in the room</button>`);
       if (opts.commish && ipOk() && (d.phase === "setup" || d.phase === "live")) menu.push(`<button class="btn sm${d.inPerson ? " on" : ""}" data-act="inperson" aria-pressed="${!!d.inPerson}" title="${auction() ? "Bidding out loud in one room: no clock, and you record every sale here" : "Drafting in one room: no clock, and you enter every pick here"}">In-person ${auction() ? "auction" : "draft"}${d.inPerson ? ": on" : ""}</button>`);
       if (opts.commish && d.phase === "live" && !auction() && !d.packs && !enterAll() && F.onClock(d, n) && !Number.isFinite(F.onClock(d, n).left)) menu.push(`<button class="btn sm" data-act="shot" title="60 seconds on the TV for whoever is up; nothing is picked when it runs out">${d.shot && d.shot.k === F.onClock(d, n).index ? "Stop the shot clock" : "Shot clock (60 sec)"}</button>`);
-      if (d.phase !== "heist") menu.push(`<button class="btn sm" data-act="tv" title="The board full screen for a TV, with each ${auction() ? "sale" : "pick"} announced">TV mode</button>`);
+      if (d.phase !== "heist") menu.push(`<button class="btn sm" data-act="tv" title="The board full screen for a TV, with each ${auction() ? "sale" : "pick"} announced">TV mode</button>`, `<button class="btn sm" data-act="tvcard" title="Two screens: the board on one, and the latest ${auction() ? "sale" : "pick"} full screen as a draft card on the other. Opens in a new window: drag it to the second TV">Pick screen (second TV)</button>`);
       if (opts.commish && d.phase === "live") menu.push(`${d.paused && !d.hold ? "" : `<button class="btn sm" data-act="pause">${d.paused ? "Resume" : "Pause the draft"}</button>`}<button class="btn sm" data-act="undo">Undo the last ${auction() ? "sale" : "pick"}</button>`);
       if (d.phase === "done" && opts.extra) prim.push(opts.extra());
       if (opts.tools) side.push(opts.tools());
@@ -2015,7 +2016,7 @@
       })() : "";
       const sortable = cols.filter((c) => c.sort && c.label && !c.raw);
       const sortSel = `<div class="psort show-m"><label for="fk-psort">Sort by</label><select id="fk-psort">${sortable.map((c) => `<option value="${esc(c.k)}"${ui.sort.k === c.k ? " selected" : ""}>${esc(c.title || c.label)}</option>`).join("")}</select><button type="button" class="btn xs ghost" data-act="sortdir" aria-label="Flip the order">${ui.sort.dir > 0 ? "Low to high" : "High to low"}</button></div>`;
-      const roomBar = enterAll() && c && !auction() ? `<div class="rl-bar"><span>${F.inRoom(d, c.team) ? `In-person draft: tap Draft next to a player to enter ${esc(team(c.team).name)}'s pick.` : `<b>${esc(team(c.team).name)}</b> is picking remotely${F.isBot(team(c.team)) ? "; its bot will pick" : ", from their own device"}. If they tell you the pick, you can enter it here.`}</span><button type="button" class="btn xs ghost" data-act="shot">${d.shot && d.shot.k === c.index ? "Stop the shot clock" : "Shot clock"}</button><button type="button" class="btn xs ghost" data-act="room">Who's in the room</button></div>`
+      const roomBar = enterAll() && c && !auction() ? `<div class="rl-bar"><span>${F.inRoom(d, c.team) ? `In-person draft: tap Draft next to a player to enter ${esc(team(c.team).name)}'s pick.` : `<b>${esc(team(c.team).name)}</b> is picking remotely${F.isBot(team(c.team)) ? "; its bot will pick" : ", from their own device"}. If they tell you the pick, you can enter it here.`}</span><button type="button" class="btn xs ghost" data-act="shot">${d.shot && d.shot.k === c.index ? "Stop the shot clock" : "Shot clock"}</button>${F.inRoom(d, c.team) ? `<button type="button" class="btn xs${c.softLeft != null && c.softLeft <= 0 ? " go" : " ghost"}" data-act="bestavail" title="Draft the best player available for ${esc(team(c.team).name)}, as autodraft would">Pick best available</button>` : ""}<button type="button" class="btn xs ghost" data-act="room">Who's in the room</button></div>`
         : inPerson() && !enterAll() && c && !auction() ? `<div class="rl-bar"><span>${c.team === mine ? "You're up. Make your pick here, or tell the commissioner." : `In-person draft: the commissioner enters picks for the teams in the room.`}</span></div>` : "";
       return draftCoach() + roomBar + fitBar + capBar + rlBar + sortSel + table({ cols, rows, sort: ui.sort, dense: true, id: "fk-pool", cls: (ui.sort.k && !["rank", "name", "my"].includes(ui.sort.k) ? "srtd" : "") + (myTurn && !d.packs ? " turn" : ""), limit: ui.limit || POOL_ROWS, step: 100, empty: "No one matches.",
         rowAttr: (p) => `data-player="${esc(p.id)}" class="${mine != null && ctx.own[p.id] == null && !F.canAdd(d, ctx, mine, p).ok ? "dim" : ""}"` });
@@ -2448,7 +2449,7 @@
       const keep = { f: focusKey(el), scroll: {} };
       $$("#fk-pool,#fk-board,#fk-picks,.dr-panel,#fk-ticker,#fk-seg,#fk-seg2,#fk-rchatl", el).forEach((x) => (keep.scroll[x.id || x.className] = [x.scrollTop, x.scrollLeft]));
       if (d.phase === "heist") { const sc = $(".hz-scroll", el), y = sc ? sc.scrollTop : 0; el.innerHTML = `<div class="droom hzr fk-dark">${top()}<div class="hz-scroll">${heistView()}</div></div>`; if (y) $(".hz-scroll", el).scrollTop = y; drawTimer(); if (opts.onChange) opts.onChange(d); return; }
-      if (ui.tv) { tvRender(); if (opts.onChange) opts.onChange(d); return; }
+      if (ui.tv) { if (ui.tvView === "card") tvCardRender(); else tvRender(); if (opts.onChange) opts.onChange(d); return; }
       const lobby = () => `<div class="dr-panel" style="overflow:auto;flex:1;min-height:0">${opts.lobby()}</div>`;
       const left = { lobby, players, board, picks, results, packages, steal: steals, proj: projected }[ui.left]();
       const right = { team: () => rosterPanel(me()), queue: queuePanel, teams: teamsPanel, trades: tradesPanel, chat: chatPanel }[ui.right]();
@@ -2537,8 +2538,18 @@
        teams up and the last few picks along the bottom, and each new pick announced across the screen for a few
        seconds with a fanfare. No controls but the way out (Esc, or the button that shows when the mouse moves).
        Anyone with the league's link can put it up, signed in or not; ?tv=1 on the link opens straight into it. */
+    // the pick screen in a new window, for a second TV: the board stays here (in TV mode, with no pop-up of each pick,
+    // since the other screen shows it). Same address with ?tv=card; any device with the link can put it up too.
+    function openPickScreen() {
+      let url = "";
+      try { const u = new URL(location.href); u.searchParams.set("tv", "card"); url = u.toString(); } catch (e) { return; }
+      const w = window.open(url, "fk-pick-screen", "popup,width=1280,height=720");
+      if (!w) { toast("Your browser blocked the new window. Allow pop-ups for this site, or open this page with ?tv=card on the other screen.", true); return; }
+      ui.tvNoPop = true; ui.tvView = "board";
+      tvMode(true);
+    }
     function tvMode(on) {
-      ui.tv = on; ui.tvSeen = F.made(D()).length; ui.tvShow = null;
+      ui.tv = on; ui.tvSeen = F.made(D()).length; ui.tvShow = null; if (!on) ui.tvView = "board";
       // the side panel and the end-of-draft show turn over every 8 seconds
       clearInterval(ui.tvRot); ui.tvRot = on ? setInterval(() => { if (ui.tv && !dialogOpen() && !(ui.tvShow && Date.now() < ui.tvShow.until)) render(); }, 8000) : null;
       if (on) loadQr().then(() => { if (ui.tv) render(); });
@@ -2630,6 +2641,64 @@
         <h3>Best available</h3><ol class="tv-ba">${avail.slice(0, 5).map(li).join("")}</ol>
         ${pure.map((ps) => { const top = avail.filter((p) => S.positions(p).includes(ps)).slice(0, 2); return top.length ? `<h4>${esc(ps)}</h4><ol class="tv-ba sm">${top.map(li).join("")}</ol>` : ""; }).join("")}${tvJoin()}</aside>`;
     }
+    /* The pick screen, for a second TV (or a projector) beside the board: the latest pick full screen as a draft card,
+       and along the bottom who's on the clock (with the pick clock, and "Time's up" in person), who's next and the
+       picks before. ?tv=card on the room's link opens it; the room's More menu opens it in a new window. */
+    function tvCardRender() {
+      const d = D(), n = now(), made = F.made(d), brand = opts.brand || {};
+      if (ui.tvcSeen == null) ui.tvcSeen = made.length;
+      if (made.length > ui.tvcSeen) {
+        const pk = made[made.length - 1];
+        alerts.chime("pick"); tvSay(pk);
+        ui.tvcFresh = Date.now() + 1800;
+        clearTimeout(ui.tvcT); ui.tvcT = setTimeout(() => { if (ui.tv) render(); }, 1900);
+      }
+      ui.tvcSeen = made.length;
+      const pk = made[made.length - 1], p = pk && ctx.byId[pk.pid], by = pk && team(pk.team);
+      const fresh = ui.tvcFresh && Date.now() < ui.tvcFresh;
+      const tc = p && S.teamColor ? S.teamColor(sport.key, p.t) : null, logo = p && p.t && p.t !== "FA" && S.teamLogo ? S.teamLogo(sport.key, p.t, 256) : null;
+      const words = p ? String(p.n).split(" ") : [], first = words.length > 1 ? words[0] : "", last = words.length > 1 ? words.slice(1).join(" ") : p ? p.n : "";
+      const k = pk ? pk.n - 1 : 0, si = pk && !auction() ? F.slotInfo(d, k) : null;
+      const stats = p ? cardStats(p).slice(0, 4).concat(lastYear(p)) : [];
+      const card = p ? `<article class="dcard${fresh ? " fresh" : ""}" style="${tc && tc.bg ? `--tc:${esc(tc.bg)};` : ""}" role="status" aria-live="assertive">
+          <header class="dc-top"><span class="dc-k">${auction() ? "Sold" : "The pick is in"}</span><span class="dc-pk">${auction() ? money(pk.price) : `Round ${si.round} · Pick ${si.inRound}`}</span>${auction() ? "" : `<span class="dc-ov">${ord(pk.n)} overall</span>`}</header>
+          <div class="dc-body">
+            <div class="dc-face">${playerAv(sport, p, "lg")}</div>
+            <div class="dc-main">
+              <p class="dc-by">${teamAv(by, "md")}<span><b>${esc(by.name)}</b>${by.owner ? `<em>${esc(by.owner)}</em>` : ""}</span><i>${auction() ? "buys" : "select"}</i></p>
+              <h1 class="dc-name">${first ? `<small>${esc(first)}</small>` : ""}<b>${esc(last)}</b></h1>
+              <p class="dc-meta"><span class="dc-pos">${esc(S.positions(p).join(" / "))}</span>${p.t ? `<span>${esc(p.t)}</span>` : ""}${p.school || p.col ? `<span>${esc(p.school || p.col)}</span>` : ""}${p.age ? `<span>Age ${Math.floor(p.age)}</span>` : ""}</p>
+            </div>
+            ${logo ? `<img class="dc-logo" src="${esc(logo)}" alt="" onerror="this.remove()">` : ""}
+          </div>
+          ${stats.length ? `<dl class="dc-st">${stats.map(([kk, v]) => `<div><dt>${esc(kk)}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
+          <footer class="dc-foot"><span>${brand.mark || ""}${esc(d.name || brand.name || "Draft")}</span><span>${made.length} of ${auction() ? d.teams.length * d.rounds : d.order.length} ${auction() ? "bought" : "picks"}</span></footer>
+        </article>`
+        : `<article class="dcard dc-wait"><header class="dc-top"><span class="dc-k">${d.phase === "setup" ? "The draft starts soon" : "On the clock"}</span></header><div class="dc-body"><div class="dc-main"><h1 class="dc-name"><b>${esc(d.name || brand.name || "Draft")}</b></h1><p class="dc-meta"><span>${d.teams.length} teams</span><span>${esc(F.FORMATS[F.formatOf(d)])}</span></p></div></div></article>`;
+      // the bar: on the clock, then up next, then the picks before this one
+      let otc = "";
+      if (d.phase === "live" && !auction() && !d.packs) {
+        const c = F.onClock(d, n), t = c && team(c.team);
+        if (t) {
+          const ring = Number.isFinite(c.left) || c.soft != null ? `<span class="ring tv-ring" id="fk-ring2"><span id="fk-timer2"></span></span>` : "";
+          const up = d.order.slice(c.index + 1, c.index + 3).map((id, i) => ({ t: team(id), k: c.index + 1 + i }));
+          otc = `<div class="tvc-otc">${ring}${teamAv(t, "md")}<span><small>On the clock${d.paused ? ", paused" : ""} · ${esc(plab(c.index))}</small><b>${esc(t.name)}</b>${inPerson() && !F.inRoom(d, c.team) ? `<em>picking remotely</em>` : t.owner ? `<em>${esc(t.owner)}</em>` : ""}</span></div>
+            ${up.length ? `<div class="tvc-next"><small>Up next</small>${up.map((x) => `<span>${teamAv(x.t, "sm")}<b>${esc(x.t.name)}</b></span>`).join("")}</div>` : ""}`;
+        }
+      } else if (d.phase === "done") otc = `<div class="tvc-otc"><span><small>Draft complete</small><b>${made.length} ${auction() ? "players bought" : "picks"}</b></span></div>`;
+      const before = made.slice(-6, -1).reverse().map((x) => { const q = ctx.byId[x.pid], t = team(x.team); return q ? `<li><em>${auction() ? money(x.price) : esc(plab(x.n - 1))}</em><b>${esc(shortName(q))}</b><small>${esc(S.positions(q)[0] || "")} · ${esc(t.abbr || t.name)}</small></li>` : ""; }).join("");
+      el.innerHTML = `<div class="droom fk-dark tv tvc">
+        <div class="tvc-stage">${card}</div>
+        <footer class="tvc-bar">${otc}${before ? `<ol class="tvc-prev" aria-label="Picks before">${before}</ol>` : ""}</footer>
+        <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvview">Board</button><button type="button" class="btn sm ghost" data-act="tvvoice" aria-pressed="${tvVoiceOn()}">Announcer: ${tvVoiceOn() ? "on" : "off"}</button><button type="button" class="btn sm ghost" data-act="tvexit">Exit</button></span></div>`;
+      drawTimer();
+      const root = $(".droom.tv", el);
+      if (root && !ui.tvMove) {
+        ui.tvMove = true;
+        const wake = () => { const r = $(".droom.tv", el); if (!r) return; r.classList.add("awake"); clearTimeout(ui.tvHide); ui.tvHide = setTimeout(() => { const r2 = $(".droom.tv", el); if (r2) r2.classList.remove("awake"); }, 2500); };
+        document.addEventListener("pointermove", wake); document.addEventListener("pointerdown", wake);
+      }
+    }
     function tvRender() {
       const d = D(), n = now(), made = F.made(d);
       // opened straight into TV mode from a link (?tv=1): start the turnover and fetch the code's library here
@@ -2639,9 +2708,7 @@
       if (ui.tvSeen == null) ui.tvSeen = made.length;
       if (made.length > ui.tvSeen) {
         const pk = made[made.length - 1];
-        ui.tvShow = { pk, until: Date.now() + 7000 };
-        alerts.chime("pick");
-        tvSay(pk);
+        if (!ui.tvNoPop) { ui.tvShow = { pk, until: Date.now() + 7000 }; alerts.chime("pick"); tvSay(pk); }
         clearTimeout(ui.tvT); ui.tvT = setTimeout(() => { if (ui.tv) render(); }, 7100);
       }
       ui.tvSeen = made.length;
@@ -2657,7 +2724,7 @@
         else if (st && st.team != null) { const t = team(st.team); who = `${teamAv(t, "lg")}<span><small>Nominating</small><b>${esc(t.name)}</b></span>`; }
       } else if (!d.packs) {
         const c = F.onClock(d, n), t = c && team(c.team);
-        if (c && Number.isFinite(c.left)) clock = `<span class="ring tv-ring" id="fk-ring2"><span id="fk-timer2"></span></span>`;
+        if (c && (Number.isFinite(c.left) || c.soft != null)) clock = `<span class="ring tv-ring" id="fk-ring2"><span id="fk-timer2"></span></span>`;
         // no clock: how long he's been on it, or the shot clock the commissioner started
         else if (c && !d.paused) clock = `<span class="tv-up" id="fk-up" data-since="${d.clockStart}" data-k="${c.index}"><small></small><b></b></span>`;
         if (t) who = `${teamAv(t, "lg")}<span><small>On the clock${d.paused ? ", paused" : ""}, pick ${esc(plab(c.index))}</small><b>${esc(t.name)}</b>${t.owner || (inPerson() && !F.inRoom(d, c.team)) ? `<em>${esc([t.owner, inPerson() && !F.inRoom(d, c.team) ? "picking remotely" : ""].filter(Boolean).join(", "))}</em>` : ""}</span>`;
@@ -2675,7 +2742,7 @@
       el.innerHTML = `<div class="droom fk-dark tv">
         <header class="tv-h"><div class="tv-lg">${brand.mark || ""}<span><b>${esc(d.name || brand.name || "Draft")}</b><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} teams, ${auction() && d.auction && d.auction.budget ? `$${d.auction.budget} budgets` : `${d.rounds} rounds`}</small></span></div>
           <div class="tv-otc">${clock}<div class="tv-who">${who}</div></div>${next}
-          <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvvoice" aria-pressed="${tvVoiceOn()}">Announcer: ${tvVoiceOn() ? "on" : "off"}</button><button type="button" class="btn sm ghost" data-act="tvexit">Exit TV mode</button></span></header>
+          <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvview">Pick screen</button><button type="button" class="btn sm ghost" data-act="tvpop" aria-pressed="${!ui.tvNoPop}">Pick pop-ups: ${ui.tvNoPop ? "off" : "on"}</button><button type="button" class="btn sm ghost" data-act="tvvoice" aria-pressed="${tvVoiceOn()}">Announcer: ${tvVoiceOn() ? "on" : "off"}</button><button type="button" class="btn sm ghost" data-act="tvexit">Exit TV mode</button></span></header>
         <div class="tv-b">${d.phase === "done" && d.teams.length > 1 ? tvShowGrades() : board(true)}${d.phase === "live" ? tvSide() : d.phase === "done" ? "" : `<aside class="tv-side">${tvJoin()}</aside>`}</div>
         ${last ? `<ol class="tv-last" aria-label="Latest ${auction() ? "sales" : "picks"}">${last}</ol>` : ""}${reveal}</div>`;
       drawTimer();
@@ -2737,8 +2804,12 @@
       else if (dutch()) { const st = F.auctionState(d, n); left = st ? st.left : null; total = (st && st.total) || 1; drawWave(); }
       else if (auction()) { const st = F.auctionState(d, n); left = st ? st.left : null; total = st && st.kind === "lot" ? d.auction.bidClock * 1000 : d.auction.nomClock * 1000; }
       else if (F.onClock(d, n) && F.onClock(d, n).trivia) { const c = F.onClock(d, n); left = Math.max(0, c.left - 2500); total = (d.trivia.sec || 15) * 1000; }   // the grace for the question to arrive isn't shown
-      else { const c = F.onClock(d, n); left = c ? c.left : null; total = d.bank ? (c && team(c.team).bank > d.bank.floor * 1000 ? bankFull() : d.bank.floor * 1000) : (d.clock || 1) * 1000; }
+      else { const c = F.onClock(d, n); if (c && c.softLeft != null) { left = Math.max(0, c.softLeft); total = (d.clock || 1) * 1000; } else { left = c ? c.left : null; total = d.bank ? (c && team(c.team).bank > d.bank.floor * 1000 ? bankFull() : d.bank.floor * 1000) : (d.clock || 1) * 1000; } }
       const fin = left != null && Number.isFinite(left);
+      // in person: the room's pick clock ran out. The screens say so; nothing is picked until the commissioner does
+      const oc0 = !auction() && !d.packs && d.phase === "live" ? F.onClock(d, n) : null, tup = !!(oc0 && oc0.softLeft != null && oc0.softLeft <= 0);
+      const root0 = $(".droom", el); if (root0) root0.classList.toggle("tup", tup);
+      const ba = $('[data-act="bestavail"]', el); if (ba) { ba.classList.toggle("go", tup); ba.classList.toggle("ghost", !tup); }
       const up = $("#fk-up", el);
       if (up) {
         const sh = d.shot && d.shot.k === +up.dataset.k ? d.shot : null, b = up.querySelector("b"), sm = up.querySelector("small");
@@ -2748,8 +2819,8 @@
       }
       for (const [ti, ri] of [["#fk-timer", "#fk-ring"], ["#fk-timer2", "#fk-ring2"], ["#fk-timer3", "#fk-ring3"]]) {
         const t = $(ti, el), ring = $(ri, el);
-        if (t) t.textContent = fin ? fmtLeft(left) : "";
-        if (ring) { ring.style.setProperty("--p", fin ? Math.max(0, Math.min(1, left / total)).toFixed(3) : 1); ring.classList.toggle("hot", fin && left < 10000 && !d.paused); }
+        if (t) t.textContent = tup ? "Time's up" : fin ? fmtLeft(left) : "";
+        if (ring) { ring.style.setProperty("--p", fin ? Math.max(0, Math.min(1, left / total)).toFixed(3) : 1); ring.classList.toggle("hot", fin && left < 10000 && !d.paused); ring.classList.toggle("over", tup); }
       }
     }
     const act = (fn) => { const r = fn(); if (r && r.ok === false) { toast(r.why, true); return false; } save(); render(); return true; };
@@ -2821,7 +2892,7 @@
       // a Dutch auction: claim him or leave a price, from his card too (his wave may not be up yet)
       if (dutch() && mine != null && !taken && d.phase !== "done") actions += `<button class="btn go" data-card="sale">${(team(mine).orders || {})[pid] ? "Change my price" : "Claim or leave a price"}</button>`;
       const status = taken ? `${teamAv(team(ctx.own[pid]), "sm")} On ${esc(team(ctx.own[pid]).name)}${elephant() ? `, stolen ${F.stealsOf(d, pid)} of ${d.steals.freeze} times${sk && !sk.ok && c && c.team === mine ? `. <span class="bad">${esc(sk.why)}</span>` : ""}` : ""}` : can && !can.ok ? `<span class="bad">${esc(can.why)}</span>` : "";
-      const Dl = dialog(playerCard(sport, p, { scoring: d.scoring, actions, status, stats: cardStats(p), draft: cardDraft(p, taken, can) }), null, { wide: true, dark: true });
+      const Dl = dialog(playerCard(sport, p, { scoring: d.scoring, actions, status, stats: cardStats(p), draft: cardDraft(p, taken, can), tab: "draft" }), null, { wide: true, dark: true });
       $$("[data-card]", Dl).forEach((b) => b.addEventListener("click", () => {
         const a = b.dataset.card;
         if (a === "pick") { if (act(() => F.pick(D(), ctx, mine, pid, now()))) Dl.close(); }
@@ -2938,6 +3009,13 @@
             toast(on ? (auction() ? "In-person auction: bid out loud, then tap Sold next to a player to record who got him and for how much." : "In-person draft: no clock. Tap Draft next to a player to enter the pick for whoever is on the clock.") : auction() ? "The bid clock is back on." : "The pick clock is back on.");
           }
           else if (a === "tvexit") tvMode(false);
+          else if (a === "tvcard") openPickScreen();
+          else if (a === "tvview") { ui.tvView = ui.tvView === "card" ? "board" : "card"; ui.tvSeen = F.made(D()).length; ui.tvShow = null; render(); }
+          else if (a === "tvpop") { ui.tvNoPop = !ui.tvNoPop; render(); }
+          else if (a === "bestavail") {
+            const oc = F.onClock(d, n);
+            if (oc && F.inRoom(d, oc.team)) { const pl = F.autoChoice(d, ctx, oc.team, F.rng(d.seed + oc.index * 31 + 7)); if (!pl) toast("No one left who fits.", true); else act(() => F.pick(d, ctx, oc.team, pl.id, n, true)); }
+          }
           else if (a === "tvvoice") { const on = !tvVoiceOn(); try { localStorage.setItem("fk-tv-voice", on ? "1" : "0"); } catch (e2) { /* private mode */ } if (on) tvSpeak("The announcer is on."); else try { speechSynthesis.cancel(); } catch (e2) { /* no speech */ } render(); }
           else if (a === "shot") { const oc = F.onClock(d, n); if (oc) { d.shot = d.shot && d.shot.k === oc.index ? null : { k: oc.index, at: n, sec: 60 }; save(); render(); toast(d.shot ? `${team(oc.team).name} has 60 seconds. Nothing is picked for them when it runs out.` : "Shot clock off."); } }
           else if (a === "pause") act(() => F.pause(d, n, !d.paused));

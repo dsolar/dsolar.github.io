@@ -512,6 +512,13 @@
     }
     if (now - beat > BEAT) { beat = now; store.set("mockAt", { c: D.created, at: now }); }
   }
+  // the pick screen follows the room in the other window: each save there lands here as a storage event
+  const pickScreen = /[?&]tv=card\b/.test(location.search);
+  if (pickScreen) window.addEventListener("storage", (e) => {
+    if (e.key !== "fk-lab:mock" || !roomCtl) return;
+    const m = store.get("mock", null); if (!m) return;
+    mock = m; roomCtl.refresh();
+  });
   async function draftPage() {
     if (!mock) return setupPage();
     document.body.classList.add("fk-room");
@@ -521,7 +528,8 @@
     roomCtl = U.room({ el: $("#room"), sport: P.sport, players: P.players, draft: () => mock.D, save: () => store.set("mock", mock), me: () => 0, commish: true, solo: true,
       // with the room open in two tabs, only the one you're looking at runs the clock and the bots
       // (and before it runs them, time away is taken off the clock: awayGuard)
-      get drive() { if (document.hidden) return false; awayGuard(); return true; },
+      // the pick screen (?tv=card, a second window on the other TV) only follows: the room's own window runs the draft
+      get drive() { if (document.hidden || pickScreen) return false; awayGuard(); return true; },
       brand: { name: "Draft Lab", mark: `<img src="mark.svg" alt="">` }, exit: { href: "#home", label: "Exit" },
       extra: () => `${playable(mock.D) ? `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&play=mock">Play it out live</a>` : mock.D.season && mock.D.season.oneWeek ? "" : `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&f=h&mock=1">Play a season with it</a>`}<a class="btn sm" href="/fantasy/leagues/?${new URLSearchParams({ rules: E.encode(E.fromDraft(mock.D)) })}">Draft with friends</a><button class="btn sm" data-new>New mock</button>` });
     $("#room").addEventListener("click", (e) => { if (e.target.closest("[data-new]")) { mock = null; store.set("mock", null); route(); } });
