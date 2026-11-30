@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-30T00:22:17Z",
+ "updated": "2026-11-30T00:37:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -205,6 +205,7 @@
      "yahoo_actual": 23.3,
      "game": "Sun 4:25 pm",
      "opp": "@ SF",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -233,6 +234,8 @@
      "proj": 20.37,
      "rank": "WR1",
      "date": "2026-11-29",
+     "actual": 23.3,
+     "final": true,
      "next_proj": 22.23,
      "in_best": true
     },
@@ -283,6 +286,7 @@
      "yahoo_actual": 12.5,
      "game": "Sun 4:25 pm",
      "opp": "vs SEA",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -309,6 +313,8 @@
      "proj": 9.79,
      "rank": "TE5",
      "date": "2026-11-29",
+     "actual": 12.5,
+     "final": true,
      "next_proj": 11.1,
      "in_best": true
     },
@@ -492,6 +498,7 @@
      "yahoo_actual": 0.0,
      "game": "Sun 4:25 pm",
      "opp": "vs SEA",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -517,6 +524,8 @@
       }
      },
      "proj": 0.0,
+     "actual": 0.0,
+     "final": true,
      "next_proj": 19.88
     },
     {
@@ -637,12 +646,12 @@
      "next_proj": 17.55
     }
    ],
-   "points_final": 74.5,
+   "points_final": 110.3,
    "best": 148.9,
    "best_next": 135.7,
-   "locked": 74.5,
-   "locked_proj": 115.98,
-   "games_final": 7
+   "locked": 110.3,
+   "locked_proj": 146.14,
+   "games_final": 9
   },
   {
    "name": "A Warren Boston",
@@ -1830,7 +1839,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.27,
-   "points": 125.38,
+   "points": 125.68,
    "scores": [
     95.18,
     94.64,
@@ -1892,9 +1901,10 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 16.3,
+     "yahoo_actual": 16.6,
      "game": "Sun 4:25 pm",
      "opp": "vs SEA",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -1924,6 +1934,8 @@
      "proj": 15.67,
      "rank": "RB8",
      "date": "2026-11-29",
+     "actual": 16.6,
+     "final": true,
      "next_proj": 17.79,
      "in_best": true
     },
@@ -2421,12 +2433,12 @@
      "next_proj": 0.0
     }
    ],
-   "points_final": 109.08,
+   "points_final": 125.68,
    "best": 143.1,
    "best_next": 138.0,
-   "locked": 109.08,
-   "locked_proj": 109.88,
-   "games_final": 7
+   "locked": 125.68,
+   "locked_proj": 125.55,
+   "games_final": 8
   },
   {
    "name": "Holofernes",
@@ -3809,7 +3821,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-30T00:22:18Z",
+  "updated": "2026-11-30T00:37:24Z",
   "players": 3046,
   "unmatched": []
  }
