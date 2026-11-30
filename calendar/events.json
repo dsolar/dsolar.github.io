@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T10:41:51Z",
+ "updated": "2026-11-30T23:42:14Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -572,17 +572,16 @@
    "date": "2026-12-04",
    "time": "20:00",
    "title": "Brett Eldredge: Glow 10 Year Anniversary Tour",
-   "cat": "comedy",
+   "cat": "music",
    "venue": "Boch Center Wang Theatre",
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/brett-eldredge-glow-10-year-anniversary-boston-massachusetts-12-04-2026/event/010064F1B45E5D6E",
    "source": "ticketmaster",
    "aka": [
-    "tm-vvG17Z_2kV9Pgm",
     "sg-18399302",
     "2026-12-04-brett-eldredge-wang-theatre"
    ],
-   "score": 1
+   "score": 0
   },
   {
    "id": "sg-18752611",
@@ -696,7 +695,7 @@
   {
    "id": "tm-vv16vZk4J_oZA8d5v2",
    "date": "2026-12-05",
-   "time": "11:00",
+   "time": "12:00",
    "title": "For The Children 2026",
    "cat": "music",
    "venue": "Big Night Live",
@@ -874,17 +873,16 @@
    "date": "2026-12-05",
    "time": "20:00",
    "title": "Brett Eldredge: Glow 10 Year Anniversary Tour",
-   "cat": "comedy",
+   "cat": "music",
    "venue": "Boch Center Wang Theatre",
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/brett-eldredge-glow-10-year-anniversary-boston-massachusetts-12-05-2026/event/010064F1B4615D79",
    "source": "ticketmaster",
    "aka": [
-    "tm-vvG17Z_2kVb4gy",
     "sg-18399303",
     "2026-12-05-brett-eldredge-wang-theatre"
    ],
-   "score": 1
+   "score": 0
   },
   {
    "id": "tm-vv16vZk48PaZAuauuF",
@@ -3025,6 +3023,22 @@
    "score": 0
   },
   {
+   "id": "tm-rZ7HnEZ1A4vg-d",
+   "date": "2027-01-01",
+   "time": "11:59",
+   "title": "A Phish After-Party Bushwick’s Dead",
+   "cat": "music",
+   "venue": "Cutting Room",
+   "city": "New York, NY",
+   "url": "https://www.ticketweb.com/event/a-phish-after-party-bushwicks-cutting-room-tickets/15075843",
+   "source": "ticketmaster",
+   "drive_hours": 4.25,
+   "act": "Phish",
+   "from": 28,
+   "score": 3,
+   "why": "love"
+  },
+  {
    "id": "tm-G5diZ_KV3yvXL",
    "date": "2027-01-01",
    "time": "19:30",
@@ -4034,9 +4048,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/richard-thompson-band-boston-massachusetts-01-24-2027/event/01006546CEFDB67D",
    "source": "ticketmaster",
-   "aka": [
-    "sg-18683861"
-   ],
    "score": 0
   },
   {
@@ -4685,6 +4696,22 @@
     "sg-18645462"
    ],
    "score": 0
+  },
+  {
+   "id": "tm-rZ7HnEZ1A4eZvd",
+   "date": "2027-02-06",
+   "time": "19:00",
+   "title": "E Street Shuffle: Bruce Springsteen Show-The Clarence Clemons Sax Songs",
+   "cat": "music",
+   "venue": "Cutting Room",
+   "city": "New York, NY",
+   "url": "https://www.ticketweb.com/event/e-street-shuffle-bruce-springsteen-cutting-room-tickets/15080043",
+   "source": "ticketmaster",
+   "drive_hours": 4.25,
+   "act": "Bruce Springsteen",
+   "from": 37,
+   "score": 2,
+   "why": "big"
   },
   {
    "id": "tm-vvG17Z_GXULYJh",
@@ -5786,9 +5813,6 @@
    "city": "Cambridge, MA",
    "url": "https://seatgeek.com/fai-laci-tickets/cambridge-massachusetts-the-sinclair-cambridge-2027-02-26-8-pm/concert/18747187",
    "source": "seatgeek",
-   "aka": [
-    "sg-18747187"
-   ],
    "score": 0
   },
   {
@@ -6491,6 +6515,20 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZk4zGkdLccUi",
+   "date": "2027-03-07",
+   "time": "19:00",
+   "title": "Gianmarco Soresi: The Misery Loves Tour",
+   "cat": "comedy",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/gianmarco-soresi-the-misery-loves-tour-boston-massachusetts-03-07-2027/event/01006578DFB6DDAC",
+   "source": "ticketmaster",
+   "act": "Gianmarco Soresi",
+   "score": 2,
+   "why": "fav"
+  },
+  {
    "id": "tm-vvG17Z_GE-9Vq3",
    "date": "2027-03-07",
    "time": "19:30",
@@ -7143,7 +7181,8 @@
     "20:00"
    ],
    "aka": [
-    "sg-18709470"
+    "sg-18709470",
+    "sg-18728587"
    ],
    "score": 0
   },
@@ -8080,6 +8119,21 @@
     "sg-18918382"
    ],
    "score": 1
+  },
+  {
+   "id": "tm-vv1AvZk4MGkd6eDcF",
+   "date": "2027-04-02",
+   "time": "19:00",
+   "title": "Josh Ross (18+)",
+   "cat": "music",
+   "venue": "Paradise Rock Club presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/josh-ross-18-boston-massachusetts-04-02-2027/event/01006577C70BBB48",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18995295"
+   ],
+   "score": 0
   },
   {
    "id": "tm-vv1k7Z_K8xG7IhPb",
@@ -10405,6 +10459,30 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZk4yGkdKy5W_",
+   "date": "2027-05-21",
+   "time": "19:30",
+   "title": "Joey Diaz: I Didn't Get The Memo Tour",
+   "cat": "comedy",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/joey-diaz-i-didnt-get-the-boston-massachusetts-05-21-2027/event/01006579D3E4BF59",
+   "source": "ticketmaster",
+   "score": 1
+  },
+  {
+   "id": "tm-vv1AvZk4yGkdKBlWV",
+   "date": "2027-05-22",
+   "time": "19:00",
+   "title": "Joey Diaz: I Didn't Get The Memo Tour",
+   "cat": "comedy",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/joey-diaz-i-didnt-get-the-boston-massachusetts-05-22-2027/event/01006579D3EABF74",
+   "source": "ticketmaster",
+   "score": 1
+  },
+  {
    "id": "sg-18747206",
    "date": "2027-05-22",
    "time": "20:00",
@@ -10673,7 +10751,7 @@
   "picks": 1,
   "venues": 0,
   "espn": 62,
-  "ticketmaster": 468,
+  "ticketmaster": 474,
   "seatgeek": 177
  }
 }
