@@ -27,7 +27,47 @@ window.__fgProgress = "starting";
   for (let yr = S - 5; yr <= S; yr++) paths.push(`/roster-resource/free-agent-tracker?season=${yr}`);
   for (let yr = S - 3; yr < S; yr++) for (const st of ["bat", "pit"]) paths.push(`/api/leaders/major-league/data?pos=all&stats=${st}&lg=all&qual=0&type=8&season=${yr}&season1=${yr}&month=0&team=0&pageitems=3000&pagenum=1&ind=0&rost=0&players=&sortdir=default&sortstat=WAR`);
 
-  const got = {}, failed = {};
+  // Only the fields tools/mlb_hub_pull.py reads (its BAT/PIT columns, roster and free agent "keep" lists, the board,
+  // payroll and WAR columns): the full responses run to a couple of hundred MB.
+  const pick = (o, ks) => { const r = {}; for (const k of ks) if (o && o[k] !== undefined && o[k] !== null) r[k] = o[k]; return r; };
+  const K = {
+    proj: ["playerid", "xMLBAMID", "PlayerName", "teamid", "Team", "minpos", "Pos", "PA", "WAR", "wRC+", "Off", "Def", "R", "HR", "AVG", "OBP", "SLG", "SB",
+      "GS", "G", "IP", "ERA", "FIP", "K-BB%", "SV", "K/9"],
+    roster: ["type", "role", "position", "player", "playerid", "mlbamid", "age", "bats", "throws", "position1", "servicetime", "options", "roster40", "eta",
+      "projectedlevel", "acquired", "injurynotes", "dbTeam", "draftyear", "draftround", "isNRI"],
+    board: ["PlayerId", "UPID", "playerName", "playerTeamId", "Position", "positionDB", "Age", "cFV", "FV_Current", "cETA", "ETA_Current", "cRisk", "cOVR",
+      "Ovr_Rank", "cORG", "Org_Rank", "mlevel", "llevel", "TLDR", "cSeason", "Season"],
+    fa: ["playerId", "playerName", "position", "age", "war_prev", "war_proj", "team_prev", "free_agent_status", "qo", "qo_accepted", "med_years", "med_aav",
+      "servicetime", "team_new", "team_new_shortname", "contract_years", "ContractTotal", "YearsTotal", "aav", "option_type", "option_status", "option_holder",
+      "ContractType", "Bats", "Throws"],
+    war: ["playerid", "xMLBAMID", "PA", "WAR", "IP", "GS"],
+    sum: ["playerId", "MLBAMID", "playerName", "ContractType", "AAV", "ContractTotal", "startSeason", "endSeason", "endSeasonAll", "age", "servicetime",
+      "servicetimeFallback", "LongContractSummaryPayrollNote"],
+    yr: ["Season", "Salary", "Type", "ArbYear", "ArbSalaryProjection", "OptionBuyout", "TotalCBTHit"],
+    other: ["Season", "PaymentAmount", "PaymentDescription"],
+  };
+  const nextData = (data) => '<script id="__NEXT_DATA__" type="application/json">' +
+    JSON.stringify({ props: { pageProps: { dehydratedState: { queries: [{ state: { data } }] } } } }).replace(/</g, "\\u003c") + "</script>";
+  const trim = (p, txt) => {
+    if (p.startsWith("/roster-resource/")) {
+      const m = txt.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+      if (!m) throw new Error("no __NEXT_DATA__ (a human check?)");
+      const d = JSON.parse(m[1]).props.pageProps.dehydratedState.queries[0].state.data;
+      if (p.includes("/payroll/")) return nextData({
+        dataContract: (d.dataContract || []).map((c) => ({ description: c.description, contractSummary: pick(c.contractSummary, K.sum),
+          contractYears: (c.contractYears || []).map((y) => pick(y, K.yr)) })),
+        dataOtherPayments: (d.dataOtherPayments || []).map((o) => pick(o, K.other)) });
+      return nextData((Array.isArray(d) ? d : []).map((r) => pick(r, K.fa)));
+    }
+    if (/^\s*</.test(txt)) throw new Error("HTML instead of JSON (a human check?)");
+    const d = JSON.parse(txt);
+    if (p.startsWith("/api/projections")) return JSON.stringify((Array.isArray(d) ? d : []).map((r) => pick(r, K.proj)));
+    if (p.startsWith("/api/depth-charts/")) return JSON.stringify((Array.isArray(d) ? d : []).map((r) => pick(r, K.roster)));
+    if (p.startsWith("/api/prospects/")) return JSON.stringify((Array.isArray(d) ? d : []).map((r) => pick(r, K.board)));
+    if (p.startsWith("/api/leaders/")) return JSON.stringify({ data: ((d && d.data) || []).map((r) => pick(r, K.war)) });
+    return txt;
+  };
+  const got = window.__fgGot = {}, failed = {};
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
   for (let i = 0; i < paths.length; i++) {
     const p = paths[i], html = p.startsWith("/roster-resource/");
@@ -38,14 +78,7 @@ window.__fgProgress = "starting";
         if (r.status === 429) { await wait(20000 * (attempt + 1)); continue; }
         const txt = await r.text();
         if (!r.ok) { failed[p] = "HTTP " + r.status; break; }
-        if (html) {
-          const m = txt.match(/<script id="__NEXT_DATA__"[^>]*>[\s\S]*?<\/script>/);
-          if (!m) { failed[p] = "no __NEXT_DATA__ (a human check?)"; break; }
-          got[p] = m[0];
-        } else {
-          if (/^\s*</.test(txt)) { failed[p] = "HTML instead of JSON (a human check?)"; break; }
-          got[p] = txt;
-        }
+        try { got[p] = trim(p, txt); } catch (e) { failed[p] = String(e.message || e); break; }
         delete failed[p];
         break;
       } catch (e) { failed[p] = String(e && e.message || e); await wait(3000); }
@@ -62,6 +95,7 @@ window.__fgProgress = "starting";
   for (let i = 0; i < gz.length; i += 0x8000) b64 += String.fromCharCode.apply(null, gz.subarray(i, i + 0x8000));
   b64 = btoa(b64);
   const SIZE = 800000, parts = Math.ceil(b64.length / SIZE);
+  window.__fgSizes = { rawKB: Math.round(raw.length / 1024), gzKB: Math.round(gz.length / 1024), parts };
   if (parts > 12) throw new Error(`bundle too big: ${parts} parts`);
   const batch = now.toISOString().replace(/[-:]/g, "").slice(0, 13) + "-" + Math.random().toString(36).slice(2, 8).padEnd(6, "0");
   let last = null;
