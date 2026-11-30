@@ -577,8 +577,11 @@
   // How long the pick on the clock gets: the pick clock, or what's left of the team's bank (never under the floor).
   // a team at the in-person draft (the commissioner enters its picks), as opposed to one picking remotely
   const inRoom = (D, teamId) => !!D.inPerson && (!Array.isArray(D.room) || D.room.includes(teamId));
+  // In person, a team in the room has no hard clock (the room talks it over; the screens count down the pick clock
+  // and say "Time's up", and nothing is picked for it until the commissioner does). A team picking remotely keeps the
+  // pick clock, and autodrafts when it runs out, as in any draft.
   function clockLen(D, k) {
-    if (D.inPerson) return Infinity;
+    if (D.inPerson && inRoom(D, D.order[k])) return Infinity;
     if (D.bank) { const t = D.teams[D.order[k]]; return Math.max(t.bank, D.bank.floor * 1000); }
     return D.clock ? D.clock * 1000 : Infinity;
   }
@@ -607,7 +610,9 @@
     const tq = triviaUp(D, k);
     const deadline = tq ? tq.ends : D.clockStart + len;
     const si = slotInfo(D, k);
-    return { pick: k + 1, index: k, round: si.round, inRound: si.inRound, makeup: si.makeup, team: D.order[k], total: D.order.length,
+    // soft: the pick clock a team in the room is shown counting down (it never picks for him)
+    const soft = Number.isFinite(len) || !D.clock || !inRoom(D, D.order[k]) ? null : D.clockStart + D.clock * 1000;
+    return { pick: k + 1, index: k, round: si.round, inRound: si.inRound, makeup: si.makeup, team: D.order[k], total: D.order.length, soft, softLeft: soft != null && !D.paused ? soft - now : null,
       // paused with no clock (in person, or the clock off): no time left to show (pause() parks a huge number in D.left)
       deadline, left: D.paused ? (Number.isFinite(len) || tq ? D.left : Infinity) : deadline - now, trivia: tq || null };
   }
