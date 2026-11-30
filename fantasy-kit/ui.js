@@ -1237,7 +1237,7 @@
     const paint = async () => {
       const st = await C.push.state();
       const line = { on: "Alerts are on for this device.", off: `Get a notification on this device: ${what.toLowerCase()}.`, blocked: "Notifications are blocked for this site. Allow them in your browser's settings to turn alerts on.",
-        install: "On an iPhone or iPad, add Draft Lab to your home screen first (Share, then Add to Home Screen), then open it from there.", no: "This browser can't show alerts. Chrome, Edge, Firefox or Safari can." }[st];
+        install: "On an iPhone or iPad, add this site to your home screen first (Share, then Add to Home Screen), then open the David Solar app from there.", no: "This browser can't show alerts. Chrome, Edge, Firefox or Safari can." }[st];
       const btn = st === "on" ? `<button type="button" class="btn sm" data-push="off">Turn off</button>` : st === "off" ? `<button type="button" class="btn sm go" data-push="on">Turn on alerts</button>` : "";
       el.innerHTML = compact ? `<div class="push-row"><span class="grow"><b>Phone alerts</b> <span class="ps">${esc(line)}</span></span>${btn}</div>`
         : `<div class="card push-card"><div class="bd"><div class="push-row"><span class="push-ic" aria-hidden="true">&#128276;</span><span class="grow"><b>${st === "on" ? "Phone alerts are on" : "Phone alerts"}</b><small>${esc(line)}</small></span>${btn}</div></div></div>`;

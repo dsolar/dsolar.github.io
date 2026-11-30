@@ -44,6 +44,10 @@ try {
       if (miss.length) bad.push(`missing file: ${[...new Set(miss)].slice(0, 3).join(", ")}`);
       if (over > 1 && !allow.overflow) { const who = await site.culprits(page); bad.push(`scrolls sideways by ${over}px${who.length ? ` (${who.join("; ")})` : ""}`); }
       if (text < 40 && !allow.blank) bad.push(`came up blank (${text} characters of text)`);
+      // part of the site's app: what makes it installable from any page, as one app with one icon
+      const app = await page.evaluate(() => ({ man: (document.querySelector('link[rel="manifest"]') || {}).getAttribute?.("href") || null, icon: !!document.querySelector('link[rel="apple-touch-icon"]') }));
+      if (app.man !== "/site.webmanifest" && !allow.app) bad.push(app.man ? `links its own app manifest (${app.man}), not the site's` : "isn't part of the site's app (no manifest link)");
+      else if (!app.icon && !allow.app) bad.push("has no home screen icon (apple-touch-icon)");
       await site.shot(page, `${url === "/" ? "home" : url.replace(/^\/|\/$/g, "").replace(/\//g, "_")}.${name}`);
     } catch (e) { bad.push(`didn't load: ${String(e.message).split("\n")[0].slice(0, 160)}`); }
     if (page) await page.context().close();
