@@ -1432,7 +1432,7 @@
      ordinary Draft Lab league (its own draft, settings and season); a "club" links them (tools/fantasykit_clubs.sql:
      fk_club_make, fk_club, fk_club_join). The overall table is finish points: in an N-team league first place earns
      N, second N - 1, and so on. A sport's finish is its playoff placement once decided, its standing until then. */
-  const clubForm = { name: "", me: "", teams: 10, sports: null, why: "" };
+  const clubForm = { name: "", me: "", teams: 10, sports: null, draft: "each", why: "" };
   const CLUB_TEAMS = [4, 6, 8, 10, 12, 14, 16];
   // bot teams in an all-sport league carry one name in every sport, so these fit any of them (initials all differ)
   const CLUB_NAMES = ["Overtime", "Comeback Kids", "Home Field", "Sudden Death", "Clutch Gene", "Box Seats", "Bench Mob", "Hot Streak", "Photo Finish", "Front Office", "Big Board", "Draft Day", "Season Ticket", "Upset Special", "Road Trip"];
@@ -1450,6 +1450,7 @@
           <div class="fl"><div class="fl-l"><label for="c-me">Your name</label></div><input id="c-me" type="text" maxlength="24" required value="${esc(guess)}" autocomplete="name"></div></div>
         <div class="fl"><div class="fl-l"><label for="c-teams">Managers</label></div><select id="c-teams">${CLUB_TEAMS.map((n) => `<option value="${n}"${n === clubForm.teams ? " selected" : ""}>${n}</option>`).join("")}</select>
           <p class="ps">Everyone gets a team in every sport.</p></div>
+        <div class="fl"><div class="fl-l">Draft</div><div class="cl-dr" role="radiogroup" aria-label="Draft">${[["each", "Each sport on its own", "Every sport has its own draft room, held when that sport is ready."], ["one", "One combined draft", "Every sport's players in one draft room. Each team fills every sport's roster, in one snake order."]].map(([k, t, d]) => `<label class="cl-drc${clubForm.draft === k ? " on" : ""}"><input type="radio" name="cdraft" value="${k}"${clubForm.draft === k ? " checked" : ""}><b>${t}</b><small>${d}</small></label>`).join("")}</div></div>
         <ul class="cl-how ps"><li><b>Each sport is its own league.</b> It starts as head to head with a snake draft, and drafts when you open its draft room. For a different format in one sport, make that league on its own and add it from the all-sport league's page.</li>
           <li><b>Real seasons only.</b> A sport that's out of season, or nearly done, waits for its next season: its draft is set for the evening before it starts. You can change that on the Schedule tab.</li>
           <li><b>One overall table.</b> With 10 managers, first place in a sport is worth 10 points, second 9, and so on down to 1. Most points across the sports wins.</li>
@@ -1465,29 +1466,15 @@
     if (v("#c-teams") != null) clubForm.teams = Number(v("#c-teams")) || 10;
     const boxes = [...document.querySelectorAll("#club-new input[name=cs]")];
     if (boxes.length) clubForm.sports = boxes.filter((b) => b.checked).map((b) => b.value);
+    const dr = document.querySelector("#club-new input[name=cdraft]:checked"); if (dr) clubForm.draft = dr.value;
   }
   /* When each sport plays. A sport whose real season is on, with enough of it left, drafts whenever the room is ready
      and plays now. One that's out of season, or with only a few weeks left (football in December), waits: its draft is
      set for the evening before the next season starts (fantasy-kit/season.js driveDraft starts it then), and its weeks
      are sized to that whole season, so it plays real games instead of simulated ones. */
-  const DAY_MS = 864e5, WEEK_MS = 6048e5, CLUB_MIN_WEEKS = 6;
-  // the first week a league drafted at t plays: the next Monday at 13:00 UTC (Tuesday for football), as season.js does
-  const weekAfter = (t, key) => { const d = new Date(t), want = key === "nfl" ? 2 : 1; d.setUTCHours(13, 0, 0, 0); let add = (want - d.getUTCDay() + 7) % 7; if (add === 0 && d.getTime() <= t) add = 7; return d.getTime() + add * DAY_MS; };
-  const poWeeks = (s) => (s && s.format !== "roto" && s.format !== "total" && s.format !== "guillotine" && s.playoffTeams ? Math.ceil(Math.log2(Math.max(2, s.playoffTeams))) * (s.playoffLegs === "all2" ? 2 : 1) : 0);
-  function clubPlan(key, season, now) {
-    now = now || Date.now();
-    const s = season || {}, po = poWeeks(s), fit = (start) => { const end = S.seasonEnd(key, start); return end ? Math.max(0, Math.floor((end - start + DAY_MS) / WEEK_MS)) : 0; };
-    const nowStart = weekAfter(now, key), leftNow = S.seasonOn(key, new Date(nowStart)) ? fit(nowStart) - po : null;
-    const nextAt = S.seasonStart ? S.seasonStart(key, now) : null;
-    if (!nextAt) return { wait: false, leftNow };
-    // its first week: the first one that starts inside the real season (football's opens the Tuesday of week 1); the
-    // draft is two days before, in the evening (00:00 UTC is 7 or 8 pm Eastern the night before)
-    let start = weekAfter(nextAt - 7 * DAY_MS, key);
-    while (!S.seasonOn(key, new Date(start))) start += WEEK_MS;
-    const draftAt = new Date(start - 2 * DAY_MS).setUTCHours(0, 0, 0, 0);
-    const weeks = Math.max(1, fit(start) - po), year = new Date(start).getUTCFullYear(), label = key === "nba" || key === "nhl" || key === "cbb" ? `${year}-${String(year + 1).slice(2)}` : String(year);
-    return { wait: leftNow == null || leftNow < CLUB_MIN_WEEKS, leftNow, draftAt, start, weeks, deadline: Math.max(1, weeks - 3), po, label };
-  }
+  const DAY_MS = 864e5, WEEK_MS = 6048e5;
+  const weekAfter = (t, key) => window.FK.multi.weekAfter(t, key), poWeeks = (s) => window.FK.multi.poWeeks(s);
+  const clubPlan = (key, season, now) => window.FK.multi.plan(key, season, now);
   // set a draft to wait for next season, or take it back to drafting now
   function clubWait(D, key, on, now) {
     const s = D.season = D.season || {};
@@ -1501,6 +1488,14 @@
     delete s.waitFor; delete D.startAt; delete D.reminded;
     if (p.leftNow != null) { s.weeks = Math.max(1, Math.min(14, p.leftNow)); s.deadline = Math.max(1, s.weeks - 3); }
     return p;
+  }
+  // the combined draft for leagues just built: every sport's lineup and bench, the teams as the leagues have them
+  function combinedDraft(built, ids) {
+    const M = window.FK.multi, parts = built.map((b, i) => ({ key: b.sport, sport: S[b.sport], lineup: b.draft.lineup, bench: b.draft.bench, scoring: b.draft.scoring, league: ids[i] }));
+    const Dm = M.create(parts, { teams: built[0].draft.teams.length, now: Date.now() });
+    Dm.teams.forEach((t, i) => { const src = built[0].draft.teams[i]; if (src) Object.assign(t, { name: src.name, abbr: src.abbr, color: src.color, owner: src.owner || null }); });
+    Dm.name = (clubForm.name || "").trim() + " draft";
+    return Dm;
   }
   async function makeClub() {
     clubGrab();
@@ -1521,8 +1516,10 @@
         try { built.push(await makeLeague({ dry: true })); } catch (e) { throw new Error(`${sportShort(k)}: ${e.message}`); }
       }
       // a sport out of season (or nearly done) waits for its next real season instead of playing simulated games
-      const waits = [];
-      for (const b of built) { const p = clubPlan(b.sport, b.draft.season); if (p.wait) { clubWait(b.draft, b.sport, true); waits.push(b.sport); } }
+      // (with one combined draft, each sport's league waits for that draft instead: multi.js handOff holds an
+      // out-of-season sport's rosters until its season)
+      const one = clubForm.draft === "one";
+      for (const b of built) { if (one) b.draft.viaClub = true; else if (clubPlan(b.sport, b.draft.season).wait) clubWait(b.draft, b.sport, true); }
       // one team, one look in every sport: yours as you named it, every bot team one name that fits any sport
       const base = built[0].draft.teams;
       for (const b of built) b.draft.teams.forEach((t, i) => {
@@ -1536,6 +1533,10 @@
       }
       const c = await C.rpc("fk_club_make", { p_name: name, p_leagues: made });
       if (!c || c.error) throw new Error((c && c.error) || "Couldn't link the leagues.");
+      if (one) {
+        const r = await C.rpc("fk_club_draft_save", { p_id: c.id, p_version: 0, p_draft: combinedDraft(built, made) });
+        if (!r || r.error) throw new Error(`The leagues are made, but the combined draft couldn't be set up: ${(r && r.error) || "try again"}.`);
+      }
       location.href = `/fantasy/leagues/?club=${encodeURIComponent(c.id)}`;
     } catch (e) {
       for (const key of Object.keys(form)) delete form[key];
@@ -1705,6 +1706,8 @@
       } catch (e) { return box(`<b class="hw-big">Week ${L.week}</b>`, esc(team.name)); }
     }
     if (D) {
+      // one combined draft: this sport's rosters come from it
+      if (D.viaClub && D.phase === "setup") return box(`<b class="hw-big">Combined draft</b>`, "Every sport drafts in one room.", `/fantasy/club-draft/?club=${encodeURIComponent(v.id)}`, "", `<span class="hw-go">Go to the combined draft →</span>`);
       if (D.phase === "live") {
         const k = (D.board || []).findIndex((x) => !x), total = (D.order || []).length, up = k >= 0 ? D.order[k] : null, mineUp = up != null && up === me;
         const left = me != null && k >= 0 ? (D.order || []).slice(k).indexOf(me) : -1;
@@ -1809,6 +1812,7 @@
     if (tab === "dates") return hubDates(v);
     if (tab === "commish") return clubManage(v);
     return `${clubMissing(v)}${hubFranchise(v)}
+      ${lgs.some((m) => { const o = lgOf(m); return o && o.D && o.D.viaClub && o.D.phase === "setup"; }) ? `<a class="card cl-alert cl-one" href="/fantasy/club-draft/?club=${encodeURIComponent(v.id)}"><b>One combined draft</b><span>Every sport's players in one room. Go to the draft →</span></a>` : ""}
       <h2 class="lg-grp"><span>This week</span></h2><div class="hw-g">${lgs.map((m) => hubWeek(v, m)).join("")}</div>
       ${xtOpenN ? `<a class="card cl-alert" href="#trades"><b>${xtOpenN} cross-sport trade offer${xtOpenN === 1 ? "" : "s"} waiting on you</b><span>Review →</span></a>` : ""}
       ${clubTable(v, false)}${inv}<div id="xt" hidden>${xtHtml(v)}</div>`;

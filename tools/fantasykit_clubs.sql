@@ -415,3 +415,49 @@ end $$;
 revoke all on function public.fk_club_team(text, int, jsonb) from public, anon;
 grant execute on function public.fk_club_team(text, int, jsonb) to authenticated;
 notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- The combined draft (fantasy-kit/multi.js, fantasy-kit/club-draft.js): an all-sport league can draft every sport
+-- in one room. The draft lives with the all-sport league; when it's done, each sport's league gets its picks (the
+-- page saves them there with fk_save). Applied as the migration fk_club_combined_draft.
+alter table public.fk_clubs add column if not exists draft jsonb;
+alter table public.fk_clubs add column if not exists version int not null default 0;
+
+-- the combined draft, for a member: the draft, its version, the caller's team and every team's manager
+create or replace function public.fk_club_draft(p_id text, p_since int default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare c fk_clubs; uid uuid := auth.uid(); mine int;
+begin
+  select * into c from fk_clubs where id = p_id;
+  if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
+  if uid is null or not (uid = c.commish or exists (select 1 from fk_seats s join fk_leagues l on l.id = s.league where l.club = c.id and s.user_id = uid)) then
+    return jsonb_build_object('error', 'You''re not in this all-sport league.');
+  end if;
+  select min(s.team) into mine from fk_seats s join fk_leagues l on l.id = s.league where l.club = c.id and s.user_id = uid and not s.co;
+  return jsonb_build_object('ok', true, 'id', c.id, 'name', c.name, 'version', c.version, 'me', mine, 'commish', uid = c.commish,
+    'now', (extract(epoch from now()) * 1000)::bigint,
+    'seats', coalesce((select jsonb_object_agg(t, m) from (select s.team t, min(s.manager) m from fk_seats s join fk_leagues l on l.id = s.league where l.club = c.id and not s.co group by s.team) q), '{}'::jsonb),
+    'leagues', coalesce((select jsonb_agg(jsonb_build_object('id', l.id, 'sport', l.sport, 'phase', case when l.league is not null then 'season' else coalesce(l.draft->>'phase', 'setup') end) order by l.sport) from fk_leagues l where l.club = c.id), '[]'::jsonb))
+    || case when p_since is null or c.version > p_since then jsonb_build_object('draft', c.draft) else '{}'::jsonb end;
+end $$;
+
+-- save it: any member, on the version they read (a stale save gets the current draft back to retry on)
+create or replace function public.fk_club_draft_save(p_id text, p_version int, p_draft jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c fk_clubs; uid uuid := auth.uid();
+begin
+  select * into c from fk_clubs where id = p_id for update;
+  if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
+  if uid is null or not (uid = c.commish or exists (select 1 from fk_seats s join fk_leagues l on l.id = s.league where l.club = c.id and s.user_id = uid)) then
+    return jsonb_build_object('error', 'You''re not in this all-sport league.');
+  end if;
+  -- only the commissioner sets one up or takes it away
+  if (c.draft is null or p_draft is null) and uid <> c.commish then return jsonb_build_object('error', 'Only the commissioner can set up the combined draft.'); end if;
+  if c.version <> p_version then return jsonb_build_object('error', 'stale', 'version', c.version, 'draft', c.draft); end if;
+  if octet_length(coalesce(p_draft::text, '')) > 3000000 then return jsonb_build_object('error', 'That draft is too big to save.'); end if;
+  update fk_clubs set draft = p_draft, version = version + 1 where id = c.id;
+  return jsonb_build_object('ok', true, 'version', c.version + 1);
+end $$;
+revoke all on function public.fk_club_draft(text, int), public.fk_club_draft_save(text, int, jsonb) from public, anon;
+grant execute on function public.fk_club_draft(text, int), public.fk_club_draft_save(text, int, jsonb) to authenticated;
+notify pgrst, 'reload schema';

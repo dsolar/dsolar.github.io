@@ -138,6 +138,8 @@
   function mount() {
     // a reload on #practice picks the saved practice draft back up
     if (!practice && location.hash === "#practice" && L && seasonOver()) { try { const sv = JSON.parse(localStorage.getItem(PK) || "null"); if (sv && sv.D) practice = sv; } catch (e) { /* no storage */ } }
+    // a sport of an all-sport league with one combined draft: it drafts there, not in a room of its own
+    if (D && D.viaClub && D.phase === "setup" && !L) return mountViaClub();
     if ((modeNow() === "league" || modeNow() === "home") && !U.leagueApp) { need("league-ui.js").then(mount, (e) => fatal(e.message, `<span class="muted">Reload the page to try again.</span>`)); return; }
     const was = mode;
     mode = modeNow();
@@ -147,6 +149,14 @@
     clearInterval(homeT); homeT = null; homeLast = ""; document.body.classList.remove("fk-home");
     if (was && was !== mode) window.scrollTo(0, 0);
     if (mode === "practice") mountPractice(); else if (mode === "home") { if (!mountHub()) mountHome(); } else if (mode === "draft") mountRoom(); else if (mode === "entry") mountEntry(); else { mountLeague(); loadSeries(); }
+  }
+  function mountViaClub() {
+    mode = "via"; document.body.classList.remove("fk-room");
+    const c = info.club, href = c ? `/fantasy/club-draft/?club=${encodeURIComponent(c.id)}` : "/fantasy/leagues/";
+    $("#top").innerHTML = U.shell({ brand: { name: "Draft Lab", href: "/fantasy/leagues/", mark: `<img src="mark.svg" alt="">` }, title: `<b>${esc(info.name || D.name)}</b>`, right: "" });
+    $("#app").innerHTML = `${clubNote()}<div class="wrap page lh"><section class="lh-hero"><div class="lh-id"><h1 class="disp">${esc(info.name || D.name)}</h1>
+      <p class="ps">This sport drafts in ${c ? esc(c.name) + "'s" : "the"} combined draft, with every sport's players in one room. Its rosters arrive here when that draft is done.</p></div>
+      <div class="lh-go"><a class="btn go" href="${esc(href)}">Go to the combined draft</a></div></section></div>`;
   }
   // a salary cap game or a sealed draft: entries go to the server, hidden until the lock
   function mountEntry() {

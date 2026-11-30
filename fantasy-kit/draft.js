@@ -537,6 +537,16 @@
     }
     if (ids.length >= size) return { ok: false, why: "Roster is full" };
     const mine = ids.map((id) => ctx.byId[id]).filter(Boolean);
+    // a combined all-sport draft (multi.js): each sport's roster has its own size, and every one of its starting spots
+    // has to stay fillable from the picks left in that sport
+    if (D.multi) {
+      const sp = String(p.id).split(":")[0], rule = D.multi.sports.find((x) => x.key === sp);
+      if (!rule) return { ok: false, why: "That player's sport isn't in this draft" };
+      const inSport = mine.filter((q) => String(q.id).split(":")[0] === sp).concat(p);
+      if (inSport.length > rule.size) return { ok: false, why: `Your ${sp.toUpperCase()} roster is full` };
+      const lu = rule.lineup.map((sl) => sp + ":" + sl), open = lu.length - assign(ctx.sport, inSport, lu).filter(Boolean).length;
+      if (open > rule.size - inSport.length) return { ok: false, why: `Not enough ${sp.toUpperCase()} spots left to fill its starting lineup` };
+    }
     for (const [pos, max] of Object.entries(D.posMax || {})) {
       if (!S.positions(p).every((x) => x === pos)) continue;
       if (mine.filter((q) => S.positions(q).every((x) => x === pos)).length >= max) return { ok: false, why: `Already ${max} at ${pos}, the limit` };

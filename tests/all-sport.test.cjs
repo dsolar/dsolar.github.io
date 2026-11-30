@@ -336,3 +336,31 @@ test("Schedule: a sport that's out of season offers to wait for its next real se
   await pause(100);
   p.w.close();
 });
+
+test("One combined draft: the leagues wait for it, and the draft is saved with the all-sport league", async () => {
+  const made = [], drafts = [];
+  const p = await boot("", (fn, a) => {
+    if (fn === "fk_mine") return MINE;
+    if (fn === "fk_profile_me") return { ok: true, name: "Dave", username: "solar" };
+    if (fn === "fk_create") { made.push(a); return { id: "N" + made.length, invite: "abc", version: 1 }; }
+    if (fn === "fk_club_make") return { ok: true, id: "CLUB1", invite: "zzz" };
+    if (fn === "fk_club_draft_save") { drafts.push(JSON.parse(JSON.stringify(a))); return { ok: true, version: 1 }; }
+  });
+  await openAll(p);
+  [...p.d.querySelectorAll("#club-new input[name=cs]")].forEach((b) => { b.checked = b.value === "nba" || b.value === "mlb"; });
+  p.d.querySelector("#c-name").value = "Deca"; p.d.querySelector("#c-me").value = "Dave"; p.d.querySelector("#c-teams").value = "6";
+  p.d.querySelector('#club-new input[name=cdraft][value="one"]').checked = true;
+  p.d.querySelector("#club-new").dispatchEvent(new p.w.Event("submit", { bubbles: true, cancelable: true }));
+  await p.until(() => drafts.length || (p.d.querySelector("#c-why") && p.d.querySelector("#c-why").textContent), 20000);
+  assert.equal(drafts.length, 1, "the combined draft is saved");
+  assert.ok(made.every((m) => m.p_draft.viaClub && !m.p_draft.startAt), "each sport's league waits for the combined draft, with no draft time of its own");
+  const D = drafts[0].p_draft;
+  assert.equal(drafts[0].p_id, "CLUB1"); assert.equal(drafts[0].p_version, 0);
+  assert.deepEqual(D.multi.sports.map((s) => s.key), ["nba", "mlb"]);
+  assert.deepEqual(D.multi.sports.map((s) => s.league), ["N1", "N2"]);
+  assert.equal(D.rounds, D.multi.sports.reduce((a, s) => a + s.size, 0), "every sport's roster, all in one draft");
+  assert.equal(D.teams.length, 6); assert.equal(D.teams[0].name, made[0].p_draft.teams[0].name);
+  assert.deepEqual(D.order.slice(6, 12), D.order.slice(0, 6).reverse(), "one snake order");
+  await pause(100);
+  p.w.close();
+});
