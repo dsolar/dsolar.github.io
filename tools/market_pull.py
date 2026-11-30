@@ -152,10 +152,10 @@ def fantasycalc_redraft(ids):
 #   { season, kind, default, map: { kind: pool line }, systems: [{ k, name, n }], <kind>: { system: { id: line } } }
 # Basketball: the pool's per-game projection (ppg, NBA_COLS); football: the rest-of-season points (proj: standard,
 # half PPR, PPR), worked out from ESPN's yards, touchdowns, catches and turnovers. Kickers and defenses keep Sleeper's.
-ESPN_PROJ = {"nba": "ppg", "nfl": "proj"}
+ESPN_PROJ = {"nba": ["ppg"], "nfl": ["proj", "ptot"]}   # football: its points and its projected stat line (ptot)
 # ESPN stat ids: basketball totals; football season totals
 NBA_ESPN = {"min": 40, "fgm": 13, "fga": 14, "ftm": 15, "fta": 16, "tpm": 17, "pts": 0, "reb": 6, "ast": 3, "stl": 2, "blk": 1, "tov": 11, "tpa": 18}
-NFL_ESPN = {"pass_yd": 3, "pass_td": 4, "pass_int": 20, "rush_yd": 24, "rush_td": 25, "rec": 53, "rec_yd": 42, "rec_td": 43, "fum_lost": 72, "two": (19, 26, 44)}
+NFL_ESPN = {"pass_att": 0, "pass_cmp": 1, "rush_att": 23, "rec_tgt": 58, "pass_yd": 3, "pass_td": 4, "pass_int": 20, "rush_yd": 24, "rush_td": 25, "rec": 53, "rec_yd": 42, "rec_td": 43, "fum_lost": 72, "two": (19, 26, 44)}
 
 
 def espn_proj_line(sport, pl, season):
@@ -173,38 +173,46 @@ def espn_proj_line(sport, pl, season):
     if POS["nfl"].get(pl.get("defaultPositionId")) in ("K", "DEF") or v(210) < 1:
         return None
     base = 0.04 * v(3) + 4 * v(4) - 2 * v(20) + 0.1 * v(24) + 6 * v(25) + 0.1 * v(42) + 6 * v(43) - 2 * v(72) + 2 * sum(v(i) for i in NFL_ESPN["two"])
-    return {"pts_std": round(base, 1), "pts_half_ppr": round(base + 0.5 * v(53), 1), "pts_ppr": round(base + v(53), 1)}
+    out = {"pts_std": round(base, 1), "pts_half_ppr": round(base + 0.5 * v(53), 1), "pts_ppr": round(base + v(53), 1), "g": round(v(210), 1)}
+    # the stat line itself, for the projected stat line (ptot)
+    out.update({k: round(v(i), 1) for k, i in NFL_ESPN.items() if k != "two"})
+    return out
 
 
 def write_projections(sport, pool, proj, season):
     kit = load(os.path.join(OUT, f"{sport}.json")) or {}
-    key = ESPN_PROJ[sport]
-    li = (kit.get("lines") or {}).get(key)
-    if not li:
-        print(f"  ESPN projections: the pool has no {key} line")
-        return
-    cols = li["cols"]
-    base = {p["id"]: (p.get("l") or {}).get(key) for p in pool if (p.get("l") or {}).get(key)}
-    espn_lines = {}
-    for pid, vals in proj.items():
-        if pid not in base:
-            continue
-        line = list(base[pid])          # columns ESPN doesn't project (fouls, double-doubles, games) keep the default's
-        for c, x in vals.items():
-            if c in cols:
-                line[cols.index(c)] = x
-        espn_lines[pid] = line
-    if len(espn_lines) < 100:
-        print(f"  ESPN projections: only {len(espn_lines)} players matched; no file this run")
-        return
-    src = "Sleeper"
     data = {"season": str(kit.get("season") or season), "updated": NOW, "kind": "rest of season" if sport == "nfl" else "season", "default": "sleeper",
-            "source": "Sleeper and ESPN fantasy projections", "map": {key: key},
-            "systems": [{"k": "sleeper", "name": src, "n": len(base)}, {"k": "espn", "name": "ESPN", "n": len(espn_lines)}],
-            key: {"sleeper": base, "espn": espn_lines}}
+            "source": "Sleeper and ESPN fantasy projections", "map": {}, "systems": []}
+    n_base = n_espn = 0
+    for key in ESPN_PROJ[sport]:
+        li = (kit.get("lines") or {}).get(key)
+        if not li:
+            print(f"  ESPN projections: the pool has no {key} line")
+            continue
+        cols = li["cols"]
+        base = {p["id"]: (p.get("l") or {}).get(key) for p in pool if (p.get("l") or {}).get(key)}
+        espn_lines = {}
+        for pid, vals in proj.items():
+            if pid not in base:
+                continue
+            line = list(base[pid])          # columns ESPN doesn't project (fouls, double-doubles, kicking) keep the default's
+            for c, x in vals.items():
+                if c in cols:
+                    line[cols.index(c)] = x
+            espn_lines[pid] = line
+        if len(espn_lines) < 100:
+            print(f"  ESPN projections: only {len(espn_lines)} players matched on {key}; left out")
+            continue
+        data["map"][key] = key
+        data[key] = {"sleeper": base, "espn": espn_lines}
+        n_base, n_espn = max(n_base, len(base)), max(n_espn, len(espn_lines))
+    if not data["map"]:
+        print("  ESPN projections: nothing matched; no file this run")
+        return
+    data["systems"] = [{"k": "sleeper", "name": "Sleeper", "n": n_base}, {"k": "espn", "name": "ESPN", "n": n_espn}]
     with open(os.path.join(OUT, f"projections-{sport}.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"  ESPN projections: {len(espn_lines)} players into projections-{sport}.json")
+    print(f"  ESPN projections: {n_espn} players into projections-{sport}.json ({', '.join(data['map'])})")
 
 
 def build(sport):

@@ -3848,3 +3848,23 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .dg-x{margin:0;display:grid;line-height:1.15}.dg-x b{font:900 clamp(20px,min(3.8vh,2.2vw),48px) var(--f-cond);text-transform:uppercase}.dg-x em{font-style:normal;font-size:clamp(12px,min(2vh,1.15vw),24px);color:rgba(255,255,255,.7)}
 .dg-recap .dg-slot b{font-size:clamp(30px,min(6.5vh,4vw),84px)}
 .dg-keep .dg-best .av{width:clamp(28px,min(5vh,3vw),56px);height:clamp(28px,min(5vh,3vw),56px)}.dg-keep .dg-best span.on .av{box-shadow:0 0 0 3px #fff}
+/* a trade during the draft (ui.js tradeGraphic): both teams side by side, what each receives */
+.dg-trade{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:clamp(16px,3vh,44px) clamp(18px,2.4vw,56px);gap:clamp(12px,2vh,30px);background:radial-gradient(100% 120% at 50% 0%,#1b2a44,#070b12 75%)}
+.dg-trb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:clamp(12px,1.6vw,36px);min-height:0}
+.dg-trs{position:relative;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:clamp(8px,1.4vh,20px);padding:clamp(14px,2.4vh,36px) clamp(14px,1.6vw,36px);border-radius:clamp(12px,1.2vw,24px);overflow:hidden;
+  background:linear-gradient(160deg,var(--tc) 0%,color-mix(in srgb,var(--tc) 45%,#070b12) 70%)}
+.dg-trs::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(120deg,rgba(255,255,255,.06) 0 3px,transparent 3px 28px);pointer-events:none}
+.dg-trt{position:relative;display:flex;align-items:center;gap:clamp(12px,1.2vw,26px);min-width:0}
+.dg-trt .av{width:clamp(70px,min(15vh,9vw),190px);height:clamp(70px,min(15vh,9vw),190px);border-radius:24%;box-shadow:0 12px 34px rgba(0,0,0,.45),0 0 0 clamp(3px,.35vw,6px) rgba(255,255,255,.9);flex:none}
+.dg-trt .av svg{width:86%;height:86%}.dg-trt .dg-team{text-align:left;min-width:0}
+.dg-trs h4{position:relative;margin:0;font:800 clamp(12px,min(2vh,1.2vw),24px) var(--f-cond);letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:.8}
+.dg-tra{position:relative;list-style:none;margin:0;padding:0;display:grid;gap:clamp(6px,1.2vh,16px);align-content:start}
+.dg-tra li{display:flex;align-items:center;gap:clamp(10px,1vw,20px);padding:clamp(8px,1.2vh,16px) clamp(10px,1vw,20px);border-radius:clamp(10px,1vw,16px);background:rgba(0,0,0,.42);min-width:0}
+.dg-tra li>span:last-child{display:grid;line-height:1.1;min-width:0}
+.dg-tra b{font:900 clamp(20px,min(4vh,2.3vw),50px) var(--f-cond);text-transform:uppercase;white-space:nowrap}
+.dg-tra em{font-style:normal;font-size:clamp(12px,min(2vh,1.15vw),24px);color:rgba(255,255,255,.7)}
+.dg-tpk{display:grid;place-items:center;flex:none;width:clamp(48px,min(9vh,5vw),110px);height:clamp(48px,min(9vh,5vw),110px);border-radius:50%;background:#fff;color:#111;font:900 clamp(16px,min(3vh,1.7vw),36px) var(--f-cond)}
+.dg-swap{align-self:center;font:900 clamp(40px,min(9vh,5vw),110px)/1 var(--f-cond);color:var(--brand)}
+.dg-trade.fresh .dg-trs:first-of-type{animation:dgTrL .7s cubic-bezier(.2,.9,.25,1) both}.dg-trade.fresh .dg-trs:last-of-type{animation:dgTrR .7s cubic-bezier(.2,.9,.25,1) both}
+@keyframes dgTrL{from{transform:translateX(-110%)}to{transform:none}}@keyframes dgTrR{from{transform:translateX(110%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.dg-trade.fresh .dg-trs{animation:none!important}}

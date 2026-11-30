@@ -425,7 +425,7 @@
   /* Names never break inside a word ("William / s"): a name may wrap between its words, and where one word is too wide
      for its space the type shrinks a little until it fits (to 60% at most). Anything matching FIT_SEL, or marked
      data-fit, is fitted whenever it's drawn and when the window changes size. */
-  const FIT_SEL = "[data-fit],.dg-klist b,.dg-haul b,.dg-x b,table.vs .pname .pn,.pkd-n,.versus .nm,.cell.f b,.dg-team b,.dg-name b,.dg-name small,.dg-last b,.dg-prior b,.tvc-otc b,.tv-who b";
+  const FIT_SEL = "[data-fit],.dg-tra b,.dg-klist b,.dg-haul b,.dg-x b,table.vs .pname .pn,.pkd-n,.versus .nm,.cell.f b,.dg-team b,.dg-name b,.dg-name small,.dg-last b,.dg-prior b,.tvc-otc b,.tv-who b";
   function fitNames(root) {
     if (!root || !root.querySelectorAll) return;
     const els = [...(root.matches && root.matches(FIT_SEL) ? [root] : []), ...root.querySelectorAll(FIT_SEL)];
@@ -2811,6 +2811,36 @@
         </div>
       </article>`;
     }
+    // a trade during the draft: both teams on the screen with what each gets, for 12 seconds, read out by the announcer
+    const tradeAsset = (id) => {
+      const d = D();
+      if (F.isPickId(id)) { const k = F.pickIdx(id), si = F.slotInfo(d, k); return { pick: true, k, label: `Round ${si.round}, pick ${si.inRound}`, sub: `${ord(k + 1)} overall`, say: `the ${ord(k + 1)} overall pick` }; }
+      const p = ctx.byId[id];
+      return p ? { p, label: p.n, sub: `${S.positions(p).join(", ")}${p.t && p.t !== "FA" ? ` · ${p.t}` : ""}`, say: p.n } : { label: "A player", sub: "", say: "a player" };
+    };
+    function tvTradeNow() {
+      const acc = (D().trades || []).filter((T) => T.status === "accepted");
+      if (ui.tvTradeSeen == null) ui.tvTradeSeen = acc.length;
+      if (acc.length > ui.tvTradeSeen) {
+        const T = acc.slice().sort((a, b) => (a.done || 0) - (b.done || 0)).pop(), a = team(T.from), b = team(T.to);
+        ui.tvTrade = { T, until: Date.now() + 12000 };
+        alerts.chime("pick");
+        const list = (ids) => { const w = ids.map((id) => tradeAsset(id).say); return w.length > 1 ? `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}` : w[0]; };
+        tvSpeak(`We have a trade! ${a.name} sends ${list(T.give)} to ${b.name}... for ${list(T.get)}.`);
+        clearTimeout(ui.tvTradeT); ui.tvTradeT = setTimeout(() => { if (ui.tv) render(); }, 12100);
+      }
+      ui.tvTradeSeen = acc.length;
+      return ui.tvTrade && Date.now() < ui.tvTrade.until ? ui.tvTrade.T : null;
+    }
+    function tradeGraphic(T) {
+      const side = (tid, ids) => {
+        const t = team(tid);
+        return `<section class="dg-trs" style="--tc:${tvTeamColor(t)}"><div class="dg-trt">${teamAv(t, "xl")}<p class="dg-team"><b>${esc(t.name)}</b>${t.owner ? `<em>${esc(t.owner)}</em>` : ""}</p></div>
+          <h4>Receives</h4><ul class="dg-tra">${ids.map((id) => { const x = tradeAsset(id); return `<li>${x.p ? playerAv(sport, x.p, "lg") : `<span class="dg-tpk">${esc(plab(x.k))}</span>`}<span><b>${esc(x.label)}</b><em>${esc(x.sub)}</em></span></li>`; }).join("")}</ul></section>`;
+      };
+      return `<article class="dg dg-trade${ui.tvTrade && Date.now() < ui.tvTrade.until - 10800 ? " fresh" : ""}" role="status" aria-live="assertive"><header class="dg-top"><span class="dg-k">Trade</span><span class="dg-sel">${esc(team(T.from).name)} and ${esc(team(T.to).name)} make a deal</span></header>
+        <div class="dg-trb">${side(T.from, T.get)}<span class="dg-swap" aria-hidden="true">⇄</span>${side(T.to, T.give)}</div></article>`;
+    }
     // the team on the clock, big: its crest, the countdown, what it still needs, and the pick just made
     function clockGraphic(c) {
       const d = D(), t = team(c.team), made = realPicks(d), last = made[made.length - 1];
@@ -2907,7 +2937,8 @@
       // a finished draft: the last pick for a moment, then each team's recap in turn
       const recap = d.phase === "done" && d.teams.length > 1 && !(showPick && Date.now() < (ui.tvcUntil || 0)) ? recapGraphic() : "";
       const keep = d.phase === "setup" ? keeperGraphic() : "";
-      const card = recap || keep || (showPick ? pickGraphic(pk, fresh)
+      const tr = d.phase === "live" ? tvTradeNow() : null;
+      const card = tr ? tradeGraphic(tr) : recap || keep || (showPick ? pickGraphic(pk, fresh)
         : c ? clockGraphic(c)
         : `<article class="dg dg-wait"><div class="dg-main"><header class="dg-top"><span class="dg-k">${d.phase === "setup" ? "The draft starts soon" : "On the clock"}</span></header><h1 class="dg-name"><b>${esc(d.name || brand.name || "Draft")}</b></h1><p class="dg-meta"><span>${d.teams.length} teams</span><span>${esc(F.FORMATS[F.formatOf(d)])}</span></p></div></article>`);
       // the bar: on the clock (while the pick card is up), then up next, then the picks before
@@ -2967,7 +2998,8 @@
       const last = made.filter((x) => !x.keeper).slice(-8).reverse().map((pk) => { const p = ctx.byId[pk.pid], t = team(pk.team); return p ? `<li class="c${colorOf(sport, p)}"><em>${auction() ? money(pk.price) : esc(plab(pk.n - 1))}</em><b>${esc(shortName(p))}</b><small>${esc(S.positions(p)[0] || "")} · ${esc(t.abbr || t.name)}</small></li>` : ""; }).join("");
       const sh = ui.tvShow && Date.now() < ui.tvShow.until ? ui.tvShow.pk : null;
       const shP = sh && ctx.byId[sh.pid], shT = sh && team(sh.team);
-      const reveal = shP ? `<div class="tv-pick">${pickGraphic(sh, true)}</div>` : "";
+      const trB = d.phase === "live" ? tvTradeNow() : null;
+      const reveal = trB ? `<div class="tv-pick">${tradeGraphic(trB)}</div>` : shP ? `<div class="tv-pick">${pickGraphic(sh, true)}</div>` : "";
       el.innerHTML = `<div class="droom fk-dark tv">
         <header class="tv-h"><div class="tv-lg">${brand.mark || ""}<span><b>${esc(d.name || brand.name || "Draft")}</b><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} teams, ${auction() && d.auction && d.auction.budget ? `$${d.auction.budget} budgets` : `${d.rounds} rounds`}</small></span></div>
           <div class="tv-otc">${clock}<div class="tv-who">${who}</div></div>${next}
