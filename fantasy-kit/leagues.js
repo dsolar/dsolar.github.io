@@ -1451,6 +1451,7 @@
         <div class="fl"><div class="fl-l"><label for="c-teams">Managers</label></div><select id="c-teams">${CLUB_TEAMS.map((n) => `<option value="${n}"${n === clubForm.teams ? " selected" : ""}>${n}</option>`).join("")}</select>
           <p class="ps">Everyone gets a team in every sport.</p></div>
         <ul class="cl-how ps"><li><b>Each sport is its own league.</b> It starts as head to head with a snake draft, and drafts when you open its draft room. For a different format in one sport, make that league on its own and add it from the all-sport league's page.</li>
+          <li><b>Real seasons only.</b> A sport that's out of season, or nearly done, waits for its next season: its draft is set for the evening before it starts. You can change that on the Schedule tab.</li>
           <li><b>One overall table.</b> With 10 managers, first place in a sport is worth 10 points, second 9, and so on down to 1. Most points across the sports wins.</li>
           <li><b>One invite.</b> A friend who opens it gets a team in every sport.</li>
           <li><b>Trades across sports.</b> Each sport trades on its own, and two managers can also swap players in different sports as one deal.</li></ul>
@@ -1464,6 +1465,42 @@
     if (v("#c-teams") != null) clubForm.teams = Number(v("#c-teams")) || 10;
     const boxes = [...document.querySelectorAll("#club-new input[name=cs]")];
     if (boxes.length) clubForm.sports = boxes.filter((b) => b.checked).map((b) => b.value);
+  }
+  /* When each sport plays. A sport whose real season is on, with enough of it left, drafts whenever the room is ready
+     and plays now. One that's out of season, or with only a few weeks left (football in December), waits: its draft is
+     set for the evening before the next season starts (fantasy-kit/season.js driveDraft starts it then), and its weeks
+     are sized to that whole season, so it plays real games instead of simulated ones. */
+  const DAY_MS = 864e5, WEEK_MS = 6048e5, CLUB_MIN_WEEKS = 6;
+  // the first week a league drafted at t plays: the next Monday at 13:00 UTC (Tuesday for football), as season.js does
+  const weekAfter = (t, key) => { const d = new Date(t), want = key === "nfl" ? 2 : 1; d.setUTCHours(13, 0, 0, 0); let add = (want - d.getUTCDay() + 7) % 7; if (add === 0 && d.getTime() <= t) add = 7; return d.getTime() + add * DAY_MS; };
+  const poWeeks = (s) => (s && s.format !== "roto" && s.format !== "total" && s.format !== "guillotine" && s.playoffTeams ? Math.ceil(Math.log2(Math.max(2, s.playoffTeams))) * (s.playoffLegs === "all2" ? 2 : 1) : 0);
+  function clubPlan(key, season, now) {
+    now = now || Date.now();
+    const s = season || {}, po = poWeeks(s), fit = (start) => { const end = S.seasonEnd(key, start); return end ? Math.max(0, Math.floor((end - start + DAY_MS) / WEEK_MS)) : 0; };
+    const nowStart = weekAfter(now, key), leftNow = S.seasonOn(key, new Date(nowStart)) ? fit(nowStart) - po : null;
+    const nextAt = S.seasonStart ? S.seasonStart(key, now) : null;
+    if (!nextAt) return { wait: false, leftNow };
+    // its first week: the first one that starts inside the real season (football's opens the Tuesday of week 1); the
+    // draft is two days before, in the evening (00:00 UTC is 7 or 8 pm Eastern the night before)
+    let start = weekAfter(nextAt - 7 * DAY_MS, key);
+    while (!S.seasonOn(key, new Date(start))) start += WEEK_MS;
+    const draftAt = new Date(start - 2 * DAY_MS).setUTCHours(0, 0, 0, 0);
+    const weeks = Math.max(1, fit(start) - po), year = new Date(start).getUTCFullYear(), label = key === "nba" || key === "nhl" || key === "cbb" ? `${year}-${String(year + 1).slice(2)}` : String(year);
+    return { wait: leftNow == null || leftNow < CLUB_MIN_WEEKS, leftNow, draftAt, start, weeks, deadline: Math.max(1, weeks - 3), po, label };
+  }
+  // set a draft to wait for next season, or take it back to drafting now
+  function clubWait(D, key, on, now) {
+    const s = D.season = D.season || {};
+    if (on) {
+      const p = clubPlan(key, s, now);
+      Object.assign(s, { weeks: p.weeks, deadline: p.deadline, waitFor: p.label });
+      D.startAt = p.draftAt; delete D.reminded;
+      return p;
+    }
+    const p = clubPlan(key, s, now);
+    delete s.waitFor; delete D.startAt; delete D.reminded;
+    if (p.leftNow != null) { s.weeks = Math.max(1, Math.min(14, p.leftNow)); s.deadline = Math.max(1, s.weeks - 3); }
+    return p;
   }
   async function makeClub() {
     clubGrab();
@@ -1483,6 +1520,9 @@
         if (form.teams !== clubForm.teams) throw new Error(`${sportShort(k)} can't be a ${clubForm.teams}-team league right now. Pick another number of managers.`);
         try { built.push(await makeLeague({ dry: true })); } catch (e) { throw new Error(`${sportShort(k)}: ${e.message}`); }
       }
+      // a sport out of season (or nearly done) waits for its next real season instead of playing simulated games
+      const waits = [];
+      for (const b of built) { const p = clubPlan(b.sport, b.draft.season); if (p.wait) { clubWait(b.draft, b.sport, true); waits.push(b.sport); } }
       // one team, one look in every sport: yours as you named it, every bot team one name that fits any sport
       const base = built[0].draft.teams;
       for (const b of built) b.draft.teams.forEach((t, i) => {
@@ -1567,7 +1607,7 @@
       if (!r || r.error) return;
       // in season: players valued and box scores in, as the league's own page has them (no second read of the league)
       const o = r.league ? await X().open(m.id, r).catch(() => null) : null;
-      hub.lgs[m.id] = Object.assign(o || { id: m.id, name: r.name, sport: r.sport, L: r.league || null, ctx: null }, { D: r.draft || null });
+      hub.lgs[m.id] = Object.assign(o || { id: m.id, name: r.name, sport: r.sport, L: r.league || null, ctx: null }, { D: r.draft || null, version: r.version });
     }));
     hub.loading = false; hub.done = true;
     if (clubV && clubV.id === v.id) hubDraw();
@@ -1701,26 +1741,27 @@
     const G = G0(), Z = window.FK.season, now = Date.now(), WK = 6048e5, lgs = clubLgs(v), spans = [];
     const rows = lgs.map((m) => {
       const o = lgOf(m), L = o && o.L, D = o && o.D, s = (D && D.season) || {};
-      let start = null, regEnd = null, end = null, deadline = null, est = false, draft = "";
+      let start = null, regEnd = null, end = null, deadline = null, est = false, draft = "", choice = null;
       if (L && G) {
         const total = G.totalWeeks(L), weeks = L.settings.weeks || total;
         start = G.weekStart(L, 1); regEnd = G.weekStart(L, weeks) + WK; end = G.weekStart(L, total) + WK;
         if (L.settings.deadline && L.settings.trades !== false) deadline = G.weekStart(L, L.settings.deadline) + WK;
         draft = D && D.done ? `Drafted ${dayFmt(D.done)}` : "Drafted";
       } else if (D) {
-        draft = D.phase === "live" ? "Drafting now" : D.startAt ? `Draft ${dayFmt(D.startAt, { weekday: "short" })}` : "No draft time set";
-        if (Z && Z.startAfter) {
-          // if it drafted today: the season the league's settings would make (what fantasy-kit/season.js begin does)
-          est = true; start = Z.startAfter(now, m.sport);
-          const weeks = s.weeks || 14, po = s.playoffTeams ? Math.ceil(Math.log2(Math.max(2, s.playoffTeams))) * (s.playoffLegs === "2" ? 2 : 1) : 0;
-          regEnd = start + weeks * WK; end = regEnd + po * WK;
-          if (s.deadline) deadline = start + s.deadline * WK;
-        }
+        const plan = clubPlan(m.sport, s, now), po = poWeeks(s);
+        draft = D.phase === "live" ? "Drafting now" : D.startAt ? `Draft ${new Date(D.startAt).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: new Date(D.startAt).getFullYear() !== new Date(now).getFullYear() ? "numeric" : undefined, hour: "numeric", minute: "2-digit" }).replace(":00", "")}` : "No draft time set";
+        // a draft set for a time plays from the week after it; one with no time, as if it drafted today
+        est = !D.startAt; start = weekAfter(D.startAt ? D.startAt + 3 * 36e5 : now, m.sport);
+        regEnd = start + (s.weeks || 14) * WK; end = regEnd + po * WK;
+        if (s.deadline) deadline = start + s.deadline * WK;
+        if (D.phase === "setup") choice = s.waitFor && D.startAt ? { k: "nowait", label: "Draft now instead", note: `Waits for the ${s.waitFor} season.` }
+          : plan.wait ? { k: "wait", label: `Wait for the ${plan.label} season`, note: plan.leftNow == null ? "Out of season now, so its scores would be simulated." : `Only ${plan.leftNow} regular-season week${plan.leftNow === 1 ? "" : "s"} left in the real season.`, warn: true }
+          : null;
       }
       if (start) spans.push([start, end]);
       // a league drafted out of its real season plays on simulated scores (fantasy-kit/season.js realCovers)
       const real = L ? !!L.settings.real : start ? !!(S.seasonOn && S.seasonOn(m.sport, new Date(start))) : null;
-      return { m, start, regEnd, end, deadline, est, draft, real, weeks: L ? L.settings.weeks : s.weeks };
+      return { m, start, regEnd, end, deadline, est, draft, real, choice, weeks: L ? L.settings.weeks : s.weeks };
     });
     const lo = Math.min(now, ...spans.map((x) => x[0])), hi = Math.max(now + WK, ...spans.map((x) => x[1]));
     const pct = (t) => Math.max(0, Math.min(100, ((t - lo) / Math.max(1, hi - lo)) * 100)).toFixed(2);
@@ -1730,7 +1771,7 @@
     return `<div class="card cl-tl"><div class="hd"><h2>Schedule</h2><span class="ps">Regular season, playoffs (lighter) and each trade deadline (tick).</span></div>
       <div class="tl"><div class="tl-m">${months.map((t) => `<span style="left:${pct(t)}%">${esc(new Date(t).toLocaleDateString("en-US", { month: "short" }))}</span>`).join("")}<i class="tl-now" style="left:${pct(now)}%" title="Today"></i></div>
       ${rows.map((r) => `<div class="tl-r"><a class="tl-n" href="/fantasy/league/?id=${esc(r.m.id)}">${icon(r.m.sport, "sp-ic")}<b>${esc(sportShort(r.m.sport))}</b></a><div class="tl-t">${bar(r)}</div></div>`).join("")}</div>
-      <ul class="tl-list">${rows.map((r) => `<li>${icon(r.m.sport, "sp-ic")}<span><b>${esc(sportShort(r.m.sport))}</b> <span class="ps">${esc(r.draft)}</span><br><small>${esc(line(r)) || "Dates show once it drafts."}</small></span></li>`).join("")}</ul></div>`;
+      <ul class="tl-list">${rows.map((r) => `<li>${icon(r.m.sport, "sp-ic")}<span class="tl-li"><b>${esc(sportShort(r.m.sport))}</b> <span class="ps">${esc(r.draft)}</span><br><small>${esc(line(r)) || "Dates show once it drafts."}</small>${r.choice ? `<span class="tl-ch${r.choice.warn ? " warn" : ""}">${esc(r.choice.note)}${v.commish ? ` <button type="button" class="btn sm${r.choice.warn ? " go" : ""}" data-ca="${r.choice.k}" data-lg="${esc(r.m.id)}">${esc(r.choice.label)}</button>` : ""}</span>` : ""}</span></li>`).join("")}</ul></div>`;
   }
 
   // ---- your team's look, the same in every sport ----
@@ -1809,6 +1850,16 @@
       return;
     }
     if (!v.commish) return;
+    // a sport waits for its next real season (its draft set for the evening before it starts), or drafts now after all
+    if (k === "wait" || k === "nowait") {
+      const m = (v.leagues || []).find((x) => x.id === el.dataset.lg), o = m && lgOf(m);
+      if (!o || !o.D || o.L || o.D.phase !== "setup") return bad({ error: "That sport has started drafting, so its dates are set." });
+      const D = JSON.parse(JSON.stringify(o.D)), p = clubWait(D, m.sport, k === "wait");
+      el.disabled = true;
+      const r = await call("fk_save", { p_id: m.id, p_version: o.version, p_draft: D, p_league: null, p_events: [] });
+      if (!r || r.error) { el.disabled = false; return bad(r && r.error === "stale" ? { error: "Someone changed that league just now. Try again." } : r); }
+      return again(k === "wait" ? `${sportShort(m.sport)} waits for the ${p.label} season. Its draft is set for ${new Date(p.draftAt).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}, and the commissioner can move it from its draft room.` : `${sportShort(m.sport)} drafts whenever you start it.`);
+    }
     // every bot team gets one name in every sport (a name that fits any sport, by team number)
     if (k === "botnames") {
       const { rows } = hubRows(v), bots = rows.filter((r) => !r.manager).sort((a, b) => a.t - b.t);

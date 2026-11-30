@@ -55,7 +55,12 @@ test("Start a league offers All sports; its form makes a league per sport, same 
     assert.equal(m.p_manager, "Dave");
     assert.equal(m.p_draft.teams.length, 8, m.p_sport + " has the same number of teams");
     assert.ok(m.p_draft.season && m.p_draft.order && m.p_draft.order.length > 8, m.p_sport + " is a whole league: a draft order and a season");
+    // a sport that's out of season waits for its next real season: its draft is set for then
+    const S = require("../fantasy-kit/sports.js"), d = new Date(); d.setUTCHours(13, 0, 0, 0); do d.setUTCDate(d.getUTCDate() + 1); while (d.getUTCDay() !== 1);
+    if (!S.seasonOn(m.p_sport, d)) assert.ok(m.p_draft.startAt > Date.now() && m.p_draft.season.waitFor, m.p_sport + " waits for its season");
+    if (m.p_draft.startAt) assert.ok(S.seasonOn(m.p_sport, new Date(m.p_draft.startAt + 3 * 864e5)), m.p_sport + " drafts just before its first real week");
   }
+  assert.deepEqual(JSON.parse(JSON.stringify(made.map((m) => m.p_draft.teams.map((t) => t.name).slice(1)))), made.map(() => ["Overtime", "Comeback Kids", "Home Field", "Sudden Death", "Clutch Gene", "Box Seats", "Bench Mob"]), "every bot team has one name in every sport");
   assert.deepEqual(Array.from(p.calls.find((c) => c[0] === "fk_club_make")[1].p_leagues), ["N1", "N2", "N3"]);
   assert.equal(p.calls.find((c) => c[0] === "fk_club_make")[1].p_name, "The Decathlon");
   assert.deepEqual(p.errs.filter((e) => !/navigation/i.test(e)), []);
@@ -299,4 +304,35 @@ test("All sports is a choice in Start a league's sport row, not a button of its 
   await q.until(() => q.d.querySelector("#club-new"));
   assert.ok(q.d.querySelector("#club-new"));
   q.w.close();
+});
+
+test("Schedule: a sport that's out of season offers to wait for its next real season, and saves its draft for then", async () => {
+  const S = require("../fantasy-kit/sports.js");
+  // a sport that's out of season this week, whenever the test runs
+  const nextMon = (() => { const d = new Date(); d.setUTCHours(13, 0, 0, 0); do d.setUTCDate(d.getUTCDate() + 1); while (d.getUTCDay() !== 1); return d; })();
+  const k = ["mlb", "nba", "nhl", "nfl"].find((x) => !S.seasonOn(x, nextMon));
+  const draft = { phase: "setup", teams: [0, 1, 2].map((i) => ({ id: i, name: "T" + i })), board: [], order: [], season: { format: "h2h", weeks: 14, deadline: 11, playoffTeams: 2 } };
+  const club = Object.assign({}, CLUB, { leagues: [CLUB.leagues[0], { id: "X", name: "The Decathlon " + k.toUpperCase(), sport: k, phase: "setup", card: { teams: 3, claimed: 3 }, seats: CLUB.leagues[0].seats }] });
+  const saves = [];
+  const p = await boot("?club=CLUB1#dates", (fn, a) => {
+    if (fn === "fk_club") return club;
+    if (fn === "fk_club_trades") return { ok: true, trades: [] };
+    if (fn === "fk_view" && a.p_id === "X") return { name: "X", sport: k, version: 3, draft: JSON.parse(JSON.stringify(draft)), league: null };
+    if (fn === "fk_save") { saves.push(a); return { ok: true, version: 4 }; }
+    return fn === "fk_profile_me" ? { ok: true, name: "Dave" } : [];
+  }, ["league.js", "season.js"]);
+  await p.until(() => p.d.querySelector('[data-ca="wait"][data-lg="X"]'), 8000);
+  assert.match(p.text(p.d.querySelector(".tl-list")), /Out of season now, so its scores would be simulated/);
+  p.d.querySelector('[data-ca="wait"][data-lg="X"]').click();
+  await p.until(() => saves.length === 1);
+  const d = saves[0].p_draft, start = S.seasonStart(k, Date.now());
+  assert.equal(saves[0].p_version, 3);
+  assert.ok(d.startAt > Date.now() && d.startAt < start + 10 * 864e5, "the draft is set for when the next season starts");
+  assert.ok(S.seasonOn(k, new Date(d.startAt + 3 * 864e5)), "its first week is inside the real season");
+  assert.ok(d.season.weeks > 14 || k === "nfl", "sized to the whole season");
+  assert.equal(d.season.deadline, d.season.weeks - 3);
+  assert.match(d.season.waitFor, /^20\d\d/);
+  await p.until(() => /waits for the/.test(p.text()));
+  await pause(100);
+  p.w.close();
 });

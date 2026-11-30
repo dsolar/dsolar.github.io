@@ -113,7 +113,10 @@
     const thisWeek = day ? false : lastKick != null ? lastKick < cur + 7 * DAY : s.when === "now" && !["mlb", "nhl"].includes(sport.key) && cur + 7 * DAY - at >= MIN_LEFT;
     const start = day ? at : thisWeek ? cur : startAfter(at, sport.key);
     // o.real: a weeks file (real scoring if its box scores reach the league's start) or true
-    if (o.real && (o.real === true || realCovers(o.real, start))) settings.real = true;
+    // A league drafted before its real season begins (baseball in March, football in August) starts while the weeks file
+    // still holds last season, so it can't vouch for the start. If the start falls inside the sport's real season, it is
+    // scored on real games anyway: its weeks wait for box scores until the file catches up.
+    if (o.real && (o.real === true || realCovers(o.real, start) || (!day && !s.oneWeek && S && S.seasonOn && S.seasonOn(sport.key, new Date(start))))) settings.real = true;
     // a showdown: one game's two teams, a captain who counts half again, and free agency with no waiting
     const sd = s.showdown;
     if (sd) Object.assign(settings, { pool: sd.teams.slice(), mult: { CPT: 1.5 }, waiverDays: 0, gameLock: "off", showdown: { id: sd.id, label: sd.label, at: sd.at, week: sd.week } });
