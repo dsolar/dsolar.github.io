@@ -1905,6 +1905,13 @@
       const good = Math.pow(Math.min(1, Math.max(0, v - 1) / 40), 0.8);
       const mid = gl() ? have * Math.max(0.01, Math.min(1, v / 45) * (0.06 + 0.8 * late * late)) : s.faab * (0.02 + 0.28 * good) * Math.sqrt(Math.max(0.3, left / total));
       const cl = (x) => Math.max(min, Math.min(have, Math.round(x)));
+      // a rental league: what he's worth for the rest of the season, paid only for the deal each price buys (the bots'
+      // own sums, draft.js rentalTop). Strong is the most that's worth paying: it stops short of a line not worth crossing
+      if (s.rental) {
+        const full = v * (s.faab / ((L().draft && L().draft.auction && L().draft.auction.budget) || 200)) * (left / total);
+        const top = Math.max(min, F.rentalTop(s.rental, full, left, have));
+        return { lo: cl(top * 0.5), mid: cl(top * 0.8), hi: cl(top), have, min };
+      }
       return { lo: cl(mid * 0.6), mid: cl(mid), hi: cl(Math.max(mid * 1.6, mid + 2)), have, min };
     }
     // The last few winning bids in this league, the same position first, so a bid has something to go on.

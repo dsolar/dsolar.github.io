@@ -243,3 +243,41 @@ test('a whole season runs with bots: deals end, stars come back, and the books b
     assert.ok(L.rosters.some((r) => r.includes(pid)), 'every open deal is on a roster');
   }
 });
+
+test('bots save a scarce rental\'s starts unless they look beaten without him, and spend them all in the playoffs', () => {
+  const { L, ctx } = league({ seed: 13 });
+  const wk = L.week;
+  let checked = 0;
+  for (const t of L.teams) {
+    const sit = G.rentalSits(L, ctx, t.id, wk);
+    for (const pid of sit) {
+      const lf = G.leaseLeft(L, pid, wk);
+      assert.ok(lf && lf.starts < (lf.weeks != null ? lf.weeks : G.totalWeeks(L) - wk + 1), 'only a scarce rental sits');
+      checked++;
+    }
+  }
+  assert.ok(checked > 0, 'some bot has a start to save in week 1');
+  // the bench decision lands in the default lineup
+  G.rentalBench(L, ctx, wk);
+  for (const [t, sit] of Object.entries(L.rentSit[wk])) for (const pid of sit) assert.ok(!G.lineupFor(L, ctx, +t, wk).includes(pid), 'a saved rental is on the bench');
+  // a manager's lineup is his own
+  assert.equal(L.rentSit[wk][0] === undefined || L.teams[0].owner == null, true);
+  // playoff weeks: nobody sits
+  for (const t of L.teams) assert.deepEqual(G.rentalSits(L, ctx, t.id, L.settings.weeks + 1), []);
+});
+
+test('over a season, bots keep benching spare rental starts and still field full lineups', () => {
+  const { L, ctx } = league({ seed: 17 });
+  let sat = 0, holes = 0;
+  // simulated weeks: bots decide late in the week, just before it closes; the closed week keeps its lineups
+  for (let w = 1; w <= L.settings.weeks; w++) {
+    Z.catchUp(L, ctx, G.weekStart(L, w + 1) + 1);
+    for (const [t, ids] of Object.entries((L.rentSit && L.rentSit[w]) || {})) {
+      sat += ids.length;
+      for (const id of ids) assert.ok(!L.lineups[w][t].includes(id), 'a saved rental sat that week');
+      holes += L.lineups[w][t].filter((x) => !x).length;
+    }
+  }
+  assert.ok(sat > 0, 'bots saved some starts');
+  assert.equal(holes, 0, 'never by leaving a slot empty');
+});

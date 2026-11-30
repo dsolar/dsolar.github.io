@@ -578,7 +578,8 @@
     if (L.settings.bestBall && w >= L.week) return projectedBest(L, ctx, teamId);
     const ros = L.rosters[teamId], ir = held(L, teamId);
     if (saved) return saved.map((id) => (id && ros.includes(id) && !ir.includes(id) ? id : null));
-    return weighted(L, ctx, fillLineup(L, ctx, teamId).map((p) => (p ? p.id : null)));
+    const sit = L.rentSit && L.rentSit[w] && L.rentSit[w][teamId];
+    return weighted(L, ctx, fillLineup(L, ctx, teamId, sit && sit.length ? new Set(sit) : null).map((p) => (p ? p.id : null)));
   }
   function setLineup(L, ctx, teamId, w, slots, now, d) {
     if (L.settings.bestBall) return { ok: false, why: "Best ball sets your lineup for you" };
@@ -655,11 +656,12 @@
     return out;
   }
   // The best lineup of healthy players, with any slot still open filled by a hurt player who fits (better than empty).
-  function fillLineup(L, ctx, teamId) {
+  // skip: players to leave on the bench (a bot saving a rental's starts)
+  function fillLineup(L, ctx, teamId, skip) {
     const slots = L.settings.lineup, ir = held(L, teamId);
-    const first = F.assign(ctx.sport, healthy(L, ctx, teamId), slots, limitOf(L));
+    const first = F.assign(ctx.sport, healthy(L, ctx, teamId).filter((p) => !(skip && skip.has(p.id))), slots, limitOf(L));
     const used = new Set(first.filter(Boolean).map((p) => p.id));
-    const hurt = L.rosters[teamId].filter((id) => !ir.includes(id) && !used.has(id)).map((id) => ctx.byId[id]).filter(Boolean).sort((a, b) => (b.v || 0) - (a.v || 0));
+    const hurt = L.rosters[teamId].filter((id) => !ir.includes(id) && !used.has(id) && !(skip && skip.has(id))).map((id) => ctx.byId[id]).filter(Boolean).sort((a, b) => (b.v || 0) - (a.v || 0));
     for (let i = 0; i < slots.length; i++) {
       if (first[i]) continue;
       const k = hurt.findIndex((p) => S.fits(ctx.sport, p, slots[i]) && !confCheck(L, ctx, first.map((x) => x && x.id).concat([p.id])));
@@ -2625,6 +2627,36 @@
   const rebidBlocked = (L, team, pid, now) => { const b = rentalOn(L) && L.noRebid && L.noRebid[pid]; return !!b && b.team === team && now <= b.until; };
   // a free agent who can only be claimed, not added: on waivers, or back from a rental
   const needsClaim = (L, pid, now) => onWaivers(L, pid, now) || !!(L.leased && L.leased[pid]);
+  /* A bot's rental lineup: the way that played best in the season simulations. A rental with fewer starts left than
+     weeks left on his clock (or in the season) is scarce. Week to week the bot benches its scarce rentals, the
+     scarcest first, as long as its lineup without them still projects ahead of the team it plays; one it needs to
+     win plays. As the weeks run down a rental stops being scarce and plays. In the playoffs, and with no game that week, every start goes. Returns the
+     players to sit this week (league.js keeps them in L.rentSit[w][team], read by lineupFor). */
+  function rentalSits(L, ctx, teamId, w) {
+    if (!rentalOn(L) || w > L.settings.weeks) return [];
+    const best = fillLineup(L, ctx, teamId).filter(Boolean);
+    const left = totalWeeks(L) - w + 1;
+    const scarce = best.filter((p) => { const lf = leaseLeft(L, p.id, w); return lf && lf.starts < (lf.weeks != null ? lf.weeks : left); });
+    if (!scarce.length) return [];
+    const opp = dealOpponent(L, teamId, w);
+    if (opp == null) return [];
+    const val = (ps) => sum(ps.map((p) => Math.max(0, p.v || 0)));
+    const them = val(lineupFor(L, ctx, opp, w).map((id) => ctx.byId[id]).filter(Boolean));
+    // the scarcest first (fewest starts for the weeks he has left), one at a time, while it still projects ahead
+    const ratio = (p) => { const lf = leaseLeft(L, p.id, w); return lf.starts / Math.max(1, lf.weeks != null ? lf.weeks : left); };
+    const sit = new Set(), empty = (lu) => lu.filter((x) => !x).length, base = empty(fillLineup(L, ctx, teamId));
+    for (const p of scarce.slice().sort((a, b) => ratio(a) - ratio(b))) {
+      sit.add(p.id);
+      const lu = fillLineup(L, ctx, teamId, sit);
+      if (empty(lu) > base || val(lu.filter(Boolean)) < them) sit.delete(p.id);   // never an empty slot for it
+    }
+    return [...sit];
+  }
+  function rentalBench(L, ctx, w) {
+    if (!rentalOn(L)) return;
+    L.rentSit = { [w]: {} };
+    for (const t of L.teams) if (!t.owner && isAlive(L, t.id)) { const sit = rentalSits(L, ctx, t.id, w); if (sit.length) L.rentSit[w][t.id] = sit; }
+  }
   // The end of week w: count the starts, and let the deals that are done go back on waivers.
   function leaseWeek(L, ctx, w, now) {
     if (!rentalOn(L) || !L.leases) return 0;
@@ -3191,6 +3223,8 @@
       if (r() < 0.35 && L.settings.waivers === "faab" && t.faab > 0) claim(L, ctx, t.id, p.id, worst.id, Math.min(t.faab, Math.round(r() * 12)), now);
       else addDrop(L, ctx, t.id, p.id, worst.id, now);
     }
+    // rental bots save the starts they can spare this week
+    rentalBench(L, ctx, L.week);
     if (r() < 0.3 && L.settings.trades !== false) {
       const bots = L.teams.filter((t) => !t.owner && isAlive(L, t.id));
       if (bots.length >= 2) {
@@ -3274,7 +3308,7 @@
     if (L.settings.playoffTie === "h2h") { const h = h2h(L, m.a, m.b); if (h < 0) return m.b; if (h > 0) return m.a; }
     const seeds = seedOrder(L); return seeds.indexOf(m.a) <= seeds.indexOf(m.b) ? m.a : m.b;
   }
-  return { rentalOk, rentalOn, lease, leaseOf, leaseLeft, leaseWeek, rebidBlocked, needsClaim, payroll, capRoom, sitting, graduated, prospectUpkeep, daily, dayIdx, dayNow, dayLines, hasDays, dailyLines, dailyPlayerLine, playoffWinner, recap, takerOf, openRaids, protectOf, kingOf, hungover, pyoTurn, pyoOptions, pyoPick, pyoAuto, runPyo, pyoLast, PYO_HOURS, realPts, commishVeto, reorderWaivers, seasonPickups, seasonPickupsLeft, vampireFill, vampireOf, openBite, biteCheck, bite, autoBite, runBites, skipBite, vampireFirst, summary, records, taxiOf, held, taxiSlots, taxiEligible, toTaxi, promote, stashRookies, DEFAULTS, WEEK, realWeek, canFinish, lineupLocked, isRoto, rotoLive, rotoStandings, isTotal, totalLive, totalStandings, flat, pickups, pickupsLeft, create, roundRobin, context, refresh, maxRoster, totalWeeks, weekStart, lineupFor, setLineup, move, scoring, playerWeek, teamWeek, projection, compare, matchups, winProb,
+  return { rentalOk, rentalOn, rentalSits, rentalBench, lease, leaseOf, leaseLeft, leaseWeek, rebidBlocked, needsClaim, payroll, capRoom, sitting, graduated, prospectUpkeep, daily, dayIdx, dayNow, dayLines, hasDays, dailyLines, dailyPlayerLine, playoffWinner, recap, takerOf, openRaids, protectOf, kingOf, hungover, pyoTurn, pyoOptions, pyoPick, pyoAuto, runPyo, pyoLast, PYO_HOURS, realPts, commishVeto, reorderWaivers, seasonPickups, seasonPickupsLeft, vampireFill, vampireOf, openBite, biteCheck, bite, autoBite, runBites, skipBite, vampireFirst, summary, records, taxiOf, held, taxiSlots, taxiEligible, toTaxi, promote, stashRookies, DEFAULTS, WEEK, realWeek, canFinish, lineupLocked, isRoto, rotoLive, rotoStandings, isTotal, totalLive, totalStandings, flat, pickups, pickupsLeft, create, roundRobin, context, refresh, maxRoster, totalWeeks, weekStart, lineupFor, setLineup, move, scoring, playerWeek, teamWeek, projection, compare, matchups, winProb,
     finishWeek, playoffOdds, badges, BADGES, matchupRanks, matchupOf, slotMult, setKicks, isLocked, freezeLineups, autoStart, setAutoStart, bestLineup, lockedStarter, projectCats, projectLine, catOdds, gamesLeft, plays, formOf, hot, standings, outlook, playoffGames, bracket, playoffPlan, roundOf, postseason, finish, seedOrder, medianOf, DIV_NAMES, blockOf, setBlock, blockNote, setRules, commishMove, reverseTrade, editTeam, setWaiverOrder, setDivisions, offseason, pickYear, pickSlot, pickProspect, pickRounds, pickOwner, picksOf, pickLabel, pickValue, overLimit, cutDown, power, onWaivers, canRoster, addDrop, claim, cancelClaim, moveClaim, myClaims, runWaivers, pValue, sideValue, keeperMarket, tradeCheck, dropsNeeded, propose, respond, cancelTrade, botsAct, rivalCheck, rivalsOf, draftLottery,
     voters, vetoesNeeded, vote, finalize, execute, botAnswer, botsAnswer, botWeek, tick, log,
     halfOf, halvesOk, HALF_NAMES, weekFrac, joined, effFrac, bank, chaseOn, decideChase, ladderSeed, ladderSeeding: seeding, waiverPrice, waiverClear, nextWeekClear, waiverDays, clearAt, gameLockOn, lockPlayed, runDue, waiverWhen, fillLineup, offerEnds, closeSeason, IR_OK, irEligible, irSlots, toIR, activate, irBlocked, GUILLOTINE, isGuillotine, isAlive, block, chopOdds, chop, champion, survival, dealOffer, dealTake, dealPass, dealsLeft, dealDue, dealTaken, runDeals, ladderTargets, ladderChallenge, ladderRung, ladderBooked, ladderDone, splitOk, splitOn, splitNames, applySplit, waiverRunAt, botBids, bestBallIds };
