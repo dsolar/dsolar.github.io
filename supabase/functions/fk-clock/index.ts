@@ -216,7 +216,7 @@ async function advance(FK: any, token: string, l: any, one: boolean) {
         changed = Z.catchUp(L, G.context(L, players, sport, hooks), now) || kicked;
       }
       if (!changed) return out;
-      const events = Z.events(base, { draft: D, league: L }, { name: l.name, url: `https://davidsolar.dev/fantasy/league/?id=${encodeURIComponent(l.id)}`, seats: l.seats, me: null, byId, now });
+      const events = Z.events(base, { draft: D, league: L }, { name: l.name, url: l.slug ? `https://davidsolar.dev/fantasy/${encodeURIComponent(l.slug)}` : `https://davidsolar.dev/fantasy/league/?id=${encodeURIComponent(l.id)}`, seats: l.seats, me: null, byId, now });
       const r = await rpc("fk_clock_save", { p_token: token, p_id: l.id, p_version: l.version, p_draft: base.league ? null : D, p_league: L, p_events: events });
       Object.assign(out, { saved: !!r.ok, error: r.error, emails: events.length });
   } catch (e) { out.error = String((e as Error).message || e); }
