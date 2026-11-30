@@ -3828,3 +3828,23 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .stsel{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}.stsel .pill-sel{width:auto;min-height:36px;font-size:13px}
 .dg-team b,.dg-team em,.dg-name b,.dg-name small,.dg-last b,.dg-id{min-width:0;max-width:100%}
 .tv-x .tv-vsel{width:auto;max-width:280px;min-height:32px;padding:4px 10px;font-size:13px;appearance:auto;background:rgba(0,0,0,.5);color:#fff}.tv-x .tv-vsel option{color:#111}
+/* the pick screen before the draft (keepers) and after it (recaps) */
+.dg-keep .dg-main,.dg-recap .dg-main{grid-template-rows:auto minmax(0,1fr) auto}
+.dg-klist{position:relative;list-style:none;margin:0;padding:0;display:grid;gap:clamp(8px,1.4vh,20px);align-content:center}
+.dg-klist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(12px,1.2vw,26px);padding:clamp(8px,1.4vh,18px) clamp(12px,1.2vw,24px);border-radius:clamp(10px,1vw,18px);background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1)}
+.dg-klist .pav{width:clamp(48px,min(9vh,5vw),110px);height:clamp(48px,min(9vh,5vw),110px)}
+.dg-klist li>span{display:grid;min-width:0;line-height:1.1}
+.dg-klist b{font:900 clamp(22px,min(4.6vh,2.7vw),60px) var(--f-cond);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg-klist em{font-style:normal;font-size:clamp(13px,min(2.2vh,1.3vw),28px);color:rgba(255,255,255,.7)}
+.dg-klist i{font:800 clamp(14px,min(2.6vh,1.5vw),32px) var(--f-cond);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);white-space:nowrap}
+.dg-klist.many{grid-template-columns:repeat(2,minmax(0,1fr))}.dg-klist.many b{font-size:clamp(18px,min(3.4vh,2vw),44px)}
+.dg-best span{opacity:.45}.dg-best span.on{opacity:1}
+.dg-haul{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,13vw,280px),1fr));gap:clamp(6px,.8vw,14px);align-content:start;overflow:hidden}
+.dg-haul li{display:grid;padding:clamp(6px,1vh,12px) clamp(8px,.8vw,14px);border-radius:clamp(8px,.8vw,14px);background:rgba(0,0,0,.4);border-left:4px solid var(--pc,#888);line-height:1.15;min-width:0}
+.dg-haul li.kept{background:rgba(255,255,255,.08)}
+.dg-haul small{font:800 clamp(10px,min(1.5vh,.85vw),17px) var(--f-cond);letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.dg-haul b{font:850 clamp(14px,min(2.4vh,1.35vw),30px) var(--f-cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg-haul em{font-style:normal;font-size:clamp(11px,min(1.7vh,.95vw),20px);color:rgba(255,255,255,.65)}
+.dg-x{margin:0;display:grid;line-height:1.15}.dg-x b{font:900 clamp(20px,min(3.8vh,2.2vw),48px) var(--f-cond);text-transform:uppercase}.dg-x em{font-style:normal;font-size:clamp(12px,min(2vh,1.15vw),24px);color:rgba(255,255,255,.7)}
+.dg-recap .dg-slot b{font-size:clamp(30px,min(6.5vh,4vw),84px)}
+.dg-keep .dg-best .av{width:clamp(28px,min(5vh,3vw),56px);height:clamp(28px,min(5vh,3vw),56px)}.dg-keep .dg-best span.on .av{box-shadow:0 0 0 3px #fff}
