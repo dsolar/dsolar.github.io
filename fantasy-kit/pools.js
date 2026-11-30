@@ -28,7 +28,7 @@
   // ESPN parks a kickoff it hasn't timed yet at midnight Eastern: show the day and "time TBA" then
   const tbaTime = (t) => /^(00|24):00$/.test(new Date(t).toLocaleTimeString("en-GB", Object.assign({ hour: "2-digit", minute: "2-digit" }, ET)));
   const tipTime = (t) => tbaTime(t) ? new Date(t).toLocaleDateString("en-US", Object.assign({ weekday: "short" }, ET)) + ", time TBA" : new Date(t).toLocaleString("en-US", Object.assign({ weekday: "short", hour: "numeric", minute: "2-digit" }, ET)).replace(":00 ", " ");
-  const st = { user: C.user(), code: (params.get("p") || params.get("join") || "").toUpperCase(), make: params.get("make"), board: null, teams: {}, tab: "picks", sel: null, mine: null, msg: "", busy: false, open: {} };
+  const st = { user: C.user(), code: (params.get("p") || params.get("join") || "").toUpperCase(), make: params.get("make"), board: null, teams: {}, tab: params.get("tab") === "settings" ? "settings" : "picks", sel: null, mine: null, msg: "", busy: false, open: {} };
 
   // ---------- theme (the masthead's Dark/Light button) ----------
   const dark = () => document.documentElement.dataset.theme === "dark";
@@ -205,12 +205,8 @@
   };
   /* The season's dates, Eastern. Each game is "live" from open to end, and the list puts live games first, then the
      rest by when they open. Roll these forward each summer. */
-  const CAL = {
-    nflWeek1: "2026-09-10", nbaTip: "2026-10-20", nbaEnd: "2027-04-11", bowlsSet: "2026-12-06", bowls: "2026-12-15", cfpR1: "2026-12-18", nflField: "2027-01-10", wildCard: "2027-01-16",
-    cfpTitle: "2027-01-25", oscarNoms: "2027-01-21", superBowl: "2027-02-14", selection: "2027-03-14", oscars: "2027-03-14", mmTitle: "2027-04-05",
-  };
-  const day0 = (d) => Date.parse(d + "T05:00:00Z");
-  const shortDate = (d) => new Date(day0(d) + 12 * 3600e3).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
+  // the season's dates and Up next live in pools-core.js, shared with the reminder job
+  const { CAL, day0, shortDate } = P;
   const GAMES = [
     { sport: "NFL", key: "pickem", name: "Pick'em", tag: "Every game against the spread. One board for everyone, plus private groups.", facts: ["Every game", "Against the spread", "Groups"], live: "Live now", href: "/pickem/", cta: "Make this week's picks", open: CAL.nflWeek1, end: CAL.nflField },
     { sport: "NFL", key: "nfl", name: "Survivor", tag: "One team a week to win. Lose and you're out.", facts: ["1 team a week", "Each team once", "Through week 18"], live: "Live now", open: CAL.nflWeek1, end: CAL.nflField },
@@ -239,18 +235,7 @@
     { k: "osc", sport: "Oscars", name: "The Oscars", bar: "Oscars", blurb: "A ballot for every category on Hollywood's big night.", dates: [[CAL.oscarNoms, "Nominations"], [CAL.oscars, "The show"]] },
   ];
   const sportKeyOf = (kind) => (SPORTS_P.find((x) => x.sport === SPORT[kind]) || SPORTS_P[0]).k;
-  /* Up next: the one game to set up now, by the calendar (from the day shown up to, not including, the day it ends).
-     Each is a game in GAMES; the text says why now. Roll forward with CAL each summer. */
-  const UP_NEXT = [
-    { key: "bowls", from: "2026-11-15", until: CAL.bowlsSet, title: "Bowl pick'em", text: `Matchups come out ${shortDate(CAL.bowlsSet)} and the games start ${shortDate(CAL.bowls)}. Make your pool now so everyone's in before picks open.` },
-    { key: "bowls", from: CAL.bowlsSet, until: CAL.bowls, title: "Bowl pick'em", text: `The matchups are out and the first bowl kicks off ${shortDate(CAL.bowls)}. Get a pool going before it does.` },
-    { key: "cfpo", from: CAL.bowlsSet, until: CAL.cfpR1, title: "College Football Playoff bracket", text: `The 12-team bracket is set and locks at the first kickoff, ${shortDate(CAL.cfpR1)}. Get a pool going alongside your bowl pick'em.` },
-    { key: "nflpo", from: CAL.cfpR1, until: CAL.nflField, title: "NFL playoff bracket", text: `The field is set ${shortDate(CAL.nflField)} and brackets lock at the first Wild Card kickoff. Practice on the projected field until then.` },
-    { key: "nflpo", from: CAL.nflField, until: CAL.wildCard, title: "NFL playoff bracket", text: `The field is set. Brackets lock at the first Wild Card kickoff, ${shortDate(CAL.wildCard)} weekend.` },
-    { key: "props", from: CAL.wildCard, until: CAL.superBowl, title: "Super Bowl prop sheet", text: `Nineteen questions on the Super Bowl, ${shortDate(CAL.superBowl)}: the coin toss to the Gatorade. Make a sheet for your party; it locks at kickoff.` },
-    { key: "bracket", from: "2027-02-15", until: CAL.selection, title: "March Madness bracket", text: `The field comes out ${shortDate(CAL.selection)}. Start your pool now and practice on the projected bracket; brackets lock at the first Round of 64 tip.` },
-    { key: "oscars", from: "2027-02-15", until: "2027-03-15", title: "Oscars ballot", text: `The Oscars are ${shortDate(CAL.oscars)}. Make a ballot pool for your watch party: every category, and it locks when the show starts.` },
-  ];
+  const UP_NEXT = P.UP_NEXT;
   // the sport bar sticks just under the site's own sticky header, however tall that is on this screen
   function pinBar() {
     const top = document.querySelector(".fk-top"), h = top ? Math.max(0, Math.round(top.getBoundingClientRect().height + Math.min(0, top.getBoundingClientRect().top))) : 0;
@@ -320,7 +305,7 @@
     const others = b.members.length - 1;
     return `<section class="card pl-set pl-nextg"><div class="mod-h"><h2>Next game for this group</h2></div><div class="bd pl-setb">
       <p class="ps">Start another game for these people. ${others ? `${others === 1 ? "The other member gets" : `All ${others} other members get`} an invite to join with one tap, by email and on their Pools page.` : "Anyone who joins this pool later can find it here too."} Buy-in, payouts and past champions carry over.</p>
-      <form id="pl-spawn" class="pl-setf"><label>Game<select name="kind">${opts.map((g) => `<option value="${g.key}">${esc(kindName(g.key))}${have[g.key] ? " (started)" : ""}</option>`).join("")}</select></label>
+      <form id="pl-spawn" class="pl-setf"><label>Game<select name="kind">${opts.map((g) => `<option value="${g.key}"${params.get("next") === g.key ? " selected" : ""}>${esc(kindName(g.key))}${have[g.key] ? " (started)" : ""}</option>`).join("")}</select></label>
         <label>Name<input name="name" maxlength="40" value="${esc(p.name)}"></label>
         <button class="btn sm go">Start it and invite everyone</button></form></div></section>`;
   }
@@ -575,6 +560,7 @@
       ${p.kind === "squares" ? "" : `<form id="pl-money" class="pl-setf"><h3>Buy-in and payouts</h3><label>Buy-in per entry <small class="ps">optional, tracked only</small><input name="buyin" type="number" min="0" step="1" value="${ex.buyin || ""}" placeholder="$"></label>
         <fieldset class="pl-payf"><legend>Payout shares (%)</legend>${[0, 1, 2].map((i) => `<label>${P.ord(i + 1)}<input name="pay${i}" type="number" min="0" max="100" value="${(ex.payouts || [70, 30, 0])[i] || 0}"></label>`).join("")}</fieldset>
         <button class="btn sm">Save buy-in</button></form>`}
+      <label class="pl-remind"><input type="checkbox" data-nudge${ex.nudge === false ? "" : " checked"}><span><b>Tell me when it's time for the group's next game</b> <span class="ps">When a game opens on the calendar that this group hasn't started: an email, and an alert where alerts are on. At most once a week.</span></span></label>
       <label class="pl-remind"><input type="checkbox" data-closed${ex.closed ? " checked" : ""}><span><b>Close to new entries</b> <span class="ps">People already in stay in. The invite link stops working for anyone new.</span></span></label>
       <div class="pl-champf"><h3>Past champions</h3>${(ex.champs || []).length ? `<ul class="pl-mem">${ex.champs.map((c, i) => `<li><span class="ps num">${esc(c.year)}</span><b>${esc(c.name)}</b><button type="button" class="btn sm ghost" data-champrm="${i}">Remove</button></li>`).join("")}</ul>` : ""}
         <form id="pl-champ" class="pl-row"><label style="flex:0 0 90px;min-width:0">Year<input name="year" maxlength="9" placeholder="${new Date().getFullYear() - 1}"></label><label>Champion<input name="name" maxlength="40" placeholder="Name"></label><button class="btn sm">Add</button></form></div>
@@ -1932,6 +1918,7 @@
     if (t.hasAttribute("data-recap")) { const on = t.checked; C.rpc("mm_recap_set", { p_pool: st.code, p_on: on }).then(ok).then(() => { st.recap = on; st.msg = on ? "Weekly recap on. It comes Tuesday mornings." : "Weekly recap off."; render(); }).catch((e) => { t.checked = !on; fail(e); }); return; }
     if (t.hasAttribute("data-xfer")) { st.xfer = t.value || null; st.xferArm = false; render(); return; }
     if (t.hasAttribute("data-paid")) { const on = t.checked; C.rpc("mm_member_paid", { p_pool: st.code, p_user: t.dataset.paid, p_paid: on }).then(ok).then(load).then(render).catch((e) => { t.checked = !on; fail(e); }); return; }
+    if (t.hasAttribute("data-nudge")) { const on = t.checked; C.rpc("mm_pool_extra", { p_pool: st.code, p_set: { nudge: on } }).then(ok).then(() => { st.msg = on ? "You'll hear when it's time for the group's next game." : "No more next-game emails for this pool."; return load(); }).then(render).catch((e) => { t.checked = !on; fail(e); }); return; }
     if (t.hasAttribute("data-closed")) { const on = t.checked; C.rpc("mm_pool_extra", { p_pool: st.code, p_set: { closed: on } }).then(ok).then(() => { st.msg = on ? "Closed to new entries." : "Open to new entries."; return load(); }).then(render).catch((e) => { t.checked = !on; fail(e); }); return; }
     if (t.hasAttribute("data-sqname")) { st.sqName = t.value.trim(); st.sqOwn = true; render(); return; }
     if (t.hasAttribute("data-remind")) {

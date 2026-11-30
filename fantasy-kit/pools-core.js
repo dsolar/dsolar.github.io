@@ -1051,12 +1051,52 @@
     return { rows: rows, done: !!(title && title.final) };
   }
 
+  /* ---------- the pools calendar ----------
+     The season's key dates (CAL) and Up next (UP_NEXT): the one game to set up now, by the calendar. Both the Pools pages
+     (fantasy-kit/pools.js) and the reminder job (fk-clock poolNudges, which tells a group's owner it's time for the next
+     game) read them from here, so they always agree. Roll forward each summer.
+     FK.pools.upNextAt(now)  the Up next windows open at now (a time in ms), in order */
+  var CAL = {
+    nflWeek1: "2026-09-10", nbaTip: "2026-10-20", nbaEnd: "2027-04-11", bowlsSet: "2026-12-06", bowls: "2026-12-15", cfpR1: "2026-12-18", nflField: "2027-01-10", wildCard: "2027-01-16",
+    cfpTitle: "2027-01-25", oscarNoms: "2027-01-21", superBowl: "2027-02-14", selection: "2027-03-14", oscars: "2027-03-14", mmTitle: "2027-04-05",
+    // the 76-team tournament: 12 Opening Round games, then the Round of 64 (NCAA.com's 2027 schedule)
+    mmOpen: "2027-03-16", mmR64: "2027-03-18",
+    // next NFL season: expected, the Thursday after Labor Day. The league sets it in May: check it then.
+    nflNext: "2027-09-09",
+  };
+  function day0(d) { return Date.parse(d + "T05:00:00Z"); }
+  function shortDate(d) { return new Date(day0(d) + 12 * 3600e3).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }); }
+
+  /* Up next: the one game to set up now, by the calendar (from the day shown up to, not including, the day it ends).
+     Each is a game in GAMES; the text says why now. Roll forward with CAL each summer. */
+  var UP_NEXT = [
+    { key: "bowls", from: "2026-11-15", until: CAL.bowlsSet, title: "Bowl pick'em", text: "Matchups come out " + shortDate(CAL.bowlsSet) + " and the games start " + shortDate(CAL.bowls) + ". Make your pool now so everyone's in before picks open." },
+    { key: "bowls", from: CAL.bowlsSet, until: CAL.bowls, title: "Bowl pick'em", text: "The matchups are out and the first bowl kicks off " + shortDate(CAL.bowls) + ". Get a pool going before it does." },
+    { key: "cfpo", from: CAL.bowlsSet, until: CAL.cfpR1, title: "College Football Playoff bracket", text: "The 12-team bracket is set and locks at the first kickoff, " + shortDate(CAL.cfpR1) + ". Get a pool going alongside your bowl pick'em." },
+    { key: "nflpo", from: CAL.cfpR1, until: CAL.nflField, title: "NFL playoff bracket", text: "The field is set " + shortDate(CAL.nflField) + " and brackets lock at the first Wild Card kickoff. Practice on the projected field until then." },
+    { key: "nflpo", from: CAL.nflField, until: CAL.wildCard, title: "NFL playoff bracket", text: "The field is set. Brackets lock at the first Wild Card kickoff, " + shortDate(CAL.wildCard) + " weekend." },
+    { key: "props", from: CAL.wildCard, until: CAL.superBowl, title: "Super Bowl prop sheet", text: "Nineteen questions on the Super Bowl, " + shortDate(CAL.superBowl) + ": the coin toss to the Gatorade. Make a sheet for your party; it locks at kickoff." },
+    { key: "bracket", from: "2027-02-15", until: CAL.selection, title: "March Madness bracket", text: "The field comes out " + shortDate(CAL.selection) + ". Start your pool now and practice on the projected bracket; brackets lock at the first Round of 64 tip." },
+    // the field is out: the tournament games, until the first Round of 64 tip locks them
+    { key: "bracket", from: CAL.selection, until: CAL.mmR64, title: "March Madness bracket", text: "The field is out. The Opening Round starts " + shortDate(CAL.mmOpen) + ", and brackets lock at the first Round of 64 tip, " + shortDate(CAL.mmR64) + "." },
+    { key: "survivor", from: CAL.selection, until: CAL.mmR64, title: "March Madness survivor", text: "One team a day from the first round, " + shortDate(CAL.mmR64) + ", to the title game. Get everyone in before the first tip." },
+    { key: "five", from: CAL.selection, until: CAL.mmR64, title: "March Madness 5 teams", text: "Five teams whose seeds add up to 25, locked at the first Round of 64 tip, " + shortDate(CAL.mmR64) + "." },
+    { key: "mmff", from: CAL.selection, until: CAL.mmR64, title: "March Madness tournament fantasy", text: "A five-man lineup every round, each player once. The first round tips " + shortDate(CAL.mmR64) + "." },
+    // the next NFL season: the pools that run all year
+    { key: "nfl", from: "2027-08-01", until: CAL.nflNext, title: "NFL survivor", text: "The NFL season starts in early September. Get your survivor pool going before week 1." },
+    { key: "pickem", from: "2027-08-01", until: CAL.nflNext, title: "NFL pick'em", text: "Every game against the spread, all season. Start your group's pick'em before week 1 in early September." },
+    { key: "wins", from: "2027-08-01", until: CAL.nflNext, title: "NFL wins pool", text: "Draft real teams before week 1 in early September and ride their wins all season." },
+    { key: "oscars", from: "2027-02-15", until: "2027-03-15", title: "Oscars ballot", text: "The Oscars are " + shortDate(CAL.oscars) + ". Make a ballot pool for your watch party: every category, and it locks when the show starts." },
+  ];
+  function upNextAt(now) { return UP_NEXT.filter(function (x) { return now >= day0(x.from) && now < day0(x.until); }); }
+
   var api = { PTS: PTS, ROUNDS: ROUNDS, MIN_SEEDS: MIN_SEEDS, days: days, field: field, seedOf: seedOf, survivor: survivor, choices: choices, five: five, fiveCheck: fiveCheck, xPts: xPts, winProb: winProb, NFL_LAST: NFL_LAST, nflWeeks: nflWeeks, nfl: nfl, nflChoices: nflChoices, lineProb: lineProb, normCdf: normCdf,
     bowls: bowls, bowlsCheck: bowlsCheck, autoRank: autoRank, NFL_PTS: NFL_PTS, bracket: bracket, bracketPicks: bracketPicks, nflpo: nflpo, CFP_PTS: CFP_PTS, cfpRound: cfpRound, cfpBracket: cfpBracket, cfpPicks: cfpPicks, cfpo: cfpo, FF_SLOTS: FF_SLOTS, ffSlots: ffSlots, nflff: nflff, reach: reach, status: status, ord: ord, squares: squares, SQ_PERIODS: SQ_PERIODS, survPlan: survPlan, assign: assign, recap: recap,
     MM_PTS: MM_PTS, MM_FF: MM_FF, mmField: mmField, mmSlot: mmSlot, mmFeed: mmFeed, mmSlots: mmSlots, mmPick: mmPick, mmFill: mmFill, mmBracket: mmBracket,
     props: props, propsAnswer: propsAnswer, propsAuto: propsAuto, propsGame: propsGame, propsConf: propsConf,
     OSC_NOMS: OSC_NOMS, oscars: oscars, oscarsWin: oscarsWin,
-    MMFF_SLOTS: MMFF_SLOTS, mmffSlots: mmffSlots, MMFF_PTS: MMFF_PTS, MMFF_ROUND: MMFF_ROUND, mmffPoints: mmffPoints, mmff: mmff };
+    MMFF_SLOTS: MMFF_SLOTS, mmffSlots: mmffSlots, MMFF_PTS: MMFF_PTS, MMFF_ROUND: MMFF_ROUND, mmffPoints: mmffPoints, mmff: mmff,
+    CAL: CAL, day0: day0, shortDate: shortDate, UP_NEXT: UP_NEXT, upNextAt: upNextAt };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.FK = root.FK || {}; root.FK.pools = api; }
 })(typeof window !== "undefined" ? window : this);
