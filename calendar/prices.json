@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T07:41:11Z",
+ "updated": "2026-11-30T13:58:23Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -302,6 +302,10 @@
     [
      "2026-11-29",
      56
+    ],
+    [
+     "2026-11-30",
+     56
     ]
    ],
    "sg": null,
@@ -501,6 +505,10 @@
     ],
     [
      "2026-11-29",
+     22
+    ],
+    [
+     "2026-11-30",
      22
     ]
    ],
@@ -778,6 +786,10 @@
     [
      "2026-11-29",
      44
+    ],
+    [
+     "2026-11-30",
+     44
     ]
    ],
    "sg": null,
@@ -854,6 +866,10 @@
     [
      "2026-11-29",
      44
+    ],
+    [
+     "2026-11-30",
+     44
     ]
    ],
    "sg": null,
@@ -872,16 +888,6 @@
    "date": "2026-12-30",
    "venue": "Brighton Music Hall presented by Citizens",
    "url": "https://www.ticketmaster.com/pigeons-playing-ping-pong-nye-2026-boston-massachusetts-12-30-2026/event/010064F5E3C3C6AF",
-   "src": null,
-   "low": null
-  },
-  "espn-401892824": {
-   "history": [],
-   "sg": 18378520,
-   "title": "Bruins vs Canucks",
-   "date": "2026-11-29",
-   "venue": "TD Garden",
-   "url": "https://www.espn.com/nhl/game/_/gameId/401892824/canucks-bruins",
    "src": null,
    "low": null
   },
@@ -1036,6 +1042,10 @@
     [
      "2026-11-29",
      34
+    ],
+    [
+     "2026-11-30",
+     34
     ]
    ],
    "sg": null,
@@ -1136,13 +1146,32 @@
    "url": "https://www.ticketmaster.com/kings-of-leon-saratoga-springs-new-york-05-27-2027/event/00006562CFD8B5A3",
    "src": null,
    "low": null
+  },
+  "espn-401910107": {
+   "history": [],
+   "sg": 18495299,
+   "title": "Celtics vs Wizards",
+   "date": "2026-12-14",
+   "venue": "TD Garden",
+   "url": "https://www.espn.com/nba/game/_/gameId/401910107/wizards-celtics",
+   "src": null,
+   "low": null
+  },
+  "tm-vv177Z_4GkU196p1": {
+   "history": [],
+   "sg": 18728723,
+   "title": "Noah Kahan: The Last Of The Bugs World Tour",
+   "date": "2027-05-29",
+   "venue": "Fenway Park",
+   "url": "http://redsox.com/noahkahan",
+   "src": null,
+   "low": null
   }
  },
  "misses": {
   "tm-rZ7HnEZ1AfuNZ7": "2026-11-28",
   "tm-rZ7HnEZ1AfuYF0": "2026-11-28",
   "tm-Z7r9jZ1AA77-E": "2026-11-28",
-  "tm-rZ7HnEZ1Af83jf": "2026-11-28",
   "tm-rZ7HnEZ1Af83jV": "2026-11-28",
   "tm-rZ7HnEZ1Af83j7": "2026-11-28",
   "tm-rZ7HnEZ1Af83Qf": "2026-11-28",
