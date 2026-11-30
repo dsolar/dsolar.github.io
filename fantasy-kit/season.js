@@ -104,7 +104,9 @@
     if (s.pickTrades) settings.pickTrades = s.pickTrades;
     if (D.keeperRule || s.keeperRule) { settings.keeperRule = Object.assign({}, D.keeperRule || s.keeperRule); settings.keepers = D.keepersN || s.keepers || settings.keepers || 5; }
     // a draft that ran out on the clock while nobody was around is "done" in the past; start after now, not then
-    const at = Math.max(D.done || 0, o.now || Date.now());
+    // a sport drafted in an all-sport league's combined draft before its real season holds its rosters until then
+    // (D.holdUntil): its season starts the week after, on real games
+    const at = Math.max(D.done || 0, o.now || Date.now(), D.holdUntil || 0);
     // a one-week league set for this week starts in the week that's on, if enough of it is left to play
     // (a slate or a showdown plays the week its games are in, however little of it is left)
     const lastKick = s.slate ? s.slate.last : s.showdown ? s.showdown.at : null, cur = weekOf(at, sport.key);
