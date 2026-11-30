@@ -1503,7 +1503,19 @@
       if (!ready()) { pending = kind; return; }
       pending = null;
       try {
-        const t0 = ac.currentTime + 0.02, notes = kind === "deck" ? [587] : kind === "pick" ? [523, 659, 784] : [659, 880];
+        const t0 = ac.currentTime + 0.02;
+        // the TV's shot-clock horn: a low, buzzy blast (long when time's up)
+        if (kind === "horn" || kind === "hornlong") {
+          const len = kind === "hornlong" ? 1.4 : 0.55;
+          [110, 116.5].forEach((f) => {
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = "sawtooth"; o.frequency.value = f;
+            g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.03); g.gain.setValueAtTime(0.12, t0 + len - 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+            o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + len + 0.05);
+          });
+          return;
+        }
+        const notes = kind === "deck" ? [587] : kind === "pick" ? [523, 659, 784] : [659, 880];
         notes.forEach((f, i) => {
           const o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * 0.17;
           o.type = "sine"; o.frequency.value = f;
@@ -2607,13 +2619,24 @@
       /Microsoft (David|Mark|George|Richard)/i, /Google UK English Male/i, /\b(Alex|Aaron|Evan|Nathan|Reed|Tom|Fred|Daniel|Arthur|Oliver|Rishi)\b/i, /\bmale\b/i];
     const FEMALE = /female|zira|aria|jenny|michelle|ana\b|samantha|victoria|karen|moira|tessa|susan|hazel|libby|sonia|emma|ava\b|allison|google us english/i;
     let tvVoiceCache = null;
+    const tvVoiceName = () => { try { return localStorage.getItem("fk-tv-voice-name") || ""; } catch (e) { return ""; } };
+    const tvVoices = () => { try { return speechSynthesis.getVoices().filter((x) => /^en(-|_)/i.test(x.lang)); } catch (e) { return []; } };
     function tvVoice() {
       if (tvVoiceCache) return tvVoiceCache;
+      const pick = tvVoiceName(); if (pick) { const v = tvVoices().find((x) => x.name === pick); if (v) return (tvVoiceCache = v); }
       const all = speechSynthesis.getVoices().filter((x) => /^en(-|_)/i.test(x.lang) && !FEMALE.test(x.name));
       for (const re of MALE_VOICES) { const hit = all.filter((x) => re.test(x.name)).sort((a, b) => (/^en(-|_)US/i.test(b.lang) ? 1 : 0) - (/^en(-|_)US/i.test(a.lang) ? 1 : 0))[0]; if (hit) return (tvVoiceCache = hit); }
       return all.find((x) => /^en(-|_)US/i.test(x.lang)) || null;
     }
-    try { if (typeof speechSynthesis !== "undefined" && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", () => { tvVoiceCache = null; }); } catch (e) { /* no speech here */ }
+    try { if (typeof speechSynthesis !== "undefined" && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", () => { tvVoiceCache = null; if (ui.tv && !$("#fk-tvvoice:focus", el)) render(); }); } catch (e) { /* no speech here */ }
+    // the announcer's menu on the TV screens: off, or any English voice this device has (the best man's voice first,
+    // as "Auto"); choosing one reads a sample pick in it
+    function tvVoiceSel() {
+      if (typeof speechSynthesis === "undefined") return "";
+      const on = tvVoiceOn(), pick = tvVoiceName(), vs = tvVoices();
+      const opt = (v, l, sel) => `<option value="${esc(v)}"${sel ? " selected" : ""}>${esc(l)}</option>`;
+      return `<label class="sr" for="fk-tvvoice">Announcer</label><select id="fk-tvvoice" class="btn sm ghost tv-vsel">${opt("off", "Announcer: off", !on)}${opt("", "Announcer: auto (deep voice)", on && !pick)}${vs.map((v) => opt(v.name, `Announcer: ${v.name.replace(/^Microsoft /, "").replace(/ - English.*$/, "").replace(/ Online \(Natural\)/, " (natural)")}`, on && pick === v.name)).join("")}</select><button type="button" class="btn sm ghost" data-act="tvvoicetest"${on ? "" : " disabled"}>Test</button>`;
+    }
     function tvSpeak(text) {
       if (!tvVoiceOn()) return;
       try {
@@ -2857,7 +2880,7 @@
       el.innerHTML = `<div class="droom fk-dark tv tvc">
         <div class="tvc-stage">${card}</div>
         <footer class="tvc-bar">${otc}${before ? `<ol class="tvc-prev" aria-label="Picks before">${before}</ol>` : ""}</footer>
-        <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvview">Board</button><button type="button" class="btn sm ghost" data-act="tvvoice" aria-pressed="${tvVoiceOn()}">Announcer: ${tvVoiceOn() ? "on" : "off"}</button><button type="button" class="btn sm ghost" data-act="tvexit">Exit</button></span></div>`;
+        <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvview">Board</button>${tvVoiceSel()}<button type="button" class="btn sm ghost" data-act="tvexit">Exit</button></span></div>`;
       drawTimer();
       const root = $(".droom.tv", el);
       if (root && !ui.tvMove) {
@@ -2905,7 +2928,7 @@
       el.innerHTML = `<div class="droom fk-dark tv">
         <header class="tv-h"><div class="tv-lg">${brand.mark || ""}<span><b>${esc(d.name || brand.name || "Draft")}</b><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} teams, ${auction() && d.auction && d.auction.budget ? `$${d.auction.budget} budgets` : `${d.rounds} rounds`}</small></span></div>
           <div class="tv-otc">${clock}<div class="tv-who">${who}</div></div>${next}
-          <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvview">Pick screen</button><button type="button" class="btn sm ghost" data-act="tvpop" aria-pressed="${!ui.tvNoPop}">Pick pop-ups: ${ui.tvNoPop ? "off" : "on"}</button><button type="button" class="btn sm ghost" data-act="tvvoice" aria-pressed="${tvVoiceOn()}">Announcer: ${tvVoiceOn() ? "on" : "off"}</button><button type="button" class="btn sm ghost" data-act="tvexit">Exit TV mode</button></span></header>
+          <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvview">Pick screen</button><button type="button" class="btn sm ghost" data-act="tvpop" aria-pressed="${!ui.tvNoPop}">Pick pop-ups: ${ui.tvNoPop ? "off" : "on"}</button>${tvVoiceSel()}<button type="button" class="btn sm ghost" data-act="tvexit">Exit TV mode</button></span></header>
         <div class="tv-b">${d.phase === "done" && d.teams.length > 1 ? tvShowGrades() : board(true)}${d.phase === "live" ? tvSide() : d.phase === "done" ? "" : `<aside class="tv-side">${tvJoin()}</aside>`}</div>
         ${last ? `<ol class="tv-last" aria-label="Latest ${auction() ? "sales" : "picks"}">${last}</ol>` : ""}${reveal}</div>`;
       drawTimer();
@@ -2972,6 +2995,14 @@
       // in person: the room's pick clock ran out. The screens say so; nothing is picked until the commissioner does
       const oc0 = !auction() && !d.packs && d.phase === "live" ? F.onClock(d, n) : null, tup = !!(oc0 && oc0.softLeft != null && oc0.softLeft <= 0);
       const root0 = $(".droom", el); if (root0) root0.classList.toggle("tup", tup);
+      // the TV screens' shot clock: a horn with 10 seconds left, and a long one with "Time's up!" when it runs out
+      if (ui.tv && oc0 && !d.paused) {
+        const rem = oc0.softLeft != null ? oc0.softLeft : oc0.left, key = `${oc0.index}:${d.clockStart}`;
+        if (Number.isFinite(rem)) {
+          if (rem <= 10000 && rem > 1000 && ui.tvWarn !== key) { ui.tvWarn = key; alerts.chime("horn"); }
+          if (rem <= 0 && ui.tvUp !== key) { ui.tvUp = key; ui.tvWarn = key; alerts.chime("hornlong"); tvSpeak("Time's up!"); }
+        }
+      }
       const ba = $('[data-act="bestavail"]', el); if (ba) { ba.classList.toggle("go", tup); ba.classList.toggle("ghost", !tup); }
       const up = $("#fk-up", el);
       if (up) {
@@ -3179,6 +3210,7 @@
             const oc = F.onClock(d, n);
             if (oc && F.inRoom(d, oc.team)) { const pl = F.autoChoice(d, ctx, oc.team, F.rng(d.seed + oc.index * 31 + 7)); if (!pl) toast("No one left who fits.", true); else act(() => F.pick(d, ctx, oc.team, pl.id, n, true)); }
           }
+          else if (a === "tvvoicetest") tvSpeak(`With the 1st pick in round 1... ${(team(D().order[0]) || {}).name || "The Commissioners"} select... Ja'Marr Chase. Wide receiver. Cincinnati Bengals.`);
           else if (a === "tvvoice") { const on = !tvVoiceOn(); try { localStorage.setItem("fk-tv-voice", on ? "1" : "0"); } catch (e2) { /* private mode */ } if (on) tvSpeak("The announcer is on."); else try { speechSynthesis.cancel(); } catch (e2) { /* no speech */ } render(); }
           else if (a === "shot") { const oc = F.onClock(d, n); if (oc) { d.shot = d.shot && d.shot.k === oc.index ? null : { k: oc.index, at: n, sec: 60 }; save(); render(); toast(d.shot ? `${team(oc.team).name} has 60 seconds. Nothing is picked for them when it runs out.` : "Shot clock off."); } }
           else if (a === "pause") act(() => F.pause(d, n, !d.paused));
@@ -3261,6 +3293,13 @@
       if (e.target.id === "fk-psort") { const k = e.target.value, c = poolColumns(sport, { scoring: D().scoring, salary: !!D().hardCap }).find((x) => x.k === k); ui.sort = { k, dir: c && c.asc ? 1 : -1 }; render(); return; }
       if (e.target.id === "fk-statv" || e.target.id === "fk-statv2") { setView(sport, e.target.value); render(); }
       if (e.target.id === "fk-statset") { setStatSet(sport, e.target.value); render(); }
+      if (e.target.id === "fk-tvvoice") {
+        const v = e.target.value;
+        try { localStorage.setItem("fk-tv-voice", v === "off" ? "0" : "1"); localStorage.setItem("fk-tv-voice-name", v === "off" ? tvVoiceName() : v); } catch (e2) { /* private mode */ }
+        tvVoiceCache = null;
+        if (v === "off") { try { speechSynthesis.cancel(); } catch (e2) { /* no speech */ } } else tvSpeak("The announcer is ready.");
+        render();
+      }
       if (e.target.id === "fk-view") { ui.view = +e.target.value; render(); }
     });
 

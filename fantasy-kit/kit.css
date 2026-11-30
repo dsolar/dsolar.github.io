@@ -3827,3 +3827,4 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
   .dg-main{padding-left:clamp(18px,2.6vw,60px)}.dg-hero{grid-template-columns:1fr}.dg-photo{height:34vh}.dg-stats{grid-template-columns:1fr}.dg-stats dl{flex-wrap:wrap}.dg-prior>span{display:none}}
 .stsel{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}.stsel .pill-sel{width:auto;min-height:36px;font-size:13px}
 .dg-team b,.dg-team em,.dg-name b,.dg-name small,.dg-last b,.dg-id{min-width:0;max-width:100%}
+.tv-x .tv-vsel{width:auto;max-width:280px;min-height:32px;padding:4px 10px;font-size:13px;appearance:auto;background:rgba(0,0,0,.5);color:#fff}.tv-x .tv-vsel option{color:#111}

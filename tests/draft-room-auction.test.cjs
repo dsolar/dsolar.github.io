@@ -96,7 +96,7 @@ test("TV mode at an in-person auction shows each sale and the announcer calls it
   await R.menu("inperson"); await R.menu("tv");
   assert.ok(R.q(".droom.tv"));
   assert.match(text(R.q(".tv-otc")), /Live auction\s*\d+ of 160 bought/);
-  assert.match(text(R.q('[data-act="tvvoice"]')), /Announcer: on/);
+  assert.match(text(R.q('#fk-tvvoice option:checked')), /Announcer: auto/, "the announcer is on, in the deepest voice the device has");
   const ctx = F.context(D, R.players, R.w.FK.sports.attach(Object.assign({}, R.w.FK.sports.nfl), JSON.parse(read("fantasy-kit/data/nfl.json")))), p = ctx.available.find((x) => F.canAdd(D, ctx, 3, x).ok);
   assert.equal(F.record(D, ctx, 3, p.id, 55, R.T).ok, true);
   R.T += 1000; R.ctl.refresh(); await pause(1100);
