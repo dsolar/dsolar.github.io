@@ -114,7 +114,41 @@
     return { accept: false, gets, gives, why: gives > gets * 1.5 ? "Not even close." : "Close, but not enough coming back." };
   }
 
-  const api = { need, check, apply, undo, words, ids, size, extras, cash, botDrops, botAnswer, SHORT };
+  /* A bot team offering a cross-sport trade: a star in one sport for a star in another, with a lesser player going back
+     the other way in each, so both rosters stay the same size and nobody has to drop anyone. The bot asks for a little
+     more than it gives by its own values (4 to 20%), the way a real manager opens. lgs: { leagueId: lg with from (the
+     bot) and to (you) }. rand: a function returning [0, 1). Returns { legs, note } with the bot's side as "give", or
+     null when no fair deal turns up. */
+  function botOffer(lgs, rand, now) {
+    const G = engine(), R = rand || Math.random, list = Object.entries(lgs).map(([id, lg]) => Object.assign({ id }, lg));
+    if (list.length < 2) return null;
+    const pv = (lg, id) => G.pValue(lg.ctx, id, lg.L);
+    const pool = (lg, team) => { const h = G.held(lg.L, team); return lg.L.rosters[team].filter((id) => lg.ctx.byId[id] && !h.includes(id)).sort((a, b) => pv(lg, b) - pv(lg, a)); };
+    const who = (lg, id) => { const q = lg.ctx.byId[id] || {}; return { id, n: q.n || "Player", pos: (q.pos || []).join("/"), t: q.t || "" }; };
+    const shuffle = (xs) => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    for (let tries = 0; tries < 24; tries++) {
+      const [A, B] = shuffle(list);
+      const botA = pool(A, A.from), youA = pool(A, A.to), botB = pool(B, B.from), youB = pool(B, B.to);
+      if (botA.length < 4 || youA.length < 4 || botB.length < 4 || youB.length < 4) continue;
+      // the bot's star: one of its better players in A; what it wants: one of your better players in B
+      const top = (xs) => xs.slice(0, Math.max(2, Math.ceil(xs.length * 0.4))), low = (xs) => xs.slice(Math.floor(xs.length * 0.5));
+      const sA = top(botA)[Math.floor(R() * top(botA).length)], cands = shuffle(top(youB));
+      for (const sB of cands) {
+        // the lesser players: you send one back in A, the bot one back in B
+        for (const fA of shuffle(low(youA)).slice(0, 4)) for (const fB of shuffle(low(botB)).slice(0, 4)) {
+          const gets = pv(B, sB) + pv(A, fA), gives = pv(A, sA) + pv(B, fB);
+          if (gives <= 0 || gets < gives * 1.04 || gets > gives * 1.2) continue;
+          const legs = [{ league: A.id, sport: A.sport, give: [who(A, sA)], get: [who(A, fA)], dropsFrom: [], dropsTo: [] },
+            { league: B.id, sport: B.sport, give: [who(B, fB)], get: [who(B, sB)], dropsFrom: [], dropsTo: [] }];
+          if (!check(A, legs[0], now || Date.now()).ok || !check(B, legs[1], now || Date.now()).ok) continue;
+          return { legs, gets, gives, note: `Looking for ${SHORT[B.sport] || B.sport} help, paying in ${SHORT[A.sport] || A.sport}.` };
+        }
+      }
+    }
+    return null;
+  }
+
+  const api = { need, check, apply, undo, words, ids, size, extras, cash, botDrops, botAnswer, botOffer, SHORT };
   if (!root) return api;
 
   /* ---------- in the browser: open a league the way its own page does, and save it ---------- */

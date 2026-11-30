@@ -138,3 +138,23 @@ test('a bot answers by value across sports, with its own drops counted against t
   const no = X.botAnswer(lgs, bad);
   assert.equal(no.accept, false); assert.equal(no.why, 'Not even close.');
 });
+
+test('a bot offers a star in one sport for one of yours in another, a lesser player back each way, asking 4 to 20% more by value', () => {
+  const nba = season('nba'), nfl = season('nfl');
+  let seed = 7; const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const o = X.botOffer({ nba, nfl }, rand, T0 + 1000);
+  assert.ok(o, 'a deal turns up');
+  assert.equal(o.legs.length, 2);
+  for (const g of o.legs) { assert.equal(g.give.length, 1); assert.equal(g.get.length, 1, 'one for one in each sport: nobody drops anyone'); }
+  assert.ok(o.gets >= o.gives * 1.04 && o.gets <= o.gives * 1.2, `${o.gets} against ${o.gives}`);
+  const lg = { nba, nfl };
+  for (const g of o.legs) {
+    const L = lg[g.league];
+    assert.ok(L.L.rosters[L.from].includes(g.give[0].id), 'the bot sends its own player');
+    assert.ok(L.L.rosters[L.to].includes(g.get[0].id), 'and asks for one of yours');
+    assert.equal(X.check(L, g, T0 + 1000).ok, true);
+  }
+  assert.match(o.note, /^Looking for (NBA|NFL) help, paying in (NBA|NFL)\.$/);
+  assert.equal(nba.L.trades.length + nfl.L.trades.length, 0, 'working it out changes nothing');
+  assert.equal(X.botOffer({ nba }, rand, T0), null, 'one sport is no cross-sport deal');
+});
