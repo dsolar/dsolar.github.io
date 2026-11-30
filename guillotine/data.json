@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-11-30T01:52:14Z",
+ "updated": "2026-11-30T02:07:16Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -658,7 +658,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 144.73,
-   "points": 122.92,
+   "points": 124.42,
    "scores": [
     132.74,
     120.2,
@@ -962,7 +962,7 @@
      "name": "Quinshon Judkins",
      "nfl": "CLE",
      "pos": "RB",
-     "yahoo_actual": 0.1,
+     "yahoo_actual": 1.6,
      "game": "Sun 8:20 pm",
      "opp": "vs LV",
      "season": {
@@ -3779,7 +3779,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-11-30T01:52:16Z",
+  "updated": "2026-11-30T02:07:18Z",
   "players": 3046,
   "unmatched": []
  }
