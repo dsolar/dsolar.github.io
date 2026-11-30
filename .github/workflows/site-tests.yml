@@ -1,0 +1,49 @@
+# Runs every test in tests/ (the league engine's and the pages' own, which load each page in jsdom), not only the
+# engine tests the Draft Lab workflow runs. On every change to code or tests, and once a night, because the data
+# files the bots push all day can make a test go stale too (a sport gaining a market file, a player changing teams).
+# It reports; it doesn't block a merge or a deploy.
+name: Site tests
+
+on:
+  pull_request:
+    paths: ["**/*.html", "**/*.js", "**/*.css", "tests/**", ".github/workflows/site-tests.yml"]
+  push:
+    branches: [main]
+    paths: ["**/*.html", "**/*.js", "**/*.css", "tests/**", ".github/workflows/site-tests.yml"]
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+# a newer push to the same branch replaces a run still going
+concurrency:
+  group: site-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # jsdom for the page tests, installed outside the checkout so the site's folder stays exactly what's in the repo
+      - name: jsdom
+        run: npm install --no-package-lock --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/site-tests" jsdom@26.1.0
+
+      - name: Every test
+        env:
+          NODE_PATH: ${{ runner.temp }}/site-tests/node_modules
+        run: |
+          node --test tests/*.test.cjs tests/*.test.mjs > /tmp/out.txt 2>&1 && ok=1 || ok=0
+          grep -E "^# (tests|pass|fail)" /tmp/out.txt
+          if [ "$ok" = 0 ]; then
+            grep -E "^not ok" /tmp/out.txt | while read -r line; do echo "::error title=Site tests::$line"; done
+            grep -E "^not ok|AssertionError|Error:|actual|expected" /tmp/out.txt | head -60
+            exit 1
+          fi
