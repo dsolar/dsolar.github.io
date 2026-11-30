@@ -490,9 +490,12 @@
       ".px-bar button,.px-bar a{appearance:none;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:7px 11px;font:700 13px/1 inherit;font-family:inherit;cursor:pointer;text-decoration:none;white-space:nowrap;flex:none}" +
       ".px-bar .px-t small a.px-l{display:inline-block;margin:6px 6px 0 0;padding:5px 10px;font-size:12px}.px-bar .px-go{background:#F6C445;border-color:#F6C445;color:#101826}.px-bar button:disabled{opacity:.45;cursor:default}" +
       // a practice pool has no one to invite and nothing to set (and last year's ballot has no pundits' favorites saved)
-      "body{padding-bottom:104px}" + (kind === "oscars" ? "[data-oscfav]{display:none!important}" : "") + ".pl-share .pl-code,.pl-share [data-invite],.pl-inv,.pl-tabs [data-tab=settings],[data-plpush]{display:none!important}";
+      // the page's floating Save sits just above this bar, not under it (--px-h: the bar's height, kept by sizeVar below)
+      "body{padding-bottom:calc(var(--px-h,104px) + 8px)}.pl-float{bottom:calc(var(--px-h,104px) + 10px)!important;z-index:9001!important}" + (kind === "oscars" ? "[data-oscfav]{display:none!important}" : "") + ".pl-share .pl-code,.pl-share [data-invite],.pl-inv,.pl-tabs [data-tab=settings],[data-plpush]{display:none!important}";
     document.head.appendChild(css);
     var el = document.createElement("div");
+    var sizeVar = function () { document.documentElement.style.setProperty("--px-h", el.offsetHeight + "px"); };
+    if (window.ResizeObserver) new ResizeObserver(sizeVar).observe(el); else window.addEventListener("resize", sizeVar);
     el.className = "px-bar"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "Practice");
     el.innerHTML = '<div class="px-in"><div class="px-t"><div class="px-top"><b>Practice</b><span data-px-now></span>' +
       (kind ? '<button type="button" class="px-x" data-px="reset">Restart</button>' : "") + '<a class="px-x" href="' + location.pathname + '">Exit</a></div><small>' +

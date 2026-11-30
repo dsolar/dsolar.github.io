@@ -59,7 +59,7 @@
   const name = (id) => esc(team(id).n || "TBD");
 
   // ---------- pieces ----------
-  const band = (title, sub, extra = "", kick = "Pools", art = BRACKET_ART, cls = "") => `<section class="pl-band${cls}"><div class="pl-band-in"><p class="pl-kick">${kick}</p><h1 class="disp">${title}</h1>${sub ? `<p class="pl-sub">${sub}</p>` : ""}${extra}</div>${art}</section>`;
+  const band = (title, sub, extra = "", kick = "Pools", art = BRACKET_ART, cls = "") => `<section class="pl-band${cls}"><div class="pl-band-in"><p class="pl-kick">${kick}</p><h1 class="disp">${String(title).replace(/\b(\d{4})-(\d{2,4})\b/g, '<span class="nw">$1-$2</span>')}</h1>${sub ? `<p class="pl-sub">${sub}</p>` : ""}${extra}</div>${art}</section>`;
   const BRACKET_ART = `<svg class="pl-art" viewBox="0 0 220 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
     <path d="M10 14h36v20H10M10 54h36v-20M46 24h34v40H46M10 94h36v20H10M10 134h36v-20M46 104h34v-40M80 44h34v40H80M114 64h40"/>
     <path d="M210 14h-36v20h36M210 54h-36v-20M174 24h-34v40h34M210 94h-36v20h36M210 134h-36v-20M174 104h-34v-40M140 44h-26v40h26" opacity=".55"/></g></svg>`;
@@ -1176,7 +1176,7 @@
       return `<button type="button" class="pl-kt${on ? " on" : ""}${mark}" data-kb="${g.slot}|${t}"${locked ? " disabled" : ""}>${nflLogo(t, 20)}<span class="pl-seed">${seedOf[t]}</span><b>${nflName(t)}</b></button>`;
     };
     const game = (g) => `<div class="pl-kg">${team(g, g.a)}${team(g, g.b)}</div>`;
-    const conf = (cf) => { const c = br.confs[cf]; return `<div class="card pl-kconf"><div class="mod-h"><h2>${cf}</h2><span class="grow"></span><span class="ps">${nflLogo(c.bye, 16)} ${nflName(c.bye)} has the bye</span></div><div class="pl-kcols">
+    const conf = (cf) => { const c = br.confs[cf]; return `<div class="card pl-kconf"><div class="mod-h"><h2>${cf}</h2><span class="grow"></span><span class="ps">${nflLogo(c.bye, 16)} The ${nflName(c.bye)} have the bye</span></div><div class="pl-kcols">
       <div class="pl-kr"><h4>Wild Card</h4>${c.wc.map(game).join("")}</div><div class="pl-kr"><h4>Divisional</h4>${c.dv.map(game).join("")}</div><div class="pl-kr"><h4>${cf} title</h4>${game(c.cf)}</div></div></div>`; };
     const sb = `<div class="card pl-ksb"><div class="mod-h"><h2>Super Bowl</h2></div><div class="bd">${game(br.sb)}
       <label class="pl-tb">Super Bowl total points<input type="number" inputmode="numeric" min="0" max="200" data-ktb value="${esc(st.ktb || "")}" placeholder="e.g. 47"${locked ? " disabled" : ""}></label>
