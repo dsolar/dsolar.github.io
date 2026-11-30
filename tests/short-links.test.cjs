@@ -33,3 +33,10 @@ test("no match shows the 404, and other addresses never ask", async () => {
   r = await go("/some/where", "", null);
   assert.deepEqual(r.sent, []); assert.deepEqual(r.went, []);
 });
+
+test("an invite link: the league's name, /join/ and the code, as typed", async () => {
+  let r = await go("/fantasy/decathlon/join/AbC123", "", { kind: "club", id: "ybk", rest: ["join", "abc123"] });
+  assert.deepEqual(r.went, ["/fantasy/leagues/?club=ybk&code=AbC123"]);
+  r = await go("/fantasy/yoenis/join/Zz9", "", { kind: "league", id: "yoenis", rest: ["join", "zz9"] });
+  assert.deepEqual(r.went, ["/fantasy/leagues/?join=yoenis&code=Zz9"]);
+});

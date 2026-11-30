@@ -39,6 +39,11 @@
 
   function take(v) {
     info = { me: v.me, co: !!v.co, commish: !!v.commish, seats: v.seats || {}, invite: v.invite, notify: v.notify, name: v.name, sport: v.sport, dues: v.dues, club: v.club || null, slug: v.slug || null };
+    // the address bar shows the league's own address (davidsolar.dev/fantasy/decathlon-nba), not ?id=<code>
+    if (info.slug && /^\/fantasy\/league\/?$/.test(location.pathname) && history.replaceState) {
+      const q = new URLSearchParams(location.search); q.delete("id");
+      history.replaceState(null, "", `/fantasy/${info.slug}${q.toString() ? "?" + q : ""}${location.hash}`);
+    }
     if (v.version != null) version = v.version;
     if ("draft" in v) {
       D = v.draft; L = v.league;
@@ -228,7 +233,7 @@
       top: $("#top"), el: $("#app"), sport, players, league: () => preLeague() || preL, save: () => push(), me: () => info.me, now, frac: () => 0, hooks: {},
       brand: { name: "Draft Lab", href: "/fantasy/leagues/", mark: `<img src="mark.svg" alt="">` },
       switcher: () => U.switcher({ name: name(), crest: U.leagueCrest(U.leagueBrand(name(), (D.season || {}).brand), "sm") },
-        mine.filter((m) => m.id !== id).map((m) => ({ href: `/fantasy/league/?id=${encodeURIComponent(m.id)}`, name: m.name, sub: S[m.sport].name, crest: U.leagueCrest(U.leagueBrand(m.name, m.brand), "sm") })),
+        mine.filter((m) => m.id !== id).map((m) => ({ href: m.slug ? `/fantasy/${encodeURIComponent(m.slug)}` : `/fantasy/league/?id=${encodeURIComponent(m.id)}`, name: m.name, sub: S[m.sport].name, crest: U.leagueCrest(U.leagueBrand(m.name, m.brand), "sm") })),
         clubLink() + `<a href="/fantasy/leagues/">My leagues<small>Start or join a league</small></a><a href="/fantasy/">Draft Lab<small>Mock drafts and rankings</small></a>`),
       right: () => `${info.invite && openSeats() ? `<button class="btn sm" data-live="invite">Invite</button>` : ""}<button class="btn sm ghost" data-live="league">League</button>`,
       get commishTools() { return info.commish ? () => "" : null; },
@@ -264,7 +269,7 @@
     $("#top").innerHTML = U.shell({
       brand: { name: "Draft Lab", href: "/fantasy/leagues/", mark: `<img src="mark.svg" alt="">` },
       title: U.switcher({ name, crest: U.leagueCrest(U.leagueBrand(name, (D.season || {}).brand), "sm") },
-        mine.filter((m) => m.id !== id).map((m) => ({ href: `/fantasy/league/?id=${encodeURIComponent(m.id)}`, name: m.name, sub: S[m.sport].name, crest: U.leagueCrest(U.leagueBrand(m.name, m.brand), "sm") })),
+        mine.filter((m) => m.id !== id).map((m) => ({ href: m.slug ? `/fantasy/${encodeURIComponent(m.slug)}` : `/fantasy/league/?id=${encodeURIComponent(m.id)}`, name: m.name, sub: S[m.sport].name, crest: U.leagueCrest(U.leagueBrand(m.name, m.brand), "sm") })),
         clubLink() + `<a href="/fantasy/leagues/">My leagues<small>Start or join a league</small></a><a href="/fantasy/">Draft Lab<small>Mock drafts and rankings</small></a>`),
       right: `${info.invite && openSeats() ? `<button class="btn sm" data-live="invite">Invite</button>` : ""}<button class="btn sm ghost" data-live="league">League</button>`,
     });
@@ -443,7 +448,7 @@
       top: $("#top"), el: $("#app"), sport, players, league: () => L, save: () => push(), me: () => info.me, now, frac, hooks: hooks(),
       brand: { name: "Draft Lab", href: "/fantasy/leagues/", mark: `<img src="mark.svg" alt="">` },
       switcher: () => U.switcher({ name: L.name, crest: U.leagueCrest(U.leagueBrand(L.name, L.settings.brand), "sm") },
-        mine.filter((m) => m.id !== id).map((m) => ({ href: `/fantasy/league/?id=${encodeURIComponent(m.id)}`, name: m.name, sub: S[m.sport].name, crest: U.leagueCrest(U.leagueBrand(m.name, m.brand), "sm") })),
+        mine.filter((m) => m.id !== id).map((m) => ({ href: m.slug ? `/fantasy/${encodeURIComponent(m.slug)}` : `/fantasy/league/?id=${encodeURIComponent(m.id)}`, name: m.name, sub: S[m.sport].name, crest: U.leagueCrest(U.leagueBrand(m.name, m.brand), "sm") })),
         clubLink() + `<a href="/fantasy/leagues/">My leagues<small>Start or join a league</small></a><a href="/fantasy/">Draft Lab<small>Mock drafts and rankings</small></a>`),
       right: () => `${info.invite && openSeats() ? `<button class="btn sm" data-live="invite">Invite</button>` : ""}<button class="btn sm ghost" data-live="league">League</button>`,
       get commishTools() { return info.commish ? commishTools : null; },
@@ -920,7 +925,7 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { pull(); schedule(); } });
 
   /* ---------- the league dialog: invite link, managers, email alerts ---------- */
-  function inviteUrl() { return `${location.origin}/fantasy/leagues/?join=${encodeURIComponent(id)}&code=${encodeURIComponent(info.invite || "")}`; }
+  function inviteUrl() { return info.slug ? `${location.origin}/fantasy/${info.slug}/join/${encodeURIComponent(info.invite || "")}` : `${location.origin}/fantasy/leagues/?join=${encodeURIComponent(id)}&code=${encodeURIComponent(info.invite || "")}`; }
   function seatList() {
     const doc = L || D;
     return `<ul class="seatl" id="lv-seats">${doc.teams.map((t, i) => `<li>${U.teamAv(t, "sm")}<span class="grow"><b>${esc(t.name)}</b><small>${info.seats[i] != null ? esc(info.seats[i]) : L || (D && D.phase !== "setup") ? "Open: a bot runs it until someone joins" : "Open: a bot drafts it if no one joins"}</small></span>${info.commish && info.seats[i] != null && i !== 0 && i !== info.me ? `<button type="button" class="btn sm ghost" data-free="${i}">Free this team</button>` : ""}${info.commish && info.seats[i] == null && !L && D && D.phase === "setup" && doc.teams.length > 2 ? `<button type="button" class="btn sm ghost" data-lv="rmteam" data-team="${i}" title="The league drops to ${doc.teams.length - 1} teams">Remove team</button>` : ""}</li>`).join("")}</ul>`;

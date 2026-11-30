@@ -604,3 +604,5 @@ alter table public.fk_club_trades add column if not exists from_team int;
 alter table public.fk_club_trades add column if not exists from_name text;
 -- fk_club_bot_offer(p_club, p_team, p_legs, p_note) and the updated fk_club_trades: full text in the migration
 -- fk_mine also returns 'clubSlug' (migration fk_mine_club_slug), so an all-sport league's card links to its short address
+-- fk_mine, fk_clock_list and fk_clock_one return each league's 'slug' (migrations fk_mine_slug, fk_clock_slug), so cards,
+-- alerts and emails link to davidsolar.dev/fantasy/<slug>

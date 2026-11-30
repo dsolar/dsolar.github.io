@@ -313,7 +313,7 @@
   const setHidden = (id, on) => { try { const all = JSON.parse(localStorage.getItem(HID_KEY) || "null") || {}; all.leagues = all.leagues || {}; if (on) all.leagues[id] = 1; else delete all.leagues[id]; localStorage.setItem(HID_KEY, JSON.stringify(all)); } catch (e) { /* no storage */ } };
   function leagueList(all) {
     const hid = hiddenSet(), mine = all.filter((l) => !hid[l.id]), put = all.filter((l) => hid[l.id]);
-    const row = (l, on) => `<li><a href="/fantasy/league/?id=${encodeURIComponent(l.id)}">${esc(l.name)}</a><button type="button" class="btn sm" data-lghide="${esc(l.id)}" data-on="${on ? 1 : 0}">${on ? "Show" : "Hide"}</button></li>`;
+    const row = (l, on) => `<li><a href="${esc(lgUrl(l))}">${esc(l.name)}</a><button type="button" class="btn sm" data-lghide="${esc(l.id)}" data-on="${on ? 1 : 0}">${on ? "Show" : "Hide"}</button></li>`;
     const manage = `<details class="lg-manage"${put.length ? " open" : ""}><summary>${put.length ? `Hidden leagues (${put.length})` : "Hide a league"}</summary>
       <p class="ps">A hidden league stays yours. It just stops showing here and in "Your leagues, right now", on every device you're signed in on.</p>
       <ul>${put.map((l) => row(l, true)).join("")}${mine.map((l) => row(l, false)).join("")}</ul></details>`;
@@ -357,7 +357,7 @@
     else { status = "Draft room open"; tone = "on"; if (c.teams) stats.push([`${c.claimed}/${c.teams}`, "teams claimed"]); }
     const facts = [esc(S[l.sport].name), c.teams ? `${c.teams} teams` : ""].filter(Boolean).join(", ");
     const chips = `${c.teamName ? `<span class="lgc-team">${esc(c.teamName)}</span>` : ""}<span class="lgc-st ${tone}">${esc(status)}</span>${l.commish ? `<span class="lgc-cm">Commissioner</span>` : ""}`;
-    return `<a class="card lgc" href="/fantasy/league/?id=${esc(l.id)}" style="--lc:${col}">${l.phase === "season" || l.brand ? `<span class="lg-cr">${U.leagueCrest(br)}</span>` : `<span class="lg-sp sp-${esc(l.sport)}">${icon(l.sport)}</span>`}
+    return `<a class="card lgc" href="${esc(lgUrl(l))}" style="--lc:${col}">${l.phase === "season" || l.brand ? `<span class="lg-cr">${U.leagueCrest(br)}</span>` : `<span class="lg-sp sp-${esc(l.sport)}">${icon(l.sport)}</span>`}
       <span class="lgc-m"><b class="lgc-n">${esc(l.name)}</b><small>${facts}</small><span class="lgc-chips">${chips}</span>${bar != null ? `<span class="lgbar" role="img" aria-label="${Math.round(bar * 100)}% of picks in"><i style="width:${(bar * 100).toFixed(1)}%"></i></span>` : ""}</span>
       ${stats.length ? `<span class="lgc-stats">${stats.map(([big, small], i) => `<span class="lgstat${tone === "live" ? " live" : ""}${i ? " sec" : ""}"><b>${esc(big)}</b><small>${esc(small)}</small></span>`).join("")}</span>` : ""}<span class="lgc-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>`;
   }
@@ -1631,10 +1631,15 @@
   let clubV = null;
   const CLUB_TABS = [["home", "Overview"], ["table", "Standings"], ["teams", "My teams"], ["trades", "Trades"], ["dates", "Schedule"]];
   const hub = { id: null, lgs: {}, loading: false, done: false };
-  const clubTabNow = (v) => { const h = location.hash.slice(1); return CLUB_TABS.some((t) => t[0] === h) || (h === "commish" && v && v.commish) ? h : "home"; };
+  const clubTabNow = (v) => {
+    const h = location.hash.slice(1) || (v && v.slug && location.pathname.startsWith(`/fantasy/${v.slug}/`) ? location.pathname.slice(`/fantasy/${v.slug}/`.length).replace(/\/$/, "") : "");
+    return CLUB_TABS.some((t) => t[0] === h) || (h === "commish" && v && v.commish) ? h : "home";
+  };
   const clubLgs = (v) => (v.leagues || []).slice().sort((a, b) => Object.keys(S.ALL).indexOf(a.sport) - Object.keys(S.ALL).indexOf(b.sport));
   const myTeam = (v, m) => { const st = (m.seats || []).find((x) => x.key === v.me); return st ? st.team : null; };
   const lgOf = (m) => hub.lgs[m.id] || null;
+  // a league's own address: davidsolar.dev/fantasy/decathlon-nba, or the long one before it has a short one
+  const lgUrl = (m, hash) => (m.slug ? `/fantasy/${encodeURIComponent(m.slug)}` : `/fantasy/league/?id=${encodeURIComponent(m.id)}`) + (hash || "");
   const G0 = () => window.FK.league;
   const dayFmt = (t, o) => new Date(t).toLocaleDateString("en-US", Object.assign({ month: "short", day: "numeric" }, o || {}));
   // open every sport's league: in season with its players and box scores (xtrade.js open), before that its draft
@@ -1722,7 +1727,7 @@
     const champs = yrs.all.filter((y) => y < yrs.lo).map((y) => { const top = hubRows(v, y).rows[0]; return top ? `<li><b>Year ${y}</b>${crest(top.look)}<span>${esc(top.look ? top.look.name : "Team " + (top.t + 1))}</span><small>${top.pts} pts</small></li>` : ""; }).join("");
     const ytabs = full && yrs.hi > 1 ? `<div class="cl-yrs" role="tablist" aria-label="Year">${yrs.all.map((y) => `<button type="button" role="tab" data-ca="year" data-y="${y}" aria-selected="${y === Y}" class="${y === Y ? "on" : ""}">Year ${y}${y < yrs.lo ? "" : " · now"}</button>`).join("")}</div>` : "";
     return `<div class="card cl-tbl" id="cl-table"><div class="hd"><h2>${yrs.hi > 1 ? `Year ${Y} table` : "Overall table"}</h2><span class="ps">Points by finish in each sport: ${clubPtsLine(n)}.${full ? " Max is the most a team can still finish with." : ""}</span></div>${ytabs}${champs && full ? `<ul class="cl-champs">${champs}</ul>` : ""}
-      <div class="cl-scroll"><table class="cl-t"><thead><tr><th class="cl-r">#</th><th>Team</th><th class="cl-p">Points</th>${full ? `<th class="cl-p">Max</th>` : ""}${lgs.map((lg) => `<th class="cl-c"><a href="/fantasy/league/?id=${esc(lg.id)}">${icon(lg.sport, "sp-ic")}<span>${esc(sportShort(lg.sport))}</span></a></th>`).join("")}</tr></thead>
+      <div class="cl-scroll"><table class="cl-t"><thead><tr><th class="cl-r">#</th><th>Team</th><th class="cl-p">Points</th>${full ? `<th class="cl-p">Max</th>` : ""}${lgs.map((lg) => `<th class="cl-c"><a href="${esc(lgUrl(lg))}">${icon(lg.sport, "sp-ic")}<span>${esc(sportShort(lg.sport))}</span></a></th>`).join("")}</tr></thead>
       <tbody>${rows.map((r) => `<tr class="${r.key === v.me ? "me" : ""}"><td class="cl-r">${any ? r.rank : "–"}</td><td class="cl-m">${who(r)}</td><td class="cl-p"><b>${r.pts}</b></td>${full ? `<td class="cl-p cl-max">${r.max}</td>` : ""}${lgs.map((lg) => cell(r, lg)).join("")}</tr>`).join("")}</tbody></table></div>
       ${any ? going && full ? `<p class="ps cl-note">"So far" places count as they stand today and move until that sport's season is over.</p>` : "" : `<p class="ps cl-note">Nobody has points yet. A sport starts counting once its season has a result.${hub.loading ? " Loading the leagues…" : ""}</p>`}</div>`;
   }
@@ -1737,7 +1742,7 @@
 
   // ---- this week, sport by sport ----
   function hubWeek(v, m) {
-    const o = lgOf(m), me = myTeam(v, m), G = G0(), href = `/fantasy/league/?id=${encodeURIComponent(m.id)}`;
+    const o = lgOf(m), me = myTeam(v, m), G = G0(), href = lgUrl(m);
     // the status line only until the league itself is loaded: then the card says it in full
     const box = (main, sub, link, cls, extra) => `<a class="card hw sp-${esc(m.sport)}${cls ? " " + cls : ""}" href="${esc(link || href)}"><span class="hw-h">${icon(m.sport, "sp-ic")}<b>${esc(sportShort(m.sport))}</b>${o && (o.L || o.D) ? "" : `<small>${esc(clubStatus(m))}</small>`}</span><span class="hw-main">${main}</span><span class="hw-sub ps">${sub}</span>${extra || ""}</a>`;
     if (!o) return box(`<span class="ps">${hub.loading ? "Loading…" : "Open the league"}</span>`, "", href, "ld");
@@ -1777,7 +1782,7 @@
 
   // ---- your teams side by side ----
   function hubRoster(v, m) {
-    const o = lgOf(m), me = myTeam(v, m), G = G0(), href = `/fantasy/league/?id=${encodeURIComponent(m.id)}`;
+    const o = lgOf(m), me = myTeam(v, m), G = G0(), href = lgUrl(m);
     const head = (team, sub) => `<div class="hr-h">${icon(m.sport, "sp-ic")}<span><b>${esc(team ? team.name : sportShort(m.sport))}</b><small>${esc(sportShort(m.sport))}${sub ? " · " + esc(sub) : ""}</small></span><a class="btn sm" href="${href}${o && o.L ? "#team/roster" : "#draft"}">${o && o.L ? "Lineup" : "Draft room"}</a></div>`;
     if (me == null) return `<section class="card hr">${head(null, "no team yet")}<p class="ps hr-e">Join this sport from the Overview tab.</p></section>`;
     if (!o) return `<section class="card hr">${head(null, "")}<p class="ps hr-e">${hub.loading ? "Loading…" : "Couldn't load this league."}</p></section>`;
@@ -1807,7 +1812,7 @@
         if (L.settings.deadline && L.settings.trades !== false) deadline = G.weekStart(L, L.settings.deadline) + WK;
         draft = D && D.done ? `Drafted ${dayFmt(D.done)}` : "Drafted";
         // over: next season starts from the league's page (a rookie draft in a dynasty, keepers first in a keeper league)
-        if (L.week > total) choice = { link: `/fantasy/league/?id=${encodeURIComponent(m.id)}#league`, label: "Start next season", note: `Season over. ${clubKind(v) === "dynasty" ? "Rosters carry over; next comes a 3-round rookie draft, set for just before the real season. Until you start it, rosters keep trading, across sports too; after, trades move to the rookie draft room." : clubKind(v) === "keeper" ? "Keepers come first, then the draft, set for just before the real season." : "Next season's draft is set for just before the real season."}` };
+        if (L.week > total) choice = { link: lgUrl(m, "#league"), label: "Start next season", note: `Season over. ${clubKind(v) === "dynasty" ? "Rosters carry over; next comes a 3-round rookie draft, set for just before the real season. Until you start it, rosters keep trading, across sports too; after, trades move to the rookie draft room." : clubKind(v) === "keeper" ? "Keepers come first, then the draft, set for just before the real season." : "Next season's draft is set for just before the real season."}` };
       } else if (D) {
         const plan = clubPlan(m.sport, s, now), po = poWeeks(s);
         draft = D.phase === "live" ? "Drafting now" : D.startAt ? `Draft ${new Date(D.startAt).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: new Date(D.startAt).getFullYear() !== new Date(now).getFullYear() ? "numeric" : undefined, hour: "numeric", minute: "2-digit" }).replace(":00", "")}` : "No draft time set";
@@ -1831,7 +1836,7 @@
     const line = (r) => !r.start ? "" : `${r.est ? "If it drafts today: " : ""}${dayFmt(r.start)} to ${dayFmt(r.regEnd - 864e5)}${r.end > r.regEnd ? `, playoffs to ${dayFmt(r.end - 864e5)}` : ""}${r.deadline ? ` · trade deadline ${dayFmt(r.deadline)}` : ""}${r.real === false ? (r.est ? " · out of season, so scores would be simulated" : " · simulated scores") : ""}`;
     return `<div class="card cl-tl"><div class="hd"><h2>Schedule</h2><span class="ps">Regular season, playoffs (lighter) and each trade deadline (tick).</span></div>
       <div class="tl"><div class="tl-m">${months.map((t) => `<span style="left:${pct(t)}%">${esc(new Date(t).toLocaleDateString("en-US", { month: "short" }))}</span>`).join("")}<i class="tl-now" style="left:${pct(now)}%" title="Today"></i></div>
-      ${rows.map((r) => `<div class="tl-r"><a class="tl-n" href="/fantasy/league/?id=${esc(r.m.id)}">${icon(r.m.sport, "sp-ic")}<b>${esc(sportShort(r.m.sport))}</b></a><div class="tl-t">${bar(r)}</div></div>`).join("")}</div>
+      ${rows.map((r) => `<div class="tl-r"><a class="tl-n" href="${esc(lgUrl(r.m))}">${icon(r.m.sport, "sp-ic")}<b>${esc(sportShort(r.m.sport))}</b></a><div class="tl-t">${bar(r)}</div></div>`).join("")}</div>
       <ul class="tl-list">${rows.map((r) => `<li>${icon(r.m.sport, "sp-ic")}<span class="tl-li"><b>${esc(sportShort(r.m.sport))}</b> <span class="ps">${esc(r.draft)}</span><small>${esc(line(r)) || "Dates show once it drafts."}</small>${r.choice ? `<span class="tl-ch${r.choice.warn ? " warn" : ""}">${esc(r.choice.note)}${v.commish ? r.choice.link ? ` <a class="btn sm go" href="${esc(r.choice.link)}">${esc(r.choice.label)}</a>` : ` <button type="button" class="btn sm${r.choice.warn ? " go" : ""}" data-ca="${r.choice.k}" data-lg="${esc(r.m.id)}">${esc(r.choice.label)}</button>` : ""}</span>` : ""}</span></li>`).join("")}</ul></div>`;
   }
 
@@ -1862,7 +1867,8 @@
 
   function clubBody(v) {
     const tab = clubTabNow(v), lgs = clubLgs(v), n = v.teams || 0;
-    const url = v.invite ? `${location.origin}/fantasy/leagues/?club=${encodeURIComponent(v.id)}&code=${encodeURIComponent(v.invite)}` : "";
+    // the invite: the league's own address and the code (davidsolar.dev/fantasy/decathlon/join/abc123; 404.html opens the join form)
+    const url = !v.invite ? "" : v.slug ? `${location.origin}/fantasy/${v.slug}/join/${encodeURIComponent(v.invite)}` : `${location.origin}/fantasy/leagues/?club=${encodeURIComponent(v.id)}&code=${encodeURIComponent(v.invite)}`;
     const inv = url && v.open ? `<div class="card cl-inv" id="invite"><div class="bd stack"><p style="margin:0"><b>Invite your friends.</b> <span class="ps">One link puts them in every sport. ${v.open} of ${n} teams ${v.open === 1 ? "is" : "are"} open.</span></p>
         <div class="row" style="gap:8px;flex-wrap:wrap"><input type="text" readonly value="${esc(url)}" aria-label="Invite link" class="cl-link" onfocus="this.select()"><button type="button" class="btn go" data-clubcopy="${esc(url)}">Copy link</button></div></div></div>` : "";
     const xtOpenN = (xt.trades || []).filter((t) => t.status === "pending" && t.mine === "to").length;
@@ -1883,6 +1889,12 @@
   const shortText = (path) => location.host + path;
   function clubPage(v) {
     clubV = v; setTimeout(() => hubLoad(v), 0);
+    // the address bar shows the league's own address (davidsolar.dev/fantasy/decathlon/trades), not ?club=<code>
+    if (v.slug && !location.pathname.startsWith(`/fantasy/${v.slug}`) && history.replaceState) {
+      const rest = new URLSearchParams(location.search); rest.delete("club"); rest.delete("r");
+      const tab = clubTabNow(v), q = rest.toString();
+      history.replaceState(null, "", clubHome(v, tab) + (q ? "?" + q : ""));
+    }
     const lgs = clubLgs(v), n = v.teams || 0, tab = clubTabNow(v);
     const tabs = CLUB_TABS.concat(v.commish ? [["commish", "Commissioner"]] : []);
     return `<div class="su"><div class="nl-band lg-band dl-band cl-hub"><div class="nl-bi"><span class="dl-eyebrow">All-sport league</span><h1 class="disp">${esc(v.name)}</h1>
@@ -2547,7 +2559,12 @@
     if (ca) { clubAct(ca.dataset.ca, ca); return; }
     const cc = e.target.closest("[data-clubcopy]");
     const ct = e.target.closest("a[data-ct]");
-    if (ct && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); if (location.hash !== "#" + ct.dataset.ct) location.hash = ct.dataset.ct; return; }
+    if (ct && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      if (clubV && clubV.slug) { const to = clubHome(clubV, ct.dataset.ct); if (location.pathname + location.hash !== to) { history.pushState(null, "", to); hubDraw(); } }
+      else if (location.hash !== "#" + ct.dataset.ct) location.hash = ct.dataset.ct;
+      return;
+    }
     if (cc) { const url = cc.dataset.clubcopy; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => U.toast(cc.dataset.msg || "Invite link copied."), () => { const el = $(".cl-link"); if (el) { el.focus(); el.select(); } }); return; }
     const lh = e.target.closest("[data-lghide]");
     if (lh) { setHidden(lh.dataset.lghide, lh.dataset.on !== "1"); render(); return; }
@@ -2574,5 +2591,6 @@
   window.addEventListener("hashchange", () => { const l = C.fromLink(); if (l) { sent = null; confirmTo = null; resetTo = null; if (l.recovery) recovery = true; if (l.error) U.toast(l.error, true); render(); } });
   // the all-sport hub's tabs are the page's hash (#table, #teams, ...): switching one redraws the hub, nothing else
   window.addEventListener("hashchange", () => { if (clubV && $("#cl-body")) hubDraw(); });
+  window.addEventListener("popstate", () => { if (clubV && $("#cl-body")) hubDraw(); });
   render().catch((e) => page(fail(e.message)));
 })();

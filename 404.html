@@ -14,7 +14,12 @@
     .then(function (r) { return r.json(); })
     .then(function (r) {
       if (!r || r.error || !r.id) return show();
-      var rest = (r.rest || [])[0] || "", hash = location.hash, url;
+      // what's left after the name, as typed (an invite code keeps its case)
+      var orig = m[1].split("/"), left = orig.slice(orig.length - (r.rest || []).length), rest = (left[0] || "").toLowerCase(), hash = location.hash, url;
+      if (rest === "join" && left[1]) {
+        location.replace(r.kind === "club" ? "/fantasy/leagues/?club=" + encodeURIComponent(r.id) + "&code=" + encodeURIComponent(left[1]) : "/fantasy/leagues/?join=" + encodeURIComponent(r.id) + "&code=" + encodeURIComponent(left[1]));
+        return;
+      }
       var CLUB = { home: "home", overview: "home", table: "table", standings: "table", teams: "teams", trades: "trades", dates: "dates", schedule: "dates", commish: "commish", commissioner: "commish" };
       var LEAGUE = { players: 1, league: 1, team: 1, matchup: 1, draft: 1, commish: 1, bid: 1 };
       if (r.kind === "club") url = rest === "draft" && r.combined ? "/fantasy/club-draft/?club=" + encodeURIComponent(r.id) : "/fantasy/leagues/?club=" + encodeURIComponent(r.id) + (CLUB[rest] ? "#" + CLUB[rest] : hash);
