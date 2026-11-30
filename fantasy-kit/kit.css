@@ -3596,3 +3596,6 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .cl-back-k{font:700 11.5px var(--f-cond);letter-spacing:.08em;text-transform:uppercase;color:var(--gold,#F2B33D)}
 .cl-back .ps{color:rgba(255,255,255,.7);font-size:13px}
 .cl-back-go{margin-left:auto;font-weight:800}
+.tl-li{display:grid;gap:2px}
+.tl-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.tl-ch.warn{color:var(--ink);font-weight:600}
