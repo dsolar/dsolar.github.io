@@ -15,6 +15,7 @@ Standard library only. Missing snapshots are skipped, so a partial pull still bu
 import json
 import os
 import re
+import unicodedata
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -55,8 +56,12 @@ def load(name):
         return json.load(f)
 
 
-def reconcile_signings(rows, payroll, reports, season):
-    """Fill gaps in the tracker from team payrolls and sourced offseason agreements."""
+def reconcile_signings(rows, payroll, reports, season, official=None):
+    """Fill gaps in the tracker from team payrolls, sourced offseason agreements and MLB's own transactions.
+
+    Earlier sources win: a key is only filled while it's empty, and a deal naming a different team than the row
+    already has is skipped. So payroll and reported terms come first, and MLB's official signings (official_signings:
+    team only) fill in whoever is left."""
     by_fg = {str(r["fg"]): r for r in rows if r.get("fg")}
     deals = []
     for tid, team in (payroll or {}).get("teams", {}).items():
@@ -68,6 +73,7 @@ def reconcile_signings(rows, payroll, reports, season):
                           "to": ABBR[int(tid)], "yrs": int(length[1]) if length else None,
                           "aav": c.get("aav"), "tot": c.get("total"), "ctype": "Free Agent"})
     deals.extend((reports or {}).get(str(season), []))
+    deals.extend(official or [])
     for deal in deals:
         fg = str(deal["fg"])
         if fg not in by_fg:
@@ -82,6 +88,68 @@ def reconcile_signings(rows, payroll, reports, season):
     for row in rows:
         if not row.get("aav") and row.get("tot") and row.get("yrs"):
             row["aav"] = row["tot"] / row["yrs"]
+
+
+def plain(name):
+    """A name to match on: no accents, case, punctuation or suffix ("Moisés Chace Jr." -> "moises chace")."""
+    s = unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"\b(jr|sr|ii|iii|iv)\b\.?", "", s)
+    return " ".join(re.sub(r"[^a-z ]", "", re.sub(r"[-.]", " ", s)).split())
+
+
+def official_signings(rows, mlb, season):
+    """This winter's free agents MLB lists as signed (tools/mlb_hub/mlb.json), as deals for reconcile_signings.
+
+    The backup for FanGraphs' free agent tracker: when its pulls are refused, a deal still reaches the hub once it's
+    official. MLB gives the team, not the terms, so a deal no one has entered terms for shows as terms pending, and a
+    minor league deal takes the player out of the free agent pool. Players are matched by MLB id, or by name for the
+    ones the class has no MLB id for yet (signed from Japan or Korea), who then get the id MLB gave them.
+    """
+    if not mlb or mlb.get("season") != season:
+        return []
+    by_id = {r["id"]: r for r in rows if r.get("id")}
+    by_name = {}
+    for r in rows:
+        if not r.get("id") and r.get("n"):
+            by_name.setdefault(plain(r["n"]), []).append(r)
+    deals = []
+    for g in mlb.get("signings") or []:
+        named = by_name.get(plain(g.get("n"))) or []
+        r = by_id.get(g.get("id")) or (named[0] if len(named) == 1 else None)
+        if not r or not r.get("fg") or not g.get("to"):
+            continue
+        deals.append({"fg": str(r["fg"]), "id": g["id"], "n": r.get("n"), "to": g["to"],
+                      "ctype": "MiLB" if g.get("milb") else "Free Agent"})
+    return deals
+
+
+def follow_mlb_rosters(players, mlb, skip_ids, failed):
+    """When FanGraphs refuses the depth charts, keep each club current from MLB's own 40-man rosters.
+
+    The depth charts on file stay as they were on the last good pull. A player MLB now lists on another club's 40-man
+    (a trade, a waiver claim, a Rule 5 pick) moves there, marked "sig" so the page model (mlb/model.js placeSignings)
+    gives him the job he'd win, and "mv" so the page calls him acquired rather than signed. This winter's free agents
+    (skip_ids) are left to the signings, which carry their terms. Only when the last pull missed the rosters: when
+    RosterResource answers, its read is fuller (roles, minor league levels, injuries) and comes first.
+    """
+    if "rosters" not in (failed or []) or not mlb or not mlb.get("rosters"):
+        return []
+    club = {}
+    for abbr, ids in mlb["rosters"].items():
+        for i in ids:
+            club[i] = abbr
+    names = {v[0]: v[1] for v in TEAMS.values()}
+    moved = []
+    for p in players:
+        to = club.get(p.get("id"))
+        if not to or to == p.get("t") or p.get("id") in skip_ids or to not in names:
+            continue
+        p.update({"t": to, "sig": 1, "mv": 1, "r40": 1, "lvl": "MLB",
+                  "g": "bn" if not p.get("p") else ("sp" if p.get("sp") else "bp"),
+                  "acq": f"Joined the {names[to]} after the last depth chart (on their 40-man roster, per MLB)"})
+        p.pop("role", None)
+        moved.append(p)
+    return moved
 
 
 def place_signings(players, rows, sources, service_by_fg, season):
@@ -483,7 +551,15 @@ def build():
                     "b": r.get("Bats"), "th": r.get("Throws")}.items() if v not in (None, "")})
             fa_out["classes"][yr] = out
     current = fa_out["classes"].setdefault(str(season), [])
-    reconcile_signings(current, pay, load("reported_signings.json"), season)
+    mlb = load("mlb.json")
+    official = official_signings(current, mlb, season)
+    reconcile_signings(current, pay, load("reported_signings.json"), season, official)
+    print(f"MLB lists {len(official)} of this class as signed")
+    moved = follow_mlb_rosters(players, mlb, {r.get("id") for r in current if r.get("id")}, status.get("failed"))
+    if "rosters" in (status.get("failed") or []) and (mlb or {}).get("rosters"):
+        hub["mlb"] = {"pulled": mlb.get("pulled"), "moved": len(moved)}  # the page says it's on the backup
+        print(f"depth charts missed: {len(moved)} moved to their new clubs from MLB's 40-man rosters: "
+              + ", ".join(f"{p['n']} ({p['t']})" for p in moved))
     by_fg = lambda rows: {str(r["fg"]): r for r in rows if r.get("fg")}
     raw_cols = (fa or {}).get("cols") or []
     service_by_fg = {str(d.get("playerId")): d.get("servicetime")
