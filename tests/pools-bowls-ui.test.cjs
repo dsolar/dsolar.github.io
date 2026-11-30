@@ -142,8 +142,8 @@ test("bowl pool settings: the recap line has nobody going out, and the next-game
   } finally { w.close(); }
 });
 
-test("the calendar's first bowl is the first game the pool covers (Dec 15, not the FCS Celebration Bowl's Dec 12)", () => {
-  assert.match(src("fantasy-kit/pools.js"), /bowlsSet: "2026-12-06", bowls: "2026-12-15", cfpR1: "2026-12-18"/);
+test("the calendar's first bowl (pools-core.js CAL) is the first game the pool covers (Dec 15, not the FCS Celebration Bowl's Dec 12)", () => {
+  assert.match(src("fantasy-kit/pools-core.js"), /bowlsSet: "2026-12-06", bowls: "2026-12-15", cfpR1: "2026-12-18"/);
 });
 
 test("standings: an initials disc and You on your row, the gap to the leader under the points, and where you stand above the table", async () => {

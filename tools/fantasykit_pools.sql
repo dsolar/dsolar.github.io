@@ -2179,6 +2179,7 @@ begin
     end if;
     e := e || jsonb_build_object('payouts', v);
   end if;
+  if p_set ? 'nudge' then e := e || jsonb_build_object('nudge', coalesce((p_set ->> 'nudge')::boolean, true)); end if;   -- tools/fantasykit_pools_nudge.sql
   if p_set ? 'closed' then e := e || jsonb_build_object('closed', coalesce((p_set ->> 'closed')::boolean, false)); end if;
   if p_set ? 'champs' then
     v := p_set -> 'champs';

@@ -417,6 +417,67 @@ async function poolReminders(token: string) {
 
 // A pool's group, game after game: when the owner starts another game for the same people (mm_pool_spawn), each of them
 // gets one email inviting them in. mm_invite_mail_take claims each invite as it's taken, so it's sent once.
+// The group's next game: when the Pools calendar opens a game a pool's group hasn't started (pools-core.js upNextAt, the
+// same calendar as the Pools pages' Up next), the pool's owner hears once, by email and as an alert, with a link to the
+// pool's Settings tab where "Next game for this group" starts it for everyone (mm_pool_spawn). Which pools, and keeping
+// each to once: mm_nudge_boards and mm_nudge_claim (tools/fantasykit_pools_nudge.sql). Daytime only, and at most one a
+// week per pool, so a busy stretch of the calendar (four March Madness games open the same day) doesn't pile up.
+async function poolNudges(token: string) {
+  const key = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("FK_MAIL_FROM");
+  if (!key || !from) return { nudges: "mail not set up" };
+  const et = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
+  if (et.getHours() < 9 || et.getHours() >= 20) return { nudges: "not daytime" };
+  const r = await rpc("mm_nudge_boards", { p_token: token });
+  if (!r || r.error || !Array.isArray(r.boards)) return { error: r && (r.error || r.message) };
+  if (!r.boards.length) return { due: 0 };
+  const P = await loadPoolRules(), now = Date.now();
+  if (typeof P.upNextAt !== "function") return { nudges: "calendar not on the site yet" };
+  // games a group can start from a pool (pick'em groups and wins pools live on their own pages)
+  const open = (P.upNextAt(now) as any[]).filter((u) => POOL_KIND[u.key]);
+  const due: any[] = [];
+  for (const x of r.boards) {
+    if (x.last && now - x.last < 6.5 * 864e5) continue;
+    const sent = new Set(x.sent || []);
+    const up = open.find((u) => u.key !== x.kind && !sent.has(u.key));
+    if (up) due.push({ ...x, up });
+  }
+  if (!due.length) return { due: 0 };
+  const c = await rpc("mm_nudge_claim", { p_token: token, p_rows: due.map((x) => ({ pool: x.pool, kind: x.up.key })) });
+  const claimed = new Set(((c && c.claimed) || []).map((k: any) => `${k.pool}|${k.kind}`));
+  let sent = 0, failed = 0, pushed = 0;
+  for (const x of due) {
+    if (!claimed.has(`${x.pool}|${x.up.key}`)) continue;
+    const game = POOL_KIND[x.up.key], url = `${poolLink(x.pool, x.kind)}&tab=settings&next=${encodeURIComponent(x.up.key)}`;
+    const others = Math.max(0, (x.members || 1) - 1);
+    const subject = `${x.name}: time to start the ${game}`;
+    const lead = `${x.up.text}`;
+    const how = `Start it for ${x.name} from the pool page, and ${others === 1 ? "the other member gets" : `all ${others} other members get`} an invite to join with one tap.`;
+    const foot = "You get this because you run this pool. Turn these off in the pool's Settings, under Owner.";
+    const text = `Hi ${x.owner_name || "there"},\n\n${lead}\n\n${how}\n\nStart it: ${url}\n\n${foot}\n\nDraft Lab, davidsolar.dev`;
+    const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${h(subject)}</title></head>
+<body style="margin:0;padding:0;background:#F1F3F6"><div style="display:none;max-height:0;overflow:hidden">${h(lead)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1F3F6"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:14px;overflow:hidden;border:1px solid #E1E5EB">
+  <tr><td style="background:#13233A;padding:20px 24px"><div style="font:700 12.5px ${FONT};color:rgba(255,255,255,.78)">${h(x.name)} &middot; next game</div>
+    <div style="font:800 22px/1.25 ${FONT};color:#FFFFFF;margin-top:4px">Time to start the ${h(game)}</div></td></tr>
+  <tr><td style="padding:22px 24px 8px">
+    <p style="margin:0 0 14px;font:400 16px/1.5 ${FONT};color:#26303D">Hi ${h(x.owner_name || "there")},</p>
+    <p style="margin:0 0 14px;font:400 16px/1.5 ${FONT};color:#26303D">${h(lead)}</p>
+    <p style="margin:0 0 14px;font:400 16px/1.5 ${FONT};color:#26303D">${h(how)}</p>
+    <p style="margin:18px 0 22px"><a href="${h(url)}" style="display:inline-block;background:#F6C445;color:#13233A;font:800 16px ${FONT};text-decoration:none;padding:12px 20px;border-radius:10px">Start it for the group</a></p></td></tr>
+  <tr><td style="padding:14px 24px 20px;border-top:1px solid #E1E5EB;font:400 13px/1.5 ${FONT};color:#6B7684">${h(foot)}<br>Draft Lab, davidsolar.dev</td></tr>
+</table></td></tr></table></body></html>`;
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: [x.email], subject, text, html }),
+    }).catch(() => null);
+    if (res && res.ok) sent++; else failed++;
+    pushed += await pushSubs(token, x.push, { title: x.name || "Pools", body: `Time to start the ${game} for the group. ${lead}`.slice(0, 220), url, tag: `${x.pool}:next` }).catch(() => 0);
+    await new Promise((ok) => setTimeout(ok, 550)); // Resend allows two a second
+  }
+  return { due: due.length, sent, failed, pushed };
+}
+
 async function poolInvites(token: string) {
   const key = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("FK_MAIL_FROM");
   if (!key || !from) return { invites: "mail not set up" };
@@ -606,7 +667,8 @@ Deno.serve(async (req) => {
   const reminders = await poolReminders(token).catch((e) => ({ error: String(e.message || e) }));
   const recaps = await poolRecaps(token).catch((e) => ({ error: String(e.message || e) }));
   const invites = await poolInvites(token).catch((e) => ({ error: String(e.message || e) }));
+  const nudges = await poolNudges(token).catch((e) => ({ error: String(e.message || e) }));
   const pickem = await pickemReminders(token).catch((e) => ({ error: String(e.message || e) }));
   const site = await siteAdmin(token).catch((e) => ({ error: String(e.message || e) }));
-  return new Response(JSON.stringify({ ...leagues, mail, reminders, recaps, invites, pickem, site, engine: engine ? engine.sha || "site" : null }), { headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify({ ...leagues, mail, reminders, recaps, invites, nudges, pickem, site, engine: engine ? engine.sha || "site" : null }), { headers: { "Content-Type": "application/json" } });
 });
