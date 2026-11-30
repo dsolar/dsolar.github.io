@@ -2574,7 +2574,7 @@
       L.rosters[c.team].push(c.add); delete L.waivers[c.add]; joined(L, c.team, c.add, now, ctx);
       const price = waiverPrice(L, c, rivals);
       if (L.settings.waivers === "faab") { t.faab -= price; c.paid = price; }
-      if (rentalOn(L)) lease(L, c.add, F.rentalTerms(L.settings.rental, { price }), { price }, "waiver");
+      if (rentalOn(L)) lease(L, c.add, F.rentalTerms(rentalNow(L), { price }), { price }, "waiver");
       c.status = "won";
       for (const x of rivals) if (x !== c) { x.status = "lost"; x.lostTo = c.team; x.done = now; x.week = L.week; }
       const mx = Math.max(...L.teams.map((x) => x.priority));
@@ -2607,6 +2607,8 @@
      or a vampire. */
   const rentalOk = (s) => !!s && s.format === "h2h" && !s.bestBall && !s.dynasty && !(s.keepers > 0) && !s.halves && !s.vampire && !s.slate && !s.showdown && !s.heist && !s.oneWeek;
   const rentalOn = (L) => !!(L.settings.rental && L.settings.rental.tiers && L.settings.rental.tiers.length);
+  // this week's lines: the draft's, shrunk with the share of the season left (draft.js rentalAt)
+  const rentalNow = (L, w = L.week) => (rentalOn(L) ? F.rentalAt(L.settings.rental, Math.min(w, totalWeeks(L)), totalWeeks(L)) : null);
   function lease(L, pid, t, from, how) {
     if (L.leases) delete L.leases[pid];
     if (!t) return null;
@@ -3264,7 +3266,7 @@
         // a rental league: what he'd be worth for the rest of the season, paid only for the deal each price buys
         if (rentalOn(L)) {
           const full = (p.$ || 0) * (L.settings.faab / ((L.draft && L.draft.auction && L.draft.auction.budget) || 200)) * (left / Math.max(1, totalWeeks(L)));
-          bid = Math.min(t.faab, Math.round(F.rentalTop(L.settings.rental, full, left, t.faab) * (0.7 + 0.3 * r())));
+          bid = Math.min(t.faab, Math.round(F.rentalTop(rentalNow(L), full, left, t.faab) * (0.7 + 0.3 * r())));
           if (L.leased && L.leased[p.id]) bid = Math.max(1, bid);
           if (bid < 1 && gain <= 0) continue;
         }
@@ -3308,7 +3310,7 @@
     if (L.settings.playoffTie === "h2h") { const h = h2h(L, m.a, m.b); if (h < 0) return m.b; if (h > 0) return m.a; }
     const seeds = seedOrder(L); return seeds.indexOf(m.a) <= seeds.indexOf(m.b) ? m.a : m.b;
   }
-  return { rentalOk, rentalOn, rentalSits, rentalBench, lease, leaseOf, leaseLeft, leaseWeek, rebidBlocked, needsClaim, payroll, capRoom, sitting, graduated, prospectUpkeep, daily, dayIdx, dayNow, dayLines, hasDays, dailyLines, dailyPlayerLine, playoffWinner, recap, takerOf, openRaids, protectOf, kingOf, hungover, pyoTurn, pyoOptions, pyoPick, pyoAuto, runPyo, pyoLast, PYO_HOURS, realPts, commishVeto, reorderWaivers, seasonPickups, seasonPickupsLeft, vampireFill, vampireOf, openBite, biteCheck, bite, autoBite, runBites, skipBite, vampireFirst, summary, records, taxiOf, held, taxiSlots, taxiEligible, toTaxi, promote, stashRookies, DEFAULTS, WEEK, realWeek, canFinish, lineupLocked, isRoto, rotoLive, rotoStandings, isTotal, totalLive, totalStandings, flat, pickups, pickupsLeft, create, roundRobin, context, refresh, maxRoster, totalWeeks, weekStart, lineupFor, setLineup, move, scoring, playerWeek, teamWeek, projection, compare, matchups, winProb,
+  return { rentalOk, rentalOn, rentalNow, rentalSits, rentalBench, lease, leaseOf, leaseLeft, leaseWeek, rebidBlocked, needsClaim, payroll, capRoom, sitting, graduated, prospectUpkeep, daily, dayIdx, dayNow, dayLines, hasDays, dailyLines, dailyPlayerLine, playoffWinner, recap, takerOf, openRaids, protectOf, kingOf, hungover, pyoTurn, pyoOptions, pyoPick, pyoAuto, runPyo, pyoLast, PYO_HOURS, realPts, commishVeto, reorderWaivers, seasonPickups, seasonPickupsLeft, vampireFill, vampireOf, openBite, biteCheck, bite, autoBite, runBites, skipBite, vampireFirst, summary, records, taxiOf, held, taxiSlots, taxiEligible, toTaxi, promote, stashRookies, DEFAULTS, WEEK, realWeek, canFinish, lineupLocked, isRoto, rotoLive, rotoStandings, isTotal, totalLive, totalStandings, flat, pickups, pickupsLeft, create, roundRobin, context, refresh, maxRoster, totalWeeks, weekStart, lineupFor, setLineup, move, scoring, playerWeek, teamWeek, projection, compare, matchups, winProb,
     finishWeek, playoffOdds, badges, BADGES, matchupRanks, matchupOf, slotMult, setKicks, isLocked, freezeLineups, autoStart, setAutoStart, bestLineup, lockedStarter, projectCats, projectLine, catOdds, gamesLeft, plays, formOf, hot, standings, outlook, playoffGames, bracket, playoffPlan, roundOf, postseason, finish, seedOrder, medianOf, DIV_NAMES, blockOf, setBlock, blockNote, setRules, commishMove, reverseTrade, editTeam, setWaiverOrder, setDivisions, offseason, pickYear, pickSlot, pickProspect, pickRounds, pickOwner, picksOf, pickLabel, pickValue, overLimit, cutDown, power, onWaivers, canRoster, addDrop, claim, cancelClaim, moveClaim, myClaims, runWaivers, pValue, sideValue, keeperMarket, tradeCheck, dropsNeeded, propose, respond, cancelTrade, botsAct, rivalCheck, rivalsOf, draftLottery,
     voters, vetoesNeeded, vote, finalize, execute, botAnswer, botsAnswer, botWeek, tick, log,
     halfOf, halvesOk, HALF_NAMES, weekFrac, joined, effFrac, bank, chaseOn, decideChase, ladderSeed, ladderSeeding: seeding, waiverPrice, waiverClear, nextWeekClear, waiverDays, clearAt, gameLockOn, lockPlayed, runDue, waiverWhen, fillLineup, offerEnds, closeSeason, IR_OK, irEligible, irSlots, toIR, activate, irBlocked, GUILLOTINE, isGuillotine, isAlive, block, chopOdds, chop, champion, survival, dealOffer, dealTake, dealPass, dealsLeft, dealDue, dealTaken, runDeals, ladderTargets, ladderChallenge, ladderRung, ladderBooked, ladderDone, splitOk, splitOn, splitNames, applySplit, waiverRunAt, botBids, bestBallIds };

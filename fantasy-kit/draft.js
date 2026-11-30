@@ -1172,7 +1172,7 @@
   };
   function rentalPreset(key, budget) {
     const pr = RENTAL_PRESETS[key] || RENTAL_PRESETS.softer, b = Math.max(1, budget || 200);
-    return { preset: RENTAL_PRESETS[key] ? key : "softer", tiers: pr.tiers.map(([f, starts, weeks, round]) => ({ at: Math.max(2, Math.round(f * b)), starts, weeks, round })), rebid: false };
+    return { preset: RENTAL_PRESETS[key] ? key : "softer", tiers: pr.tiers.map(([f, starts, weeks, round]) => ({ at: Math.max(2, Math.round(f * b)), starts, weeks, round })), rebid: false, scale: true };
   }
   // a commissioner's table, cleaned: whole numbers, sorted top price first, no two tiers at one price, a clock at least
   // as long as the starts (or none), rounds that climb as prices fall
@@ -1191,7 +1191,23 @@
     if (!tiers.length) return null;
     // a cheaper tier's rounds can't end before a pricier tier's
     for (let i = 1; i < tiers.length; i++) if (tiers[i].round && tiers[i - 1].round && tiers[i].round < tiers[i - 1].round) tiers[i].round = tiers[i - 1].round;
-    return Object.assign({ tiers, rebid: !!r.rebid }, r.preset && RENTAL_PRESETS[r.preset] ? { preset: r.preset } : { preset: "custom" });
+    return Object.assign({ tiers, rebid: !!r.rebid, scale: r.scale !== false }, r.preset && RENTAL_PRESETS[r.preset] ? { preset: r.preset } : { preset: "custom" });
+  }
+  // Late in a season a price buys less: after week 1 every line shrinks with the share of the season left (R.scale,
+  // on unless set false), so in week 12 of 16 a $150 line is $47. Lines stay whole dollars, top first, a dollar apart
+  // at least; the tiers keep their starts and clocks (and `base`, the draft-day line).
+  function rentalAt(R, week, total) {
+    if (!R || !R.tiers || R.scale === false || !(week > 1) || !(total > 0)) return R;
+    const f = Math.max(0.05, Math.min(1, (total - week + 1) / total));
+    const tiers = [];
+    let last = Infinity;
+    for (const t of R.tiers) {
+      const at = Math.min(last - 1, Math.max(1, Math.round(t.at * f)));
+      if (at < 1) break;
+      tiers.push(Object.assign({}, t, { at, base: t.base || t.at }));
+      last = at;
+    }
+    return Object.assign({}, R, { tiers, week });
   }
   const rentalOf = (D) => (D && D.season && D.season.rental && D.season.format !== "guillotine" ? rentalRules(D.season.rental) : null);
   // the deal a price (o.price) or a snake round (o.round) gets: a tier, or null for all season
@@ -2173,5 +2189,5 @@
     start, pause, pick, worth, resize, offerHold, holdLeft, HOLD_MAX, autoChoice, tick, undo, maxBid, spotsLeft, nominator, auctionState, nominate, bid, pass, claim, order, dutchOn, formatOf, dutchPrice, dutchRules, dutchSize, DUTCH_PACES, botMax, standings, sizeOf,
     clockLen, thinkTime, bankShare, slotInfo, fitsRoster, prospectRound, prospectPicks, drawOrder, canSteal, steal, stealsOf, stealsLeft, stealsOpen, botSteal, tags, tagMults, taxOf, goldenOf, pickCurve, dealPackages, fairDeal, seen, pickLabel, picksOf, pickValue, pickId, isPickId, pickIdx, assetValue, sideValue,
     tradeCheck, balance, propose, respond, cancel, botAnswer, botOffer,
-    RENTAL_PRESETS, RENTAL_MAX_TIERS, rentalPreset, rentalRules, rentalOf, rentalTerms, rentalLabel, rentalNext, rentalShare, rentalTop, rentalDraft, rentalWeeks };
+    RENTAL_PRESETS, RENTAL_MAX_TIERS, rentalPreset, rentalRules, rentalAt, rentalOf, rentalTerms, rentalLabel, rentalNext, rentalShare, rentalTop, rentalDraft, rentalWeeks };
 });

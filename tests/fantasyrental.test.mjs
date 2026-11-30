@@ -281,3 +281,28 @@ test('over a season, bots keep benching spare rental starts and still field full
   assert.ok(sat > 0, 'bots saved some starts');
   assert.equal(holes, 0, 'never by leaving a slot empty');
 });
+
+test('prices fall with the season: the lines shrink after the draft, and a late claim buys the deal its price is worth now', () => {
+  const R = F.rentalPreset('softer', 1000);
+  assert.equal(F.rentalAt(R, 1, 16), R, 'draft day: the table as set');
+  assert.deepEqual(F.rentalAt(R, 12, 16).tiers.map((t) => t.at), [47, 23, 8]);
+  assert.deepEqual(F.rentalAt(R, 16, 16).tiers.map((t) => t.at), [9, 5, 2]);
+  assert.equal(F.rentalAt(R, 12, 16).tiers[0].base, 150, 'the draft-day line is kept');
+  assert.deepEqual(F.rentalAt(Object.assign({}, R, { scale: false }), 12, 16).tiers.map((t) => t.at), [150, 75, 25], 'off: the lines never move');
+  // lines stay a dollar apart however small they get
+  const tight = F.rentalAt({ tiers: [{ at: 3, starts: 3, weeks: 5 }, { at: 2, starts: 6, weeks: 8 }], scale: true }, 15, 16).tiers.map((t) => t.at);
+  assert.ok(tight.every((x, i) => i === 0 || x < tight[i - 1]) && tight.every((x) => x >= 1), JSON.stringify(tight));
+  // in a league: a $50 claim late in the season is a top-tier deal
+  const { L, ctx } = league();
+  for (let i = 0; i < 8; i++) closeWeek(L, ctx, {});
+  const now = G.rentalNow(L);
+  assert.ok(now.tiers[0].at < 150, `week ${L.week}: top line $${now.tiers[0].at}`);
+  const fa = ctx.free.find((p) => !G.needsClaim(L, p.id, G.weekStart(L, L.week) + 3600e3) && p.pos[0] === 'WR');
+  const team = 4, bench = L.rosters[team].filter((id) => !G.lineupFor(L, ctx, team, L.week).includes(id) && !G.leaseOf(L, id))[0];
+  L.teams[team].faab = 500;
+  const price = now.tiers[0].at;
+  assert.ok(G.claim(L, ctx, team, fa.id, bench, price, G.weekStart(L, L.week) + 3600e3).ok);
+  G.runDue(L, ctx, G.weekStart(L, L.week) + 3600e3 + 1);
+  assert.ok(L.rosters[team].includes(fa.id));
+  assert.equal(G.leaseOf(L, fa.id).starts, now.tiers[0].starts, `$${price} in week ${L.week} buys the top tier`);
+});
