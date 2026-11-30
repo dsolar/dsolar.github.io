@@ -214,6 +214,7 @@ test('real data: every placed signing has a job and a contract, and rotations st
   const placed = H.players.filter((p) => p.sig);
   for (const p of placed) {
     assert.ok(['sl', 'bn', 'sp', 'bp'].includes(p.g), `${p.n} ${p.g}`);
+    if (p.mv) continue; // moved by MLB's 40-man rosters while the depth charts were out (a trade or claim, not a signing)
     assert.ok(p.c && p.c.yrs.length >= 1, `${p.n} has his deal`);
     const row = fa.classes[hub.season].find((r) => String(r.id) === String(p.id));
     assert.ok(row && row.to === p.t, `${p.n} joins his class row`);

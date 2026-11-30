@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Pull the MLB hub's source data from FanGraphs into tools/mlb_hub/ (trimmed snapshots).
+"""Pull the MLB hub's source data from FanGraphs, with MLB's own feed as the backup, into tools/mlb_hub/ (trimmed snapshots).
 
 Run by .github/workflows/mlb-hub.yml every morning, or locally:
 
   python tools/mlb_hub_pull.py            everything
-  python tools/mlb_hub_pull.py proj fa     just those parts (proj, rosters, payroll, board, fa)
+  python tools/mlb_hub_pull.py proj fa     just those parts (proj, rosters, payroll, board, fa, war, mlb)
 
 Sources (all public FanGraphs pages, read once a day, politely spaced):
   proj     Depth Charts, Steamer and ZiPS projections (hitters and pitchers)
@@ -13,6 +13,10 @@ Sources (all public FanGraphs pages, read once a day, politely spaced):
   board    The Board: prospect grades (FV), risk and ETA
   fa       The free agent tracker for this offseason and the five before it (crowd and signed contracts)
   war      Actual WAR (FanGraphs) for the last three seasons, hitters and pitchers, for the hub's own outlook
+  mlb      The backup, from MLB's own Stats API (statsapi.mlb.com): today's 40-man rosters and this offseason's free
+           agent signings. FanGraphs can refuse automated reads (its Cloudflare check did from Nov 23, 2026); MLB's
+           feed is open, so when the depth charts or the free agent tracker don't answer, the build keeps rosters
+           and signings current from this (tools/mlb_hub_build.py follow_mlb_rosters, official_signings)
 
 Each part writes its own file. When a part fails, its previous file is left alone, so the hub keeps working on
 the last good copy. tools/mlb_hub_build.py turns the snapshots into mlb/data/. Standard library only.
@@ -31,6 +35,8 @@ OUT = os.path.join(HERE, "mlb_hub")
 FG = "https://www.fangraphs.com"
 PAUSE = 6  # seconds between requests
 UA = "davidsolar-mlb-hub/1.0 (+https://davidsolar.dev/mlb/)"  # an honest bot name, like the Fantasy Kit's
+MLB = "https://statsapi.mlb.com/api/v1/"
+MLB_ABBR = {"AZ": "ARI", "OAK": "ATH", "CHW": "CWS", "KCR": "KC", "SDP": "SD", "SFG": "SF", "TBR": "TB", "WSN": "WSH"}
 
 # FanGraphs team id -> (our abbreviation, payroll page slug)
 TEAMS = {
@@ -320,7 +326,72 @@ def pull_war():
     save("war.json", out)
 
 
-PARTS = {"war": pull_war, "proj": pull_proj, "rosters": pull_rosters, "board": pull_board, "fa": pull_fa, "payroll": pull_payroll}
+# ---------------------------------------------------------------- the backup: MLB's own feed
+
+def mlb_get(path):
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(MLB + path, headers={"User-Agent": UA, "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=60) as res:
+                return json.load(res)
+        except Exception as e:  # network blips: back off and retry
+            if attempt == 3:
+                raise
+            print(f"  retry {path[:90]}: {e}")
+            time.sleep(2 + attempt * 3)
+
+
+def signings_of(transactions, team_abbr):
+    """Free agent signings ("SFA") in MLB transactions -> {id, n, to, date, milb}, the latest per player.
+
+    MLB lists a deal once it's official (after the physical), team only: it doesn't publish terms. A minor league
+    deal says so in its description ("...to a minor league contract.")."""
+    out = {}
+    for x in transactions:
+        person, to = x.get("person") or {}, team_abbr.get((x.get("toTeam") or {}).get("id"))
+        if x.get("typeCode") != "SFA" or not person.get("id") or not to:
+            continue
+        d = x.get("date") or x.get("effectiveDate") or ""
+        if person["id"] in out and out[person["id"]]["date"] > d:
+            continue
+        out[person["id"]] = {"id": person["id"], "n": person.get("fullName"), "to": to, "date": d,
+                             "milb": 1 if "minor league" in (x.get("description") or "").lower() else 0}
+    return sorted(out.values(), key=lambda r: (r["date"], r["id"]))
+
+
+def pull_mlb():
+    today, s = date.today(), season()
+    ours = {v[0] for v in TEAMS.values()}
+    team_abbr = {}
+    for t in mlb_get("teams?sportId=1").get("teams", []):
+        abbr = MLB_ABBR.get(t.get("abbreviation"), t.get("abbreviation"))
+        if abbr in ours:
+            team_abbr[t["id"]] = abbr
+    if len(team_abbr) != 30:
+        raise RuntimeError(f"MLB listed {len(team_abbr)} of our 30 teams")
+    out = {"pulled": today.isoformat(), "season": s, "rosters": {}, "signings": []}
+    for tid, abbr in sorted(team_abbr.items(), key=lambda kv: kv[1]):
+        # dated: without it MLB serves the roster as the season it calls current ended, before this winter's moves
+        r = mlb_get(f"teams/{tid}/roster?rosterType=40Man&date={today.isoformat()}")
+        out["rosters"][abbr] = sorted(e["person"]["id"] for e in r.get("roster", []) if (e.get("person") or {}).get("id"))
+        time.sleep(0.5)
+    print(f"  40-man rosters: {sum(len(v) for v in out['rosters'].values())} players on 30 clubs")
+    # this offseason's transactions, a month at a time (the winter's free agents sign from the end of the World Series)
+    trans, start = [], date(s - 1, 10, 1)
+    while start <= today:
+        end = min(today, date.fromordinal(start.toordinal() + 30))
+        got = mlb_get(f"transactions?sportId=1&startDate={start.isoformat()}&endDate={end.isoformat()}")
+        trans += got.get("transactions", []) if isinstance(got, dict) else []
+        start = date.fromordinal(end.toordinal() + 1)
+        time.sleep(0.5)
+    out["signings"] = signings_of(trans, team_abbr)
+    print(f"  free agent signings since {date(s - 1, 10, 1)}: {len(out['signings'])} "
+          f"({sum(1 for r in out['signings'] if not r['milb'])} major league)")
+    save("mlb.json", out)
+
+
+PARTS = {"war": pull_war, "proj": pull_proj, "rosters": pull_rosters, "board": pull_board, "fa": pull_fa, "payroll": pull_payroll,
+         "mlb": pull_mlb}
 
 if __name__ == "__main__":
     want = sys.argv[1:] or list(PARTS)

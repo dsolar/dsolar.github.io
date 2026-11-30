@@ -92,8 +92,9 @@
     return h ? '<span class="hand' + (h === "S" ? " s" : "") + '" title="' + (p.p ? "Throws " : "Bats ") + h + '">' + esc(h) + "</span>" : "";
   }
   // A free agent signed this winter whom the hub placed on his new club itself (model.js placeSignings), ahead of the
-  // depth chart
+  // depth chart; or (p.mv) a player MLB's 40-man rosters put on a new club while the depth charts couldn't be read
   function sigTag(p) {
+    if (p && p.mv) return ' <span class="pill new" title="Joined this club after the last depth chart (MLB\'s 40-man roster). His spot here is the hub\'s read until the depth chart shows him.">New</span>';
     return p && p.sig ? ' <span class="pill new" title="Signed this winter. His spot here is the hub\'s read until the depth chart shows him.">Signed</span>' : "";
   }
   function pname(p, size, extra) {
@@ -278,9 +279,12 @@
     }
     html += rosterTables(tm, y);
     if (tm.first && tm.signed && tm.signed.length) {
-      var who = tm.signed.map(function (p) { return last(p.n); });
-      html += '<p class="note">' + esc(who.length > 1 ? who.slice(0, -1).join(", ") + " and " + who[who.length - 1] : who[0]) + (who.length > 1 ? " are" : " is") +
-        " placed here from " + (who.length > 1 ? "their signings" : "his signing") + ": the job each would win on his projection, with team WAR and the standings counting " + (who.length > 1 ? "them" : "him") +
+      var names = function (l) { var w = l.map(function (p) { return last(p.n); }); return w.length > 1 ? w.slice(0, -1).join(", ") + " and " + w[w.length - 1] : w[0]; };
+      var sg = tm.signed.filter(function (p) { return !p.mv; }), mv = tm.signed.filter(function (p) { return p.mv; });
+      var why = (sg.length ? (sg.length > 1 ? "their signings" : "his signing") : "") + (sg.length && mv.length ? " and " : "") +
+        (mv.length ? "MLB's 40-man roster" + (sg.length ? " (" + names(mv) + ")" : "") : "");
+      html += '<p class="note">' + esc(names(tm.signed)) + (tm.signed.length > 1 ? " are" : " is") +
+        " placed here from " + esc(why) + ": the job each would win on his projection, with team WAR and the standings counting " + (tm.signed.length > 1 ? "them" : "him") +
         ". Playing time settles when the depth chart catches up.</p>";
     }
     html += '<p class="note">Salaries, contracts and the luxury tax are on the <a href="' + href("team/" + abbr, { y: y === H.season ? null : y, view: "money" }) + '">Contracts &amp; cap</a> tab; every prospect on <a href="' + href("team/" + abbr, { view: "farm" }) + '">Farm system</a>.</p>';
@@ -1381,7 +1385,8 @@
       "<h3>Trade grades</h3><p>The Trade Builder grades each team in a two-team deal the way signings are graded: the surplus it takes in against the surplus it gives up, as a share of the bigger side (at least $20M, so a swap of spare parts doesn't swing a full letter). An even swap is a B. Winning by 8% of the deal is a B+, 18% an A-, 30% an A and 50% an A+; losing by the same steps gives a B-, C+, C, D and F. The edge is scaled by how sure it is: from both sides' value ranges, the chance the winning side really comes out ahead (P), times 2P - 1. A sure thing keeps its full edge, a 75% chance keeps half, and a coin flip grades as even, so a team that gives up steady value for a player whose seasons swing isn't handed an F. A team that takes in a hitter or starter who fills a hole (by the same test as signings) gets 8 points more room. Next season's WAR changing hands is shown beside the grade, since a contender may happily lose on surplus to win now.</p>" +
       "<h3>Production value or market price</h3><p>By default, value is what a player should produce: projected WAR, aged a year at a time, at the going rate for a win. Some trade-value sites (Baseball Trade Values, for one) value a player at what he'd get as a free agent instead. Free agent deals pay a premium for length (deals of six years or more ran about 19% over the going rate in the last five winters), so a star's long contract can look fair there and underwater here. The Value as switch on the Trade Value tab flips to market price: a remaining term of four or five years gets the premium those deals drew (" + pct(H.cfg.lenPrem ? H.cfg.lenPrem[4] : 0, 0) + "), six or more theirs (" + pct(H.cfg.lenPrem ? H.cfg.lenPrem[6] : 0, 0) + ").</p>" +
       "<h3>What it doesn't know</h3><ul><li>Trades and signings that haven't happened, beyond the switch for filling open spots.</li><li>Injuries after the first season, platoons, and teams' payroll limits.</li><li>Super Two arbitration, and anything the next CBA changes (the current one expires December 1, 2026).</li></ul>" +
-      '<p class="note">Data pulled ' + esc(HUB.pulled || "—") + ", built " + esc(HUB.built) + (HUB.failed && HUB.failed.length ? " (last pull missed: " + esc(HUB.failed.join(", ")) + "; using the previous copy)" : "") + ".</p>" +
+      '<p class="note">Data pulled ' + esc(HUB.pulled || "—") + ", built " + esc(HUB.built) + (HUB.failed && HUB.failed.length ? " (last pull missed: " + esc(HUB.failed.join(", ")) + "; using the previous copy)" : "") + "." +
+        (HUB.mlb ? " While the depth charts can't be read, rosters follow MLB's own 40-man rosters (pulled " + esc(HUB.mlb.pulled || "—") + ") and free agents MLB lists as signed leave the pool." : "") + "</p>" +
       '<h3>Statcast and the "Lean on Statcast" setting</h3><p>Baseball Savant\'s expected stats credit each batted ball by how hard and at what angle it was hit, not where it landed. Tested on every hitter and pitcher with 300+ plate appearances in back-to-back seasons from 2018 to 2026, last season\'s xwOBA predicts next season\'s wOBA better than last season\'s wOBA does (out of sample, R\u00b2 .265 against .224 for hitters, .157 against .121 for pitchers). The projections here already use quality of contact, though, so the setting is off by default and, when on, counts only a third of each player\'s gap: a hitter\'s wOBA minus xwOBA turned into runs at the wOBA scale (about 1.25) over his projected plate appearances, a pitcher\'s ERA minus xERA over his projected innings, about 10 runs a win, capped at a win either way, all of it this season and half the next. Every spring the hub saves its preseason projections and last season\'s Statcast (mlb/data/archive), so the setting can be checked against what actually happens, and made the default if it beats the projections alone.</p></div>';
   }
 
@@ -1398,7 +1403,7 @@
     fillBox.checked = f;
     H.set("fill", f);
     $("#kicker").textContent = "MLB · " + HUB.season + " projections";
-    $("#foot").innerHTML = "Data from FanGraphs (Depth Charts, Steamer, RosterResource, The Board), pulled " + esc(HUB.pulled || "—") + '. Photos from MLB. <a href="#/method">How it works</a>.';
+    $("#foot").innerHTML = "Data from FanGraphs (Depth Charts, Steamer, RosterResource, The Board), pulled " + esc(HUB.pulled || "—") + (HUB.mlb ? ", with MLB's 40-man rosters and transactions as the backup" : "") + '. Photos from MLB. <a href="#/method">How it works</a>.';
     render();
     // a link straight to a player's card (My teams uses it): /mlb/?card=<id>
     var dl = new URLSearchParams(location.search).get("card"); if (dl && (H.byId[dl] || H.byId[+dl])) openCard(dl); else if (dl && window.Search) Search.miss(dl);
