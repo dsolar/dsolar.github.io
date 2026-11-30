@@ -21,7 +21,7 @@
   "num_keepers": null,
   "keeper_deadline_date": null
  },
- "pulled": "2026-11-24T01:43:47Z",
+ "pulled": "2026-11-30T14:23:27Z",
  "teams": {
   "469.l.30639.t.12": {
    "name": "Newton South Loins",
@@ -195,7 +195,7 @@
    "player": "469.p.10839",
    "name": "Jazz Chisholm Jr.",
    "pos": "2B,3B",
-   "mlb": "NYY"
+   "mlb": "TOR"
   },
   {
    "pick": 13,
@@ -663,7 +663,7 @@
    "player": "469.p.9334",
    "name": "Kevin Gausman",
    "pos": "SP",
-   "mlb": "CHC"
+   "mlb": "DET"
   },
   {
    "pick": 65,
@@ -672,7 +672,7 @@
    "player": "469.p.11014",
    "name": "Freddy Peralta",
    "pos": "SP",
-   "mlb": "TB"
+   "mlb": "BAL"
   },
   {
    "pick": 66,
@@ -771,7 +771,7 @@
    "player": "469.p.12588",
    "name": "Seiya Suzuki",
    "pos": "OF",
-   "mlb": "CHC"
+   "mlb": "SD"
   },
   {
    "pick": 77,
@@ -987,7 +987,7 @@
    "player": "469.p.10909",
    "name": "Trevor Rogers",
    "pos": "SP",
-   "mlb": "BAL"
+   "mlb": "CHC"
   },
   {
    "pick": 101,
@@ -1095,7 +1095,7 @@
    "player": "469.p.63640",
    "name": "Shota Imanaga",
    "pos": "SP",
-   "mlb": "CHC"
+   "mlb": "TEX"
   },
   {
    "pick": 113,
@@ -1149,7 +1149,7 @@
    "player": "469.p.11208",
    "name": "Bryan Abreu",
    "pos": "RP",
-   "mlb": "HOU"
+   "mlb": "SD"
   },
   {
    "pick": 119,
@@ -1437,7 +1437,7 @@
    "player": "469.p.11365",
    "name": "Alec Bohm",
    "pos": "1B,3B",
-   "mlb": "PHI"
+   "mlb": "KC"
   },
   {
    "pick": 151,
@@ -1518,7 +1518,7 @@
    "player": "469.p.10574",
    "name": "Adrian Morejon",
    "pos": "RP",
-   "mlb": "SD"
+   "mlb": "TOR"
   },
   {
    "pick": 160,
@@ -1527,7 +1527,7 @@
    "player": "469.p.11319",
    "name": "Kris Bubic",
    "pos": "SP,RP",
-   "mlb": "LAD"
+   "mlb": "CLE"
   },
   {
    "pick": 161,
@@ -1581,7 +1581,7 @@
    "player": "469.p.11221",
    "name": "Luis Arraez",
    "pos": "1B,2B",
-   "mlb": "PHI"
+   "mlb": "NYY"
   },
   {
    "pick": 167,
@@ -1689,7 +1689,7 @@
    "player": "469.p.10921",
    "name": "David Peterson",
    "pos": "SP,RP",
-   "mlb": "CHC"
+   "mlb": "COL"
   },
   {
    "pick": 179,
@@ -1932,7 +1932,7 @@
    "player": "469.p.11920",
    "name": "Alex Vesia",
    "pos": "RP",
-   "mlb": "LAD"
+   "mlb": "NYM"
   },
   {
    "pick": 206,
@@ -2382,7 +2382,7 @@
    "player": "469.p.10867",
    "name": "Shane Bieber",
    "pos": "SP",
-   "mlb": "TOR"
+   "mlb": "SD"
   },
   {
    "pick": 256,
@@ -3003,7 +3003,7 @@
    "player": "469.p.10849",
    "name": "Cedric Mullins",
    "pos": "OF",
-   "mlb": "TB"
+   "mlb": "TEX"
   },
   {
    "pick": 325,
@@ -3237,7 +3237,7 @@
    "player": "469.p.12116",
    "name": "Ha-Seong Kim",
    "pos": "2B,SS",
-   "mlb": "ATL"
+   "mlb": "DET"
   },
   {
    "pick": 351,
@@ -3543,7 +3543,7 @@
    "player": "469.p.10931",
    "name": "JoJo Romero",
    "pos": "RP",
-   "mlb": "MIL"
+   "mlb": "SD"
   },
   {
    "pick": 385,
@@ -4070,7 +4070,7 @@
     "key": "469.p.10839",
     "name": "Jazz Chisholm Jr.",
     "pos": "2B,3B",
-    "mlb": "NYY",
+    "mlb": "TOR",
     "yk": {
      "status": "",
      "cost": "",
@@ -4166,7 +4166,7 @@
     "key": "469.p.12588",
     "name": "Seiya Suzuki",
     "pos": "OF",
-    "mlb": "CHC",
+    "mlb": "SD",
     "yk": {
      "status": "",
      "cost": "",
@@ -4310,7 +4310,7 @@
     "key": "469.p.10909",
     "name": "Trevor Rogers",
     "pos": "SP",
-    "mlb": "BAL",
+    "mlb": "CHC",
     "yk": {
      "status": "",
      "cost": "",
@@ -4878,7 +4878,7 @@
     "key": "469.p.9651",
     "name": "Nick Martinez",
     "pos": "SP,RP",
-    "mlb": "TB",
+    "mlb": "CWS",
     "yk": {
      "status": "",
      "cost": "",
@@ -5036,7 +5036,7 @@
     "key": "469.p.11221",
     "name": "Luis Arraez",
     "pos": "1B,2B",
-    "mlb": "PHI",
+    "mlb": "NYY",
     "yk": {
      "status": "",
      "cost": "",
@@ -6302,7 +6302,7 @@
     "key": "469.p.63640",
     "name": "Shota Imanaga",
     "pos": "SP",
-    "mlb": "CHC",
+    "mlb": "TEX",
     "yk": {
      "status": "",
      "cost": "",
@@ -6508,7 +6508,7 @@
     "key": "469.p.10594",
     "name": "Edmundo Sosa",
     "pos": "2B,3B,SS,OF",
-    "mlb": "PHI",
+    "mlb": "MIN",
     "yk": {
      "status": "",
      "cost": "",
@@ -6604,7 +6604,7 @@
     "key": "469.p.11920",
     "name": "Alex Vesia",
     "pos": "RP",
-    "mlb": "LAD",
+    "mlb": "NYM",
     "yk": {
      "status": "",
      "cost": "",
@@ -7136,7 +7136,7 @@
     "key": "469.p.60064",
     "name": "Tim Tawa",
     "pos": "1B,2B,3B,OF",
-    "mlb": "AZ",
+    "mlb": "PIT",
     "yk": {
      "status": "",
      "cost": "",
@@ -7908,7 +7908,7 @@
     "key": "469.p.10574",
     "name": "Adrian Morejon",
     "pos": "RP",
-    "mlb": "SD",
+    "mlb": "TOR",
     "yk": {
      "status": "",
      "cost": "",
@@ -7968,7 +7968,7 @@
     "key": "469.p.10867",
     "name": "Shane Bieber",
     "pos": "SP",
-    "mlb": "TOR",
+    "mlb": "SD",
     "yk": {
      "status": "",
      "cost": "",
@@ -8210,7 +8210,7 @@
     "key": "469.p.10921",
     "name": "David Peterson",
     "pos": "SP,RP",
-    "mlb": "CHC",
+    "mlb": "COL",
     "yk": {
      "status": "",
      "cost": "",
@@ -8306,7 +8306,7 @@
     "key": "469.p.11014",
     "name": "Freddy Peralta",
     "pos": "SP",
-    "mlb": "TB",
+    "mlb": "BAL",
     "yk": {
      "status": "1",
      "cost": "",
@@ -8318,7 +8318,7 @@
     "key": "469.p.10931",
     "name": "JoJo Romero",
     "pos": "RP",
-    "mlb": "MIL",
+    "mlb": "SD",
     "yk": {
      "status": "",
      "cost": "",
@@ -8330,7 +8330,7 @@
     "key": "469.p.11319",
     "name": "Kris Bubic",
     "pos": "SP,RP",
-    "mlb": "LAD",
+    "mlb": "CLE",
     "yk": {
      "status": "",
      "cost": "",
@@ -8380,7 +8380,7 @@
     "key": "469.p.11365",
     "name": "Alec Bohm",
     "pos": "1B,3B",
-    "mlb": "PHI",
+    "mlb": "KC",
     "yk": {
      "status": "",
      "cost": "",
@@ -8572,7 +8572,7 @@
     "key": "469.p.11208",
     "name": "Bryan Abreu",
     "pos": "RP",
-    "mlb": "HOU",
+    "mlb": "SD",
     "yk": {
      "status": "",
      "cost": "",
