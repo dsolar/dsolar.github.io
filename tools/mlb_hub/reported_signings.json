@@ -368,6 +368,46 @@
       "to": "LAD",
       "ctype": "MiLB",
       "source": "https://pitcherlist.com/mlb-free-agent-tracker/"
+    },
+    {
+      "fg": "18568",
+      "id": 650333,
+      "n": "Luis Arraez",
+      "to": "NYY",
+      "yrs": 3,
+      "tot": 45000000,
+      "ctype": "Free Agent",
+      "source": "https://abc7ny.com/post/sources-free-agent-luis-arraez-yankees-agree-3-year-45m-deal/20100553/"
+    },
+    {
+      "fg": "17929",
+      "id": 656775,
+      "n": "Cedric Mullins",
+      "to": "TEX",
+      "yrs": 1,
+      "tot": 3750000,
+      "ctype": "Free Agent",
+      "source": "https://uk.sports.yahoo.com/news/texas-rangers-add-free-agent-182837482.html"
+    },
+    {
+      "fg": "17022",
+      "id": 624641,
+      "n": "Edmundo Sosa",
+      "to": "MIN",
+      "yrs": 2,
+      "tot": 17500000,
+      "ctype": "Free Agent",
+      "source": "https://www.fantasypros.com/mlb/news/623312/edmundo-sosa-inks-two-year-deal-with-twins.php"
+    },
+    {
+      "fg": "18403",
+      "id": 660853,
+      "n": "Enyel De Los Santos",
+      "to": "CIN",
+      "yrs": 1,
+      "tot": 2600000,
+      "ctype": "Free Agent",
+      "source": "https://pitcherlist.com/mlb-free-agent-tracker/"
     }
   ]
 }
