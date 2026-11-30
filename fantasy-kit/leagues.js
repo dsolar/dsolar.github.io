@@ -1930,7 +1930,15 @@
   const xt = { v: null, trades: null, err: "", build: null, take: null, lgs: {}, busy: "" };
   const xtMe = () => xt.v && xt.v.me;
   const xtLive = () => ((xt.v && xt.v.leagues) || []).filter((lg) => lg.phase === "season");
-  const xtSeat = (lg, key) => (lg.seats || []).find((st) => st.key === key);
+  // a bot team (nobody manages it there) reads as a seat keyed "bot:<team number>"
+  const xtBot = (key) => typeof key === "string" && key.startsWith("bot:");
+  const xtSeat = (lg, key) => {
+    if (!xtBot(key)) return (lg.seats || []).find((st) => st.key === key);
+    const team = Number(key.slice(4));
+    if ((lg.seats || []).some((st) => st.team === team) || !(lg.card && team < (lg.card.teams || 0))) return null;
+    const o = hub.lgs[lg.id], t = o && o.L && o.L.teams[team];
+    return { team, key, manager: t ? t.name : "Team " + (team + 1), bot: true };
+  };
   // the sports two managers can trade in: drafted, and both have a team
   const xtShared = (key) => xtLive().filter((lg) => xtSeat(lg, xtMe()) && xtSeat(lg, key)).sort((a, b) => Object.keys(S.ALL).indexOf(a.sport) - Object.keys(S.ALL).indexOf(b.sport));
   const xtTeams = (trade) => (leagueId) => { const lg = (xt.v.leagues || []).find((x) => x.id === leagueId); return { from: xtSeat(lg, trade.from).team, to: xtSeat(lg, trade.to).team }; };
@@ -1982,8 +1990,10 @@
   function xtBuilder() {
     const b = xt.build, others = [];
     for (const lg of xtLive()) for (const st of lg.seats || []) if (st.key !== xtMe() && !others.some((o) => o.key === st.key) && xtShared(st.key).length >= 2) others.push({ key: st.key, name: st.manager });
-    const pick = `<div class="fl"><div class="fl-l"><label for="xt-to">Trade with</label></div><select id="xt-to"><option value="">Pick a manager</option>${others.map((o) => `<option value="${esc(o.key)}"${o.key === b.to ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</select></div>`;
-    if (!others.length) return `<div class="xt-build"><p class="ps" style="margin:0">A cross-sport trade needs another manager who has a team in at least two sports that have drafted.</p><div class="row xt-act"><button type="button" class="btn" data-xa="close">Close</button></div></div>`;
+    // and every bot team that plays in two or more of your drafted sports: it answers right away, by value
+    for (let t = 0; t < ((xt.v && xt.v.teams) || 0); t++) { const key = "bot:" + t, sh = xtShared(key); if (sh.length >= 2) others.push({ key, name: `${xtSeat(sh[0], key).manager} (bot)`, bot: true }); }
+    const pick = `<div class="fl"><div class="fl-l"><label for="xt-to">Trade with</label></div><select id="xt-to"><option value="">Pick a team</option>${others.filter((o) => !o.bot).length ? `<optgroup label="Managers">${others.filter((o) => !o.bot).map((o) => `<option value="${esc(o.key)}"${o.key === b.to ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</optgroup>` : ""}${others.some((o) => o.bot) ? `<optgroup label="Bots">${others.filter((o) => o.bot).map((o) => `<option value="${esc(o.key)}"${o.key === b.to ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</optgroup>` : ""}</select></div>`;
+    if (!others.length) return `<div class="xt-build"><p class="ps" style="margin:0">A cross-sport trade needs another team in at least two sports that have drafted.</p><div class="row xt-act"><button type="button" class="btn" data-xa="close">Close</button></div></div>`;
     if (!b.to) return `<div class="xt-build">${pick}<div class="row xt-act"><button type="button" class="btn" data-xa="close">Cancel</button></div></div>`;
     if (b.loading) return `<div class="xt-build">${pick}<p class="ps">Loading the rosters…</p></div>`;
     const G = window.FK.league, other = others.find((o) => o.key === b.to) || { name: "them" };
@@ -2007,9 +2017,9 @@
     const used = xtUsed();
     return `<div class="xt-build">${pick}${sports}
       <div class="fl"><div class="fl-l"><label for="xt-note">A note <small>optional</small></label></div><input id="xt-note" type="text" maxlength="200" value="${esc(b.note)}"></div>
-      <p class="ps">Pick something in at least two sports: players, and draft picks or waiver budget where that sport's league trades them. ${esc(other.name)} gets the offer; if they accept, every sport's half goes through at once, with no veto window.</p>
+      <p class="ps">Pick something in at least two sports: players, and draft picks or waiver budget where that sport's league trades them. ${xtBot(b.to) ? `${esc(other.name)} answers right away, by what it gets against what it gives up (its own drops count). If it says yes, every sport's half goes through at once.` : `${esc(other.name)} gets the offer; if they accept, every sport's half goes through at once, with no veto window.`}</p>
       ${b.why ? `<p class="cl-why" role="alert">${esc(b.why)}</p>` : ""}
-      <div class="row xt-act"><button type="button" class="btn go" data-xa="send"${used < 2 || xt.busy === "send" ? " disabled" : ""}>${xt.busy === "send" ? "Checking it…" : "Send the offer"}</button><button type="button" class="btn" data-xa="close">Cancel</button></div></div>`;
+      <div class="row xt-act"><button type="button" class="btn go" data-xa="send"${used < 2 || xt.busy === "send" ? " disabled" : ""}>${xt.busy === "send" ? "Checking it…" : xtBot(b.to) ? "Offer it" : "Send the offer"}</button><button type="button" class="btn" data-xa="close">Cancel</button></div></div>`;
   }
   function xtHtml(v) {
     if (xt.v !== v) { xt.v = v; if (xt.trades == null) setTimeout(xtLoad, 0); }
@@ -2021,6 +2031,20 @@
   }
   // open the leagues a trade touches (or two managers share), fresh each time: rosters move
   async function xtOpen(metas) { for (const m of metas) xt.lgs[m.id] = await X().open(m.id); }
+  // a trade with a bot: its drops picked, its answer by value, and a yes carried out in every sport from this page
+  async function xtBotTrade(b, metas, legs) {
+    const team = Number(b.to.slice(4)), lgs = {};
+    for (const m of metas) { const lg = Object.assign({}, xt.lgs[m.id], { from: xtSeat(m, xtMe()).team, to: team }); lgs[m.id] = lg; }
+    for (const leg of legs) leg.dropsTo = X().botDrops(lgs[leg.league], leg).map((id) => xtPlayer(lgs[leg.league], id));
+    const a = X().botAnswer(lgs, legs), name = xtSeat(metas[0], b.to).manager;
+    const log = (status, why) => C.rpc("fk_club_trade_bot", { p_club: xt.v.id, p_team: team, p_legs: legs, p_note: b.note || "", p_status: status, p_why: why || "" }).catch(() => null);
+    if (!a.accept) { await log("rejected", a.why); xt.busy = ""; b.why = `${name} says no. ${a.why}`; xtLoad(); return; }
+    const r = await X().run({ id: Date.now(), legs }, (id) => ({ from: lgs[id].from, to: team }), { note: `Cross-sport trade with ${name}` });
+    if (!r.ok) { await log("failed", r.why); xt.busy = ""; b.why = r.why; xtLoad(); return; }
+    await log("done", "");
+    xt.build = null; xt.busy = ""; xt.trades = null; hubReset(); U.toast(`${name} said yes. Every sport's half went through.`);
+    await render();
+  }
   async function xtAct(k, el) {
     const id = el.dataset.id ? Number(el.dataset.id) : null, t = id != null ? (xt.trades || []).find((x) => x.id === id) : null;
     const set = (status, why, legs) => C.rpc("fk_club_trade_set", { p_id: id, p_status: status, p_why: why || "", p_legs: legs || null }).catch((e) => ({ error: e.message }));
@@ -2046,6 +2070,7 @@
           if (!c.ok && !c.needDrops) throw new Error(`${sportShort(m.sport)}: ${c.why}.`);
           legs.push(leg);
         }
+        if (xtBot(b.to)) return await xtBotTrade(b, metas, legs);
         const r = await C.rpc("fk_club_trade_offer", { p_club: xt.v.id, p_to: b.to, p_legs: legs, p_note: b.note });
         if (!r || r.error) throw new Error((r && r.error) || "Couldn't send the offer.");
         xt.build = null; xt.busy = ""; U.toast("Offer sent."); return xtLoad();

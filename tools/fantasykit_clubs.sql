@@ -461,3 +461,58 @@ end $$;
 revoke all on function public.fk_club_draft(text, int), public.fk_club_draft_save(text, int, jsonb) from public, anon;
 grant execute on function public.fk_club_draft(text, int), public.fk_club_draft_save(text, int, jsonb) to authenticated;
 notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Cross-sport trades with bot teams (a team nobody manages in the sports it trades in). The bot answers at once on
+-- the offering manager's page (fantasy-kit/xtrade.js botAnswer: by value, the way a bot answers a trade in one league);
+-- if it says yes, that page carries the trade out in each sport's league, then records it here. Applied as the
+-- migration fk_club_bot_trades.
+alter table public.fk_club_trades alter column to_user drop not null;
+alter table public.fk_club_trades add column if not exists to_team int;
+alter table public.fk_club_trades add column if not exists to_name text;
+
+-- record a trade with a bot: done (with what moved) or turned down (with the bot's reason)
+create or replace function public.fk_club_trade_bot(p_club text, p_team int, p_legs jsonb, p_note text, p_status text, p_why text default '') returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); c fk_clubs; new_id bigint; nm text;
+begin
+  if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
+  select * into c from fk_clubs where id = p_club;
+  if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
+  if not exists (select 1 from fk_seats s join fk_leagues l on l.id = s.league where l.club = c.id and s.user_id = uid and not s.co) then return jsonb_build_object('error', 'Only this league''s managers can trade.'); end if;
+  if p_status not in ('done', 'rejected', 'failed') then return jsonb_build_object('error', 'That isn''t a way a trade ends.'); end if;
+  -- a bot team: nobody manages it in any of the club's sports
+  if p_team is null or exists (select 1 from fk_seats s join fk_leagues l on l.id = s.league where l.club = c.id and s.team = p_team and not s.co) then
+    return jsonb_build_object('error', 'That team has a manager. Send them an offer instead.');
+  end if;
+  if jsonb_typeof(p_legs) <> 'array' or jsonb_array_length(p_legs) < 2 or octet_length(p_legs::text) > 30000 then return jsonb_build_object('error', 'A cross-sport trade covers at least two sports.'); end if;
+  select l.draft->'teams'->p_team->>'name' into nm from fk_leagues l where l.club = c.id order by l.sport limit 1;
+  insert into fk_club_trades (club, from_user, to_user, to_team, to_name, legs, note, status, why, done_at)
+    values (c.id, uid, null, p_team, coalesce(nm, 'Bot'), p_legs, fk_clean(p_note, 200), p_status, fk_clean(p_why, 300), now()) returning id into new_id;
+  return jsonb_build_object('ok', true, 'id', new_id);
+end $$;
+revoke all on function public.fk_club_trade_bot(text, int, jsonb, text, text, text) from public, anon;
+grant execute on function public.fk_club_trade_bot(text, int, jsonb, text, text, text) to authenticated;
+
+-- the club's trades: a bot's side reads as "bot:<team>" with the team's name
+create or replace function public.fk_club_trades(p_club text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); c fk_clubs;
+begin
+  select * into c from fk_clubs where id = p_club;
+  if not found then return jsonb_build_object('error', 'No all-sport league with that link.'); end if;
+  if uid is null or not (uid = c.commish or exists (select 1 from fk_seats s join fk_leagues l on l.id = s.league where l.club = c.id and s.user_id = uid)) then
+    return jsonb_build_object('error', 'Only this league''s managers can see its trades.');
+  end if;
+  return jsonb_build_object('ok', true, 'trades', coalesce((select jsonb_agg(x order by (x->>'at')::bigint desc) from (
+    select jsonb_build_object('id', t.id, 'from', md5(t.from_user::text || c.id), 'to', case when t.to_user is null then 'bot:' || t.to_team else md5(t.to_user::text || c.id) end,
+      'fromName', (select s.manager from fk_seats s join fk_leagues l on l.id = s.league where l.club = c.id and s.user_id = t.from_user and not s.co order by l.sport limit 1),
+      'toName', coalesce(t.to_name, (select s.manager from fk_seats s join fk_leagues l on l.id = s.league where l.club = c.id and s.user_id = t.to_user and not s.co order by l.sport limit 1)),
+      'bot', t.to_user is null,
+      'legs', t.legs, 'note', t.note, 'status', t.status, 'why', t.why,
+      'at', (extract(epoch from t.created_at) * 1000)::bigint, 'done', (extract(epoch from t.done_at) * 1000)::bigint,
+      'mine', case when t.from_user = uid then 'from' when t.to_user = uid then 'to' end) as x
+    from fk_club_trades t where t.club = c.id and (t.status in ('pending', 'accepting') or t.created_at > now() - interval '60 days')
+    order by t.created_at desc limit 40) q), '[]'::jsonb));
+end $$;
+notify pgrst, 'reload schema';

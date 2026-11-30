@@ -122,3 +122,19 @@ test('a half can carry draft picks and waiver budget where that league trades th
   assert.equal(X.extras(off, off.from).faab, null);
   assert.match(X.check(off, { league: 'mlb', give: [], get: [], faabGive: 5 }, T0).why, /doesn't trade FAAB/);
 });
+
+test('a bot answers by value across sports, with its own drops counted against the deal', () => {
+  const nba = season('nba'), nfl = season('nfl');
+  const lgs = { nba: Object.assign({}, nba, { from: 2, to: 0 }), nfl: Object.assign({}, nfl, { from: 2, to: 0 }) };
+  const byVal = (lg, team) => lg.L.rosters[team].slice().sort((a, b) => G.pValue(lg.ctx, b) - G.pValue(lg.ctx, a));
+  // your best basketball player for its least valuable football player
+  const good = [{ league: 'nba', sport: 'nba', give: [P(nba, byVal(nba, 2)[0])], get: [] }, { league: 'nfl', sport: 'nfl', give: [], get: [P(nfl, byVal(nfl, 0).slice(-1)[0])] }];
+  good[0].dropsTo = X.botDrops(lgs.nba, good[0]).map((id) => P(nba, id));
+  assert.equal(good[0].dropsTo.length, 1, 'it drops one to fit him');
+  assert.ok(!X.ids(good[0].dropsTo).includes(X.ids(good[0].give)[0]));
+  assert.equal(X.botAnswer(lgs, good).accept, true);
+  // your least valuable for its best
+  const bad = [{ league: 'nba', sport: 'nba', give: [P(nba, byVal(nba, 2).slice(-1)[0])], get: [] }, { league: 'nfl', sport: 'nfl', give: [], get: [P(nfl, byVal(nfl, 0)[0])] }];
+  const no = X.botAnswer(lgs, bad);
+  assert.equal(no.accept, false); assert.equal(no.why, 'Not even close.');
+});

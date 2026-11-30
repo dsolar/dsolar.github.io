@@ -90,7 +90,31 @@
   function words(legs, fromName, toName) {
     return (legs || []).map((g) => { const a = side(g.give, g.pickGive, g.faabGive), b = side(g.get, g.pickGet, g.faabGet); return `${SHORT[g.sport] || g.sport}: ${[a.length ? `${fromName} sends ${a.join(", ")}` : "", b.length ? `${toName} sends ${b.join(", ")}` : ""].filter(Boolean).join("; ")}`; }).join(". ");
   }
-  const api = { need, check, apply, undo, words, ids, size, extras, cash, SHORT };
+  /* A bot team answering a cross-sport offer, as a bot answers a trade in one league (league.js botAnswer), with every
+     sport's half added up: what it gets (players, picks, waiver budget) against what it gives up, its own drops
+     included. Player values are each sport's auction dollars, and every sport's dollars add up to the same total, so
+     a dollar of basketball weighs the same as a dollar of football. lgs: { leagueId: lg with from (you) and to (the bot) }. */
+  // the players a bot drops to fit what it takes in: its least valuable, not anyone in the trade
+  function botDrops(lg, leg) {
+    const G = engine(), n = need(lg, leg).to;
+    if (!n) return [];
+    const out = ids(leg.get), held = G.held(lg.L, lg.to);
+    return lg.L.rosters[lg.to].filter((id) => !out.includes(id) && !held.includes(id) && lg.ctx.byId[id]).sort((a, b) => G.pValue(lg.ctx, a, lg.L) - G.pValue(lg.ctx, b, lg.L)).slice(0, n);
+  }
+  function botAnswer(lgs, legs) {
+    const G = engine();
+    let gets = 0, gives = 0;
+    for (const leg of legs) {
+      const lg = lgs[leg.league]; if (!lg) continue;
+      const pv = (list) => (list || []).reduce((a, q) => a + G.pickValue(lg.L, lg.ctx, q && typeof q === "object" ? q.id : q), 0);
+      gets += G.sideValue(lg.ctx, ids(leg.give), cash(leg.faabGive), lg.L) + pv(leg.pickGive);
+      gives += G.sideValue(lg.ctx, ids(leg.get), cash(leg.faabGet), lg.L) + pv(leg.pickGet) + G.sideValue(lg.ctx, ids(leg.dropsTo), 0, lg.L);
+    }
+    if (gets >= gives * 1.06 + 1) return { accept: true, gets, gives };
+    return { accept: false, gets, gives, why: gives > gets * 1.5 ? "Not even close." : "Close, but not enough coming back." };
+  }
+
+  const api = { need, check, apply, undo, words, ids, size, extras, cash, botDrops, botAnswer, SHORT };
   if (!root) return api;
 
   /* ---------- in the browser: open a league the way its own page does, and save it ---------- */
