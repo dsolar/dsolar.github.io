@@ -141,6 +141,8 @@
   // the power conferences first in a college conference list, then the rest A to Z
   const RANK_POWERS = { cbb: ["ACC", "Big Ten", "Big 12", "SEC", "Big East"], cfb: ["SEC", "Big Ten", "Big 12", "ACC"] };
   const rlFits = (c) => ["snake", "linear", "3rr"].includes(c.type);
+  // a rental league's auction: the price sets the deal (draft.js rentalTerms), shown in the room and used by the bots
+  const rentFits = (c) => ["auction", "dutch"].includes(c.type) && !c.day && !sdOn(c) && !hzOn(c);
   const sdOn = (c) => c.sport === "nfl" && !!c.sd;
   // Hard Cap (sports.js): real contracts under a salary line, NBA and NHL, drafted in turn
   const hcOn = (c) => S.hardCapOk(c.sport) && rlFits(c) && !!c.hc && !c.day;
@@ -332,6 +334,7 @@
         : K.toggle("day", "One week: this week's games", "Draft only the players in a week's real games (the full week, Sunday or primetime), with a one-week lineup, then play it out live.", c.day, pickHtml));
     }
     if (S.hardCapOk(c.sport) && rlFits(c) && !c.day) rows.push(K.toggle("hc", "Hard Cap", `Real ${S[c.sport].league} contracts under a salary line: every player carries his real salary, and you keep room to fill the roster at the minimum. The line is set from what this league's players are paid.`, c.hc));
+    if (rentFits(c)) rows.push(K.toggle("rent", "Rental league", `Practice for a rental league: what you pay sets how long he's yours (the Softer table on a $${c.budget || 200} budget: ${F.rentalPreset("softer", c.budget || 200).tiers.map((t) => `$${t.at}+ ${t.starts} starts`).join(", ")}, all season under that). Every bid shows the deal it buys.`, c.rent));
     if (rlOn(c)) rows.push(K.toggle("rl", "Team roulette", `Each pick has to come from the ${S[c.sport].college ? "school" : "pro team"} the wheel lands on. One re-spin each.`, c.rl, K.fld("The wheel spins", K.seg("rlRound", [[0, "Every pick"], [1, "Every round"]], c.rlRound ? 1 : 0, "The wheel spins"))));
     if (nfl && !c.day) rows.push(K.toggle("sd", "Showdown: one game", "Just the players in one game. A captain at 1.5x and five flex spots, no bench.", c.sd, `${c.sd ? fmtPick : ""}${gamePick}`));
     if (nfl && !sdOn(c) && !c.day) rows.push(K.toggle("hz", "Heist after the draft", "Shield three of your starters, steal one of your opponent's and jinx another. The one-week lineup, no bench.", c.hz));
@@ -467,6 +470,7 @@
     }
     if (P.slate) D.season = { format: "h2h", tally, weeks: 1, playoffTeams: 0, waiverDays: 0, oneWeek: true, slate: P.slate };
     if (hzOn(c)) D.season = { format: "h2h", weeks: 1, oneWeek: true, heist: { shields: 3, steals: 1, jinxes: 1, clock: 60 } };
+    if (rentFits(c) && c.rent && D.auction) D.season = { format: "h2h", weeks: 14, rental: F.rentalPreset("softer", D.auction.budget) };
     D.teams.forEach((t, i) => (t.color = (i * 5) % 12));      // each team its own color, as in a league
     D.teams[0].owner = "You";
     if (c.name) { D.teams[0].name = c.name; D.teams[0].abbr = c.name.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase() || "YOU"; }

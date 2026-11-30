@@ -71,7 +71,7 @@
         { i: "i-star", t: "Showdown", d: "One game, a captain at 1.5x and five flex. Snake or a $50 auction.", u: "fantasy/leagues/?w=1&s=nba&slate=one", go: "Pick a game" },
         { i: "i-cap", t: "Hard Cap", d: "A mode for any NBA or NHL league: real contracts under one salary line. Draft the player, carry the contract.", u: "fantasy/leagues/?hardcap=1", go: "Start a Hard Cap league" }
       ],
-      demos: [["nba", "HH", "Head to head", "Hardwood Heads", "f=h"], ["nba:g", "LT", "Best ball guillotine", "Last Team Standing", "f=g"]]
+      demos: [["nba", "HH", "Head to head", "Hardwood Heads", "f=h"], ["nba:g", "LT", "Best ball guillotine", "Last Team Standing", "f=g"], ["nba:r", "RD", "Rental", "Rent Day", "f=r"]]
     },
     nfl: {
       name: "Football", league: "NFL", season: [901, 107], draft: [801, 905],
@@ -82,9 +82,10 @@
         { i: "i-bolt", t: "Quick games", d: "Draft tonight, play this week's real games, crown a winner. Pick the full slate, Sunday, prime time or your own games.", u: "fantasy/leagues/?w=1&s=nfl", go: "Start a quick game" },
         { i: "i-star", t: "Showdown", d: "One game, a captain at 1.5x and five flex. Snake or a $50 auction.", u: "fantasy/leagues/?w=1&s=nfl&slate=one", go: "Pick a game" },
         { i: "i-mask", t: "Heist", d: "Right after the draft, everyone secretly shields their own starters and steals or jinxes the other team's.", u: "fantasy/leagues/?w=1&s=nfl", go: "Plan a heist" },
-        { i: "i-fang", t: "Vampire", d: "One team skips the draft, builds from free agents, and takes a player from every team it beats.", u: "fantasy/leagues/?s=nfl", go: "Start a league" }
+        { i: "i-fang", t: "Vampire", d: "One team skips the draft, builds from free agents, and takes a player from every team it beats.", u: "fantasy/leagues/?s=nfl", go: "Start a league" },
+        { i: "i-cap", t: "Rental", n: true, d: "The more you pay, the shorter you keep him. Stars come back to market all season, and one budget covers the draft and every waiver run.", u: "fantasy/leagues/?s=nfl&rental=1", go: "Start a rental league" }
       ],
-      demos: [["nfl", "SS", "Head to head", "Sunday Scaries", "f=h"], ["nfl:g", "OH", "Best ball guillotine", "Off With Their Heads", "f=g"]],
+      demos: [["nfl", "SS", "Head to head", "Sunday Scaries", "f=h"], ["nfl:g", "OH", "Best ball guillotine", "Off With Their Heads", "f=g"], ["nfl:r", "SL", "Rental", "The Short Lease League", "f=r"]],
       mine: "guillotine"
     },
     mlb: {
@@ -98,7 +99,7 @@
         { i: "i-key", t: "Keepers", d: "Keep players into next year at the cost of a round or a price. Dynasty, too.", u: "fantasy/leagues/?s=mlb", go: "Start a keeper league" },
         { i: "i-seed", t: "Prospect rounds", d: "Extra rounds after the main draft for prospects only, off FanGraphs' board. They start on the taxi squad.", u: "fantasy/leagues/?s=mlb", go: "Start a dynasty" }
       ],
-      demos: [["mlb", "BM", "Head to head", "Bullpen Mafia", "f=h"], ["mlb:g", "SD", "Best ball guillotine", "Sudden Death", "f=g"]],
+      demos: [["mlb", "BM", "Head to head", "Bullpen Mafia", "f=h"], ["mlb:g", "SD", "Best ball guillotine", "Sudden Death", "f=g"], ["mlb:r", "LR", "Rental", "Lease and Release", "f=r"]],
       mine: "yoenis"
     },
     nhl: {
@@ -112,7 +113,7 @@
         { i: "i-key", t: "Keepers and dynasty", d: "Keep players into next year or carry your whole roster forward. Value forecasts account for different goalie workloads.", u: "fantasy/leagues/?s=nhl", go: "Build a lasting roster" },
         { i: "i-cap", t: "Contracts and cap sheets", d: "Compare real NHL cap hits, salary, bonuses and remaining contract years. Open a player card in Draft Lab for the details.", u: "nhl/#/contracts", go: "Explore NHL contracts" }
       ],
-      demos: [["nhl", "FA", "Head to head", "Frozen Assets", "f=h"], ["nhl:g", "SI", "Best ball guillotine", "Sudden Death on Ice", "f=g"]]
+      demos: [["nhl", "FA", "Head to head", "Frozen Assets", "f=h"], ["nhl:g", "SI", "Best ball guillotine", "Sudden Death on Ice", "f=g"], ["nhl:r", "IR", "Rental", "Ice Rentals", "f=r"]]
     }
   };
   SPORTS.cbb = {
@@ -126,7 +127,7 @@
       { i: "i-roto", t: "March, your way", d: "End before the conference tournaments, on Selection Sunday, or play through the NCAA tournament, where a player scores only while his team is alive.", u: "fantasy/leagues/?s=cbb", go: "Start a season league" },
       { i: "i-bolt", t: "Quick games", d: "Draft now, play this week's real games and crown a winner on Sunday night.", u: "fantasy/leagues/?w=1&s=cbb", go: "Start a quick game" }
     ],
-    demos: [["cbb", "BB", "Head to head", "Bracket Busters", "f=h"], ["cbb:g", "OD", "Best ball guillotine", "One and Done", "f=g"]]
+    demos: [["cbb", "BB", "Head to head", "Bracket Busters", "f=h"], ["cbb:g", "OD", "Best ball guillotine", "One and Done", "f=g"], ["cbb:r", "OY", "Rental", "One-Year Lease", "f=r"]]
   };
   SPORTS.cfb = {
     name: "College football", league: "NCAA", season: [822, 131], draft: [801, 829],
@@ -139,7 +140,7 @@
       { i: "i-bolt", t: "Quick games", d: "Draft now, play this Saturday's real games and crown a winner by Sunday.", u: "fantasy/leagues/?w=1&s=cfb", go: "Start a quick game" },
       { i: "i-key", t: "Keepers", d: "Keep a few players into next season, if they're still in school. Graduation is the toughest keeper rule there is.", u: "fantasy/leagues/?s=cfb", go: "Start a keeper league" }
     ],
-    demos: [["cfb", "SS", "Head to head", "Saturday Spoilers", "f=h"], ["cfb:g", "UF", "Best ball guillotine", "Upset Fever", "f=g"]]
+    demos: [["cfb", "SS", "Head to head", "Saturday Spoilers", "f=h"], ["cfb:g", "UF", "Best ball guillotine", "Upset Fever", "f=g"], ["cfb:r", "SR", "Rental", "Saturday Rentals", "f=r"]]
   };
   var ORDER = ["nba", "nfl", "nhl", "mlb", "cbb", "cfb"];
   var SHORT = { nba: "NBA", nfl: "NFL", nhl: "NHL", mlb: "MLB", cbb: "NCAAB", cfb: "NCAAF" };
@@ -338,7 +339,7 @@
     el.innerHTML = '<div class="mod-h"><div><span class="kick">Play now</span><h2>Demo leagues</h2></div></div><div class="mod-b"><div class="lgs">' +
       SPORTS[k].demos.map(function (d) {
         return '<a class="lg" data-demo="' + d[0] + '" href="' + ROOT + "fantasy/demo/?s=" + k + "&amp;" + d[4] + '"><span class="av md">' + d[1] + '</span><span class="lt"><small>' + esc(d[2]) + "</small><b>" + esc(d[3]) + "</b><span>" +
-          (d[4] === "f=g" ? "Lowest score each week is chopped." : "Bots, a season moving in real time.") + '</span></span><em class="st">Play</em></a>';
+          (d[4] === "f=g" ? "Lowest score each week is chopped." : d[4] === "f=r" ? "Pay more, keep him for less time." : "Bots, a season moving in real time.") + '</span></span><em class="st">Play</em></a>';
       }).join("") + '</div><p class="ps" style="margin:12px 0 0">Demo leagues save in this browser. Jump in any week.</p></div>';
     $$("[data-demo]", el).forEach(function (a) {
       var L = read("fk-demo:" + a.dataset.demo);

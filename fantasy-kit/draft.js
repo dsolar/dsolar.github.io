@@ -1142,14 +1142,97 @@
   }
 
   // A bot's top price: the player's auction value, moved by how much money it has per open spot against the
-  // league, how much it needs him, and a little private taste.
+  // league, how much it needs him, and a little private taste. In a rental league (rentalTop) the price also sets how
+  // long he stays, so a bot pays for the starts it would get at each price and stops short of a line that isn't worth
+  // crossing.
   function botMax(D, ctx, teamId, p) {
     if (!canAdd(D, ctx, teamId, p).ok) return 0;
     const left = spotsLeft(D, teamId);
     const rich = (D.teams[teamId].budget / left) / Math.max(1, sum(D.teams.map((t) => t.budget)) / Math.max(1, sum(D.teams.map((t) => spotsLeft(D, t.id)))));
     const base = worth(D, ctx, teamId, p, null) * (0.85 + 0.3 * hash01(`${D.seed}:${teamId}:${p.id}`));
-    const v = Math.floor(base * Math.min(1.35, Math.max(0.6, Math.sqrt(rich))));
+    const R = rentalOf(D);
+    const v = R ? rentalTop(R, base * Math.min(1.35, Math.max(0.6, Math.sqrt(rich))), rentalWeeks(D), maxBid(D, teamId)) : Math.floor(base * Math.min(1.35, Math.max(0.6, Math.sqrt(rich))));
     return Math.min(maxBid(D, teamId), Math.max(v, (p.$ || 0) >= 1 && left > 0 ? D.auction.minBid : 0));
+  }
+
+  /* ---------- rentals ----------
+     A rental league (settings.rental, carried on D.season.rental): what a player costs sets how long his team keeps
+     him. R = { tiers: [{ at, starts, weeks, round }], rebid }, top price first. A player bought for `at` or more is
+     his team's for `starts` weeks in its starting lineup, and for no more than `weeks` weeks on its roster (0: no
+     clock), whichever runs out first; then he goes back to waivers. Bought for less than the lowest `at`, he's the
+     team's all season. A snake draft goes by round instead: a pick in round `round` or earlier gets that tier.
+     One budget: in an auction the draft and the season's waivers share it (league.js create). The league engine
+     counts the starts and lets players go (league.js leaseWeek). */
+  const RENTAL_MAX_TIERS = 5;
+  // presets, as shares of the budget (at) and snake rounds: Softer is where the season simulations came out most even
+  const RENTAL_PRESETS = {
+    softer: { label: "Softer", tiers: [[0.15, 5, 7, 2], [0.075, 8, 10, 5], [0.025, 10, 12, 9]] },
+    standard: { label: "Standard", tiers: [[0.15, 4, 6, 2], [0.075, 7, 9, 5], [0.025, 10, 12, 9]] },
+    steep: { label: "Steep", tiers: [[0.2, 3, 5, 1], [0.12, 5, 7, 3], [0.06, 8, 10, 6], [0.025, 11, 13, 9]] },
+  };
+  function rentalPreset(key, budget) {
+    const pr = RENTAL_PRESETS[key] || RENTAL_PRESETS.softer, b = Math.max(1, budget || 200);
+    return { preset: RENTAL_PRESETS[key] ? key : "softer", tiers: pr.tiers.map(([f, starts, weeks, round]) => ({ at: Math.max(2, Math.round(f * b)), starts, weeks, round })), rebid: false };
+  }
+  // a commissioner's table, cleaned: whole numbers, sorted top price first, no two tiers at one price, a clock at least
+  // as long as the starts (or none), rounds that climb as prices fall
+  function rentalRules(r) {
+    if (!r || !Array.isArray(r.tiers)) return null;
+    const int = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, Math.round(+v))) : d);
+    const seen = new Set(), tiers = [];
+    for (const t of r.tiers.slice().sort((a, b) => (+b.at || 0) - (+a.at || 0))) {
+      const at = int(t.at, 1, 100000, null);
+      if (at == null || seen.has(at)) continue;
+      seen.add(at);
+      const starts = int(t.starts, 1, 40, 4), weeks = int(t.weeks, 0, 60, 0);
+      tiers.push({ at, starts, weeks: weeks && weeks < starts ? starts : weeks, round: int(t.round, 0, 40, 0) });
+      if (tiers.length >= RENTAL_MAX_TIERS) break;
+    }
+    if (!tiers.length) return null;
+    // a cheaper tier's rounds can't end before a pricier tier's
+    for (let i = 1; i < tiers.length; i++) if (tiers[i].round && tiers[i - 1].round && tiers[i].round < tiers[i - 1].round) tiers[i].round = tiers[i - 1].round;
+    return Object.assign({ tiers, rebid: !!r.rebid }, r.preset && RENTAL_PRESETS[r.preset] ? { preset: r.preset } : { preset: "custom" });
+  }
+  const rentalOf = (D) => (D && D.season && D.season.rental && D.season.format !== "guillotine" ? rentalRules(D.season.rental) : null);
+  // the deal a price (o.price) or a snake round (o.round) gets: a tier, or null for all season
+  function rentalTerms(R, o) {
+    if (!R || !R.tiers || !o) return null;
+    if (o.round != null) { for (const t of R.tiers.filter((x) => x.round).sort((a, b) => a.round - b.round)) if (o.round <= t.round) return t; return null; }
+    const p = +o.price || 0;
+    for (const t of R.tiers) if (p >= t.at) return t;
+    return null;
+  }
+  const rentalLabel = (t) => (!t ? "All season" : `${t.starts} start${t.starts === 1 ? "" : "s"}${t.weeks ? ` in ${t.weeks} weeks` : ""}`);
+  // the next line above a price: { at, tier } or null
+  function rentalNext(R, price) {
+    const up = R && R.tiers ? R.tiers.filter((t) => t.at > price).sort((a, b) => a.at - b.at)[0] : null;
+    return up ? { at: up.at, tier: up } : null;
+  }
+  // how many weeks a season deal has to cover (the regular season and a short postseason)
+  const rentalWeeks = (D) => Math.max(4, ((D.season && D.season.weeks) || 14) + 2);
+  // the share of a full season a tier is worth
+  const rentalShare = (t, W) => (!t ? 1 : Math.min(1, Math.min(t.starts, t.weeks || Infinity, W) / W));
+  // the most a bidder who values a full season at `full` pays, counting up from $1: each price buys its tier's share
+  // of the season (the money left over buys players later, so it's worth a little more than its share)
+  function rentalTop(R, full, W, limit) {
+    const lines = [1].concat(R.tiers.map((t) => t.at).sort((a, b) => a - b));
+    let best = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const lo = lines[i], hi = i + 1 < lines.length ? lines[i + 1] - 1 : Infinity;
+      if (limit < lo) break;
+      const v = full * (rentalTerms(R, { price: lo }) ? Math.min(1, rentalShare(rentalTerms(R, { price: lo }), W) * 1.25) : 1);
+      if (v < lo) break;
+      best = Math.min(hi, Math.floor(v), limit);
+      if (v < hi) break;
+    }
+    return best;
+  }
+  // who each drafted player went to and for what: { pid: { price } } in an auction, { pid: { round } } in turn
+  function rentalDraft(D) {
+    const out = {};
+    if (D.type === "auction") { for (const s of D.sales || []) if (s && s.pid && !s.gone) out[s.pid] = { price: s.price || 0 }; return out; }
+    (D.board || []).forEach((pk, k) => { if (pk && pk.pid && !pk.gone && !pk.keeper) out[pk.pid] = { round: slotInfo(D, k).round }; });
+    return out;
   }
 
   // Bots bid by proxy: the bot with the highest top price leads at one dollar over the next best price.
@@ -2089,5 +2172,6 @@
   return { record, inRoom, payroll, capRoom, triviaAsk, triviaAnswer, triviaUp, TRIVIA_BOT, capPrices, capPrice, capCost, capMoney, capStep, capCheck, capAuto, capReveal, sealedRun, dealPacks, packMoney, packPrice, packFor, packAt, packSlot, packTurnNow, HEIST, heistRules, heistFoe, heistLineup, heistMove, heistCheck, heistDefault, heistTick, heistSealed, heistDue, heistIn, heistUnseal, spinOf, wheelFor, respin, respinsLeft, setOrder, recap, FORMATS, REVEALS, NAMES, rng, hash01, makeOrder, create, keep, made, rosters, context, assign, canAdd, onClock, nextPickOf, isBot,
     start, pause, pick, worth, resize, offerHold, holdLeft, HOLD_MAX, autoChoice, tick, undo, maxBid, spotsLeft, nominator, auctionState, nominate, bid, pass, claim, order, dutchOn, formatOf, dutchPrice, dutchRules, dutchSize, DUTCH_PACES, botMax, standings, sizeOf,
     clockLen, thinkTime, bankShare, slotInfo, fitsRoster, prospectRound, prospectPicks, drawOrder, canSteal, steal, stealsOf, stealsLeft, stealsOpen, botSteal, tags, tagMults, taxOf, goldenOf, pickCurve, dealPackages, fairDeal, seen, pickLabel, picksOf, pickValue, pickId, isPickId, pickIdx, assetValue, sideValue,
-    tradeCheck, balance, propose, respond, cancel, botAnswer, botOffer };
+    tradeCheck, balance, propose, respond, cancel, botAnswer, botOffer,
+    RENTAL_PRESETS, RENTAL_MAX_TIERS, rentalPreset, rentalRules, rentalOf, rentalTerms, rentalLabel, rentalNext, rentalShare, rentalTop, rentalDraft, rentalWeeks };
 });

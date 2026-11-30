@@ -41,8 +41,13 @@
     const s = Object.assign({}, DEFAULTS, given.format === "guillotine" ? GUILLOTINE : {}, given);
     // a time-bank draft pays out: leftover time sets each team's FAAB, from half the league's budget to one and a half times it
     const share = D && D.bank ? F.bankShare(D) : null;
+    // a rental league (leaseWeek): head to head, one season, lineups set by hand, FAAB waivers. In an auction the draft
+    // and the season share one budget: what a team didn't spend on draft day is its FAAB
+    if (s.rental) { s.rental = rentalOk(s) ? F.rentalRules(s.rental) : null; if (s.rental) s.waivers = "faab"; else delete s.rental; }
+    const oneBudget = s.rental && D && D.type === "auction" && D.auction ? D.auction.budget : null;
+    if (oneBudget != null) s.faab = oneBudget;
     const teams = (D ? D.teams : opts.teams).map((t, i) => ({ id: i, name: t.name, abbr: t.abbr, owner: t.owner || null, color: t.color != null ? t.color : (i * 5) % COLORS,
-      faab: share ? Math.round(s.faab * (0.5 + share[i])) : s.faab, priority: i }));
+      faab: oneBudget != null ? Math.max(0, Math.round(D.teams[i].budget)) : share ? Math.round(s.faab * (0.5 + share[i])) : s.faab, priority: i }));
     if (share) s.faabBank = true;
     const n = teams.length;
     s.lineup = (opts.lineup || (D && D.lineup) || sport.lineup).slice();
@@ -120,6 +125,8 @@
     if (s.topBonus && !guillotine) delete s.topBonus;
     if (s.crown) L.crown = { king: s.crown.king != null && teams[s.crown.king] ? s.crown.king : null, pot: s.crown.start != null ? s.crown.start : 10, since: 1, reigns: [] };
     if (s.ladder) ladderStart(L, D);
+    // every drafted player's deal: by his price in an auction, by his round in a draft taken in turn
+    if (s.rental && D) for (const [pid, x] of Object.entries(F.rentalDraft(D))) if (L.rosters.some((r) => r.includes(pid))) lease(L, pid, F.rentalTerms(s.rental, x), x, "draft");
     return L;
   }
 
@@ -1258,6 +1265,7 @@
     if (L.settings.bestBall) for (const g of games) { if (g.ta && g.ta.lineup) best[g.a] = g.ta.lineup; if (g.tb && g.tb.lineup) best[g.b] = g.tb.lineup; }
     for (const t of L.teams) L.lineups[w][t.id] = best[t.id] || lineupFor(L, ctx, t.id, w);
     L.week = w + 1;
+    if (w < totalWeeks(L)) leaseWeek(L, ctx, w, now);
     if (L.settings.split && w === L.settings.split.after && !L.split) applySplit(L, now);
     if (L.settings.halves && w === L.settings.weeks) halvesWeek(L, now);
     if (L.ladder && w <= L.settings.weeks) ladderWeek(L, w, games, now, ctx);
@@ -2459,6 +2467,8 @@
     if (L.taxi && L.taxi[teamId]) L.taxi[teamId] = L.taxi[teamId].filter((x) => x !== pid);
     for (const w of Object.keys(L.lineups)) if (+w >= L.week && L.lineups[w][teamId]) L.lineups[w][teamId] = L.lineups[w][teamId].map((x) => (x === pid ? null : x));
     L.waivers[pid] = waiverClear(L, now);
+    // a rental ends with a drop, and a player who's been on one only comes back through a claim (needsClaim)
+    if (L.leases && L.leases[pid]) { delete L.leases[pid]; (L.leased = L.leased || {})[pid] = true; }
   }
   // A free agent who isn't on waivers: added right away.
   function addDrop(L, ctx, teamId, add, drop, now) {
@@ -2466,6 +2476,7 @@
     // after a heist rosters are set for the week: the only move is filling a spot a steal emptied
     if (L.settings.frozen && drop) return { ok: false, why: "Rosters are set for the week. You can only fill a spot a steal emptied" };
     if (add && ctx.own[add] != null) return { ok: false, why: `${ctx.byId[add].n} is on a roster` };
+    if (add && L.leased && L.leased[add]) return { ok: false, why: `${ctx.byId[add].n} came off a rental this season: put in a claim of at least $1` };
     if (add && !onWaivers(L, add, now) && isLocked(L, ctx.byId[add], L.week, now)) L.waivers[add] = nextWeekClear(L);
     if (add && onWaivers(L, add, now)) return { ok: false, why: `${ctx.byId[add].n} is on waivers until ${waiverWhen(clearAt(L, add))}: put in a claim` };
     if (drop && !L.rosters[teamId].includes(drop)) return { ok: false, why: "That player isn't on your roster" };
@@ -2488,6 +2499,8 @@
     if (ctx.own[add] != null) return { ok: false, why: `${ctx.byId[add].n} is on a roster` };
     bid = Math.max(L.settings.minBid, Math.round(bid || 0));
     if (L.settings.waivers === "faab" && bid > L.teams[teamId].faab) return { ok: false, why: `You have $${L.teams[teamId].faab} of FAAB` };
+    if (rebidBlocked(L, teamId, add, now)) return { ok: false, why: `${ctx.byId[add].n}'s deal with you just ended: you can claim him again once this waiver run is over` };
+    if (L.leased && L.leased[add] && bid < 1) return { ok: false, why: `${ctx.byId[add].n} came off a rental: bid at least $1` };
     if (drop && isLocked(L, ctx.byId[drop], L.week, now)) return { ok: false, why: lockWhy(ctx.byId[drop]) };
     const ok = canRoster(L, ctx, teamId, add, drop ? [drop] : [], true);
     if (!ok.ok) return ok;
@@ -2550,6 +2563,7 @@
       c.done = now; c.week = L.week;
       const why = ctx.own[c.add] != null ? `${(ctx.byId[c.add] || {}).n || "He"} was already taken`
         : L.settings.waivers === "faab" && c.bid > t.faab ? `Only $${t.faab} left by then`
+        : rebidBlocked(L, c.team, c.add, now) ? "You can't take a player back in the run right after his deal ends"
         : c.drop && !L.rosters[c.team].includes(c.drop) ? `${(ctx.byId[c.drop] || {}).n || "Your drop"} was already gone`
         : c.drop && isLocked(L, ctx.byId[c.drop], L.week, now) ? `${(ctx.byId[c.drop] || {}).n || "Your drop"} is locked because his game started`
         : !canRoster(L, ctx, c.team, c.add, c.drop ? [c.drop] : [], true).ok ? canRoster(L, ctx, c.team, c.add, c.drop ? [c.drop] : [], true).why.replace("Roster is full: pick someone to drop", "No roster spot open") : null;
@@ -2558,6 +2572,7 @@
       L.rosters[c.team].push(c.add); delete L.waivers[c.add]; joined(L, c.team, c.add, now, ctx);
       const price = waiverPrice(L, c, rivals);
       if (L.settings.waivers === "faab") { t.faab -= price; c.paid = price; }
+      if (rentalOn(L)) lease(L, c.add, F.rentalTerms(L.settings.rental, { price }), { price }, "waiver");
       c.status = "won";
       for (const x of rivals) if (x !== c) { x.status = "lost"; x.lostTo = c.team; x.done = now; x.week = L.week; }
       const mx = Math.max(...L.teams.map((x) => x.priority));
@@ -2572,10 +2587,76 @@
       won.push(c);
     }
     for (const id of Object.keys(L.waivers)) if (L.waivers[id] <= now) delete L.waivers[id];
+    if (L.noRebid) for (const id of Object.keys(L.noRebid)) if (L.noRebid[id].until < now) delete L.noRebid[id];
     return won;
   }
   // When waivers run this week: settings.waiverAt hours after the week starts, or when the week ends.
   const waiverRunAt = (L, w = L.week) => (L.settings.waiverAt != null ? weekStart(L, w) + L.settings.waiverAt * HOUR : weekStart(L, w + 1));
+
+  /* ---------- rentals ----------
+     settings.rental (draft.js rentalRules) = { tiers: [{ at, starts, weeks, round }], rebid }. What a player cost sets
+     his deal: L.leases = { pid: { starts, used, from, until, price, round, how, log } }, `until` the last week his
+     clock runs (null: no clock). A player not in L.leases is his team's all season. A start is a week in his team's
+     starting lineup when the week ends (in a league on real games, a week he played: a bye doesn't count). When the
+     starts are used or the clock runs out he goes back on waivers (dropOne), his old team can't claim him in the run
+     right after (unless rebid), and from then on he only comes back through a claim of $1 or more (needsClaim): a
+     free pickup would make him an all-season player for nothing. A trade moves the deal with him; a drop ends it.
+     Not with best ball (nobody could save a start), guillotine, roto, total points, keepers, dynasty, a split season
+     or a vampire. */
+  const rentalOk = (s) => !!s && s.format === "h2h" && !s.bestBall && !s.dynasty && !(s.keepers > 0) && !s.halves && !s.vampire && !s.slate && !s.showdown && !s.heist && !s.oneWeek;
+  const rentalOn = (L) => !!(L.settings.rental && L.settings.rental.tiers && L.settings.rental.tiers.length);
+  function lease(L, pid, t, from, how) {
+    if (L.leases) delete L.leases[pid];
+    if (!t) return null;
+    const w = Math.min(L.week, totalWeeks(L));
+    return ((L.leases = L.leases || {})[pid] = { starts: t.starts, used: 0, from: w, until: t.weeks ? w + t.weeks - 1 : null,
+      price: from && from.price != null ? from.price : null, round: from && from.round != null ? from.round : null, how });
+  }
+  const leaseOf = (L, pid) => (L.leases && L.leases[pid]) || null;
+  // what's left of a deal at the start of week w (default: this week): { starts, weeks, last, toEnd, used, of } or null
+  // for all season
+  function leaseLeft(L, pid, w = L.week) {
+    const ls = leaseOf(L, pid);
+    if (!ls) return null;
+    // the clock can't run past the season: a deal that would is his through the last week
+    const end = ls.until != null ? Math.min(ls.until, totalWeeks(L)) : null;
+    return { starts: Math.max(0, ls.starts - ls.used), weeks: end != null ? Math.max(0, end - w + 1) : null, last: end, toEnd: ls.until == null || ls.until >= totalWeeks(L), used: ls.used, of: ls.starts };
+  }
+  const rebidBlocked = (L, team, pid, now) => { const b = rentalOn(L) && L.noRebid && L.noRebid[pid]; return !!b && b.team === team && now <= b.until; };
+  // a free agent who can only be claimed, not added: on waivers, or back from a rental
+  const needsClaim = (L, pid, now) => onWaivers(L, pid, now) || !!(L.leased && L.leased[pid]);
+  // The end of week w: count the starts, and let the deals that are done go back on waivers.
+  function leaseWeek(L, ctx, w, now) {
+    if (!rentalOn(L) || !L.leases) return 0;
+    const rw = L.settings.real ? realWeek(L, ctx, w) : null;
+    const played = (pid) => !rw || rw.missing || !rw.lines || !!rw.lines[pid];
+    // with daily lineups, a week he started on any day counts once
+    const startedBy = (t) => {
+      const ids = new Set((L.lineups[w] && L.lineups[w][t]) || []);
+      const days = daily(L) && L.dayLineups && L.dayLineups[w] && L.dayLineups[w][t];
+      if (days) for (const d of Object.values(days)) for (const id of d || []) ids.add(id);
+      return [...ids].filter((id) => id != null);
+    };
+    for (const t of L.teams) for (const pid of startedBy(t.id)) {
+      const ls = pid != null && L.leases[pid];
+      if (ls && L.rosters[t.id].includes(pid) && played(pid)) { ls.used++; (ls.log = ls.log || []).push(w); }
+    }
+    let n = 0;
+    for (const [pid, ls] of Object.entries(L.leases)) {
+      const team = L.rosters.findIndex((r) => r.includes(pid));
+      if (team < 0) { delete L.leases[pid]; continue; }
+      const why = ls.used >= ls.starts ? "starts" : ls.until != null && w >= ls.until ? "clock" : null;
+      if (!why) continue;
+      const nm = (ctx.byId[pid] || {}).n || "A player", left = ls.starts - ls.used;
+      dropOne(L, team, pid, now);
+      if (!L.settings.rental.rebid) (L.noRebid = L.noRebid || {})[pid] = { team, until: clearAt(L, pid) };
+      log(L, now, { type: "lease", team, drops: [pid], why, used: ls.used, of: ls.starts,
+        text: why === "starts" ? `${nm}'s deal is done: all ${ls.starts} starts used. He's back on waivers` : `${nm}'s clock ran out with ${left} start${left === 1 ? "" : "s"} unused. He's back on waivers` });
+      n++;
+    }
+    if (n) refresh(L, ctx);
+    return n;
+  }
 
   /* ---------- injured reserve ---------- */
   // Who can go on IR: players out, on IR, PUP, suspended or on the injured list. Day-to-day and questionable can't.
@@ -3086,7 +3167,7 @@
       const ids = L.rosters[t.id], now0 = holes(L, ctx, t.id, ids);
       if (!now0) continue;
       const order = ids.map((id) => ctx.byId[id]).filter(Boolean).sort((a, b) => (a.vor || 0) - (b.vor || 0));
-      for (const p of ctx.free.filter((x) => !onWaivers(L, x.id, now) && !/^(out|ir|o)$/i.test(x.inj || "")).slice(0, 150)) {
+      for (const p of ctx.free.filter((x) => !needsClaim(L, x.id, now) && !/^(out|ir|o)$/i.test(x.inj || "")).slice(0, 150)) {
         const room = ids.length - held(L, t.id).length < maxRoster(L);
         const drop = room ? null : order.find((d) => holes(L, ctx, t.id, ids.filter((x) => x !== d.id).concat(p.id)) < now0);
         if (!room && !drop) continue;
@@ -3104,7 +3185,7 @@
       const before = holes(L, ctx, t.id, L.rosters[t.id]);
       // never a move that leaves a starting slot empty (like a fifth kicker for the only quarterback)
       const keeps = (p) => holes(L, ctx, t.id, L.rosters[t.id].filter((x) => x !== worst.id).concat(p.id)) <= before;
-      const cand = ctx.free.filter((p) => !onWaivers(L, p.id, now)).slice(0, 40).filter((p) => worst && heat(p) > heat(worst) && S.positions(p).some((x) => S.positions(worst).includes(x) || r() < 0.4) && keeps(p));
+      const cand = ctx.free.filter((p) => !needsClaim(L, p.id, now)).slice(0, 40).filter((p) => worst && heat(p) > heat(worst) && S.positions(p).some((x) => S.positions(worst).includes(x) || r() < 0.4) && keeps(p));
       if (!cand.length || !worst) continue;
       const p = cand[Math.floor(r() * Math.min(5, cand.length))];
       if (r() < 0.35 && L.settings.waivers === "faab" && t.faab > 0) claim(L, ctx, t.id, p.id, worst.id, Math.min(t.faab, Math.round(r() * 12)), now);
@@ -3145,7 +3226,14 @@
         const gain = sum(after.map((q) => q.v)) - sum(keepers.map((q) => q.v));
         if (gain <= 0 && r() > 0.15) continue;
         const want = Math.min(1, (p.$ || 1) / 45) * (0.06 + 0.8 * late * late) * (0.6 + 0.8 * r());
-        const bid = Math.max(L.settings.minBid, Math.min(t.faab, Math.round(t.faab * want)));
+        let bid = Math.max(L.settings.minBid, Math.min(t.faab, Math.round(t.faab * want)));
+        // a rental league: what he'd be worth for the rest of the season, paid only for the deal each price buys
+        if (rentalOn(L)) {
+          const full = (p.$ || 0) * (L.settings.faab / ((L.draft && L.draft.auction && L.draft.auction.budget) || 200)) * (left / Math.max(1, totalWeeks(L)));
+          bid = Math.min(t.faab, Math.round(F.rentalTop(L.settings.rental, full, left, t.faab) * (0.7 + 0.3 * r())));
+          if (L.leased && L.leased[p.id]) bid = Math.max(1, bid);
+          if (bid < 1 && gain <= 0) continue;
+        }
         const drop = bench.length ? bench[0] : keepers[0];
         if (!drop) continue;
         const c = claim(L, ctx, t.id, p.id, ros.length - held(L, t.id).length >= maxRoster(L) ? drop.id : null, bid, now);
@@ -3186,7 +3274,7 @@
     if (L.settings.playoffTie === "h2h") { const h = h2h(L, m.a, m.b); if (h < 0) return m.b; if (h > 0) return m.a; }
     const seeds = seedOrder(L); return seeds.indexOf(m.a) <= seeds.indexOf(m.b) ? m.a : m.b;
   }
-  return { payroll, capRoom, sitting, graduated, prospectUpkeep, daily, dayIdx, dayNow, dayLines, hasDays, dailyLines, dailyPlayerLine, playoffWinner, recap, takerOf, openRaids, protectOf, kingOf, hungover, pyoTurn, pyoOptions, pyoPick, pyoAuto, runPyo, pyoLast, PYO_HOURS, realPts, commishVeto, reorderWaivers, seasonPickups, seasonPickupsLeft, vampireFill, vampireOf, openBite, biteCheck, bite, autoBite, runBites, skipBite, vampireFirst, summary, records, taxiOf, held, taxiSlots, taxiEligible, toTaxi, promote, stashRookies, DEFAULTS, WEEK, realWeek, canFinish, lineupLocked, isRoto, rotoLive, rotoStandings, isTotal, totalLive, totalStandings, flat, pickups, pickupsLeft, create, roundRobin, context, refresh, maxRoster, totalWeeks, weekStart, lineupFor, setLineup, move, scoring, playerWeek, teamWeek, projection, compare, matchups, winProb,
+  return { rentalOk, rentalOn, lease, leaseOf, leaseLeft, leaseWeek, rebidBlocked, needsClaim, payroll, capRoom, sitting, graduated, prospectUpkeep, daily, dayIdx, dayNow, dayLines, hasDays, dailyLines, dailyPlayerLine, playoffWinner, recap, takerOf, openRaids, protectOf, kingOf, hungover, pyoTurn, pyoOptions, pyoPick, pyoAuto, runPyo, pyoLast, PYO_HOURS, realPts, commishVeto, reorderWaivers, seasonPickups, seasonPickupsLeft, vampireFill, vampireOf, openBite, biteCheck, bite, autoBite, runBites, skipBite, vampireFirst, summary, records, taxiOf, held, taxiSlots, taxiEligible, toTaxi, promote, stashRookies, DEFAULTS, WEEK, realWeek, canFinish, lineupLocked, isRoto, rotoLive, rotoStandings, isTotal, totalLive, totalStandings, flat, pickups, pickupsLeft, create, roundRobin, context, refresh, maxRoster, totalWeeks, weekStart, lineupFor, setLineup, move, scoring, playerWeek, teamWeek, projection, compare, matchups, winProb,
     finishWeek, playoffOdds, badges, BADGES, matchupRanks, matchupOf, slotMult, setKicks, isLocked, freezeLineups, autoStart, setAutoStart, bestLineup, lockedStarter, projectCats, projectLine, catOdds, gamesLeft, plays, formOf, hot, standings, outlook, playoffGames, bracket, playoffPlan, roundOf, postseason, finish, seedOrder, medianOf, DIV_NAMES, blockOf, setBlock, blockNote, setRules, commishMove, reverseTrade, editTeam, setWaiverOrder, setDivisions, offseason, pickYear, pickSlot, pickProspect, pickRounds, pickOwner, picksOf, pickLabel, pickValue, overLimit, cutDown, power, onWaivers, canRoster, addDrop, claim, cancelClaim, moveClaim, myClaims, runWaivers, pValue, sideValue, keeperMarket, tradeCheck, dropsNeeded, propose, respond, cancelTrade, botsAct, rivalCheck, rivalsOf, draftLottery,
     voters, vetoesNeeded, vote, finalize, execute, botAnswer, botsAnswer, botWeek, tick, log,
     halfOf, halvesOk, HALF_NAMES, weekFrac, joined, effFrac, bank, chaseOn, decideChase, ladderSeed, ladderSeeding: seeding, waiverPrice, waiverClear, nextWeekClear, waiverDays, clearAt, gameLockOn, lockPlayed, runDue, waiverWhen, fillLineup, offerEnds, closeSeason, IR_OK, irEligible, irSlots, toIR, activate, irBlocked, GUILLOTINE, isGuillotine, isAlive, block, chopOdds, chop, champion, survival, dealOffer, dealTake, dealPass, dealsLeft, dealDue, dealTaken, runDeals, ladderTargets, ladderChallenge, ladderRung, ladderBooked, ladderDone, splitOk, splitOn, splitNames, applySplit, waiverRunAt, botBids, bestBallIds };

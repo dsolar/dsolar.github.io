@@ -83,8 +83,15 @@
     lineup: "", bench: null, playoffs: 4, deadline: null, review: "vote", faab: null, waiverDays: 2, gameLock: null,
     weights: null, cats: null, waivers: "faab", ir: 1, maxAdds: 0, posMax: {}, keepers: 0, keeperCost: "round", legs: "1", cons: "none", median: 0, bestball: 0, divs: 0, rookie: 3, fpicks: 1, taxi: 2, ohold: "clock", tep: 0, ptd: 4, b100r: 0, b100c: 0, b300p: 0, vamp: "off", vlike: 0, vdouble: 0,
     reviewHours: 24, vetoShare: 0.5, waiverOrder: "rolling", minBid: 0, waiverPrice: "first", maxAddsSeason: 0,
-    open: {}, dealOn: 0, dealMax: 2, ladOn: 0, ladReach: 2, splitAfter: 0, halfOn: 0, halfAfter: 0, halfKeep: 2, dWave: 0, dPace: "std", dWindow: 48, pyrOn: 0, pyrTeams: 8, pyrMode: "swap", pyrK: 2, pyrTop: "Premier", pyrBot: "Championship", capBudget: 50000, capBonus: 1, hcOn: 0, hcScale: "auto", confOn: 0, reseed: 0, confs: [], cbbEnd: "conf", cfbEnd: "conf", tvOn: 0, pyoOn: 0, robinOn: 0, robinP: 2, conqOn: 0, conqP: 3, conqLike: 0, crownOn: 0, crownStep: 10, crownKeep: 5, hangOn: 0, tbOn: 0, tbAmt: 25, reveal: "start", kind: "redraft", when: "now", rlOn: 0, rlRound: 0, respins: 1, hzOn: 0, hzShields: 3, hzSteals: 1, hzJinxes: 1, hzClock: 60, keepN: 3, tepOn: 0, tepAmt: 0.5, b100rOn: 0, b100rAmt: 3, b100cOn: 0, b100cAmt: 3, b300pOn: 0, b300pAmt: 3, vampOn: 0, vampWho: "random", poolOnly: "", proRounds: 0, proRule: "strict", ...window.FK.setup.ELEPHANT_DEF };
+    open: {}, dealOn: 0, dealMax: 2, ladOn: 0, ladReach: 2, splitAfter: 0, halfOn: 0, halfAfter: 0, halfKeep: 2, dWave: 0, dPace: "std", dWindow: 48, pyrOn: 0, pyrTeams: 8, pyrMode: "swap", pyrK: 2, pyrTop: "Premier", pyrBot: "Championship", capBudget: 50000, capBonus: 1, hcOn: 0, hcScale: "auto", confOn: 0, reseed: 0, confs: [], cbbEnd: "conf", cfbEnd: "conf", tvOn: 0, pyoOn: 0, robinOn: 0, robinP: 2, conqOn: 0, conqP: 3, conqLike: 0, crownOn: 0, crownStep: 10, crownKeep: 5, hangOn: 0, tbOn: 0, tbAmt: 25, reveal: "start", kind: "redraft", when: "now", rlOn: 0, rlRound: 0, respins: 1, hzOn: 0, hzShields: 3, hzSteals: 1, hzJinxes: 1, hzClock: 60, keepN: 3, tepOn: 0, tepAmt: 0.5, b100rOn: 0, b100rAmt: 3, b100cOn: 0, b100cAmt: 3, b300pOn: 0, b300pAmt: 3, vampOn: 0, vampWho: "random", rentOn: 0, rentPreset: "softer", rentT: null, rentN: 3, rentRebid: 0, poolOnly: "", proRounds: 0, proRule: "strict", ...window.FK.setup.ELEPHANT_DEF };
   const FORM_DEFAULTS = JSON.parse(JSON.stringify(form));
+  // a rental league (draft.js rentalRules, league.js leaseWeek): the price sets how long a player stays. Head to head,
+  // one season, lineups set by hand, FAAB waivers. The deal table's lines are dollars of the budget they're bid from:
+  // the auction's (the draft and the season share it) or, in a draft taken in turn, the FAAB budget
+  const rentOk = () => !oneWeek() && ["h2h", "h2hcats"].includes(form.season) && form.kind === "redraft" && !(vampOk() && form.vampOn) && !form.bestball && !hcOn() && !capOn() && !heist() && !halfOn();
+  const rentOn = () => rentOk() && !!form.rentOn;
+  const rentBase = () => (auction() ? aucBudget() : form.faab == null ? 100 : form.faab);
+  const RENT_PRESETS = Object.assign({}, F.RENTAL_PRESETS, { custom: { label: "My own" } });
   // a vampire league: football, head to head on points, and a draft where one team can simply sit out
   const vampOk = () => form.sport === "nfl" && form.season === "h2h" && ["snake", "linear", "3rr"].includes(form.type);
   // scoring: a preset key, or "cp" (custom points) / "cc" (custom categories)
@@ -165,6 +172,8 @@
   }
   // leagues.html?hardcap=1: a Hard Cap league (the old Hard Cap app sends people here), basketball dynasty by default
   if (params.get("hardcap")) { form.hcOn = 1; if (!S.hardCapOk(form.sport)) form.sport = "nba"; if (!params.get("s")) form.sport = "nba"; form.kind = "dynasty"; form.open = { carry: 1 }; view = "new"; }
+  // leagues.html?rental=1: a rental league (the price sets how long a player stays), as an auction out of one $1,000 budget
+  if (params.get("rental")) { Object.assign(form, { rentOn: 1, kind: "redraft", type: "auction", aBudget: 1000, season: "h2h", bestball: 0, customize: true, open: { rental: 1 } }); view = "new"; }
   // leagues.html?w=1: start a one-week game (from the One week page, or a slate picked there)
   if (params.get("w")) {
     form.kind = "week"; if (!S.ALL[params.get("s")]) form.sport = "nfl"; view = "new"; oneWeekDefaults();
@@ -482,7 +491,7 @@
   const oneWeek = () => form.kind === "week";
   const WEEK_OK = ["h2h", "h2hcats", "allplay"];
   // the formats a league type can use: one week is head to head; a guillotine or vampire is a single season
-  const formatFits = (k) => (oneWeek() ? WEEK_OK.includes(k) : (k !== "guillotine" && k !== "vampire") || form.kind === "redraft") && k !== "showdown" || (k === "showdown" && oneWeek());
+  const formatFits = (k) => (oneWeek() ? WEEK_OK.includes(k) : (k !== "guillotine" && k !== "vampire" && k !== "rental") || form.kind === "redraft") && k !== "showdown" || (k === "showdown" && oneWeek());
   // the week that's on (its start, the latest Monday 13:00 UTC, Tuesday for football) and the next, as dates to show
   function weekChoices(sp) {
     const DAY = 864e5, want = sp.key === "nfl" ? 2 : 1, now = Date.now(), d = new Date(now);
@@ -494,8 +503,8 @@
     return { cur, next, left: next - now, curLabel: `${day(cur)} to ${day(next - DAY)}`, nextLabel: `${day(next)} to ${day(next + 6 * DAY)}` };
   }
   const FORMATS = { h2h: ["Head to head", "Play one team a week"], h2hcats: ["Head to head, each category", "Every category is its own win or loss"], roto: ["Rotisserie", "Season totals, ranked category by category"],
-    allplay: ["All-play", "Your score against every team, every week"], total: ["Total points", "Every point all season adds up. No matchups"], showdown: ["Showdown", "One game: a captain at 1.5x and five flex"], guillotine: ["Guillotine", "The lowest score is cut every week"], vampire: ["Vampire", "One team skips the draft and steals"] };
-  const formatOf = () => (vampOk() && form.vampOn ? "vampire" : form.season);
+    allplay: ["All-play", "Your score against every team, every week"], total: ["Total points", "Every point all season adds up. No matchups"], showdown: ["Showdown", "One game: a captain at 1.5x and five flex"], guillotine: ["Guillotine", "The lowest score is cut every week"], vampire: ["Vampire", "One team skips the draft and steals"], rental: ["Rental", "The more you pay, the shorter you keep him"] };
+  const formatOf = () => (form.rentOn && !oneWeek() && form.kind === "redraft" ? "rental" : vampOk() && form.vampOn ? "vampire" : form.season);
   function teamsHint() {
     const n = form.teams;
     const room = oneWeek() ? slateRoom() : null, all = showdown() && !capOn() ? 6 : form.season === "allplay" ? 16 : 20;
@@ -505,13 +514,14 @@
     if (form.season === "roto" || form.season === "allplay" || form.season === "total") return "Everyone is ranked against everyone, so any number works.";
     return n % 2 ? `With an odd number, one team has a bye each week.` : "";
   }
-  const formatsFor = (sp) => seasonsFor(sp).map(([k]) => k).concat(sp.key === "nfl" && scoringType(sp) === "points" && !oneWeek() ? ["vampire"] : []);
+  const formatsFor = (sp) => seasonsFor(sp).map(([k]) => k).concat(sp.key === "nfl" && scoringType(sp) === "points" && !oneWeek() ? ["vampire"] : [], !oneWeek() ? ["rental"] : []);
   const showdown = () => slateOn() && !!sdGame();
   function pickFormat(k) {
-    form.vampOn = 0;
+    form.vampOn = 0; form.rentOn = 0;
     if (k === "vampire") { RL.turnOn(form, "vampOn"); form.season = "h2h"; if (!["snake", "linear", "3rr"].includes(form.type)) form.type = "snake"; }
+    else if (k === "rental") { form.rentOn = 1; if (!(form.aBudget >= 10)) form.aBudget = 1000; if (!["h2h", "h2hcats"].includes(form.season)) form.season = "h2h"; form.bestball = 0; form.halfOn = 0; form.hcOn = 0; if (form.type !== "dutch") form.type = "auction"; form.open = { rental: 1 }; }
     else form.season = k;
-    if (k === "guillotine" || k === "vampire") form.kind = "redraft";
+    if (k === "guillotine" || k === "vampire" || k === "rental") form.kind = "redraft";
     if (oneWeek() && !WEEK_OK.includes(k)) form.kind = "redraft";
     form.faab = null;
   }
@@ -743,11 +753,12 @@
       heist: `${form.hzShields} shield${form.hzShields === 1 ? "" : "s"}, ${form.hzSteals} steal${form.hzSteals === 1 ? "" : "s"}, ${form.hzJinxes} jinx${form.hzJinxes === 1 ? "" : "es"}, ${form.hzClock} sec`,
       season: oneWeek() ? slt && slt.games.length === 1 ? "One real game" : dayOn() || form.sport === "cfb" ? "Final after the selected games" : "One scoring week" : `${gl ? `${n - 1} weeks` : `${form.weeks} weeks`}${form.divs && !gl && form.season !== "roto" && form.season !== "total" ? `, ${form.divs} divisions` : ""}${!gl && !form.divs && ["h2h", "h2hcats"].includes(form.season) && form.splitAfter >= 2 && form.splitAfter <= form.weeks - 2 ? `, splits after week ${form.splitAfter}` : ""}${halfOn() ? `, split season (redraft after week ${halfAfter()})` : ""}`,
       playoffs: po ? `${po} teams, ${playoffWeeks(po)} weeks${chaseOn() ? ", the chase" : ""}${reseedOk() && form.reseed ? ", reseeded" : ""}` : "None",
-      waivers: gl ? `$${faab} FAAB` : form.waivers === "faab" ? `$${faab} FAAB, ${form.waiverDays}-day waivers` : `Rolling, ${form.waiverDays}-day waivers`,
+      waivers: rentOn() && auction() ? `One $${aucBudget()} budget for the draft and the season, ${form.waiverDays}-day waivers` : gl ? `$${faab} FAAB` : form.waivers === "faab" ? `$${faab} FAAB, ${form.waiverDays}-day waivers` : `Rolling, ${form.waiverDays}-day waivers`,
       trades: `${oneWeek() ? "" : dl ? `Deadline week ${dl}, ` : "No deadline, "}${form.review === "vote" ? "league vote" : form.review === "commish" ? "commissioner" : "no review"}`,
       carry: (form.kind === "dynasty" ? `Dynasty, ${form.rookie}-round rookie draft` : form.kind === "keeper" ? `Up to ${form.keepN} keepers` : "Redraft") + (form.kind !== "redraft" && form.proRounds > 0 ? `, ${form.proRounds} prospect round${form.proRounds > 1 ? "s" : ""}` : ""),
       pool: sp.college ? confLabel() : form.poolOnly && poolHalves(sp).includes(form.poolOnly) ? S.POOL_NAMES[form.poolOnly] : "Every team",
       vampire: form.vampOn ? (form.vampWho === "me" ? "You're the vampire" : "A random team") : "Off",
+      rental: rentOn() ? `${RENT_PRESETS[form.rentPreset].label} table, ${form.rentT.length} tier${form.rentT.length === 1 ? "" : "s"}${auction() ? ", one budget" : ""}` : "Off",
     };
   }
   // twists a season-long league can add on top of its format: head to head ones, and a guillotine's top-score bonus
@@ -856,6 +867,7 @@
     const V = values(sp), gl = form.season === "guillotine", rows = [];
     if (form.kind !== "redraft" && !oneWeek()) rows.push(["carry", form.kind === "dynasty" ? "Dynasty" : "Keepers", form.kind === "dynasty" ? "Rookie draft, taxi squad, future picks" : "How many and what they cost", V.carry, () => carryBody()]);
     if (vampOk() && form.vampOn) rows.push(["vampire", "Vampire", "Who it is and how it bites", V.vampire, () => vampireBody()]);
+    if (rentOn()) rows.push(["rental", "Rental deals", "What each price buys, and how players come back", V.rental, () => rentalBody()]);
     if (scoringType(sp) !== "cats") rows.push(["scoring", "Scoring details", S.football(sp) && form.scoring !== "cc" ? "Bonuses, TE premium, custom points" : form.scoring === "cp" ? "Points for each stat" : "Categories and custom scoring", V.scoring, () => scoringBody(sp)]);
     if (heist()) rows.push(["heist", "Heist", "Shields, steals, jinxes and its clock", V.heist, () => heistBody()]);
     if (!slateOn() && !heist()) rows.push(["roster", "Roster", "Starting lineup, bench, IR, position limits", V.roster, () => rosterStep(sp)]);
@@ -888,6 +900,24 @@
     return `<div class="g2">${fld("The vampire is", seg("vampWho", [["random", "A random team"], ["me", "Me"]], form.vampWho, "The vampire is"))}${fld("Swaps", seg("vlike", [[0, "Any position"], [1, "Same position"]], form.vlike, "The vampire swaps"))}</div>
       ${toggle("vdouble", "Bite the low scorer too", "Each week, also take from the league's lowest score", form.vdouble)}
       <p class="fl-h">The vampire skips the draft and builds from free agents, with the first waiver claim every week. Each regular-season week it wins, it takes a player from the team it beat and gives one back.</p>`;
+  }
+  // the deal table: a preset scaled to the budget, or the commissioner's own (any cell edited)
+  function rentalBody() {
+    const auc = auction(), b = rentBase(), T = form.rentT, money = (x) => `$${Number(x).toLocaleString("en-US")}`;
+    const cell = (i, f, v, o) => numIn(`rt_${i}_${f}`, v, o);
+    const rows = T.map((t, i) => `<tr><th scope="row">${i === 0 ? "Top" : `Tier ${i + 1}`}</th>
+      <td>${cell(i, "at", t.at, { pre: "$", min: 1, max: 100000, label: `Tier ${i + 1}: lowest price` })}<small>and up</small></td>
+      <td>${cell(i, "starts", t.starts, { min: 1, max: 40, label: `Tier ${i + 1}: starts` })}</td>
+      <td>${cell(i, "weeks", t.weeks, { min: 0, max: 60, label: `Tier ${i + 1}: clock in weeks (0 for none)` })}</td>
+      ${auc ? "" : `<td>${cell(i, "round", t.round, { min: 0, max: 40, label: `Tier ${i + 1}: snake rounds up to` })}</td>`}</tr>`).join("");
+    const low = T.length ? T[T.length - 1].at : 0, R = rentRules();
+    const say = R ? R.tiers.map((t) => `${money(t.at)} or more: ${F.rentalLabel(t)}${t.weeks ? "" : ", no clock"}`).join(". ") + `. Under ${money(low)}: all season.` : "";
+    return `${fld("Start from", seg("rentPreset", Object.entries(RENT_PRESETS).map(([k, x]) => [k, x.label]), form.rentPreset, "Start from", { wrap: true }), form.rentPreset === "custom" ? "Your own numbers. Pick a preset to start over." : `Lines scaled to the ${money(b)} ${auc ? "budget" : "FAAB budget"}. Change any number to make it your own.`)}
+      <div class="rt-wrap"><table class="rt"><thead><tr><th scope="col"><span class="sr">Tier</span></th><th scope="col">Price</th><th scope="col">Starts</th><th scope="col">Clock (weeks)</th>${auc ? "" : `<th scope="col">Snake rounds</th>`}</tr></thead><tbody>${rows}</tbody></table></div>
+      ${fld("Tiers", stepper("rentN", [1, 2, 3, 4, 5].slice(0, F.RENTAL_MAX_TIERS), T.length, (x) => `${x} tier${x === 1 ? "" : "s"}`, "Tiers"))}
+      <p class="fl-h">${esc(say)} A deal ends when its starts are used or its clock runs out, whichever comes first.${auc ? "" : " In the draft, a pick in a tier's rounds or earlier gets its deal; in-season claims go by price."}</p>
+      ${toggle("rentRebid", "Let a team bid on its own player when his deal ends", "Off: he has to go through one waiver run without his old team", form.rentRebid)}
+      <p class="fl-h">${auc ? `One budget: the ${money(b)} a team doesn't spend on draft day is its FAAB for the season. ` : ""}A start is a week in your starting lineup when the week ends (a bye doesn't count). When a deal ends he goes on waivers, and from then on he comes back only through a claim of $1 or more, never a free pickup. A trade moves the deal with him; a drop ends it. Not with best ball, keepers or dynasty.</p>`;
   }
   function scoringBody(sp) {
     const cur = sp.scorings[form.scoring];
@@ -1126,7 +1156,7 @@
   };
   const kc = () => { const ok = auction() ? ["price", "price5"] : ["round", "round1", "free"]; return ok.includes(form.keeperCost) ? form.keeperCost : ok[0]; };
   const POS_MAIN = { nhl: ["C", "LW", "RW", "D", "G"], nfl: ["QB", "RB", "WR", "TE", "K", "DEF"], nba: ["PG", "SG", "SF", "PF", "C"], mlb: ["C", "1B", "2B", "3B", "SS", "OF", "SP", "RP"] };
-  const NUMERIC = /^(dWave|dWindow|halfOn|halfAfter|halfKeep|hcOn|reseed|aBudget|ladSeed|chaseWeeks|nhlDaily|minGoalieGames|proRounds|elSteals|elFreeze|elTax|elGold|hzOn|hzShields|hzSteals|hzJinxes|hzClock|rlOn|rlRound|respins|teams|clock|weeks|trades|bench|faab|playoffs|deadline|waiverDays|ir|maxAdds|median|bestball|divs|rookie|fpicks|taxi|ptd|vlike|vdouble|reviewHours|vetoShare|minBid|maxAddsSeason|keepN|vampOn|pyoOn|robinOn|robinP|conqOn|conqP|conqLike|crownOn|crownStep|crownKeep|hangOn|tbOn|tbAmt|slWeek|capBudget|capBonus|pyrOn|pyrTeams|pyrK|splitAfter|ladOn|ladReach|dealOn|dealMax|confOn|tvOn|(tep|b100r|b100c|b300p)(On|Amt)|pm_.+)$/;
+  const NUMERIC = /^(rentOn|rentN|rentRebid|dWave|dWindow|halfOn|halfAfter|halfKeep|hcOn|reseed|aBudget|ladSeed|chaseWeeks|nhlDaily|minGoalieGames|proRounds|elSteals|elFreeze|elTax|elGold|hzOn|hzShields|hzSteals|hzJinxes|hzClock|rlOn|rlRound|respins|teams|clock|weeks|trades|bench|faab|playoffs|deadline|waiverDays|ir|maxAdds|median|bestball|divs|rookie|fpicks|taxi|ptd|vlike|vdouble|reviewHours|vetoShare|minBid|maxAddsSeason|keepN|vampOn|pyoOn|robinOn|robinP|conqOn|conqP|conqLike|crownOn|crownStep|crownKeep|hangOn|tbOn|tbAmt|slWeek|capBudget|capBonus|pyrOn|pyrTeams|pyrK|splitAfter|ladOn|ladReach|dealOn|dealMax|confOn|tvOn|(tep|b100r|b100c|b300p)(On|Amt)|pm_.+)$/;
   // keep what's typed when a choice redraws the form
   function grab() {
     const root = $(".su"); if (!root) return;
@@ -1139,6 +1169,7 @@
       if (el.type === "radio" && !el.checked) return;
       const k = el.dataset.f, x = el.type === "checkbox" ? (el.checked ? 1 : 0) : el.value;
       if (k.startsWith("pm_")) { form.posMax[k.slice(3)] = Number(x) || 0; return; }
+      if (k.startsWith("rt_")) { const [, i, f] = k.split("_"), row = form.rentT && form.rentT[+i]; if (row && Number(x) !== row[f]) { row[f] = Number(x) || 0; form.rentPreset = "custom"; } return; }
       if (k === "weeks" && Number(x) !== form.weeks) form.weeksWant = Number(x);
       form[k] = NUMERIC.test(k) ? Number(x) : x;
     });
@@ -1178,7 +1209,17 @@
     for (const [k, d] of Object.entries(BONUS)) form[k] = form[k + "On"] ? (+form[k + "Amt"] > 0 ? +form[k + "Amt"] : d) : 0;
     form.keepers = form.kind === "dynasty" ? -1 : form.kind === "keeper" ? form.keepN : 0;
     form.vamp = form.vampOn ? form.vampWho || "random" : "off";
+    // the rental table: a preset follows the budget; a count changed with the stepper makes it the commissioner's own
+    if (!RENT_PRESETS[form.rentPreset]) form.rentPreset = "custom";
+    if (form.rentPreset !== "custom" || !Array.isArray(form.rentT) || !form.rentT.length) { form.rentT = F.rentalPreset(form.rentPreset === "custom" ? "softer" : form.rentPreset, rentBase()).tiers; if (form.rentPreset === "custom" && !form.rentT.length) form.rentPreset = "softer"; }
+    if (form.rentN >= 1 && form.rentN <= F.RENTAL_MAX_TIERS && form.rentN !== form.rentT.length) {
+      form.rentPreset = "custom";
+      while (form.rentT.length > form.rentN) form.rentT.pop();
+      while (form.rentT.length < form.rentN) { const lo = form.rentT[form.rentT.length - 1] || { at: Math.round(rentBase() * 0.05), starts: 8, weeks: 10, round: 6 }; form.rentT.push({ at: Math.max(2, Math.round(lo.at / 2)), starts: lo.starts + 2, weeks: lo.weeks ? lo.weeks + 2 : 0, round: lo.round ? lo.round + 2 : 0 }); }
+    }
+    form.rentN = form.rentT.length;
   }
+  const rentRules = () => F.rentalRules({ tiers: form.rentT, rebid: !!form.rentRebid, preset: form.rentPreset });
 
   // opts.dry: build the league from `form` as it stands and hand it back ({name, sport, me, draft}) without saving
   // it or touching the page; anything wrong is thrown. The all-sport league builds one per sport this way.
@@ -1302,6 +1343,7 @@
       else if (gl) D.season.bestBall = false;
       if (form.season === "h2h" && form.median && scoringType(sport) === "points") D.season.median = true;
       if (vampire != null) D.season.vampire = { team: vampire, samePos: form.vlike === 1, double: form.vdouble === 1 };
+      if (rentOn() && !gl && rentRules()) { D.season.rental = rentRules(); D.season.waivers = "faab"; if (auction) D.season.faab = aucBudget(); delete D.season.bestBall; }
       if (fmt !== "roto" && fmt !== "total" && !gl && form.divs && n >= 2 * form.divs) D.season.divisions = form.divs;
       if (ladOn()) { D.season.ladder = { reach: form.ladReach || 2, seed: ladSeed() }; delete D.season.divisions; delete D.season.median; }
       if (!ladOn() && ["h2h", "h2hcats"].includes(form.season) && !D.season.divisions && form.splitAfter >= 2 && form.splitAfter <= form.weeks - 2) D.season.split = { after: form.splitAfter };

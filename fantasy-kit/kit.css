@@ -402,6 +402,8 @@ body.fk-room .fk-top,body.fk-room .ds-bar{display:none}
 .lot .bid{display:grid;justify-items:center;line-height:1}
 .lot .bid b{font-size:42px;font-weight:900;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 75}
 .lot .bid small{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;display:flex;gap:5px;align-items:center}
+.lot .bid .deal-n{margin-top:5px;font-size:11.5px;font-weight:700;line-height:1.25;text-align:center;max-width:170px}
+.lot .btn.cross{border-color:var(--gold);color:var(--gold)}
 .lot .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .lot .acts input{width:84px;min-height:38px}
 .lot .ring::before{background:var(--surface)}
@@ -1128,6 +1130,23 @@ ol.ord{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap
 .ni input[type=number]{border:0;min-height:38px;width:70px;padding:6px 8px;font-weight:800;background:none;font-variant-numeric:tabular-nums}
 .ni:focus-within{outline:2px solid var(--brand);outline-offset:1px}
 .qk{display:inline-flex;gap:4px;flex-wrap:wrap}
+/* a rental league's deal table in setup (leagues.js rentalBody) */
+.rt-wrap{overflow-x:auto;margin:4px 0 10px;border:1px solid var(--line);border-radius:var(--rl);background:var(--surface)}
+.rt{width:100%;border-collapse:collapse;font-size:13.5px}
+.rt th,.rt td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.rt tr:last-child th,.rt tr:last-child td{border-bottom:0}
+.rt thead th{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+.rt tbody th{font-weight:800;color:var(--muted);font-size:12.5px}
+.rt td small{margin-left:6px;color:var(--muted);font-size:12px}
+.rt .ni input[type=number]{width:64px;min-height:36px}
+@media (max-width:600px){.rt th,.rt td{padding:7px 6px}.rt td small{display:none}.rt .ni input[type=number]{width:42px;padding:6px 4px}.rt td:nth-child(2) .ni input[type=number]{width:62px}.rt .ni i{padding:0 0 0 7px}.rt thead th{font-size:10px;letter-spacing:.03em;white-space:normal}}
+/* a rental deal: on rosters, waiver claims, the draft room (league-ui.js, ui.js) */
+.deal{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.02em;border-radius:5px;padding:1px 6px;white-space:nowrap;vertical-align:1px;background:var(--info-soft);color:var(--info)}
+.deal.last{background:var(--gold-soft);color:var(--gold)}
+.deal.all{background:var(--surface-3);color:var(--muted)}
+.deal-n{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.deal-n b{color:var(--ink)}
+.deal-n.warn b{color:var(--gold)}
 .qk button{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:4px 10px;font-weight:700;font-size:12.5px;color:var(--muted);cursor:pointer}
 .qk button[aria-pressed="true"]{border-color:var(--sp);color:var(--sp-t);background:var(--sp-soft)}
 /* sliders */

@@ -1,6 +1,6 @@
 /* The demo leagues: a bot draft, a season already a few weeks in, and real time from there. Each sport has a head to
-   head league and a best ball guillotine league (?f=g) on this device; the Commissioner tab can jump ahead a week or
-   start over. */
+   head league, a best ball guillotine league (?f=g) and a rental league (?f=r: an auction out of one season budget, the
+   price setting how long a player stays) on this device; the Commissioner tab can jump ahead a week or start over. */
 (function () {
   "use strict";
   const { sports: S, value: V, draft: F, league: G, ui: U } = window.FK;
@@ -12,15 +12,18 @@
   const NAMES = {
     nba: "Hardwood Heads", nfl: "Sunday Scaries", mlb: "Bullpen Mafia", nhl: "Frozen Assets", cbb: "Bracket Busters", cfb: "Saturday Spoilers",
   };
+  const RNAMES = { nba: "Rent Day", nfl: "The Short Lease League", mlb: "Lease and Release", nhl: "Ice Rentals", cbb: "One-Year Lease", cfb: "Saturday Rentals" };
   const GNAMES = { nba: "Last Team Standing", nfl: "Off With Their Heads", mlb: "Sudden Death", nhl: "Sudden Death on Ice", cbb: "One and Done", cfb: "Upset Fever" };
   const params = new URLSearchParams(location.search);
   const sportKey = S.ALL[params.get("s")] && !S.ALL[params.get("s")].dailyOnly ? params.get("s") : store.get("last", S.inSeason());
-  const fmt = params.get("f") === "g" ? "g" : params.get("f") === "h" ? "h" : params.get("s") ? "h" : store.get("lastf", "h");
-  const guil = fmt === "g";
+  const FMTS = ["h", "g", "r"];
+  const fmt = FMTS.includes(params.get("f")) ? params.get("f") : params.get("s") ? "h" : FMTS.includes(store.get("lastf", "h")) ? store.get("lastf", "h") : "h";
+  const guil = fmt === "g", rent = fmt === "r";
+  const FMT_SUB = { h: "head to head", g: "best ball guillotine", r: "rental" };
   // ?play=mock: the finished one-day or one-week mock from the mock draft, played out live on its real games
   const playing = params.get("play") === "mock";
-  const KEY = sportKey + (guil ? ":g" : "");
-  const nameOf = (k, g) => (g ? GNAMES : NAMES)[k];
+  const KEY = sportKey + (guil ? ":g" : rent ? ":r" : "");
+  const nameOf = (k, f) => (f === true || f === "g" ? GNAMES : f === "r" ? RNAMES : NAMES)[k];
   store.set("last", sportKey); store.set("lastf", fmt);
   let data = null, sport = null, players = null, L = null, app = null, weeks = null;
   // real box scores for this season, when the data has them (basketball and football)
@@ -34,7 +37,7 @@
     const lineup = sport.lineup.filter((s) => sport.slots[s] === "*" || sport.slots[s].some((x) => have.has(x)));
     players = data.players.map((p) => Object.assign({}, p));
     const scoring = Object.keys(sport.scorings)[0];
-    V.evaluate(sport, players, { teams: 10, lineup, scoring, market: !["nfl", "nba", "mlb"].includes(sportKey) ? null : await fetch(`data/market-${sportKey}.json`, { cache: "no-cache" }).then((x) => (x.ok ? x.json() : null)).catch(() => null) });
+    V.evaluate(sport, players, { teams: 10, lineup, scoring, budget: rent ? 1000 : undefined, market: !["nfl", "nba", "mlb"].includes(sportKey) ? null : await fetch(`data/market-${sportKey}.json`, { cache: "no-cache" }).then((x) => (x.ok ? x.json() : null)).catch(() => null) });
     weeks = await fetch(`data/weeks-${sportKey}.json`, { cache: "no-cache" }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
     if (weeks && String(weeks.season) !== String(data.season)) weeks = null;
     livePoll();
@@ -79,8 +82,18 @@
     const cal = calendar(now);
     const seed = Math.floor(Math.random() * 2 ** 31);
     let D = fromMock;
+    if (!D && rent) {
+      // a rental league: a $1,000 auction for the draft and the season, the Softer table, every seat on autopilot
+      D = F.create({ sport, type: "auction", budget: 1000, bidClock: 5, nomClock: 5, teams: 10, seed, now: cal.start - 4 * DAY, lineup, scoring, botDelay: 0, name: nameOf(sportKey, fmt) + " draft" });
+      D.season = { format: "h2h", weeks: 14, rental: F.rentalPreset("softer", 1000) };
+      D.teams[0].owner = "You"; D.teams[0].name = "Your Team"; D.teams[0].abbr = "YOU";
+      const dctx = F.context(D, players, sport);
+      F.start(D, D.created); D.teams[0].auto = true;
+      for (let t = D.created, i = 0; D.phase === "live" && i < 60000; i++) { t += 3000; F.tick(D, dctx, t); }
+      D.teams[0].auto = false;
+    }
     if (!D) {
-      D = F.create({ sport, teams: guil ? 12 : 10, seed, now: cal.start - 4 * DAY, lineup, scoring, botDelay: 0, name: nameOf(sportKey, guil) + " draft" });
+      D = F.create({ sport, teams: guil ? 12 : 10, seed, now: cal.start - 4 * DAY, lineup, scoring, botDelay: 0, name: nameOf(sportKey, fmt) + " draft" });
       D.teams[0].owner = "You"; D.teams[0].name = "Your Team"; D.teams[0].abbr = "YOU";
       const dctx = F.context(D, players, sport);
       F.start(D, D.created); D.teams[0].auto = true;
@@ -95,7 +108,8 @@
     // college football's demo ends with the conference championships: ten weeks from mid-September, then the playoffs
     if (sportKey === "cfb" && !guil) Object.assign(settings, { weeks: 10, deadline: 8 });
     if (D.pool && D.pool.length) settings.pool = D.pool.slice();     // a conference-only mock plays on with just those schools
-    const lg = G.create({ sport, draft: D, name: nameOf(sportKey, guil), season: data.season + (cal.replay ? " replay" : ""), now: start, start, scoring: D.scoring, settings });
+    if (rent && D.season && D.season.rental) settings.rental = D.season.rental;
+    const lg = G.create({ sport, draft: D, name: nameOf(sportKey, fmt), season: data.season + (cal.replay ? " replay" : ""), now: start, start, scoring: D.scoring, settings });
     lg.demo = 2;
     lg.teams.forEach((t, i) => (t.color = [0, 1, 2, 3, 4, 5, 6, 7, 11, 9, 8, 10][i % 12]));
     return lg;
@@ -105,11 +119,12 @@
   function catchUp() {
     const ctx = ctxOf();
     let moved = false;
-    // guillotine bots bid on the chopped roster early in the week, before the midweek waiver run
+    // guillotine bots bid on the chopped roster early in the week, before the midweek waiver run; rental bots on the
+    // players whose deals just ended
     const bids = () => {
       L.botBid = L.botBid || {};
       const at = G.weekStart(L, L.week) + HOUR;
-      if (!G.isGuillotine(L) || L.botBid[L.week] || Date.now() < at || L.week > G.totalWeeks(L)) return;
+      if (!(G.isGuillotine(L) || G.rentalOn(L)) || L.botBid[L.week] || Date.now() < at || L.week > G.totalWeeks(L)) return;
       L.botBid[L.week] = true;
       G.botBids(L, ctx, at, F.rng(L.seed + L.week * 41));
     };
@@ -148,12 +163,12 @@
   const frac = (w) => Math.max(0, Math.min(1, (Date.now() - G.weekStart(L, w)) / WEEK));
 
   function mount() {
-    const leagues = S.SEASON_SPORTS.flatMap((s) => [[s, false], [s, true]]).filter(([s, g]) => !(s.key === sportKey && g === guil));
+    const leagues = S.SEASON_SPORTS.flatMap((s) => FMTS.map((f) => [s, f])).filter(([s, f]) => !(s.key === sportKey && f === fmt));
     app = U.leagueApp({
       top: $("#top"), el: $("#app"), sport, players, league: () => L, save: () => save(), me: () => 0, now: () => Date.now(), frac, hooks: hooks(),
       brand: { name: "Draft Lab", href: N.HOME, mark: `<img src="mark.svg" alt="">` },
       switcher: () => U.switcher({ name: L.name, crest: U.leagueCrest(U.leagueBrand(L.name, L.settings.brand), "sm") },
-        leagues.map(([s, g]) => ({ href: `?s=${s.key}&f=${g ? "g" : "h"}`, name: nameOf(s.key, g), sub: `${s.name}, ${g ? "best ball guillotine" : "head to head"}`, crest: U.leagueCrest(U.leagueBrand(nameOf(s.key, g)), "sm") })),
+        leagues.map(([s, f]) => ({ href: `?s=${s.key}&f=${f}`, name: nameOf(s.key, f), sub: `${s.name}, ${FMT_SUB[f]}`, crest: U.leagueCrest(U.leagueBrand(nameOf(s.key, f)), "sm") })),
         `<a href="${N.HOME}">Draft Lab home<small>Every sport, league and tool</small></a><a href="/fantasy/mock/#draft">Mock draft<small>Draft against bots in any format</small></a>`),
       right: () => `<button class="btn sm ghost" data-theme>${theme.dark() ? "Light" : "Dark"}</button>`,
       notice: () => `<aside class="demo-notice"><div class="wrap"><p><strong>Demo league · saved on this device.</strong> <span>Explore every page and try moves against bots.</span></p><a class="btn sm go" href="/fantasy/leagues/?${new URLSearchParams({ rules: window.FK.experience.encode(window.FK.experience.fromDraft(L.draft, L.settings)) })}"><span class="dn-l">Create this league with friends</span><span class="dn-s">Create with friends</span></a></div></aside>`,

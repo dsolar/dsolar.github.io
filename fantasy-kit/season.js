@@ -86,6 +86,9 @@
     } else if (s.format === "guillotine" && s.topBonus) settings.topBonus = cl(s.topBonus, 0, 500, 25);
     // Deal or No Deal: a guaranteed score each week, before the first game (league.js). Points formats, any but roto
     if (s.deal && s.format !== "roto" && !s.oneWeek) settings.deal = { max: cl(s.deal.max, 0, 20, 2) };
+    // a rental league: the price (or round) sets how long a player stays (league.js leaseWeek). An auction's budget is
+    // the season's too, so its FAAB is what's left after the draft (league.js create)
+    if (s.rental && settings.format === "h2h" && !s.oneWeek && F.rentalRules(s.rental)) settings.rental = F.rentalRules(s.rental);
     if (s.dynasty) settings.dynasty = { rounds: s.dynasty.rounds || 3, picks: s.dynasty.picks !== false };
     if (s.dynasty && s.taxi) settings.taxi = Math.max(0, Math.min(6, s.taxi | 0));
     // prospect rounds: their picks start on the taxi squad, which has room for at least all of them
@@ -261,11 +264,12 @@
     if (L.week === 1) G.cutDown(L, ctx, Math.min(now, L.start), now >= L.start);
     // a bot vampire builds its roster from free agents before week 1
     if (L.week === 1 && G.vampireOf(L) != null) G.vampireFill(L, ctx, Math.min(now, L.start));
-    // guillotine bots bid on the chopped roster early in the week, before the midweek waiver run
+    // guillotine bots bid on the chopped roster early in the week, before the midweek waiver run; in a rental league
+    // they bid on the players whose deals just ended
     const bids = () => {
       L.botBid = L.botBid || {};
       const at = G.weekStart(L, L.week) + HOUR;
-      if (!G.isGuillotine(L) || L.botBid[L.week] || now < at || L.week > G.totalWeeks(L)) return;
+      if (!(G.isGuillotine(L) || G.rentalOn(L)) || L.botBid[L.week] || now < at || L.week > G.totalWeeks(L)) return;
       L.botBid[L.week] = true;
       G.botBids(L, ctx, at, F.rng(L.seed + L.week * 41));
     };

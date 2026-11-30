@@ -309,6 +309,7 @@
       : { reg: "Ends before the conference tournaments", conf: "Ends on Selection Sunday: conference tournaments count", ncaa: "Runs through the NCAA tournament" })[s.collegeEnd]);
     if (s.format === "guillotine") out.push("Guillotine: the lowest score each week is cut");
     else if (s.weeks) out.push(`${s.weeks} weeks${s.playoffTeams ? `, then ${s.playoffTeams}-team playoffs` : ""}`);
+    { const R = F.rentalOf(D); if (R) out.push(`Rental: ${R.tiers.filter((t) => D.type === "auction" || t.round).map((t, i, all) => `${D.type === "auction" ? `$${t.at}+` : `round${(i ? all[i - 1].round + 1 : 1) === t.round ? "" : "s"} ${(i ? all[i - 1].round + 1 : 1) === t.round ? t.round : `${i ? all[i - 1].round + 1 : 1}-${t.round}`}`}: ${F.rentalLabel(t).toLowerCase()}`).join("; ")}; ${D.type === "auction" ? `under $${R.tiers[R.tiers.length - 1].at}` : "later rounds"}: all season${D.type === "auction" ? `. What's left of the $${D.auction.budget} after the draft is your FAAB` : ""}`); }
     if (s.dynasty) out.push(`Dynasty: everyone carries over, ${s.dynasty.rounds}-round rookie draft`);
     else if (s.keepers > 0) out.push(`Keepers: up to ${s.keepers} a team`);
     const tw = [["vampire", "Vampire"], ["robin", "Robin Hood"], ["conquest", "Conquest"], ["crown", "Kingslayer"], ["hangover", "The Hangover"], ["pyo", "Pick your opponent"]].filter(([k]) => s[k]).map(([, n]) => n);

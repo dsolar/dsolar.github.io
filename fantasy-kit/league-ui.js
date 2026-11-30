@@ -11,7 +11,7 @@
            brand, right(), switcher, commishTools(), draftHref, notice() (html above every page) } */
 (function (root) {
   "use strict";
-  const FK = root.FK, S = FK.sports, G = FK.league, U = FK.ui;
+  const FK = root.FK, S = FK.sports, G = FK.league, U = FK.ui, F = FK.draft;
   const { esc, $, $$, money, ord, teamAv, pname, teamName, posChips } = U;
 
   function leagueApp(opts) {
@@ -528,7 +528,7 @@
       const focus = E.targets(game, mid, sc()); if (!focus.length) return "";
       const lu = G.lineupFor(L(), ctx, mid, w), held = G.held(L(), mid);
       const drops = L().rosters[mid].filter((id) => !held.includes(id) && ctx.byId[id] && !G.isLocked(L(), ctx.byId[id], w, now())).sort((a, b) => (lu.includes(a) - lu.includes(b)) || (ctx.byId[a].vor || 0) - (ctx.byId[b].vor || 0));
-      const candidates = L().openWaivers > now() ? [] : ctx.free.filter((p) => G.plays(p) > 0 && E.reliableSample(S, sport, p) && !G.onWaivers(L(), p.id, now()) && !G.isLocked(L(), p, w, now()) && G.gamesLeft(L(), ctx, p, w, frac(w)) > 0 && (G.canRoster(L(), ctx, mid, p.id, [], true).ok || drops.some((id) => G.canRoster(L(), ctx, mid, p.id, [id], true).ok)));
+      const candidates = L().openWaivers > now() ? [] : ctx.free.filter((p) => G.plays(p) > 0 && E.reliableSample(S, sport, p) && !G.needsClaim(L(), p.id, now()) && !G.isLocked(L(), p, w, now()) && G.gamesLeft(L(), ctx, p, w, frac(w)) > 0 && (G.canRoster(L(), ctx, mid, p.id, [], true).ok || drops.some((id) => G.canRoster(L(), ctx, mid, p.id, [id], true).ok)));
       const used = new Set();
       const rows = focus.map(({ category: c, probability: q }) => {
         const p = candidates.filter((p) => !used.has(p.id) && (p.zc && p.zc[c.k] || 0) > 0).sort((a, b) => b.zc[c.k] - a.zc[c.k])[0];
@@ -1022,7 +1022,7 @@
         ${wd ? dayStrip(w, wd, dsel) : ""}${dsel != null ? dayBoard(w, games, wd, dsel) : `<div class="cols2 hide-m">${((ms) => { const fi = featuredGame(w, ms); return ms.map((m) => Object.assign({}, m, { feat: m.i === fi })); })(games).sort((a, b) => (isMe(b.a) || isMe(b.b) ? 2 : 0) + (b.feat ? 1 : 0) - (isMe(a.a) || isMe(a.b) ? 2 : 0) - (a.feat ? 1 : 0)).map((m) => `<a class="card${m.feat ? " sb-feat" : ""}" href="${matchHref(w, m.i)}" style="text-decoration:none;color:inherit${isMe(m.a) || isMe(m.b) ? ";border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)" : ""}">${m.feat ? `<div class="feat-tag">${w > L().settings.weeks ? esc(kindName("title", w)) : "Matchup of the week"}</div>` : w > L().settings.weeks && m.kind ? `<div class="feat-tag plain">${esc(kindName(m.kind, w))}</div>` : ""}${U.versus(Object.assign(versusVM(w, m), { cats: null }))}</a>`).join("")}</div>
         <div class="show-m sbm">${U.scoreboard(gamesVM(w), fmtS, { list: true })}</div>`}</div>`;
     }
-    const TXK = { add: "add", drop: "drop", "add/drop": "add", waiver: "waiver", trade: "trade", veto: "trade" };
+    const TXK = { add: "add", drop: "drop", "add/drop": "add", waiver: "waiver", trade: "trade", veto: "trade", lease: "drop" };
     // a week's dates: "Mar 30 to Apr 5"
     const wkDates = (w) => { const a = new Date(G.weekStart(L(), w) + 12 * 36e5), b = new Date(G.weekStart(L(), w + 1) - 12 * 36e5), f = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); return `${f(a)} to ${f(b)}`; };
     // a move's date the way a transaction log reads: "Sep 21, 7:42 PM"
@@ -1030,7 +1030,7 @@
     // The transaction log as a table: when, who, what kind, who came and who went. One row per move.
     function txTable(items) {
       const cell = (ids, extra) => (ids || []).map((id) => `<div class="txp" data-player="${esc(id)}">${pname(sport, playerVM(id), extra || "", { size: "sm" })}</div>`).join("");
-      const kind = (x) => ({ trade: `<span class="tag info">Trade</span>`, waiver: `<span class="tag gold">Waiver</span>`, add: `<span class="tag win">Add</span>`, "add/drop": `<span class="tag win">Add</span>`, drop: `<span class="tag">Drop</span>`, ir: `<span class="tag">IR</span>`, commish: `<span class="tag">Commish</span>`, veto: `<span class="tag loss">Veto</span>`, outbid: `<span class="tag">Outbid</span>` }[x.type] || `<span class="tag">${esc(x.type)}</span>`);
+      const kind = (x) => ({ trade: `<span class="tag info">Trade</span>`, waiver: `<span class="tag gold">Waiver</span>`, add: `<span class="tag win">Add</span>`, "add/drop": `<span class="tag win">Add</span>`, drop: `<span class="tag">Drop</span>`, lease: `<span class="tag gold">Deal up</span>`, ir: `<span class="tag">IR</span>`, commish: `<span class="tag">Commish</span>`, veto: `<span class="tag loss">Veto</span>`, outbid: `<span class="tag">Outbid</span>` }[x.type] || `<span class="tag">${esc(x.type)}</span>`);
       const rows = items.map((x) => {
         const who = x.team >= 0 ? `<span class="row" style="gap:7px">${teamAv(T(x.team), "sm")}<b class="ell">${esc(T(x.team).name)}</b></span>` : `<span class="ps">League</span>`;
         // a trade's draft picks and waiver budget, under the players: picks is [to this team, to the other], faab is [$ sent, $ received]
@@ -1056,7 +1056,7 @@
       if (x.type === "draft" || x.text) lines.push(`<span class="ps">${esc(x.text || "")}</span>`);
       if (x.type === "chop") { lines.length = 0; lines.push(`<span class="ps">${esc(x.text)}</span>`); }
       if (x.type === "bite") { lines.length = 0; for (const id of x.adds) lines.push(U.txLine(sport, "trade", playerVM(id), `from ${esc(T(x.other).abbr)}`)); for (const id of x.drops) lines.push(U.txLine(sport, "trade", playerVM(id), `to ${esc(T(x.other).abbr)}`)); }
-      const badge = x.type === "deal" ? `<span class="tag gold">Deal</span>` : x.type === "split" ? `<span class="tag info">The split</span>` : x.type === "half" ? `<span class="tag gold">Half</span>` : x.type === "bite" ? `<span class="tag loss">Bite</span>` : x.type === "chop" ? `<span class="tag loss">Chopped</span>` : x.type === "champion" ? `<span class="tag win">Champion</span>` : x.type === "trade" ? `<span class="tag info">Trade</span>` : x.type === "waiver" ? `<span class="tag gold">Waiver</span>` : x.type === "veto" ? `<span class="tag loss">Veto</span>` : "";
+      const badge = x.type === "lease" ? `<span class="tag gold">Deal up</span>` : x.type === "deal" ? `<span class="tag gold">Deal</span>` : x.type === "split" ? `<span class="tag info">The split</span>` : x.type === "half" ? `<span class="tag gold">Half</span>` : x.type === "bite" ? `<span class="tag loss">Bite</span>` : x.type === "chop" ? `<span class="tag loss">Chopped</span>` : x.type === "champion" ? `<span class="tag win">Champion</span>` : x.type === "trade" ? `<span class="tag info">Trade</span>` : x.type === "waiver" ? `<span class="tag gold">Waiver</span>` : x.type === "veto" ? `<span class="tag loss">Veto</span>` : "";
       return { team: T(Math.max(0, x.team)), with: x.type === "trade" ? T(x.other) : null, when: now() - x.at < 2 * 864e5 && x.at <= now() ? U.ago(x.at, now()) : txDate(x.at), lines, badge };
     }
     /* ---------- league pick'em ----------
@@ -1453,6 +1453,7 @@
       return `<div class="wrap page"><div class="head"><h1 class="disp">League rules</h1>${opts.commishTools ? `<a class="btn sm" href="#commish" style="margin-left:auto">Change them</a>` : ""}</div><div class="cols2">
         <div class="card"><div class="mod-h"><h2>Format</h2></div><div class="bd"><dl class="kv"><dt>Sport</dt><dd>${esc(sport.name)}</dd><dt>Scoring</dt><dd>${esc(sc().label)}</dd>${S.bonusLines(sc(), sport.key).length ? `<dt>Bonuses</dt><dd>${S.bonusLines(sc(), sport.key).map(esc).join("<br>")}</dd>` : ""}<dt>Stats</dt><dd>${s.real ? `Real box scores${(opts.hooks || {}).real ? ` from ${esc(opts.hooks.real.source)}` : ""}. A week closes once its last games are in` : L().willReal ? "Real box scores, once the draft is done. A week closes once its last games are in" : "Simulated from each player's season"}</dd><dt>Teams</dt><dd>${L().teams.length}</dd><dt>Format</dt><dd>${gl() ? `Guillotine: the lowest score each week is chopped${s.chops > 1 ? ` (${s.chops} a week)` : ""}. On a tie, the lower projection goes` : roto() ? "Rotisserie: season totals in each category, ranked" : tot() ? "Total points: no weekly games. Every point all season counts, and the most points wins" : s.tally === "cats" ? "Head to head: each category is a win or a loss" : s.tally === "allplay" ? "All-play: each week, your score against every team" : "Head to head"}${bb() ? ", best ball" : ""}${s.median ? ", plus a game each week against the league median" : ""}</dd>${L().divs ? `<dt>Divisions</dt><dd>${L().divNames.map((nm, k) => `${esc(nm)}: ${L().teams.filter((t) => L().divs[t.id] === k).map((t) => esc(t.name)).join(", ")}`).join("<br>")}</dd>` : ""}
           ${G.vampireOf(L()) != null ? `<dt>Vampire</dt><dd>${esc(T(G.vampireOf(L())).name)} skipped the draft and built from free agents. Each regular-season week it wins, it takes any player from the team it beat and gives back one of its own${s.vampire.samePos ? " at the same position" : ""}${s.vampire.double ? ", and bites the week's lowest scorer too" : ""}. No bites in the playoffs, and it claims first on waivers every week.</dd>` : ""}
+          ${s.rental ? `<dt>Rental</dt><dd>What a player cost sets how long he's yours: ${s.rental.tiers.map((t, i, all) => { const turn = L().draft && L().draft.type !== "auction" && t.round, from = i && all[i - 1].round ? all[i - 1].round + 1 : 1; return `$${t.at} or more, ${esc(F.rentalLabel(t).toLowerCase())}${turn ? ` (in the draft, ${from === t.round ? `round ${t.round}` : `rounds ${from} to ${t.round}`})` : ""}`; }).join("; ")}. Under $${s.rental.tiers[s.rental.tiers.length - 1].at}, all season. A start is a week that ends with him in your starting lineup (a bye doesn't count). When the starts are used or the clock runs out, he goes back on waivers${s.rental.rebid ? "" : ", his old team sits out the next waiver run on him"}, and he comes back only through a claim of $1 or more. A trade moves his deal with him; a drop ends it.${L().draft && L().draft.type === "auction" ? " The draft and the season share one budget." : ""}</dd>` : ""}
           ${s.pyo ? `<dt>Pick your opponent</dt><dd>Week 1 was drawn. After that, during each week the teams pick next week's opponents, worst record first, with 12 hours a turn. A team that runs out of time gets the weakest team left. Nobody picks the team they're playing that week.</dd>` : ""}
           ${s.robin ? `<dt>Robin Hood</dt><dd>After each regular-season week, the lowest scorer takes one player from the top scorer and gives one back${s.robin.like ? " at the same position" : ""}. The top scorer keeps his ${s.robin.protect} most valuable. Two days into the next week, it's made for him.</dd>` : ""}
           ${s.conquest ? `<dt>Conquest</dt><dd>Win your matchup and take one player from the team you beat, giving one back${s.conquest.like ? " at the same position" : ""}. The loser keeps his ${s.conquest.protect} most valuable. Two days into the next week, it's made for you.</dd>` : ""}
@@ -1683,6 +1684,14 @@
     }
     // Hard Cap: a player's salary beside his name, and a team's payroll against the line
     const hcSal = (p) => (L().settings.hardCap && p && p.sal != null ? ` · ${S.money(p.sal)}${p.pending ? "*" : S.expiring(p) ? " exp" : ""}` : "");
+    // a rental league: what's left of a player's deal (starts, and weeks on his clock); all-season players show nothing
+    const dealTag = (p) => {
+      if (!L().settings.rental || !p) return "";
+      const lf = G.leaseLeft(L(), p.id);
+      if (!lf) return "";
+      const last = lf.starts <= 1 || (lf.weeks != null && lf.weeks <= 1);
+      return ` <span class="deal${last ? " last" : ""}" title="${lf.used} of ${lf.of} starts used${lf.last != null ? (lf.toEnd ? ". His clock runs to the end of the season" : `. His clock runs through week ${lf.last}`) : ""}. A start counts when a week ends with him in your lineup.">${lf.starts} of ${lf.of} start${lf.of === 1 ? "" : "s"} left${lf.weeks != null ? ` · ${lf.weeks} wk${lf.weeks === 1 ? "" : "s"}` : ""}</span>`;
+    };
     function hcBar(id) {
       const h = L().settings.hardCap;
       if (!h) return "";
@@ -1758,7 +1767,7 @@
         // drag and drop: a starter, bench or IR player can be dragged; every slot, the bench and IR take drops
         const drag = mine && alive && (!over() || G.offseason(L())) && p && !onTaxi && (onIR || !locked) && (onIR || !pl(p)) ? ` data-dg="${esc(p.id)}" data-from="${onIR ? "ir" : i != null ? "s" + i : "bn"}"` : "";
         const zone = i != null ? (pl(p) ? "" : ` data-dz="s${i}"`) : onIR ? ` data-dz="ir"` : onTaxi ? "" : ` data-dz="bn"${p && !pl(p) ? ` data-dzp="${esc(p.id)}"` : ""}`;
-        return `<tr class="${cls}"${drag}${zone}><td class="c" style="width:86px;white-space:nowrap">${drag ? `<span class="grip" aria-hidden="true"></span>` : ""}${slotEl}</td><td class="nm">${p ? `<span data-player="${esc(p.id)}" style="cursor:pointer">${pname(sport, p, `${esc(p.prank)}${hcSal(p)}${onIR && !G.irEligible(p) ? `, <span class="win">healthy</span>` : ""}${blocked.has(p.id) ? `, <span class="blk-tag">on the block</span>` : ""}${heistTag(p)}`)}</span>${!onIR && !onTaxi && w === curWeek() && gameChip(p, w) ? `<div class="gmr">${gameChip(p, w)}</div>` : ""}` : `<span class="ps">${onIR ? "Open for a player who's out or on IR" : onTaxi ? "Open for a rookie" : L().heist && i != null ? "Open: stolen in the heist. Add a free agent here" : "Empty"}</span>`}</td>
+        return `<tr class="${cls}"${drag}${zone}><td class="c" style="width:86px;white-space:nowrap">${drag ? `<span class="grip" aria-hidden="true"></span>` : ""}${slotEl}</td><td class="nm">${p ? `<span data-player="${esc(p.id)}" style="cursor:pointer">${pname(sport, p, `${esc(p.prank)}${hcSal(p)}${dealTag(p)}${onIR && !G.irEligible(p) ? `, <span class="win">healthy</span>` : ""}${blocked.has(p.id) ? `, <span class="blk-tag">on the block</span>` : ""}${heistTag(p)}`)}</span>${!onIR && !onTaxi && w === curWeek() && gameChip(p, w) ? `<div class="gmr">${gameChip(p, w)}</div>` : ""}` : `<span class="ps">${onIR ? "Open for a player who's out or on IR" : onTaxi ? "Open for a rookie" : L().heist && i != null ? "Open: stolen in the heist. Add a free agent here" : "Empty"}</span>`}</td>
           ${grp ? rvCols(grp).map((c) => `<td class="${c.cls || "r num"}">${p ? c.cell(p, onIR, onTaxi) : ""}</td>`).join("") : `<td class="r num">${p ? `<span class="ps">#${p.rank}</span>` : ""}</td><td class="r num hide-s">${p ? esc(p.prank || "") : ""}</td>`}
           <td class="r act">${tgt || actsFor(p, onIR, onTaxi)}</td></tr>`;
       };
@@ -2757,7 +2766,7 @@
         if (mid == null || !canMove()) return star;
         const myClaim = own == null ? L().claims.find((c) => c.team === mid && c.add === p.id && c.status === "open") : null;
         if (myClaim) return `${star}<a class="tag gold" href="#players/claims" title="Your pending claim">Bid $${myClaim.bid}</a>`;
-        if (own == null) return `${star}<button class="btn icon add" data-add="${esc(p.id)}" aria-label="${G.onWaivers(L(), p.id, now()) ? "Claim" : "Add"} ${esc(p.n)}" title="${G.onWaivers(L(), p.id, now()) ? "Put in a claim" : "Add"}">+</button>`;
+        if (own == null) return `${star}<button class="btn icon add" data-add="${esc(p.id)}" aria-label="${G.needsClaim(L(), p.id, now()) ? "Claim" : "Add"} ${esc(p.n)}" title="${G.needsClaim(L(), p.id, now()) ? "Put in a claim" : "Add"}">+</button>`;
         if (own === mid) return `${star}<button class="btn icon drop" data-drop="${esc(p.id)}" aria-label="Drop ${esc(p.n)}">&minus;</button>`;
         return L().settings.trades === false ? star : `${star}<button class="btn icon trade" data-trade="${own}" data-want="${esc(p.id)}" aria-label="Trade for ${esc(p.n)}">&#8644;</button>`;
       };
@@ -2801,7 +2810,7 @@
     // Add a free agent (or claim one on waivers), choosing who to drop.
     function addDialog(pid, edit) {
       const mid = me(), p = ctx.byId[pid];
-      const onW = G.onWaivers(L(), pid, now()) || G.isLocked(L(), p, L().week, now());
+      const onW = G.needsClaim(L(), pid, now()) || G.isLocked(L(), p, L().week, now());
       const irs = G.held(L(), mid);
       const full = L().rosters[mid].length - irs.length >= G.maxRoster(L());
       // the least valuable player first, a bench player ahead of a starter, so the suggested drop never empties a lineup spot
@@ -2810,6 +2819,8 @@
       if (!edit && L().settings.maxAdds && G.pickupsLeft(L(), mid) <= 0) { U.toast(`You've used all ${L().settings.maxAdds} pickups this week`, true); return; }
       const faab = onW && L().settings.waivers === "faab";
       const R = faab ? bidRange(p, mid) : null;
+      const RT = L().settings.rental, back = !!(L().leased && L().leased[pid]);
+      if (R && back) { R.min = Math.max(1, R.min); R.lo = Math.max(R.min, R.lo); R.mid = Math.max(R.min, R.mid); R.hi = Math.max(R.min, R.hi); }
       const others = L().claims.filter((c) => c.team === mid && c.status === "open" && c.add !== pid);
       const othersBid = others.reduce((t, c) => t + c.bid, 0);
       const start = edit ? edit.bid : R ? R.mid : 0;
@@ -2845,7 +2856,11 @@
         D.querySelectorAll("[data-q]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.q === v)));
         if (go) go.textContent = `$${v}`;
         const where = v < R.lo ? "Below the fair range" : v > R.hi ? "Above the fair range" : "In the fair range";
-        note.innerHTML = `${where} of $${R.lo} to $${R.hi}${R.have ? `, ${Math.round((v / R.have) * 100)}% of your budget` : ""}. If it wins you'll have <b>$${R.have - v}</b> left${othersBid ? `, before your other ${others.length === 1 ? "bid" : `${others.length} bids`} of $${othersBid}` : ""}.`;
+        const up = RT ? F.rentalNext(RT, v) : null;
+        const tier = RT ? F.rentalTerms(RT, { price: v }) : null, wkLeft = Math.max(1, G.totalWeeks(L()) - L().week + 1);
+        const short = tier && Math.min(tier.starts, tier.weeks || Infinity) > wkLeft ? ` (${wkLeft} week${wkLeft === 1 ? " is" : "s are"} left in the season)` : "";
+        const deal = RT ? `<span class="deal-n${up && up.at - v <= 10 ? " warn" : ""}">At $${v} he's yours for <b>${esc(F.rentalLabel(tier).toLowerCase())}</b>${short}${up && up.at - v <= 10 ? `. $${up.at} or more: ${esc(F.rentalLabel(up.tier).toLowerCase())}` : ""}${back ? ". He came off a rental, so the lowest bid is $1" : ""}.</span>` : "";
+        note.innerHTML = `${where} of $${R.lo} to $${R.hi}${R.have ? `, ${Math.round((v / R.have) * 100)}% of your budget` : ""}. If it wins you'll have <b>$${R.have - v}</b> left${othersBid ? `, before your other ${others.length === 1 ? "bid" : `${others.length} bids`} of $${othersBid}` : ""}.${deal}`;
       };
       D.oninput = (e) => { if (e.target === num || e.target === rng) sync(e.target.value, e.target); };
       D.onclick = (e) => { const q = e.target.closest("[data-q]"); if (q) { sync(q.dataset.q); num.focus(); } };
@@ -3176,7 +3191,7 @@
       if (mid != null) {
         const w = watch();
         actions += pre() ? `<button class="btn${w.includes(pid) ? "" : " go"}" data-card="watch">${w.includes(pid) ? "Take out of your queue" : "Add to your queue"}</button>` : `<button class="btn" data-card="watch">${w.includes(pid) ? "Unwatch" : "Watch"}</button>`;
-        if (own == null && canMove()) actions += `<button class="btn go" data-card="add">${G.onWaivers(L(), pid, now()) ? "Put in a claim" : "Add"}</button>`;
+        if (own == null && canMove()) actions += `<button class="btn go" data-card="add">${G.needsClaim(L(), pid, now()) ? "Put in a claim" : "Add"}</button>`;
         else if (own === mid && canMove()) actions += `${L().settings.trades !== false && !over() ? `<button class="btn" data-card="block">${G.blockOf(L(), ctx, mid).includes(pid) ? "Take off the block" : "Put on the block"}</button>` : ""}<button class="btn warn" data-card="drop">Drop</button>`;
         else if (own != null && own !== mid && canTrade()) actions += `<button class="btn go" data-card="trade">Trade for him</button>`;
       }
