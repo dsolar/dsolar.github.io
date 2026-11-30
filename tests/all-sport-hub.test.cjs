@@ -130,3 +130,26 @@ test("a new all-sport league names every team once: yours as you typed it, the b
   assert.match(sql, /function public\.fk_club_team\(p_club text, p_team int, p_look jsonb\)/);
   assert.match(sql, /'club', \(select jsonb_build_object\('id', c\.id, 'name', c\.name\) from fk_clubs c where c\.id = l\.club\)\)/, "fk_view says which all-sport league a league is in");
 });
+
+test("a dynasty in its second year: last year's finishes come from each league's history, a tab per year", async () => {
+  const db = world(), rpc0 = db.rpc("Ann");
+  db.leagues.NBA1.league.draft = Object.assign({}, db.leagues.NBA1.league.draft, { year: 2 });       // basketball started year 2
+  const rpc = (fn, a) => {
+    if (fn === "fk_history") return a.p_id === "NBA1" ? [{ year: 1, season: "2026-27", standings: [{ team: 5, place: 1, w: 12, l: 2 }, { team: 2, place: 2, w: 10, l: 4 }] }] : [];
+    if (fn === "fk_club") return Object.assign(rpc0(fn, a), { slug: "decathlon", settings: { kind: "dynasty" } });
+    return rpc0(fn, a);
+  };
+  const p = await boot(rpc, "#table");
+  assert.ok(await p.until(() => p.d.querySelector(".cl-yrs") && p.d.querySelectorAll(".cl-t tbody tr").length === 10, 15000), p.errs.join(" | "));
+  assert.match(p.text(p.d.querySelector(".cl-hub")), /Dynasty/, "the league type shows up top");
+  assert.equal(p.d.querySelector(".cl-short a").getAttribute("href"), "/fantasy/decathlon", "and its short link");
+  assert.equal(p.d.querySelector('a[data-ct="trades"]').getAttribute("href"), "/fantasy/decathlon/trades", "each tab has its own address");
+  assert.deepEqual([...p.d.querySelectorAll(".cl-yrs button")].map((b) => p.text(b)), ["Year 1 · now", "Year 2 · now"]);
+  assert.match(p.text(p.d.querySelector("#cl-table h2")), /Year 1 table/);
+  const row = (who) => [...p.d.querySelectorAll(".cl-t tbody tr")].find((tr) => tr.textContent.includes(who));
+  assert.equal(p.text(row("Bo").cells[4]), "1st12-2 · 25 pts", "Bo won last year's basketball: 25 points, final");
+  assert.equal(p.text(row("Ann").cells[4]), "2nd10-4 · 18 pts");
+  p.d.querySelector('.cl-yrs button[data-y="2"]').click();
+  assert.ok(await p.until(() => /Year 2 table/.test(p.text(p.d.querySelector("#cl-table h2")))));
+  assert.equal(p.text(row("Bo").cells[5]), "–", "football hasn't started year 2");
+});

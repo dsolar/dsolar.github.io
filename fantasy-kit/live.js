@@ -38,7 +38,7 @@
   const teamName = (t) => { const doc = L || D; return doc && doc.teams[t] ? doc.teams[t].name : "A team"; };
 
   function take(v) {
-    info = { me: v.me, co: !!v.co, commish: !!v.commish, seats: v.seats || {}, invite: v.invite, notify: v.notify, name: v.name, sport: v.sport, dues: v.dues, club: v.club || null };
+    info = { me: v.me, co: !!v.co, commish: !!v.commish, seats: v.seats || {}, invite: v.invite, notify: v.notify, name: v.name, sport: v.sport, dues: v.dues, club: v.club || null, slug: v.slug || null };
     if (v.version != null) version = v.version;
     if ("draft" in v) {
       D = v.draft; L = v.league;
@@ -617,7 +617,9 @@
     return `<div class="wrap" style="padding-top:12px"><div class="banner">${body} <button class="btn sm ghost" data-live="alerts-later">Not now</button></div></div>`;
   }
   // a league that's one sport of an all-sport league: a way back to the group's hub, on every page and in the menu
-  const clubHref = (tab) => `/fantasy/leagues/?club=${encodeURIComponent(info.club.id)}${tab ? "#" + tab : ""}`;
+  const clubHref = (tab) => (info.club.slug ? `/fantasy/${info.club.slug}${tab && tab !== "home" ? "/" + tab : ""}` : `/fantasy/leagues/?club=${encodeURIComponent(info.club.id)}${tab ? "#" + tab : ""}`);
+  // this league's own address: davidsolar.dev/fantasy/yoenis (404.html looks it up), or the long one before it has one
+  const homePath = () => (info.slug ? `/fantasy/${info.slug}` : `/fantasy/league/?id=${encodeURIComponent(id)}`);
   const clubLink = () => (info.club ? `<a href="${clubHref()}">${esc(info.club.name)}<small>All-sport league: the overall table</small></a>` : "");
   function clubNote() {
     if (!info.club) return "";
@@ -809,7 +811,7 @@
   // a season in progress is scored on real box scores; out of season it's simulated
   function beginSeason() { L = Z.begin(D, sport, { name: info.name, season: data.season, now: now(), real: weeks || false }); }
   const catchUp = () => (L ? Z.catchUp(L, G.context(L, players, sport, hooks()), now()) : false);
-  const events = (b, c) => Z.events(b, c, { name: info.name, url: location.origin + location.pathname + "?id=" + encodeURIComponent(id), seats: info.seats, me: info.me, byId, now: now() });
+  const events = (b, c) => Z.events(b, c, { name: info.name, url: location.origin + homePath(), seats: info.seats, me: info.me, byId, now: now() });
 
   /* ---------- saving ---------- */
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => (userAt = Date.now()), true));
@@ -948,6 +950,7 @@
       ${info.invite ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 6px"><button type="button" class="btn sm" data-lv="invite">Invite managers${openSeats() ? ` (${openSeats()} open)` : ""}</button>${info.dues !== undefined ? `<button type="button" class="btn sm" data-lv="dues">${duesLine()}</button>` : ""}</div>` : ""}
       ${info.commish && D && !L && D.phase === "setup" ? `<div class="field" style="margin-top:4px"><label for="lv-dt">Draft time</label><div class="row" style="gap:8px;flex-wrap:wrap"><input id="lv-dt" type="datetime-local" value="${D.startAt ? new Date(D.startAt - new Date(D.startAt).getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : ""}" style="flex:1 1 200px"><button type="button" class="btn sm" data-lv="dt">${D.startAt ? "Change it" : "Set it"}</button>${D.startAt ? `<button type="button" class="btn sm ghost" data-lv="dt-off">I'll start it</button>` : ""}</div><p class="ps" style="margin:4px 0 0">${D.startAt ? "It starts on its own then, with an email to everyone an hour before." : "Set a time and it starts on its own, with an email to everyone an hour before."}</p></div>` : ""}
       ${info.commish && D && !L && D.phase !== "done" && D.trading ? `<div class="field" style="margin-top:10px"><label for="lv-oh">A trade offer stops the clock</label><select id="lv-oh">${opt("clock", "When it's to the team on the clock", D.offerHold || "clock")}${opt("all", "For any manager, up to 90 seconds", D.offerHold || "clock")}${opt("off", "Never: the draft keeps going", D.offerHold || "clock")}</select></div>` : ""}
+      ${info.slug ? `<div class="lv-short"><span class="ps">Link</span><a href="${esc(homePath())}">${esc(location.host + homePath())}</a><button type="button" class="btn sm" data-lv="copyhome">Copy</button>${info.commish && !info.club ? `<button type="button" class="btn sm" data-lv="slug">Change</button>` : ""}</div>` : ""}
       <div id="lv-past"></div>
       ${info.me != null && C.user() ? `<div id="lv-push" style="margin-top:12px"></div>` : ""}
       ${(info.me != null || info.commish) && C.user() ? `<div id="lv-co" style="margin-top:12px"></div>` : ""}
@@ -1026,6 +1029,16 @@
       if (b.dataset.lv === "copy") { try { await navigator.clipboard.writeText(inviteUrl()); } catch (err) { const el = $("#lv-link"); if (el) { el.select(); document.execCommand("copy"); } } U.toast("Invite link copied"); }
       else if (b.dataset.lv === "share") { try { await navigator.share({ title: `Join ${info.name}`, text: inviteMsg().replace(inviteUrl(), "").trim(), url: inviteUrl() }); } catch (err) { /* closed the share sheet */ } }
       else if (b.dataset.lv === "invite") { dlg.close(); inviteDialog(); }
+      else if (b.dataset.lv === "copyhome") { try { await navigator.clipboard.writeText(location.origin + homePath()); U.toast("Link copied"); } catch (err) { U.toast(location.host + homePath()); } }
+      else if (b.dataset.lv === "slug" && info.commish) {
+        dlg.close();
+        U.dialog(`<h3>The league's link</h3><form class="stack"><div class="field"><label for="lv-sl">${esc(location.host)}/fantasy/</label><input id="lv-sl" name="slug" type="text" maxlength="40" required pattern="[A-Za-z0-9-]{3,40}" value="${esc(info.slug || "")}" autocomplete="off" spellcheck="false"></div>
+          <p class="muted" style="margin:0">Letters, numbers and dashes. The old link stops working.</p>
+          <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn go">Save the link</button></div></form>`, (fd) => {
+          const slug = String(fd.get("slug") || "").trim().toLowerCase();
+          if (slug && slug !== info.slug) setTimeout(async () => { const r = await C.rpc("fk_set_slug", { p_kind: "league", p_id: id, p_slug: slug }).catch((err) => ({ error: err.message })); if (!r || r.error) { U.toast((r && r.error) || "Couldn't change it.", true); return; } info.slug = r.slug; U.toast(`The link is ${location.host}/fantasy/${r.slug} now.`); }, 0);
+        });
+      }
       else if (b.dataset.lv === "dt" && info.commish && D && D.phase === "setup") {
         const t = new Date(($("#lv-dt") || {}).value || "").getTime();
         if (!Number.isFinite(t) || t < now() + 2 * 6e4) { U.toast("Pick a time that's still to come.", true); return; }
@@ -1354,6 +1367,12 @@
       if (fresh.length) extra = S.refreshProspects(fresh, L.extraPlayers || D.extraPlayers || [], new Set(L.rosters.flat()));
     }
     const D2 = Z.nextDraft(L, lctx(), sport, (L.next && L.next.picks) || {}, { now: now(), extraPlayers: extra });
+    // part of an all-sport league: the next draft waits for the sport's next real season, as the first one did
+    // (fantasy-kit/multi.js plan); the commissioner can still move it on the all-sport league's Schedule tab
+    if (info.club && window.FK.multi) {
+      const p = window.FK.multi.plan(info.sport, D2.season, now());
+      if (p.wait && p.draftAt) { D2.season = Object.assign({}, D2.season || {}, { weeks: p.weeks, deadline: p.deadline, waitFor: p.label }); D2.startAt = p.draftAt; }
+    }
     const evs = events(clone({ draft: D, league: L }), { draft: D2, league: null });
     const r = await C.rpc("fk_new_season", { p_id: id, p_version: version, p_draft: D2, p_summary: Z.summary(L), p_events: evs }).catch((e) => ({ error: e.message }));
     if (r.error === "stale") { U.toast("Someone else saved first. Try again.", true); version = -1; pull(); return; }
