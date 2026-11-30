@@ -104,10 +104,12 @@ def build(slam, ranks, event):
             st = ((c.get("status") or {}).get("type") or {})
             who = []
             for x in c.get("competitors") or []:
+                # the athlete's id is on the competitor itself (the athlete block has the name and flag)
                 a = x.get("athlete") or {}
-                if not a.get("id"):
+                aid = a.get("id") or x.get("id")
+                if not aid or not a.get("displayName"):
                     continue
-                pid = tour + str(a["id"])
+                pid = tour + str(aid)
                 who.append((pid, x))
                 if pid not in players:
                     rk = ranks.get(pid) or {}
