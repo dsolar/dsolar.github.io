@@ -51,7 +51,49 @@ def season():
     return t.year + 1 if t.month >= 11 else t.year
 
 
+# Pages fetched by a browser on fangraphs.com (tools/fangraphs_pull.js -> Supabase fg_put), served in place of live
+# requests: FanGraphs answers this job's own requests with a Cloudflare check (HTTP 403) since Nov 25, 2026.
+DROP = {}
+DROP_RPC = "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/fg_get"
+DROP_KEY = "sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4"  # the site's public key; fg_get only returns the newest drop
+DROP_MAX_DAYS = 9  # a weekly pull, with two days' slack
+
+
+def load_drop():
+    """The newest complete browser drop, if it's recent and for this season. Returns its date, or None."""
+    import base64, gzip
+    from datetime import datetime, timezone
+    try:
+        req = urllib.request.Request(DROP_RPC, data=b"{}", method="POST",
+                                     headers={"apikey": DROP_KEY, "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=60) as res:
+            d = json.load(res)
+    except Exception as e:
+        print(f"  no browser drop: {e}")
+        return None
+    if not d or not d.get("parts"):
+        print("  no browser drop yet")
+        return None
+    made = datetime.fromisoformat(d["created"].replace("Z", "+00:00"))
+    days = (datetime.now(timezone.utc) - made).days
+    body = json.loads(gzip.decompress(base64.b64decode("".join(d["parts"]))))
+    if days > DROP_MAX_DAYS or body.get("season") != season():
+        print(f"  browser drop {d['batch']} is {days} days old (season {body.get('season')}): not using it")
+        return None
+    got = body.get("got") or {}
+    if not isinstance(got, dict) or len(got) < 40:
+        print(f"  browser drop {d['batch']} has only {len(got)} pages: not using it")
+        return None
+    DROP.update(got)
+    print(f"  using browser drop {d['batch']}: {len(got)} pages, pulled {body.get('pulled')}"
+          + (f", {len(body.get('failed') or {})} failed there" if body.get("failed") else ""))
+    return made.date().isoformat()
+
+
 def fetch(path, kind="json"):
+    if path in DROP:
+        body = DROP[path]
+        return json.loads(body) if kind == "json" else body
     for attempt in range(4):
         try:
             req = urllib.request.Request(FG + path, headers={
@@ -177,8 +219,8 @@ def pull_payroll(per_run=10, max_age_days=3):
     def age(tid):
         d = out["fetched"].get(str(tid))
         return (today - date.fromisoformat(d)).days if d else 999
-    if len(out["teams"]) < 30:
-        per_run = 30  # first fill: get every team now
+    if len(out["teams"]) < 30 or DROP:
+        per_run = 30  # first fill, or a browser drop that has every team: take them all now
     todo = sorted((t for t in TEAMS if age(t) >= max_age_days or str(t) not in out["teams"]), key=lambda t: -age(t))
     if not todo:
         print("  every team is fresh")
@@ -325,6 +367,8 @@ PARTS = {"war": pull_war, "proj": pull_proj, "rosters": pull_rosters, "board": p
 if __name__ == "__main__":
     want = sys.argv[1:] or list(PARTS)
     failed, errors = [], {}
+    print("== browser drop")
+    drop_date = load_drop()
     for p in want:
         print(f"== {p}")
         try:
@@ -334,6 +378,8 @@ if __name__ == "__main__":
             failed.append(p)
             errors[p] = str(e)[:400]
     status = {"pulled": date.today().isoformat(), "failed": failed, "errors": errors}
+    if drop_date:
+        status["drop"] = drop_date  # these came from the browser pull of that date, not from this job's own requests
     save("status.json", status)
     if len(failed) == len(want):
         sys.exit(1)

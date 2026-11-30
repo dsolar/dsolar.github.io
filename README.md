@@ -75,7 +75,9 @@ dsolar.github.io/
                               FanGraphs snapshots live in tools/mlb_hub/. Free agent deals the tracker hasn't picked
                               up go in tools/mlb_hub/reported_signings.json (one sourced line each); the build puts
                               every signed player his club's depth chart doesn't show yet on his new team (marked
-                              "sig"), and model.js gives him his spot. Tests: node --test tests/mlb_hub.test.mjs
+                              "sig"), and model.js gives him his spot. FanGraphs blocks the job (Cloudflare), so tools/fangraphs_pull.js
+                              runs weekly in a browser on fangraphs.com and drops the pages in Supabase (fg_put); the
+                              pull reads them back (fg_get) when the drop is under 9 days old. Tests: node --test tests/mlb_hub.test.mjs
   fantasy/                    The fantasy hub: index.html (overview: the four sports, Draft Lab, the calendar, scoring, every
                               format and my leagues) and nba/, nfl/, mlb/, nhl/ (a page per sport). hub.css and hub.js are shared;
                               hub.js fills the pages from Draft Lab (sports.js, value.js, its data files), so rankings,

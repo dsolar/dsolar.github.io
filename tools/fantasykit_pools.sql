@@ -2619,3 +2619,43 @@ begin
   foreach t in array p_teams loop i := i + 1; insert into mm_picks (pool, user_id, slot, team) values (p.id, uid, 'f' || i, t); end loop;
   return jsonb_build_object('ok', true, 'seeds', tot);
 end $$;
+-- ---------- FanGraphs handoff (2026-11-30) ----------
+-- FanGraphs answers the MLB hub's GitHub job with a Cloudflare check, so tools/fangraphs_pull.js runs in a browser on
+-- fangraphs.com and drops a gzipped, base64 bundle of the responses here in parts; tools/mlb_hub_pull.py reads the newest
+-- complete batch back (fg_get) and parses it as if it had fetched the pages itself.
+create table if not exists public.fg_drop (
+  id bigserial primary key,
+  created timestamptz not null default now(),
+  batch text not null,
+  part int not null,
+  parts int not null,
+  data text not null,
+  unique (batch, part)
+);
+alter table public.fg_drop enable row level security;
+revoke all on public.fg_drop from anon, authenticated;
+create or replace function public.fg_put(batch text, part int, parts int, data text)
+returns json language plpgsql security definer set search_path = public as $$
+begin
+  if batch !~ '^\d{8}T\d{4}-[a-z0-9]{6}$' then raise exception 'bad batch'; end if;
+  if parts < 1 or parts > 12 or part < 0 or part >= parts then raise exception 'bad part'; end if;
+  if length(data) > 900000 or data !~ '^[A-Za-z0-9+/=]+$' then raise exception 'bad data'; end if;
+  if (select count(distinct f.batch) from fg_drop f where f.created > now() - interval '10 minutes' and f.batch <> fg_put.batch) > 0
+    then raise exception 'too soon'; end if;
+  insert into fg_drop (batch, part, parts, data) values (fg_put.batch, fg_put.part, fg_put.parts, fg_put.data)
+    on conflict (batch, part) do update set data = excluded.data, created = now();
+  delete from fg_drop where fg_drop.batch not in (select b from (select f.batch b, max(f.id) m from fg_drop f group by f.batch order by m desc limit 2) k);
+  return json_build_object('ok', true, 'part', part + 1, 'of', parts);
+end $$;
+create or replace function public.fg_get()
+returns jsonb language sql stable security definer set search_path = public as $$
+  with done as (
+    select batch, max(created) created from fg_drop group by batch, parts having count(*) = max(parts) order by max(id) desc limit 1
+  )
+  select jsonb_build_object('batch', d.batch, 'created', d.created,
+    'parts', (select jsonb_agg(f.data order by f.part) from fg_drop f where f.batch = d.batch)) from done d
+$$;
+revoke all on function public.fg_put(text, int, int, text) from public;
+revoke all on function public.fg_get() from public;
+grant execute on function public.fg_put(text, int, int, text) to anon, authenticated;
+grant execute on function public.fg_get() to anon, authenticated;
