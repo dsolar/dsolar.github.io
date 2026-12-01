@@ -453,8 +453,10 @@
       "id": 664034,
       "n": "Ty France",
       "to": "SD",
+      "yrs": 3,
+      "tot": 45000000,
       "ctype": "Free Agent",
-      "source": "https://www.espn.com/mlb/story/_/id/50641289/padres-sign-suzuki-bieber-abreu-king-france-flurry"
+      "source": "https://www.si.com/mlb/padres/padres-new-owners-deliver-promise-frantic-300-million-signing-spree"
     },
     {
       "fg": "3096",
@@ -589,6 +591,16 @@
       "to": "CIN",
       "ctype": "MiLB",
       "source": "https://www.mlbtraderumors.com/2026/11/reds-to-sign-pavin-smith.html"
+    },
+    {
+      "fg": "17620",
+      "id": 664702,
+      "n": "Myles Straw",
+      "to": "KC",
+      "yrs": 1,
+      "tot": 4500000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/myles-straw-royals-contract"
     }
   ]
 }
