@@ -389,6 +389,15 @@
   }
 
   var moreRows = false;
+  // December: a row of holiday movies, through New Year's
+  function holidayRow(kind) {
+    var d = new Date(), m = d.getMonth(), day = d.getDate();
+    if (!(m === 11 || (m === 0 && day <= 1))) return "";
+    var xmas = pool(kind, { loose: true }).filter(function (it) {
+      return (it.kw || []).some(function (k) { return /^(christmas|holiday|christmas eve|christmas party|christmas spirit|santa claus|holiday season)$/.test(k); }) && pick(score(it)) >= (FAM() ? 45 : 55);
+    }).sort(by(function (it) { return pick(score(it)); }));
+    return row("Holiday picks", FAM() ? "Christmas movies for the whole family" : "Christmas movies, through New Year's", dedupe(xmas).slice(0, 14));
+  }
   function drawTop() {
     var kind = prefs.kind, fam = FAM();
     var list = dedupe(pool(kind).sort(by(function (it) { return pick(score(it)); })));
@@ -417,6 +426,7 @@
       var on = chosen();
       var again = cat.items.filter(function (it) { var m = mark("kids", it.k); return (m === "love" || m === "like") && familyOk(it) && (it.s || []).some(function (c) { return on.indexOf(c) >= 0; }); })
         .sort(by(function (it) { return score(it).fam; }));
+      h += holidayRow(kind);
       h += row("The kids' favorites", "For a rewatch", again.slice(0, 12));
       return h;
     }
@@ -430,6 +440,7 @@
     });
     var loves = function (it) { return ((ratings.rewatch || {})[it.k] === "yes" ? 3 : 0) + people.filter(function (p) { return mark(p, it.k) === "love"; }).length + (it.im || 0) / 10; };
     re.sort(function (a, b) { return loves(b) - loves(a); });
+    rest += holidayRow(kind);
     rest += row("Worth a rewatch", "Favorites of yours that are streaming now", dedupe(re).slice(0, 12));
     var soon = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10), today = new Date().toISOString().slice(0, 10);
     var eps = pool("t", { loose: true, again: true }).filter(function (it) {
@@ -446,7 +457,7 @@
     return h + arrange(rest);
   }
   // the rows, most useful first: the first five show, the rest wait behind a button
-  var ROW_ORDER = ["Your watchlist", "New episodes", "New seasons", "Because", "All-time greats", "Critics", "Leans David", "Leans Natalie", "Hidden gems", "Short on time", "Worth a rewatch", "New on your services"];
+  var ROW_ORDER = ["Your watchlist", "Holiday picks", "New episodes", "New seasons", "Because", "All-time greats", "Critics", "Leans David", "Leans Natalie", "Hidden gems", "Short on time", "Worth a rewatch", "New on your services"];
   function arrange(html) {
     var parts = html.split('<section class="w-row">').filter(Boolean).map(function (p) { return '<section class="w-row">' + p; });
     var rank = function (p) { var t = (p.match(/<h2>([^<]*)/) || [])[1] || ""; for (var i = 0; i < ROW_ORDER.length; i++) if (t.indexOf(ROW_ORDER[i]) === 0) return i; return 99; };

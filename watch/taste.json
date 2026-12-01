@@ -145,7 +145,8 @@
    "heist": -0.6,
    "bank robbery": -0.3,
    "con artist": -0.3,
-   "miniseries": 0.6
+   "miniseries": 0.6,
+   "white trash": -1.2
   },
   "cast": {
    "Justin Timberlake": -1.2,
