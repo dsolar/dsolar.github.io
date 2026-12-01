@@ -51,6 +51,11 @@
     "movie",
     "Bridesmaids",
     2011
+   ],
+   [
+    "tv",
+    "Enlightened",
+    2011
    ]
   ],
   "creators": {
@@ -58,7 +63,7 @@
    "Chuck Lorre": -1.6,
    "Steven Molaro": -1.2
   },
-  "quality": 1.6
+  "quality": 2.2
  },
  "david": {
   "love": [
