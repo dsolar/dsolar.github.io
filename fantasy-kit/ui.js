@@ -2610,7 +2610,33 @@
        seconds with a fanfare. No controls but the way out (Esc, or the button that shows when the mouse moves).
        Anyone with the league's link can put it up, signed in or not; ?tv=1 on the link opens straight into it. */
     // the pick screen in a new window, for a second TV: this window stays the draft room. Same address with ?tv=card; any device with the link can put it up too.
+    // a league draft: the pick screen's short link and QR code, to open it on a TV's own browser (or a streaming
+    // stick's), with this window as the other choice. A mock lives in this browser only, so it opens a window here.
     function openPickScreen() {
+      if (opts.tvLink) return pickScreenDialog(opts.tvLink);
+      pickWindow();
+    }
+    async function pickScreenDialog(link) {
+      await loadQr();
+      const show = link.replace(/^https?:\/\//, "");
+      let svg = "";
+      try { const q = window.qrcode(0, "M"); q.addData(link); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { /* no QR here: the link still works */ }
+      const dlg = dialog(`<h3>Put the pick screen on the TV</h3>
+        <div class="tvl"><div class="tvl-q">${svg}</div><div class="tvl-t">
+          <p class="ps">On the TV's web browser (or a Fire TV Stick's or Google TV's), go to:</p>
+          <p class="tvl-u">${esc(show)}</p>
+          <p class="ps">Or scan the code with a tablet or laptop plugged into the TV. The screen follows the draft by itself, announcer and all, and nobody signs in.</p>
+          <div class="row"><button type="button" class="btn sm" data-tvlcopy>Copy link</button>${navigator.share ? `<button type="button" class="btn sm ghost" data-tvlshare>Share</button>` : ""}</div>
+        </div></div>
+        <div class="acts"><button type="button" class="btn ghost" data-tvlwin>Open it in a window here</button><button type="button" class="btn go" data-close>Done</button></div>`, null, { wide: true });
+      dlg.onclick = (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.hasAttribute("data-tvlcopy")) (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast("Link copied."), () => toast(link));
+        else if (b.hasAttribute("data-tvlshare")) navigator.share({ title: "Draft pick screen", url: link }).catch(() => {});
+        else if (b.hasAttribute("data-tvlwin")) pickWindow();
+      };
+    }
+    function pickWindow() {
       let url = "";
       try { const u = new URL(location.href); u.searchParams.set("tv", "card"); url = u.toString(); } catch (e) { return; }
       const w = window.open(url, "fk-pick-screen", "popup,width=1280,height=720");

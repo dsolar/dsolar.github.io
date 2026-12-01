@@ -299,6 +299,8 @@
     room = U.room({
       el: $("#room"), sport, players, draft: () => D, save: () => push(), me: () => info.me, now, hooks: { trivia: triviaHook }, ...roomCols(),
       get commish() { return info.commish; }, get drive() { return driveOk(); },
+      // the pick screen's short link, for a TV's browser: davidsolar.dev/tv/<league name> (404.html sends it on)
+      get tvLink() { return `${location.origin}/tv/${info.slug || id}`; },
       brand: { name: "Draft Lab", mark: `<img src="mark.svg" alt="">` },
       get exit() { return homeOk() ? { href: "#league", label: "Back to the league" } : info.club ? { href: clubHref(), label: info.club.name } : { href: "/fantasy/leagues/", label: "My leagues" }; },
       lobbyFirst: location.hash !== "#draft",

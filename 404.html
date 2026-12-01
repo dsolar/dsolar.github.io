@@ -3,6 +3,20 @@
 <head>
 <meta charset="utf-8">
 <script>
+/* The pick screen's short link: /tv/<league name or id> (/tv/yoenis) opens that league's draft as the TV's pick
+   screen (?tv=card); /tv/<name>/board opens the full board instead. Easy to type with a TV remote. */
+(function () {
+  var m = location.pathname.match(/^\/tv\/([a-z0-9-]+)(?:\/(board))?\/?$/i);
+  if (!m) return;
+  document.documentElement.style.visibility = "hidden";
+  var go = function (id) { location.replace("/fantasy/league/?id=" + encodeURIComponent(id) + "&tv=" + (m[2] ? "1" : "card") + "#draft"); };
+  fetch("https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/fk_slug", { method: "POST", headers: { apikey: "sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4", "Content-Type": "application/json" }, body: JSON.stringify({ p_parts: [m[1].toLowerCase()] }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) { go(r && r.id && r.kind !== "club" ? r.id : m[1]); })
+    .catch(function () { go(m[1]); });
+})();
+</script>
+<script>
 /* Draft Lab short links: /fantasy/<slug>[/<sport or tab>] goes to the league it names (fk_slug in
    tools/fantasykit_clubs.sql). The page stays hidden while it looks, and shows as a 404 when nothing matches. */
 (function () {
