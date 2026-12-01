@@ -282,6 +282,62 @@
       '<div class="w-svcs">' + svcBadges(it, 4) + "</div></div></article>";
   }
 
+  // a strip of what's on tonight: the best live airing and David's next game, linking to Live TV
+  function tonightStrip() {
+    if (!live || !live.nights.length) return "";
+    var night = live.nights[0], bits = [];
+    var shows = night.shows.map(function (s) { return { s: s, it: liveByKey[s.k] }; }).filter(function (x) { return x.it && !x.s.sport && !hidden(x.it); });
+    shows.forEach(function (x) { x.v = pick(score(x.it)); });
+    shows.sort(function (a, b) { return b.v - a.v; });
+    var t = function (s) { return new Date(s.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
+    var best = shows.filter(function (x) { return x.s.event || x.v >= 68; })[0];
+    if (best) bits.push('<span class="w-tn-i"><b>' + esc(best.s.show) + "</b> " + t(best.s) + " · " + esc(best.s.net) + (best.s.event ? ' <em>Big night</em>' : "") + "</span>");
+    var games = night.shows.filter(function (s) { return s.sport && new Date(s.at) > new Date(Date.now() - 3 * 36e5); }).sort(function (a, b) { return a.at.localeCompare(b.at); });
+    games.slice(0, 2).forEach(function (g) { bits.push('<span class="w-tn-i"><b>' + esc(g.show) + "</b> " + t(g) + (g.net ? " · " + esc(g.net) : "") + ' <em class="g">' + esc(g.why) + "</em></span>"); });
+    if (!bits.length) return "";
+    return '<button type="button" class="w-tonight" data-tab="live"><span class="w-tn-k">Tonight on TV</span>' + bits.join("") + '<span class="w-tn-go">Live TV →</span></button>';
+  }
+
+  // the rows under the top picks
+  function modules(kind, used) {
+    var people = prefs.who === "both" ? ["david", "natalie"] : [prefs.who], on = chosen(), h = "";
+    var take = function (items, n) { var out = dedupe(items.filter(function (it) { return !used[it.k]; })).slice(0, n || 12); out.forEach(function (it) { used[it.k] = 1; }); return out; };
+    var loose = pool(kind, { loose: true }).sort(by(function (it) { return pick(score(it)); }));
+    // your watchlist
+    var wl = Object.keys(byKey).map(function (k) { return byKey[k]; }).filter(function (it) {
+      return it.k.charAt(0) !== "v" && !kidsOnly(it) && people.some(function (p) { return mark(p, it.k) === "up"; }) && (it.s || []).some(function (c) { return on.indexOf(c) >= 0; });
+    }).sort(by(function (it) { return pick(score(it)); }));
+    h += row("Your watchlist", "", take(wl));
+    // because you loved ... (two loved titles, rotating daily)
+    var loved = Object.keys(byKey).filter(function (k) {
+      var it = byKey[k]; return it && it.k.charAt(0) !== "v" && (!kind || k.charAt(0) === kind) && people.every(function (p) { return mark(p, k) === "love"; });
+    });
+    var day = Math.floor(Date.now() / 864e5), picked = 0;
+    for (var i = 0; i < loved.length && picked < 2; i++) {
+      var src = byKey[loved[(day * 7 + i * 13) % loved.length]];
+      if (!src) continue;
+      var near = loose.filter(function (it) { return (src.r || []).indexOf(it.k) >= 0 || (it.r || []).indexOf(src.k) >= 0; });
+      var items = take(near, 12);
+      if (items.length >= 4) { h += row("Because " + (prefs.who === "both" ? "you both" : "you") + " loved " + esc(src.t), "", items); picked++; }
+      else items.forEach(function (it) { delete used[it.k]; });
+    }
+    // short on time
+    var quick = loose.filter(function (it) { var m = it.min || 0; return pick(score(it)) >= 68 && m > 0 && (it.k.charAt(0) === "m" ? m <= 100 : m <= 32); });
+    h += row("Short on time", "movies under 1:40, shows with half-hour episodes", take(quick));
+    // hidden gems: great match, critics like it, not many people have seen it
+    var gems = loose.filter(function (it) { return pick(score(it)) >= 72 && (it.iv ? it.iv < 60000 : (it.vc || 0) < 700) && ((it.rt || 0) >= 85 || (it.im || it.va || 0) >= 7.3); });
+    h += row("Hidden gems", "well reviewed, under the radar", take(gems));
+    // critics' darlings
+    var crit = loose.filter(function (it) { return pick(score(it)) >= 65 && ((it.rt || 0) >= 93 || (it.mc || 0) >= 85); });
+    h += row("Critics' darlings", "Rotten Tomatoes 93%+ or Metacritic 85+", take(crit));
+    if (prefs.who === "both") {
+      var dav = loose.filter(function (it) { var s = score(it); return s.d - s.n >= 12; }).sort(by(function (it) { return score(it).d; }));
+      var nat = loose.filter(function (it) { var s = score(it); return s.n - s.d >= 12; }).sort(by(function (it) { return score(it).n; }));
+      h += row("Leans David", "for a night on your own", take(dav)) + row("Leans Natalie", "for a night on her own", take(nat));
+    }
+    return h;
+  }
+
   function drawTop() {
     var kind = prefs.kind, fam = FAM();
     var list = dedupe(pool(kind).sort(by(function (it) { return pick(score(it)); })));
@@ -295,18 +351,14 @@
     }
     if (!list.length) return h + '<p class="w-empty">Nothing left on your services at the moment. Rate more, or loosen the filters.</p>';
     h += banner(list[0]); used[list[0].k] = 1;
-    var page = list.slice(1, shown);
+    if (!fam && (prefs.who === "both" || prefs.who === "david")) h += tonightStrip();
+    var page = list.slice(1, Math.max(13, shown - 17));
     page.forEach(function (it) { used[it.k] = 1; });
     h += '<h2 class="w-sec">' + (fam ? "Family night" : "More top picks") + " <small>" +
       (fam ? "rated G, PG, TV-Y7, TV-G or TV-PG" + (prefs.pg13 ? ", plus PG-13" : "") + "; 60% kids, 40% you two" : "best match first") + "</small></h2>";
     h += grid(page);
-    if (list.length > shown) h += '<button type="button" class="w-more" data-more>More picks</button>';
-    if (prefs.who === "both") {
-      var loose = pool(kind, { loose: true }).filter(function (it) { return !used[it.k]; });
-      var dav = loose.filter(function (it) { var s = score(it); return s.d - s.n >= 12; }).sort(by(function (it) { return score(it).d; })).slice(0, 12);
-      var nat = loose.filter(function (it) { var s = score(it); return s.n - s.d >= 12; }).sort(by(function (it) { return score(it).n; })).slice(0, 12);
-      h += row("Leans David", "for a night on your own", dav) + row("Leans Natalie", "for a night on her own", nat);
-    }
+    if (list.length > page.length + 1) h += '<button type="button" class="w-more" data-more>More picks</button>';
+    if (!fam) h += modules(kind, used);
     if (fam) {
       var on = chosen();
       var again = cat.items.filter(function (it) { var m = mark("kids", it.k); return (m === "love" || m === "like") && familyOk(it) && (it.s || []).some(function (c) { return on.indexOf(c) >= 0; }); })
@@ -505,13 +557,19 @@
       return '<div class="w-prow"><div class="w-pname"><b>' + NAMES[p] + "</b><span>" + (p === "david" ? sc.d : p === "natalie" ? sc.n : sc.kids) + '% match</span></div>' +
         '<div class="w-pbtns"><div><span class="w-plabel">Seen it</span>' + SEEN_SET.map(btn).join("") + '</div><div><span class="w-plabel">Haven\'t seen</span>' + UNSEEN_SET.map(btn).join("") + "</div></div></div>";
     };
-    sheet.innerHTML = '<div class="w-sheet-in"><button type="button" class="w-x" data-close aria-label="Close">✕</button>' +
+    var q = encodeURIComponent(it.t);
+    var WHERE = { netflix: "https://www.netflix.com/search?q=" + q, max: "https://play.hbomax.com/search?q=" + q, disney: "https://www.disneyplus.com/search?q=" + q,
+      hulu: "https://www.hulu.com/search?q=" + q, prime: "https://www.amazon.com/s?i=instant-video&k=" + q, peacock: "https://www.peacocktv.com/search?q=" + q,
+      apple: "https://tv.apple.com/search?term=" + q, paramount: "https://www.paramountplus.com/search/?q=" + q };
+    var links = liveRow ? "" : '<div class="w-links">' + (it.s || []).map(function (c) { return WHERE[c] ? '<a class="w-svc s-' + c + '" target="_blank" rel="noopener" href="' + WHERE[c] + '">Watch on ' + esc(svcName(c)) + " ↗</a>" : ""; }).join("") +
+      '<a class="w-trailer" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(it.t + " " + (it.y || "") + " trailer") + '">▶ Trailer</a></div>';
+    sheet.innerHTML = '<div class="w-sheet-in">' + (it.bd ? '<div class="w-sheet-bd" style="background-image:url(' + IMG_WIDE + it.bd + ')"></div>' : "") + '<button type="button" class="w-x" data-close aria-label="Close">✕</button>' +
       '<div class="w-sheet-top">' + (it.p ? '<img alt="" src="' + IMG_BIG + esc(it.p) + '">' : "") +
       '<div><p class="kicker">' + (k.charAt(0) === "m" ? "Movie" : "TV") + (it.g && it.g.length ? " · " + esc(it.g.slice(0, 3).join(", ")) : "") + "</p>" +
         "<h2>" + esc(it.t) + '</h2><p class="w-sub">' + esc(facts) + "</p>" + scoresLine(it, true) +
         '<div class="w-big"><span class="w-pct ' + tier(sc.both) + '">' + sc.both + '</span><div><b>Together</b>' + (sc.lean ? ' <span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "") +
         (sc.why ? '<p class="w-why"><span>Why: ' + esc(sc.why) + "</span></p>" : "") + "</div></div>" +
-        (liveRow ? "" : '<div class="w-svcs">' + svcBadges(it, 8) + "</div>") + "</div></div>" +
+        links + "</div></div>" +
       (it.o ? '<p class="w-o">' + esc(it.o) + "</p>" : "") +
       (people || (it.ca || []).length ? '<p class="w-credits">' + esc([people, (it.ca || []).length ? "With " + it.ca.slice(0, 5).join(", ") : ""].filter(Boolean).join(". ")) + "</p>" : "") +
       personRow("david") + personRow("natalie") + (familyOk(it) || mark("kids", k) ? personRow("kids") : "") + rewatchRow(k) + "</div>";
