@@ -71,6 +71,11 @@
     "tv",
     "BEEF",
     2023
+   ],
+   [
+    "movie",
+    "Spider-Man 2",
+    2004
    ]
   ],
   "creators": {
@@ -521,7 +526,8 @@
    "Kate Winslet": 1.2,
    "Cate Blanchett": 1.2,
    "Jason Segel": 0.8,
-   "Claire Danes": 1.2
+   "Claire Danes": 1.2,
+   "Kirsten Dunst": 1.2
   },
   "like": [
    [
