@@ -533,7 +533,8 @@
       get drive() { if (document.hidden || pickScreen) return false; awayGuard(); return true; },
       brand: { name: "Draft Lab", mark: `<img src="mark.svg" alt="">` }, exit: { href: "#home", label: "Exit" },
       extra: () => `${playable(mock.D) ? `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&play=mock">Play it out live</a>` : mock.D.season && mock.D.season.oneWeek ? "" : `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&f=h&mock=1">Play a season with it</a>`}<a class="btn sm" href="/fantasy/leagues/?${new URLSearchParams({ rules: E.encode(E.fromDraft(mock.D)) })}">Draft with friends</a><button class="btn sm" data-new>New mock</button>` });
-    $("#room").addEventListener("click", (e) => { if (e.target.closest("[data-new]")) { mock = null; store.set("mock", null); route(); } });
+    // a new mock: stop this room's clock first, so it doesn't tick once more on a mock that's gone
+    $("#room").addEventListener("click", (e) => { if (e.target.closest("[data-new]")) { if (roomCtl) { roomCtl.stop(); roomCtl = null; } mock = null; store.set("mock", null); route(); } });
   }
 
   /* ---------- rankings ---------- */
@@ -742,6 +743,8 @@
     if (e.key !== "fk-lab:mock") return;
     const next = store.get("mock", null);
     const was = mock && mock.D && mock.D.created;
+    // the other tab cleared it: stop this room before it reads a mock that's gone
+    if (!next && roomCtl) { roomCtl.stop(); roomCtl = null; }
     mock = next;
     if (roomCtl && mock && mock.D && mock.D.created === was) roomCtl.refresh();
     else if (U.route("draft").tab === "draft") route();

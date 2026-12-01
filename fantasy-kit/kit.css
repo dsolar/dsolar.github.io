@@ -3950,3 +3950,9 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .tv-snd{position:absolute;top:14px;left:14px;z-index:6;display:grid;gap:2px;text-align:left;padding:10px 14px;border:0;border-radius:12px;background:#F2B630;color:#14171F;font:700 15px/1.2 var(--f-body,system-ui);cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .tv-snd small{font-weight:500;font-size:12px;opacity:.8}
 .tv-snd:hover{filter:brightness(1.05)}
+
+/* Pools sign-in: Continue with Google, above the email link */
+.pl-signin .pl-oauth{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:420px;min-height:44px;margin:10px 0 0;background:#fff;color:#14202e;border:1px solid #c3ccd6;font-weight:600}
+.pl-signin .pl-oauth:hover{border-color:#14202e}
+.pl-signin .pl-or{display:flex;align-items:center;gap:10px;max-width:420px;margin:10px 0;color:var(--muted);font-size:12px}
+.pl-signin .pl-or::before,.pl-signin .pl-or::after{content:"";flex:1;border-top:1px solid var(--rule)}

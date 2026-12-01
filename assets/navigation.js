@@ -116,7 +116,7 @@
     bar.querySelectorAll(".ds-disclosure").forEach(function (button) {
       if (button === except) return;
       button.setAttribute("aria-expanded", "false");
-      document.getElementById(button.getAttribute("aria-controls")).hidden = true;
+      var menu = document.getElementById(button.getAttribute("aria-controls")); if (menu) menu.hidden = true;
     });
   }
   function closeNavigation() {
@@ -184,7 +184,7 @@
       var expanded = button.getAttribute("aria-expanded") !== "true";
       closeDropdowns(button);
       button.setAttribute("aria-expanded", String(expanded));
-      document.getElementById(button.getAttribute("aria-controls")).hidden = !expanded;
+      var menu = document.getElementById(button.getAttribute("aria-controls")); if (menu) menu.hidden = !expanded;
     } else if (event.target.closest("a")) closeNavigation();
   });
   document.addEventListener("click", function (event) { if (!bar.contains(event.target)) closeNavigation(); });

@@ -648,7 +648,7 @@
   function guestNote() {
     if (info.me != null || info.commish) return "";
     const msg = C.user() ? "You don't have a team in this league. Ask the commissioner for the invite link." : "You're looking as a guest.";
-    return `<div class="wrap" style="padding-top:12px"><div class="banner"><b>${esc(msg)}</b> ${C.user() ? "" : `<a href="/fantasy/leagues/">Sign in</a> <span class="muted">to make moves.</span>`}</div></div>`;
+    return `<div class="wrap" style="padding-top:12px"><div class="banner"><b>${esc(msg)}</b> ${C.user() ? "" : `<a href="/fantasy/leagues/" data-ds-in>Sign in</a> <span class="muted">to make moves.</span>`}</div></div>`;
   }
   /* ---------- dues: the buy-in, where to pay, the payout plan and who's paid. Money moves outside Draft Lab;
      this is the commissioner's ledger. A manager taps "I sent it", the commissioner confirms. ---------- */
@@ -977,7 +977,8 @@
     let v;
     try { v = await C.rpc("fk_view", { p_id: id, p_since: version }); } catch (e) { return; }
     if (!v || v.error || inflight || dirty) return;
-    const wasMe = info.me, wasCommish = info.commish;
+    // info is null until the first view loads (a check can land before it)
+    const wasMe = info ? info.me : undefined, wasCommish = info ? info.commish : undefined;
     const before = { offers: myOffers(), week: L ? L.week : 0, phase: D && D.phase };
     take(v);
     refreshInvite();
@@ -989,7 +990,7 @@
     } else if (wasMe !== info.me || wasCommish !== info.commish) refreshView();
     if (L && catchUp()) { push(); if (app) app.refresh(); }
   }
-  const myOffers = () => (L && info.me != null ? L.trades.filter((t) => t.status === "pending" && t.to === info.me).map((t) => t.id) : []);
+  const myOffers = () => (L && info && info.me != null ? L.trades.filter((t) => t.status === "pending" && t.to === info.me).map((t) => t.id) : []);
   function schedule() {
     clearTimeout(pollT);
     const live = D && D.phase === "live" && !L;
@@ -1047,7 +1048,7 @@
       ${(info.me != null || info.commish) && C.user() ? `<div id="lv-co" style="margin-top:12px"></div>` : ""}
       <p class="ps" style="margin:14px 0 0">Something broken? <a href="/status/?from=${encodeURIComponent(location.pathname)}#report">Report a problem</a> or <a href="/status/">check the site's status</a>.</p>
       ${info.me != null ? `<label class="check" style="margin-top:10px"><input type="checkbox" id="lv-mail"${info.notify !== false ? " checked" : ""}> Email me about trade offers, waiver results, starters ruled out${D && D.clock >= 3600 ? ", my turn in the draft" : ""} and weekly results</label>` : ""}
-      <div class="row ps" style="margin:12px 0 0;gap:6px 16px;flex-wrap:wrap"><span>${u ? `Signed in as ${esc(u.email)}` : `<a href="/fantasy/leagues/">Sign in</a> to make moves`}</span><span class="grow"></span>${info.commish && !L ? `<button type="button" class="btn sm ghost warn" data-lv="delete">Delete league</button>` : ""}${u ? `<button type="button" class="btn sm ghost" data-lv="out">Sign out</button>` : ""}<button type="button" class="btn sm ghost" data-lv="theme">${theme.dark() ? "Light mode" : "Dark mode"}</button></div>`, null, { wide: true });
+      <div class="row ps" style="margin:12px 0 0;gap:6px 16px;flex-wrap:wrap"><span>${u ? `Signed in as ${esc(u.email)}` : `<a href="/fantasy/leagues/" data-ds-in>Sign in</a> to make moves`}</span><span class="grow"></span>${info.commish && !L ? `<button type="button" class="btn sm ghost warn" data-lv="delete">Delete league</button>` : ""}${u ? `<button type="button" class="btn sm ghost" data-lv="out">Sign out</button>` : ""}<button type="button" class="btn sm ghost" data-lv="theme">${theme.dark() ? "Light mode" : "Dark mode"}</button></div>`, null, { wide: true });
     const dlg = $("#fk-dlg");
     dialogClicks(dlg);
     U.pushBox($("#lv-push"), true);
