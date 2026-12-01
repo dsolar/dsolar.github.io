@@ -54,9 +54,16 @@
     Object.keys(extra.writers || {}).forEach(function (c) { w["wr:" + c] = (w["wr:" + c] || 0) + extra.writers[c]; });
     Object.keys(extra.cast || {}).forEach(function (c) { w["ca:" + c] = (w["ca:" + c] || 0) + extra.cast[c]; });
     Object.keys(extra.genres || {}).forEach(function (g) { w["g:" + g] = (w["g:" + g] || 0) + extra.genres[g]; });
-    return { w: w, rated: rated, n: n, q: extra.quality || 1 };
+    return { w: w, rated: rated, n: n, q: extra.quality || 1, bb: extra.blockbuster || 0 };
   }
 
+  // a big, much-watched movie with decent reviews (0 to 1): for someone who wants to see the noteworthy blockbusters
+  function blockbuster(it) {
+    if (String(it.k || "").charAt(0) !== "m") return 0;
+    var pop = it.iv ? Math.min(1, it.iv / 350000) : Math.min(1, (it.vc || 0) / 12000);
+    var r = it.im || it.va || 0, good = (r >= 7 || (it.rt || 0) >= 75) ? 1 : r >= 6.5 ? 0.4 : 0;
+    return pop * good;
+  }
   // how well rated it is, from what's known: TMDB users, IMDb users, and critics (Rotten Tomatoes, Metacritic) counted extra
   function quality(it) {
     var parts = [], w = [];
@@ -89,7 +96,8 @@
       var v = prof.rated[k]; link += v * 0.8; if (v > 0 && (!linkBest || v > linkBest.v)) linkBest = { v: v, k: k };
     });
     var confidence = Math.min(1, prof.n / 25);
-    var raw = content * 1.15 + Math.max(-2.5, Math.min(3, link * 0.45)) + quality(it) * (0.9 - 0.4 * confidence) * (prof.q || 1);
+    var raw = content * 1.15 + Math.max(-2.5, Math.min(3, link * 0.45)) + quality(it) * (0.9 - 0.4 * confidence) * (prof.q || 1) +
+      (prof.bb ? prof.bb * blockbuster(it) : 0);
     var pct = Math.round(50 + 47 * Math.tanh((raw - 0.55) / SPREAD));
     var why = "";
     if (linkBest && byKey[linkBest.k]) why = "like " + byKey[linkBest.k].t;

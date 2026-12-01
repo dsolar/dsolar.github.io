@@ -263,7 +263,8 @@ def taste():
     out, wanted = {}, []
     for person in ("david", "natalie", "kids"):
         mine, both = src.get(person) or {}, (src.get("both") or {}) if person != "kids" else {}
-        p = {"ratings": {}, "creators": {}, "keywords": {}, "genres": {}, "cast": {}, "writers": {}, "quality": mine.get("quality", both.get("quality", 1))}
+        p = {"ratings": {}, "creators": {}, "keywords": {}, "genres": {}, "cast": {}, "writers": {}, "quality": mine.get("quality", both.get("quality", 1)),
+             "blockbuster": mine.get("blockbuster", both.get("blockbuster", 0))}
         for block in (both, mine):                       # the person's own lines win over "both"
             for r in ("love", "like", "no"):
                 for t in block.get(r) or []:
