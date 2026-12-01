@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-01T02:52:16Z",
+ "updated": "2026-12-01T03:07:37Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -194,7 +194,7 @@
      "date": "2026-11-26",
      "final": true,
      "actual": 16.9,
-     "next_proj": 14.33,
+     "next_proj": 14.32,
      "in_best": true
     },
     {
@@ -563,7 +563,7 @@
      "proj": 0.0,
      "actual": 0.0,
      "final": true,
-     "next_proj": 13.25
+     "next_proj": 13.24
     },
     {
      "slot": "BN",
@@ -657,7 +657,7 @@
    "manager": "JeffS",
    "faab": 15,
    "proj": 143.24,
-   "points": 147.8,
+   "points": 160.7,
    "scores": [
     111.28,
     66.9,
@@ -963,7 +963,7 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 4.4,
+     "yahoo_actual": 17.3,
      "game": "Mon 8:15 pm",
      "opp": "vs CAR",
      "season": {
@@ -1037,7 +1037,7 @@
      "date": "2026-11-29",
      "final": true,
      "actual": 8.1,
-     "next_proj": 22.52,
+     "next_proj": 22.51,
      "in_best": true
     },
     {
@@ -1249,7 +1249,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.33,
-   "points": 143.88,
+   "points": 143.68,
    "scores": [
     95.18,
     94.64,
@@ -1558,7 +1558,7 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 18.2,
+     "yahoo_actual": 18.0,
      "game": "Mon 8:15 pm",
      "opp": "@ TB",
      "season": {
@@ -1631,7 +1631,7 @@
      "date": "2026-11-29",
      "final": true,
      "actual": 24.54,
-     "next_proj": 18.6,
+     "next_proj": 18.61,
      "in_best": true
     },
     {
@@ -2154,7 +2154,7 @@
      "date": "2026-11-29",
      "final": true,
      "actual": 19.14,
-     "next_proj": 20.46,
+     "next_proj": 20.45,
      "in_best": true
     },
     {
@@ -2194,7 +2194,7 @@
      "date": "2026-11-29",
      "final": true,
      "actual": 7.9,
-     "next_proj": 9.2
+     "next_proj": 9.19
     },
     {
      "slot": "BN",
@@ -2358,7 +2358,7 @@
      "date": "2026-11-29",
      "final": true,
      "actual": 24.42,
-     "next_proj": 16.48,
+     "next_proj": 16.47,
      "in_best": true
     }
    ],
@@ -3537,7 +3537,7 @@
     "nfl": "HOU",
     "proj": 21.45,
     "rank": "QB2",
-    "next_proj": 18.6,
+    "next_proj": 18.61,
     "avg": 20.9,
     "g": 10,
     "last": 21.46,
@@ -3723,7 +3723,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-01T02:52:17Z",
+  "updated": "2026-12-01T03:07:42Z",
   "players": 3046,
   "unmatched": []
  }
