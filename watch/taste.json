@@ -242,7 +242,8 @@
    "Guy Ritchie": -1.8,
    "Christopher Nolan": 0.6,
    "Martin Scorsese": -0.2,
-   "Olivia Wilde": 1.2
+   "Olivia Wilde": 1.2,
+   "M. Night Shyamalan": 1.0
   },
   "keywords": {
    "violence": -0.5,
@@ -250,7 +251,11 @@
    "torture": -0.8,
    "graphic violence": -0.6,
    "musical": -1.5,
-   "superhero": -1.6
+   "superhero": -2.4,
+   "based on comic": -1.2,
+   "dc comics": -1.2,
+   "marvel cinematic universe (mcu)": -1.4,
+   "high fantasy": -1.0
   },
   "genres": {
    "Horror": 0.9
