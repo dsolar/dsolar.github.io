@@ -19,6 +19,7 @@
 
    Postseason (board.games from po_games: { id, round, label, conf, kickoff, a, b, an, bn, ap, bp, w, final, line }):
    FK.pools.bowls(board, now)        { rows, n, done }: each entry's points, right and wrong picks, points still possible
+   FK.pools.bowlGames(games, now)   the bowl games still in play: canceled and replaced placeholders drop out
    FK.pools.bowlsCheck(picks, n)     { ok, why }: each confidence number used once, from 1 to n
    FK.pools.autoRank(games, picks, prob)  the numbers reassigned so the surest picks carry the most
    FK.pools.bracket(field, picks)    the NFL bracket your picks make: each conference's games by round, reseeded
@@ -257,9 +258,24 @@
   /* Bowl pick'em: a right pick scores its confidence number. Ties go to more right picks, then the closest guess at
      the title game's total points (once it's final), then they share the place. */
   var tbOff = function (tb, total) { return tb == null || total == null ? Infinity : Math.abs(tb - total); };
+  /* The bowl games a pool actually plays. ESPN lists every bowl as a blank placeholder in November and fills in the
+     teams after selection day. A canceled game, a placeholder still blank two days after the matchups come out (ESPN
+     replaced it with a new game), or any game that kicks off with no teams drops out, so it can't hold a confidence
+     number or keep the pool from finishing. Playoff rounds 2 to 4 stay blank until their teams are known. */
+  function bowlGames(games, now) {
+    now = now == null ? Date.now() : ms(now);
+    var setAt = ms(CAL.bowlsSet + "T12:00:00Z") + 2 * 864e5;
+    return (games || []).filter(function (g) {
+      if (/CANCEL/i.test(g.status || "")) return false;
+      var blank = !g.a || !g.b;
+      if (blank && ms(g.kickoff) <= now) return false;
+      if (blank && !(g.round > 0) && now > setAt) return false;
+      return true;
+    });
+  }
   function bowls(board, now) {
     now = now == null ? Date.now() : ms(now);
-    var games = board.games || [], by = {}, n = games.length;
+    var games = bowlGames(board.games, now), by = {}, n = games.length;
     (board.picks || []).forEach(function (p) { (by[p.user] = by[p.user] || {})[p.slot] = p; });
     var title = games.filter(function (g) { return g.round === 4; })[0], total = title && title.final ? (title.ap || 0) + (title.bp || 0) : null;
     // someone else's picks stay hidden until each game kicks off, so for them the games still to come are unknown:
@@ -1101,7 +1117,7 @@
   function upNextAt(now) { return UP_NEXT.filter(function (x) { return now >= day0(x.from) && now < day0(x.until); }); }
 
   var api = { PTS: PTS, ROUNDS: ROUNDS, MIN_SEEDS: MIN_SEEDS, days: days, field: field, seedOf: seedOf, survivor: survivor, choices: choices, five: five, fiveCheck: fiveCheck, xPts: xPts, winProb: winProb, NFL_LAST: NFL_LAST, nflWeeks: nflWeeks, nfl: nfl, nflChoices: nflChoices, lineProb: lineProb, normCdf: normCdf,
-    bowls: bowls, bowlsCheck: bowlsCheck, autoRank: autoRank, NFL_PTS: NFL_PTS, bracket: bracket, bracketPicks: bracketPicks, nflpo: nflpo, CFP_PTS: CFP_PTS, cfpRound: cfpRound, cfpBracket: cfpBracket, cfpPicks: cfpPicks, cfpo: cfpo, FF_SLOTS: FF_SLOTS, ffSlots: ffSlots, nflff: nflff, reach: reach, status: status, ord: ord, squares: squares, SQ_PERIODS: SQ_PERIODS, survPlan: survPlan, assign: assign, recap: recap,
+    bowls: bowls, bowlGames: bowlGames, bowlsCheck: bowlsCheck, autoRank: autoRank, NFL_PTS: NFL_PTS, bracket: bracket, bracketPicks: bracketPicks, nflpo: nflpo, CFP_PTS: CFP_PTS, cfpRound: cfpRound, cfpBracket: cfpBracket, cfpPicks: cfpPicks, cfpo: cfpo, FF_SLOTS: FF_SLOTS, ffSlots: ffSlots, nflff: nflff, reach: reach, status: status, ord: ord, squares: squares, SQ_PERIODS: SQ_PERIODS, survPlan: survPlan, assign: assign, recap: recap,
     MM_PTS: MM_PTS, MM_FF: MM_FF, mmField: mmField, mmSlot: mmSlot, mmFeed: mmFeed, mmSlots: mmSlots, mmPick: mmPick, mmFill: mmFill, mmBracket: mmBracket,
     props: props, propsAnswer: propsAnswer, propsAuto: propsAuto, propsGame: propsGame, propsConf: propsConf,
     OSC_NOMS: OSC_NOMS, oscars: oscars, oscarsWin: oscarsWin,

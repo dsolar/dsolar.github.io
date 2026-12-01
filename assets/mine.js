@@ -124,7 +124,7 @@
     paint(o);
     return script("sports.js?v=20261130sr").then(function () { return script("value.js?v=20261130pj2"); }).then(function () { return script("home.js?v=20261130sl"); })
       // the pools' rules, for where each pool stands (a missing one only costs the labels)
-      .then(function () { return Promise.all([script("pools-core.js?v=20261130pb"), script("wins-core.js?v=20261129sd")]).catch(function () { return null; }); })
+      .then(function () { return Promise.all([script("pools-core.js?v=20261201gm"), script("wins-core.js?v=20261129sd")]).catch(function () { return null; }); })
       .then(function () { return window.FK && window.FK.home && o.leagues ? window.FK.home.mount(o.leagues) : null; })
       .then(function () { return pools(o.pools, o.max); })
       .then(function () {

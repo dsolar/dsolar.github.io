@@ -274,6 +274,7 @@
       try {
         const b = await C.rpc("mm_board", { p_pool: p.id });
         if (!b || !b.ok) return;
+        if (b.pool.kind === "bowls") b.games = P.bowlGames(b.games, Date.now());
         if (b.pool.kind === "oscars") b.ballot = await loadBallot(b.pool.season);
         let stats = null;
         if (b.pool.kind === "nflff") {
@@ -350,7 +351,7 @@
       ${nx ? `<div class="pl-note">${esc(nx.text)}</div>` : ""}${facts}
       ${yours}
       <section class="card pl-ghow"><div class="mod-h"><h2>How it works</h2></div><div class="bd">${rulesHtml(kind)}</div></section>
-      <p class="ps">${PRACTICE.has(kind) ? `<a href="?practice=1">Try it first: practice on last season with bot friends</a> &middot; ` : ""}<a href="/pools/">Every pool, every sport</a></p></div>`;
+      <p class="ps">${PRACTICE.has(kind) ? `<a href="${gameUrl(kind)}?practice=1">Try it first: practice on last season with bot friends</a> &middot; ` : ""}<a href="/pools/">Every pool, every sport</a></p></div>`;
   }
   // Pools you've hidden: last season's bracket that you don't want in "Your pools" any more. Kept in this browser
   // and, signed in, in your account (assets/account.js syncs "ds-hidden"), so it holds on every device. Stored
@@ -476,6 +477,7 @@
   async function load() {
     try { st.board = await (st.as ? C.rpc("mm_board_as", { p_pool: st.code, p_user: st.as }) : C.rpc("mm_board", { p_pool: st.code })); } catch (e) { st.board = { error: e.message }; }
     if (st.as && st.board && st.board.error) { st.msg = st.board.error; st.as = null; st.board = await C.rpc("mm_board", { p_pool: st.code }).catch((e) => ({ error: e.message })); }
+    if (st.board && st.board.ok && st.board.pool.kind === "bowls") st.board.games = P.bowlGames(st.board.games, Date.now());
     if (st.board && st.board.ok && st.remind == null) { try { const g = await C.rpc("mm_remind_get", { p_pool: st.code }); st.remind = !!g.remind; st.recap = !!g.recap; } catch (e) { st.remind = false; st.recap = false; } }
     // this device's phone alerts (on, off, blocked, install or no): a reminder also goes out as an alert where they're on
     if (st.pushSt == null && C.push) { try { st.pushSt = await C.push.state(); } catch (e) { st.pushSt = "no"; } }
