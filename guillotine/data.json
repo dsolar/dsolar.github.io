@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-01T02:22:17Z",
+ "updated": "2026-12-01T02:37:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -657,7 +657,7 @@
    "manager": "JeffS",
    "faab": 15,
    "proj": 143.24,
-   "points": 145.4,
+   "points": 147.7,
    "scores": [
     111.28,
     66.9,
@@ -888,7 +888,7 @@
      "name": "Tetairoa McMillan",
      "nfl": "CAR",
      "pos": "WR",
-     "yahoo_actual": 3.9,
+     "yahoo_actual": 6.2,
      "game": "Mon 8:15 pm",
      "opp": "@ TB",
      "season": {
@@ -3723,7 +3723,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-01T02:22:19Z",
+  "updated": "2026-12-01T02:37:22Z",
   "players": 3046,
   "unmatched": []
  }
