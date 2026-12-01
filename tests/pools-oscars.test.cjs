@@ -82,19 +82,24 @@ async function boot(now, o) {
 }
 const click = async (w, el) => { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await pause(60); };
 
-test("page: pick, fill the rest with the favorites, save only nominated picks", async () => {
+test("page: pick, fill the rest with the favorites; picks save themselves, only the nominated ones", async () => {
   const { w, d, errs, calls } = await boot(Date.parse("2027-02-01T12:00:00Z"), { picks: [{ user: "me", slot: "p:pic", team: "the-room" }] });
   assert.match(d.querySelector(".pl-note").textContent, /practice picks wasn't nominated/);
   assert.equal(d.querySelectorAll(".pl-oc").length, 21);
   await click(w, d.querySelector('[data-osc="dir|curry-barker"]'));
   assert.equal(d.querySelector('[data-osc="dir|curry-barker"]').getAttribute("aria-pressed"), "true");
   await click(w, d.querySelector("[data-oscfav]"));
-  await click(w, d.querySelector("[data-oscsave]"));
-  const save = calls.find((c) => c[0] === "mm_save_props")[1];
+  assert.ok(!d.querySelector("[data-oscsave]"), "no save button: it saves as you go");
+  await pause(900);
+  assert.match(d.querySelector("[data-oscstate]").textContent, /Saved/);
+  const saves = calls.filter((c) => c[0] === "mm_save_props");
+  assert.equal(saves.length, 1, "taps close together go out as one save");
+  const save = saves[0][1];
   assert.equal(Object.keys(save.p_picks).length, 21);
   assert.equal(save.p_picks.dir, "curry-barker", "a pick already made stays");
   assert.equal(save.p_picks.pic, "odyssey", "the favorite replaces a pick that missed");
   assert.deepEqual(errs, []);
+  w.close();
 });
 
 test("page: after the show starts the owner marks winners on the Winners tab", async () => {
@@ -107,4 +112,44 @@ test("page: after the show starts the owner marks winners on the Winners tab", a
   assert.deepEqual(JSON.parse(JSON.stringify(ex.p_set)), { answers: { pic: "odyssey" } });
   assert.ok(d.querySelector('[data-oscans="pic|odyssey"]').classList.contains("right"));
   assert.deepEqual(errs, []);
+  w.close();
+});
+
+test("page: one at a time moves to the next open category, and ends on a summary with the tiebreaker", async () => {
+  const { w, d, errs, calls } = await boot(Date.parse("2027-02-01T12:00:00Z"), {});
+  await click(w, d.querySelector('[data-oscmode="step"]'));
+  assert.equal(d.querySelectorAll(".osc-step .pl-oc").length, 1);
+  assert.equal(d.querySelector(".osc-step h3").textContent, "Best Picture");
+  await click(w, d.querySelector(".osc-step [data-osc]"));
+  await pause(500);
+  assert.equal(d.querySelector(".osc-step h3").textContent, "Best Director");
+  await click(w, d.querySelector('[data-oscstep="-1"]'));
+  assert.equal(d.querySelector(".osc-step h3").textContent, "Best Picture");
+  await click(w, d.querySelector('[data-oscgo="20"]'));
+  await click(w, d.querySelector('[data-oscstep="1"]'));
+  assert.ok(d.querySelector(".osc-done"), "past the last category: the summary");
+  assert.ok(d.querySelector(".osc-done [data-osctb]"));
+  await pause(800);
+  assert.ok(calls.some((c) => c[0] === "mm_save_props" && c[1].p_picks.pic));
+  assert.deepEqual(errs, []);
+  w.close();
+});
+
+test("page: during the show, the live card, everyone's ballots and who's out", async () => {
+  const picks = [{ user: "me", slot: "p:pic", team: "odyssey" }, { user: "me", slot: "p:dir", team: "christopher-nolan" }, { user: "u2", slot: "p:pic", team: "artificial" }, { user: "u2", slot: "p:supactress", team: BAL.cats.find((c) => c.id === "supactress").noms[0].id }];
+  const ans = { supactress: BAL.cats.find((c) => c.id === "supactress").noms[0].id };
+  const { w, d, errs } = await boot(Date.parse("2027-03-15T01:00:00Z"), { picks, answers: ans });
+  await click(w, d.querySelector('[data-tab="standings"]'));
+  const live = d.querySelector(".osc-live").textContent;
+  assert.match(live, /Mike leads, 3/); assert.match(live, /Just in: Best Supporting Actress/); assert.match(live, /1 of 2 had it: Mike/);
+  assert.match(live, /Usually up next/);
+  assert.ok(d.querySelector(".osc-plus"), "Mike's +3 for the last award");
+  await click(w, d.querySelector('[data-tab="games"]'));
+  assert.match(d.querySelector(".osc-gh").textContent, /Still to come/);
+  await click(w, d.querySelector('[data-oscview="grid"]'));
+  const g = d.querySelector(".osc-grid table");
+  assert.equal(g.querySelectorAll("thead th").length, 3);
+  assert.equal(g.querySelectorAll("td.right").length, 1);
+  assert.deepEqual(errs, []);
+  w.close();
 });

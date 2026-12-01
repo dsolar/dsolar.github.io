@@ -252,7 +252,7 @@
     const top = document.querySelector(".fk-top"), h = top ? Math.max(0, Math.round(top.getBoundingClientRect().height + Math.min(0, top.getBoundingClientRect().top))) : 0;
     document.documentElement.style.setProperty("--pl-top", h + "px");
   }
-  window.addEventListener("resize", () => { if (document.querySelector(".pl-sbar")) pinBar(); });
+  window.addEventListener("resize", () => { if (document.querySelector(".pl-sbar,.osc-jump")) pinBar(); });
   // windows can overlap: the first one you aren't already in a pool for (in the sport picked in the bar, if one is)
   const upNextOf = (have, k) => { const now = Date.now(); return UP_NEXT.find((x) => now >= day0(x.from) && now < day0(x.until) && !(have && have.has(x.key)) && (!k || sportKeyOf(x.key) === k)); };
   function upNext(have, k) {
@@ -481,7 +481,7 @@
     if (st.pushSt == null && C.push) { try { st.pushSt = await C.push.state(); } catch (e) { st.pushSt = "no"; } }
     if (st.board && st.board.pool && st.board.pool.kind === "nflff") await ffLoad(st.board);
     if (st.board && st.board.ok && st.board.pool.kind === "mmff") await mfLoad(st.board);
-    if (st.board && st.board.ok && st.board.pool.kind === "oscars") st.board.ballot = await loadBallot(st.board.pool.season);
+    if (st.board && st.board.ok && st.board.pool.kind === "oscars") st.board.ballot = await loadBallot(st.board.pool.season, true);
     if (st.board && st.board.pool && (st.board.pool.kind === "bowls" || st.board.pool.kind === "cfpo") && !st.cfb) {
       try { st.cfb = await fetch("/cfb/data/extras.json", { cache: "no-cache" }).then((r) => r.json()); } catch (e) { st.cfb = {}; }
       // the college football hub's teams (rank, record, conference) and games (stadium, city, TV, the sportsbook line):
@@ -606,7 +606,7 @@
     // the server again
     if (st.local && st.board && st.board.ok) st.local = false; else { st.local = false; await load(); st.loadedAt = Date.now(); }
     // a game on: look again in two minutes (one timer at a time, and none at all without a game being played)
-    if (live() && !st.liveT) st.liveT = setTimeout(() => { st.liveT = null; if (!document.hidden && live() && !busy()) render(); else if (live()) pool(); }, 120e3);
+    if (live() && !st.liveT) st.liveT = setTimeout(() => { st.liveT = null; if (!document.hidden && live() && !busy()) render(); else if (live()) pool(); }, st.board && st.board.pool && st.board.pool.kind === "oscars" ? 60e3 : 120e3);
     const b = st.board;
     if (b && b.error === "join") {
       app.innerHTML = `<div class="wrap page pl${themeOf(b.pool.kind)}">${band(esc(b.pool.name), `${KIND[b.pool.kind]}${b.pool.kind === "nfl" ? ` from week ${b.pool.startWeek}` : ""} &middot; ${b.pool.members} ${b.pool.members === 1 ? "entry" : "entries"}`, "", SPORT[b.pool.kind], artOf(b.pool.kind))}
@@ -640,6 +640,7 @@
     app.innerHTML = `<div class="wrap page pl${themeOf(b.pool.kind)}">${poolHead(b)}${asBar}${st.invite ? invitePanel(b) : ""}${pin}${groupStrip(b)}${projectedNote(b)}
       <div class="seg pl-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${st.tab === k}">${n}</button>`).join("")}</div>
       <p class="pl-msg" role="status">${esc(st.msg)}</p>${body}${st.tab === "standings" ? potAndChamps(b) : ""}</div>`;
+    if (app.querySelector(".osc-jump")) pinBar();
     // 6: a day strip that runs past the screen opens on the day it's showing
     app.querySelectorAll(".pl-gsel").forEach((strip) => { const on = strip.querySelector('[aria-selected="true"]'); if (on && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = Math.max(0, on.offsetLeft - strip.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2); });
   }
@@ -940,62 +941,191 @@
   }
 
   // ---------- Oscars ballot ----------
-  // one ballot file for every pool: categories, points, nominees (in the pundits' order, the favorite first) and winners
+  // one ballot file for every pool: categories, points, nominees (in the pundits' order, the favorite first) and winners.
+  // During the show the file is fetched again every minute, so winners marked in it show up without a reload.
   const ballots = {};
-  const loadBallot = (season) => ballots[season] || (ballots[season] = fetch(`/fantasy/pools/oscars-${season}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  const loadBallot = (season, fresh) => {
+    const c = ballots[season];
+    if (c && !(fresh && Date.now() - c.at > 55e3)) return c.p;
+    const p = fetch(`/fantasy/pools/oscars-${season}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => (c ? c.p : null));
+    ballots[season] = { at: Date.now(), p };
+    return p;
+  };
   const oscMine = (b, uid) => { const o = {}; (b.picks || []).forEach((k) => { if (k.user === uid && k.slot.startsWith("p:") && k.team != null) o[k.slot.slice(2)] = String(k.team); }); return o; };
   const showTime = (t) => new Date(t).toLocaleString("en-US", Object.assign({ weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }, ET)).replace(":00", "") + " ET";
   const oscLock = (b) => b.lock || (b.ballot && b.ballot.start);
+  const oscLocked = (b) => { const lk = oscLock(b); return !!lk && Date.now() >= Date.parse(lk); };
   const oscFav = (c) => c.fav || (c.noms[0] || {}).id;
+  // the pundits' favorite gets a tag only where the file carries their order (the predicted ballot, or a "fav")
+  const oscFavShown = (bal, c, x) => (c.fav ? c.fav === x.id : !!bal.projected && c.noms[0] === x);
+  // the ballot in four groups, the big ones first; the order the show usually hands them out (for "up next")
+  const OSC_GROUPS = [["The big six", ["pic", "dir", "actor", "actress", "supactor", "supactress"]], ["Writing and features", ["origscreen", "adaptscreen", "animated", "intl", "doc"]], ["Craft", null], ["Shorts", ["animshort", "liveshort", "docshort"]]];
+  const OSC_SHOW = ["supactress", "animated", "costume", "makeup", "animshort", "supactor", "liveshort", "docshort", "prod", "casting", "doc", "intl", "vfx", "sound", "editing", "cine", "score", "song", "origscreen", "adaptscreen", "dir", "actress", "actor", "pic"];
+  const oscGroupOf = (id) => OSC_GROUPS.findIndex((g) => g[1] && g[1].includes(id)) >= 0 ? OSC_GROUPS.findIndex((g) => g[1] && g[1].includes(id)) : 2;
+  const oscOrdered = (cats) => cats.map((c, i) => [c, i]).sort((x, y) => oscGroupOf(x[0].id) - oscGroupOf(y[0].id) || x[1] - y[1]).map((x) => x[0]);
+  const oscShowRank = (c) => { const i = OSC_SHOW.indexOf(c.id); return i < 0 ? 12 : i; };
+  const oscShort = (c) => c.name.replace(/^Best /, "");
+  const oscNom = (c, id) => c.noms.find((x) => x.id === id);
+  const oscNomName = (c, ans) => String(ans).split("|").map((id) => (oscNom(c, id) || {}).t || id).join(" and ");
+  // the last award handed out and the next one, by the show's usual order
+  const oscLast = (O) => O.cats.filter((c) => O.answers[c.id] != null).sort((x, y) => oscShowRank(y) - oscShowRank(x))[0] || null;
+  const oscNext = (O) => O.cats.filter((c) => O.answers[c.id] == null).sort((x, y) => oscShowRank(x) - oscShowRank(y))[0] || null;
+  const oscPts = (c) => +c.pts || 1;
+  const oscPtsTxt = (c) => `${oscPts(c)} ${oscPts(c) === 1 ? "pt" : "pts"}`;
+
+  // picks save themselves: every tap queues a save a moment later, and leaving the page sends what's waiting
+  let oscTimer = null;
+  const oscStateHtml = () => ({ dirty: "Saving...", saving: "Saving...", saved: "Saved", error: `<button type="button" class="btn sm" data-oscretry>Didn't save. Try again</button>` })[st.oscState] || "Picks save as you go";
+  const oscPaint = () => { document.querySelectorAll("[data-oscstate]").forEach((el) => { el.innerHTML = oscStateHtml(); el.dataset.oscstate = st.oscState || ""; }); };
+  function oscQueue() { st.oscState = "dirty"; clearTimeout(oscTimer); oscTimer = setTimeout(oscFlush, 650); oscPaint(); }
+  async function oscFlush() {
+    clearTimeout(oscTimer); oscTimer = null;
+    const b = st.board;
+    if (!b || !b.ok || !b.ballot || !st.osc || st.oscState === "saving") return;
+    const cats = b.ballot.cats || [], picks = {}, uid = me(b);
+    cats.forEach((c) => { const v = st.osc[c.id]; if (v && c.noms.some((x) => x.id === v)) picks[c.id] = v; });
+    const tb = st.osctb === "" || st.osctb == null || isNaN(+st.osctb) ? null : +st.osctb;
+    st.oscState = "saving"; oscPaint();
+    try {
+      ok(await srpc("mm_save_props", { p_pool: st.code, p_picks: picks, p_tb: tb }));
+      // the board in hand takes the saved ballot, so standings and the picked count agree without a reload
+      b.picks = (b.picks || []).filter((k) => !(k.user === uid && (k.slot.startsWith("p:") || k.slot === "tb")));
+      Object.entries(picks).forEach(([c, v]) => b.picks.push({ user: uid, slot: "p:" + c, team: v, pts: null }));
+      if (tb != null) b.picks.push({ user: uid, slot: "tb", team: String(tb), pts: null });
+      st.oscState = oscTimer ? "dirty" : "saved";
+    } catch (e) { st.oscState = "error"; st.msg = e.message; }
+    oscPaint();
+    if (oscTimer == null && st.oscState === "dirty") oscQueue();
+  }
+  window.addEventListener("pagehide", () => { if (oscTimer) oscFlush(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && oscTimer) oscFlush(); });
+
+  // one nominee button, used by the ballot and by the one-at-a-time card
+  function oscNomBtn(b, c, x, mine, ans, lock) {
+    const fav = oscFavShown(b.ballot, c, x);
+    return `<button type="button" class="pl-on${mine === x.id ? " on" : ""}${P.oscRight(ans, x.id) ? " right" : ans != null && mine === x.id ? " wrong" : ""}" data-osc="${esc(c.id)}|${esc(x.id)}" aria-pressed="${mine === x.id}"${lock ? " disabled" : ""}><b>${esc(x.t)}${fav ? ` <i class="osc-fav">Favorite</i>` : ""}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</button>`;
+  }
+  function oscCard(b, O, c, lock, extra) {
+    const mine = st.osc[c.id], ans = O.answers[c.id], pts = oscPts(c), picked = c.noms.some((x) => x.id === mine);
+    const res = ans != null && picked ? (P.oscRight(ans, mine) ? `<span class="pl-pick win">+${pts}</span>` : `<span class="pl-pick loss">0</span>`) : ans != null ? `<span class="pl-pick">No pick</span>` : "";
+    return `<section class="pl-oc${c.noms.length > 6 ? " wide" : ""}${pts >= 3 ? " big" : ""}${picked ? " done" : ""}" id="osc-${esc(c.id)}"><header class="pl-oc-h"><h3>${esc(c.name)}</h3><small>${pts} ${pts === 1 ? "point" : "points"}</small>${res}</header>
+      ${mine && !picked ? `<p class="pl-oc-miss">Your practice pick wasn't nominated. Pick again.</p>` : ""}
+      ${ans != null ? `<p class="osc-won">Winner: <b>${esc(oscNomName(c, ans))}</b></p>` : ""}
+      <div class="pl-oc-n">${c.noms.map((x) => oscNomBtn(b, c, x, mine, ans, lock)).join("")}</div>${extra || ""}</section>`;
+  }
+  // the jump strip: every category, gold once it's picked, to get anywhere on a long ballot in one tap
+  function oscJump(O, cats, ok1) {
+    let g = -1;
+    return `<nav class="osc-jump" aria-label="Categories">${cats.map((c) => {
+      const gi = oscGroupOf(c.id), head = gi !== g ? `<span class="osc-jg">${esc(OSC_GROUPS[gi][0])}</span>` : ""; g = gi;
+      const ans = O.answers[c.id], cls = ok1(c) ? (ans != null ? (P.oscRight(ans, st.osc[c.id]) ? " won" : " lost") : " on") : "";
+      return `${head}<a href="#osc-${esc(c.id)}" data-oscjump="${esc(c.id)}" class="${cls.trim()}">${esc(oscShort(c))}</a>`;
+    }).join("")}</nav>`;
+  }
   function oscPicks(b) {
     const bal = b.ballot;
     if (!bal) return `<div class="pl-note">The ballot didn't load. Reload the page to try again.</div>`;
-    const O = P.oscars(b, Date.now()), uid = meId(b), lk = oscLock(b), lock = lk && Date.now() >= Date.parse(lk);
-    if (!st.osc) { st.osc = oscMine(b, uid); st.osctb = myTb(b); }
+    const O = P.oscars(b, Date.now()), uid = me(b), lk = oscLock(b), lock = oscLocked(b);
+    if (!st.osc || st.oscFor !== st.code + ":" + uid) { st.osc = oscMine(b, uid); st.osctb = myTb(b); st.oscFor = st.code + ":" + uid; st.oscState = null; }
     const ok1 = (c) => c.noms.some((x) => x.id === st.osc[c.id]);
-    const n = O.cats.filter(ok1).length, missed = O.cats.filter((c) => st.osc[c.id] && !ok1(c)).length;
-    const dirty = JSON.stringify(Object.entries(st.osc).sort()) !== JSON.stringify(Object.entries(oscMine(b, uid)).sort()) || String(st.osctb || "") !== String(myTb(b) || "");
+    const cats = oscOrdered(O.cats), n = O.cats.filter(ok1).length, missed = O.cats.filter((c) => st.osc[c.id] && !ok1(c)).length;
     const row = O.rows.find((r) => r.me) || {}, later = bal.cats.filter((c) => !c.noms.length);
+    if (!st.oscMode) { let m = null; try { m = localStorage.getItem("pl-osc-mode"); } catch (e) { /* private mode */ } st.oscMode = m || (window.innerWidth < 700 && n < O.cats.length ? "step" : "list"); }
+    const mode = lock ? "list" : st.oscMode;
     const note = O.projected ? `<div class="pl-note"><b>Practice ballot.</b> These are the pundits' predicted nominees, not the real ones. The nominations come out ${shortDate(CAL.oscarNoms)}; a pick on anyone who gets nominated carries over, and you pick again where yours missed.</div>`
       : missed ? `<div class="pl-note"><b>${missed === 1 ? "One of your practice picks wasn't" : `${missed} of your practice picks weren't`} nominated.</b> Pick again where it says so below.</div>` : "";
-    const bar = `<div class="card pl-bar pl-bbar"><div class="bd">
-      <div class="pl-bstat"><span><b>${n}</b> of ${O.cats.length} picked</span>${lock ? `<span><b>${row.points || 0}</b> points, ${row.right || 0} right</span>` : `<span>${O.total} points up for grabs</span>`}</div>
-      <div class="osc-meter" aria-hidden="true">${O.cats.map((c) => `<i class="${ok1(c) ? "on" : ""}${O.answers[c.id] != null && ok1(c) ? (P.oscRight(O.answers[c.id], st.osc[c.id]) ? " won" : " lost") : ""}" title="${esc(c.name)}"></i>`).join("")}</div>
-      <p class="pl-bhint">${lock ? "Ballots locked when the show started. Winners show here as they're marked." : `Ballots lock when the show starts, ${esc(showTime(lk || CAL.oscars + "T23:00:00Z"))}. Everyone's picks show then.`}</p>
-      <label class="pl-tb">How long the show runs, in minutes<input type="number" inputmode="numeric" min="60" max="400" data-osctb value="${esc(st.osctb || "")}" placeholder="e.g. 215"${lock ? " disabled" : ""}></label>
-      ${lock ? "" : `<div class="pl-save">${n < O.cats.length ? `<button type="button" class="btn sm" data-oscfav title="Pick the pundits' favorite in every category you haven't picked">Pick the favorites</button>` : ""}<span class="ps">${dirty ? "Not saved yet." : n ? "Saved." : "Tap a nominee to pick it."}</span><button type="button" class="btn go" data-oscsave${dirty ? "" : " disabled"}>Save ballot</button></div>`}</div></div>`;
-    const list = O.cats.map((c) => {
-      const mine = st.osc[c.id], ans = O.answers[c.id], pts = +c.pts || 1;
-      const res = ans != null && ok1(c) ? (P.oscRight(ans, mine) ? `<span class="pl-pick win">+${pts}</span>` : `<span class="pl-pick loss">0</span>`) : "";
-      return `<section class="pl-oc${c.noms.length > 6 ? " wide" : ""}${pts >= 3 ? " big" : ""}"><header class="pl-oc-h"><h3>${esc(c.name)}</h3><small>${pts} ${pts === 1 ? "point" : "points"}</small>${res}</header>
-        ${mine && !ok1(c) ? `<p class="pl-oc-miss">Your practice pick wasn't nominated. Pick again.</p>` : ""}
-        <div class="pl-oc-n">${c.noms.map((x) => `<button type="button" class="pl-on${mine === x.id ? " on" : ""}${P.oscRight(ans, x.id) ? " right" : ans != null && mine === x.id ? " wrong" : ""}" data-osc="${esc(c.id)}|${esc(x.id)}" aria-pressed="${mine === x.id}"${lock ? " disabled" : ""}><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</button>`).join("")}</div></section>`;
-    }).join("");
+    const pct = Math.round((100 * n) / (O.cats.length || 1));
+    const bar = `<div class="card pl-bar pl-bbar osc-bar"><div class="bd">
+      <div class="osc-bar-top"><div class="pl-bstat"><span><b>${n}</b> of ${O.cats.length} picked</span>${lock ? `<span><b>${row.points || 0}</b> points, ${row.right || 0} right${O.graded < O.cats.length ? `, ${row.max || 0} max` : ""}</span>` : `<span>${O.total} points up for grabs</span>`}</div>
+        ${lock ? "" : `<div class="seg osc-mode" role="tablist" aria-label="How to fill it in"><button type="button" role="tab" data-oscmode="step" aria-selected="${mode === "step"}">One at a time</button><button type="button" role="tab" data-oscmode="list" aria-selected="${mode === "list"}">Full ballot</button></div>`}</div>
+      <div class="osc-prog" aria-hidden="true"><i style="width:${lock ? Math.round((100 * O.graded) / (O.cats.length || 1)) : pct}%"></i></div>
+      ${mode === "step" ? `<div class="osc-bar-foot"><span class="ps">Locks ${esc(showTime(lk || CAL.oscars + "T23:00:00Z"))}</span><span class="ps osc-state" data-oscstate="${esc(st.oscState || "")}" role="status">${oscStateHtml()}</span></div></div></div>` : `<p class="pl-bhint">${lock ? `Ballots locked when the show started. ${O.graded} of ${O.cats.length} awards handed out.` : `Locks when the show starts, ${esc(showTime(lk || CAL.oscars + "T23:00:00Z"))}. Everyone's picks show then.`}</p>
+      <div class="osc-bar-foot"><label class="pl-tb">Tiebreaker: how long the show runs, in minutes<input type="number" inputmode="numeric" min="60" max="400" data-osctb value="${esc(st.osctb || "")}" placeholder="e.g. 215"${lock ? " disabled" : ""}></label>
+      ${lock ? "" : `<div class="pl-save">${n < O.cats.length ? `<button type="button" class="btn sm" data-oscfav title="Pick the pundits' favorite in every category you haven't picked">Fill the rest with favorites</button>` : ""}<span class="ps osc-state" data-oscstate="${esc(st.oscState || "")}" role="status">${oscStateHtml()}</span></div>`}</div></div></div>`}`;
     const tail = later.length ? `<p class="ps pl-oc-later">${esc(later.map((c) => c.name).join(", "))}: the nominees come out ${shortDate(CAL.oscarNoms)}.</p>` : "";
-    const float = dirty ? `<div class="pl-float"><span>${n} of ${O.cats.length} picked</span><button type="button" class="btn go" data-oscsave>Save ballot</button></div>` : "";
-    return note + bar + `<div class="pl-ocs">${list}</div>` + tail + float;
+    if (mode === "step") return note + bar + oscStep(b, O, cats, ok1) + tail;
+    let g = -1;
+    const list = cats.map((c) => { const gi = oscGroupOf(c.id), head = gi !== g ? `<h2 class="osc-gh">${esc(OSC_GROUPS[gi][0])}</h2>` : ""; g = gi; return head + oscCard(b, O, c, lock); }).join("");
+    return note + bar + oscJump(O, cats, ok1) + `<div class="pl-ocs">${list}</div>` + tail;
   }
-  // the Winners tab: how the pool split in each category, the winner, and (for the owner, once the show starts) marking it
+  // one category at a time: tap a nominee and the next open category comes up; a summary once every one is picked
+  function oscStep(b, O, cats, ok1) {
+    const done = cats.every(ok1);
+    if (st.oscStep == null) { const i = cats.findIndex((c) => !ok1(c)); st.oscStep = i < 0 ? cats.length : i; }
+    st.oscStep = Math.max(0, Math.min(cats.length, st.oscStep));
+    const dots = `<div class="osc-dots">${cats.map((c, i) => `<button type="button" data-oscgo="${i}" class="${ok1(c) ? "on" : ""}${i === st.oscStep ? " cur" : ""}" title="${esc(c.name)}" aria-label="${esc(c.name)}${ok1(c) ? ", picked" : ""}"></button>`).join("")}</div>`;
+    if (st.oscStep >= cats.length) {
+      return `<div class="card osc-done"><div class="bd"><p class="osc-kick">${done ? "Ballot complete" : "Almost there"}</p><h2>${done ? "Every category is picked." : `${cats.filter((c) => !ok1(c)).length} still open.`}</h2>
+        <p class="ps">${done ? "It's saved. You can change any pick until the show starts." : "Tap a diamond to go back to one."}</p>${dots}
+        <label class="pl-tb osc-tb">Tiebreaker: how long the show runs, in minutes<input type="number" inputmode="numeric" min="60" max="400" data-osctb value="${esc(st.osctb || "")}" placeholder="e.g. 215"></label>
+        ${cats.some((c) => !ok1(c)) ? `<button type="button" class="btn sm" data-oscfav>Fill the rest with favorites</button>` : ""}
+        <ol class="osc-sum">${cats.map((c, i) => { const x = oscNom(c, st.osc[c.id]); return `<li><button type="button" data-oscgo="${i}"><span>${esc(oscShort(c))}</span><b>${x ? esc(x.t) : `<em>Not picked</em>`}</b></button></li>`; }).join("")}</ol>
+        <div class="osc-step-nav"><button type="button" class="btn" data-oscmode="list">See the full ballot</button></div></div></div>`;
+    }
+    const c = cats[st.oscStep], gi = oscGroupOf(c.id);
+    return `<div class="osc-step"><div class="osc-step-top"><span class="osc-kick">${esc(OSC_GROUPS[gi][0])}</span><span class="ps">${st.oscStep + 1} of ${cats.length}</span></div>${dots}
+      ${oscCard(b, O, c, false)}
+      <div class="osc-step-nav"><button type="button" class="btn ghost" data-oscstep="-1"${st.oscStep ? "" : " disabled"}>Back</button><button type="button" class="btn" data-oscstep="1">${ok1(c) ? "Next" : "Skip"}</button></div></div>`;
+  }
+
+  // the show, live: where the pool stands, the last award and who had it, and what's likely next
+  function oscLive(b, O) {
+    if (!oscLocked(b) || !O.cats.length) return "";
+    const rows = O.rows, lead = rows.length ? rows[0].points : 0, top = rows.filter((r) => r.points === lead && lead > 0), mine = rows.find((r) => r.me);
+    const last = oscLast(O), next = oscNext(O), uid = me(b);
+    const pickOf = (id, c) => { const k = (b.picks || []).find((p) => p.user === id && p.slot === "p:" + c.id); return k ? String(k.team) : null; };
+    let lastHtml = "";
+    if (last) {
+      const ans = O.answers[last.id], got = b.members.filter((m) => P.oscRight(ans, pickOf(m.id, last)));
+      lastHtml = `<div class="osc-lv-c"><span class="osc-kick">Just in: ${esc(last.name)}</span><b class="osc-lv-big">${esc(oscNomName(last, ans))}</b><small class="ps">${got.length ? `${got.length} of ${b.members.length} had it: ${got.slice(0, 6).map((m) => esc(m.id === uid ? "you" : m.name)).join(", ")}${got.length > 6 ? ` and ${got.length - 6} more` : ""}` : "Nobody had it."}</small></div>`;
+    }
+    const mineNext = next ? oscNom(next, pickOf(uid, next)) : null;
+    const nextHtml = next ? `<div class="osc-lv-c"><span class="osc-kick">Usually up next</span><b class="osc-lv-big">${esc(next.name)}</b><small class="ps">${oscPtsTxt(next)}${mineNext ? `. Your pick: <b>${esc(mineNext.t)}</b>` : uid ? ". You didn't pick it." : ""}</small></div>`
+      : `<div class="osc-lv-c"><span class="osc-kick">That's the show</span><b class="osc-lv-big">${O.done ? `${top.map((r) => esc(r.name)).join(" and ") || "Final"}` : "All awards in"}</b><small class="ps">${O.done ? (top.length > 1 && O.runtime == null ? "Tied. The show's length breaks it." : "Wins the pool.") : ""}</small></div>`;
+    const standHtml = `<div class="osc-lv-c"><span class="osc-kick">${O.graded} of ${O.cats.length} awards</span><b class="osc-lv-big">${lead > 0 ? `${top.slice(0, 2).map((r) => esc(r.name)).join(" and ")}${top.length > 2 ? ` +${top.length - 2}` : ""} lead${top.length === 1 ? "s" : ""}, ${lead}` : "Nobody's on the board yet"}</b><small class="ps">${mine ? `You: ${P.ord(mine.place)}, ${mine.points} pts, ${mine.max} max${mine.max < lead && !O.done ? ". Out of the running." : ""}` : ""}</small></div>`;
+    return `<div class="card osc-live"><div class="bd">${standHtml}${lastHtml}${nextHtml}</div><div class="osc-prog" aria-hidden="true"><i style="width:${Math.round((100 * O.graded) / O.cats.length)}%"></i></div></div>`;
+  }
+  // the Winners tab: by category (how the pool split, the winner, and the owner marking it) or everyone's ballots in a grid
   function oscResults(b) {
     const bal = b.ballot;
     if (!bal) return `<div class="pl-note">The ballot didn't load. Reload the page to try again.</div>`;
-    const O = P.oscars(b, Date.now()), lk = oscLock(b), lock = lk && Date.now() >= Date.parse(lk), owner = b.pool.owner, ex = b.pool.extra || {};
+    const O = P.oscars(b, Date.now()), lk = oscLock(b), lock = oscLocked(b), owner = b.pool.owner, ex = b.pool.extra || {};
     if (!lock) return `<div class="pl-note">Everyone's picks show when the show starts${lk ? `, ${esc(showTime(lk))}` : ""}.${owner ? " Then you mark each winner here as it's announced." : " The owner marks each winner as it's announced."}</div>`;
+    const view = st.oscView || "cat";
+    const seg = `<div class="seg osc-view" role="tablist"><button type="button" role="tab" data-oscview="cat" aria-selected="${view === "cat"}">By category</button><button type="button" role="tab" data-oscview="grid" aria-selected="${view === "grid"}">Everyone's ballots</button></div>`;
     const run = owner ? `<form class="pl-row pl-oc-run" id="pl-oscrun"><label>How long the show ran, in minutes <small class="ps">breaks ties</small><input name="run" type="number" min="60" max="400" value="${esc(ex.tbAnswer != null ? ex.tbAnswer : bal.runtime != null ? bal.runtime : "")}" placeholder="e.g. 215"></label><button class="btn sm">Save</button></form>`
       : O.runtime != null ? `<p class="ps">The show ran ${O.runtime} minutes.</p>` : "";
-    return `<p class="pl-gsum">${O.graded} of ${O.cats.length} announced.${owner ? " Tap the winner to mark it; tap it again to clear." : ""}</p>${run}<div class="pl-ocs">` + O.cats.map((c) => {
+    const head = oscLive(b, O) + seg;
+    if (view === "grid") return head + oscGrid(b, O) + run;
+    const card = (c) => {
       const by = {}; (b.picks || []).forEach((k) => { if (k.slot === "p:" + c.id && k.team != null) (by[k.team] = by[k.team] || []).push(k.user); });
       const tot = c.noms.reduce((x, nm) => x + (by[nm.id] || []).length, 0) || 1, ans = O.answers[c.id];
-      return `<section class="pl-oc${c.noms.length > 6 ? " wide" : ""}${(+c.pts || 1) >= 3 ? " big" : ""}"><header class="pl-oc-h"><h3>${esc(c.name)}</h3><small>${+c.pts || 1} ${(+c.pts || 1) === 1 ? "point" : "points"}</small></header>
+      return `<section class="pl-oc${c.noms.length > 6 ? " wide" : ""}${oscPts(c) >= 3 ? " big" : ""}${ans != null ? " done" : ""}"><header class="pl-oc-h"><h3>${esc(c.name)}</h3><small>${oscPts(c)} ${oscPts(c) === 1 ? "point" : "points"}</small></header>
         <div class="pl-oc-n">${c.noms.map((x) => { const ids = by[x.id] || []; const pc = Math.round((100 * ids.length) / tot); return `<button type="button" class="pl-on stat${P.oscRight(ans, x.id) ? " right" : ""}" style="--w:${pc}%"${owner ? ` data-oscans="${esc(c.id)}|${esc(x.id)}"` : " disabled"}><b>${esc(x.t)}</b><em>${pc}%</em>${x.s ? `<small>${esc(x.s)}</small>` : ""}${ids.length ? `<small class="pl-on-who">${ids.map((id) => esc(nameOf(b, id))).join(", ")}</small>` : ""}</button>`; }).join("")}</div></section>`;
-    }).join("") + `</div>`;
+    };
+    // still to come in the show's usual order (the next one first, for the owner marking along), then the ones handed out, latest first
+    const todo = O.cats.filter((c) => O.answers[c.id] == null).sort((x, y) => oscShowRank(x) - oscShowRank(y));
+    const done = O.cats.filter((c) => O.answers[c.id] != null).sort((x, y) => oscShowRank(y) - oscShowRank(x));
+    return head + `<p class="pl-gsum">${O.graded} of ${O.cats.length} announced.${owner ? " Tap the winner to mark it; tap it again to clear." : ""}</p>${run}`
+      + (todo.length ? `${done.length ? `<h2 class="osc-gh">Still to come</h2>` : ""}<div class="pl-ocs">${todo.map(card).join("")}</div>` : "")
+      + (done.length ? `<h2 class="osc-gh">Handed out</h2><div class="pl-ocs">${done.map(card).join("")}</div>` : "");
+  }
+  // every entry's ballot side by side: a row per category, a column per entry, right in gold and wrong struck out
+  function oscGrid(b, O) {
+    const rows = O.rows, cats = oscOrdered(O.cats), by = {};
+    (b.picks || []).forEach((k) => { if (k.slot.startsWith("p:") && k.team != null) (by[k.user] = by[k.user] || {})[k.slot.slice(2)] = String(k.team); });
+    const first = (nm) => String(nm || "").trim().split(/\s+/)[0] || "?";
+    return `<div class="card osc-grid"><div class="table-wrap"><table class="t"><thead><tr><th>Category</th>${rows.map((r) => `<th class="${r.me ? "me" : ""}" title="${esc(r.name)}">${esc(first(r.name))}<small>${r.points}</small></th>`).join("")}</tr></thead><tbody>
+      ${cats.map((c) => { const ans = O.answers[c.id]; return `<tr><th scope="row"><b>${esc(oscShort(c))}</b><small>${ans != null ? esc(oscNomName(c, ans)) : oscPtsTxt(c)}</small></th>${rows.map((r) => { const v = (by[r.id] || {})[c.id], x = v && oscNom(c, v); return `<td class="${r.me ? "me " : ""}${!x ? "none" : ans == null ? "" : P.oscRight(ans, v) ? "right" : "wrong"}" title="${x ? esc(x.t) : ""}">${x ? esc(x.t) : "-"}</td>`; }).join("")}</tr>`; }).join("")}
+      </tbody></table></div></div><p class="ps">Right picks in gold. Scroll sideways for more entries.</p>`;
   }
   function oscTable(b) {
     if (!b.ballot) return `<div class="pl-note">The ballot didn't load. Reload the page to try again.</div>`;
-    const O = P.oscars(b, Date.now()), lk = oscLock(b), lock = lk && Date.now() >= Date.parse(lk);
-    return standTop(O.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r">Right</th><th class="r" title="Points still possible">Max</th><th class="r pl-hide-s" title="Show length guess, in minutes">TB</th></tr></thead><tbody>
-      ${O.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm">${who(r)}${!lock && r.picked < O.cats.length && (r.me || r.picked) ? `<small class="ps"> ${r.picked} of ${O.cats.length} picked</small>` : ""}</td>${ptsCell(r.points, O.rows, "points", r.place)}<td class="r num ps">${r.right}</td><td class="r num ps">${lock ? r.max : ""}</td><td class="r num ps pl-hide-s">${lock && r.tb != null ? r.tb : ""}</td></tr>`).join("")}
-      </tbody></table></div></div><p class="ps">${O.graded} of ${O.cats.length} categories announced. Ties go to the closest guess at how long the show runs${O.runtime != null ? `; it ran ${O.runtime} minutes` : ""}.</p>`;
+    const O = P.oscars(b, Date.now()), lock = oscLocked(b), lead = O.rows.length ? O.rows[0].points : 0, last = oscLast(O);
+    const gotLast = (r) => { if (!last) return false; const k = (b.picks || []).find((p) => p.user === r.id && p.slot === "p:" + last.id); return !!k && P.oscRight(O.answers[last.id], String(k.team)); };
+    return oscLive(b, O) + standTop(O.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r">Right</th><th class="r" title="Points still possible">Max</th><th class="r pl-hide-s" title="Show length guess, in minutes">TB</th></tr></thead><tbody>
+      ${O.rows.map((r) => { const out = lock && !O.done && O.graded && r.max < lead; return `<tr class="${r.me ? "me" : ""}${out ? " osc-out" : ""}"><td class="r num">${r.place}</td><td class="nm">${who(r)}${lock && gotLast(r) ? ` <span class="osc-plus" title="Had ${esc(last.name)}">+${oscPts(last)}</span>` : ""}${out ? ` <small class="ps">out</small>` : ""}${!lock && r.picked < O.cats.length && (r.me || r.picked) ? `<small class="ps"> ${r.picked} of ${O.cats.length} picked</small>` : ""}</td>${ptsCell(r.points, O.rows, "points", r.place)}<td class="r num ps">${r.right}</td><td class="r num ps">${lock ? r.max : ""}</td><td class="r num ps pl-hide-s">${lock && r.tb != null ? r.tb : ""}</td></tr>`; }).join("")}
+      </tbody></table></div></div><p class="ps">${O.graded} of ${O.cats.length} categories announced. Max is the most points an entry can still reach; "out" means it can't catch the leader. Ties go to the closest guess at how long the show runs${O.runtime != null ? `; it ran ${O.runtime} minutes` : ""}.</p>`;
   }
 
   // ---------- March Madness fantasy ----------
@@ -1738,7 +1868,7 @@
     draw();
   });
   app.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-plhide],[data-plpush],[data-tab],[data-inv],[data-day],[data-week],[data-pick],[data-unpick],[data-npick],[data-nunpick],[data-five],[data-save5],[data-copy],[data-make],[data-sport],[data-panel],[data-pp],[data-ppans],[data-ppsave],[data-osc],[data-oscans],[data-oscsave],[data-oscfav],[data-mfr],[data-mfslot],[data-mfadd],[data-mfclear],[data-mfsave],[data-pedadd],[data-peddel],[data-pedsave],[data-bk],[data-bkreg],[data-bkfill],[data-bkclear],[data-bkview],[data-bksave],[data-bteam],[data-bauto],[data-bfav],[data-bremind],[data-bsave],[data-kb],[data-ksave],[data-ffr],[data-ffslot],[data-ffpick],[data-ffsave],[data-sq],[data-sqdraw],[data-invite],[data-gsel],[data-leave],[data-rm],[data-ffcard],[data-luview],[data-champrm],[data-xferb],[data-as],[data-asdone],[data-planall],[data-ffstat],[data-ffview],[data-ffcol],[data-ffback]");
+    const t = e.target.closest("[data-plhide],[data-plpush],[data-tab],[data-inv],[data-day],[data-week],[data-pick],[data-unpick],[data-npick],[data-nunpick],[data-five],[data-save5],[data-copy],[data-make],[data-sport],[data-panel],[data-pp],[data-ppans],[data-ppsave],[data-osc],[data-oscans],[data-oscsave],[data-oscfav],[data-oscmode],[data-oscstep],[data-oscgo],[data-oscview],[data-oscjump],[data-oscretry],[data-mfr],[data-mfslot],[data-mfadd],[data-mfclear],[data-mfsave],[data-pedadd],[data-peddel],[data-pedsave],[data-bk],[data-bkreg],[data-bkfill],[data-bkclear],[data-bkview],[data-bksave],[data-bteam],[data-bauto],[data-bfav],[data-bremind],[data-bsave],[data-kb],[data-ksave],[data-ffr],[data-ffslot],[data-ffpick],[data-ffsave],[data-sq],[data-sqdraw],[data-invite],[data-gsel],[data-leave],[data-rm],[data-ffcard],[data-luview],[data-champrm],[data-xferb],[data-as],[data-asdone],[data-planall],[data-ffstat],[data-ffview],[data-ffcol],[data-ffback]");
     if (!t || t.disabled) return;
     st.msg = "";
     if (t.hasAttribute("data-plpush")) {
@@ -1801,10 +1931,34 @@
       if (!sl) { st.msg = "No open spot he fits. Tap a spot to swap him in."; return draw(); }
       st.mfl[sl] = t.dataset.mfadd; st.mfslot = null; return draw();
     }
-    if (t.dataset.osc) { const [c, x] = t.dataset.osc.split("|"); st.osc = st.osc || {}; if (st.osc[c] === x) delete st.osc[c]; else st.osc[c] = x; return draw(); }
+    if (t.dataset.osc) {
+      const [c, x] = t.dataset.osc.split("|"); st.osc = st.osc || {};
+      const was = st.osc[c]; if (was === x) delete st.osc[c]; else st.osc[c] = x;
+      oscQueue();
+      // one at a time: a fresh pick moves on to the next open category after a beat, so you see it land
+      if (st.oscMode === "step" && was !== x && !oscLocked(st.board)) {
+        draw();
+        clearTimeout(st.oscAdv);
+        st.oscAdv = setTimeout(() => {
+          const cats = oscOrdered(P.oscars(st.board, Date.now()).cats), okc = (k) => k.noms.some((n) => n.id === st.osc[k.id]);
+          const from = st.oscStep || 0; let nx = -1;
+          for (let i = 1; i <= cats.length; i++) { const j = (from + i) % cats.length; if (!okc(cats[j])) { nx = j; break; } }
+          st.oscStep = nx < 0 ? cats.length : nx; draw();
+          const el = document.querySelector(".osc-step,.osc-done"); if (el && el.scrollIntoView && el.getBoundingClientRect().top < 60) el.scrollIntoView({ block: "start", behavior: "smooth" });
+        }, 380);
+        return;
+      }
+      return draw();
+    }
+    if (t.dataset.oscmode) { st.oscMode = t.dataset.oscmode; try { localStorage.setItem("pl-osc-mode", st.oscMode); } catch (e) { /* private mode */ } if (st.oscMode === "step") st.oscStep = null; return draw(); }
+    if (t.dataset.oscstep) { const n = P.oscars(st.board, Date.now()).cats.length; st.oscStep = Math.max(0, Math.min(n, (st.oscStep || 0) + +t.dataset.oscstep)); return draw(); }
+    if (t.dataset.oscgo != null) { st.oscStep = +t.dataset.oscgo; return draw(); }
+    if (t.dataset.oscview) { st.oscView = t.dataset.oscview; return draw(); }
+    if (t.dataset.oscjump) { e.preventDefault(); const el = document.getElementById("osc-" + t.dataset.oscjump); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+    if (t.hasAttribute("data-oscretry")) { oscQueue(); return; }
     if (t.hasAttribute("data-oscfav")) {
       let k = 0; (st.board.ballot.cats || []).forEach((c) => { if (c.noms.length && !c.noms.some((x) => x.id === st.osc[c.id])) { st.osc[c.id] = oscFav(c); k++; } });
-      st.msg = `Filled in ${k} ${k === 1 ? "category" : "categories"} with the pundits' favorites. Change any you like, then save.`; return draw();
+      st.msg = `Filled in ${k} ${k === 1 ? "category" : "categories"} with the pundits' favorites. Change any you like.`; oscQueue(); if (st.oscMode === "step") st.oscStep = null; return draw();
     }
     if (t.dataset.oscans) {
       const [c, x] = t.dataset.oscans.split("|"), cur = ((st.board.pool.extra || {}).answers || {})[c];
@@ -1956,7 +2110,7 @@
       document.querySelectorAll(".pl-mfl li").forEach((li) => { li.hidden = !!q && !li.textContent.toLowerCase().includes(q); });
       return;
     }
-    if (t.hasAttribute("data-osctb")) { st.osctb = t.value; const b = document.querySelector("[data-oscsave]"); if (b) b.disabled = false; return; }
+    if (t.hasAttribute("data-osctb")) { st.osctb = t.value; oscQueue(); return; }
     if (t.hasAttribute("data-pptb")) { st.pptb = t.value; const b = document.querySelector("[data-ppsave]"); if (b) b.disabled = false; return; }
     if (t.dataset.pedq != null) { st.ped[+t.dataset.pedq].q = t.value; return; }
     if (t.dataset.pedo != null) { st.ped[+t.dataset.pedo].opts = t.value.split("\n"); return; }
@@ -2022,7 +2176,9 @@
 
   // while a game is being played the pool refreshes itself every two minutes (the scores sync about every 10),
   // and when you come back to the tab; never while you're typing in a field or choosing a number
-  const live = () => { const b = st.board, now = Date.now(); return !!(st.code && b && b.ok && (b.games || []).some((g) => g.kickoff && Date.parse(g.kickoff) <= now && !g.final)); };
+  const live = () => { const b = st.board, now = Date.now(); return !!(st.code && b && b.ok && ((b.games || []).some((g) => g.kickoff && Date.parse(g.kickoff) <= now && !g.final) || oscOn(b, now))); };
+  // the Oscars are live from the start of the show until every award is in (six hours at most)
+  const oscOn = (b, now) => { if (b.pool.kind !== "oscars" || !b.ballot) return false; const lk = oscLock(b); if (!lk || now < Date.parse(lk) || now > Date.parse(lk) + 6 * 36e5) return false; return !P.oscars(b, now).done; };
   const busy = () => { const a = document.activeElement; return !!(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); };
   document.addEventListener("visibilitychange", () => { if (!document.hidden && live() && !busy() && Date.now() - (st.loadedAt || 0) > 60e3) render(); });
   (async function start() {
