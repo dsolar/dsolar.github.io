@@ -421,9 +421,84 @@ def add_scores(items):
 # ---------------------------------------------------------------- live TV (TVMaze)
 
 KEEP_TYPES = {"Scripted", "Reality", "Documentary", "Animation", "Variety", "Talk Show", "Award Show", "Game Show"}
+# the big nights you watch live, whatever the show type
+EVENTS = re.compile(r"\b(oscars?|academy awards|golden globes?|emmys?|emmy awards|grammys?|grammy awards|tony awards|state of the union|"
+                    r"presidential debate|vice presidential debate|election night|inauguration|super bowl|kennedy center honors|"
+                    r"macy'?s thanksgiving day parade|new year'?s rockin|olympics? opening ceremony)\b", re.I)
+
+
+# David's sports: Boston teams, BC and Penn State, Thursday Night Football, prime-time NFL, and any playoff game
+SPORTS = [("NFL", "football/nfl", ""), ("NBA", "basketball/nba", ""), ("NHL", "hockey/nhl", ""), ("MLB", "baseball/mlb", ""),
+          ("College football", "football/college-football", "&groups=80"), ("College hoops", "basketball/mens-college-basketball", "&groups=50")]
+BOSTON = ("New England Patriots", "Boston Celtics", "Boston Bruins", "Boston Red Sox")
+COLLEGE = ("Boston College", "Penn State")
+
+
+def pull_sports():
+    by_day = {}
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        from cbb_build import decode_body
+    except Exception:
+        decode_body = None
+    for label, path, extra in SPORTS:
+        for i in range(7):
+            day = TODAY + dt.timedelta(days=i)
+            url = f"https://site.web.api.espn.com/apis/site/v2/sports/{path}/scoreboard?region=us&lang=en&dates={day:%Y%m%d}&limit=200{extra}"
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; davidsolar.dev)", "Accept": "application/json", "Accept-Encoding": "identity"})
+                with urllib.request.urlopen(req, timeout=25) as r:
+                    raw = r.read()
+                    body = decode_body(raw, r.headers.get("Content-Encoding", ""), r.headers.get_content_charset()) if decode_body else raw.decode("utf-8")
+                j = json.loads(body)
+            except Exception as e:
+                print("  ESPN", label, day, "failed:", str(e)[:80], file=sys.stderr)
+                continue
+            for e in j.get("events") or []:
+                c = (e.get("competitions") or [{}])[0]
+                teams = [x.get("team", {}).get("displayName", "") for x in c.get("competitors") or []]
+                side = {x.get("homeAway"): x.get("team", {}).get("shortDisplayName") or x.get("team", {}).get("displayName") for x in c.get("competitors") or []}
+                at = dt.datetime.fromisoformat(e["date"].replace("Z", "+00:00"))
+                et = at - dt.timedelta(hours=5)
+                post = ((e.get("season") or {}).get("type") == 3)
+                boston = any(t in BOSTON for t in teams)
+                college = any(any(cname == t or t.startswith(cname + " ") for cname in COLLEGE) for t in teams)
+                tnf = label == "NFL" and et.weekday() == 3
+                prime = label == "NFL" and et.hour >= 19 and et.weekday() in (0, 6)
+                if boston:
+                    d, why = 96, "Boston"
+                elif college:
+                    d, why = 88, "BC" if "Boston College" in " ".join(teams) else "Penn State"
+                elif post and label in ("NFL", "NBA", "NHL", "MLB"):
+                    d, why = 86, "playoffs"
+                elif post and label == "College football":
+                    d, why = 78, "bowl / playoff"
+                elif tnf:
+                    d, why = 82, "Thursday Night Football"
+                elif prime:
+                    d, why = 74, "prime-time NFL"
+                else:
+                    continue
+                tv = [n for b in c.get("broadcasts") or [] for n in b.get("names") or []]
+                name = (e.get("name") or f"{side.get('away')} at {side.get('home')}")
+                key = str(et.date())
+                by_day.setdefault(key, []).append({
+                    "k": "s" + str(e.get("id")), "show": f"{side.get('away')} at {side.get('home')}" if side.get("away") else name,
+                    "ep": label + (" playoffs" if post else ""), "se": "", "at": e["date"], "net": ", ".join(tv[:2]),
+                    "g": ["Sports"], "type": "Sports", "premiere": "", "special": False, "va": 0, "img": "", "o": "", "len": 180,
+                    "sport": True, "fixed": {"d": d, "n": 25 if why != "Boston" else 35}, "why": why,
+                })
+            time.sleep(0.2)
+    print("sports:", sum(len(v) for v in by_day.values()), "games for David over 7 days")
+    return by_day
 
 
 def pull_live():
+    try:
+        sports = pull_sports()
+    except Exception as e:
+        print("sports pull failed:", e, file=sys.stderr)
+        sports = {}
     nights = []
     for i in range(7):
         day = TODAY + dt.timedelta(days=i)
@@ -431,7 +506,8 @@ def pull_live():
         out, seen = [], set()
         for ep in rows:
             show = ep.get("show") or {}
-            if show.get("type") not in KEEP_TYPES or (show.get("language") or "English") != "English":
+            event = bool(EVENTS.search(show.get("name") or "") or EVENTS.search(ep.get("name") or ""))
+            if not event and (show.get("type") not in KEEP_TYPES or (show.get("language") or "English") != "English"):
                 continue
             stamp = ep.get("airstamp") or ""
             try:
@@ -442,9 +518,9 @@ def pull_live():
             num, season = ep.get("number"), ep.get("season")
             premiere = num == 1
             special = ep.get("type") == "significant_special"
-            if not (premiere or special or 19 <= et_hour <= 23):
+            if not event and not (premiere or special or 19 <= et_hour <= 23):
                 continue
-            if show.get("type") == "Talk Show" and not (premiere or special):
+            if not event and show.get("type") == "Talk Show" and not (premiere or special):
                 continue
             key = (show.get("id"), num, season)
             if key in seen:
@@ -461,6 +537,9 @@ def pull_live():
                 "o": re.sub(r"<[^>]+>", "", show.get("summary") or "")[:220],
                 "len": ep.get("runtime") or show.get("runtime") or 0,
             })
+            if event:
+                out[-1].update({"event": True, "fixed": {"d": 90, "n": 90}, "why": "a big night to watch live"})
+        out += sports.get(str(day), [])
         out.sort(key=lambda x: x["at"])
         nights.append({"date": str(day), "shows": out})
     save("live.json", {"updated": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "nights": nights})

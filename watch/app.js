@@ -32,6 +32,7 @@
     liveByKey = {};
     (live ? live.nights : []).forEach(function (n) { n.shows.forEach(function (s) {
       if (liveByKey[s.k]) return;
+      if (s.fixed) { liveByKey[s.k] = { k: s.k, t: s.show, g: s.g || [], kw: [], cr: [], ca: [], r: [], fixed: s.fixed, fwhy: s.why, sport: s.sport }; return; }
       var twin = tvByName[norm(s.show)];
       liveByKey[s.k] = twin ? Object.assign({}, twin, { k: s.k, twin: twin.k })
         : { k: s.k, t: s.show, g: s.g, kw: [], cr: [], ca: [], va: s.va, vc: s.va ? 150 : 0, r: [] };
@@ -48,6 +49,11 @@
   }
   function score(it) {
     if (scored[it.k]) return scored[it.k];
+    if (it.fixed) {   // big events and David's games: set scores, not the taste model
+      var fb = S.together(it.fixed.d, it.fixed.n);
+      return (scored[it.k] = { d: it.fixed.d, n: it.fixed.n, both: it.sport ? Math.max(fb, it.fixed.d - 25) : fb, why: it.fwhy || "", kids: 40, kwhy: "", fam: it.sport ? 30 : 70,
+        lean: S.lean(it.fixed.d, it.fixed.n, ["David", "Natalie"]) });
+    }
     var d = S.match(it, profiles.david, byKey), n = S.match(it, profiles.natalie, byKey);
     // a show you already watch only gets the bump when there's something new to watch: a new season, or tonight's airing
     var own = it.twin || (it.k.charAt(0) === "t" && newSeason(it) ? it.k : null);
@@ -128,7 +134,7 @@
   var KID = { "G": 1, "PG": 1, "TV-Y": 1, "TV-Y7": 1, "TV-Y7-FV": 1, "TV-G": 1, "TV-PG": 1 }, TEEN = { "PG-13": 1, "TV-14": 1 };
   function familyOk(it) {
     if (!it || it.k.charAt(0) === "v") return false;
-    if ((it.kw || []).indexOf("anime") >= 0) return false;
+    if ((it.kw || []).indexOf("anime") >= 0 || (it.lang === "ja" && (it.g || []).indexOf("Animation") >= 0)) return false;
     var km = mark("kids", it.k), kidish = (it.g || []).some(function (g) { return g === "Family" || g === "Kids" || g === "Animation"; }) || km === "love" || km === "like";
     // TV-PG covers grown-up sitcoms too (Seinfeld, Friends): only family/animated shows, or ones the kids already like
     if ((it.cert === "TV-PG" || it.cert === "TV-14") && !kidish) return false;
@@ -437,26 +443,35 @@
       var top = i === 0 ? "Tonight" : i === 1 ? "Tomorrow" : dt.toLocaleDateString("en-US", { weekday: "short" });
       return '<button type="button" class="w-day" data-day="' + i + '" aria-pressed="' + (i === di) + '"><b>' + top + "</b><span>" + dt.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + "</span></button>";
     };
-    var rows = night.shows.map(function (s) { return { s: s, it: liveByKey[s.k] }; }).filter(function (x) { return x.it && !hidden(x.it); });
+    var all = night.shows.map(function (s) { return { s: s, it: liveByKey[s.k] }; }).filter(function (x) { return x.it && !hidden(x.it); });
+    var games = all.filter(function (x) { return x.s.sport; });
+    var rows = all.filter(function (x) { return !x.s.sport; });
     rows.forEach(function (x) { x.v = pick(score(x.it)); });
-    var good = function (x) { return x.v >= 65 || (x.s.premiere && x.v >= 50) || x.s.special && x.v >= 58; };
+    var good = function (x) { return x.s.event || x.v >= 65 || (x.s.premiere && x.v >= 50) || x.s.special && x.v >= 58; };
+    var sportsHtml = (prefs.who === "david" || prefs.who === "both") && games.length ? '<section class="w-games"><h2 class="w-sec">Games for David <small>Boston, BC and Penn State, Thursday nights, playoffs</small></h2><div class="w-live">' +
+      games.sort(function (a, b) { return a.s.at.localeCompare(b.s.at); }).map(function (x) {
+        var s = x.s, t = new Date(s.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+        return '<div class="w-lrow w-game"><div class="w-ltime"><b>' + t + "</b><span>" + esc(s.net || "") + '</span></div><div class="w-lmain"><h3>' + esc(s.show) +
+          ' <span class="w-flag inline g-' + (s.why === "Boston" ? "bos" : "gen") + '">' + esc(s.why) + '</span></h3><p class="w-sub">' + esc(s.ep) + "</p></div></div>";
+      }).join("") + "</div></section>" : "";
     var keep = prefs.all ? rows : rows.filter(good);
     var h = '<div class="w-days">' + days.map(tile).join("") + "</div>" +
       '<p class="w-help">Broadcast and cable on YouTube TV. ' + (prefs.all ? "Everything in prime time." : "Just the shows worth your night.") +
       ' <button type="button" class="w-link" data-all>' + (prefs.all ? "Only good matches" : "Show everything") + '</button> · Games are on <a href="/tonight/">Tonight</a>.</p>';
-    if (!keep.length) return h + '<div class="w-quiet"><b>Nothing on ' + (di === 0 ? "tonight" : "that night") + " looks like your thing.</b><span>Good night for the streaming list.</span>" +
+    if (!keep.length) return h + sportsHtml + '<div class="w-quiet"><b>Nothing ' + (sportsHtml ? "else " : "") + 'on ' + (di === 0 ? "tonight" : "that night") + " looks like your thing.</b><span>Good night for the streaming list.</span>" +
       '<button type="button" data-tab="top">See top picks</button></div>';
     var when = function (s) { return new Date(s.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
-    var tagOf = function (s) { return s.premiere === "series" ? "Series premiere" : s.premiere === "season" ? "Season premiere" : s.special ? "Special" : ""; };
+    var tagOf = function (s) { return s.event ? "Big night" : s.premiere === "series" ? "Series premiere" : s.premiere === "season" ? "Season premiere" : s.special ? "Special" : ""; };
     var thumb = function (x) { var src = x.it.p ? IMG + x.it.p : x.s.img; return src ? '<img alt="" loading="lazy" src="' + esc(src) + '">' : "<span></span>"; };
     var best = keep.slice().sort(function (a, b) { return b.v - a.v; })[0];
     if (best && best.v >= 72) {
       var bs = score(best.it), bt = tagOf(best.s);
-      h += '<article class="w-lbest" data-open="' + best.it.k + '" role="button" tabindex="0"><div class="w-lthumb">' + thumb(best) + "</div><div>" +
+      h += '<article class="w-lbest"' + (best.it.fixed ? "" : ' data-open="' + best.it.k + '" role="button" tabindex="0"') + '><div class="w-lthumb">' + thumb(best) + "</div><div>" +
         '<p class="w-banner-k">Best bet ' + (di === 0 ? "tonight" : "that night") + "</p><h3>" + esc(best.s.show) + (bt ? ' <span class="w-flag inline">' + bt + "</span>" : "") + "</h3>" +
         '<p class="w-sub">' + esc([when(best.s), best.s.net, best.s.se].filter(Boolean).join(" · ")) + "</p>" + bars(bs) +
         (best.s.o || best.it.o ? '<p class="w-blurb">' + esc(best.s.o || best.it.o) + "</p>" : "") + '</div><span class="w-pct ' + tier(best.v) + '">' + best.v + "</span></article>";
     }
+    h += sportsHtml;
     // the rest, by time slot
     var slots = {}, order = [];
     keep.slice().sort(function (a, b) { return a.s.at.localeCompare(b.s.at); }).forEach(function (x) {
@@ -467,7 +482,7 @@
     h += order.map(function (key) {
       return '<section class="w-slot"><h3 class="w-slot-h">' + key + '</h3><div class="w-live">' + slots[key].sort(function (a, b) { return b.v - a.v; }).map(function (x) {
         var s = x.s, t = tagOf(s);
-        return '<div class="w-lrow" data-open="' + x.it.k + '" role="button" tabindex="0"><div class="w-lthumb sm">' + thumb(x) + "</div>" +
+        return '<div class="w-lrow"' + (x.it.fixed ? "" : ' data-open="' + x.it.k + '" role="button" tabindex="0"') + '><div class="w-lthumb sm">' + thumb(x) + "</div>" +
           '<div class="w-lmain"><h3>' + esc(s.show) + (t ? ' <span class="w-flag inline">' + t + "</span>" : "") + "</h3>" +
           '<p class="w-sub"><b class="w-net">' + esc(s.net) + "</b> " + esc([when(s), s.se, s.ep].filter(Boolean).join(" · ")) + "</p>" + bars(score(x.it)) + "</div>" +
           '<span class="w-pct solo ' + tier(x.v) + '">' + x.v + "</span></div>";

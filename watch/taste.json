@@ -168,6 +168,11 @@
     "movie",
     "GoodFellas",
     1990
+   ],
+   [
+    "movie",
+    "Blade Runner",
+    1982
    ]
   ],
   "creators": {
@@ -312,6 +317,11 @@
     "movie",
     "Once Upon a Time... in Hollywood",
     2019
+   ],
+   [
+    "movie",
+    "Blade Runner",
+    1982
    ]
   ],
   "writers": {
