@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-01T03:37:18Z",
+ "updated": "2026-12-01T03:52:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -1249,7 +1249,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.33,
-   "points": 153.98,
+   "points": 167.18,
    "scores": [
     95.18,
     94.64,
@@ -1558,7 +1558,7 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 28.3,
+     "yahoo_actual": 41.5,
      "game": "Mon 8:15 pm",
      "opp": "@ TB",
      "season": {
@@ -3723,7 +3723,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-01T03:37:21Z",
+  "updated": "2026-12-01T03:52:19Z",
   "players": 3046,
   "unmatched": []
  }
