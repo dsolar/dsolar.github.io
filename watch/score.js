@@ -9,7 +9,7 @@
   "use strict";
   var VAL = { love: 2, like: 1, meh: -0.5, no: -1.6, hate: -2.4, seen: 0, up: 0.8, down: -1.1, skip: 0 };
   var SEEN = { love: 1, like: 1, meh: 1, no: 1, hate: 1, seen: 1 };
-  var SPREAD = 2.6;
+  var SPREAD = 3.2;
 
   // how rare each feature is across the catalog: "Comedy" says little, a director or a niche keyword says a lot
   var DF = null, NN = 1;
@@ -78,6 +78,18 @@
     return Math.max(-2.5, Math.min(2.5, s / ws));
   }
 
+  // critics' consensus and the canon, on top of the blend: a clear Rotten Tomatoes verdict either way, and the
+  // all-time greats (top rated by hundreds of thousands on IMDb) get pulled up
+  function consensus(it) {
+    var x = 0, rt = it.rt;
+    if (rt != null) x += rt >= 95 ? 0.9 : rt >= 90 ? 0.6 : rt >= 85 ? 0.3 : rt < 40 ? -1.6 : rt < 60 ? -0.9 : rt < 70 ? -0.3 : 0;
+    if (it.mc != null) x += it.mc >= 85 ? 0.4 : it.mc < 45 ? -0.5 : 0;
+    var iv = it.iv || 0, im = it.im || 0;
+    if (iv >= 150000 && im >= 8.5) x += 0.9; else if (iv >= 100000 && im >= 8.2) x += 0.5;
+    if (iv >= 20000 && im && im < 6) x -= 0.6;
+    return x;
+  }
+
   // {pct, why}  why: the strongest reason, for the card
   function match(it, prof, byKey) {
     var fs = feats(it), sum = 0, wsum = 0, best = null;
@@ -96,9 +108,9 @@
       var v = prof.rated[k]; link += v * 0.8; if (v > 0 && (!linkBest || v > linkBest.v)) linkBest = { v: v, k: k };
     });
     var confidence = Math.min(1, prof.n / 25);
-    var raw = content * 1.15 + Math.max(-2.5, Math.min(3, link * 0.45)) + quality(it) * (0.9 - 0.4 * confidence) * (prof.q || 1) +
+    var raw = content * 1.15 + Math.max(-2.5, Math.min(3, link * 0.45)) + quality(it) * 0.9 * (prof.q || 1) + consensus(it) +
       (prof.bb ? prof.bb * blockbuster(it) : 0);
-    var pct = Math.round(50 + 47 * Math.tanh((raw - 0.55) / SPREAD));
+    var pct = Math.round(50 + 47 * Math.tanh((raw - 1.2) / SPREAD));
     var why = "";
     if (linkBest && byKey[linkBest.k]) why = (linkBest.v >= 2 ? "because you loved " : "because you liked ") + byKey[linkBest.k].t;
     else if (best) why = best.f.replace(/^(g|kw|cr|wr|ca|lang):/, function (m, t) { return { g: "", kw: "", cr: "from ", wr: "written by ", ca: "with ", lang: "language: " }[t]; });

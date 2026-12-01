@@ -327,6 +327,14 @@
       return it.k.charAt(0) !== "v" && !kidsOnly(it) && people.some(function (p) { return mark(p, it.k) === "up"; }) && (it.s || []).some(function (c) { return on.indexOf(c) >= 0; });
     }).sort(by(function (it) { return pick(score(it)); }));
     h += row("Your watchlist", "", take(wl));
+    // all-time greats: the canon, widely seen and top rated, that nobody here has watched yet
+    if (!FAM()) {
+      var canon = loose.filter(function (it) {
+        var tv = it.k.charAt(0) === "t";
+        return (it.iv || 0) >= (tv ? 120000 : 400000) && (it.im || 0) >= (tv ? 8.5 : 8.1) && pick(score(it)) >= 66;
+      }).sort(by(function (it) { return (it.im || 0) * 10 + pick(score(it)) / 4; }));
+      h += row("All-time greats you haven't seen", "the canon: top rated on IMDb by hundreds of thousands", take(canon));
+    }
     // because you loved ... (two loved titles, rotating daily)
     var loved = Object.keys(byKey).filter(function (k) {
       var it = byKey[k]; return it && it.k.charAt(0) !== "v" && (!kind || k.charAt(0) === kind) && people.every(function (p) { return mark(p, k) === "love"; });
