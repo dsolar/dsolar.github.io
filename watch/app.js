@@ -128,6 +128,10 @@
   var KID = { "G": 1, "PG": 1, "TV-Y": 1, "TV-Y7": 1, "TV-Y7-FV": 1, "TV-G": 1, "TV-PG": 1 }, TEEN = { "PG-13": 1, "TV-14": 1 };
   function familyOk(it) {
     if (!it || it.k.charAt(0) === "v") return false;
+    if ((it.kw || []).indexOf("anime") >= 0) return false;
+    var km = mark("kids", it.k), kidish = (it.g || []).some(function (g) { return g === "Family" || g === "Kids" || g === "Animation"; }) || km === "love" || km === "like";
+    // TV-PG covers grown-up sitcoms too (Seinfeld, Friends): only family/animated shows, or ones the kids already like
+    if ((it.cert === "TV-PG" || it.cert === "TV-14") && !kidish) return false;
     if (it.cert) return !!(KID[it.cert] || (prefs.pg13 && TEEN[it.cert]));
     return (it.g || []).some(function (g) { return g === "Family" || g === "Kids"; }) && (it.kw || []).indexOf("anime") < 0;
   }
@@ -136,7 +140,21 @@
   function kidsOnly(it) {
     var g = it.g || [];
     if (g.indexOf("Family") >= 0 || g.indexOf("Kids") >= 0) return true;
-    return g.indexOf("Animation") >= 0 && (!!KIDS_ANIM[it.cert] || (!it.cert && it.k.charAt(0) === "m"));
+    if (g.indexOf("Animation") >= 0 && (!!KIDS_ANIM[it.cert] || (!it.cert && it.k.charAt(0) === "m"))) return true;
+    // a title the kids love, or another film in one of their franchises (Harry Potter isn't tagged Family)
+    if (it.cert !== "R" && it.cert !== "TV-MA" && it.cert !== "NC-17") {
+      var m = mark("kids", it.k);
+      if (m === "love" || m === "like" || (it.col && kidCols()[it.col])) return true;
+    }
+    return false;
+  }
+  var kidColsCache = null, kidColsKey = "";
+  function kidCols() {
+    var r = (ratings.kids || {}), key = Object.keys(r).length + ":" + Object.keys(eff("kids")).length;
+    if (kidColsCache && kidColsKey === key) return kidColsCache;
+    kidColsCache = {}; kidColsKey = key;
+    Object.keys(eff("kids")).forEach(function (k) { var m = mark("kids", k), it = byKey[k]; if (it && it.col && (m === "love" || m === "like")) kidColsCache[it.col] = 1; });
+    return kidColsCache;
   }
   var tier = function (v) { return v >= 80 ? "hi" : v >= 65 ? "ok" : v >= 50 ? "mid" : "lo"; };
   var WORDS = { love: "Loved it", like: "Liked it", meh: "Meh", no: "Disliked it", hate: "Hated it", up: "Wants to watch", down: "Passed", skip: "Hasn't seen" };
