@@ -172,7 +172,7 @@
     var out = [];
     if (it.im) out.push('<span class="sc-imdb">IMDb ' + it.im.toFixed(1) + (long && it.iv ? " <small>(" + (it.iv >= 1000 ? Math.round(it.iv / 1000) + "k" : it.iv) + ")</small>" : "") + "</span>");
     if (it.rt != null) out.push('<span class="sc-rt' + (it.rt >= 60 ? "" : " rot") + '">' + (it.rt >= 60 ? "🍅" : "🤢") + " " + it.rt + "%</span>");
-    if (long && it.mc != null) out.push('<span class="sc-mc">Metacritic ' + it.mc + "</span>");
+    if (it.mc != null && (long || it.rt == null)) out.push('<span class="sc-mc' + (it.mc >= 61 ? " mc-good" : it.mc >= 40 ? " mc-mid" : " mc-bad") + '">' + (long ? "Metacritic " : "MC ") + it.mc + "</span>");
     if ((!out.length || long) && it.va) out.push('<span class="sc-tmdb">TMDB ' + it.va + "</span>");
     return out.length ? '<p class="w-scores">' + out.join("") + "</p>" : "";
   }
