@@ -1,5 +1,5 @@
 {
- "_about": "What to Watch's starting tastes, from what David told Claude on Dec. 1, 2026. Edit freely. Titles are [type, title, year] (type 'movie' or 'tv'), looked up on TMDB at each pull. 'creators' and 'keywords' nudge every title with that director/creator or TMDB keyword (+ likes it, - doesn't). 'quality' scales how much critics' and audiences' ratings count (1 is normal). Ratings made on the page win over anything here.",
+ "_about": "What to Watch's starting tastes, from what David told Claude on Dec. 1, 2026. Edit freely. Titles are [type, title, year] (type 'movie' or 'tv'), looked up on TMDB at each pull. 'creators', 'genres' and 'keywords' nudge every title with that director/creator or TMDB keyword (+ likes it, - doesn't). 'quality' scales how much critics' and audiences' ratings count (1 is normal). Ratings made on the page win over anything here.",
  "both": {
   "love": [
    [
@@ -61,7 +61,9 @@
   "creators": {
    "Wes Anderson": 0.6,
    "Chuck Lorre": -1.6,
-   "Steven Molaro": -1.2
+   "Steven Molaro": -1.2,
+   "Ari Aster": 1.0,
+   "Zach Cregger": 1.0
   },
   "quality": 2.2
  },
@@ -91,7 +93,13 @@
   "creators": {
    "Quentin Tarantino": 1.4,
    "David Fincher": 1.4,
-   "Denis Villeneuve": 1.4
+   "Denis Villeneuve": 1.4,
+   "Martin McDonagh": 1.4,
+   "Joel Coen": 1.4,
+   "Ethan Coen": 1.4
+  },
+  "genres": {
+   "Science Fiction": 0.8
   }
  },
  "natalie": {
@@ -113,14 +121,20 @@
    ]
   ],
   "creators": {
-   "Sofia Coppola": 1.4
+   "Sofia Coppola": 1.4,
+   "Martin McDonagh": 0.6,
+   "Joel Coen": 0.6,
+   "Ethan Coen": 0.6
   },
   "keywords": {
-   "violence": -1.2,
-   "gore": -1.4,
-   "torture": -1.2,
-   "graphic violence": -1.2,
+   "violence": -0.5,
+   "gore": -0.3,
+   "torture": -0.8,
+   "graphic violence": -0.6,
    "musical": -1.5
+  },
+  "genres": {
+   "Horror": 0.9
   }
  }
 }

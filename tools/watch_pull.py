@@ -279,6 +279,7 @@ def pull_catalog():
     seeds = seed_ids()
     fav, tastes = taste()
     wanted.update(fav)
+    favkeys = {("m" if k == "movie" else "t") + str(i) for k, i in fav}
     seedkeys = {("m" if k == "movie" else "t") + str(i) for k, i in seeds}
     wanted.update(seeds)
     print("details to fetch:", len(wanted))
@@ -296,7 +297,9 @@ def pull_catalog():
                 continue
             if it["k"] in seedkeys:
                 it["seed"] = 1
-            if it["s"] or it.get("seed"):
+            if it["k"] in favkeys:
+                it["fav"] = 1
+            if it["s"] or it.get("seed") or it.get("fav"):
                 items.append(it)
     if fails > len(wanted) * 0.2:
         raise SystemExit(f"Too many TMDB failures ({fails} of {len(wanted)}); keeping last week's catalog.")

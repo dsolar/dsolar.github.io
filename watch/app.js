@@ -4,19 +4,19 @@
   "use strict";
   var S = window.WatchScore;
   var NAMES = { david: "David", natalie: "Natalie" };
-  var IMG = "https://image.tmdb.org/t/p/w185";
+  var IMG = "https://image.tmdb.org/t/p/w342", IMG_BIG = "https://image.tmdb.org/t/p/w500";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var read = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   var write = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
 
-  var prefs = Object.assign({ rater: "david", who: "both", tab: "movie", svc: null, fresh: false, genre: "", maxMin: 0, all: false, day: 0 }, read("wtw-prefs", {}));
+  var prefs = Object.assign({ rater: "david", who: "both", tab: "top", kind: "", svc: null, fresh: false, genre: "", maxMin: 0, all: false, day: 0 }, read("wtw-prefs2", {}));
   var cat = null, live = null, taste = null, byKey = {}, liveByKey = {};
   var ratings = read("wtw-cache", { david: {}, natalie: {} });
   var status = "loading";          // loading | out (signed out) | denied | ok | offline
   var profiles = null, scored = {}, shown = 30;
   var view = document.getElementById("view");
 
-  function savePrefs() { write("wtw-prefs", prefs); }
+  function savePrefs() { write("wtw-prefs2", prefs); }
 
   /* ---------------- data ---------------- */
   function getJSON(u) { return fetch(u + "?v=" + Date.now().toString(36).slice(0, -3)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -48,7 +48,8 @@
   function score(it) {
     if (scored[it.k]) return scored[it.k];
     var d = S.match(it, profiles.david, byKey), n = S.match(it, profiles.natalie, byKey);
-    var own = it.twin || (it.k.charAt(0) === "t" ? it.k : null);
+    // a show you already watch only gets the bump when there's something new to watch: a new season, or tonight's airing
+    var own = it.twin || (it.k.charAt(0) === "t" && newSeason(it) ? it.k : null);
     [["david", d], ["natalie", n]].forEach(function (x) {
       var m = own ? mark(x[0], own) : "";
       if (m === "love") { x[1].pct = Math.max(x[1].pct, 92); x[1].why = "a show you watch"; }
@@ -62,12 +63,15 @@
   function pick(sc) { return prefs.who === "both" ? sc.both : sc[prefs.who.charAt(0)]; }
 
   function mark(person, k) { return (ratings[person] || {})[k] || (taste && taste[person] && taste[person].ratings[k]) || ""; }
-  function hidden(it) {
+  // out of the lists: anything either person in view has seen (or passed on). New seasons and live airings of shows
+  // you've seen still count, but only in their own rows (opt.again).
+  function hidden(it, opt) {
     var people = prefs.who === "both" ? ["david", "natalie"] : [prefs.who];
     var keys = [it.k].concat(it.twin ? [it.twin] : []);
-    var seenAll = !it.twin && !newSeason(it) && people.every(function (p) { return S.SEEN[mark(p, it.k)]; });
     var nope = people.some(function (p) { return keys.some(function (k) { return mark(p, k) === "down"; }); });
-    return seenAll || nope;
+    if (nope) return true;
+    if (it.twin || (opt && opt.again)) return false;
+    return people.some(function (p) { return S.SEEN[mark(p, it.k)]; });
   }
 
   /* ---------------- ratings (the shared box) ---------------- */
@@ -86,10 +90,10 @@
       }).catch(function (e) { status = /just for/i.test(e.message) ? "denied" : "offline"; });
     });
   }
-  function rate(k, r) {
-    var p = prefs.rater, cur = mark(p, k), next = cur === r ? "" : r;
+  function rate(k, r, who) {
+    var p = who || prefs.rater, cur = (ratings[p] || {})[k] || "", next = cur === r ? "" : r;
     if (next) ratings[p][k] = next; else delete ratings[p][k];
-    write("wtw-cache", ratings); rescore(); draw();
+    write("wtw-cache", ratings); rescore(); draw(); if (sheetKey) openSheet(sheetKey);
     if (status !== "ok") { window.DSAccount && window.DSAccount.toast(status === "out" ? "Sign in to save ratings." : "Saved on this device only for now."); return; }
     window.DSAccount.cloud().then(function (c) { return c.rpc("watch_rate", { p_person: p, p_key: k, p_r: next }); }).then(function (r) {
       if (r && r.ratings) { ratings = { david: r.ratings.david || {}, natalie: r.ratings.natalie || {} }; write("wtw-cache", ratings); }
@@ -97,6 +101,7 @@
   }
 
   /* ---------------- pieces ---------------- */
+  var sheetKey = null;
   var svcName = function (c) { var s = (cat ? cat.services : []).find(function (x) { return x.code === c; }); return s ? s.name : c; };
   var owned = function () { return (cat ? cat.services : []).filter(function (s) { return s.own; }).map(function (s) { return s.code; }); };
   function chosen() { var o = owned(); return (prefs.svc || o).filter(function (c) { return o.indexOf(c) >= 0; }); }
@@ -113,115 +118,156 @@
     var released = it.rd && it.rd >= new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10) && it.rd <= cat.updated;
     return fresh || released;
   }
+  var tier = function (v) { return v >= 80 ? "hi" : v >= 65 ? "ok" : v >= 50 ? "mid" : "lo"; };
+  var WORDS = { love: "Loved it", like: "Liked it", meh: "Meh", no: "Nope", up: "Wants to watch", down: "Passed", skip: "Hasn't seen" };
+  var SEEN_SET = [["love", "❤ Loved"], ["like", "👍 Liked"], ["meh", "😐 Meh"], ["no", "👎 Nope"]];
+  var UNSEEN_SET = [["up", "+ Want to watch"], ["down", "✕ Not for me"]];
 
-  function meter(v) {
-    var cls = v >= 80 ? "hi" : v >= 65 ? "ok" : v >= 50 ? "mid" : "lo";
-    return '<span class="w-pct ' + cls + '">' + v + "<small>%</small></span>";
+  function svcBadges(it, max) {
+    var on = owned(), list = (it.s || []).slice().sort(function (a, b) { return (on.indexOf(b) >= 0) - (on.indexOf(a) >= 0); });
+    var extra = list.length > max ? '<span class="w-svc">+' + (list.length - max) + "</span>" : "";
+    return list.slice(0, max).map(function (c) { return '<span class="w-svc s-' + c + '">' + esc(svcName(c)) + "</span>"; }).join("") + extra;
   }
-  function otherMark(it) {
-    var o = prefs.rater === "david" ? "natalie" : "david", m = mark(o, it.k);
-    var words = { love: "loved it", like: "liked it", meh: "thought it was meh", no: "didn't like it", up: "wants to watch", down: "passed", skip: "" };
-    return m && words[m] ? '<span class="w-other">' + NAMES[o] + " " + words[m] + "</span>" : "";
+  function bars(sc) {
+    return '<p class="w-bars"><span class="b-d">David ' + sc.d + '</span><span class="b-n">Natalie ' + sc.n + "</span></p>";
   }
-  function buttons(it, starter) {
-    var m = mark(prefs.rater, it.k);
-    var set = starter
-      ? [["love", "Love"], ["like", "Liked"], ["meh", "Meh"], ["no", "No"], ["skip", "Haven't seen"]]
-      : [["love", "❤ Loved"], ["like", "👍 Liked"], ["meh", "😐 Meh"], ["no", "👎 Nope"], ["up", "+ Want"], ["down", "✕ Pass"]];
-    return '<div class="w-rate" role="group" aria-label="' + NAMES[prefs.rater] + "'s rating\">" + set.map(function (b) {
-      return '<button type="button" data-k="' + it.k + '" data-r="' + b[0] + '" aria-pressed="' + (m === b[0]) + '">' + b[1] + "</button>";
-    }).join("") + "</div>";
+  function badge(it) {
+    if (newSeason(it)) return '<span class="w-flag">New season</span>';
+    if (isNew(it)) return '<span class="w-flag">New</span>';
+    return "";
   }
+  function marks(it) {
+    var out = ["david", "natalie"].map(function (p) { var m = mark(p, it.k); return m && WORDS[m] ? NAMES[p].charAt(0) + ": " + WORDS[m] : ""; }).filter(Boolean);
+    return out.length ? '<p class="w-marks">' + esc(out.join(" · ")) + "</p>" : "";
+  }
+
+  // the poster card: tap anywhere to open the detail sheet
   function card(it, opts) {
     opts = opts || {};
     var sc = score(it), v = pick(sc);
-    var svc = (it.s || []).map(function (c) { return '<span class="w-svc s-' + c + '">' + esc(svcName(c)) + "</span>"; }).join("");
-    var sub = [it.y, it.len, it.va ? "★ " + it.va : ""].filter(Boolean).join(" · ");
-    return '<article class="w-card">' +
-      (it.p ? '<img class="w-poster" loading="lazy" alt="" src="' + IMG + esc(it.p) + '">' : '<div class="w-poster w-noimg">' + esc(it.t) + "</div>") +
-      '<div class="w-body">' +
-        '<div class="w-top"><div><h3>' + esc(it.t) + (opts.starter ? "" : newSeason(it) ? ' <span class="w-new">New season</span>' : isNew(it) ? ' <span class="w-new">New</span>' : "") + "</h3>" +
-          '<p class="w-sub">' + esc(sub) + "</p></div>" + (opts.starter ? "" : meter(v)) + "</div>" +
-        (opts.starter ? "" : '<p class="w-who">David ' + sc.d + " · Natalie " + sc.n + (sc.lean ? ' <span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "") + "</p>") +
-        (svc ? '<div class="w-svcs">' + svc + "</div>" : "") +
-        (sc.why && !opts.starter ? '<p class="w-why">Why: ' + esc(sc.why) + "</p>" : "") +
-        '<p class="w-o">' + esc(it.o) + "</p>" +
-        buttons(it, opts.starter) + otherMark(it) +
+    var lean = sc.lean ? '<span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "";
+    return '<article class="w-card' + (opts.big ? " big" : "") + '" data-open="' + it.k + '" tabindex="0" role="button" aria-label="' + esc(it.t) + '">' +
+      '<div class="w-art">' + (it.p ? '<img loading="lazy" alt="" src="' + IMG + esc(it.p) + '">' : '<span class="w-noimg">' + esc(it.t) + "</span>") +
+        (opts.starter ? "" : '<span class="w-pct ' + tier(v) + '">' + v + "</span>") + badge(it) + "</div>" +
+      '<div class="w-info"><h3>' + esc(it.t) + "</h3>" +
+        '<p class="w-sub">' + esc([it.y, it.k.charAt(0) === "m" ? it.len : it.len || "TV"].filter(Boolean).join(" · ")) + "</p>" +
+        (opts.starter ? "" : bars(sc) + (lean || sc.why ? '<p class="w-why">' + lean + (sc.why ? "<span>" + esc(sc.why) + "</span>" : "") + "</p>" : "")) +
+        (opts.big && it.o ? '<p class="w-blurb">' + esc(it.o) + "</p>" : "") +
+        (opts.starter ? starterButtons(it) : '<div class="w-svcs">' + svcBadges(it, opts.big ? 4 : 2) + "</div>" + marks(it)) +
       "</div></article>";
   }
+  function starterButtons(it) {
+    var m = (ratings[prefs.rater] || {})[it.k] || mark(prefs.rater, it.k);
+    return '<div class="w-rate">' + [["love", "Love"], ["like", "Liked"], ["meh", "Meh"], ["no", "No"], ["skip", "Not seen"]].map(function (b) {
+      return '<button type="button" data-k="' + it.k + '" data-r="' + b[0] + '" aria-pressed="' + (m === b[0]) + '">' + b[1] + "</button>";
+    }).join("") + "</div>";
+  }
+  function row(title, sub, items, opts) {
+    if (!items.length) return "";
+    return '<section class="w-row"><h2 class="w-sec">' + title + (sub ? " <small>" + sub + "</small>" : "") + '</h2><div class="w-scroll">' +
+      items.map(function (it) { return card(it, opts); }).join("") + "</div></section>";
+  }
+  function grid(items) { return '<div class="w-grid">' + items.map(function (it) { return card(it); }).join("") + "</div>"; }
 
-  /* ---------------- views ---------------- */
-  function controls() {
-    var o = owned(), on = chosen();
-    var genres = {};
-    (cat ? cat.items : []).forEach(function (it) { if (it.k.charAt(0) === prefs.tab.charAt(0)) (it.g || []).forEach(function (g) { genres[g] = 1; }); });
-    return '<div class="w-ctl">' +
-      '<div class="w-chips">' + o.map(function (c) { return '<button type="button" data-svc="' + c + '" aria-pressed="' + (on.indexOf(c) >= 0) + '">' + esc(svcName(c)) + "</button>"; }).join("") + "</div>" +
-      '<div class="w-filt">' +
-        '<label><input type="checkbox" data-f="fresh"' + (prefs.fresh ? " checked" : "") + "> New this week</label>" +
-        '<select data-f="genre" aria-label="Genre"><option value="">Any genre</option>' + Object.keys(genres).sort().map(function (g) { return "<option" + (prefs.genre === g ? " selected" : "") + ">" + esc(g) + "</option>"; }).join("") + "</select>" +
-        (prefs.tab === "movie" ? '<select data-f="maxMin" aria-label="Length"><option value="0">Any length</option><option value="120"' + (prefs.maxMin == 120 ? " selected" : "") + '>Under 2 hours</option><option value="100"' + (prefs.maxMin == 100 ? " selected" : "") + ">Under 1:40</option></select>" : "") +
+  /* ---------------- lists ---------------- */
+  function pool(kind, opt) {
+    opt = opt || {};
+    var on = chosen();
+    return cat.items.filter(function (it) {
+      var k = it.k.charAt(0);
+      if ((kind && k !== kind) || hidden(it, opt)) return false;
+      if (!(it.s || []).some(function (c) { return on.indexOf(c) >= 0; })) return false;
+      if (!opt.loose) {
+        if (prefs.fresh && !isNew(it) && !newSeason(it)) return false;
+        if (prefs.genre && (it.g || []).indexOf(prefs.genre) < 0) return false;
+        if (prefs.maxMin && k === "m" && (!it.min || it.min > prefs.maxMin)) return false;
+      }
+      return true;
+    });
+  }
+  // remakes and same-name versions: keep the better match (the list is sorted best first)
+  function dedupe(list) {
+    var seen = {};
+    return list.filter(function (it) { var n = norm(it.t) + it.k.charAt(0); if (seen[n]) return false; seen[n] = 1; return true; });
+  }
+  var by = function (f) { return function (a, b) { return f(b) - f(a) || b.vc - a.vc; }; };
+
+  function filters(kind) {
+    var o = owned(), on = chosen(), genres = {};
+    cat.items.forEach(function (it) { if (!kind || it.k.charAt(0) === kind) (it.g || []).forEach(function (g) { genres[g] = 1; }); });
+    return '<div class="w-ctl"><div class="w-chips">' + o.map(function (c) { return '<button type="button" data-svc="' + c + '" aria-pressed="' + (on.indexOf(c) >= 0) + '">' + esc(svcName(c)) + "</button>"; }).join("") + "</div>" +
+      '<div class="w-filt"><label><input type="checkbox" data-f="fresh"' + (prefs.fresh ? " checked" : "") + "> New only</label>" +
+      '<select data-f="genre" aria-label="Genre"><option value="">Any genre</option>' + Object.keys(genres).sort().map(function (g) { return "<option" + (prefs.genre === g ? " selected" : "") + ">" + esc(g) + "</option>"; }).join("") + "</select>" +
+      (kind !== "t" ? '<select data-f="maxMin" aria-label="Length"><option value="0">Any length</option><option value="120"' + (prefs.maxMin == 120 ? " selected" : "") + '>Movies under 2 hrs</option><option value="100"' + (prefs.maxMin == 100 ? " selected" : "") + ">Movies under 1:40</option></select>" : "") +
       "</div></div>";
   }
 
-  function listFor(kind) {
-    var on = chosen();
-    return cat.items.filter(function (it) {
-      if (it.k.charAt(0) !== kind || hidden(it)) return false;
-      if (!(it.s || []).some(function (c) { return on.indexOf(c) >= 0; })) return false;
-      if (prefs.fresh && !isNew(it)) return false;
-      if (prefs.genre && (it.g || []).indexOf(prefs.genre) < 0) return false;
-      if (prefs.maxMin && kind === "m" && (!it.min || it.min > prefs.maxMin)) return false;
-      return true;
-    }).sort(function (a, b) { return pick(score(b)) - pick(score(a)) || b.vc - a.vc; });
+  function drawTop() {
+    var kind = prefs.kind;
+    var list = dedupe(pool(kind).sort(by(function (it) { return pick(score(it)); })));
+    var used = {};
+    var hero = list.slice(0, 4); hero.forEach(function (it) { used[it.k] = 1; });
+    var rest = list.filter(function (it) { return !used[it.k]; });
+    var h = '<div class="w-kind w-chips">' + [["", "Movies & TV"], ["m", "Movies"], ["t", "TV"]].map(function (x) {
+      return '<button type="button" data-kind="' + x[0] + '" aria-pressed="' + (kind === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    if (!hero.length) return h + '<p class="w-empty">Nothing left on your services at the moment. Rate more, or loosen the filters.</p>';
+    h += '<h2 class="w-sec">' + (prefs.who === "both" ? "Best bets for the two of you" : "Best bets for " + NAMES[prefs.who]) + "</h2>";
+    h += '<div class="w-hero">' + hero.map(function (it) { return card(it, { big: true }); }).join("") + "</div>";
+    var page = rest.slice(0, shown - 4);
+    page.forEach(function (it) { used[it.k] = 1; });
+    h += grid(page);
+    if (rest.length > page.length) h += '<button type="button" class="w-more" data-more>More picks</button>';
+    // the nights on your own, then new seasons, then what's new
+    if (prefs.who === "both") {
+      var loose = pool(kind, { loose: true }).filter(function (it) { return !used[it.k]; });
+      var dav = loose.filter(function (it) { var s = score(it); return s.d - s.n >= 12; }).sort(by(function (it) { return score(it).d; })).slice(0, 12);
+      var nat = loose.filter(function (it) { var s = score(it); return s.n - s.d >= 12; }).sort(by(function (it) { return score(it).n; })).slice(0, 12);
+      h += row("Leans David", "for a night on your own", dav) + row("Leans Natalie", "for a night on her own", nat);
+    }
+    var seasons = pool("t", { loose: true, again: true }).filter(function (it) {
+      return newSeason(it) && !used[it.k] && ["david", "natalie"].some(function (p) { var m = mark(p, it.k); return m === "love" || m === "like" || m === "up"; });
+    });
+    h += row("New seasons of your shows", "", seasons.slice(0, 12));
+    var fresh = pool(kind, { loose: true }).filter(function (it) { return isNew(it) && !used[it.k] && pick(score(it)) >= 55; }).sort(by(function (it) { return pick(score(it)); }));
+    h += row("New on your services", "this week, the ones worth a look", fresh.slice(0, 12));
+    return h;
   }
 
   function drawBrowse(kind) {
-    var list = listFor(kind);
-    var mine = kind === "t" && !prefs.fresh ? list.filter(function (it) {
-      return newSeason(it) && ["david", "natalie"].some(function (p) { var m = mark(p, it.k); return m === "love" || m === "like" || m === "up"; });
-    }).slice(0, 10) : [];
-    var used = {}; mine.forEach(function (it) { used[it.k] = 1; });
-    var fresh = prefs.fresh ? [] : list.filter(function (it) { return isNew(it) && !used[it.k]; }).slice(0, 10);
-    fresh.forEach(function (it) { used[it.k] = 1; });
-    list = list.filter(function (it) { return !used[it.k]; });
-    var h = controls();
-    if (mine.length) h += '<h2 class="w-sec">New seasons of your shows</h2><div class="w-strip">' + mine.map(function (it) { return card(it); }).join("") + "</div>";
-    if (fresh.length) h += '<h2 class="w-sec">New this week <small>on your services</small></h2><div class="w-strip">' + fresh.map(function (it) { return card(it); }).join("") + "</div>";
-    h += '<h2 class="w-sec">Best bets <small>' + list.length + " " + (kind === "m" ? "movies" : "shows") + "</small></h2>";
-    h += list.length ? '<div class="w-grid">' + list.slice(0, shown).map(function (it) { return card(it); }).join("") + "</div>" : '<p class="w-empty">Nothing matches those filters.</p>';
-    if (list.length > shown) h += '<button type="button" class="w-more" data-more>Show more</button>';
-    return h;
+    var list = dedupe(pool(kind).sort(by(function (it) { return pick(score(it)); })));
+    return filters(kind) + '<h2 class="w-sec">' + list.length + " " + (kind === "m" ? "movies" : "shows") + " <small>best match first</small></h2>" +
+      (list.length ? grid(list.slice(0, shown)) : '<p class="w-empty">Nothing matches those filters.</p>') +
+      (list.length > shown ? '<button type="button" class="w-more" data-more>Show more</button>' : "");
   }
 
   function drawWatchlist() {
     var list = Object.keys(byKey).map(function (k) { return byKey[k]; }).filter(function (it) {
-      return (mark("david", it.k) === "up" || mark("natalie", it.k) === "up") && it.k.charAt(0) !== "v";
-    }).sort(function (a, b) { return pick(score(b)) - pick(score(a)); });
-    return '<h2 class="w-sec">Watchlist <small>anything either of you marked + Want</small></h2>' +
-      (list.length ? '<div class="w-grid">' + list.map(function (it) { return card(it); }).join("") + "</div>" : '<p class="w-empty">Tap + Want on anything you\'d like to get to, and it lands here.</p>');
+      return it.k.charAt(0) !== "v" && (mark("david", it.k) === "up" || mark("natalie", it.k) === "up");
+    }).sort(by(function (it) { return pick(score(it)); }));
+    return '<h2 class="w-sec">Watchlist <small>anything either of you wants to watch</small></h2>' +
+      (list.length ? grid(list) : '<p class="w-empty">Open any title and tap "Want to watch," and it lands here.</p>');
   }
 
   function drawWorth() {
     var o = owned();
-    var extra = cat.services.filter(function (s) { return !s.own; });
-    return extra.map(function (s) {
+    return cat.services.filter(function (s) { return !s.own; }).map(function (s) {
       var list = cat.items.filter(function (it) {
         return (it.s || []).indexOf(s.code) >= 0 && !(it.s || []).some(function (c) { return o.indexOf(c) >= 0; }) && !hidden(it);
-      }).sort(function (a, b) { return pick(score(b)) - pick(score(a)); });
+      }).sort(by(function (it) { return pick(score(it)); }));
       var great = list.filter(function (it) { return pick(score(it)) >= 80; });
-      var verdict = great.length >= 5 ? "Probably worth a month: " + great.length + " titles you'd both rate 80 or better."
+      var verdict = great.length >= 5 ? "Probably worth a month: " + great.length + " titles you'd score 80 or better."
         : great.length ? "Not yet: " + great.length + " strong pick" + (great.length > 1 ? "s" : "") + ". Wait for a few more." : "Not yet: nothing here scores 80 or better for you.";
-      return '<h2 class="w-sec">Worth adding ' + esc(s.name) + "?</h2><p class=\"w-verdict\">" + esc(verdict) + "</p>" +
-        '<div class="w-grid">' + list.slice(0, 12).map(function (it) { return card(it); }).join("") + "</div>";
+      return '<h2 class="w-sec">Worth adding ' + esc(s.name) + '?</h2><p class="w-verdict">' + esc(verdict) + "</p>" + grid(list.slice(0, 12));
     }).join("");
   }
 
   function drawStarter() {
     var list = cat.items.filter(function (it) { return it.seed; }).sort(function (a, b) { return a.k.charAt(0) === b.k.charAt(0) ? b.vc - a.vc : a.k < b.k ? -1 : 1; });
     var done = list.filter(function (it) { return mark(prefs.rater, it.k); }).length;
-    return '<h2 class="w-sec">Starter list <small>' + NAMES[prefs.rater] + ": " + done + " of " + list.length + " rated</small></h2>" +
-      '<p class="w-help">Rate what you\'ve seen; "Haven\'t seen" is fine and doesn\'t count against anything. Switch "Rating as" at the top and hand it over when you\'re done.</p>' +
+    return '<div class="w-seg" role="group" aria-label="Rating as">Rating as ' + ["david", "natalie"].map(function (p) {
+        return '<button type="button" data-rater="' + p + '" aria-pressed="' + (prefs.rater === p) + '">' + NAMES[p] + "</button>"; }).join("") + "</div>" +
+      '<h2 class="w-sec">Starter list <small>' + NAMES[prefs.rater] + ": " + done + " of " + list.length + " rated</small></h2>" +
+      '<p class="w-help">Rate what you\'ve seen. "Not seen" is fine. Switch to the other person and hand it over when you\'re done.</p>' +
       '<div class="w-grid">' + list.map(function (it) { return card(it, { starter: true }); }).join("") + "</div>";
   }
 
@@ -236,37 +282,60 @@
     keep.sort(function (a, b) { return prefs.all ? a.s.at.localeCompare(b.s.at) : b.v - a.v; });
     var h = '<div class="w-chips">' + days.map(function (d, i) { return '<button type="button" data-day="' + i + '" aria-pressed="' + (i === di) + '">' + label(d.date, i) + "</button>"; }).join("") + "</div>" +
       '<p class="w-help">Broadcast and cable on YouTube TV. ' + (prefs.all ? "Everything in prime time, by time." : "Just the ones worth your night, best first.") +
-      ' <button type="button" class="w-link" data-all>' + (prefs.all ? "Show only good matches" : "Show everything") + "</button> · Games are on <a href=\"/tonight/\">Tonight</a>.</p>";
+      ' <button type="button" class="w-link" data-all>' + (prefs.all ? "Show only good matches" : "Show everything") + '</button> · Games are on <a href="/tonight/">Tonight</a>.</p>';
     if (!keep.length) return h + '<p class="w-empty">Nothing on ' + (di === 0 ? "tonight" : "that night") + " looks like your thing. Good night for the streaming list.</p>";
     return h + '<div class="w-live">' + keep.map(function (x) {
       var s = x.s, sc = score(x.it), t = new Date(s.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
       var tag = s.premiere === "series" ? "Series premiere" : s.premiere === "season" ? "Season premiere" : s.special ? "Special" : "";
-      return '<div class="w-lrow"><div class="w-ltime"><b>' + t + "</b><span>" + esc(s.net) + "</span></div>" +
-        '<div class="w-lmain"><h3>' + esc(s.show) + (tag ? ' <span class="w-new">' + tag + "</span>" : "") + "</h3>" +
-        '<p class="w-sub">' + esc([s.se, s.ep].filter(Boolean).join(": ")) + "</p>" +
-        '<p class="w-who">David ' + sc.d + " · Natalie " + sc.n + (sc.lean ? ' <span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "") + "</p>" +
-        buttons(x.it) + "</div>" + meter(x.v) + "</div>";
+      return '<div class="w-lrow" data-open="' + x.it.k + '" role="button" tabindex="0"><div class="w-ltime"><b>' + t + "</b><span>" + esc(s.net) + "</span></div>" +
+        '<div class="w-lmain"><h3>' + esc(s.show) + (tag ? ' <span class="w-flag inline">' + tag + "</span>" : "") + "</h3>" +
+        '<p class="w-sub">' + esc([s.se, s.ep].filter(Boolean).join(": ")) + "</p>" + bars(sc) + "</div>" +
+        '<span class="w-pct solo ' + tier(x.v) + '">' + x.v + "</span></div>";
     }).join("") + "</div>";
   }
 
+  /* ---------------- the detail sheet ---------------- */
+  var sheet = document.getElementById("w-sheet");
+  function openSheet(k) {
+    var it = byKey[k]; if (!it) return;
+    sheetKey = k;
+    var sc = score(it), liveRow = k.charAt(0) === "v";
+    var facts = [it.y, it.len, it.va ? "★ " + it.va + " (" + (it.vc || 0).toLocaleString() + ")" : ""].filter(Boolean).join(" · ");
+    var people = (it.cr || []).length ? (it.k.charAt(0) === "m" ? "Directed by " : "Created by ") + it.cr.join(", ") : "";
+    var personRow = function (p) {
+      var m = (ratings[p] || {})[k] || mark(p, k);
+      var btn = function (b) { return '<button type="button" data-k="' + k + '" data-r="' + b[0] + '" data-who="' + p + '" aria-pressed="' + (m === b[0]) + '">' + b[1] + "</button>"; };
+      return '<div class="w-prow"><div class="w-pname"><b>' + NAMES[p] + "</b><span>" + (p === "david" ? sc.d : sc.n) + '% match</span></div>' +
+        '<div class="w-pbtns"><div><span class="w-plabel">Seen it</span>' + SEEN_SET.map(btn).join("") + '</div><div><span class="w-plabel">Haven\'t seen</span>' + UNSEEN_SET.map(btn).join("") + "</div></div></div>";
+    };
+    sheet.innerHTML = '<div class="w-sheet-in"><button type="button" class="w-x" data-close aria-label="Close">✕</button>' +
+      '<div class="w-sheet-top">' + (it.p ? '<img alt="" src="' + IMG_BIG + esc(it.p) + '">' : "") +
+      '<div><p class="kicker">' + (k.charAt(0) === "m" ? "Movie" : "TV") + (it.g && it.g.length ? " · " + esc(it.g.slice(0, 3).join(", ")) : "") + "</p>" +
+        "<h2>" + esc(it.t) + '</h2><p class="w-sub">' + esc(facts) + "</p>" +
+        '<div class="w-big"><span class="w-pct ' + tier(sc.both) + '">' + sc.both + '</span><div><b>Together</b>' + (sc.lean ? ' <span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "") +
+        (sc.why ? '<p class="w-why"><span>Why: ' + esc(sc.why) + "</span></p>" : "") + "</div></div>" +
+        (liveRow ? "" : '<div class="w-svcs">' + svcBadges(it, 8) + "</div>") + "</div></div>" +
+      (it.o ? '<p class="w-o">' + esc(it.o) + "</p>" : "") +
+      (people || (it.ca || []).length ? '<p class="w-credits">' + esc([people, (it.ca || []).length ? "With " + it.ca.slice(0, 5).join(", ") : ""].filter(Boolean).join(". ")) + "</p>" : "") +
+      personRow("david") + personRow("natalie") + "</div>";
+    if (!sheet.open) { sheet.showModal(); }
+  }
+  sheet.addEventListener("close", function () { sheetKey = null; });
+  sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.close(); });
+
+  /* ---------------- frame ---------------- */
   function notice() {
-    if (status === "out") return '<div class="w-note">Sign in to save your ratings to both of your profiles. <button type="button" data-signin>Sign in</button></div>';
+    if (status === "out") return '<div class="w-note">Sign in to save ratings to both of your profiles. <button type="button" data-signin>Sign in</button></div>';
     if (status === "denied") return '<div class="w-note">This page is just for David and Natalie. If that\'s you, ask David to add your sign-in email.</div>';
     if (status === "offline") return '<div class="w-note">Couldn\'t reach your ratings just now; showing the last ones this device saw.</div>';
-    var mine = eff(prefs.rater), n = Object.keys(mine).filter(function (k) { return mine[k] !== "skip"; }).length;
-    if (n < 12 && prefs.tab !== "starter") return '<div class="w-note">' + NAMES[prefs.rater] + " has rated " + n + ". Picks get good around 20. <button type=\"button\" data-tab=\"starter\">Rate the starter list</button></div>";
     return "";
   }
 
   function draw() {
-    if (!cat) {
-      view.innerHTML = '<p class="w-empty">The first catalog pull hasn\'t run yet. It runs as soon as the TMDB key is added to the site\'s GitHub secrets.</p>' + (live ? drawLive() : "");
-      return;
-    }
-    document.querySelectorAll("[data-rater]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.rater === prefs.rater); });
-    document.querySelectorAll("[data-who]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.who === prefs.who); });
-    document.querySelectorAll("[data-tab]").forEach(function (b) { if (b.closest(".w-tabs")) b.setAttribute("aria-current", b.dataset.tab === prefs.tab ? "page" : "false"); });
-    var body = prefs.tab === "movie" ? drawBrowse("m") : prefs.tab === "tv" ? drawBrowse("t") : prefs.tab === "live" ? drawLive()
+    document.querySelectorAll(".w-bar [data-who]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.who === prefs.who); });
+    document.querySelectorAll(".w-tabs [data-tab]").forEach(function (b) { b.setAttribute("aria-current", b.dataset.tab === prefs.tab ? "page" : "false"); });
+    if (!cat) { view.innerHTML = '<p class="w-empty">The streaming catalog hasn\'t been pulled yet.</p>' + (live ? drawLive() : ""); return; }
+    var body = prefs.tab === "top" ? drawTop() : prefs.tab === "movie" ? drawBrowse("m") : prefs.tab === "tv" ? drawBrowse("t") : prefs.tab === "live" ? drawLive()
       : prefs.tab === "list" ? drawWatchlist() : prefs.tab === "worth" ? drawWorth() : drawStarter();
     view.innerHTML = notice() + body;
     var u = document.getElementById("w-updated");
@@ -275,12 +344,15 @@
 
   /* ---------------- events ---------------- */
   document.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return;
+    var b = e.target.closest("button");
+    if (!b) { var o = e.target.closest("[data-open]"); if (o) openSheet(o.dataset.open); return; }
     var d = b.dataset;
-    if (d.r && d.k) { rate(d.k, d.r); return; }
+    if (d.r && d.k) { e.stopPropagation(); rate(d.k, d.r, d.who); return; }
+    if (b.hasAttribute("data-close")) { sheet.close(); return; }
     if (d.rater) { prefs.rater = d.rater; }
     else if (d.who) { prefs.who = d.who; scored = {}; }
     else if (d.tab) { prefs.tab = d.tab; shown = 30; window.scrollTo(0, 0); }
+    else if (d.kind != null) { prefs.kind = d.kind; shown = 30; }
     else if (d.svc) { var on = chosen(), i = on.indexOf(d.svc); if (i >= 0) on.splice(i, 1); else on.push(d.svc); prefs.svc = on.length ? on : null; shown = 30; }
     else if (d.day != null) { prefs.day = +d.day; }
     else if (b.hasAttribute("data-all")) { prefs.all = !prefs.all; }
@@ -288,6 +360,9 @@
     else if (b.hasAttribute("data-signin")) { window.DSAccount && window.DSAccount.openSignIn(); return; }
     else return;
     savePrefs(); draw();
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-open]")) { e.preventDefault(); openSheet(e.target.dataset.open); }
   });
   document.addEventListener("change", function (e) {
     var f = e.target.dataset && e.target.dataset.f; if (!f) return;
