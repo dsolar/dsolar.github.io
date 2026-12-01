@@ -184,7 +184,7 @@ def compact(kind, d, pmap):
     stores = []
     for p in (us.get("rent") or []) + (us.get("buy") or []):
         n = re.sub(r"\s*(Store|Video|Movies & TV)$", "", (p.get("provider_name") or "").strip())
-        if n and n not in stores and not NOT_BASE.search(n):
+        if n and n not in stores and not NOT_BASE.search(n) and not n.startswith("JustWatch"):
             stores.append(n)
     recs = [("m" if (r.get("media_type") or kind) == "movie" else "t") + str(r["id"]) for r in (d.get("recommendations") or {}).get("results", [])[:12]]
     item = {

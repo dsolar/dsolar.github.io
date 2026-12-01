@@ -230,12 +230,14 @@
   function grid(items, opts) { return '<div class="w-grid">' + items.map(function (it) { return card(it, opts ? Object.assign({}, opts) : null); }).join("") + "</div>"; }
 
   /* ---------------- lists ---------------- */
+  // neither of them likes anime: never suggest it
+  function isAnime(it) { return (it.kw || []).indexOf("anime") >= 0 || (it.lang === "ja" && (it.g || []).indexOf("Animation") >= 0); }
   function pool(kind, opt) {
     opt = opt || {};
     var on = chosen();
     return cat.items.filter(function (it) {
       var k = it.k.charAt(0);
-      if ((kind && k !== kind) || hidden(it, opt)) return false;
+      if ((kind && k !== kind) || hidden(it, opt) || isAnime(it)) return false;
       if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
       if (!(it.s || []).some(function (c) { return on.indexOf(c) >= 0; })) return false;
       if (prefs.tab === "top" && prefs.mood && !moodOk(it)) return false;
@@ -472,7 +474,7 @@
       if (it.k.charAt(0) !== "m" || !it.rent || !it.rent.length) return false;
       if ((it.s || []).some(function (c) { return on.indexOf(c) >= 0; })) return false;       // already on your services
       var when = it.dig || it.rd || ""; if (!when || when < since || when > dayISO(0)) return false;
-      if (hidden(it)) return false;
+      if (hidden(it) || isAnime(it)) return false;
       if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
       var good = (it.rt || 0) >= 80 || (it.mc || 0) >= 70 || (it.im || 0) >= 7.0;
       return good && pick(score(it)) >= 62;
@@ -481,7 +483,7 @@
   function comingList() {
     if (!cat) return [];
     return dedupe(cat.items.filter(function (it) {
-      if (!it.th || hidden(it)) return false;
+      if (!it.th || hidden(it) || isAnime(it)) return false;
       if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
       var good = (it.rt || 0) >= 80 || (it.mc || 0) >= 70 || (it.im || 0) >= 7.0 || (!it.rt && !it.im && (it.va || 0) >= 7);
       return good && pick(score(it)) >= 68;
