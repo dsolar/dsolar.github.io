@@ -245,6 +245,10 @@
         if (prefs.fresh && !isNew(it) && !newSeason(it)) return false;
         if (prefs.genre && (it.g || []).indexOf(prefs.genre) < 0) return false;
         if (prefs.maxMin && k === "m" && (!it.min || it.min > prefs.maxMin)) return false;
+        if (prefs.tab === "movie" || prefs.tab === "tv") {
+          if (prefs.minRT && (it.rt == null || it.rt < prefs.minRT)) return false;
+          if (prefs.minIM && (!it.im || it.im < prefs.minIM)) return false;
+        }
       }
       return true;
     });
@@ -282,6 +286,8 @@
       '<div class="w-filt"><label><input type="checkbox" data-f="fresh"' + (prefs.fresh ? " checked" : "") + "> New only</label>" +
       '<select data-f="genre" aria-label="Genre"><option value="">Any genre</option>' + Object.keys(genres).sort().map(function (g) { return "<option" + (prefs.genre === g ? " selected" : "") + ">" + esc(g) + "</option>"; }).join("") + "</select>" +
       (kind !== "t" ? '<select data-f="maxMin" aria-label="Length"><option value="0">Any length</option><option value="120"' + (prefs.maxMin == 120 ? " selected" : "") + '>Movies under 2 hrs</option><option value="100"' + (prefs.maxMin == 100 ? " selected" : "") + ">Movies under 1:40</option></select>" : "") +
+      '<select data-f="minRT" aria-label="Rotten Tomatoes"><option value="0">Any 🍅</option>' + [75, 85, 90, 95].map(function (v) { return '<option value="' + v + '"' + (prefs.minRT == v ? " selected" : "") + ">🍅 " + v + "%+</option>"; }).join("") + "</select>" +
+      '<select data-f="minIM" aria-label="IMDb"><option value="0">Any IMDb</option>' + [7, 7.5, 8, 8.5].map(function (v) { return '<option value="' + v + '"' + (prefs.minIM == v ? " selected" : "") + ">IMDb " + v + "+</option>"; }).join("") + "</select>" +
       "</div></div>";
   }
 
@@ -425,6 +431,7 @@
 
   function sortKey() {
     if (prefs.sort === "imdb") return function (it) { return (it.im || 0) * 10 + (it.rt || 0) / 20; };
+    if (prefs.sort === "rt") return function (it) { return (it.rt == null ? -1 : it.rt) * 10 + pick(score(it)) / 10; };
     if (prefs.sort === "new") return function (it) { return Date.parse(it.rd || "1900-01-01") / 864e5; };
     return function (it) { return pick(score(it)); };
   }
@@ -434,13 +441,13 @@
       items.map(function (it, i) { return card(it, { rank: i + 1 }); }).join("") + "</div></section>";
   }
   function drawBrowse(kind) {
-    var list = dedupe(pool(kind).sort(by(sortKey())));
+    var list = dedupe(pool(kind).filter(function (it) { return prefs.sort !== "imdb" && prefs.sort !== "rt" || pick(score(it)) >= 55; }).sort(by(sortKey())));
     var noun = kind === "m" ? "movies" : "shows";
     var sorter = '<select data-f="sort" aria-label="Sort"><option value="match"' + (!prefs.sort || prefs.sort === "match" ? " selected" : "") + '>Best match</option><option value="imdb"' + (prefs.sort === "imdb" ? " selected" : "") +
-      '>Highest rated</option><option value="new"' + (prefs.sort === "new" ? " selected" : "") + ">Newest</option></select>";
+      '>IMDb rating</option><option value="rt"' + (prefs.sort === "rt" ? " selected" : "") + '>Rotten Tomatoes</option><option value="new"' + (prefs.sort === "new" ? " selected" : "") + ">Newest</option></select>";
     var h = filters(kind).replace('<div class="w-filt">', '<div class="w-filt">' + sorter);
-    if (!list.length) return h + '<p class="w-empty">Nothing matches those filters.</p>';
-    var shelves = !prefs.genre && !prefs.fresh && !prefs.maxMin && (!prefs.sort || prefs.sort === "match");
+    if (!list.length) return h + '<p class="w-empty">Nothing matches those filters.' + (prefs.minRT && kind === "t" ? " Rotten Tomatoes scores are mostly movies, so try IMDb for shows." : "") + "</p>";
+    var shelves = !prefs.genre && !prefs.fresh && !prefs.maxMin && !prefs.minRT && !prefs.minIM && (!prefs.sort || prefs.sort === "match");
     if (!shelves) {
       return h + '<h2 class="w-sec">' + list.length + " " + noun + "</h2>" + grid(list.slice(0, shown)) +
         (list.length > shown ? '<button type="button" class="w-more" data-more>Show more</button>' : "");
@@ -776,7 +783,7 @@
   });
   document.addEventListener("change", function (e) {
     var f = e.target.dataset && e.target.dataset.f; if (!f) return;
-    prefs[f] = e.target.type === "checkbox" ? e.target.checked : f === "maxMin" ? +e.target.value : e.target.value;
+    prefs[f] = e.target.type === "checkbox" ? e.target.checked : (f === "maxMin" || f === "minRT" || f === "minIM") ? +e.target.value : e.target.value;
     shown = 30; savePrefs(); draw();
   });
   window.addEventListener("dsolar:auth", function () { loadRatings().then(function () { rescore(); draw(); }); });
