@@ -879,6 +879,36 @@
     "movie",
     "20th Century Women",
     2016
+   ],
+   [
+    "movie",
+    "Revolutionary Road",
+    2008
+   ],
+   [
+    "movie",
+    "Nomadland",
+    2020
+   ],
+   [
+    "movie",
+    "Enough Said",
+    2013
+   ],
+   [
+    "movie",
+    "Obvious Child",
+    2014
+   ],
+   [
+    "movie",
+    "Blue Jasmine",
+    2013
+   ],
+   [
+    "tv",
+    "Catastrophe",
+    2015
    ]
   ],
   "creators": {
@@ -893,7 +923,8 @@
    "Martin Scorsese": -0.2,
    "Olivia Wilde": 1.2,
    "M. Night Shyamalan": 1.0,
-   "Noah Baumbach": 1.2
+   "Noah Baumbach": 1.2,
+   "Nicole Holofcener": 1.2
   },
   "keywords": {
    "violence": -0.5,
@@ -1006,6 +1037,21 @@
     "tv",
     "PEN15",
     2019
+   ],
+   [
+    "movie",
+    "Promising Young Woman",
+    2020
+   ],
+   [
+    "movie",
+    "The Edge of Seventeen",
+    2016
+   ],
+   [
+    "movie",
+    "You Hurt My Feelings",
+    2023
    ]
   ],
   "writers": {
