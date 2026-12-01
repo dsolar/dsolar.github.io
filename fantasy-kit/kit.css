@@ -2959,7 +2959,7 @@ td.fbl-c .fbl b{font-weight:600;color:var(--muted);font-size:11px;letter-spacing
    search row */
 @media (max-width:860px){
   .droom:has(.turn-bar) .dr-top .otc{display:none}
-  .droom:has(.turn-bar) .pf-now,.droom:has(.turn-bar) .psort{display:none!important}
+  .droom:has(.turn-bar) .pf-now{display:none!important}
   .droom:has(.turn-bar) #fk-pool .star{display:none}
   .dr-bar #fk-q{flex:1 1 110px;min-width:0}
   .dr-bar .seg.sv{flex:none}.dr-bar .seg.sv button{padding:0 10px;min-height:36px}
@@ -3864,3 +3864,16 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .rmc .q{width:150px;height:150px;background:#fff;border-radius:8px;padding:6px;box-sizing:border-box}.rmc .q svg{width:100%;height:100%}
 .rmc b{font-weight:800}.rmc small{color:var(--muted)}.rmc .row{gap:6px;flex-wrap:wrap;justify-content:center}
 .rm-sh b{white-space:nowrap}.rm-sh>div{min-width:0;flex:1}
+
+/* basketball on a phone: the per-game line (points, rebounds, assists) takes the value column's place, and the sort
+   menu stays up so any stat can lead; a sorted column still shows beside it */
+.droom #fk-pool .bbl-c{display:none}
+@media (max-width:600px){
+  .droom #fk-pool table.bb .bbl-c{display:table-cell;white-space:nowrap;font-size:12.5px;text-align:left;color:var(--muted)}
+  .droom #fk-pool table.bb .bbl-c b{color:var(--ink);font-weight:800}
+  .droom #fk-pool table.bb .vc:not(.srt):not(.on){display:none}
+  .droom #fk-pool table.bb.srtd .bbl-c{display:none}
+}
+.bbl{display:inline-grid;grid-template-columns:repeat(3,2.3em);gap:3px;text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.droom #fk-pool table.bb th.bbl-c{display:table-cell;font-size:10.5px;text-align:left}}
+@media (max-width:600px){.droom #fk-pool table.bb td.nm{min-width:0;width:auto;max-width:128px}.droom #fk-pool table.bb th.bbl-c{word-spacing:.9em;white-space:nowrap}.droom #fk-pool table.bb td.bbl-c{padding-left:4px;padding-right:4px}}
