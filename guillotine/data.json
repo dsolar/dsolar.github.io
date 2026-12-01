@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-01T03:07:37Z",
+ "updated": "2026-12-01T03:22:20Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -657,7 +657,7 @@
    "manager": "JeffS",
    "faab": 15,
    "proj": 143.24,
-   "points": 160.7,
+   "points": 165.1,
    "scores": [
     111.28,
     66.9,
@@ -888,7 +888,7 @@
      "name": "Tetairoa McMillan",
      "nfl": "CAR",
      "pos": "WR",
-     "yahoo_actual": 6.2,
+     "yahoo_actual": 9.5,
      "game": "Mon 8:15 pm",
      "opp": "@ TB",
      "season": {
@@ -963,7 +963,7 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 17.3,
+     "yahoo_actual": 18.4,
      "game": "Mon 8:15 pm",
      "opp": "vs CAR",
      "season": {
@@ -1249,7 +1249,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.33,
-   "points": 143.68,
+   "points": 153.98,
    "scores": [
     95.18,
     94.64,
@@ -1558,7 +1558,7 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 18.0,
+     "yahoo_actual": 28.3,
      "game": "Mon 8:15 pm",
      "opp": "@ TB",
      "season": {
@@ -3723,7 +3723,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-01T03:07:42Z",
+  "updated": "2026-12-01T03:22:24Z",
   "players": 3046,
   "unmatched": []
  }
