@@ -866,3 +866,24 @@ table.tfeed tr.stale td{color:var(--red)}
 .injd.inj-o{background:#F9D4D4;color:#A32020}
 .injd[data-tip]:hover::after,.injd[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);width:max-content;max-width:280px;white-space:normal;text-align:left;background:var(--ink,#14213d);color:#fff;font:500 12px/1.35 var(--body);letter-spacing:0;padding:7px 9px;border-radius:7px;box-shadow:0 3px 12px rgba(0,0,0,.2);z-index:40;pointer-events:none}
 .tstand .bpw{font-size:11px;color:var(--muted,#6b7280);font-weight:600;margin-left:3px}
+
+/* Shooting tab: shot diet vs last season (shotDiet in app.js) */
+.sd-h{margin:16px 0 4px;font:700 13px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase}
+.sd-line{margin:0 0 8px;font-weight:600}
+.sd{display:grid;gap:6px}
+.sd-row{display:grid;grid-template-columns:130px 1fr 74px 64px;gap:10px;align-items:center}
+.sd-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--faint)}
+.sd-key span{display:inline-flex;align-items:center;gap:5px}
+.sd-key i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.sd-key .sd-kv{margin-left:auto}
+.sd-z{font-size:13px;font-weight:600;white-space:nowrap}
+.sd-b{display:grid;gap:2px}
+.sd-b i{display:block;height:8px;border-radius:0 4px 4px 0}
+.sd .now{background:var(--ink)}
+.sd .was{background:var(--rule)}
+.sd-v{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
+.sd-v em{font-style:normal;font-size:12px;font-weight:700;color:var(--faint);min-width:26px;text-align:right}
+.sd-v em.up{color:var(--up,#1a7f37)} .sd-v em.dn{color:var(--down,#c62828)}
+.sd-fg{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;display:grid}
+.sd-fg small{font-size:11px;color:var(--faint)}
+@media (max-width:520px){.sd-row{grid-template-columns:96px 1fr 64px 50px;gap:6px}.sd-z{font-size:12px;white-space:normal}}

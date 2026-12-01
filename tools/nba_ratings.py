@@ -144,6 +144,28 @@ def pbpstats_season(end_year):
     return {key(r["Name"]): r for r in rows if r.get("Name")}
 
 
+PBP_CUR = os.path.join(ROOT, "nba", "data", "pbp_cur.json")
+
+
+def pbpstats_cur(end_year):
+    """This season's totals, with the last good pull kept: when pbpstats is down (it answers 502 some mornings), the
+    ratings and shot zones use yesterday's numbers rather than quietly falling back to last season's alone."""
+    lbl = season_label(end_year)
+    got = pbpstats_season(end_year)
+    if got:
+        with open(PBP_CUR, "w", encoding="utf-8") as f:
+            json.dump({"season": lbl, "pulled": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "rows": [{k: r.get(k) for k in PBP_KEEP} for r in got.values()]}, f, separators=(",", ":"), ensure_ascii=False)
+        return got
+    try:
+        c = json.load(open(PBP_CUR))
+        if c.get("season") == lbl and c.get("rows"):
+            print(f"pbpstats {end_year}: using the copy pulled {c.get('pulled')}", file=sys.stderr)
+            return {key(r["Name"]): r for r in c["rows"]}
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
 # ---------- the model ----------
 
 ZONES = [("rim", "AtRim"), ("smid", "ShortMidRange"), ("lmid", "LongMidRange"), ("c3", "Corner3"), ("a3", "Arc3")]
@@ -178,7 +200,7 @@ def group_of(pos_avg, pos):
 def main():
     end = current_end_year()
     cur_bb, prev_bb = bbref_season(end), bbref_season(end - 1)
-    cur_pb, prev_pb = pbpstats_season(end), pbpstats_prev(end - 1)
+    cur_pb, prev_pb = pbpstats_cur(end), pbpstats_prev(end - 1)
     darko = {}
     try:
         dk = json.load(open(os.path.join(ROOT, "nba", "data", "darko.json")))
@@ -260,6 +282,9 @@ def main():
                 zones[z] = (cnt(f + "FGM"), cnt(f + "FGA"))
             r["zones"] = zones
             r["poss"] = poss
+            # the same zones for each season on its own (the blend above weighs last season in), for the card's
+            # "shot diet vs last season"
+            r["zy"] = tuple({z: (num(src.get(f + "FGM")) or 0, num(src.get(f + "FGA")) or 0) for z, f in ZONES} for src in (pc, pp))
             r["unast100"] = (cnt("PtsUnassisted2s") + cnt("PtsUnassisted3s")) / poss * 100
             r["ast_share"] = (cnt("PtsAssisted2s") + cnt("PtsAssisted3s")) / max(1, cnt("PtsAssisted2s") + cnt("PtsAssisted3s") + cnt("PtsUnassisted2s") + cnt("PtsUnassisted3s"))
             r["astpts100"] = cnt("AssistPoints") / poss * 100
@@ -400,6 +425,14 @@ def main():
             tot = sum(a for _, a in p["zones"].values()) or 1
             zones = {z: [round(a / tot, 3), round(m / a, 3) if a else None, round(zone_lg[z], 3)] for z, (m, a) in p["zones"].items()}
         rd = lambda x, n=1: None if x is None else round(x, n)
+        # shot diet by season: each zone's share of his shots and his FG% there, once both seasons have enough shots
+        zy = {}
+        if p.get("zy"):
+            cur, prv = p["zy"]
+            ca, pa_ = sum(a for _, a in cur.values()), sum(a for _, a in prv.values())
+            if ca >= 60 and pa_ >= 100:
+                one = lambda zz, tot: {z: [round(a / tot, 3), round(m / a, 3) if a else None] for z, (m, a) in zz.items()}
+                zy = {"cur": one(cur, ca), "prev": one(prv, pa_), "n": [int(ca), int(pa_)]}
         out.append({
             "n": p["n"], "t": p["t"], "age": p["age"], "pos": p["pos"], "g": p["g"], "pa": None if p.get("pa") is None else round(p["pa"], 1), "nba": p["nba"],
             "mc": p["mc"], "mp": p["mp"], "gp": p["gp"], "q": p["w"] >= 250,
@@ -411,6 +444,7 @@ def main():
                   "obpm": rd(p.get("obpm")), "dbpm": rd(p.get("dbpm")), "o": rd(p.get("o_imp")), "d": rd(p.get("d_imp")), "imp": rd(p.get("imp")),
                   "on": rd(p.get("on")), "onoff": rd(p.get("onoff")), "ortg": p.get("ortg"), "drtg": p.get("drtg"), "fta_fga": rd(p.get("fta_fga"), 3)},
             "zones": zones,
+            **({"zy": zy} if zy else {}),
         })
     doc = {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "season": season_label(end), "prev": season_label(end - 1),

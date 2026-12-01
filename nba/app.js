@@ -667,7 +667,7 @@
     // shooting
     if (r && r.zones && r.zones.rim) {
       var st2 = r.s;
-      panes.sh = shotChart(r.zones) + zoneTable(r.zones) +
+      panes.sh = shotChart(r.zones) + zoneTable(r.zones) + shotDiet(r.zy) +
         '<div class="kv">' + kv(pct(st2.p3, 1), "3P% (regressed)") + kv(f1(st2.fg3a100), "3PA per 100") + kv(pct(st2.pft, 1), "FT% (regressed)") + kv(pct(st2.prim, 1), "Rim FG% (regressed)") + kv(f1(st2.rim100), "Rim attempts / 100") + kv(pct(st2.ast_share), "Of his buckets assisted") + "</div>" +
         '<p class="note">Regressed percentages are pulled toward the league average by how many shots back them up.</p>';
     }
@@ -1313,6 +1313,28 @@
         var z = zs[k], d = z[1] == null ? null : z[1] - z[2];
         return "<tr><td>" + nm[k] + "</td><td>" + pct(z[0]) + "</td><td class=\"" + (d == null ? "" : d >= 0 ? "pos" : "neg") + "\"><b>" + (z[1] == null ? "—" : pct(z[1], 1)) + "</b></td><td>" + pct(z[2], 1) + "</td></tr>";
       }).join("") + "</tbody></table></div>";
+  }
+  // his shot diet this season against last: each zone's share of his shots, the two seasons as paired bars, and
+  // the biggest change in a sentence (ratings.json zy, from pbpstats; both seasons need enough shots to say)
+  function shotDiet(zy) {
+    if (!zy || !zy.cur || !zy.prev) return "";
+    var A = H.adv || {}, now = A.season || "This season", was = A.prev || "Last season";
+    var nm = { rim: "At the rim", smid: "Short mid-range", lmid: "Long mid-range", c3: "Corner 3", a3: "Above-the-break 3" };
+    var ks = ["rim", "smid", "lmid", "c3", "a3"].filter(function (k) { return zy.cur[k] && zy.prev[k]; });
+    var top = Math.max.apply(null, ks.map(function (k) { return Math.max(zy.cur[k][0], zy.prev[k][0]); }).concat([0.01]));
+    var three = function (s) { return (s.c3 ? s.c3[0] : 0) + (s.a3 ? s.a3[0] : 0); }, mid = function (s) { return (s.smid ? s.smid[0] : 0) + (s.lmid ? s.lmid[0] : 0); };
+    var moves = [["threes", three(zy.cur), three(zy.prev)], ["shots at the rim", zy.cur.rim ? zy.cur.rim[0] : 0, zy.prev.rim ? zy.prev.rim[0] : 0], ["mid-range shots", mid(zy.cur), mid(zy.prev)]]
+      .map(function (m) { return m.concat([m[1] - m[2]]); }).sort(function (a, b) { return Math.abs(b[3]) - Math.abs(a[3]); });
+    var big = moves[0], pp = Math.round(Math.abs(big[3]) * 100);
+    var line = pp < 3 ? "About the same mix as last season." : (big[3] > 0 ? "More " : "Fewer ") + big[0] + ": " + Math.round(big[1] * 100) + "% of his shots, " + (big[3] > 0 ? "up" : "down") + " from " + Math.round(big[2] * 100) + "%.";
+    var bar = function (v, cls) { return '<i class="' + cls + '" style="width:' + Math.max(1.5, (v / top) * 100).toFixed(1) + '%"></i>'; };
+    var fg = function (v) { return v == null ? "—" : pct(v, 1); };
+    var rows = ks.map(function (k) {
+      var c = zy.cur[k], o = zy.prev[k], d = Math.round((c[0] - o[0]) * 100);
+      return '<div class="sd-row" title="' + nm[k] + ": " + pct(c[0]) + " of shots, " + fg(c[1]) + " (" + was + ": " + pct(o[0]) + ", " + fg(o[1]) + ')"><span class="sd-z">' + nm[k] + '</span><span class="sd-b">' + bar(c[0], "now") + bar(o[0], "was") + '</span><span class="sd-v"><b>' + pct(c[0]) + '</b><em class="' + (d > 0 ? "up" : d < 0 ? "dn" : "") + '">' + (d > 0 ? "+" + d : d < 0 ? "−" + -d : "±0") + '</em></span><span class="sd-fg">' + fg(c[1]) + "<small>" + fg(o[1]) + "</small></span></div>";
+    }).join("");
+    return '<h4 class="sd-h">Shot diet vs last season</h4><p class="sd-line">' + line + '</p><div class="sd"><div class="sd-key"><span><i class="now"></i>' + now + '</span><span><i class="was"></i>' + was + '</span><span class="sd-kv">Share of shots, change · FG% (last season below)</span></div>' + rows + "</div>" +
+      '<p class="note">Share of his field goal attempts from each zone, each season on its own (' + zy.n[0] + " shots this season, " + zy.n[1] + " last). From pbpstats.</p>";
   }
   function skillBars(r) {
     var A = H.adv, P = window.PCard;

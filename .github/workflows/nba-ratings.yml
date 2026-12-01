@@ -50,7 +50,7 @@ jobs:
 
       - name: Commit the ratings
         run: |
-          git add nba/data/ratings.json nba/data/moves.json; git add nba/data/bpi.json 2>/dev/null || true; git add nba/data/pbp_prev.json 2>/dev/null || true
+          git add nba/data/ratings.json nba/data/moves.json; git add nba/data/bpi.json 2>/dev/null || true; git add nba/data/pbp_prev.json 2>/dev/null || true; git add nba/data/pbp_cur.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Nothing changed."
             exit 0
