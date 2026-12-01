@@ -206,6 +206,16 @@
     "tv",
     "Making a Murderer",
     2015
+   ],
+   [
+    "movie",
+    "The Princess Bride",
+    1987
+   ],
+   [
+    "movie",
+    "Beetlejuice",
+    1988
    ]
   ],
   "genres": {
@@ -1205,7 +1215,8 @@
    "Claire Danes": 1.2,
    "Kirsten Dunst": 1.2,
    "Annette Bening": 1.4,
-   "Sarah Silverman": 1.0
+   "Sarah Silverman": 1.0,
+   "Winona Ryder": 1.4
   },
   "like": [
    [
