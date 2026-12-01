@@ -974,7 +974,8 @@
    ]
   ],
   "femaleLead": 1.1,
-  "femaleDirector": 0.7
+  "femaleDirector": 0.7,
+  "lift": 0.5
  },
  "kids": {
   "love": [
