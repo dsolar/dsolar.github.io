@@ -8,7 +8,7 @@
 --
 --   rpc watch_get()                                   -> {"ok": true, "ratings": {"david": {"m603": "love", ...}, "natalie": {...}}}
 --   rpc watch_rate(p_person, p_key, p_r)              -> same as watch_get
---       p_person 'david' | 'natalie' | 'kids' (the twins, for family night); p_key 'm<tmdb id>' | 't<tmdb id>' | 'v<tvmaze id>';
+--       p_person 'david' | 'natalie' | 'kids' (the twins, for family night) | 'rewatch' (household: p_r 'yes' | 'no'); p_key 'm<tmdb id>' | 't<tmdb id>' | 'v<tvmaze id>';
 --       p_r 'love' | 'like' | 'meh' | 'no' (seen it) | 'up' | 'down' (haven't seen: want it / not for me) | 'skip' (starter list:
 --       haven't seen) | '' (clear)
 
@@ -19,7 +19,7 @@ alter table public.watch_members enable row level security;     -- no policies: 
 insert into public.watch_members (email) values ('davidbsolar@gmail.com') on conflict do nothing;
 
 create table if not exists public.watch_box (
-  person text primary key check (person in ('david', 'natalie', 'kids')),
+  person text primary key check (person in ('david', 'natalie', 'kids', 'rewatch')),
   v jsonb not null default '{}'::jsonb,
   at timestamptz not null default now()
 );

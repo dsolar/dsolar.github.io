@@ -109,7 +109,30 @@
   .w-row{margin-top:8px}
   /* live */
   .w-live{display:flex;flex-direction:column;gap:8px}
-  .w-lrow{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:10px 12px;cursor:pointer}
+  .w-lrow{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:8px 12px 8px 8px;cursor:pointer}
+  .w-lrow:hover{border-color:var(--ink)}
+  .w-days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .w-days::-webkit-scrollbar{display:none}
+  .w-day{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:76px;border:1px solid var(--rule);background:var(--card);border-radius:12px;padding:9px 10px;cursor:pointer;color:var(--ink)}
+  .w-day b{font:700 14px/1 var(--body)} .w-day span{font:500 12px/1 var(--body);color:var(--muted)}
+  .w-day[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)} .w-day[aria-pressed="true"] span{color:rgba(255,255,255,.7)}
+  .w-lbest{display:flex;gap:16px;align-items:flex-start;background:#0d1b2e;color:#fff;border-radius:16px;padding:16px;margin:4px 0 8px;cursor:pointer}
+  .w-lbest h3{margin:4px 0;font:800 24px/1.1 var(--display);color:#fff}
+  .w-lbest .w-sub{color:rgba(255,255,255,.75)} .w-lbest .w-blurb{color:rgba(255,255,255,.85);margin-top:6px}
+  .w-lbest .b-d{color:#9DBDF0} .w-lbest .b-n{color:#F2A7C8}
+  .w-lbest>div:nth-child(2){flex:1;min-width:0}
+  .w-lthumb{width:96px;flex:none;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#2a3a52}
+  .w-lthumb.sm{width:46px;border-radius:6px;background:var(--paper-2)}
+  .w-lthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .w-slot{display:grid;grid-template-columns:72px 1fr;gap:12px;margin-top:16px}
+  .w-slot-h{margin:10px 0 0;font:700 18px/1 var(--cond);color:var(--ink);text-align:right;position:sticky;top:70px;align-self:start}
+  .w-net{font-weight:700;color:var(--ink)}
+  .w-quiet{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:var(--card);border:1px dashed var(--rule);border-radius:14px;padding:22px;margin-top:8px;font:500 14px/1.4 var(--body);color:var(--muted)}
+  .w-quiet b{font:800 18px/1.2 var(--display);color:var(--ink)}
+  .w-quiet button{margin-top:6px;border:0;background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 14px;font:700 13px/1 var(--body);cursor:pointer}
+  .w-ten{grid-auto-columns:180px}
+  .w-rank{position:absolute;left:6px;bottom:-4px;font:800 84px/1 var(--display);color:#fff;-webkit-text-stroke:2px #0d1b2e;letter-spacing:-.05em;text-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}
+  .w-ten .w-art::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(0deg,rgba(8,16,30,.55),transparent)}
   .w-ltime{width:78px;flex:none;display:flex;flex-direction:column;gap:3px;font:500 12px/1.2 var(--body);color:var(--muted)}
   .w-ltime b{font:700 16px/1 var(--cond);color:var(--ink)}
   .w-lmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;max-width:520px}
@@ -136,7 +159,7 @@
   .w-plabel{width:92px;font:700 10.5px/1 var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
   .foot{font:500 12.5px/1.5 var(--body);color:var(--muted);margin:26px 0 10px}
   @media (max-width:900px){.w-hero{grid-template-columns:1fr}}
-  @media (max-width:640px){.w-aud{display:flex;width:100%}.w-aud button{flex:1;justify-content:center;padding:9px 6px;font-size:13px}
+  @media (max-width:640px){.w-slot{grid-template-columns:1fr;gap:6px}.w-slot-h{text-align:left;position:static;margin:4px 0 0}.w-lbest h3{font-size:20px}.w-lthumb{width:76px}.w-ten{grid-auto-columns:46%}.w-rank{font-size:64px}.w-aud{display:flex;width:100%}.w-aud button{flex:1;justify-content:center;padding:9px 6px;font-size:13px}
     .w-banner{min-height:420px}.w-banner::after{background:linear-gradient(0deg,rgba(8,16,30,.95) 0%,rgba(8,16,30,.8) 50%,rgba(8,16,30,.2) 100%)}.w-banner-in{padding:20px}.w-banner h2{font-size:29px}.w-card.big .w-art{width:104px}.w-blurb{-webkit-line-clamp:3}.w-grid{grid-template-columns:repeat(2,1fr);gap:12px}.w-scroll{grid-auto-columns:42%}.w-ltime{width:62px}
     .w-sheet-top img{width:104px}.w-sheet-top h2{font-size:21px}.w-prow{flex-direction:column;gap:6px}.w-sheet-in{padding:16px}}
 </style>
@@ -171,7 +194,7 @@
 </main>
 <dialog id="w-sheet" aria-label="Title details"></dialog>
 
-<script src="score.js?v=20261201l"></script>
-<script src="app.js?v=20261201l"></script>
+<script src="score.js?v=20261201o"></script>
+<script src="app.js?v=20261201o"></script>
 </body>
 </html>

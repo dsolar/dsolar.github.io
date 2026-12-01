@@ -186,6 +186,7 @@ def compact(kind, d, pmap):
         "cr": makers, "wr": writers, "cert": cert, "ca": [c["name"] for c in credits.get("cast", [])[:6]], "len": length, "min": mins,
         "va": round(d.get("vote_average") or 0, 1), "vc": d.get("vote_count") or 0, "s": svc, "r": recs,
         "lang": d.get("original_language") or "",
+        "col": ((d.get("belongs_to_collection") or {}).get("id")) or 0,
         "imdb": d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or "",
     }
     if kind == "tv":
