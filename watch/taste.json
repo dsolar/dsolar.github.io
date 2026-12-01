@@ -579,6 +579,26 @@
     "movie",
     "Full Metal Jacket",
     1987
+   ],
+   [
+    "movie",
+    "The Godfather",
+    1972
+   ],
+   [
+    "movie",
+    "The Godfather Part II",
+    1974
+   ],
+   [
+    "movie",
+    "No Country for Old Men",
+    2007
+   ],
+   [
+    "movie",
+    "Saving Private Ryan",
+    1998
    ]
   ],
   "creators": {
@@ -662,7 +682,14 @@
   "writers": {
    "Philip K. Dick": 1.2,
    "Charlie Kaufman": 1.2
-  }
+  },
+  "hate": [
+   [
+    "movie",
+    "A.I. Artificial Intelligence",
+    2001
+   ]
+  ]
  },
  "natalie": {
   "love": [
