@@ -762,7 +762,9 @@
       // your team autodrafts, so the picks flow on the pick screen from the start (turn it off to pick yourself)
       if (i === 0) { t.name = "Practice Squad"; t.abbr = "PS"; t.auto = true; return; }
       const lg = PRACTICE_LOGOS[i - 1];
-      t.owner = PRACTICE_OWNERS[i - 1];
+      // a made-up manager's name for the TV, but still a bot: a team with an owner counts as a person and waits out
+      // its clock, so it autodrafts
+      t.owner = PRACTICE_OWNERS[i - 1]; t.auto = true;
       if (lg) { t.name = lg[0]; t.abbr = lg[0].replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase(); t.img = `/fantasy-kit/img/practice/${lg[1]}.png`; }
     });
     mock.cfg = Object.assign({}, c); store.set("mock", mock);

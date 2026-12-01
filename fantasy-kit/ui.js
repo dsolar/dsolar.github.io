@@ -2704,6 +2704,10 @@
         setTimeout(() => speechSynthesis.speak(u), 650);
       } catch (e) { /* no speech here */ }
     }
+    /* Chrome and Safari keep a page silent (no announcer, no horn) until someone clicks it. The pick screen usually
+       opens in a new window that goes straight onto the TV untouched, so until it gets a click it says so in a corner. */
+    const tvMuted = () => (tvVoiceOn() || alerts.on()) && typeof navigator !== "undefined" && !!navigator.userActivation && !navigator.userActivation.hasBeenActive;
+    const tvSoundGate = () => (tvMuted() ? `<button type="button" class="tv-snd" data-act="tvsound">Click to turn on sound<small>The browser keeps the announcer quiet until this window gets a click</small></button>` : "");
     // the pro teams by name, for the announcer and the pick card ("Las Vegas Raiders")
     const PRO_TEAMS = {
       nfl: "ARI Arizona Cardinals|ATL Atlanta Falcons|BAL Baltimore Ravens|BUF Buffalo Bills|CAR Carolina Panthers|CHI Chicago Bears|CIN Cincinnati Bengals|CLE Cleveland Browns|DAL Dallas Cowboys|DEN Denver Broncos|DET Detroit Lions|GB Green Bay Packers|HOU Houston Texans|IND Indianapolis Colts|JAX Jacksonville Jaguars|KC Kansas City Chiefs|LAC Los Angeles Chargers|LAR Los Angeles Rams|LV Las Vegas Raiders|MIA Miami Dolphins|MIN Minnesota Vikings|NE New England Patriots|NO New Orleans Saints|NYG New York Giants|NYJ New York Jets|PHI Philadelphia Eagles|PIT Pittsburgh Steelers|SEA Seattle Seahawks|SF San Francisco 49ers|TB Tampa Bay Buccaneers|TEN Tennessee Titans|WAS Washington Commanders",
@@ -3216,13 +3220,14 @@
       el.innerHTML = `<div class="droom fk-dark tv tvc">
         <div class="tvc-stage">${card}</div>
         <footer class="tvc-bar">${otc}${before ? `<ol class="tvc-prev" aria-label="The latest moves">${before}</ol>` : ""}</footer>
-        <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvview">Board</button>${tvVoiceSel()}<button type="button" class="btn sm ghost" data-act="tvexit">Exit</button></span></div>`;
+        <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvview">Board</button>${tvVoiceSel()}<button type="button" class="btn sm ghost" data-act="tvexit">Exit</button></span>${tvSoundGate()}</div>`;
       drawTimer();
       const root = $(".droom.tv", el);
       if (root && !ui.tvMove) {
         ui.tvMove = true;
         const wake = () => { const r = $(".droom.tv", el); if (!r) return; r.classList.add("awake"); clearTimeout(ui.tvHide); ui.tvHide = setTimeout(() => { const r2 = $(".droom.tv", el); if (r2) r2.classList.remove("awake"); }, 2500); };
         document.addEventListener("pointermove", wake); document.addEventListener("pointerdown", wake);
+        document.addEventListener("pointerdown", () => { if ($(".tv-snd", el)) setTimeout(render, 0); });
       }
     }
     function tvRender() {
@@ -3265,7 +3270,7 @@
       el.innerHTML = `<div class="droom fk-dark tv">
         <header class="tv-h"><div class="tv-lg">${brand.mark || ""}<span><b>${esc(d.name || brand.name || "Draft")}</b><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} teams, ${auction() && d.auction && d.auction.budget ? `$${d.auction.budget} budgets` : `${d.rounds} rounds`}</small></span></div>
           <div class="tv-otc">${clock}<div class="tv-who">${who}</div></div>${next}
-          <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvview">Pick screen</button><button type="button" class="btn sm ghost" data-act="tvpop" aria-pressed="${!ui.tvNoPop}">Pick pop-ups: ${ui.tvNoPop ? "off" : "on"}</button>${tvVoiceSel()}<button type="button" class="btn sm ghost" data-act="tvexit">Exit TV mode</button></span></header>
+          <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvview">Pick screen</button><button type="button" class="btn sm ghost" data-act="tvpop" aria-pressed="${!ui.tvNoPop}">Pick pop-ups: ${ui.tvNoPop ? "off" : "on"}</button>${tvVoiceSel()}<button type="button" class="btn sm ghost" data-act="tvexit">Exit TV mode</button></span>${tvSoundGate()}</header>
         <div class="tv-b">${d.phase === "done" && d.teams.length > 1 ? tvShowGrades() : board(true)}${d.phase === "live" ? tvSide() : d.phase === "done" ? "" : `<aside class="tv-side">${tvJoin()}</aside>`}</div>
         ${last ? `<ol class="tv-last" aria-label="Latest ${auction() ? "sales" : "picks"}">${last}</ol>` : ""}${reveal}</div>`;
       drawTimer();
@@ -3541,6 +3546,7 @@
           }
           else if (a === "tvexit") tvMode(false);
           else if (a === "tvcard") openPickScreen();
+          else if (a === "tvsound") { alerts.test(); tvSpeak("The announcer is ready."); render(); }
           else if (a === "tvview") { ui.tvView = ui.tvView === "card" ? "board" : "card"; ui.tvSeen = F.made(D()).length; ui.tvShow = null; render(); }
           else if (a === "tvpop") { ui.tvNoPop = !ui.tvNoPop; render(); }
           else if (a === "bestavail") {

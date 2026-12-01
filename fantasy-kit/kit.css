@@ -3945,3 +3945,8 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .dg-ltr>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(10px,1vw,20px)}
 .dg-ltr .lt-s{display:flex;align-items:center;gap:clamp(8px,.8vw,16px);min-width:0}.dg-ltr .lt-s>span{display:grid;line-height:1.15;min-width:0}
 .dg-ltr .lt-s em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* the pick screen's "click to turn on sound" note, until the window gets its first click */
+.tv-snd{position:absolute;top:14px;left:14px;z-index:6;display:grid;gap:2px;text-align:left;padding:10px 14px;border:0;border-radius:12px;background:#F2B630;color:#14171F;font:700 15px/1.2 var(--f-body,system-ui);cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.tv-snd small{font-weight:500;font-size:12px;opacity:.8}
+.tv-snd:hover{filter:brightness(1.05)}
