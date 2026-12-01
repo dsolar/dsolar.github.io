@@ -3777,7 +3777,7 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .dg-last{position:relative;display:grid;gap:clamp(4px,.8vh,10px);padding:clamp(8px,1.4vh,18px) clamp(12px,1.2vw,22px);border-radius:clamp(10px,1vw,18px);background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1)}
 .dg-last>div{display:flex;align-items:center;gap:clamp(10px,1vw,20px)}.dg-last>div>span{display:grid;line-height:1.1}
 .dg-last b{font:900 clamp(20px,min(4vh,2.4vw),50px) var(--f-cond);text-transform:uppercase}.dg-last em{font-style:normal;font-size:clamp(13px,min(2.2vh,1.3vw),28px);color:rgba(255,255,255,.7)}
-.dg-wait{grid-template-columns:1fr;place-items:center;text-align:center}.dg-wait .dg-main{grid-template-rows:auto;align-content:center;justify-items:center;padding:4vh 4vw;background:radial-gradient(90% 120% at 50% 40%,#16233a,#070b12 75%)}
+.dg-wait{grid-template-columns:1fr;text-align:center}.dg-wait .dg-main{grid-template-rows:auto;align-content:center;justify-items:center;gap:2vh;padding:4vh 4vw}.dg-wait .dg-name b{font-size:min(14vh,9vw,180px)}.dg-wait .dg-meta{font-size:clamp(16px,min(3vh,1.8vw),38px)}
 /* the entrance: the team's panel sweeps in, then the name, the photo rises */
 .dg.fresh .dg-side{animation:dgSide .7s cubic-bezier(.2,.9,.25,1) both}
 .dg.fresh .dg-name b{animation:dgName .8s .35s cubic-bezier(.2,.9,.25,1.1) both}

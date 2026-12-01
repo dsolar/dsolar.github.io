@@ -3462,7 +3462,7 @@
       if (pre()) { const Lg = L(); return { brand: U.leagueBrand(Lg.name, Lg.settings.brand), sub: `${esc(sport.name)}, ${Lg.teams.length} teams, ${esc(sc().label.replace(/ \(.*\)$/, ""))}.`, weeks: [], weekLine: pre().when(), note: "", champs: [] }; }
       const Lg = L(), br = U.leagueBrand(Lg.name, Lg.settings.brand), total = G.totalWeeks(Lg), reg = Lg.settings.weeks, w = Lg.week;
       const st = gl() || flat() ? null : standings(), my = me() != null && st ? st.find((r) => r.team === me()) : null;
-      const currentCollege = FK.experience.sportWeek(sport, now());
+      const currentCollege = FK.experience && FK.experience.sportWeek ? FK.experience.sportWeek(sport, now()) : null;   // a page mid-update can briefly lack experience.js
       const lines = [esc(sport.name), `${Lg.teams.length} teams`, esc(sc().label.replace(/ \(.*\)$/, ""))];
       if (currentCollege) lines.push(`NCAAF Week ${currentCollege} now`);
       if (gl()) lines.push("guillotine"); else if (roto()) lines.push("rotisserie"); else if (tot()) lines.push("total points");
