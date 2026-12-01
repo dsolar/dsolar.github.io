@@ -23,7 +23,7 @@ const dWar = S.match(byKey.m4, david, byKey), nWar = S.match(byKey.m4, natalie, 
 const dRom = S.match(byKey.m2, david, byKey), nRom = S.match(byKey.m2, natalie, byKey);
 assert(dWar.pct > 70 && nWar.pct < 40, `war: david ${dWar.pct} natalie ${nWar.pct}`);
 assert(nRom.pct > 70 && dRom.pct < 40, `romcom: david ${dRom.pct} natalie ${nRom.pct}`);
-assert.strictEqual(dWar.why, "like War Epic");
+assert.strictEqual(dWar.why, "because you loved War Epic");
 assert.strictEqual(S.lean(dWar.pct, nWar.pct, ["David", "Natalie"]), "David's pick");
 assert.strictEqual(S.lean(nRom.pct, dRom.pct, ["Natalie", "David"]).indexOf("Natalie"), 0);
 

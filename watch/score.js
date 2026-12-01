@@ -100,7 +100,7 @@
       (prof.bb ? prof.bb * blockbuster(it) : 0);
     var pct = Math.round(50 + 47 * Math.tanh((raw - 0.55) / SPREAD));
     var why = "";
-    if (linkBest && byKey[linkBest.k]) why = "like " + byKey[linkBest.k].t;
+    if (linkBest && byKey[linkBest.k]) why = (linkBest.v >= 2 ? "because you loved " : "because you liked ") + byKey[linkBest.k].t;
     else if (best) why = best.f.replace(/^(g|kw|cr|wr|ca|lang):/, function (m, t) { return { g: "", kw: "", cr: "from ", wr: "written by ", ca: "with ", lang: "language: " }[t]; });
     return { pct: pct, why: why };
   }

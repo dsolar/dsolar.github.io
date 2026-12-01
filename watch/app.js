@@ -162,6 +162,7 @@
     Object.keys(eff("kids")).forEach(function (k) { var m = mark("kids", k), it = byKey[k]; if (it && it.col && (m === "love" || m === "like")) kidColsCache[it.col] = 1; });
     return kidColsCache;
   }
+  var cap = function (t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : ""; };
   var tier = function (v) { return v >= 80 ? "hi" : v >= 65 ? "ok" : v >= 50 ? "mid" : "lo"; };
   var WORDS = { love: "Loved it", like: "Liked it", meh: "Meh", no: "Disliked it", hate: "Hated it", seen: "Seen it", up: "Wants to watch", down: "Passed", skip: "Hasn't seen" };
   var SEEN_SET = [["love", "❤ Love"], ["like", "👍 Like"], ["meh", "😐 Meh"], ["no", "👎 Dislike"], ["hate", "💀 Hate"]];
@@ -202,11 +203,12 @@
     var lean = opts.fam ? "" : sc.lean ? '<span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "";
     return '<article class="w-card' + (opts.big ? " big" : "") + '" data-open="' + it.k + '" tabindex="0" role="button" aria-label="' + esc(it.t) + '">' +
       '<div class="w-art">' + (it.p ? '<img loading="lazy" alt="" src="' + IMG + esc(it.p) + '">' : '<span class="w-noimg">' + esc(it.t) + "</span>") +
-        (opts.starter ? "" : '<span class="w-pct ' + tier(v) + '">' + v + "</span>") + badge(it) + (opts.rank ? '<span class="w-rank">' + opts.rank + "</span>" : "") + "</div>" +
+        (opts.starter ? "" : '<span class="w-pct ' + tier(v) + '">' + v + "</span>") + badge(it) + (opts.rank ? '<span class="w-rank">' + opts.rank + "</span>" : "") +
+        (opts.starter ? "" : '<span class="w-qa"><button type="button" data-qk="' + it.k + '" data-qa="up" title="Want to watch" aria-label="Add ' + esc(it.t) + ' to the watchlist">+</button><button type="button" data-qk="' + it.k + '" data-qa="down" title="Not for us" aria-label="Pass on ' + esc(it.t) + '">✕</button></span>') + "</div>" +
       '<div class="w-info"><h3>' + esc(it.t) + "</h3>" +
         '<p class="w-sub">' + esc([it.y, it.k.charAt(0) === "m" ? it.len : it.len || "TV", it.cert].filter(Boolean).join(" · ")) + "</p>" + (opts.starter ? "" : scoresLine(it)) +
-        (opts.starter ? "" : opts.fam ? '<p class="w-bars"><span class="b-k">Kids ' + sc.kids + '</span><span class="b-y">You two ' + sc.both + "</span></p>" + (sc.kwhy ? '<p class="w-why"><span>' + esc(sc.kwhy) + "</span></p>" : "")
-          : bars(sc) + (lean || sc.why ? '<p class="w-why">' + lean + (sc.why ? "<span>" + esc(sc.why) + "</span>" : "") + "</p>" : "")) +
+        (opts.starter ? "" : opts.fam ? '<p class="w-bars"><span class="b-k">Kids ' + sc.kids + '</span><span class="b-y">You two ' + sc.both + "</span></p>" + (sc.kwhy ? '<p class="w-why"><span>' + esc(cap(sc.kwhy)) + "</span></p>" : "")
+          : bars(sc) + (lean || sc.why ? '<p class="w-why">' + lean + (sc.why ? "<span>" + esc(cap(sc.why)) + "</span>" : "") + "</p>" : "")) +
         (opts.big && it.o ? '<p class="w-blurb">' + esc(it.o) + "</p>" : "") +
         (opts.starter ? starterButtons(it) : '<div class="w-svcs">' + svcBadges(it, opts.big ? 4 : 2) + "</div>" + marks(it)) +
       "</div></article>";
@@ -233,6 +235,7 @@
       if ((kind && k !== kind) || hidden(it, opt)) return false;
       if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
       if (!(it.s || []).some(function (c) { return on.indexOf(c) >= 0; })) return false;
+      if (prefs.tab === "top" && prefs.mood && !moodOk(it)) return false;
       if (!opt.loose) {
         if (prefs.fresh && !isNew(it) && !newSeason(it)) return false;
         if (prefs.genre && (it.g || []).indexOf(prefs.genre) < 0) return false;
@@ -251,6 +254,19 @@
       if (seen[n] || (c && seen[c])) return false;
       seen[n] = 1; if (c) seen[c] = 1; return true;
     });
+  }
+  var MOODS = [["", "Anything"], ["funny", "Funny"], ["gripping", "Gripping"], ["scary", "Scary"], ["epic", "Epic"], ["moving", "Moving"], ["short", "Short"]];
+  function moodOk(it) {
+    var g = it.g || [], has = function (x) { return g.indexOf(x) >= 0; };
+    switch (prefs.mood) {
+      case "funny": return has("Comedy") && !has("Horror");
+      case "gripping": return has("Thriller") || has("Crime") || has("Mystery");
+      case "scary": return has("Horror");
+      case "epic": return has("Science Fiction") || has("Fantasy") || has("Adventure") || has("War") || has("History") || has("Western");
+      case "moving": return (has("Drama") || has("Romance")) && !has("Comedy") && !has("Horror");
+      case "short": var m = it.min || 0; return m > 0 && (it.k.charAt(0) === "m" ? m <= 100 : m <= 32);
+      default: return true;
+    }
   }
   var by = function (f) { return function (a, b) { return f(b) - f(a) || b.vc - a.vc; }; };
 
@@ -277,7 +293,7 @@
       '<p class="w-banner-sub">' + esc([it.y, it.len, it.cert].filter(Boolean).join(" · ")) + "</p>" + scoresLine(it) +
       '<div class="w-banner-score"><span class="w-pct ' + tier(v) + '">' + v + "</span>" +
         (fam ? '<p class="w-bars"><span class="b-k">Kids ' + sc.kids + '</span><span class="b-y">You two ' + sc.both + "</span></p>" : bars(sc)) + "</div>" +
-      (why ? '<p class="w-banner-why">Why: ' + esc(why) + "</p>" : "") +
+      (why ? '<p class="w-banner-why">' + esc(cap(why)) + "</p>" : "") +
       (it.o ? '<p class="w-banner-o">' + esc(it.o) + "</p>" : "") +
       '<div class="w-svcs">' + svcBadges(it, 4) + "</div></div></article>";
   }
@@ -344,7 +360,8 @@
     var used = {};
     var h = '<div class="w-ctl"><div class="w-kind w-chips">' + [["", "Movies & TV"], ["m", "Movies"], ["t", "TV"]].map(function (x) {
       return '<button type="button" data-kind="' + x[0] + '" aria-pressed="' + (kind === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
-      (fam ? '<div class="w-filt"><label><input type="checkbox" data-f="pg13"' + (prefs.pg13 ? " checked" : "") + "> Include PG-13</label></div>" : "") + "</div>";
+      (fam ? '<div class="w-filt"><label><input type="checkbox" data-f="pg13"' + (prefs.pg13 ? " checked" : "") + "> Include PG-13</label></div>" : "") + "</div>" +
+      '<div class="w-moods w-chips" role="group" aria-label="Mood">' + MOODS.map(function (m) { return '<button type="button" data-mood="' + m[0] + '" aria-pressed="' + ((prefs.mood || "") === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>";
     if (fam) {
       var n = Object.keys(eff("kids")).length;
       if (n < 8) h += '<div class="w-note">The kids\' profile only has ' + n + " rating" + (n === 1 ? "" : "s") + ". Open anything they've seen and use the Kids row, and these picks get much better.</div>";
@@ -568,7 +585,7 @@
       '<div><p class="kicker">' + (k.charAt(0) === "m" ? "Movie" : "TV") + (it.g && it.g.length ? " · " + esc(it.g.slice(0, 3).join(", ")) : "") + "</p>" +
         "<h2>" + esc(it.t) + '</h2><p class="w-sub">' + esc(facts) + "</p>" + scoresLine(it, true) +
         '<div class="w-big"><span class="w-pct ' + tier(sc.both) + '">' + sc.both + '</span><div><b>Together</b>' + (sc.lean ? ' <span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "") +
-        (sc.why ? '<p class="w-why"><span>Why: ' + esc(sc.why) + "</span></p>" : "") + "</div></div>" +
+        (sc.why ? '<p class="w-why"><span>' + esc(cap(sc.why)) + "</span></p>" : "") + "</div></div>" +
         links + "</div></div>" +
       (it.o ? '<p class="w-o">' + esc(it.o) + "</p>" : "") +
       (people || (it.ca || []).length ? '<p class="w-credits">' + esc([people, (it.ca || []).length ? "With " + it.ca.slice(0, 5).join(", ") : ""].filter(Boolean).join(". ")) + "</p>" : "") +
@@ -619,12 +636,21 @@
       return;
     }
     if (d.qskip) { qSkip[d.qskip] = 1; draw(); return; }
+    if (d.qa && d.qk) {   // the card's quick + / ✕, for whoever is watching
+      e.stopPropagation();
+      var who = prefs.who === "both" ? ["david", "natalie"] : prefs.who === "family" ? ["kids"] : [prefs.who];
+      var on = who.every(function (p) { return (ratings[p] || {})[d.qk] === d.qa; });
+      who.forEach(function (p) { if (on || (ratings[p] || {})[d.qk] !== d.qa) rate(d.qk, d.qa, p); });
+      window.DSAccount && window.DSAccount.toast(on ? "Undone." : d.qa === "up" ? "Added to the watchlist." : "Passed. It won't come up again.");
+      return;
+    }
     if (b.hasAttribute("data-close")) { sheet.close(); return; }
     if (d.rater) { prefs.rater = d.rater; }
     else if (d.who) { prefs.who = d.who; scored = {}; }
     else if (d.tab) { prefs.tab = d.tab === "family" ? "top" : d.tab; shown = 30; window.scrollTo(0, 0); }
     else if (d.kind != null) { prefs.kind = d.kind; shown = 30; }
     else if (d.qkind != null) { prefs.qkind = d.qkind; }
+    else if (d.mood != null) { prefs.mood = d.mood; shown = 30; }
     else if (d.svc) { var on = chosen(), i = on.indexOf(d.svc); if (i >= 0) on.splice(i, 1); else on.push(d.svc); prefs.svc = on.length ? on : null; shown = 30; }
     else if (d.day != null) { prefs.day = +d.day; }
     else if (b.hasAttribute("data-all")) { prefs.all = !prefs.all; }
@@ -642,6 +668,16 @@
     shown = 30; savePrefs(); draw();
   });
   window.addEventListener("dsolar:auth", function () { loadRatings().then(function () { rescore(); draw(); }); });
+
+  // the site's navigation bar is sticky too: park ours just under it
+  function placeSticky() {
+    var nav = document.querySelector("[data-ds-navigation]"), bar = document.querySelector(".w-sticky");
+    if (!nav || !bar) return;
+    var cs = getComputedStyle(nav), stuck = cs.position === "sticky" || cs.position === "fixed";
+    bar.style.top = (stuck ? nav.getBoundingClientRect().height : 0) + "px";
+  }
+  window.addEventListener("resize", placeSticky);
+  setTimeout(placeSticky, 300); setTimeout(placeSticky, 1500);
 
   /* ---------------- start ---------------- */
   Promise.all([getJSON("data/catalog.json"), getJSON("data/live.json"), getJSON("data/taste.json")]).then(function (r) {
