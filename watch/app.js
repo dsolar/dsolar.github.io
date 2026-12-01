@@ -358,7 +358,7 @@
     if (!FAM()) {
       var canon = loose.filter(function (it) {
         var tv = it.k.charAt(0) === "t";
-        return (it.iv || 0) >= (tv ? 120000 : 400000) && (it.im || 0) >= (tv ? 8.5 : 8.1) && pick(score(it)) >= 66;
+        return !/^(hi|ta|te|ml|kn|bn|mr|pa|ur|gu|tr)$/.test(it.lang || "") && (it.iv || 0) >= (tv ? 120000 : 400000) && (it.im || 0) >= (tv ? 8.5 : 8.1) && pick(score(it)) >= 66;
       }).sort(by(function (it) { return (it.im || 0) * 10 + pick(score(it)) / 4; }));
       h += row("All-time greats you haven't seen", "Top rated on IMDb by hundreds of thousands of people", take(canon));
     }

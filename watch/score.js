@@ -65,11 +65,14 @@
     return pop * good;
   }
   // how well rated it is, from what's known: TMDB users, IMDb users, and critics (Rotten Tomatoes, Metacritic) counted extra
+  // IMDb ratings for Indian, Pakistani and Turkish titles run very high from home-country voting, so don't trust them
+  var INFLATED = /^(hi|ta|te|ml|kn|bn|mr|pa|ur|gu|tr)$/;
+  function imdbOk(it) { return !INFLATED.test(it.lang || ""); }
   function quality(it) {
     var parts = [], w = [];
     var tm = Math.min(1, (it.vc || 0) / 1500);
-    if (tm) { parts.push(((it.va || 6.5) - 6.6) / 1.2 * tm); w.push(0.6); }
-    if (it.im) { var iv = Math.min(1, (it.iv || 0) / 25000); parts.push((it.im - 6.6) / 1.1 * iv); w.push(1); }
+    if (tm && imdbOk(it)) { parts.push(((it.va || 6.5) - 6.6) / 1.2 * tm); w.push(0.6); }
+    if (it.im && imdbOk(it)) { var iv = Math.min(1, (it.iv || 0) / 25000); parts.push((it.im - 6.6) / 1.1 * iv); w.push(1); }
     if (it.rt != null) { parts.push((it.rt - 72) / 22); w.push(1.3); }
     if (it.mc != null) { parts.push((it.mc - 62) / 15); w.push(0.9); }
     if (!parts.length) return 0;
@@ -84,7 +87,7 @@
     var x = 0, rt = it.rt;
     if (rt != null) x += rt >= 95 ? 0.9 : rt >= 90 ? 0.6 : rt >= 85 ? 0.3 : rt < 40 ? -1.6 : rt < 60 ? -0.9 : rt < 70 ? -0.3 : 0;
     if (it.mc != null) x += it.mc >= 85 ? 0.4 : it.mc < 45 ? -0.5 : 0;
-    var iv = it.iv || 0, im = it.im || 0;
+    var iv = imdbOk(it) ? it.iv || 0 : 0, im = it.im || 0;
     if (iv >= 150000 && im >= 8.5) x += 0.9; else if (iv >= 100000 && im >= 8.2) x += 0.5;
     if (iv >= 20000 && im && im < 6) x -= 0.6;
     return x;
