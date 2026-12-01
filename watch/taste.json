@@ -448,7 +448,10 @@
    "Shane Gillis": 1.2,
    "Tim Robinson": 1.0
   },
-  "blockbuster": 1.2
+  "blockbuster": 1.2,
+  "writers": {
+   "Philip K. Dick": 1.2
+  }
  },
  "natalie": {
   "love": [
