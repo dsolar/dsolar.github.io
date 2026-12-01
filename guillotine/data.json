@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-01T00:37:23Z",
+ "updated": "2026-12-01T00:52:22Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -69,7 +69,7 @@
      "date": "2026-11-26",
      "final": true,
      "actual": 5.54,
-     "next_proj": 21.84,
+     "next_proj": 21.74,
      "in_best": true
     },
     {
@@ -647,7 +647,7 @@
    ],
    "points_final": 110.3,
    "best": 148.9,
-   "best_next": 136.3,
+   "best_next": 136.2,
    "locked": 110.3,
    "locked_proj": 146.14,
    "games_final": 9
@@ -711,7 +711,7 @@
      "date": "2026-11-26",
      "final": true,
      "actual": 25.3,
-     "next_proj": 18.32,
+     "next_proj": 18.24,
      "in_best": true
     },
     {
@@ -1037,7 +1037,7 @@
      "date": "2026-11-29",
      "final": true,
      "actual": 8.1,
-     "next_proj": 22.53,
+     "next_proj": 22.52,
      "in_best": true
     },
     {
@@ -1078,7 +1078,7 @@
      "date": "2026-11-29",
      "final": true,
      "actual": 16.42,
-     "next_proj": 18.58
+     "next_proj": 18.54
     },
     {
      "slot": "BN",
@@ -1199,7 +1199,7 @@
      "proj": 0.0,
      "actual": 0.0,
      "final": true,
-     "next_proj": 11.83
+     "next_proj": 11.72
     },
     {
      "slot": "BN",
@@ -1239,7 +1239,7 @@
    ],
    "points_final": 137.2,
    "best": 146.8,
-   "best_next": 138.0,
+   "best_next": 137.9,
    "locked": 137.2,
    "locked_proj": 115.57,
    "games_final": 7
@@ -1388,7 +1388,7 @@
      "date": "2026-11-26",
      "final": true,
      "actual": 19.0,
-     "next_proj": 16.67,
+     "next_proj": 16.84,
      "in_best": true
     },
     {
@@ -1672,7 +1672,7 @@
      "date": "2026-11-29",
      "final": true,
      "actual": 13.2,
-     "next_proj": 13.22,
+     "next_proj": 13.16,
      "in_best": true
     },
     {
@@ -1762,7 +1762,7 @@
    ],
    "points_final": 125.68,
    "best": 142.1,
-   "best_next": 139.5,
+   "best_next": 139.6,
    "locked": 125.68,
    "locked_proj": 125.55,
    "games_final": 8
@@ -2032,7 +2032,7 @@
      "date": "2026-11-26",
      "final": true,
      "actual": 6.0,
-     "next_proj": 12.63,
+     "next_proj": 12.56,
      "in_best": true
     },
     {
@@ -2194,7 +2194,7 @@
      "date": "2026-11-29",
      "final": true,
      "actual": 7.9,
-     "next_proj": 9.13
+     "next_proj": 9.2
     },
     {
      "slot": "BN",
@@ -2275,7 +2275,7 @@
      "date": "2026-11-26",
      "final": true,
      "actual": 25.7,
-     "next_proj": 13.78,
+     "next_proj": 13.85,
      "in_best": true
     },
     {
@@ -2358,13 +2358,13 @@
      "date": "2026-11-29",
      "final": true,
      "actual": 24.42,
-     "next_proj": 16.51,
+     "next_proj": 16.48,
      "in_best": true
     }
    ],
    "points_final": 145.04,
    "best": 144.9,
-   "best_next": 141.7,
+   "best_next": 141.6,
    "locked": 145.04,
    "locked_proj": 146.55,
    "games_final": 9
@@ -3523,7 +3523,7 @@
     "nfl": "BUF",
     "proj": 20.18,
     "rank": "QB8",
-    "next_proj": 21.84,
+    "next_proj": 21.74,
     "avg": 24.4,
     "g": 10,
     "last": 14.16,
@@ -3576,7 +3576,7 @@
     "nfl": "BUF",
     "proj": 16.76,
     "rank": "RB6",
-    "next_proj": 16.67,
+    "next_proj": 16.84,
     "avg": 18.0,
     "g": 10,
     "last": 16.2,
@@ -3599,6 +3599,20 @@
     "run": "2026-11-25"
    },
    {
+    "name": "D'Andre Swift",
+    "pos": "RB",
+    "nfl": "CHI",
+    "proj": 13.55,
+    "rank": "RB14",
+    "next_proj": 13.85,
+    "avg": 15.3,
+    "g": 10,
+    "last": 10.9,
+    "claimed_by": "A Warren Boston",
+    "bid": 0,
+    "run": "2026-11-26"
+   },
+   {
     "name": "Matthew Golden",
     "pos": "WR",
     "nfl": "GB",
@@ -3613,26 +3627,12 @@
     "run": "2026-11-25"
    },
    {
-    "name": "D'Andre Swift",
-    "pos": "RB",
-    "nfl": "CHI",
-    "proj": 13.55,
-    "rank": "RB14",
-    "next_proj": 13.78,
-    "avg": 15.3,
-    "g": 10,
-    "last": 10.9,
-    "claimed_by": "A Warren Boston",
-    "bid": 0,
-    "run": "2026-11-26"
-   },
-   {
     "name": "Tony Pollard",
     "pos": "RB",
     "nfl": "TEN",
     "proj": 12.51,
     "rank": "RB19",
-    "next_proj": 13.16,
+    "next_proj": 13.26,
     "avg": 14.0,
     "g": 10,
     "last": 11
@@ -3695,7 +3695,7 @@
     "nfl": "PIT",
     "proj": 5.66,
     "rank": "WR57",
-    "next_proj": 7.85,
+    "next_proj": 7.81,
     "avg": 7.7,
     "g": 10,
     "last": 0.7
@@ -3723,7 +3723,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-01T00:37:24Z",
+  "updated": "2026-12-01T00:52:26Z",
   "players": 3046,
   "unmatched": []
  }

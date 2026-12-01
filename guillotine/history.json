@@ -8141,7 +8141,7 @@
       "nfl": "BUF",
       "claimed_by": "Drake Mayezini",
       "bid": 39,
-      "next_proj": 16.67
+      "next_proj": 16.84
      },
      {
       "n": "Josh Allen",
@@ -8149,7 +8149,7 @@
       "nfl": "BUF",
       "claimed_by": "Love a Kittle Lamb & WhiteRice",
       "bid": 35,
-      "next_proj": 21.84
+      "next_proj": 21.74
      },
      {
       "n": "Brock Bowers",
@@ -8157,7 +8157,7 @@
       "nfl": "LV",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 21,
-      "next_proj": 0
+      "next_proj": 0.0
      },
      {
       "n": "Kenneth Walker III",
@@ -8197,7 +8197,7 @@
       "nfl": "CHI",
       "claimed_by": "A Warren Boston",
       "bid": 0,
-      "next_proj": 13.78
+      "next_proj": 13.85
      },
      {
       "n": "Zay Flowers",
@@ -8205,13 +8205,13 @@
       "nfl": "BAL",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 0,
-      "next_proj": 0
+      "next_proj": 0.0
      },
      {
       "n": "DK Metcalf",
       "pos": "WR",
       "nfl": "PIT",
-      "next_proj": 7.85
+      "next_proj": 7.81
      },
      {
       "n": "Jordan Love",
@@ -8229,7 +8229,7 @@
       "n": "Tony Pollard",
       "pos": "RB",
       "nfl": "TEN",
-      "next_proj": 13.16
+      "next_proj": 13.26
      }
     ]
    },
