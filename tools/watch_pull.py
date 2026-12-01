@@ -338,7 +338,7 @@ def pull_live():
         out, seen = [], set()
         for ep in rows:
             show = ep.get("show") or {}
-            if show.get("type") not in KEEP_TYPES:
+            if show.get("type") not in KEEP_TYPES or (show.get("language") or "English") != "English":
                 continue
             stamp = ep.get("airstamp") or ""
             try:

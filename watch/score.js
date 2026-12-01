@@ -9,8 +9,22 @@
   "use strict";
   var VAL = { love: 2, like: 1, no: -1.6, up: 0.8, down: -1.1, skip: 0 };
   var SEEN = { love: 1, like: 1, no: 1 };
+  var SPREAD = 2.6;
 
+  // how rare each feature is across the catalog: "Comedy" says little, a director or a niche keyword says a lot
+  var DF = null, NN = 1;
+  function setCatalog(items) {
+    DF = {}; NN = items.length || 1;
+    items.forEach(function (it) { rawFeats(it).forEach(function (p) { DF[p[0]] = (DF[p[0]] || 0) + 1; }); });
+  }
+  function rarity(f) {
+    if (!DF) return 1;
+    return Math.min(2.4, Math.max(0.35, Math.log(NN / ((DF[f] || 0) + 1)) / 2));
+  }
   function feats(it) {
+    return rawFeats(it).map(function (p) { return [p[0], p[1] * rarity(p[0])]; });
+  }
+  function rawFeats(it) {
     var f = [];
     (it.g || []).forEach(function (x) { f.push(["g:" + x, 1]); });
     (it.kw || []).forEach(function (x) { f.push(["kw:" + x, 0.55]); });
@@ -36,11 +50,12 @@
     extra = extra || {};
     Object.keys(extra.creators || {}).forEach(function (c) { w["cr:" + c] = (w["cr:" + c] || 0) + extra.creators[c]; });
     Object.keys(extra.keywords || {}).forEach(function (k) { w["kw:" + k] = (w["kw:" + k] || 0) + extra.keywords[k] / 0.55; });
+    Object.keys(extra.genres || {}).forEach(function (g) { w["g:" + g] = (w["g:" + g] || 0) + extra.genres[g]; });
     return { w: w, rated: rated, n: n, q: extra.quality || 1 };
   }
 
   function quality(it) {
-    var trust = Math.min(1, (it.vc || 0) / 400);
+    var trust = Math.min(1, (it.vc || 0) / 1500);
     return ((it.va || 6.5) - 6.6) / 1.2 * trust;
   }
 
@@ -63,7 +78,7 @@
     });
     var confidence = Math.min(1, prof.n / 25);
     var raw = content * 1.15 + Math.max(-2.5, Math.min(3, link * 0.45)) + quality(it) * (0.9 - 0.4 * confidence) * (prof.q || 1);
-    var pct = Math.round(50 + 46 * Math.tanh(raw / 2.2));
+    var pct = Math.round(50 + 47 * Math.tanh((raw - 0.55) / SPREAD));
     var why = "";
     if (linkBest && byKey[linkBest.k]) why = "like " + byKey[linkBest.k].t;
     else if (best) why = best.f.replace(/^(g|kw|cr|ca|lang):/, function (m, t) { return { g: "", kw: "", cr: "from ", ca: "with ", lang: "language: " }[t]; });
@@ -82,6 +97,6 @@
     return "";
   }
 
-  var api = { VAL: VAL, SEEN: SEEN, feats: feats, profile: profile, match: match, together: together, lean: lean, quality: quality };
+  var api = { setCatalog: setCatalog, spread: function (x) { SPREAD = x; }, VAL: VAL, SEEN: SEEN, feats: feats, profile: profile, match: match, together: together, lean: lean, quality: quality };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.WatchScore = api;
 })(this);

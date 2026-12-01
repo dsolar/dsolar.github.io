@@ -15,7 +15,7 @@ const byKey = Object.fromEntries(items.map((i) => [i.k, i]));
 // nobody rated anything: everything sits near 50, nudged by quality
 const blank = S.profile({}, byKey);
 const b = S.match(byKey.m4, blank, byKey).pct;
-assert(b >= 45 && b <= 62, "unrated score near 50, got " + b);
+assert(b >= 38 && b <= 62, "unrated score near 50, got " + b);
 
 const david = S.profile({ m3: "love", m1: "no", t1: "like" }, byKey);
 const natalie = S.profile({ m1: "love", m3: "no", t1: "love" }, byKey);

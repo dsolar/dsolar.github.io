@@ -24,6 +24,7 @@
 
   function index() {
     byKey = {};
+    S.setCatalog(cat ? cat.items : []);
     (cat ? cat.items : []).forEach(function (it) { byKey[it.k] = it; });
     // live shows: borrow the streaming catalog's features when it's the same show, else genres only
     var tvByName = {};
@@ -208,9 +209,9 @@
       var list = cat.items.filter(function (it) {
         return (it.s || []).indexOf(s.code) >= 0 && !(it.s || []).some(function (c) { return o.indexOf(c) >= 0; }) && !hidden(it);
       }).sort(function (a, b) { return pick(score(b)) - pick(score(a)); });
-      var great = list.filter(function (it) { return pick(score(it)) >= 75; });
-      var verdict = great.length >= 4 ? "Probably worth a month: " + great.length + " titles you'd both rate 75 or better."
-        : great.length ? "Not yet: " + great.length + " strong pick" + (great.length > 1 ? "s" : "") + ". Wait for a few more." : "Not yet: nothing here scores 75 or better for you.";
+      var great = list.filter(function (it) { return pick(score(it)) >= 80; });
+      var verdict = great.length >= 5 ? "Probably worth a month: " + great.length + " titles you'd both rate 80 or better."
+        : great.length ? "Not yet: " + great.length + " strong pick" + (great.length > 1 ? "s" : "") + ". Wait for a few more." : "Not yet: nothing here scores 80 or better for you.";
       return '<h2 class="w-sec">Worth adding ' + esc(s.name) + "?</h2><p class=\"w-verdict\">" + esc(verdict) + "</p>" +
         '<div class="w-grid">' + list.slice(0, 12).map(function (it) { return card(it); }).join("") + "</div>";
     }).join("");
@@ -231,7 +232,7 @@
     var di = Math.min(prefs.day, days.length - 1), night = days[di];
     var rows = night.shows.map(function (s) { return { s: s, it: liveByKey[s.k] }; }).filter(function (x) { return x.it && !hidden(x.it); });
     rows.forEach(function (x) { x.v = pick(score(x.it)); });
-    var keep = prefs.all ? rows : rows.filter(function (x) { return x.v >= 60 || (x.s.premiere && x.v >= 45) || x.s.special && x.v >= 50; });
+    var keep = prefs.all ? rows : rows.filter(function (x) { return x.v >= 65 || (x.s.premiere && x.v >= 50) || x.s.special && x.v >= 58; });
     keep.sort(function (a, b) { return prefs.all ? a.s.at.localeCompare(b.s.at) : b.v - a.v; });
     var h = '<div class="w-chips">' + days.map(function (d, i) { return '<button type="button" data-day="' + i + '" aria-pressed="' + (i === di) + '">' + label(d.date, i) + "</button>"; }).join("") + "</div>" +
       '<p class="w-help">Broadcast and cable on YouTube TV. ' + (prefs.all ? "Everything in prime time, by time." : "Just the ones worth your night, best first.") +
