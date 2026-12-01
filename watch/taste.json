@@ -778,6 +778,16 @@
     "movie",
     "Conclave",
     2024
+   ],
+   [
+    "movie",
+    "Batman",
+    1989
+   ],
+   [
+    "movie",
+    "X-Men: Days of Future Past",
+    2014
    ]
   ],
   "keywords": {
@@ -820,6 +830,16 @@
     "tv",
     "Big Little Lies",
     2017
+   ],
+   [
+    "movie",
+    "Spider-Man: Homecoming",
+    2017
+   ],
+   [
+    "movie",
+    "The Amazing Spider-Man",
+    2012
    ]
   ]
  },
