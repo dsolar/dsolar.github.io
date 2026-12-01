@@ -113,7 +113,8 @@
    "violence": -1.2,
    "gore": -1.4,
    "torture": -1.2,
-   "graphic violence": -1.2
+   "graphic violence": -1.2,
+   "musical": -1.5
   }
  }
 }
