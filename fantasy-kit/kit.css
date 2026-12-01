@@ -3904,3 +3904,44 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .tvl-t{display:grid;gap:8px;min-width:0}.tvl-t p{margin:0}
 .tvl-u{font:900 clamp(22px,4vw,32px)/1.1 var(--f-cond);letter-spacing:.01em;overflow-wrap:anywhere;padding:10px 12px;border-radius:10px;background:var(--surface-2)}
 @media (max-width:560px){.tvl{grid-template-columns:1fr;justify-items:center;text-align:center}.tvl-q{width:180px;height:180px}}
+/* ---- the pick card's lower right: how the pick fits the team that made it ---- */
+.dg-stats .dg-ln{flex:0 1 auto}.dg-stats .dg-rk{flex:0 1 auto}
+.dg-stats .dg-fit{flex:1 1 clamp(220px,18vw,380px);display:grid;align-content:start;gap:clamp(4px,.8vh,10px)}
+.dg-fit dl{gap:clamp(12px,1.4vw,30px)}
+.dg-fit dd{font-size:clamp(20px,min(4vh,2.2vw),50px)}
+.dg-fit .up dd{color:#5BE39A}.dg-fit .down dd{color:#FFB25B}
+.dg-with{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:.3em .7em;font-size:clamp(12px,min(2vh,1.15vw),24px);color:rgba(255,255,255,.85)}
+.dg-with small{font:800 clamp(10px,min(1.6vh,.95vw),19px) var(--f-cond);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.dg-with span{font-weight:800}.dg-with span+span::before{content:"\00b7";margin-right:.7em;color:rgba(255,255,255,.4);font-weight:400}
+.dg-with em{font-style:normal;color:rgba(255,255,255,.55)}
+/* ---- trades in the strip along the bottom, and the clock card's latest trade ---- */
+.tvc-prev li.tr{background:color-mix(in srgb,var(--brand) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 55%,transparent)}
+.dg-ltr>div{flex-wrap:wrap}.dg-ltr>div>i{font:900 clamp(22px,min(4vh,2.4vw),48px) var(--f-cond);font-style:normal;color:var(--brand);padding:0 .2em}
+.dg-ltr b{font-size:clamp(16px,min(3vh,1.8vw),38px)}
+/* ---- intermission while paused, and the draft order before it starts ---- */
+.dg-int .dg-main{grid-template-rows:auto minmax(0,1fr) auto}
+.dg-pz .dg-team b{font-size:clamp(26px,min(6vh,3.4vw),72px)}
+.dg-pzi{display:flex;gap:clamp(14px,1.6vw,30px);align-items:center;justify-content:center;width:clamp(120px,min(26vh,16vw),300px);height:clamp(120px,min(26vh,16vw),300px);border-radius:50%;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 clamp(4px,.5vw,9px) rgba(255,255,255,.85)}
+.dg-pzi i{display:block;width:16%;height:44%;border-radius:6px;background:#fff}
+.dg-pzi.go i{width:0;height:0;border-radius:0;background:none;border-style:solid;border-width:clamp(26px,min(6vh,3.6vw),70px) 0 clamp(26px,min(6vh,3.6vw),70px) clamp(44px,min(10vh,6vw),118px);border-color:transparent transparent transparent #fff;margin-left:8%}
+.dg-pzt{font-size:clamp(28px,min(6vh,3.4vw),72px)}
+.dg-stand{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows,6),auto);gap:clamp(6px,1.2vh,16px) clamp(14px,1.6vw,34px);align-content:center}
+.dg-stand{--rows:6}.dg-stand.many{--rows:6}
+.dg-stand li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:clamp(8px,1vw,20px);padding:clamp(6px,1.1vh,14px) clamp(10px,1vw,20px);border-radius:clamp(10px,1vw,18px);background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1)}
+.dg-stand .av{width:clamp(30px,min(5.4vh,3.2vw),64px);height:clamp(30px,min(5.4vh,3.2vw),64px)}
+.dg-rkn{font:900 clamp(18px,min(3.4vh,2vw),42px) var(--f-cond);color:var(--brand);min-width:1.4em;text-align:right}
+.dg-stand b{font:850 clamp(16px,min(3vh,1.8vw),38px) var(--f-cond);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg-stand i,.dg-stand em{font:900 clamp(16px,min(3vh,1.8vw),38px) var(--f-cond);font-style:normal;color:var(--brand)}.dg-stand em{font-weight:700;font-size:clamp(12px,min(2vh,1.2vw),24px);color:rgba(255,255,255,.6)}
+.dg-ros{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.1vh,14px) clamp(12px,1.4vw,28px);align-content:center}
+.dg-ros li{display:grid;grid-template-columns:clamp(46px,4vw,84px) minmax(0,1fr) auto;align-items:center;gap:clamp(8px,1vw,18px);padding:clamp(6px,1.1vh,14px) clamp(10px,1vw,20px);border-radius:clamp(10px,1vw,18px);background:rgba(0,0,0,.4);border-left:clamp(4px,.4vw,7px) solid var(--pc,rgba(255,255,255,.3))}
+.dg-ros li.open{opacity:.45;border-left-style:dashed}
+.dg-ros small{font:800 clamp(12px,min(2vh,1.2vw),24px) var(--f-cond);letter-spacing:.08em;color:var(--brand)}
+.dg-ros b{font:850 clamp(16px,min(3vh,1.8vw),38px) var(--f-cond);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg-ros em{font-style:normal;font-size:clamp(12px,min(2vh,1.2vw),24px);color:rgba(255,255,255,.6)}
+.dg-klist.dg-left{grid-template-columns:minmax(0,1fr);gap:clamp(5px,.9vh,12px)}.dg-klist.dg-left li{padding-block:clamp(4px,.8vh,10px)}.dg-klist.dg-left .pav{width:clamp(34px,min(6.4vh,3.6vw),76px);height:clamp(34px,min(6.4vh,3.6vw),76px)}.dg-klist.dg-left b{font-size:clamp(18px,min(3.6vh,2.2vw),46px)}
+/* the photo (or the initials) never runs under the stats when they take two rows: it sizes to the room it has */
+.dg-photo.none .dg-ini{width:auto;height:min(100%,40vh);max-width:100%}
+.dg-photo:not(.cut):not(.lgo) img{width:auto;height:min(100%,46vh);max-width:100%}
+.dg-ltr>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(10px,1vw,20px)}
+.dg-ltr .lt-s{display:flex;align-items:center;gap:clamp(8px,.8vw,16px);min-width:0}.dg-ltr .lt-s>span{display:grid;line-height:1.15;min-width:0}
+.dg-ltr .lt-s em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

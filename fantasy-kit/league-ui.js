@@ -2015,7 +2015,7 @@
         <div class="field"><span class="lbl">Color</span><div class="swatches">${Array.from({ length: 12 }, (_, i) => `<button type="button" class="sw av c${i}" data-et-color="${i}" aria-label="Color ${i + 1}"></button>`).join("")}</div></div>
         <div class="field"><span class="lbl">Shape</span><div class="swatches">${Object.keys(U.SHAPES).map((k) => `<button type="button" class="pick" data-et-shape="${k}" aria-label="${k}"></button>`).join("")}</div></div>
         <div class="field"><span class="lbl">Icon</span><div class="swatches">${Object.keys(U.GLYPHS).concat("abbr").map((k) => `<button type="button" class="pick" data-et-glyph="${k}" aria-label="${k === "abbr" ? "Abbreviation" : k}"></button>`).join("")}</div></div>
-        <div class="field"><label for="et-img">Or upload a logo</label><input type="file" id="et-img" accept="image/*"><span class="ps">Square images look best. It's shrunk to 128 pixels and saved on this device. <button type="button" class="btn link" data-et-noimg>Use the crest instead</button></span></div>
+        <div class="field"><label for="et-img">Or upload a logo</label><input type="file" id="et-img" accept="image/*"><span class="ps">Square images look best. It's cropped square and sized for the draft TV. <button type="button" class="btn link" data-et-noimg>Use the crest instead</button></span></div>
         ${opts.club && opts.club() && opts.clubTeam ? `<label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" name="everywhere" checked style="margin-top:3px"><span>Use this name, abbreviation, color and crest in every ${esc(opts.club().name)} sport<br><span class="ps">An uploaded logo stays in this league.</span></span></label>` : ""}
         <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn go">Save team</button></div></form>`,
         (fd) => {
@@ -2051,7 +2051,7 @@
         const f = e.target.files && e.target.files[0];
         if (!f) return;
         const img = new Image(), url = URL.createObjectURL(f);
-        img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); const sz = Math.min(img.width, img.height); x.drawImage(img, (img.width - sz) / 2, (img.height - sz) / 2, sz, sz, 0, 0, 128, 128); st.img = c.toDataURL("image/png"); URL.revokeObjectURL(url); redraw(); };
+        img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); const sz = Math.min(img.width, img.height); x.drawImage(img, (img.width - sz) / 2, (img.height - sz) / 2, sz, sz, 0, 0, 256, 256); const wp = c.toDataURL("image/webp", 0.86); st.img = wp.startsWith("data:image/webp") ? wp : c.toDataURL("image/png"); URL.revokeObjectURL(url); redraw(); };
         img.onerror = () => U.toast("That file isn't an image", true);
         img.src = url;
       });

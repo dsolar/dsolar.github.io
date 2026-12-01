@@ -2724,7 +2724,7 @@
       if (auction()) { const tm = proTeamName(p); tvSpeak(`Sold! ${p.n}.${pos ? ` ${pos[0].toUpperCase()}${pos.slice(1)}.` : ""}${tm ? ` ${tm}.` : ""} To ${t.name}, for ${pk.price} dollars.`); return; }
       const nTeams = D().round1.length, r = Math.ceil(pk.n / nTeams), k = pk.n - (r - 1) * nTeams;
       const tm = proTeamName(p);
-      tvSpeak(`With the ${ord(k)} pick in round ${r}... ${t.name} select... ${p.n}.${pos ? ` ${pos[0].toUpperCase()}${pos.slice(1)}.` : ""}${tm ? ` ${tm}.` : ""}`);
+      tvSpeak(`With the ${ord(k)} pick in round ${r}... ${t.name} selects... ${p.n}.${pos ? ` ${pos[0].toUpperCase()}${pos.slice(1)}.` : ""}${tm ? ` ${tm}.` : ""}`);
     }
     /* ---------- the draft-night graphics: the team on the clock, then "the pick is in" ----------
        Built like the NFL and NBA drafts' own: the team making the pick owns the screen (its crest, its color, the
@@ -2734,6 +2734,8 @@
     // the picks made at the draft (keepers were placed before it, so they're never "the pick")
     const realPicks = (d) => F.made(d).filter((x) => !x.keeper);   // the pick card stays up this long, then the screen turns to the next team on the clock
     const tvTeamColor = (t) => `var(--t${((t && t.color) || 0) % 12})`;
+    // the manager's name under a team on the TV ("You" in a mock says nothing a room full of managers can use)
+    const tvOwner = (t) => (t && t.owner && t.owner !== "You" ? `<em>${esc(t.owner)}</em>` : "");
     // the biggest headshot each source has: ESPN's and the NHL's are cutouts (transparent), MLB's "silo" too
     function bigFace(p) {
       const k = sport.key;
@@ -2809,6 +2811,21 @@
       if (!p) return "";
       return `<div class="dg-prior"><small>Previous pick${auction() ? "" : ` · ${esc(plab(q.n - 1))}`}</small>${playerAv(sport, p, "sm")}<b>${esc(p.n)}</b><span>${esc(S.positions(p)[0] || "")}${p.t && p.t !== "FA" ? ` · ${esc(p.t)}` : ""}</span><span class="dg-by">${teamAv(t, "sm")}${esc(t.name)}</span></div>`;
     }
+    // how the pick fits the team that made it: the lineup spot he takes, where he went against his ADP (or rank),
+    // and who he joins: the lower right of the pick card
+    function tvFit(pk, p, by) {
+      const d = D(), ps = (F.rosters(d)[by.id] || []).map((id) => ctx.byId[id]).filter(Boolean), asg = F.assign(sport, ps, d.lineup);
+      const at = asg.indexOf(p), cells = [];
+      cells.push(["Slots in", at >= 0 ? esc(d.lineup[at]) : "Bench", at >= 0 ? "starter" : "depth"]);
+      const adp = p.mk && p.mk.adp && !(sport.market && sport.market.fp === "rest of season") ? p.mk.adp : null;
+      if (!auction()) {
+        const ref = adp || p.rank, gap = ref ? Math.round(pk.n - ref) : null;
+        if (gap != null) cells.push([adp ? "vs ADP" : "vs rank", Math.abs(gap) < 2 ? "Even" : `${gap > 0 ? "+" : "\u2212"}${Math.abs(gap)}`, Math.abs(gap) < 2 ? `went where expected` : gap > 0 ? `${gap} spots of value` : `${-gap} spots early`, Math.abs(gap) < 2 ? "" : gap > 0 ? "up" : "down"]);
+      } else if (p.$) { const gap = Math.round((pk.price || 0) - p.$); cells.push(["vs value", gap === 0 ? "Even" : `${gap > 0 ? "+" : "\u2212"}${money(Math.abs(gap))}`, gap > 0 ? "paid up" : gap < 0 ? "a bargain" : "right on", gap < 0 ? "up" : gap > 0 ? "down" : ""]); }
+      const mates = ps.filter((q) => q !== p).sort((a, b) => (a.rank || 1e5) - (b.rank || 1e5));
+      const with_ = mates.length ? `<p class="dg-with"><small>Joins</small>${mates.slice(0, 3).map((q) => `<span>${esc(shortName(q))}</span>`).join("")}${mates.length > 3 ? `<em>+${mates.length - 3}</em>` : ""}</p>` : `<p class="dg-with"><small>First pick for ${esc(by.name)}</small></p>`;
+      return `<section class="dg-fit"><h4>For ${esc(by.name)}</h4><dl>${cells.map(([k, v, sub, cls]) => `<div${cls ? ` class="${cls}"` : ""}><dt>${esc(k)}</dt><dd>${v}<em>${esc(sub || "")}</em></dd></div>`).join("")}</dl>${with_}</section>`;
+    }
     function pickGraphic(pk, fresh) {
       const d = D(), p = ctx.byId[pk.pid], by = team(pk.team), brand = opts.brand || {};
       if (!p || !by) return "";
@@ -2816,14 +2833,14 @@
       const words = String(p.n).split(" "), first = words.length > 1 ? words[0] : "", last = words.length > 1 ? words.slice(1).join(" ") : p.n;
       const ln = tvLine(p), rk = tvRanks(p), made = F.made(d);
       return `<article class="dg dg-pick${fresh ? " fresh" : ""}" style="--tc:${tvTeamColor(by)};${tc && tc.bg ? `--pc:${esc(tc.bg)};` : ""}" role="status" aria-live="assertive">
-        <aside class="dg-side"><div class="dg-crest">${teamAv(by, "xl")}</div><p class="dg-team"><b>${esc(by.name)}</b>${by.owner ? `<em>${esc(by.owner)}</em>` : ""}</p><p class="dg-slot">${slotBits(pk)}</p></aside>
+        <aside class="dg-side"><div class="dg-crest">${teamAv(by, "xl")}</div><p class="dg-team"><b>${esc(by.name)}</b>${tvOwner(by)}</p><p class="dg-slot">${slotBits(pk)}</p></aside>
         <div class="dg-main">
-          <header class="dg-top"><span class="dg-k">${auction() ? "Sold" : "The pick is in"}</span><span class="dg-sel">${esc(by.name)} ${auction() ? "buys" : "select"}</span></header>
+          <header class="dg-top"><span class="dg-k">${auction() ? "Sold" : "The pick is in"}</span><span class="dg-sel">${esc(by.name)} ${auction() ? "buys" : "selects"}</span></header>
           <div class="dg-hero">${tvPhoto(p)}
             <div class="dg-id"><h1 class="dg-name" style="--nl:${Math.max(6, last.length)}">${first ? `<small>${esc(first)}</small>` : ""}<b>${esc(last)}</b></h1>
               <p class="dg-meta"><span class="dg-pos">${esc(S.positions(p).join(" / "))}</span>${plogo ? `<img src="${esc(plogo)}" alt="" onerror="this.remove()">` : ""}${proTeamName(p) ? `<span>${esc(proTeamName(p))}</span>` : ""}${p.col && !p.school ? `<span>${esc(p.col)}</span>` : ""}${p.age ? `<span>Age ${Math.floor(p.age)}</span>` : ""}</p></div></div>
           <div class="dg-stats">${ln ? `<section class="dg-ln"><h4>${esc(ln.title)}${ln.games ? `<em>${ln.games} games</em>` : ""}</h4><dl>${ln.cells.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></section>` : ""}
-            ${rk.length ? `<section class="dg-rk"><h4>Outlook</h4><dl>${rk.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></section>` : ""}</div>
+            ${rk.length ? `<section class="dg-rk"><h4>Outlook</h4><dl>${rk.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></section>` : ""}${tvFit(pk, p, by)}</div>
         </div>
         <footer class="dg-foot">${tvPrior(pk)}<span class="dg-count">${auction() ? `${made.indexOf(pk) + 1} of ${d.teams.length * d.rounds} bought` : `Pick ${pk.n} of ${d.order.length}`}</span></footer>
       </article>`;
@@ -2841,7 +2858,7 @@
       const tid = ids[Math.floor(Date.now() / 8000) % ids.length], t = team(tid), list = all[tid].slice().sort((a, b) => (a.k || 0) - (b.k || 0));
       const when = d.startAt ? new Date(d.startAt).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
       return `<article class="dg dg-keep" style="--tc:${tvTeamColor(t)}">
-        <aside class="dg-side"><div class="dg-crest">${teamAv(t, "xl")}</div><p class="dg-team"><b>${esc(t.name)}</b>${t.owner ? `<em>${esc(t.owner)}</em>` : ""}</p><p class="dg-slot"><span><small>Keepers</small><b>${list.length}</b></span></p></aside>
+        <aside class="dg-side"><div class="dg-crest">${teamAv(t, "xl")}</div><p class="dg-team"><b>${esc(t.name)}</b>${tvOwner(t)}</p><p class="dg-slot"><span><small>Keepers</small><b>${list.length}</b></span></p></aside>
         <div class="dg-main">
           <header class="dg-top"><span class="dg-k">Keepers</span><span class="dg-sel">${when ? `The draft starts ${esc(when)}` : "Before the draft"}</span></header>
           <ol class="dg-klist${list.length > 4 ? " many" : ""}">${list.map((x) => { const p = ctx.byId[x.pid]; return p ? `<li>${playerAv(sport, p, "lg")}<span><b>${esc(p.n)}</b><em>${esc(S.positions(p).join(", "))}${proTeamName(p) ? ` · ${esc(proTeamName(p))}` : ""}</em></span><i>${esc(x.cost)}</i></li>` : ""; }).join("")}</ol>
@@ -2858,7 +2875,7 @@
       const mine = realPicks(d).filter((x) => x.team === r.team).sort((a, b) => a.n - b.n);
       const kept = (keepersOf(d)[r.team] || []).map((x) => x.pid);
       return `<article class="dg dg-recap" style="--tc:${tvTeamColor(t)}">
-        <aside class="dg-side"><div class="dg-crest">${teamAv(t, "xl")}</div><p class="dg-team"><b>${esc(t.name)}</b>${t.owner ? `<em>${esc(t.owner)}</em>` : ""}</p><p class="dg-slot"><span><small>Grade</small><b>${esc(r.grade)}</b></span><span><small>Projected</small><b>${ord(r.rank)}</b></span></p></aside>
+        <aside class="dg-side"><div class="dg-crest">${teamAv(t, "xl")}</div><p class="dg-team"><b>${esc(t.name)}</b>${tvOwner(t)}</p><p class="dg-slot"><span><small>Grade</small><b>${esc(r.grade)}</b></span><span><small>Projected</small><b>${ord(r.rank)}</b></span></p></aside>
         <div class="dg-main">
           <header class="dg-top"><span class="dg-k">Draft recap</span><span class="dg-sel">Projected to finish ${ord(r.rank)} of ${st.length}</span></header>
           <ol class="dg-haul">${kept.map((id) => { const p = ctx.byId[id]; return p ? `<li class="kept c${colorOf(sport, p)}"><small>Kept</small><b>${esc(p.n)}</b><em>${esc(S.positions(p)[0] || "")}${p.t && p.t !== "FA" ? ` · ${esc(p.t)}` : ""}</em></li>` : ""; }).join("")}${mine.map((x) => { const p = ctx.byId[x.pid]; return p ? `<li class="c${colorOf(sport, p)}"><small>${auction() ? money(x.price) : esc(plab(x.n - 1))}</small><b>${esc(p.n)}</b><em>${esc(S.positions(p)[0] || "")}${p.t && p.t !== "FA" ? ` · ${esc(p.t)}` : ""}</em></li>` : ""; }).join("")}</ol>
@@ -2873,27 +2890,39 @@
       const p = ctx.byId[id];
       return p ? { p, label: p.n, sub: `${S.positions(p).join(", ")}${p.t && p.t !== "FA" ? ` · ${p.t}` : ""}`, say: p.n } : { label: "A player", sub: "", say: "a player" };
     };
+    // trades made at the draft, oldest first; a new one is chimed and read out once
+    const tvTrades = () => (D().trades || []).filter((T) => T.status === "accepted").slice().sort((a, b) => (a.done || 0) - (b.done || 0));
     function tvTradeNow() {
-      const acc = (D().trades || []).filter((T) => T.status === "accepted");
+      const acc = tvTrades();
       if (ui.tvTradeSeen == null) ui.tvTradeSeen = acc.length;
       if (acc.length > ui.tvTradeSeen) {
-        const T = acc.slice().sort((a, b) => (a.done || 0) - (b.done || 0)).pop(), a = team(T.from), b = team(T.to);
-        ui.tvTrade = { T, until: Date.now() + 12000 };
+        const T = acc[acc.length - 1], a = team(T.from), b = team(T.to);
         alerts.chime("pick");
         const list = (ids) => { const w = ids.map((id) => tradeAsset(id).say); return w.length > 1 ? `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}` : w[0]; };
         tvSpeak(`We have a trade! ${a.name} sends ${list(T.give)} to ${b.name}... for ${list(T.get)}.`);
-        clearTimeout(ui.tvTradeT); ui.tvTradeT = setTimeout(() => { if (ui.tv) render(); }, 12100);
       }
       ui.tvTradeSeen = acc.length;
-      return ui.tvTrade && Date.now() < ui.tvTrade.until ? ui.tvTrade.T : null;
+    }
+    // everything that's happened at the draft, picks and trades in the order they happened
+    function tvFeed() {
+      const ev = realPicks(D()).map((pk) => ({ k: "p" + pk.n, pick: pk, at: pk.at || 0 }));
+      for (const T of tvTrades()) ev.push({ k: "t" + T.id, trade: T, at: T.done || 0 });
+      return ev.sort((a, b) => a.at - b.at || (a.pick ? a.pick.n : 1e6) - (b.pick ? b.pick.n : 1e6));
+    }
+    const tradeLine = (T) => { const a = team(T.from), b = team(T.to); return { who: `${a.abbr || a.name} \u21c4 ${b.abbr || b.name}`, what: `${T.give.length} for ${T.get.length}`, a, b }; };
+    // one move for the strip along the bottom: a pick, or a trade
+    function tvMoveLi(e) {
+      if (e.trade) { const x = tradeLine(e.trade); return `<li class="tr"><em>Trade</em><b>${esc(x.who)}</b><small>${esc(x.what)}</small></li>`; }
+      const x = e.pick, q = ctx.byId[x.pid], t = team(x.team);
+      return q ? `<li><em>${auction() ? money(x.price) : esc(plab(x.n - 1))}</em><b>${esc(shortName(q))}</b><small>${esc(S.positions(q)[0] || "")} · ${esc(t.abbr || t.name)}</small></li>` : "";
     }
     function tradeGraphic(T) {
       const side = (tid, ids) => {
         const t = team(tid);
-        return `<section class="dg-trs" style="--tc:${tvTeamColor(t)}"><div class="dg-trt">${teamAv(t, "xl")}<p class="dg-team"><b>${esc(t.name)}</b>${t.owner ? `<em>${esc(t.owner)}</em>` : ""}</p></div>
+        return `<section class="dg-trs" style="--tc:${tvTeamColor(t)}"><div class="dg-trt">${teamAv(t, "xl")}<p class="dg-team"><b>${esc(t.name)}</b>${tvOwner(t)}</p></div>
           <h4>Receives</h4><ul class="dg-tra">${ids.map((id) => { const x = tradeAsset(id); return `<li>${x.p ? playerAv(sport, x.p, "lg") : `<span class="dg-tpk">${esc(plab(x.k))}</span>`}<span><b>${esc(x.label)}</b><em>${esc(x.sub)}</em></span></li>`; }).join("")}</ul></section>`;
       };
-      return `<article class="dg dg-trade${ui.tvTrade && Date.now() < ui.tvTrade.until - 10800 ? " fresh" : ""}" role="status" aria-live="assertive"><header class="dg-top"><span class="dg-k">Trade</span><span class="dg-sel">${esc(team(T.from).name)} and ${esc(team(T.to).name)} make a deal</span></header>
+      return `<article class="dg dg-trade${ui.tvcFresh && Date.now() < ui.tvcFresh ? " fresh" : ""}" role="status" aria-live="assertive"><header class="dg-top"><span class="dg-k">Trade</span><span class="dg-sel">${esc(team(T.from).name)} and ${esc(team(T.to).name)} make a deal</span></header>
         <div class="dg-trb">${side(T.from, T.get)}<span class="dg-swap" aria-hidden="true">⇄</span>${side(T.to, T.give)}</div></article>`;
     }
     /* ---------- recap images: one picture per team for the group chat (1080 x 1350, drawn on a canvas) ----------
@@ -3033,7 +3062,7 @@
     }
     // the team on the clock, big: its crest, the countdown, what it still needs, and the pick just made
     function clockGraphic(c) {
-      const d = D(), t = team(c.team), made = realPicks(d), last = made[made.length - 1];
+      const d = D(), t = team(c.team), made = realPicks(d), last = made[made.length - 1], feed = tvFeed(), lastEv = feed[feed.length - 1];
       const si = F.slotInfo(d, c.index), fin = Number.isFinite(c.left) || c.soft != null;
       const ps = (F.rosters(d)[t.id] || []).map((id) => ctx.byId[id]).filter(Boolean), asg = F.assign(sport, ps, d.lineup);
       const need = [...new Set(d.lineup.filter((_, i) => !asg[i]))];
@@ -3042,13 +3071,14 @@
       const clock = fin ? `<div class="dg-clock"><b id="fk-timer3"></b><span class="dg-bar ring" id="fk-ring3"><i></i></span></div>`
         : d.paused ? `<div class="dg-clock"><b>Paused</b></div>` : `<div class="dg-clock"><span class="tv-up" id="fk-up" data-since="${d.clockStart}" data-k="${c.index}"><small></small><b></b></span></div>`;
       return `<article class="dg dg-otc" style="--tc:${tvTeamColor(t)}">
-        <aside class="dg-side"><div class="dg-crest">${teamAv(t, "xl")}</div><p class="dg-team"><b>${esc(t.name)}</b>${t.owner ? `<em>${esc(t.owner)}</em>` : ""}${inPerson() && !F.inRoom(d, c.team) ? `<em>picking remotely</em>` : ""}</p><p class="dg-slot"><span><small>Round</small><b>${si.round}</b></span><span><small>Pick</small><b>${si.inRound}</b></span><span><small>Overall</small><b>${c.index + 1}</b></span></p></aside>
+        <aside class="dg-side"><div class="dg-crest">${teamAv(t, "xl")}</div><p class="dg-team"><b>${esc(t.name)}</b>${tvOwner(t)}${inPerson() && !F.inRoom(d, c.team) ? `<em>picking remotely</em>` : ""}</p><p class="dg-slot"><span><small>Round</small><b>${si.round}</b></span><span><small>Pick</small><b>${si.inRound}</b></span><span><small>Overall</small><b>${c.index + 1}</b></span></p></aside>
         <div class="dg-main">
           <header class="dg-top"><span class="dg-k">On the clock${d.paused ? ", paused" : ""}</span><span class="dg-sel">${esc(t.name)}</span></header>
           ${clock}
           ${best.length ? `<p class="dg-best"><small>Best available</small>${best.map((q) => `<span><b>${esc(q.n)}</b><em>${esc(S.positions(q)[0] || "")}</em></span>`).join("")}</p>` : ""}
           <p class="dg-need">${need.length ? `<small>Still needs</small><b>${esc(need.join(" · "))}</b>` : `<small>Starters set</small><b>Drafting depth</b>`}</p>
-          ${lp ? `<div class="dg-last"><small>${auction() ? "Last sold" : `The last pick · ${esc(plab(last.n - 1))}`}</small><div>${playerAv(sport, lp, "lg")}<span><b>${esc(lp.n)}</b><em>${esc(S.positions(lp).join(", "))}${lp.t && lp.t !== "FA" ? ` · ${esc(lp.t)}` : ""} · to ${esc(lt.name)}</em></span></div></div>` : ""}
+          ${lastEv && lastEv.trade ? (() => { const T = lastEv.trade, x = tradeLine(T), names = (ids) => ids.map((id) => (F.isPickId(id) ? `pick ${plab(F.pickIdx(id))}` : tradeAsset(id).label)).join(", "); const half = (t, ids) => `<span class="lt-s">${teamAv(t, "md")}<span><b>${esc(t.name)}</b><em>gets ${esc(names(ids))}</em></span></span>`; return `<div class="dg-last dg-ltr"><small>The latest trade</small><div>${half(x.a, T.get)}<i aria-hidden="true">\u21c4</i>${half(x.b, T.give)}</div></div>`; })() : ""}
+          ${lp && !(lastEv && lastEv.trade) ? `<div class="dg-last"><small>${auction() ? "Last sold" : `The last pick · ${esc(plab(last.n - 1))}`}</small><div>${playerAv(sport, lp, "lg")}<span><b>${esc(lp.n)}</b><em>${esc(S.positions(lp).join(", "))}${lp.t && lp.t !== "FA" ? ` · ${esc(lp.t)}` : ""} · to ${esc(lt.name)}</em></span></div></div>` : ""}
         </div>
       </article>`;
     }
@@ -3102,6 +3132,47 @@
         <h3>Best available</h3><ol class="tv-ba">${avail.slice(0, 5).map(li).join("")}</ol>
         ${pure.map((ps) => { const top = avail.filter((p) => S.positions(p).includes(ps)).slice(0, 2); return top.length ? `<h4>${esc(ps)}</h4><ol class="tv-ba sm">${top.map(li).join("")}</ol>` : ""; }).join("")}${tvJoin()}</aside>`;
     }
+    /* While the draft is paused, the TV runs an intermission instead of a frozen clock: four cards in turn, 8 seconds
+       each. The best values so far (taken furthest past their ADP), the projected standings on the rosters as they are,
+       one team's roster so far (every team in turn), and the best players still on the board. */
+    function pauseGraphic(c) {
+      const d = D(), real = realPicks(d), views = [];
+      const tAt = c ? team(c.team) : null;
+      const head = (k, sel) => `<header class="dg-top"><span class="dg-k">Draft paused</span><span class="dg-sel">${esc(sel)}</span></header>`;
+      const side = (t, big, sub) => `<aside class="dg-side dg-pz">${t ? `<div class="dg-crest">${teamAv(t, "xl")}</div><p class="dg-team"><b>${esc(t.name)}</b>${sub ? `<em>${esc(sub)}</em>` : tvOwner(t)}</p>` : `<div class="dg-pzi" aria-hidden="true"><i></i><i></i></div><p class="dg-team"><b>${esc(big)}</b>${sub ? `<em>${esc(sub)}</em>` : ""}</p>`}${c ? `<p class="dg-slot"><span><small>Up when it resumes</small><b class="dg-pzt">${esc(tAt.abbr || tAt.name)}</b></span><span><small>Pick</small><b>${esc(plab(c.index))}</b></span></p>` : ""}</aside>`;
+      // 1: the best values so far
+      const adp = (p) => (p && p.mk && p.mk.adp && !(sport.market && sport.market.fp === "rest of season") ? p.mk.adp : p && p.rank);
+      const vals = real.map((pk) => { const p = ctx.byId[pk.pid], ref = adp(p); return p && ref ? { pk, p, gap: Math.round(pk.n - ref) } : null; }).filter((x) => x && x.gap >= 3).sort((a, b) => b.gap - a.gap).slice(0, 5);
+      if (vals.length && !auction()) views.push(() => `<article class="dg dg-int" style="--tc:var(--brand)">${side(null, "Best values", `${real.length} picks in`)}<div class="dg-main">${head("v", "The best values so far")}
+        <ol class="dg-klist">${vals.map((x) => { const t = team(x.pk.team); return `<li>${playerAv(sport, x.p, "lg")}<span><b>${esc(x.p.n)}</b><em>${esc(S.positions(x.p)[0] || "")} · ${esc(plab(x.pk.n - 1))} to ${esc(t.name)}</em></span><i>+${x.gap}</i></li>`; }).join("")}</ol></div></article>`);
+      // 2: the projected standings
+      const st = real.length >= d.teams.length ? F.standings(d, ctx).slice().sort((a, b) => a.rank - b.rank) : [];
+      if (st.length > 1) views.push(() => `<article class="dg dg-int" style="--tc:${tvTeamColor(team(st[0].team))}">${side(team(st[0].team), "", "Projected first")}<div class="dg-main">${head("s", "Projected standings so far")}
+        <ol class="dg-stand${st.length > 8 ? " many" : ""}">${st.map((r) => { const t = team(r.team); return `<li><span class="dg-rkn">${r.rank}</span>${teamAv(t, "sm")}<b>${esc(t.name)}</b>${r.grade ? `<i>${esc(r.grade)}</i>` : ""}</li>`; }).join("")}</ol></div></article>`);
+      // 3: one team's roster so far, every team in turn
+      const has = d.teams.filter((t) => (F.rosters(d)[t.id] || []).length);
+      if (has.length) {
+        const t = has[Math.floor(Date.now() / 32000) % has.length];
+        views.push(() => { const ps = (F.rosters(d)[t.id] || []).map((id) => ctx.byId[id]).filter(Boolean), asg = F.assign(sport, ps, d.lineup), bench = ps.filter((p) => !asg.includes(p));
+          return `<article class="dg dg-int" style="--tc:${tvTeamColor(t)}">${side(t, "", `${ps.length} ${ps.length === 1 ? "player" : "players"}`)}<div class="dg-main">${head("t", `${t.name} so far`)}
+            <ol class="dg-ros">${d.lineup.map((sl, i) => { const p = asg[i]; return `<li class="${p ? `c${colorOf(sport, p)}` : "open"}"><small>${esc(sl)}</small><b>${p ? esc(p.n) : "Open"}</b>${p ? `<em>${esc(p.t || "")}</em>` : ""}</li>`; }).join("")}</ol>
+            ${bench.length ? `<p class="dg-best"><small>Bench</small>${bench.map((p) => `<span><b>${esc(shortName(p))}</b><em>${esc(S.positions(p)[0] || "")}</em></span>`).join("")}</p>` : ""}</div></article>`; });
+      }
+      // 4: the best players left
+      const left = ctx.available.slice(0, 6);
+      if (left.length) views.push(() => `<article class="dg dg-int" style="--tc:var(--brand)">${side(null, "Still on the board", `${ctx.available.length} players left`)}<div class="dg-main">${head("b", "Best available")}
+        <ol class="dg-klist dg-left">${left.map((p) => { const pj = tvProj(p); return `<li>${playerAv(sport, p, "lg")}<span><b>${esc(p.n)}</b><em>${esc(S.positions(p).join(", "))}${proTeamName(p) ? ` · ${esc(proTeamName(p))}` : ""}</em></span><i>${pj ? `${esc(pj[0].replace(/^Proj\. pts.*/, "Proj"))} ${String(pj[1]).replace(/<em>.*<\/em>/, "")}` : `#${p.rank}`}</i></li>`; }).join("")}</ol></div></article>`);
+      if (!views.length) return c ? clockGraphic(c) : "";
+      return views[Math.floor(Date.now() / 8000) % views.length]();
+    }
+    // before the draft (no keepers to show): the league's card and the draft order, in turn
+    function setupGraphic() {
+      const d = D(), brand = opts.brand || {}, when = d.startAt ? new Date(d.startAt).toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" }) : "";
+      const wait = `<article class="dg dg-wait"><div class="dg-main"><header class="dg-top"><span class="dg-k">The draft starts soon</span>${when ? `<span class="dg-sel">${esc(when)}</span>` : ""}</header><h1 class="dg-name"><b>${esc(d.name || brand.name || "Draft")}</b></h1><p class="dg-meta"><span>${d.teams.length} teams</span><span>${esc(F.FORMATS[F.formatOf(d)])}</span>${d.rounds ? `<span>${d.rounds} rounds</span>` : ""}</p></div></article>`;
+      if (auction() || !d.round1 || !d.round1.length || Math.floor(Date.now() / 8000) % 2 === 0) return wait;
+      return `<article class="dg dg-int" style="--tc:var(--brand)"><aside class="dg-side dg-pz"><div class="dg-pzi go" aria-hidden="true"><i></i></div><p class="dg-team"><b>Round 1</b><em>${esc(d.name || "")}</em></p></aside><div class="dg-main"><header class="dg-top"><span class="dg-k">The draft order</span>${when ? `<span class="dg-sel">Starts ${esc(when)}</span>` : ""}</header>
+        <ol class="dg-stand${d.round1.length > 8 ? " many" : ""}">${d.round1.map((id, i) => { const t = team(id); return `<li><span class="dg-rkn">${i + 1}</span>${teamAv(t, "sm")}<b>${esc(t.name)}</b>${t.owner && t.owner !== "You" ? `<em>${esc(t.owner)}</em>` : ""}</li>`; }).join("")}</ol></div></article>`;
+    }
     /* The pick screen, for a second TV (or a projector) beside the board: the latest pick full screen as a draft card,
        and along the bottom who's on the clock (with the pick clock, and "Time's up" in person), who's next and the
        picks before. ?tv=card on the room's link opens it; the room's More menu opens it in a new window. */
@@ -3110,40 +3181,41 @@
       // the keepers before the draft and the recaps after it turn over every 8 seconds
       if (!ui.tvRot) ui.tvRot = setInterval(() => { if (ui.tv && !dialogOpen() && !(ui.tvShow && Date.now() < ui.tvShow.until)) render(); }, 8000);
       if (ui.tvcSeen == null) ui.tvcSeen = made.length;
-      if (made.length > ui.tvcSeen) {
-        const pk = made[made.length - 1];
-        alerts.chime("pick"); tvSay(pk);
-        ui.tvcFresh = Date.now() + 1800;
-        clearTimeout(ui.tvcT); ui.tvcT = setTimeout(() => { if (ui.tv) render(); }, 1900);
-      }
+      if (made.length > ui.tvcSeen) { alerts.chime("pick"); tvSay(made[made.length - 1]); }
       ui.tvcSeen = made.length;
-      // the pick card for TV_HOLD after each pick, then the team on the clock (a finished draft keeps the last pick up)
-      const real = realPicks(d), pk = real[real.length - 1], p = pk && ctx.byId[pk.pid];
-      if (pk && ui.tvcPk !== pk) { ui.tvcPk = pk; ui.tvcUntil = ui.tvcSeen0 === undefined ? 0 : Date.now() + TV_HOLD; clearTimeout(ui.tvcH); ui.tvcH = setTimeout(() => { if (ui.tv) render(); }, TV_HOLD + 50); }
-      ui.tvcSeen0 = made.length;
-      const fresh = ui.tvcFresh && Date.now() < ui.tvcFresh;
-      const c = d.phase === "live" && !auction() && !d.packs ? F.onClock(d, n) : null;
-      const showPick = p && (!c || Date.now() < (ui.tvcUntil || 0));
-      // a finished draft: the last pick for a moment, then each team's recap in turn
-      const recap = d.phase === "done" && d.teams.length > 1 && !(showPick && Date.now() < (ui.tvcUntil || 0)) ? recapGraphic() : "";
+      if (d.phase !== "setup") tvTradeNow();
+      // the latest move, a pick or a trade, holds the screen for TV_HOLD; then the team on the clock (or, paused, the
+      // intermission). A newer move takes over at once. The page opening shows the clock, not an old pick.
+      const feed = tvFeed(), top = feed[feed.length - 1] || null;
+      if (top && ui.tvcTop !== top.k) {
+        const first = ui.tvcTop === undefined;
+        ui.tvcTop = top.k; ui.tvcUntil = first ? 0 : Date.now() + TV_HOLD;
+        if (!first) { ui.tvcFresh = Date.now() + 1800; clearTimeout(ui.tvcT); ui.tvcT = setTimeout(() => { if (ui.tv) render(); }, 1900); }
+        clearTimeout(ui.tvcH); ui.tvcH = setTimeout(() => { if (ui.tv) render(); }, TV_HOLD + 50);
+      } else if (!top && ui.tvcTop === undefined) ui.tvcTop = null;
+      const held = !!top && Date.now() < (ui.tvcUntil || 0), fresh = ui.tvcFresh && Date.now() < ui.tvcFresh;
+      const c = d.phase === "live" && !auction() && !d.packs ? F.onClock(d, n) : null, paused = d.phase === "live" && d.paused;
+      const showTop = !!top && (held || (!c && !paused));
+      // a finished draft: the last move for a moment, then each team's recap in turn
+      const recap = d.phase === "done" && d.teams.length > 1 && !held ? recapGraphic() : "";
       const keep = d.phase === "setup" ? keeperGraphic() : "";
-      const tr = d.phase === "live" ? tvTradeNow() : null;
-      const card = tr ? tradeGraphic(tr) : recap || keep || (showPick ? pickGraphic(pk, fresh)
-        : c ? clockGraphic(c)
-        : `<article class="dg dg-wait"><div class="dg-main"><header class="dg-top"><span class="dg-k">${d.phase === "setup" ? "The draft starts soon" : "On the clock"}</span></header><h1 class="dg-name"><b>${esc(d.name || brand.name || "Draft")}</b></h1><p class="dg-meta"><span>${d.teams.length} teams</span><span>${esc(F.FORMATS[F.formatOf(d)])}</span></p></div></article>`);
-      // the bar: on the clock (while the pick card is up), then up next, then the picks before
+      const pause = paused && !held ? pauseGraphic(c) : "";
+      const card = recap || keep || (showTop ? (top.trade ? tradeGraphic(top.trade) : pickGraphic(top.pick, fresh)) : pause || (c ? clockGraphic(c) : d.phase === "setup" ? setupGraphic() : `<article class="dg dg-wait"><div class="dg-main"><header class="dg-top"><span class="dg-k">On the clock</span></header><h1 class="dg-name"><b>${esc(d.name || brand.name || "Draft")}</b></h1><p class="dg-meta"><span>${d.teams.length} teams</span><span>${esc(F.FORMATS[F.formatOf(d)])}</span></p></div></article>`));
+      // the bar: on the clock (when the card shows something else), up next, then the latest moves
       let otc = "";
+      const clockUp = !recap && !keep && !showTop && !pause && !!c;
       if (c) {
         const t = team(c.team);
         const ring = Number.isFinite(c.left) || c.soft != null ? `<span class="ring tv-ring" id="fk-ring2"><span id="fk-timer2"></span></span>` : "";
         const up = d.order.slice(c.index + 1, c.index + 3).map((id, i) => ({ t: team(id), k: c.index + 1 + i }));
-        otc = (showPick ? `<div class="tvc-otc">${ring}${teamAv(t, "md")}<span><small>On the clock${d.paused ? ", paused" : ""} · ${esc(plab(c.index))}</small><b>${esc(t.name)}</b>${inPerson() && !F.inRoom(d, c.team) ? `<em>picking remotely</em>` : t.owner ? `<em>${esc(t.owner)}</em>` : ""}</span></div>` : "")
+        otc = (!clockUp ? `<div class="tvc-otc">${ring}${teamAv(t, "md")}<span><small>On the clock${d.paused ? ", paused" : ""} · ${esc(plab(c.index))}</small><b>${esc(t.name)}</b>${inPerson() && !F.inRoom(d, c.team) ? `<em>picking remotely</em>` : tvOwner(t)}</span></div>` : "")
           + (up.length ? `<div class="tvc-next"><small>Up next</small>${up.map((x) => `<span>${teamAv(x.t, "sm")}<b>${esc(x.t.name)}</b><em>${esc(plab(x.k))}</em></span>`).join("")}</div>` : "");
       } else if (d.phase === "done") otc = `<div class="tvc-otc"><span><small>Draft complete</small><b>${made.length} ${auction() ? "players bought" : "picks"}</b></span></div>`;
-      const before = showPick ? "" : real.slice(-6, -1).reverse().map((x) => { const q = ctx.byId[x.pid], t = team(x.team); return q ? `<li><em>${auction() ? money(x.price) : esc(plab(x.n - 1))}</em><b>${esc(shortName(q))}</b><small>${esc(S.positions(q)[0] || "")} · ${esc(t.abbr || t.name)}</small></li>` : ""; }).join("");
+      const past = (showTop ? feed.slice(0, -1) : feed).slice(clockUp ? -5 : -4).reverse();
+      const before = d.phase === "setup" ? "" : past.map(tvMoveLi).join("");
       el.innerHTML = `<div class="droom fk-dark tv tvc">
         <div class="tvc-stage">${card}</div>
-        <footer class="tvc-bar">${otc}${before ? `<ol class="tvc-prev" aria-label="Picks before">${before}</ol>` : ""}</footer>
+        <footer class="tvc-bar">${otc}${before ? `<ol class="tvc-prev" aria-label="The latest moves">${before}</ol>` : ""}</footer>
         <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvview">Board</button>${tvVoiceSel()}<button type="button" class="btn sm ghost" data-act="tvexit">Exit</button></span></div>`;
       drawTimer();
       const root = $(".droom.tv", el);
@@ -3475,7 +3547,7 @@
             const oc = F.onClock(d, n);
             if (oc && F.inRoom(d, oc.team)) { const pl = F.autoChoice(d, ctx, oc.team, F.rng(d.seed + oc.index * 31 + 7)); if (!pl) toast("No one left who fits.", true); else act(() => F.pick(d, ctx, oc.team, pl.id, n, true)); }
           }
-          else if (a === "tvvoicetest") tvSpeak(`With the 1st pick in round 1... ${(team(D().order[0]) || {}).name || "The Commissioners"} select... Ja'Marr Chase. Wide receiver. Cincinnati Bengals.`);
+          else if (a === "tvvoicetest") tvSpeak(`With the 1st pick in round 1... ${(team(D().order[0]) || {}).name || "The Commissioners"} selects... Ja'Marr Chase. Wide receiver. Cincinnati Bengals.`);
           else if (a === "tvvoice") { const on = !tvVoiceOn(); try { localStorage.setItem("fk-tv-voice", on ? "1" : "0"); } catch (e2) { /* private mode */ } if (on) tvSpeak("The announcer is on."); else try { speechSynthesis.cancel(); } catch (e2) { /* no speech */ } render(); }
           else if (a === "shot") { const oc = F.onClock(d, n); if (oc) { d.shot = d.shot && d.shot.k === oc.index ? null : { k: oc.index, at: n, sec: 60 }; save(); render(); toast(d.shot ? `${team(oc.team).name} has 60 seconds. Nothing is picked for them when it runs out.` : "Shot clock off."); } }
           else if (a === "pause") act(() => F.pause(d, n, !d.paused));

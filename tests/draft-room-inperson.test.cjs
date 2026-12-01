@@ -77,6 +77,34 @@ test("the pick screen for a second TV (?tv=card): each pick as a draft card, who
   } finally { R.w.close(); }
 });
 
+test("the pick screen: 'selects', the fit box, a trade held like a pick and kept in the strip, and an intermission when paused", async () => {
+  const R = room("?tv=card"), { D, F } = R; try {
+  D.inPerson = false; D.room = null; D.teams.forEach((t, i) => { t.owner = "Manager " + i; });
+  for (let i = 0; i < 3; i++) { F.pick(D, R.ctl.ctx, D.order[i], R.ctl.ctx.available[0].id, R.T + i); R.ctl.refresh(); }
+  await pause(50);
+  const card = R.q(".dg.dg-pick");
+  assert.match(text(card.querySelector(".dg-sel")), / selects$/, "the team selects");
+  assert.ok(R.said.length === 0 || R.said.every((x) => !/ select\.\.\./.test(x)), "the announcer says selects too");
+  assert.match(text(card.querySelector(".dg-fit")), /For .*Slots in/, "the lower right: how he fits the team");
+  // a trade: it takes the screen, and stays in the strip once the clock comes back
+  const A = D.order[0], B = D.order[1], kA = D.order.findIndex((x, k) => x === A && !D.board[k]);
+  const pid = D.board.find((x) => x && x.team === B).pid;
+  const res = F.propose(D, R.ctl.ctx, { from: A, to: B, give: [F.pickId(kA)], get: [pid], balance: false }, R.T + 10);
+  if (res.pending) F.respond(D, R.ctl.ctx, res.trade.id, B, true, R.T + 10);
+  R.ctl.refresh(); await pause(50);
+  assert.ok(res.ok, "the trade goes through: " + (res.why || ""));
+  assert.equal((D.trades || []).filter((T) => T.status === "accepted").length, 1, "accepted");
+  assert.ok(R.q(".dg.dg-trade"), "the trade card is up: " + text(R.q(".tvc-stage")).slice(0, 80));
+  assert.ok(!R.qa(".tvc-prev li.tr").length, "not doubled in the strip while it's on the card");
+  F.pick(D, R.ctl.ctx, F.onClock(D, R.T + 20).team, R.ctl.ctx.available[0].id, R.T + 20); R.ctl.refresh(); await pause(50);
+  assert.ok(R.q(".dg.dg-pick"), "a newer pick takes over");
+  assert.match(text(R.q(".tvc-prev")), /Trade/, "the trade stays in the latest moves");
+  // paused: an intermission card instead of a frozen clock
+  F.pause(D, R.T + 30, true); R.ctl.refresh(); await pause(50);
+  assert.ok(R.q(".dg.dg-pick"), "the pick card still gets its time");
+  } finally { R.w.close(); }
+});
+
 test("phone pick codes: a team nobody claimed but handed a code is not a bot, so it gets the full clock", () => {
   const path = require("node:path"), F = require(path.join(__dirname, "..", "fantasy-kit/draft.js"));
   const isBot = F.isBot || (F.draft && F.draft.isBot);

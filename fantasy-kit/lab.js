@@ -484,7 +484,8 @@
     D.teams.forEach((t, i) => (t.color = (i * 5) % 12));      // each team its own color, as in a league
     D.teams[0].owner = "You";
     if (c.name) { D.teams[0].name = c.name; D.teams[0].abbr = c.name.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase() || "YOU"; }
-    else { D.teams[0].name = "Your team"; D.teams[0].abbr = "YOU"; }
+    // no name typed: your team keeps the name the draft dealt it, like everyone's, so the TV and the board say a team
+    // name a room full of people can follow, never "Your team"
     mock = { cfg: Object.assign({}, c), D };
     store.set("mock", mock);
   }
@@ -745,5 +746,27 @@
     if (roomCtl && mock && mock.D && mock.D.created === was) roomCtl.refresh();
     else if (U.route("draft").tab === "draft") route();
   });
-  route().catch((e) => { app.innerHTML = `<div class="wrap page"><div class="banner"><b>Couldn't load the players.</b> <span class="muted">${esc(e.message)}. Reload to try again.</span></div></div>`; });
+  // ?practice=logos: a practice mock whose teams have uploaded logos, made-up ones in each style people upload (a
+  // transparent emblem, a full-bleed picture, a light wordmark, a dark monogram, a busy pattern, a low-contrast logo,
+  // a wide logo cut to a square, a tiny old upload), so the pick screen and the board show how real logos come across.
+  // Two teams keep the built-in crests to compare. It waits in setup: start it, open the pick screen, pause it, trade.
+  const PRACTICE_LOGOS = [["Hot Corner", "shield"], ["Summit", "summit"], ["Box Seats", "wordmark"], ["The Q", "monogram"], ["Lucky 77", "stripes"], ["Lightning", "bolt"], ["Night Shift", "lowcontrast"], ["Mad Dogs", "mascot"], ["Waiver Wire", "cropped"], ["Red Zone", "tiny"]];
+  const PRACTICE_OWNERS = ["Mike", "Sam", "Nick", "Jess", "Tony", "Kate", "Ray", "Lou", "Dee", "Max", "Gus"];
+  async function practiceLogos() {
+    const c = Object.assign({}, cfg, { teams: 12, type: "snake", slot: 1, clock: 60, name: "", rounds: undefined });
+    await newMock(c);
+    const D = mock.D;
+    D.name = "Logo practice";
+    D.botDelay = 2500;                     // bots pick in a few seconds, so there's plenty to watch
+    D.teams.forEach((t, i) => {
+      // your team autodrafts, so the picks flow on the pick screen from the start (turn it off to pick yourself)
+      if (i === 0) { t.name = "Practice Squad"; t.abbr = "PS"; t.auto = true; return; }
+      const lg = PRACTICE_LOGOS[i - 1];
+      t.owner = PRACTICE_OWNERS[i - 1];
+      if (lg) { t.name = lg[0]; t.abbr = lg[0].replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase(); t.img = `/fantasy-kit/img/practice/${lg[1]}.png`; }
+    });
+    mock.cfg = Object.assign({}, c); store.set("mock", mock);
+    history.replaceState(null, "", location.pathname + location.search.replace(/[?&]practice=logos\b/, "").replace(/^&/, "?") + "#draft");
+  }
+  (/[?&]practice=logos\b/.test(location.search) && !pickScreen ? practiceLogos() : Promise.resolve()).then(route).catch((e) => { app.innerHTML = `<div class="wrap page"><div class="banner"><b>Couldn't load the players.</b> <span class="muted">${esc(e.message)}. Reload to try again.</span></div></div>`; });
 })();
