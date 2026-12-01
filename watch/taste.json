@@ -96,6 +96,11 @@
     "movie",
     "Under the Skin",
     2013
+   ],
+   [
+    "tv",
+    "Sharp Objects",
+    2018
    ]
   ],
   "creators": {
@@ -810,6 +815,11 @@
     "movie",
     "Avengers: Infinity War",
     2018
+   ],
+   [
+    "tv",
+    "Big Little Lies",
+    2017
    ]
   ]
  },
@@ -849,6 +859,26 @@
     "movie",
     "Lost in Translation",
     2003
+   ],
+   [
+    "movie",
+    "Brooklyn",
+    2015
+   ],
+   [
+    "movie",
+    "Juno",
+    2007
+   ],
+   [
+    "movie",
+    "Little Miss Sunshine",
+    2006
+   ],
+   [
+    "movie",
+    "20th Century Women",
+    2016
    ]
   ],
   "creators": {
@@ -856,13 +886,14 @@
    "Martin McDonagh": 0.6,
    "Joel Coen": 0.6,
    "Ethan Coen": 0.6,
-   "Greta Gerwig": 1.2,
+   "Greta Gerwig": 1.4,
    "Richard Linklater": 1.0,
    "Guy Ritchie": -1.8,
    "Christopher Nolan": 0.6,
    "Martin Scorsese": -0.2,
    "Olivia Wilde": 1.2,
-   "M. Night Shyamalan": 1.0
+   "M. Night Shyamalan": 1.0,
+   "Noah Baumbach": 1.2
   },
   "keywords": {
    "violence": -0.5,
@@ -887,7 +918,8 @@
    "Cate Blanchett": 1.2,
    "Jason Segel": 0.8,
    "Claire Danes": 1.2,
-   "Kirsten Dunst": 1.2
+   "Kirsten Dunst": 1.2,
+   "Annette Bening": 1.4
   },
   "like": [
    [
@@ -954,10 +986,32 @@
     "movie",
     "Marriage Story",
     2019
+   ],
+   [
+    "movie",
+    "Frances Ha",
+    2012
+   ],
+   [
+    "movie",
+    "It Follows",
+    2014
+   ],
+   [
+    "tv",
+    "Big Little Lies",
+    2017
+   ],
+   [
+    "tv",
+    "PEN15",
+    2019
    ]
   ],
   "writers": {
-   "Stephen King": 1.2
+   "Stephen King": 1.2,
+   "Noah Baumbach": 1.0,
+   "Greta Gerwig": 1.2
   },
   "no": [
    [
@@ -970,6 +1024,11 @@
    [
     "tv",
     "Atlanta",
+    2016
+   ],
+   [
+    "tv",
+    "The Crown",
     2016
    ]
   ],
