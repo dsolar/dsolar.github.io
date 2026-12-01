@@ -810,6 +810,11 @@
     "movie",
     "Moneyball",
     2011
+   ],
+   [
+    "movie",
+    "Palm Springs",
+    2020
    ]
   ],
   "creators": {
@@ -970,6 +975,11 @@
     "movie",
     "Hell or High Water",
     2016
+   ],
+   [
+    "movie",
+    "Birdman or (The Unexpected Virtue of Ignorance)",
+    2014
    ]
   ],
   "keywords": {
@@ -1343,6 +1353,11 @@
     "tv",
     "The Sopranos",
     1999
+   ],
+   [
+    "movie",
+    "Palm Springs",
+    2020
    ]
   ],
   "writers": {
@@ -1365,6 +1380,11 @@
     "tv",
     "Monty Python's Flying Circus",
     1969
+   ],
+   [
+    "movie",
+    "Birdman or (The Unexpected Virtue of Ignorance)",
+    2014
    ]
   ],
   "meh": [
