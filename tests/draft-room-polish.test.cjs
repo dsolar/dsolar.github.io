@@ -25,11 +25,12 @@ test("anything opened over the draft room is dark like the room, and the room li
   assert.match(read("fantasy-kit/ui.js"), /d\.round1 && d\.round1\.length === d\.teams\.length \? d\.round1\.map\(team\) : d\.teams\)\.map\(\(t\) => `<label class="check"/, "who's in the room, first pick first");
 });
 
-test("the list keeps its width: Draft says Draft, a phone shows the main number, and the season groups cost no margin", () => {
+test("the list keeps its width: Draft says Draft, a phone shows every stat, and the season groups cost no margin", () => {
   const ui = read("fantasy-kit/ui.js"), css = read("fantasy-kit/kit.css");
   assert.ok(!/>\$\{forTeam !== mine \? `Draft for/.test(ui), "the button no longer grows to 'Draft for TM' (the bar above names the team)");
   assert.match(ui, /title="Draft for \$\{esc\(team\(forTeam\)\.name\)\}"/, "the team is still in the button's label for a screen reader and on hover");
-  assert.match(css, /@media \(max-width:600px\)\{\.droom #fk-pool table \.vc~\.r\.num:not\(\.srt\):not\(\.on\)\{display:none\}\}/);
+  assert.match(css, /\.droom #fk-pool table td\.st\.hide-s,\.droom #fk-pool table th\.st\.hide-s\{display:table-cell\}/, "a phone shows every stat column, scrolling sideways");
+  assert.match(css, /\.droom #fk-pool table td\.nm,\.droom #fk-pool table th\.nm,\.droom #fk-pool table th:nth-child\(2\)\{position:sticky;left:34px/, "with the name pinned");
   assert.match(css, /td\.fbl-c\{word-spacing:10px\}/);
   assert.match(ui, /return out\.length \? out\.join\(" "\) : /);
 });

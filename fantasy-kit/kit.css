@@ -2369,7 +2369,7 @@ td.srt{background:color-mix(in srgb,var(--accent) 7%,transparent)}
 .psort select{width:auto;min-height:32px;font-size:13px;border-radius:999px;padding:2px 28px 2px 12px}
 @media (max-width:860px){.psort.show-m{display:flex !important}}
 /* a phone sorted by a stat shows that stat beside the player, not off to the side */
-@media (max-width:600px){.droom #fk-pool table.srtd td.r:not(.srt):not(:first-child):not(.act),.droom #fk-pool table.srtd th.r:not(.on):not(:first-child):not(.act){display:none}}
+
 .psort label{white-space:nowrap}
 .psort select{flex:1;min-width:0;max-width:220px}
 .board .bgrid .cell.gone{background:repeating-linear-gradient(135deg,var(--surface-2) 0 5px,color-mix(in srgb,var(--line-2) 70%,transparent) 5px 6px)}
@@ -2853,7 +2853,7 @@ td.fbl-c .fbl b{font-weight:600;color:var(--muted);font-size:11px;letter-spacing
 @media (max-width:1360px){.droom #fk-pool table.t.dense td.r:not(.act),.droom #fk-pool table.t.dense th.r:not(.act){padding-left:8px;padding-right:8px}}
 /* a phone keeps rank, name and the main number in the draft room's list (plus whatever it's sorted by): two more
    stat columns ran off the side, cut mid-number by the row's own button */
-@media (max-width:600px){.droom #fk-pool table .vc~.r.num:not(.srt):not(.on){display:none}}
+
 .t.vs .pj{font-weight:700;color:var(--muted)}
 .game .st{gap:6px;flex-wrap:wrap}.game .st>span:last-child{text-align:right}
 /* the players page: quick filter toggles, and on a phone one Filters button over the rest */
@@ -3000,8 +3000,6 @@ td.fbl-c .fbl b{font-weight:600;color:var(--muted);font-size:11px;letter-spacing
   .droom #fk-pool td.act .btn[data-pick]{min-height:40px;padding:0 16px;font-size:14px}
   .droom #fk-pool td.act .btn[data-pick]~.star{display:none}
   .droom #fk-pool table.t.dense td.act:has(.btn[data-pick]){padding-left:18px}
-  /* on your pick the row keeps rank, name and the main number (plus whatever you sorted by) beside Draft */
-  .droom #fk-pool table.turn .vc~.r.num:not(.srt):not(.on){display:none}
 }
 /* the trade offer on a phone: one line, buttons on the same row */
 @media (max-width:980px){
@@ -3865,15 +3863,14 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .rmc b{font-weight:800}.rmc small{color:var(--muted)}.rmc .row{gap:6px;flex-wrap:wrap;justify-content:center}
 .rm-sh b{white-space:nowrap}.rm-sh>div{min-width:0;flex:1}
 
-/* basketball on a phone: the per-game line (points, rebounds, assists) takes the value column's place, and the sort
-   menu stays up so any stat can lead; a sorted column still shows beside it */
-.droom #fk-pool .bbl-c{display:none}
+/* the draft room on a phone: every stat column, scrolling sideways like ESPN's and Yahoo's apps, with the rank and
+   the name pinned on the left and the Draft button on the right */
 @media (max-width:600px){
-  .droom #fk-pool table.bb .bbl-c{display:table-cell;white-space:nowrap;font-size:12.5px;text-align:left;color:var(--muted)}
-  .droom #fk-pool table.bb .bbl-c b{color:var(--ink);font-weight:800}
-  .droom #fk-pool table.bb .vc:not(.srt):not(.on){display:none}
-  .droom #fk-pool table.bb.srtd .bbl-c{display:none}
+  .droom #fk-pool table td:first-child,.droom #fk-pool table th:first-child{position:sticky;left:0;z-index:2;width:34px;min-width:34px;max-width:34px;padding-left:4px!important;padding-right:4px!important;background:var(--surface)}
+  .droom #fk-pool table td.nm,.droom #fk-pool table th.nm,.droom #fk-pool table th:nth-child(2){position:sticky;left:34px;z-index:2;background:var(--surface);box-shadow:6px 0 8px -6px rgba(0,0,0,.35)}
+  .droom #fk-pool table td.nm{min-width:122px;width:122px;max-width:122px}
+  .droom #fk-pool table th:first-child,.droom #fk-pool table th:nth-child(2){background:var(--surface-2);z-index:5}
+  .droom #fk-pool tbody tr:nth-child(even) td:first-child,.droom #fk-pool tbody tr:nth-child(even) td.nm{background:linear-gradient(color-mix(in srgb,var(--ink) 3.5%,transparent),color-mix(in srgb,var(--ink) 3.5%,transparent)),var(--surface)}
+  .droom #fk-pool table.t.dense td.r:not(.act):not(:first-child),.droom #fk-pool table.t.dense th.r:not(.act):not(:first-child){padding-left:7px;padding-right:7px}
+  .droom #fk-pool table td.st.hide-s,.droom #fk-pool table th.st.hide-s{display:table-cell}
 }
-.bbl{display:inline-grid;grid-template-columns:repeat(3,2.3em);gap:3px;text-align:right;font-variant-numeric:tabular-nums}
-@media (max-width:600px){.droom #fk-pool table.bb th.bbl-c{display:table-cell;font-size:10.5px;text-align:left}}
-@media (max-width:600px){.droom #fk-pool table.bb td.nm{min-width:0;width:auto;max-width:128px}.droom #fk-pool table.bb th.bbl-c{word-spacing:.9em;white-space:nowrap}.droom #fk-pool table.bb td.bbl-c{padding-left:4px;padding-right:4px}}
