@@ -267,7 +267,7 @@ def taste():
         p = {"ratings": {}, "creators": {}, "keywords": {}, "genres": {}, "cast": {}, "writers": {}, "quality": mine.get("quality", both.get("quality", 1)),
              "blockbuster": mine.get("blockbuster", both.get("blockbuster", 0))}
         for block in (both, mine):                       # the person's own lines win over "both"
-            for r in ("love", "like", "no"):
+            for r in ("love", "like", "meh", "no", "hate", "seen"):
                 for t in block.get(r) or []:
                     got = resolve(*t)
                     if got:

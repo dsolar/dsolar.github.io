@@ -1,5 +1,5 @@
 {
- "_about": "What to Watch's starting tastes, from what David told Claude on Dec. 1, 2026. Edit freely. Titles are [type, title, year] (type 'movie' or 'tv'), looked up on TMDB at each pull. 'creators', 'cast', 'genres' and 'keywords' nudge every title with that director/creator, actor, genre or TMDB keyword (+ likes it, - doesn't). 'quality' scales how much critics' and audiences' ratings count (1 is normal). Ratings made on the page win over anything here. 'kids' is the twins' profile for the Family tab (it doesn't take the 'both' lines). 'blockbuster' boosts big, much-watched movies with decent reviews (David wants to see the noteworthy ones).",
+ "_about": "What to Watch's starting tastes, from what David told Claude on Dec. 1, 2026. Edit freely. Titles are [type, title, year] (type 'movie' or 'tv'), looked up on TMDB at each pull. 'creators', 'cast', 'genres' and 'keywords' nudge every title with that director/creator, actor, genre or TMDB keyword (+ likes it, - doesn't). 'quality' scales how much critics' and audiences' ratings count (1 is normal). Ratings made on the page win over anything here. 'kids' is the twins' profile for the Family tab (it doesn't take the 'both' lines). 'blockbuster' boosts big, much-watched movies with decent reviews (David wants to see the noteworthy ones). 'seen' lists titles you've watched without a rating: kept out of suggestions, not counted as a like or dislike.",
  "both": {
   "love": [
    [
@@ -110,7 +110,214 @@
   ],
   "genres": {
    "Family": -1.0
-  }
+  },
+  "seen": [
+   [
+    "tv",
+    "Party Down",
+    2009
+   ],
+   [
+    "movie",
+    "A Toxic Love Story",
+    0
+   ],
+   [
+    "movie",
+    "The Good Nurse",
+    2022
+   ],
+   [
+    "tv",
+    "Worst Ex Ever",
+    2024
+   ],
+   [
+    "movie",
+    "The Roast of Kevin Hart",
+    2024
+   ],
+   [
+    "tv",
+    "Vladimir",
+    2026
+   ],
+   [
+    "movie",
+    "Oh, Hi!",
+    2025
+   ],
+   [
+    "tv",
+    "Amy Bradley Is Missing",
+    2025
+   ],
+   [
+    "movie",
+    "Louis Theroux: Inside the Manosphere",
+    2025
+   ],
+   [
+    "tv",
+    "Too Much",
+    2025
+   ],
+   [
+    "movie",
+    "Raazi",
+    2018
+   ],
+   [
+    "movie",
+    "Train Dreams",
+    2025
+   ],
+   [
+    "movie",
+    "My Girl",
+    1991
+   ],
+   [
+    "tv",
+    "Sean Combs: The Reckoning",
+    2025
+   ],
+   [
+    "movie",
+    "Champagne Problems",
+    2025
+   ],
+   [
+    "tv",
+    "Death by Lightning",
+    2025
+   ],
+   [
+    "movie",
+    "Game Night",
+    2018
+   ],
+   [
+    "movie",
+    "A House of Dynamite",
+    2025
+   ],
+   [
+    "tv",
+    "aka Charlie Sheen",
+    2025
+   ],
+   [
+    "movie",
+    "The Perfect Neighbor",
+    2025
+   ],
+   [
+    "tv",
+    "House of Guinness",
+    2025
+   ],
+   [
+    "movie",
+    "Shark Whisperer",
+    2025
+   ],
+   [
+    "tv",
+    "Sullivan's Crossing",
+    2023
+   ],
+   [
+    "movie",
+    "Happy Gilmore 2",
+    2025
+   ],
+   [
+    "movie",
+    "Trainwreck: Poop Cruise",
+    2025
+   ],
+   [
+    "movie",
+    "Shane Gillis: Beautiful Dogs",
+    2023
+   ],
+   [
+    "tv",
+    "Sirens",
+    2025
+   ],
+   [
+    "tv",
+    "Adolescence",
+    2025
+   ],
+   [
+    "tv",
+    "Mo",
+    2022
+   ],
+   [
+    "movie",
+    "Carry-On",
+    2024
+   ],
+   [
+    "movie",
+    "Martha",
+    2024
+   ],
+   [
+    "movie",
+    "Will & Harper",
+    2024
+   ],
+   [
+    "movie",
+    "Irish Wish",
+    2024
+   ],
+   [
+    "tv",
+    "This Is the Zodiac Speaking",
+    2024
+   ],
+   [
+    "tv",
+    "American Murder: Laci Peterson",
+    2024
+   ],
+   [
+    "tv",
+    "The Perfect Couple",
+    2024
+   ],
+   [
+    "movie",
+    "His Three Daughters",
+    2024
+   ],
+   [
+    "tv",
+    "Homicide",
+    2024
+   ],
+   [
+    "tv",
+    "Till Murder Do Us Part: Soering vs. Haysom",
+    2023
+   ],
+   [
+    "movie",
+    "Hit Man",
+    2023
+   ],
+   [
+    "tv",
+    "Suits",
+    2011
+   ]
+  ]
  },
  "david": {
   "love": [
@@ -470,6 +677,46 @@
     "movie",
     "Paddington in Peru",
     2024
+   ],
+   [
+    "tv",
+    "Vida the Vet",
+    2023
+   ],
+   [
+    "movie",
+    "Cloudy with a Chance of Meatballs 2",
+    2013
+   ],
+   [
+    "movie",
+    "The Secret Life of Pets",
+    2016
+   ],
+   [
+    "tv",
+    "The Baby-Sitters Club",
+    2020
+   ],
+   [
+    "movie",
+    "The Witches",
+    1990
+   ],
+   [
+    "tv",
+    "Sam & Cat",
+    2013
+   ],
+   [
+    "tv",
+    "Peppa Pig",
+    2004
+   ],
+   [
+    "movie",
+    "YES DAY",
+    2021
    ]
   ]
  }

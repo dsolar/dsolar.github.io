@@ -163,7 +163,7 @@
     return kidColsCache;
   }
   var tier = function (v) { return v >= 80 ? "hi" : v >= 65 ? "ok" : v >= 50 ? "mid" : "lo"; };
-  var WORDS = { love: "Loved it", like: "Liked it", meh: "Meh", no: "Disliked it", hate: "Hated it", up: "Wants to watch", down: "Passed", skip: "Hasn't seen" };
+  var WORDS = { love: "Loved it", like: "Liked it", meh: "Meh", no: "Disliked it", hate: "Hated it", seen: "Seen it", up: "Wants to watch", down: "Passed", skip: "Hasn't seen" };
   var SEEN_SET = [["love", "❤ Love"], ["like", "👍 Like"], ["meh", "😐 Meh"], ["no", "👎 Dislike"], ["hate", "💀 Hate"]];
   var UNSEEN_SET = [["up", "+ Want to watch"], ["down", "✕ Not for me"]];
 
@@ -326,7 +326,7 @@
     re.sort(function (a, b) { return loves(b) - loves(a); });
     h += row("Worth a rewatch", "your favorites that are on now", dedupe(re).slice(0, 12));
     var seasons = pool("t", { loose: true, again: true }).filter(function (it) {
-      return newSeason(it) && !used[it.k] && ["david", "natalie"].some(function (p) { var m = mark(p, it.k); return m === "love" || m === "like" || m === "up"; });
+      return newSeason(it) && !used[it.k] && ["david", "natalie"].some(function (p) { var m = mark(p, it.k); return m === "love" || m === "like" || m === "up" || m === "seen"; });
     });
     h += row("New seasons of your shows", "", seasons.slice(0, 12));
     var fresh = pool(kind, { loose: true }).filter(function (it) { return isNew(it) && !used[it.k] && pick(score(it)) >= 55; }).sort(by(function (it) { return pick(score(it)); }));
