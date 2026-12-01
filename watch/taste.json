@@ -119,6 +119,21 @@
     "tv",
     "Mad Men",
     2007
+   ],
+   [
+    "movie",
+    "Before Sunrise",
+    1995
+   ],
+   [
+    "movie",
+    "Before Sunset",
+    2004
+   ],
+   [
+    "movie",
+    "Before Midnight",
+    2013
    ]
   ],
   "creators": {
@@ -126,7 +141,8 @@
    "Martin McDonagh": 0.6,
    "Joel Coen": 0.6,
    "Ethan Coen": 0.6,
-   "Greta Gerwig": 1.2
+   "Greta Gerwig": 1.2,
+   "Richard Linklater": 1.0
   },
   "keywords": {
    "violence": -0.5,
@@ -139,7 +155,8 @@
    "Horror": 0.9
   },
   "cast": {
-   "Michelle Williams": 1.2
+   "Michelle Williams": 1.2,
+   "Uma Thurman": 1.0
   }
  }
 }
