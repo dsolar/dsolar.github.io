@@ -7,8 +7,8 @@
    Together = the average, docked for disagreement, so a pick you'd both like beats one only one of you would love. */
 (function (root) {
   "use strict";
-  var VAL = { love: 2, like: 1, meh: -0.5, no: -1.6, up: 0.8, down: -1.1, skip: 0 };
-  var SEEN = { love: 1, like: 1, meh: 1, no: 1 };
+  var VAL = { love: 2, like: 1, meh: -0.5, no: -1.6, hate: -2.4, up: 0.8, down: -1.1, skip: 0 };
+  var SEEN = { love: 1, like: 1, meh: 1, no: 1, hate: 1 };
   var SPREAD = 2.6;
 
   // how rare each feature is across the catalog: "Comedy" says little, a director or a niche keyword says a lot

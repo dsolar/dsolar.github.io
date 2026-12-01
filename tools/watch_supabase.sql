@@ -9,7 +9,7 @@
 --   rpc watch_get()                                   -> {"ok": true, "ratings": {"david": {"m603": "love", ...}, "natalie": {...}}}
 --   rpc watch_rate(p_person, p_key, p_r)              -> same as watch_get
 --       p_person 'david' | 'natalie' | 'kids' (the twins, for family night) | 'rewatch' (household: p_r 'yes' | 'no'); p_key 'm<tmdb id>' | 't<tmdb id>' | 'v<tvmaze id>';
---       p_r 'love' | 'like' | 'meh' | 'no' (seen it) | 'up' | 'down' (haven't seen: want it / not for me) | 'skip' (starter list:
+--       p_r 'love' | 'like' | 'meh' | 'no' | 'hate' (seen it) | 'up' | 'down' (haven't seen: want it / not for me) | 'skip' (starter list:
 --       haven't seen) | '' (clear)
 
 create table if not exists public.watch_members (

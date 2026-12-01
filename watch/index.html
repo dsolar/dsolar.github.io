@@ -157,9 +157,24 @@
   .w-pbtns{display:flex;flex-direction:column;gap:6px}
   .w-pbtns>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
   .w-plabel{width:92px;font:700 10.5px/1 var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .w-quick{display:flex;gap:22px;align-items:flex-start;background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:18px;margin-top:10px;box-shadow:0 8px 28px rgba(0,34,68,.08)}
+  .w-qposter{width:220px;flex:none;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:var(--paper-2);box-shadow:0 6px 18px rgba(0,34,68,.18)}
+  .w-qbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .w-qbody h2{margin:0;font:800 30px/1.1 var(--display)}
+  .w-qbody .kicker{margin:0}
+  .w-qrow{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:10px;margin-top:4px}
+  .w-qname{font:700 14px/1 var(--body)} .q-david{color:#2C5DA8} .q-natalie{color:#B03A6E}
+  .w-qbtns{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .w-qbtns button{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:10px 4px;font:700 12.5px/1.1 var(--body);color:var(--ink);cursor:pointer}
+  .w-qbtns button i{font-style:normal;font-size:20px;line-height:1}
+  .w-qbtns button:hover{border-color:var(--ink)}
+  .w-qbtns button[aria-pressed="true"]{color:#fff;border-color:transparent}
+  .qb-love[aria-pressed="true"]{background:#1452A0} .qb-like[aria-pressed="true"]{background:#17663A} .qb-meh[aria-pressed="true"]{background:#6B7280}
+  .qb-no[aria-pressed="true"]{background:#B45309} .qb-hate[aria-pressed="true"]{background:#A32020} .qb-skip[aria-pressed="true"]{background:#334155}
+  .w-qnav{display:flex;align-items:center;gap:12px;margin-top:6px;font:500 12.5px/1.3 var(--body);color:var(--muted)}
   .foot{font:500 12.5px/1.5 var(--body);color:var(--muted);margin:26px 0 10px}
   @media (max-width:900px){.w-hero{grid-template-columns:1fr}}
-  @media (max-width:640px){.w-slot{grid-template-columns:1fr;gap:6px}.w-slot-h{text-align:left;position:static;margin:4px 0 0}.w-lbest h3{font-size:20px}.w-lthumb{width:76px}.w-ten{grid-auto-columns:46%}.w-rank{font-size:64px}.w-aud{display:flex;width:100%}.w-aud button{flex:1;justify-content:center;padding:9px 6px;font-size:13px}
+  @media (max-width:640px){.w-quick{flex-direction:column;align-items:stretch;padding:14px}.w-qposter{width:132px;align-self:center}.w-qbody h2{font-size:23px}.w-qbtns{grid-template-columns:repeat(3,1fr)}.w-slot{grid-template-columns:1fr;gap:6px}.w-slot-h{text-align:left;position:static;margin:4px 0 0}.w-lbest h3{font-size:20px}.w-lthumb{width:76px}.w-ten{grid-auto-columns:46%}.w-rank{font-size:64px}.w-aud{display:flex;width:100%}.w-aud button{flex:1;justify-content:center;padding:9px 6px;font-size:13px}
     .w-banner{min-height:420px}.w-banner::after{background:linear-gradient(0deg,rgba(8,16,30,.95) 0%,rgba(8,16,30,.8) 50%,rgba(8,16,30,.2) 100%)}.w-banner-in{padding:20px}.w-banner h2{font-size:29px}.w-card.big .w-art{width:104px}.w-blurb{-webkit-line-clamp:3}.w-grid{grid-template-columns:repeat(2,1fr);gap:12px}.w-scroll{grid-auto-columns:42%}.w-ltime{width:62px}
     .w-sheet-top img{width:104px}.w-sheet-top h2{font-size:21px}.w-prow{flex-direction:column;gap:6px}.w-sheet-in{padding:16px}}
 </style>
@@ -187,14 +202,14 @@
     </div>
   </div>
   <nav class="w-tabs" aria-label="Sections">
-    <button type="button" data-tab="top">Top picks</button><button type="button" data-tab="movie">Movies</button><button type="button" data-tab="tv">TV</button><button type="button" data-tab="live">Live TV</button><button type="button" data-tab="list">Watchlist</button><button type="button" data-tab="worth">Worth adding</button><button type="button" data-tab="starter">Rate more</button>
+    <button type="button" data-tab="top">Top picks</button><button type="button" data-tab="movie">Movies</button><button type="button" data-tab="tv">TV</button><button type="button" data-tab="live">Live TV</button><button type="button" data-tab="list">Watchlist</button><button type="button" data-tab="worth">Worth adding</button><button type="button" data-tab="starter">Quick rate</button>
   </nav>
   <section id="view" aria-live="polite"><p class="w-empty">Loading…</p></section>
   <p class="foot"><span id="w-updated"></span> Streaming availability from TMDB and JustWatch, refreshed every Monday; ratings from IMDb, Rotten Tomatoes and Metacritic (via OMDb); live TV from TVMaze, refreshed every morning. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 </main>
 <dialog id="w-sheet" aria-label="Title details"></dialog>
 
-<script src="score.js?v=20261201p"></script>
-<script src="app.js?v=20261201p"></script>
+<script src="score.js?v=20261201q"></script>
+<script src="app.js?v=20261201q"></script>
 </body>
 </html>

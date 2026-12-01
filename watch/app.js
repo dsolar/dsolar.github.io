@@ -132,8 +132,8 @@
     return (it.g || []).some(function (g) { return g === "Family" || g === "Kids"; }) && (it.kw || []).indexOf("anime") < 0;
   }
   var tier = function (v) { return v >= 80 ? "hi" : v >= 65 ? "ok" : v >= 50 ? "mid" : "lo"; };
-  var WORDS = { love: "Loved it", like: "Liked it", meh: "Meh", no: "Nope", up: "Wants to watch", down: "Passed", skip: "Hasn't seen" };
-  var SEEN_SET = [["love", "❤ Loved"], ["like", "👍 Liked"], ["meh", "😐 Meh"], ["no", "👎 Nope"]];
+  var WORDS = { love: "Loved it", like: "Liked it", meh: "Meh", no: "Disliked it", hate: "Hated it", up: "Wants to watch", down: "Passed", skip: "Hasn't seen" };
+  var SEEN_SET = [["love", "❤ Love"], ["like", "👍 Like"], ["meh", "😐 Meh"], ["no", "👎 Dislike"], ["hate", "💀 Hate"]];
   var UNSEEN_SET = [["up", "+ Want to watch"], ["down", "✕ Not for me"]];
 
   // the outside scores: IMDb, Rotten Tomatoes (critics), Metacritic, and TMDB when there's nothing else
@@ -366,14 +366,41 @@
     }).join("");
   }
 
+  // quick rate: one title at a time, both of you on the same screen
+  var qSkip = {}, qDone = 0;
+  function queue() {
+    var rated = function (p, k) { return !!mark(p, k); };
+    var list = cat.items.filter(function (it) {
+      if (qSkip[it.k] || (prefs.qkind && it.k.charAt(0) !== prefs.qkind)) return false;
+      if ((it.kw || []).indexOf("anime") >= 0 || (it.g || []).indexOf("Family") >= 0) return false;
+      return !rated("david", it.k) || !rated("natalie", it.k);
+    });
+    // the starter titles first, then the best-known titles
+    return list.sort(function (a, b) { return ((b.seed ? 1e7 : 0) + (b.iv || b.vc * 20)) - ((a.seed ? 1e7 : 0) + (a.iv || a.vc * 20)); });
+  }
+  var QUICK = [["love", "Love", "❤"], ["like", "Like", "👍"], ["meh", "Meh", "😐"], ["no", "Dislike", "👎"], ["hate", "Hate", "💀"], ["skip", "Haven't seen", "–"]];
   function drawStarter() {
-    var list = cat.items.filter(function (it) { return it.seed; }).sort(function (a, b) { return a.k.charAt(0) === b.k.charAt(0) ? b.vc - a.vc : a.k < b.k ? -1 : 1; });
-    var done = list.filter(function (it) { return mark(prefs.rater, it.k); }).length;
-    return '<div class="w-seg" role="group" aria-label="Rating as">Rating as ' + ["david", "natalie"].map(function (p) {
-        return '<button type="button" data-rater="' + p + '" aria-pressed="' + (prefs.rater === p) + '">' + NAMES[p] + "</button>"; }).join("") + "</div>" +
-      '<h2 class="w-sec">Starter list <small>' + NAMES[prefs.rater] + ": " + done + " of " + list.length + " rated</small></h2>" +
-      '<p class="w-help">Rate what you\'ve seen. "Not seen" is fine. Switch to the other person and hand it over when you\'re done.</p>' +
-      '<div class="w-grid">' + list.map(function (it) { return card(it, { starter: true }); }).join("") + "</div>";
+    var q = queue(), it = q[0];
+    var h = '<div class="w-ctl"><div class="w-chips">' + [["", "Movies & TV"], ["m", "Movies"], ["t", "TV"]].map(function (x) {
+      return '<button type="button" data-qkind="' + x[0] + '" aria-pressed="' + ((prefs.qkind || "") === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
+      '<p class="w-help" style="margin:0">' + (qDone ? qDone + " rated this session · " : "") + q.length.toLocaleString() + " to go</p></div>";
+    if (!it) return h + '<div class="w-quiet"><b>You\'ve rated everything here.</b><span>Nice work. The picks are as sharp as they get.</span></div>';
+    var row = function (p) {
+      var m = (ratings[p] || {})[it.k] || mark(p, it.k);
+      return '<div class="w-qrow"><b class="w-qname q-' + p + '">' + NAMES[p] + '</b><div class="w-qbtns">' + QUICK.map(function (b) {
+        return '<button type="button" class="qb-' + b[0] + '" data-k="' + it.k + '" data-r="' + b[0] + '" data-who="' + p + '" aria-pressed="' + (m === b[0]) + '"><i>' + b[2] + "</i>" + b[1] + "</button>";
+      }).join("") + "</div></div>";
+    };
+    var people = (it.cr || []).length ? (it.k.charAt(0) === "m" ? "Directed by " : "Created by ") + it.cr.join(", ") : "";
+    return h + '<article class="w-quick">' +
+      (it.p ? '<img class="w-qposter" alt="" src="' + IMG_BIG + esc(it.p) + '">' : '<div class="w-qposter w-noimg">' + esc(it.t) + "</div>") +
+      '<div class="w-qbody"><p class="kicker">' + (it.k.charAt(0) === "m" ? "Movie" : "TV") + (it.g && it.g.length ? " · " + esc(it.g.slice(0, 3).join(", ")) : "") + "</p>" +
+        "<h2>" + esc(it.t) + '</h2><p class="w-sub">' + esc([it.y, it.len, it.cert].filter(Boolean).join(" · ")) + "</p>" + scoresLine(it) +
+        (people ? '<p class="w-credits">' + esc(people) + "</p>" : "") +
+        (it.o ? '<p class="w-blurb">' + esc(it.o) + "</p>" : "") +
+        row("david") + row("natalie") +
+        '<div class="w-qnav"><button type="button" class="w-link" data-qskip="' + it.k + '">Skip for now</button><span>It moves on once you both answer.</span></div>' +
+      "</div></article>";
   }
 
   function drawLive() {
@@ -486,12 +513,20 @@
     var b = e.target.closest("button");
     if (!b) { var o = e.target.closest("[data-open]"); if (o) openSheet(o.dataset.open); return; }
     var d = b.dataset;
-    if (d.r && d.k) { e.stopPropagation(); rate(d.k, d.r, d.who); return; }
+    if (d.r && d.k) {
+      e.stopPropagation();
+      var wasOpen = prefs.tab === "starter" && !(mark("david", d.k) && mark("natalie", d.k));
+      rate(d.k, d.r, d.who);
+      if (wasOpen && mark("david", d.k) && mark("natalie", d.k)) { qDone++; draw(); }
+      return;
+    }
+    if (d.qskip) { qSkip[d.qskip] = 1; draw(); return; }
     if (b.hasAttribute("data-close")) { sheet.close(); return; }
     if (d.rater) { prefs.rater = d.rater; }
     else if (d.who) { prefs.who = d.who; scored = {}; }
     else if (d.tab) { prefs.tab = d.tab === "family" ? "top" : d.tab; shown = 30; window.scrollTo(0, 0); }
     else if (d.kind != null) { prefs.kind = d.kind; shown = 30; }
+    else if (d.qkind != null) { prefs.qkind = d.qkind; }
     else if (d.svc) { var on = chosen(), i = on.indexOf(d.svc); if (i >= 0) on.splice(i, 1); else on.push(d.svc); prefs.svc = on.length ? on : null; shown = 30; }
     else if (d.day != null) { prefs.day = +d.day; }
     else if (b.hasAttribute("data-all")) { prefs.all = !prefs.all; }
