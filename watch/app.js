@@ -72,7 +72,8 @@
   function hidden(it, opt) {
     var people = prefs.who === "both" ? ["david", "natalie"] : FAM() ? ["kids"] : [prefs.who];
     var keys = [it.k].concat(it.twin ? [it.twin] : []);
-    var nope = (FAM() ? ["david", "natalie", "kids"] : people).some(function (p) { return keys.some(function (k) { return mark(p, k) === "down"; }); });
+    // on family night only the kids' pass hides a title: a parent's pass just lowers the "you two" part of the score
+    var nope = people.some(function (p) { return keys.some(function (k) { return mark(p, k) === "down"; }); });
     if (nope) return true;
     if (it.twin || (opt && opt.again)) return false;
     return people.some(function (p) { return S.SEEN[mark(p, it.k)]; });
