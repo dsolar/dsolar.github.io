@@ -425,7 +425,7 @@
   /* Names never break inside a word ("William / s"): a name may wrap between its words, and where one word is too wide
      for its space the type shrinks a little until it fits (to 60% at most). Anything matching FIT_SEL, or marked
      data-fit, is fitted whenever it's drawn and when the window changes size. */
-  const FIT_SEL = "[data-fit],.dg-tra b,.dg-klist b,.dg-haul b,.dg-x b,table.vs .pname .pn,.pkd-n,.versus .nm,.cell.f b,.dg-team b,.dg-name b,.dg-name small,.dg-last b,.dg-prior b,.tvc-otc b,.tv-who b";
+  const FIT_SEL = "[data-fit],.rm-sh b,.dg-tra b,.dg-klist b,.dg-haul b,.dg-x b,table.vs .pname .pn,.pkd-n,.versus .nm,.cell.f b,.dg-team b,.dg-name b,.dg-name small,.dg-last b,.dg-prior b,.tvc-otc b,.tv-who b";
   function fitNames(root) {
     if (!root || !root.querySelectorAll) return;
     const els = [...(root.matches && root.matches(FIT_SEL) ? [root] : []), ...root.querySelectorAll(FIT_SEL)];

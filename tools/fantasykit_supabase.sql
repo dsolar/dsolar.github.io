@@ -953,3 +953,99 @@ create or replace function public.fk_pyramid(p_id text) returns jsonb language s
 $$;
 grant execute on function public.fk_pyramid_create(text, text, text, text, jsonb, jsonb), public.fk_pyramid_new_season(text, int, jsonb, jsonb, int, jsonb, jsonb, jsonb, jsonb, jsonb), public.fk_pyramid(text) to authenticated;
 grant execute on function public.fk_pyramid(text) to anon;
+
+-- ---------- phone pick remotes (Nov 2026) ----------
+-- At a draft in one room, each team gets its own QR code: a link with a secret for that team only. Scanning it opens
+-- the remote page (fantasy/remote/), where that team's manager picks on their own phone without signing in. A pick
+-- from the phone goes into fk_remote_picks; the commissioner's draft room (the page running the draft) takes it,
+-- checks it's that team's turn and a legal pick, makes it and marks it done. The secrets are never in the league doc
+-- (which anyone with the link can read): only the commissioner can list them, and a new code retires the old one.
+create table if not exists public.fk_remotes (
+  league text not null references public.fk_leagues(id) on delete cascade,
+  team int not null,
+  token text not null,
+  made_at timestamptz not null default now(),
+  primary key (league, team));
+create table if not exists public.fk_remote_picks (
+  id bigserial primary key,
+  league text not null references public.fk_leagues(id) on delete cascade,
+  team int not null,
+  pid text not null,
+  k int,
+  status text not null default 'pending',
+  why text,
+  at timestamptz not null default now(),
+  done_at timestamptz);
+create index if not exists fk_remote_picks_league on public.fk_remote_picks (league, status);
+alter table public.fk_remotes enable row level security;
+alter table public.fk_remote_picks enable row level security;
+
+-- the commissioner: every team's code (made for any team that hasn't one), or new codes for the teams named
+create or replace function public.fk_remote_codes(p_id text, p_renew int[] default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare l fk_leagues; n int; t int;
+begin
+  select * into l from fk_leagues where id = p_id;
+  if not found then return jsonb_build_object('error', 'No league with that link.'); end if;
+  if auth.uid() is null or auth.uid() <> l.commish then return jsonb_build_object('error', 'Only the commissioner can hand out pick codes.'); end if;
+  n := jsonb_array_length(l.draft->'teams');
+  delete from fk_remotes where league = p_id and team >= n;
+  if p_renew is not null then delete from fk_remotes where league = p_id and team = any(p_renew); end if;
+  for t in 0 .. n - 1 loop
+    insert into fk_remotes (league, team, token) values (p_id, t, fk_rand(14)) on conflict (league, team) do nothing;
+  end loop;
+  return jsonb_build_object('ok', true, 'codes', (select jsonb_object_agg(team::text, token) from fk_remotes where league = p_id));
+end $$;
+
+-- the phone: is this code still good, and its latest pick's state
+create or replace function public.fk_remote_check(p_id text, p_team int, p_token text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r fk_remote_picks;
+begin
+  if not exists (select 1 from fk_remotes where league = p_id and team = p_team and token = coalesce(p_token, '')) then
+    return jsonb_build_object('error', 'This pick code is no longer good. Ask the commissioner for a new one.');
+  end if;
+  select * into r from fk_remote_picks where league = p_id and team = p_team order by id desc limit 1;
+  return jsonb_build_object('ok', true, 'last', case when r.id is null then null else jsonb_build_object('id', r.id, 'pid', r.pid, 'k', r.k, 'status', r.status, 'why', r.why) end);
+end $$;
+
+-- the phone: send a pick (a newer one replaces any still waiting)
+create or replace function public.fk_remote_pick(p_id text, p_team int, p_token text, p_pid text, p_k int) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare rid bigint;
+begin
+  if not exists (select 1 from fk_remotes where league = p_id and team = p_team and token = coalesce(p_token, '')) then
+    return jsonb_build_object('error', 'This pick code is no longer good. Ask the commissioner for a new one.');
+  end if;
+  if coalesce(p_pid, '') = '' or length(p_pid) > 40 then return jsonb_build_object('error', 'Pick a player.'); end if;
+  if (select count(*) from fk_remote_picks where league = p_id and team = p_team and at > now() - interval '1 minute') >= 20 then
+    return jsonb_build_object('error', 'Too many picks sent. Wait a moment.');
+  end if;
+  update fk_remote_picks set status = 'replaced', done_at = now() where league = p_id and team = p_team and status = 'pending';
+  insert into fk_remote_picks (league, team, pid, k) values (p_id, p_team, p_pid, p_k) returning id into rid;
+  perform public.fk_nudge('fk:' || p_id, 'remote', jsonb_build_object('team', p_team));
+  return jsonb_build_object('ok', true, 'id', rid);
+end $$;
+
+-- the commissioner's draft room: picks waiting, and marking them done
+create or replace function public.fk_remote_queue(p_id text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or auth.uid() <> (select commish from fk_leagues where id = p_id) then return '[]'::jsonb; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'team', team, 'pid', pid, 'k', k) order by id) from fk_remote_picks
+    where league = p_id and status = 'pending' and at > now() - interval '30 minutes'), '[]'::jsonb);
+end $$;
+create or replace function public.fk_remote_done(p_id text, p_rid bigint, p_ok boolean, p_why text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare tm int;
+begin
+  if auth.uid() is null or auth.uid() <> (select commish from fk_leagues where id = p_id) then return jsonb_build_object('error', 'Only the commissioner''s draft room takes phone picks.'); end if;
+  update fk_remote_picks set status = case when p_ok then 'done' else 'failed' end, why = fk_clean(p_why, 140), done_at = now()
+    where id = p_rid and league = p_id and status = 'pending' returning team into tm;
+  if tm is not null then perform public.fk_nudge('fk:' || p_id, 'remote-done', jsonb_build_object('team', tm, 'id', p_rid)); end if;
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.fk_remote_codes(text, int[]), public.fk_remote_check(text, int, text), public.fk_remote_pick(text, int, text, text, int),
+  public.fk_remote_queue(text), public.fk_remote_done(text, bigint, boolean, text) from public;
+grant execute on function public.fk_remote_codes(text, int[]), public.fk_remote_queue(text), public.fk_remote_done(text, bigint, boolean, text) to authenticated;
+grant execute on function public.fk_remote_check(text, int, text), public.fk_remote_pick(text, int, text, text, int) to anon, authenticated;

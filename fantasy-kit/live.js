@@ -128,6 +128,7 @@
     livePoll();
     if (C.user()) C.rpc("fk_mine", {}).then((m) => { if (Array.isArray(m)) { mine = m; if (app) app.render(); } }).catch(() => {});
     mount();
+    remoteLoop();
     if (link && link.error) U.toast(`That sign-in link didn't work: ${link.error}`, true);
     if (location.hash === "#invite" && info.invite) { history.replaceState(null, "", location.pathname + location.search); inviteDialog(); }
     schedule();
@@ -135,6 +136,7 @@
     if (C.listen && !rt) rt = C.listen(`fk:${id}`, (ev, x) => {
       if (ev === "save" && (x.v == null || x.v > version)) pull();
       else if (ev === "post") loadPosts();
+      else if (ev === "remote") takeRemotes();
     });
     // the league pages come next, so fetch them while the draft runs
     if (!U.leagueApp) setTimeout(() => need("league-ui.js").catch(() => {}), 3000);
@@ -176,7 +178,7 @@
     room = U.entryRoom({
       el: $("#room"), sport, players, draft: () => D, me: () => info.me, now,
       brand: { name: "Draft Lab", mark: `<img src="mark.svg" alt="">` }, exit: { href: "/fantasy/leagues/", label: "My leagues" },
-      tools: () => `${info.invite ? `<button class="btn sm" data-live="invite">Invite</button>` : ""}<button class="btn sm${info.invite ? " ghost" : ""}" data-live="league">League</button>`,
+      tools: () => `${info.invite ? `<button class="btn sm" data-live="invite">Invite</button>` : ""}${info.commish && D && D.type !== "auction" && D.phase !== "done" && !L ? `<button class="btn sm ghost" data-live="remotes" title="Each team's own QR code, to draft from a phone">Phone picks</button>` : ""}<button class="btn sm${info.invite ? " ghost" : ""}" data-live="league">League</button>`,
       load: () => C.rpc("fk_seal_get", { p_id: id, p_kind: kind }),
       save: async (entry) => { const r = await C.rpc("fk_seal_set", { p_id: id, p_kind: kind, p_data: entry }); if (r && r.ok) pull(); return r; },
     });
@@ -300,7 +302,7 @@
       brand: { name: "Draft Lab", mark: `<img src="mark.svg" alt="">` },
       get exit() { return homeOk() ? { href: "#league", label: "Back to the league" } : info.club ? { href: clubHref(), label: info.club.name } : { href: "/fantasy/leagues/", label: "My leagues" }; },
       lobbyFirst: location.hash !== "#draft",
-      tools: () => `${info.invite ? `<button class="btn sm" data-live="invite">Invite</button>` : ""}<button class="btn sm${info.invite ? " ghost" : ""}" data-live="league">League</button>`,
+      tools: () => `${info.invite ? `<button class="btn sm" data-live="invite">Invite</button>` : ""}${info.commish && D && D.type !== "auction" && D.phase !== "done" && !L ? `<button class="btn sm ghost" data-live="remotes" title="Each team's own QR code, to draft from a phone">Phone picks</button>` : ""}<button class="btn sm${info.invite ? " ghost" : ""}" data-live="league">League</button>`,
       // heist moves are sealed on the server until everyone's in or the clock runs out
       heist: {
         lock: async (moves) => { const r = await C.rpc("fk_heist_lock", { p_id: id, p_moves: moves }); if (r && r.ok) pull(); return r; },
@@ -817,6 +819,69 @@
     return now() > at + (bot && rt && rt.live() ? 1200 : 5000);
   }
 
+  /* ---------- phone pick remotes: each team's own QR code (remote.js, fk_remote_*) ----------
+     The commissioner hands every team a code; a manager scans it and picks from their phone without signing in. The
+     picks wait on the server until this page (the commissioner's, which runs the draft) takes them: it checks each
+     is that team's turn and a legal pick, makes it and saves, or tells the phone why not. */
+  const REMOTE_KEY = `fk-remotes:${id}`;
+  const remotesOn = () => { try { return localStorage.getItem(REMOTE_KEY) === "1"; } catch (e) { return false; } };
+  const remoteUrl = (t, k) => `${location.origin}/fantasy/remote/?id=${encodeURIComponent(id)}&t=${t}&k=${encodeURIComponent(k)}`;
+  let qrP = null;
+  const qrLib = () => qrP || (qrP = new Promise((res) => { if (window.qrcode) return res(window.qrcode); const sc = document.createElement("script"); sc.src = "/fantasy-kit/vendor/qrcode.min.js"; sc.onload = () => res(window.qrcode); sc.onerror = () => res(null); document.head.appendChild(sc); }));
+  const qrSvg = (url) => { try { const qq = window.qrcode(0, "M"); qq.addData(url); qq.make(); return qq.createSvgTag({ cellSize: 4, margin: 1, scalable: true }); } catch (e) { return ""; } };
+  async function remoteCodes(renew) {
+    const [r] = await Promise.all([C.rpc("fk_remote_codes", { p_id: id, p_renew: renew || null }).catch((e) => ({ error: e.message })), qrLib()]);
+    if (!r || r.error) { U.toast((r && r.error) || "Couldn't make the codes.", true); return; }
+    try { localStorage.setItem(REMOTE_KEY, "1"); } catch (e) { /* private mode */ }
+    const codes = r.codes || {}, teams = D.teams;
+    const who = (i) => (info.seats[i] != null ? info.seats[i] : teams[i].owner || "");
+    const card = (t, i) => { const url = remoteUrl(i, codes[i]); return `<div class="rmc">${U.teamAv(t, "sm")}<b>${esc(t.name)}</b>${who(i) ? `<small>${esc(who(i))}</small>` : ""}<div class="q">${qrSvg(url)}</div><div class="row"><button type="button" class="btn sm" data-rmcopy="${esc(url)}">Copy link</button>${navigator.share ? `<button type="button" class="btn sm ghost" data-rmshare="${i}">Share</button>` : ""}<button type="button" class="btn sm ghost" data-rmnew="${i}">New code</button></div></div>`; };
+    const dlg = U.dialog(`<h3>Phone picks</h3><p class="ps" style="margin:0 0 10px">Each team gets its own code. A manager scans theirs with a phone camera and drafts from the phone, no sign-in needed. Keep this draft room open: it's the page that puts the picks in. Hand each code only to its team: anyone with it can pick for that team. A new code retires the old one.</p>
+      <div class="rmc-grid">${teams.map(card).join("")}</div><div class="acts"><button type="button" class="btn" data-rmprint>Print the codes</button><button type="button" class="btn go" data-close>Done</button></div>`, null, { wide: true });
+    dlg.onclick = (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.rmcopy) (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.rmcopy) : Promise.reject()).then(() => U.toast("Link copied. Text it to that team's manager."), () => U.toast(b.dataset.rmcopy));
+      else if (b.dataset.rmshare != null) { const i = +b.dataset.rmshare; navigator.share({ title: `${teams[i].name}: your pick code`, text: `Your pick code for ${info.name || D.name}: open it on your phone to draft for ${teams[i].name}.`, url: remoteUrl(i, codes[i]) }).catch(() => {}); }
+      else if (b.dataset.rmnew != null) U.confirm(`New code for ${teams[+b.dataset.rmnew].name}?`, "The old code stops working right away. Hand the new one to that team.", "Make a new code", () => remoteCodes([+b.dataset.rmnew]));
+      else if (b.hasAttribute("data-rmprint")) remotePrint(codes);
+    };
+    remoteLoop();
+  }
+  // a page of cut-out cards, one per team, to set on the table
+  function remotePrint(codes) {
+    const w = window.open("", "_blank"); if (!w) { U.toast("Allow pop-ups to print the codes.", true); return; }
+    const cards = D.teams.map((t, i) => `<div class="c"><div class="q">${qrSvg(remoteUrl(i, codes[i]))}</div><b>${esc(t.name)}</b><span>${esc(info.seats[i] != null ? info.seats[i] : t.owner || "")}</span><small>Scan to make your picks</small></div>`).join("");
+    w.document.write(`<!doctype html><title>Pick codes</title><style>body{font-family:system-ui,sans-serif;margin:20px}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 14px;color:#555;font-size:13px}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.c{border:2px dashed #bbb;border-radius:12px;padding:14px;text-align:center;break-inside:avoid;display:grid;gap:4px;justify-items:center}.q{width:170px;height:170px}.q svg{width:100%;height:100%}b{font-size:17px}span{color:#444}small{color:#777}</style><h1>${esc(info.name || D.name || "Draft")}: pick codes</h1><p>Cut these out and set each one in front of its team. Each code drafts for that team only.</p><div class="g">${cards}</div><script>setTimeout(function(){print()},300)<\/script>`);
+    w.document.close();
+  }
+  // taking the phones' picks: on a nudge, and every few seconds while the draft is live
+  let remoteBusy = false, remoteT = null;
+  async function takeRemotes() {
+    if (remoteBusy || !info.commish || !room || !D || D.phase !== "live" || L || !canAct()) return;
+    remoteBusy = true;
+    try {
+      const qs = await C.rpc("fk_remote_queue", { p_id: id }).catch(() => []);
+      for (const r of Array.isArray(qs) ? qs : []) {
+        const ctx = room.ctx, c = F.onClock(D, now()), p = ctx && ctx.byId[r.pid];
+        let why = null;
+        if (!c || c.team !== r.team) why = "It isn't your pick right now.";
+        else if (r.k != null && r.k !== c.index) why = "That pick already went by.";
+        else if (!p || !ctx.available.some((x) => x.id === r.pid)) why = "He's already been drafted.";
+        else { const ok = F.canAdd(D, ctx, r.team, p); if (!ok.ok) why = ok.why || "He doesn't fit your roster."; }
+        if (!why) {
+          const res = F.pick(D, ctx, r.team, r.pid, now());
+          if (res && res.ok === false) why = res.why || "That pick didn't go through.";
+          else { room.refresh(); push(); }
+        }
+        await C.rpc("fk_remote_done", { p_id: id, p_rid: r.id, p_ok: !why, p_why: why }).catch(() => null);
+      }
+    } finally { remoteBusy = false; }
+  }
+  function remoteLoop() {
+    clearInterval(remoteT);
+    if (!remotesOn() || !info.commish) return;
+    remoteT = setInterval(() => { if (D && D.phase === "live" && !L) takeRemotes(); else if (L || (D && D.phase === "done")) clearInterval(remoteT); }, 3000);
+  }
   /* ---------- the season (season.js) ---------- */
   // a season in progress is scored on real box scores; out of season it's simulated
   function beginSeason() { L = Z.begin(D, sport, { name: info.name, season: data.season, now: now(), real: weeks || false }); }
@@ -1681,6 +1746,7 @@
       document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     }
     if (lv && lv.dataset.live === "invite") { e.preventDefault(); inviteDialog(); }
+    if (lv && lv.dataset.live === "remotes" && info.commish) { e.preventDefault(); remoteCodes(); }
     if (lv && lv.dataset.live === "dues") { e.preventDefault(); duesDialog(); }
     if (lv && lv.dataset.live === "alerts-later") { try { localStorage.setItem(NUDGE, String(Date.now())); } catch (er) { /* private mode */ } if (app) app.render(); }
     if (lv && lv.dataset.live === "alerts-on") {

@@ -3869,3 +3869,37 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 @keyframes dgTrL{from{transform:translateX(-110%)}to{transform:none}}@keyframes dgTrR{from{transform:translateX(110%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.dg-trade.fresh .dg-trs{animation:none!important}}
 .ri-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:62vh;overflow:auto;margin-bottom:12px}.ri{display:grid;gap:4px;text-decoration:none;color:inherit;font-size:12.5px;font-weight:650}.ri img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+/* ---------- the phone remote (fantasy/remote/, remote.js): one team's picks at a draft in one room ---------- */
+.rm-body{margin:0;background:#070b12;color:#fff;font-family:var(--f);min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+.rm-load{display:grid;gap:6px;place-items:center;text-align:center;min-height:70vh;padding:24px;color:rgba(255,255,255,.75)}.rm-load b{color:#fff;font-size:18px}
+.rm-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(120deg,var(--tc),color-mix(in srgb,var(--tc) 35%,#070b12))}
+.rm-top b{display:block;font:900 22px/1.05 var(--f-cond);text-transform:uppercase;letter-spacing:.02em}.rm-top small{color:rgba(255,255,255,.8);font-size:12.5px}
+.rm-st{margin:12px 12px 4px;padding:14px 16px;border-radius:16px;background:#111a2b;border:1px solid rgba(255,255,255,.08);display:grid;gap:2px}
+.rm-st small{font:800 12px var(--f-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+.rm-st b{font:900 28px/1.05 var(--f-cond);text-transform:uppercase}.rm-st em{font-style:normal;color:rgba(255,255,255,.75);font-size:14px}.rm-st em strong{color:#fff}
+.rm-st.me{background:linear-gradient(135deg,#0f5132,#123a2a);border-color:#3DD68C}.rm-st.me b{color:#3DD68C}
+.rm-st.hot{background:linear-gradient(135deg,#5a1a22,#2b1216);border-color:#FF6B78}.rm-st.hot b,.rm-st.hot .rm-clock{color:#FF6B78}
+.rm-clock{font:900 56px/1 var(--f-cond);font-variant-numeric:tabular-nums;margin:2px 0}.rm-clock.sm{font-size:30px}
+.rm-f{position:sticky;top:58px;z-index:4;background:#070b12;padding:8px 12px 6px;display:grid;gap:8px}
+.rm-f input{width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#111a2b;color:#fff;padding:0 14px;font-size:16px}
+.rm-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.rm-chips::-webkit-scrollbar{display:none}
+.rm-chips button{flex:none;min-height:34px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;font:800 14px var(--f-cond);letter-spacing:.04em}
+.rm-chips button.on{background:#fff;color:#111;border-color:#fff}
+.rm-list{list-style:none;margin:0;padding:0 12px}.rm-list li+li{border-top:1px solid rgba(255,255,255,.06)}
+.rm-list button{width:100%;display:flex;align-items:center;gap:12px;padding:10px 4px;background:none;border:0;color:inherit;text-align:left;min-height:56px}
+.rm-n{display:grid;min-width:0;flex:1}.rm-n b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rm-n em{font-style:normal;font-size:12.5px;color:rgba(255,255,255,.6)}
+.rm-r{font:800 14px var(--f-cond);color:rgba(255,255,255,.55)}
+.rm-empty{padding:20px 16px;color:rgba(255,255,255,.6)}
+.rm-ros{margin:14px 12px 30px;border-radius:14px;background:#111a2b;padding:4px 14px}
+.rm-ros summary{padding:12px 0;font:800 16px var(--f-cond);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}.rm-ros summary span{color:var(--brand);margin-left:6px}
+.rm-ros ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}.rm-ros li{display:flex;align-items:center;gap:10px}.rm-ros li em{margin-left:auto;font-style:normal;color:rgba(255,255,255,.6);font-size:13px}
+.rm-sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:18px 16px calc(18px + env(safe-area-inset-bottom));background:#111a2b;border-radius:20px 20px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.6);display:grid;gap:10px;animation:rmUp .2s ease-out}
+.rm-sh{display:flex;align-items:center;gap:14px}.rm-sh b{display:block;font:900 26px/1.05 var(--f-cond);text-transform:uppercase}.rm-sh em{font-style:normal;color:rgba(255,255,255,.7);font-size:14px}
+.rm-go{min-height:56px;font-size:20px;font-weight:900}.rm-why{margin:0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.8)}
+@keyframes rmUp{from{transform:translateY(100%)}to{transform:none}}
+/* the commissioner's pick codes (live.js remoteCodes) */
+.rmc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;max-height:62vh;overflow:auto}
+.rmc{display:grid;gap:6px;justify-items:center;text-align:center;padding:12px;border-radius:14px;background:var(--surface-2)}
+.rmc .q{width:150px;height:150px;background:#fff;border-radius:8px;padding:6px;box-sizing:border-box}.rmc .q svg{width:100%;height:100%}
+.rmc b{font-weight:800}.rmc small{color:var(--muted)}.rmc .row{gap:6px;flex-wrap:wrap;justify-content:center}
+.rm-sh b{white-space:nowrap}.rm-sh>div{min-width:0;flex:1}
