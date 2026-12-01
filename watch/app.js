@@ -242,7 +242,7 @@
     var on = chosen();
     return cat.items.filter(function (it) {
       var k = it.k.charAt(0);
-      if ((kind && k !== kind) || hidden(it, opt) || isAnime(it) || isToonHero(it)) return false;
+      if ((kind && k !== kind) || hidden(it, opt) || isAnime(it) || (!FAM() && isToonHero(it))) return false;
       if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
       if (!(it.s || []).some(function (c) { return on.indexOf(c) >= 0; })) return false;
       if (prefs.tab === "top" && prefs.mood && !moodOk(it)) return false;
@@ -486,7 +486,7 @@
       if (it.k.charAt(0) !== "m" || !it.rent || !it.rent.length) return false;
       if ((it.s || []).some(function (c) { return on.indexOf(c) >= 0; })) return false;       // already on your services
       var when = it.dig || it.rd || ""; if (!when || when < since || when > dayISO(0)) return false;
-      if (hidden(it) || isAnime(it) || isToonHero(it)) return false;
+      if (hidden(it) || isAnime(it) || (!FAM() && isToonHero(it))) return false;
       if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
       var good = (it.rt || 0) >= 80 || (it.mc || 0) >= 70 || (it.im || 0) >= 7.0;
       var sc = score(it);
