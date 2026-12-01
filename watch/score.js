@@ -132,7 +132,11 @@
     var pct = Math.round(50 + 47 * Math.tanh((raw - 1.2) / SPREAD));
     var why = "";
     if (linkBest && byKey[linkBest.k]) why = (linkBest.v >= 2 ? "because you loved " : "because you liked ") + byKey[linkBest.k].t;
-    else if (best) why = best.f.replace(/^(g|kw|cr|wr|ca|lang):/, function (m, t) { return { g: "", kw: "", cr: "from ", wr: "written by ", ca: "with ", lang: "language: " }[t]; });
+    else if (best && /^(kw|g|lang):/.test(best.f)) {
+      // a lone theme or genre reads oddly ("Hotel"), so lean on the reviews instead
+      why = (it.rt || 0) >= 90 ? "critics love it" : (it.im || 0) >= 8.3 && (it.iv || 0) >= 50000 ? "one of IMDb's highest rated" : "";
+    }
+    else if (best) why = best.f.replace(/^(cr|wr|ca):/, function (m, t) { return { cr: "from ", wr: "written by ", ca: "with " }[t]; });
     return { pct: pct, why: why };
   }
 

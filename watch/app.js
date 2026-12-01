@@ -223,9 +223,14 @@
       return '<button type="button" data-k="' + it.k + '" data-r="' + b[0] + '" aria-pressed="' + (m === b[0]) + '">' + b[1] + "</button>";
     }).join("") + "</div>";
   }
+  function head(title, sub, go) {
+    return '<header class="w-head"><div><h2>' + title + "</h2>" + (sub ? "<p>" + sub + "</p>" : "") + "</div>" +
+      (go ? '<button type="button" class="w-see" data-tab="' + go + '">See all →</button>' : "") + "</header>";
+  }
+  var ROW_GO = { "Your watchlist": "list", "New episodes this week": "live", "Critics' darlings": "movie" };
   function row(title, sub, items, opts) {
     if (!items.length) return "";
-    return '<section class="w-row"><h2 class="w-sec">' + title + (sub ? " <small>" + sub + "</small>" : "") + '</h2><div class="w-scroll">' +
+    return '<section class="w-row">' + head(title, sub, (opts && opts.go) || ROW_GO[title]) + '<div class="w-scroll">' +
       items.map(function (it) { return card(it, opts); }).join("") + "</div></section>";
   }
   function grid(items, opts) { return '<div class="w-grid">' + items.map(function (it) { return card(it, opts ? Object.assign({}, opts) : null); }).join("") + "</div>"; }
@@ -340,14 +345,14 @@
     var wl = Object.keys(byKey).map(function (k) { return byKey[k]; }).filter(function (it) {
       return it.k.charAt(0) !== "v" && !kidsOnly(it) && people.some(function (p) { return mark(p, it.k) === "up"; }) && (it.s || []).some(function (c) { return on.indexOf(c) >= 0; });
     }).sort(by(function (it) { return pick(score(it)); }));
-    h += row("Your watchlist", "", take(wl));
+    h += row("Your watchlist", "Things you marked to watch", take(wl));
     // all-time greats: the canon, widely seen and top rated, that nobody here has watched yet
     if (!FAM()) {
       var canon = loose.filter(function (it) {
         var tv = it.k.charAt(0) === "t";
         return (it.iv || 0) >= (tv ? 120000 : 400000) && (it.im || 0) >= (tv ? 8.5 : 8.1) && pick(score(it)) >= 66;
       }).sort(by(function (it) { return (it.im || 0) * 10 + pick(score(it)) / 4; }));
-      h += row("All-time greats you haven't seen", "the canon: top rated on IMDb by hundreds of thousands", take(canon));
+      h += row("All-time greats you haven't seen", "Top rated on IMDb by hundreds of thousands of people", take(canon));
     }
     // because you loved ... (two loved titles, rotating daily)
     var loved = Object.keys(byKey).filter(function (k) {
@@ -364,21 +369,22 @@
     }
     // short on time
     var quick = loose.filter(function (it) { var m = it.min || 0; return pick(score(it)) >= 68 && m > 0 && (it.k.charAt(0) === "m" ? m <= 100 : m <= 32); });
-    h += row("Short on time", "movies under 1:40, shows with half-hour episodes", take(quick));
+    h += row("Short on time", "Movies under 1:40 and half-hour shows", take(quick));
     // hidden gems: great match, critics like it, not many people have seen it
     var gems = loose.filter(function (it) { return pick(score(it)) >= 72 && (it.iv ? it.iv < 60000 : (it.vc || 0) < 700) && ((it.rt || 0) >= 85 || (it.im || it.va || 0) >= 7.3); });
-    h += row("Hidden gems", "well reviewed, under the radar", take(gems));
+    h += row("Hidden gems", "Well reviewed and under the radar", take(gems));
     // critics' darlings
     var crit = loose.filter(function (it) { return pick(score(it)) >= 65 && ((it.rt || 0) >= 93 || (it.mc || 0) >= 85); });
-    h += row("Critics' darlings", "Rotten Tomatoes 93%+ or Metacritic 85+", take(crit));
+    h += row("Critics' darlings", "93%+ on Rotten Tomatoes or 85+ on Metacritic", take(crit));
     if (prefs.who === "both") {
       var dav = loose.filter(function (it) { var s = score(it); return s.d - s.n >= 12 && s.d >= 75; }).sort(by(function (it) { return score(it).d; }));
       var nat = loose.filter(function (it) { var s = score(it); return s.n - s.d >= 12 && s.n >= 75; }).sort(by(function (it) { return score(it).n; }));
-      h += row("Leans David", "for a night on your own", take(dav)) + row("Leans Natalie", "for a night on her own", take(nat));
+      h += row("Leans David", "For a night on your own", take(dav)) + row("Leans Natalie", "For a night on her own", take(nat));
     }
     return h;
   }
 
+  var moreRows = false;
   function drawTop() {
     var kind = prefs.kind, fam = FAM();
     var list = dedupe(pool(kind).sort(by(function (it) { return pick(score(it)); })));
@@ -397,16 +403,17 @@
     h += rentStrip();
     var page = list.slice(1, Math.max(13, shown - 17));
     page.forEach(function (it) { used[it.k] = 1; });
-    h += '<h2 class="w-sec">' + (fam ? "Family night" : "More top picks") + " <small>" +
-      (fam ? "rated G, PG, TV-Y7, TV-G or TV-PG" + (prefs.pg13 ? ", plus PG-13" : "") + "; 60% kids, 40% you two" : "best match first") + "</small></h2>";
+    h += head(fam ? "Family night" : "More top picks",
+      fam ? "Rated G, PG, TV-Y7, TV-G or TV-PG" + (prefs.pg13 ? ", plus PG-13" : "") + ". 60% the kids, 40% you two." : "The best matches on your services right now");
     h += grid(page);
     if (list.length > page.length + 1) h += '<button type="button" class="w-more" data-more>More picks</button>';
-    if (!fam) h += modules(kind, used);
+    var rest = "";
+    if (!fam) rest += modules(kind, used);
     if (fam) {
       var on = chosen();
       var again = cat.items.filter(function (it) { var m = mark("kids", it.k); return (m === "love" || m === "like") && familyOk(it) && (it.s || []).some(function (c) { return on.indexOf(c) >= 0; }); })
         .sort(by(function (it) { return score(it).fam; }));
-      h += row("The kids' favorites", "for a rewatch", again.slice(0, 12));
+      h += row("The kids' favorites", "For a rewatch", again.slice(0, 12));
       return h;
     }
     // worth a rewatch: marked yes, or loved by whoever's watching and not ruled out
@@ -419,20 +426,31 @@
     });
     var loves = function (it) { return ((ratings.rewatch || {})[it.k] === "yes" ? 3 : 0) + people.filter(function (p) { return mark(p, it.k) === "love"; }).length + (it.im || 0) / 10; };
     re.sort(function (a, b) { return loves(b) - loves(a); });
-    h += row("Worth a rewatch", "your favorites that are on now", dedupe(re).slice(0, 12));
+    rest += row("Worth a rewatch", "Favorites of yours that are streaming now", dedupe(re).slice(0, 12));
     var soon = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10), today = new Date().toISOString().slice(0, 10);
     var eps = pool("t", { loose: true, again: true }).filter(function (it) {
       return it.next && it.next >= today && it.next <= soon && !used[it.k] && people.some(function (p) { var m = mark(p, it.k); return m === "love" || m === "like" || m === "seen" || m === "up"; });
     }).sort(function (a, b) { return a.next.localeCompare(b.next); });
     eps.forEach(function (it) { used[it.k] = 1; });
-    h += row("New episodes this week", "shows you watch", eps.slice(0, 12), { epDate: true });
+    rest += row("New episodes this week", "From shows you watch", eps.slice(0, 12), { epDate: true });
     var seasons = pool("t", { loose: true, again: true }).filter(function (it) {
       return newSeason(it) && !used[it.k] && ["david", "natalie"].some(function (p) { var m = mark(p, it.k); return m === "love" || m === "like" || m === "up" || m === "seen"; });
     });
-    h += row("New seasons of your shows", "", seasons.slice(0, 12));
+    rest += row("New seasons of your shows", "Back with new episodes", seasons.slice(0, 12));
     var fresh = pool(kind, { loose: true }).filter(function (it) { return isNew(it) && !used[it.k] && pick(score(it)) >= 55; }).sort(by(function (it) { return pick(score(it)); }));
-    h += row("New on your services", "this week, the ones worth a look", fresh.slice(0, 12));
-    return h;
+    rest += row("New on your services", "Added this week, the ones worth a look", fresh.slice(0, 12));
+    return h + arrange(rest);
+  }
+  // the rows, most useful first: the first five show, the rest wait behind a button
+  var ROW_ORDER = ["Your watchlist", "New episodes", "New seasons", "Because", "All-time greats", "Critics", "Leans David", "Leans Natalie", "Hidden gems", "Short on time", "Worth a rewatch", "New on your services"];
+  function arrange(html) {
+    var parts = html.split('<section class="w-row">').filter(Boolean).map(function (p) { return '<section class="w-row">' + p; });
+    var rank = function (p) { var t = (p.match(/<h2>([^<]*)/) || [])[1] || ""; for (var i = 0; i < ROW_ORDER.length; i++) if (t.indexOf(ROW_ORDER[i]) === 0) return i; return 99; };
+    parts = parts.map(function (p, i) { return { p: p, r: rank(p), i: i }; }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (x) { return x.p; });
+    var keep = 5, out = parts.slice(0, keep).join("");
+    if (parts.length > keep) out += '<div class="w-morerows"' + (moreRows ? "" : " hidden") + ">" + parts.slice(keep).join("") + "</div>" +
+      (moreRows ? "" : '<button type="button" class="w-more w-more-rows" data-morerows>' + (parts.length - keep) + " more rows</button>");
+    return out;
   }
 
   function sortKey() {
@@ -781,6 +799,7 @@
     else if (d.day != null) { prefs.day = +d.day; }
     else if (b.hasAttribute("data-all")) { prefs.all = !prefs.all; }
     else if (b.hasAttribute("data-more")) { shown += 30; }
+    else if (b.hasAttribute("data-morerows")) { moreRows = true; }
     else if (b.hasAttribute("data-signin")) { window.DSAccount && window.DSAccount.openSignIn(); return; }
     else return;
     savePrefs(); draw();
