@@ -3681,44 +3681,9 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
   .xt-drop .xt-list{max-height:none}
 }
 
-/* ---------- the pick screen (ui.js tvCardRender): the latest pick as a draft card, full screen, for a second TV ---------- */
+/* ---------- the pick screen (ui.js tvCardRender): the draft-night graphics full screen, for a second TV ---------- */
 .droom.tv.tvc{grid-template-rows:minmax(0,1fr) auto;padding:clamp(14px,2.2vh,40px) clamp(16px,2.4vw,56px);background:radial-gradient(120% 90% at 50% 0%,#16233a 0%,#070b12 70%)}
 .tvc-stage{display:grid;place-items:center;min-height:0}
-.dcard{--tc:#24519C;position:relative;width:min(92vw,1500px);display:grid;gap:clamp(10px,2vh,30px);padding:clamp(18px,3vh,48px) clamp(20px,3vw,64px);border-radius:clamp(14px,1.6vw,28px);overflow:hidden;color:#fff;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 85%,#000) 0%,color-mix(in srgb,var(--tc) 45%,#05080d) 55%,#05080d 100%);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.12)}
-.dcard::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 22px);pointer-events:none}
-.dcard::after{content:"";position:absolute;left:0;right:0;top:0;height:clamp(5px,.7vh,10px);background:linear-gradient(90deg,var(--brand),#fff6,var(--brand))}
-.dcard.fresh{animation:dcIn .9s cubic-bezier(.2,.9,.25,1.15) both}
-.dcard.fresh .dc-name b{animation:dcName 1s .25s cubic-bezier(.2,.9,.25,1.1) both}
-@keyframes dcIn{0%{opacity:0;transform:translateY(6vh) scale(.92) rotateX(12deg)}100%{opacity:1;transform:none}}
-@keyframes dcName{0%{opacity:0;letter-spacing:.2em;filter:blur(6px)}100%{opacity:1;letter-spacing:-.01em;filter:none}}
-@media (prefers-reduced-motion:reduce){.dcard.fresh,.dcard.fresh .dc-name b{animation:none}}
-.dc-top{position:relative;display:flex;align-items:baseline;gap:clamp(10px,1.2vw,24px);flex-wrap:wrap;font:800 clamp(14px,1.5vw,30px) var(--f-cond);letter-spacing:.12em;text-transform:uppercase}
-.dc-k{color:var(--brand)}.dc-pk{color:#fff}.dc-ov{color:rgba(255,255,255,.6);margin-left:auto}
-.dc-body{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(16px,2.4vw,56px)}
-.dc-face .av{width:clamp(120px,15vw,300px);height:clamp(120px,15vw,300px);border-radius:clamp(16px,1.8vw,36px);font-size:clamp(36px,4vw,90px);box-shadow:0 12px 40px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.18)}
-.dc-face .av img{width:100%;height:100%;object-fit:cover}
-.dc-main{display:grid;gap:clamp(6px,1.2vh,18px);min-width:0}
-.dc-by{display:flex;align-items:center;gap:clamp(8px,.8vw,16px);margin:0;font-size:clamp(16px,1.6vw,34px)}
-.dc-by .av{width:clamp(36px,3.4vw,72px);height:clamp(36px,3.4vw,72px)}
-.dc-by span{display:grid;line-height:1.1}.dc-by em{font-style:normal;font-size:.6em;color:rgba(255,255,255,.65)}
-.dc-by i{font-style:normal;font:800 .7em var(--f-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
-.dc-name{margin:0;display:grid;line-height:.92;font-family:var(--f-disp,inherit)}
-.dc-name small{font-size:clamp(26px,3.2vw,72px);font-weight:700;opacity:.88}
-.dc-name b{font-size:clamp(48px,7.4vw,170px);font-weight:900;letter-spacing:-.01em;text-transform:uppercase}
-.dc-meta{display:flex;flex-wrap:wrap;gap:clamp(6px,.8vw,14px);margin:0;font:700 clamp(14px,1.5vw,30px) var(--f-cond);letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.8)}
-.dc-meta span+span::before{content:"·";margin-right:clamp(6px,.8vw,14px);color:rgba(255,255,255,.4)}
-.dc-pos{color:#fff;background:rgba(255,255,255,.14);border-radius:8px;padding:0 .45em}
-.dc-meta .dc-pos+span::before{display:none}
-.dc-logo{width:clamp(90px,11vw,240px);height:auto;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5));opacity:.95}
-.dc-st{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(110px,10vw,220px),1fr));gap:clamp(8px,1vw,20px);margin:0}
-.dc-st div{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);border-radius:clamp(10px,1vw,18px);padding:clamp(8px,1.2vh,18px) clamp(10px,1vw,20px)}
-.dc-st dt{font:800 clamp(11px,.95vw,18px) var(--f-cond);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6)}
-.dc-st dd{margin:2px 0 0;font-size:clamp(20px,2.4vw,52px);font-weight:900;font-variant-numeric:tabular-nums}
-.dc-st dd em{display:block;font-style:normal;font-size:.45em;font-weight:600;color:rgba(255,255,255,.65)}
-.dc-foot{position:relative;display:flex;justify-content:space-between;gap:12px;font:700 clamp(11px,1vw,20px) var(--f-cond);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55)}
-.dc-foot span{display:inline-flex;align-items:center;gap:8px}.dc-foot img{height:1.4em}
-.dcard.dc-wait{text-align:center}.dcard.dc-wait .dc-body{grid-template-columns:1fr}.dcard.dc-wait .dc-meta{justify-content:center}
 .tvc-bar{display:flex;align-items:center;gap:clamp(12px,1.6vw,36px);flex-wrap:wrap;padding-top:clamp(8px,1.4vh,20px)}
 .tvc-otc{display:flex;align-items:center;gap:clamp(10px,1vw,20px);padding:clamp(8px,1vh,16px) clamp(12px,1.2vw,24px);border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
 .tvc-otc span{display:grid;line-height:1.15}.tvc-otc small{font:800 clamp(11px,.9vw,17px) var(--f-cond);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6)}
@@ -3730,15 +3695,11 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .tvc-prev li{display:grid;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:clamp(12px,.9vw,18px);line-height:1.2}
 .tvc-prev em{font-style:normal;color:var(--brand);font-weight:800}.tvc-prev small{color:rgba(255,255,255,.55)}
 .tvc .tv-x{top:10px;right:10px}
-@media (max-width:900px){.dc-body{grid-template-columns:auto minmax(0,1fr)}.dc-logo{display:none}.tvc-prev{display:none}}
+@media (max-width:900px){.tvc-prev{display:none}}
 /* in person: the room's pick clock ran out (nothing is picked until the commissioner does) */
 .ring.over{color:#FF6B78}.ring.over span{font-size:.62em;font-weight:900;text-transform:uppercase;letter-spacing:.02em;line-height:1;text-align:center}
 .droom.tup .ring.over{animation:tvBlink 1s steps(2) infinite}
 @media (prefers-reduced-motion:reduce){.droom.tup .ring.over{animation:none}}
-/* the pick screen's headshot: big, in its circle, with the team logo on the corner (ui.js playerAv is a .pav) */
-.dc-face .pav{width:clamp(130px,16vw,320px);height:clamp(130px,16vw,320px);font-size:clamp(40px,4.4vw,96px);box-shadow:0 14px 44px rgba(0,0,0,.5);border-radius:50%}
-.dc-face .pav.face .pav-b{width:34%;height:34%;right:2%;bottom:2%;padding:4px}
-.dc-face .pav.lg.face::after,.dc-face .pav.lg.has-face::after{box-shadow:inset 0 0 0 5px var(--brand)}
 
 /* ---------- draft-night graphics (ui.js pickGraphic, clockGraphic): the team on the clock, then "the pick is in" ----------
    The team making the pick owns the left third in its own color, the player fills the rest. Sized off the screen, for a TV. */
