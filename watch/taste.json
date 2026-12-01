@@ -149,7 +149,8 @@
    "Martin McDonagh": 1.4,
    "Joel Coen": 1.4,
    "Ethan Coen": 1.4,
-   "Guy Ritchie": -0.6
+   "Guy Ritchie": -0.6,
+   "Christopher Nolan": 1.4
   },
   "genres": {
    "Science Fiction": 0.8
@@ -205,7 +206,8 @@
    "Ethan Coen": 0.6,
    "Greta Gerwig": 1.2,
    "Richard Linklater": 1.0,
-   "Guy Ritchie": -1.8
+   "Guy Ritchie": -1.8,
+   "Christopher Nolan": 0.6
   },
   "keywords": {
    "violence": -0.5,
@@ -220,7 +222,8 @@
   },
   "cast": {
    "Michelle Williams": 1.2,
-   "Uma Thurman": 1.0
+   "Uma Thurman": 1.0,
+   "Jodie Foster": 1.2
   },
   "like": [
    [
