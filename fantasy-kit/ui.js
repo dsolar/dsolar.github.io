@@ -1635,6 +1635,7 @@
       if (opts.commish && d.inPerson && !auction() && (d.phase === "setup" || d.phase === "live")) menu.push(`<button class="btn sm" data-act="room">Who's in the room</button>`);
       if (opts.commish && ipOk() && (d.phase === "setup" || d.phase === "live")) menu.push(`<button class="btn sm${d.inPerson ? " on" : ""}" data-act="inperson" aria-pressed="${!!d.inPerson}" title="${auction() ? "Bidding out loud in one room: no clock, and you record every sale here" : "Drafting in one room: no clock, and you enter every pick here"}">In-person ${auction() ? "auction" : "draft"}${d.inPerson ? ": on" : ""}</button>`);
       if (opts.commish && d.phase === "live" && !auction() && !d.packs && !enterAll() && F.onClock(d, n) && !Number.isFinite(F.onClock(d, n).left)) menu.push(`<button class="btn sm" data-act="shot" title="60 seconds on the TV for whoever is up; nothing is picked when it runs out">${d.shot && d.shot.k === F.onClock(d, n).index ? "Stop the shot clock" : "Shot clock (60 sec)"}</button>`);
+      if (d.phase !== "done" && d.phase !== "heist" && !d.packs) menu.push(`<button class="btn sm" data-act="cheat" title="One printable page of tiers by position for this draft">Cheat sheet</button>`);
       if (d.phase !== "heist") menu.push(`<button class="btn sm" data-act="tv" title="The board full screen for a TV, with each ${auction() ? "sale" : "pick"} announced">TV mode</button>`, `<button class="btn sm" data-act="tvcard" title="The team on the clock and each ${auction() ? "sale" : "pick"} as a draft-night graphic, in a new window for a TV or projector. This screen stays the draft room">Pick screen (second TV)</button>`);
       if (opts.commish && d.phase === "live") menu.push(`${d.paused && !d.hold ? "" : `<button class="btn sm" data-act="pause">${d.paused ? "Resume" : "Pause the draft"}</button>`}<button class="btn sm" data-act="undo">Undo the last ${auction() ? "sale" : "pick"}</button>`);
       if (d.phase === "done" && opts.extra) prim.push(opts.extra());
@@ -2934,6 +2935,48 @@
       const all = box.querySelector("[data-riall]");
       if (all) all.onclick = () => files.forEach((f, i) => setTimeout(() => { const a = document.createElement("a"); a.href = f.url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }, i * 250));
     }
+    /* ---------- the cheat sheet: one printable page of tiers by position, for this draft ----------
+       Each position's column runs as deep as the league drafts it, split into tiers where the value drops off.
+       Players already taken (keepers too) are crossed out with their team; the ones in your queue get a star. */
+    function cheatSheet() {
+      const d = D(), sc = sport.scorings[d.scoring] || {}, mine = me() != null ? team(me()) : null, q = new Set(mine ? mine.queue : []);
+      const pos = (sport.positions || []).filter((x) => x !== "UTIL");
+      const slotsFor = (x) => d.lineup.filter((sl) => sl === x || (Array.isArray((sport.slots || {})[sl]) && sport.slots[sl].includes(x) && sport.slots[sl].length <= 3)).length;
+      const n = d.teams.length, val = (p) => (auction() ? p.$ || 0 : p.v != null ? p.v : -(p.rank || 999));
+      const cols = pos.map((x) => {
+        const depth = Math.max(8, Math.min(60, Math.round(n * Math.max(1, slotsFor(x)) * 1.6)));
+        const ps = ctx.players.filter((p) => S.positions(p)[0] === x && p.rank).sort((a, b) => a.rank - b.rank).slice(0, depth);
+        const gaps = ps.slice(1).map((p, i) => val(ps[i]) - val(p)).filter((g) => g >= 0), mean = gaps.reduce((s, g) => s + g, 0) / Math.max(1, gaps.length);
+        let tier = 1, size = 0;
+        const rows = ps.map((p, i) => { if (i && size >= 2 && val(ps[i - 1]) - val(p) > mean * 1.9) { tier++; size = 0; } size++; return { p, tier }; });
+        return { x, rows };
+      }).filter((c) => c.rows.length);
+      const narrow = cols.length > 7;
+      const perCol = Math.max(...cols.map((c) => c.rows.length)), fs = perCol > 50 ? 7.4 : perCol > 40 ? 8 : 8.8;
+      const cell = ({ p, tier }, i, all) => {
+        const own = ctx.own[p.id], tm = own != null ? team(own) : null;
+        const brk = i && all[i - 1].tier !== tier ? ` class="tb"` : "";
+        return `<tr${brk}><td class="r">${i + 1}</td><td class="n${own != null ? " gone" : ""}">${q.has(p.id) ? "★ " : ""}${esc(p.n)}${tm ? ` <i>${esc(tm.name.split(" ").map((w) => w[0]).join("").slice(0, 3).toUpperCase())}</i>` : ""}</td>${narrow ? "" : `<td class="t">${esc(p.t && p.t !== "FA" ? p.t : "")}</td>`}<td class="o">${auction() ? (p.$ ? "$" + Math.round(p.$) : "") : esc(String(p.rank || ""))}</td></tr>`;
+      };
+      const w = window.open("", "_blank");
+      if (!w) { toast("Allow pop-ups to open the cheat sheet.", true); return; }
+      const title = `${d.name || (opts.brand && opts.brand.name) || "Draft"} cheat sheet`;
+      w.document.write(`<!doctype html><title>${esc(title)}</title><style>
+        @page{size:landscape;margin:.35in}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:0;color:#111}
+        h1{font-size:16px;margin:0}p.s{margin:2px 0 8px;font-size:10.5px;color:#555}
+        .g{display:grid;grid-template-columns:repeat(${cols.length},1fr);gap:8px}
+        h2{font-size:12px;margin:0 0 2px;padding:2px 4px;background:#111;color:#fff;letter-spacing:.06em}
+        table{width:100%;border-collapse:collapse;font-size:${fs}px;line-height:1.25}td{padding:0 2px;white-space:nowrap}
+        td.r{width:1.6em;color:#888;text-align:right}td.n{overflow:hidden;text-overflow:ellipsis;max-width:0;width:100%}td.t,td.o{color:#666;text-align:right}
+        tr.tb td{border-top:1.5px solid #111;padding-top:1px}tr:nth-child(even) td{background:#f4f4f4}
+        .gone{text-decoration:line-through;color:#999}.gone i{font-style:normal;text-decoration:none;color:#b00;font-size:.85em}
+        .leg{margin-top:6px;font-size:9.5px;color:#666}
+      </style><h1>${esc(title)}</h1><p class="s">${esc([`${n} teams`, sc.label, F.FORMATS[F.formatOf(d)], (sport.data && sport.data.season) ? `${sport.data.season} values` : ""].filter(Boolean).join(" · "))} · ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
+        <div class="g">${cols.map((c) => `<section><h2>${esc(c.x)}</h2><table>${c.rows.map(cell).join("")}</table></section>`).join("")}</div>
+        <p class="leg">Lines split the tiers, where value drops off. Crossed out: already taken, with the team that has him. ★ your queue. Right column: ${auction() ? "auction value" : "overall rank"}.</p>
+        <script>setTimeout(function(){print()},400)<\/script>`);
+      w.document.close();
+    }
     // the team on the clock, big: its crest, the countdown, what it still needs, and the pick just made
     function clockGraphic(c) {
       const d = D(), t = team(c.team), made = realPicks(d), last = made[made.length - 1];
@@ -3392,6 +3435,7 @@
           else if (a === "test-sound") { alerts.test().then(ok => toast(ok ? (alerts.on() ? "Test sound played. Leave this tab open for your turn alert." : "Sound is off. Turn sound on to hear alerts.") : "Sound is blocked. Check your browser’s sound settings.", !ok)); }
           else if (a === "trade") openTrade();
           else if (a === "recapimg") recapImages();
+          else if (a === "cheat") cheatSheet();
           else if (a === "recap") { const txt = recapText(); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("Recap copied. Paste it in your group chat."), () => dialog(`<h3>Draft recap</h3><textarea rows="14" style="width:100%;font:inherit;font-size:13px" readonly>${esc(txt)}</textarea><div class="acts"><button type="button" class="btn" data-close>Close</button></div>`)); }
           else if (a === "alerts") { const v = !alerts.on(); alerts.set(v).then(() => { toast(v ? (typeof Notification !== "undefined" && Notification.permission === "denied" ? "Alerts on. Your browser blocks notifications, so you'll get the chime and tab only." : "Alerts on: a chime, and a notification when this tab is in the background.") : "Alerts off."); render(); }); }
           else if (a === "heistgo") {
