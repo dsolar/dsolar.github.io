@@ -62,6 +62,53 @@
   .w-see{flex:none;border:0;background:none;padding:4px 0;color:var(--red);font:700 13px/1 var(--body);cursor:pointer}
   .w-see:hover{text-decoration:underline}
   .w-more-rows{margin-top:30px}
+  /* who's watching: a filled, colored segmented control, clearly not a tab */
+  .w-bar{padding:10px 12px;background:var(--card);border:1px solid var(--rule);border-radius:16px;margin-bottom:6px}
+  .w-who-k{font:700 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .w-aud{background:var(--paper-2)}
+  .w-aud button[aria-pressed="true"]{color:#fff;box-shadow:0 2px 8px rgba(0,34,68,.18)}
+  .w-aud button[data-who="both"][aria-pressed="true"]{background:linear-gradient(90deg,#2C5DA8,#B03A6E)}
+  .w-aud button[data-who="david"][aria-pressed="true"]{background:#2C5DA8}
+  .w-aud button[data-who="natalie"][aria-pressed="true"]{background:#B03A6E}
+  .w-aud button[data-who="family"][aria-pressed="true"]{background:#1D7A4A}
+  .w-aud button[aria-pressed="true"] i{background:#fff!important;box-shadow:none}
+  /* filter chips: small and outlined, a third level under the tabs */
+  .w-filters{align-items:center;margin:0 0 8px}
+  .w-flabel{flex:none;font:700 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px;min-width:42px}
+  .w-filters button{padding:5px 11px;font-size:12.5px;background:transparent}
+  .w-filters button[aria-pressed="true"]{background:var(--paper-2);border-color:var(--ink);color:var(--ink)}
+  .w-moods.w-filters button[aria-pressed="true"]{background:var(--paper-2);border-color:var(--ink);color:var(--ink)}
+  .w-ctl{margin-top:14px}
+  /* cards: logos on the poster, an even rhythm underneath */
+  .w-onart{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}
+  .w-onart .w-logo{width:24px;height:24px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .w-onart .w-svc{background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .w-info{padding:11px 2px 0;gap:5px}
+  .w-info .w-sub{margin-top:-1px}
+  .w-why{font-weight:600;color:var(--muted)} .w-why span{color:#8A5A00}
+  .w-scroll{gap:18px;padding-bottom:12px}
+  .w-grid{row-gap:30px!important}
+  .w-card .w-why{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  /* tonight on TV and new to rent */
+  .w-glance{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 4px}
+  .w-glance.one{grid-template-columns:1fr}
+  .w-gl{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:12px 14px 6px}
+  .w-gl header{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .w-gl-k{display:flex;align-items:center;gap:7px;font:700 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+  .w-live{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.18)}
+  .w-gl-row{display:flex;align-items:center;gap:12px;width:100%;padding:9px 0;border:0;border-top:1px solid var(--rule);background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
+  .w-gl header + .w-gl-row{border-top:0}
+  .w-gl-row:hover b{text-decoration:underline}
+  .w-gl-time{flex:none;width:68px;font:700 13px/1.2 var(--body);color:var(--ink)}
+  .w-gl-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .w-gl-main b{font:700 14px/1.25 var(--body);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .w-gl-main small{font:500 12px/1.2 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .w-gl-row em{flex:none;font:700 10px/1 var(--body);font-style:normal;text-transform:uppercase;background:var(--red);color:#fff;border-radius:4px;padding:4px 6px}
+  .w-gl-row em.g{background:#1D4A36}
+  .w-gl-thumb{flex:none;width:34px;height:51px;object-fit:cover;border-radius:5px;background:var(--paper-2)}
+  .w-gl-row .w-pct{flex:none;font-size:16px;min-width:34px}
+  @media (max-width:760px){.w-glance{grid-template-columns:1fr}.w-bar{padding:8px}.w-who-k{display:none}}
+
   .w-logo{width:22px;height:22px;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.08);vertical-align:middle;background:#fff}
   .w-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .w-search{flex:1 1 220px;max-width:340px;margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--card,#fff);border:1px solid var(--rule);border-radius:999px;padding:0 12px;height:38px}
@@ -254,6 +301,7 @@
   </header>
   <div class="w-sticky">
   <div class="w-bar">
+    <span class="w-who-k">Who's watching</span>
     <div class="w-aud" role="group" aria-label="Who's watching">
       <button type="button" data-who="both"><i class="a-b"></i>Both</button><button type="button" data-who="david"><i class="a-d"></i>David</button><button type="button" data-who="natalie"><i class="a-n"></i>Natalie</button><button type="button" data-who="family"><i class="a-f"></i>Family</button>
     </div>
@@ -268,7 +316,7 @@
 </main>
 <dialog id="w-sheet" aria-label="Title details"></dialog>
 
-<script src="score.js?v=20261201bd"></script>
-<script src="app.js?v=20261201bd"></script>
+<script src="score.js?v=20261201be"></script>
+<script src="app.js?v=20261201be"></script>
 </body>
 </html>

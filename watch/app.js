@@ -215,7 +215,8 @@
     var lean = opts.fam ? "" : sc.lean ? '<span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "";
     return '<article class="w-card' + (opts.big ? " big" : "") + '" data-open="' + it.k + '" tabindex="0" role="button" aria-label="' + esc(it.t) + '">' +
       '<div class="w-art">' + (it.p ? '<img loading="lazy" alt="" src="' + IMG + esc(it.p) + '">' : '<span class="w-noimg">' + esc(it.t) + "</span>") +
-        (opts.starter ? "" : '<span class="w-pct ' + tier(v) + '">' + v + "</span>") + badge(it) + (opts.rank ? '<span class="w-rank">' + opts.rank + "</span>" : "") +
+        (opts.starter ? "" : '<span class="w-pct ' + tier(v) + '">' + v + "</span>") + badge(it) +
+        (opts.starter || opts.rent || opts.coming || !(it.s || []).length ? "" : '<span class="w-onart">' + svcBadges(it, opts.big ? 3 : 2) + "</span>") + (opts.rank ? '<span class="w-rank">' + opts.rank + "</span>" : "") +
         (opts.starter ? "" : '<span class="w-qa"><button type="button" data-qk="' + it.k + '" data-qa="up" title="Want to watch" aria-label="Add ' + esc(it.t) + ' to the watchlist">+</button><button type="button" data-qk="' + it.k + '" data-qa="down" title="Not for us" aria-label="Pass on ' + esc(it.t) + '">✕</button></span>') + "</div>" +
       '<div class="w-info"><h3>' + esc(it.t) + "</h3>" +
         '<p class="w-sub">' + esc([it.y, it.k.charAt(0) === "m" ? it.len : it.len || "TV", it.cert].filter(Boolean).join(" · ")) + "</p>" + (opts.starter ? "" : scoresLine(it)) +
@@ -224,7 +225,7 @@
         (opts.big && it.o ? '<p class="w-blurb">' + esc(it.o) + "</p>" : "") +
         (opts.starter ? starterButtons(it) : opts.coming ? '<p class="w-rentline">In theaters' + (it.rd ? " since " + new Date(it.rd + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "") + "</p>"
           : opts.rent ? '<p class="w-rentline">' + (it.dig ? "On demand " + new Date(it.dig + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " : "") + esc(it.rent.slice(0, 3).join(", ")) + "</p>"
-          : '<div class="w-svcs">' + svcBadges(it, opts.big ? 4 : 2) + "</div>" + marks(it)) +
+          : marks(it)) +
       "</div></article>";
   }
   function starterButtons(it) {
@@ -335,6 +336,35 @@
   }
 
   // a strip of what's on tonight: the best live airing and David's next game, linking to Live TV
+  function glance() {
+    var tv = !FAM() && (prefs.who === "both" || prefs.who === "david") ? tonightItems() : [], rent = rentList().filter(rentIsNew).slice(0, 3);
+    if (!tv.length && !rent.length) return "";
+    var tvCard = tv.length ? '<section class="w-gl"><header><span class="w-gl-k"><i class="w-live"></i>Tonight on TV</span><button type="button" class="w-see" data-tab="live">Live TV →</button></header>' +
+      tv.map(function (x) {
+        return '<button type="button" class="w-gl-row" data-tab="live"><span class="w-gl-time">' + x.time + '</span><span class="w-gl-main"><b>' + esc(x.title) + "</b><small>" + esc(x.net || "") + "</small></span>" +
+          (x.tag ? '<em class="' + (x.sport ? "g" : "") + '">' + esc(x.tag) + "</em>" : "") + "</button>";
+      }).join("") + "</section>" : "";
+    var rentCard = rent.length ? '<section class="w-gl"><header><span class="w-gl-k">New to rent</span><button type="button" class="w-see" data-tab="rent">Rent &amp; buy →</button></header>' +
+      rent.map(function (it) {
+        return '<div class="w-gl-row" data-open="' + it.k + '" role="button" tabindex="0">' + (it.p ? '<img class="w-gl-thumb" alt="" loading="lazy" src="' + IMG + esc(it.p) + '">' : "") +
+          '<span class="w-gl-main"><b>' + esc(it.t) + "</b><small>" + (it.rt != null ? "🍅 " + it.rt + "% · " : "") + esc((it.rent || []).slice(0, 2).join(", ")) + "</small></span>" +
+          '<span class="w-pct ' + tier(pick(score(it))) + '">' + pick(score(it)) + "</span></div>";
+      }).join("") + "</section>" : "";
+    return '<div class="w-glance' + (tvCard && rentCard ? "" : " one") + '">' + tvCard + rentCard + "</div>";
+  }
+  function tonightItems() {
+    if (!live || !live.nights.length) return [];
+    var night = live.nights[0], out = [];
+    var t = function (s) { return new Date(s.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
+    var shows = night.shows.map(function (s) { return { s: s, it: liveByKey[s.k] }; }).filter(function (x) { return x.it && !x.s.sport && !hidden(x.it); });
+    shows.forEach(function (x) { x.v = pick(score(x.it)); });
+    shows.sort(function (a, b) { return b.v - a.v; });
+    var best = shows.filter(function (x) { return x.s.event || x.v >= 68; })[0];
+    if (best) out.push({ time: t(best.s), title: best.s.show, net: best.s.net, tag: best.s.event ? "Big night" : "", at: best.s.at });
+    night.shows.filter(function (s) { return s.sport && new Date(s.at) > new Date(Date.now() - 3 * 36e5); }).sort(function (a, b) { return a.at.localeCompare(b.at); })
+      .slice(0, best ? 2 : 3).forEach(function (g) { out.push({ time: t(g), title: g.show, net: g.net, tag: g.why, sport: true, at: g.at }); });
+    return out.sort(function (a, b) { return a.at.localeCompare(b.at); });
+  }
   function tonightStrip() {
     if (!live || !live.nights.length) return "";
     var night = live.nights[0], bits = [];
@@ -416,18 +446,17 @@
     var kind = prefs.kind, fam = FAM();
     var list = dedupe(pool(kind).sort(by(rank)));
     var used = {};
-    var h = '<div class="w-ctl"><div class="w-kind w-chips">' + [["", "Movies & TV"], ["m", "Movies"], ["t", "TV"]].map(function (x) {
+    var h = '<div class="w-ctl"><div class="w-kind w-chips w-filters"><span class="w-flabel">Show</span>' + [["", "Movies & TV"], ["m", "Movies"], ["t", "TV"]].map(function (x) {
       return '<button type="button" data-kind="' + x[0] + '" aria-pressed="' + (kind === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
       (fam ? '<div class="w-filt"><label><input type="checkbox" data-f="pg13"' + (prefs.pg13 ? " checked" : "") + "> Include PG-13</label></div>" : "") + "</div>" +
-      '<div class="w-moods w-chips" role="group" aria-label="Mood">' + MOODS.map(function (m) { return '<button type="button" data-mood="' + m[0] + '" aria-pressed="' + ((prefs.mood || "") === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>";
+      '<div class="w-moods w-chips w-filters" role="group" aria-label="Mood"><span class="w-flabel">Mood</span>' + MOODS.map(function (m) { return '<button type="button" data-mood="' + m[0] + '" aria-pressed="' + ((prefs.mood || "") === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>";
     if (fam) {
       var n = Object.keys(eff("kids")).length;
       if (n < 8) h += '<div class="w-note">The kids\' profile only has ' + n + " rating" + (n === 1 ? "" : "s") + ". Open anything they've seen and use the Kids row, and these picks get much better.</div>";
     }
     if (!list.length) return h + '<p class="w-empty">Nothing left on your services at the moment. Rate more, or loosen the filters.</p>';
     h += banner(list[0]); used[list[0].k] = 1;
-    if (!fam && (prefs.who === "both" || prefs.who === "david")) h += tonightStrip();
-    h += rentStrip();
+    h += glance();
     var page = list.slice(1, Math.max(13, shown - 17));
     page.forEach(function (it) { used[it.k] = 1; });
     h += head(fam ? "Family night" : "More top picks",
