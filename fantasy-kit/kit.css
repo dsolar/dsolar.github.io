@@ -3874,3 +3874,12 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
   .droom #fk-pool table.t.dense td.r:not(.act):not(:first-child),.droom #fk-pool table.t.dense th.r:not(.act):not(:first-child){padding-left:7px;padding-right:7px}
   .droom #fk-pool table td.st.hide-s,.droom #fk-pool table th.st.hide-s{display:table-cell}
 }
+/* the league's Players page on a phone, the same way: every stat column, rank and name pinned */
+@media (max-width:600px){
+  #fk-players table td.st.hide-s,#fk-players table th.st.hide-s{display:table-cell}
+  #fk-players table td:first-child,#fk-players table th:first-child{position:sticky;left:0;z-index:2;width:34px;min-width:34px;max-width:34px;padding-left:4px!important;padding-right:4px!important;background:var(--surface)}
+  #fk-players table td.nm,#fk-players table th:nth-child(2){position:sticky;left:34px;z-index:2;background:var(--surface);box-shadow:6px 0 8px -6px rgba(0,0,0,.35)}
+  #fk-players table td.nm{min-width:122px;width:122px;max-width:122px}
+  #fk-players table td.nm .pn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #fk-players table th:first-child,#fk-players table th:nth-child(2){background:var(--surface-2);z-index:5}
+}
