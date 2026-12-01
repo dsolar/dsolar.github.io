@@ -242,7 +242,11 @@
     if ((it.g || []).indexOf("Animation") < 0) return false;
     return (it.kw || []).some(function (k) { return /superhero|based on comic|dc comics|marvel|dc animated/i.test(k); });
   }
-  function isAnime(it) { return (it.kw || []).indexOf("anime") >= 0 || (it.lang === "ja" && (it.g || []).indexOf("Animation") >= 0); }
+  var ANIME = /^(anime|anime inspired|based on anime|based on manga|shounen|shonen|seinen|isekai|mecha)$/;
+  function isAnime(it) {
+    var a = (it.g || []).indexOf("Animation") >= 0;
+    return (it.kw || []).some(function (k) { return ANIME.test(k) && (a || k === "anime"); }) || (it.lang === "ja" && a);
+  }
   function pool(kind, opt) {
     opt = opt || {};
     var on = chosen();
