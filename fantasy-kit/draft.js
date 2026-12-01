@@ -1166,10 +1166,26 @@
     if (!canAdd(D, ctx, teamId, p).ok) return 0;
     const left = spotsLeft(D, teamId);
     const rich = (D.teams[teamId].budget / left) / Math.max(1, sum(D.teams.map((t) => t.budget)) / Math.max(1, sum(D.teams.map((t) => spotsLeft(D, t.id)))));
-    const base = worth(D, ctx, teamId, p, null) * (0.85 + 0.3 * hash01(`${D.seed}:${teamId}:${p.id}`));
-    const R = rentalOf(D);
-    const v = R ? rentalTop(R, base * Math.min(1.35, Math.max(0.6, Math.sqrt(rich))), rentalWeeks(D), maxBid(D, teamId)) : Math.floor(base * Math.min(1.35, Math.max(0.6, Math.sqrt(rich))));
+    const R = rentalOf(D), style = D.teams[teamId].style;
+    const base = worth(D, ctx, teamId, p, null) * (0.85 + 0.3 * hash01(`${D.seed}:${teamId}:${p.id}`)) * styleTaste(D, R, style, p);
+    let v = R ? rentalTop(R, base * Math.min(1.35, Math.max(0.6, Math.sqrt(rich))), rentalWeeks(D), maxBid(D, teamId)) : Math.floor(base * Math.min(1.35, Math.max(0.6, Math.sqrt(rich))));
+    v = styleCap(D, R, style, teamId, left, v);
     return Math.min(maxBid(D, teamId), Math.max(v, (p.$ || 0) >= 1 && left > 0 ? D.auction.minBid : 0));
+  }
+  /* A bot's draft style (t.style), so the rental season simulations (tools/rental_sim.mjs) can pit plans against
+     each other. No style is the balanced default. "studs" pays up for the stars and fills in around them for a dollar;
+     "cheap" stays under the lowest line, so everyone it buys is its own all season; "faab" spends about half the
+     budget and keeps the rest for the players who come back on waivers. */
+  const STAR_SHARE = 0.12;
+  function styleTaste(D, R, style, p) {
+    if (style !== "studs") return 1;
+    const line = R && R.tiers.length ? R.tiers[0].at : D.auction.budget * STAR_SHARE;
+    return (p.$ || 0) >= line * 0.8 ? 2.2 : 0.5;
+  }
+  function styleCap(D, R, style, teamId, left, v) {
+    if (style === "cheap" && R && R.tiers.length) return Math.min(v, R.tiers[R.tiers.length - 1].at - 1);
+    if (style === "faab") { const keep = Math.round(D.auction.budget * 0.5), mb = D.auction.minBid || 1; return Math.min(v, Math.max(mb, D.teams[teamId].budget - keep - (left - 1) * mb)); }
+    return v;
   }
 
   /* ---------- rentals ----------
@@ -1181,17 +1197,24 @@
      One budget: in an auction the draft and the season's waivers share it (league.js create). The league engine
      counts the starts and lets players go (league.js leaseWeek). */
   const RENTAL_MAX_TIERS = 5;
-  // presets, as shares of the budget (at) and snake rounds. Softer is where the season simulations came out most even;
-  // its top line is 12% for 6 starts (not 15% for 5) so stars actually clear it: twice as many sales land in the top
-  // tier with no loss of balance
+  // presets, as shares of the budget (at) and snake rounds, tuned on season simulations (tools/rental_sim.mjs: ten-team
+  // NFL auctions on one $200 budget, bots drafting four plans against each other, 400 seasons a table). What came out:
+  //  - every tiered clock used to end before the playoffs (12 weeks at most in a 14-week season), so contenders faded
+  //    and teams of cheap all-season players, cash in hand for the stars coming back, won about twice their share of
+  //    titles. Now only the cheapest buys (under 1% of the budget: $1 of $200) are all season, and the cheapest tier
+  //    runs into the playoffs (12 starts in 15 weeks)
+  //  - with deals getting shorter late (shrink, now on by default), stars bought late with saved cash are short rentals
+  //  - Softer: balanced drafting wins most (75% playoffs, 13% titles), stars-and-$1-players is viable but not the best
+  //    plan (26%, 8%), saving half for waivers 23%, 14%; teams keep 93% of their lineup into the playoffs (was 79%).
+  //    Standard and Steep cost stars more; Steep's top line is now one stars still clear
   const RENTAL_PRESETS = {
-    softer: { label: "Softer", tiers: [[0.12, 6, 8, 2], [0.07, 8, 10, 5], [0.025, 10, 12, 9]] },
-    standard: { label: "Standard", tiers: [[0.15, 4, 6, 2], [0.075, 7, 9, 5], [0.025, 10, 12, 9]] },
-    steep: { label: "Steep", tiers: [[0.2, 3, 5, 1], [0.12, 5, 7, 3], [0.06, 8, 10, 6], [0.025, 11, 13, 9]] },
+    softer: { label: "Softer", tiers: [[0.12, 7, 10, 2], [0.06, 10, 13, 5], [0.01, 12, 15, 10]] },
+    standard: { label: "Standard", tiers: [[0.15, 5, 8, 2], [0.08, 8, 11, 5], [0.01, 12, 15, 10]] },
+    steep: { label: "Steep", tiers: [[0.2, 4, 6, 1], [0.11, 6, 9, 3], [0.05, 9, 12, 6], [0.01, 12, 15, 10]] },
   };
   function rentalPreset(key, budget) {
     const pr = RENTAL_PRESETS[key] || RENTAL_PRESETS.softer, b = Math.max(1, budget || 200);
-    return { preset: RENTAL_PRESETS[key] ? key : "softer", tiers: pr.tiers.map(([f, starts, weeks, round]) => ({ at: Math.max(2, Math.round(f * b)), starts, weeks, round })), rebid: false, scale: true, playoffs: "run" };
+    return { preset: RENTAL_PRESETS[key] ? key : "softer", tiers: pr.tiers.map(([f, starts, weeks, round]) => ({ at: Math.max(2, Math.round(f * b)), starts, weeks, round })), rebid: false, scale: true, shrink: true, playoffs: "run" };
   }
   // a commissioner's table, cleaned: whole numbers, sorted top price first, no two tiers at one price, a clock at least
   // as long as the starts (or none), rounds that climb as prices fall

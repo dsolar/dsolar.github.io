@@ -58,9 +58,11 @@ function lineupWith(L, ctx, team, pid, on) {
 }
 
 test('the deal table: prices and rounds map to tiers, and a messy table is cleaned up', () => {
-  // the Softer preset: 12% of the budget for 6 starts, 7% for 8, 2.5% for 10
-  assert.deepEqual(F.rentalPreset('softer', 1000).tiers.map((t) => [t.at, t.starts, t.weeks, t.round]), [[120, 6, 8, 2], [70, 8, 10, 5], [25, 10, 12, 9]]);
-  assert.deepEqual(F.rentalPreset('softer', 200).tiers.map((t) => t.at), [24, 14, 5]);
+  // the Softer preset (retuned on tools/rental_sim.mjs): 12% of the budget for 7 starts, 6% for 10, and anything over 1%
+  // for 12 starts in 15 weeks, so only the cheapest buys are all season; deals get shorter late by default
+  assert.deepEqual(F.rentalPreset('softer', 1000).tiers.map((t) => [t.at, t.starts, t.weeks, t.round]), [[120, 7, 10, 2], [60, 10, 13, 5], [10, 12, 15, 10]]);
+  assert.deepEqual(F.rentalPreset('softer', 200).tiers.map((t) => t.at), [24, 12, 2]);
+  assert.equal(F.rentalPreset('softer', 200).shrink, true);
   const R = table();
   assert.deepEqual(R.tiers.map((t) => t.at), [150, 75, 25]);
   assert.equal(F.rentalLabel(F.rentalTerms(R, { price: 150 })), '5 starts in 7 weeks');
@@ -360,4 +362,17 @@ test('playoff clocks: running, a deal can end mid-playoffs; stopped, it lasts un
     if (playoffs === 'run') assert.equal(G.leaseOf(L, fa.id), null, 'running: the clock ran out in the playoffs');
     else { assert.ok(G.leaseOf(L, fa.id), 'stopped: still his'); assert.ok(G.leaseLeft(L, fa.id).toEnd); }
   }
+});
+
+test('bot draft styles for the season simulations: studs buy top-line deals, cheap stays under the lowest line, faab keeps half', () => {
+  const n = 10, budget = 200, W = world(n, budget), T0 = Date.UTC(2026, 8, 1);
+  const D = F.create({ sport: W.sport, type: 'auction', teams: n, seed: 7, now: T0, lineup: W.lineup, scoring: 'half', botDelay: 0, budget, bidClock: 5, nomClock: 5 });
+  D.season = { format: 'h2h', weeks: 14, playoffTeams: 4, faab: 100, rental: F.rentalPreset('softer', budget) };
+  D.teams[0].style = 'studs'; D.teams[1].style = 'cheap'; D.teams[2].style = 'faab';
+  runDraft(D, W.players, W.sport, T0);
+  const R = F.rentalRules(D.season.rental), top = R.tiers[0].at, low = R.tiers[R.tiers.length - 1].at;
+  const sales = (t) => D.sales.filter((x) => x.team === t);
+  assert.ok(sales(0).filter((x) => x.price >= top).length >= 2, 'studs: stars on top-line deals');
+  assert.ok(sales(1).every((x) => x.price < low), 'cheap: everyone all season');
+  assert.ok(D.teams[2].budget >= budget * 0.45, `faab: about half kept (${D.teams[2].budget} left)`);
 });
