@@ -111,6 +111,11 @@
     "movie",
     "Interstellar",
     2014
+   ],
+   [
+    "tv",
+    "The Jinx",
+    2015
    ]
   ],
   "creators": {
@@ -131,10 +136,16 @@
    "nature documentary": 1.4,
    "wildlife": 0.8,
    "natural history": 0.8,
-   "nature": 0.5
+   "nature": 0.5,
+   "period drama": -0.8,
+   "costume drama": -0.8,
+   "cooking": -0.3,
+   "reality competition": -2.5,
+   "dating": -0.6
   },
   "cast": {
-   "Justin Timberlake": -1.2
+   "Justin Timberlake": -1.2,
+   "Anthony Bourdain": 1.4
   },
   "like": [
    [
@@ -186,10 +197,16 @@
     "tv",
     "Planet Earth II",
     2016
+   ],
+   [
+    "tv",
+    "Making a Murderer",
+    2015
    ]
   ],
   "genres": {
-   "Family": -1.0
+   "Family": -1.0,
+   "Reality": -3.0
   },
   "seen": [
    [
@@ -768,6 +785,11 @@
     "movie",
     "Pan's Labyrinth",
     2006
+   ],
+   [
+    "movie",
+    "Moneyball",
+    2011
    ]
   ],
   "creators": {
@@ -923,10 +945,19 @@
     "movie",
     "Furiosa: A Mad Max Saga",
     2024
+   ],
+   [
+    "movie",
+    "Hell or High Water",
+    2016
    ]
   ],
   "keywords": {
-   "superhero": -0.4
+   "superhero": -0.4,
+   "stand-up comedy": 1.2,
+   "sports documentary": 0.3,
+   "christmas": -0.2,
+   "true crime": 0.4
   },
   "cast": {
    "Johnny Depp": -1.2,
@@ -1113,7 +1144,10 @@
    "based on comic": -1.2,
    "dc comics": -1.2,
    "marvel cinematic universe (mcu)": -1.4,
-   "high fantasy": -1.0
+   "high fantasy": -1.0,
+   "stand-up comedy": 0.2,
+   "christmas": 0.8,
+   "true crime": 1.2
   },
   "genres": {
    "Horror": 0.9
@@ -1127,7 +1161,8 @@
    "Jason Segel": 0.8,
    "Claire Danes": 1.2,
    "Kirsten Dunst": 1.2,
-   "Annette Bening": 1.4
+   "Annette Bening": 1.4,
+   "Sarah Silverman": 1.0
   },
   "like": [
    [
