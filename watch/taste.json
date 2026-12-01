@@ -355,6 +355,11 @@
     "tv",
     "Barry",
     2018
+   ],
+   [
+    "tv",
+    "Silicon Valley",
+    2014
    ]
   ]
  },
@@ -689,6 +694,13 @@
     "A.I. Artificial Intelligence",
     2001
    ]
+  ],
+  "meh": [
+   [
+    "movie",
+    "Marriage Story",
+    2019
+   ]
   ]
  },
  "natalie": {
@@ -822,6 +834,16 @@
     "tv",
     "The Beast in Me",
     2025
+   ],
+   [
+    "movie",
+    "Spider-Man",
+    2002
+   ],
+   [
+    "movie",
+    "Marriage Story",
+    2019
    ]
   ],
   "writers": {
