@@ -1,5 +1,5 @@
 {
- "_about": "What to Watch's starting tastes, from what David told Claude on Dec. 1, 2026. Edit freely. Titles are [type, title, year] (type 'movie' or 'tv'), looked up on TMDB at each pull. 'creators', 'genres' and 'keywords' nudge every title with that director/creator or TMDB keyword (+ likes it, - doesn't). 'quality' scales how much critics' and audiences' ratings count (1 is normal). Ratings made on the page win over anything here.",
+ "_about": "What to Watch's starting tastes, from what David told Claude on Dec. 1, 2026. Edit freely. Titles are [type, title, year] (type 'movie' or 'tv'), looked up on TMDB at each pull. 'creators', 'cast', 'genres' and 'keywords' nudge every title with that director/creator, actor, genre or TMDB keyword (+ likes it, - doesn't). 'quality' scales how much critics' and audiences' ratings count (1 is normal). Ratings made on the page win over anything here.",
  "both": {
   "love": [
    [
@@ -137,6 +137,9 @@
   },
   "genres": {
    "Horror": 0.9
+  },
+  "cast": {
+   "Michelle Williams": 1.2
   }
  }
 }

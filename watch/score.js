@@ -50,6 +50,7 @@
     extra = extra || {};
     Object.keys(extra.creators || {}).forEach(function (c) { w["cr:" + c] = (w["cr:" + c] || 0) + extra.creators[c]; });
     Object.keys(extra.keywords || {}).forEach(function (k) { w["kw:" + k] = (w["kw:" + k] || 0) + extra.keywords[k] / 0.55; });
+    Object.keys(extra.cast || {}).forEach(function (c) { w["ca:" + c] = (w["ca:" + c] || 0) + extra.cast[c]; });
     Object.keys(extra.genres || {}).forEach(function (g) { w["g:" + g] = (w["g:" + g] || 0) + extra.genres[g]; });
     return { w: w, rated: rated, n: n, q: extra.quality || 1 };
   }
