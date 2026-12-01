@@ -8854,38 +8854,38 @@
   "13": {
    "teams": {
     "Drake Mayezini": {
-     "chop": 0.3469,
-     "win": 0.3664,
-     "expected": 139.4,
+     "chop": 0.3478,
+     "win": 0.3619,
+     "expected": 139.2,
      "surv": [
-      0.6531,
-      0.3664
+      0.6522,
+      0.3619
      ],
      "faab": 8
     },
     "Tai Streetz Lata?": {
-     "chop": 0.361,
-     "win": 0.3288,
-     "expected": 139.3,
+     "chop": 0.3535,
+     "win": 0.3391,
+     "expected": 139,
      "surv": [
-      0.6391,
-      0.3288
+      0.6465,
+      0.3391
      ],
      "faab": 15
     },
     "A Warren Boston": {
-     "chop": 0.2922,
-     "win": 0.3049,
-     "expected": 142.9,
+     "chop": 0.2987,
+     "win": 0.299,
+     "expected": 142.5,
      "surv": [
-      0.7079,
-      0.3049
+      0.7013,
+      0.299
      ],
      "faab": 0
     }
    },
-   "cut_line": 120.9,
-   "taken": "2026-12-01T14:17:31Z",
+   "cut_line": 120.4,
+   "taken": "2026-12-01T15:22:06Z",
    "lineups": {
     "Drake Mayezini": [
      {
@@ -8909,7 +8909,7 @@
       "pos": "RB",
       "nfl": "BUF",
       "slot": "RB",
-      "proj": 16.91,
+      "proj": 16.75,
       "pts": null
      },
      {
@@ -8957,7 +8957,7 @@
       "pos": "QB",
       "nfl": "HOU",
       "slot": "Q/W/R/T",
-      "proj": 18.4,
+      "proj": 18.36,
       "pts": null
      },
      {
@@ -8975,14 +8975,6 @@
       "slot": "BN",
       "proj": 13.01,
       "pts": null
-     },
-     {
-      "n": "Kyren Williams",
-      "pos": "RB",
-      "nfl": "LAR",
-      "slot": "BN",
-      "proj": 12.29,
-      "pts": null
      }
     ],
     "Tai Streetz Lata?": [
@@ -8991,7 +8983,7 @@
       "pos": "QB",
       "nfl": "CHI",
       "slot": "QB",
-      "proj": 18.25,
+      "proj": 18.16,
       "pts": null
      },
      {
@@ -9039,7 +9031,7 @@
       "pos": "QB",
       "nfl": "WAS",
       "slot": "BN",
-      "proj": 22.41,
+      "proj": 22.26,
       "pts": null
      },
      {
@@ -9079,7 +9071,7 @@
       "pos": "QB",
       "nfl": "JAX",
       "slot": "BN",
-      "proj": 18.54,
+      "proj": 18.47,
       "pts": null
      },
      {
@@ -9095,7 +9087,7 @@
       "pos": "WR",
       "nfl": "JAX",
       "slot": "BN",
-      "proj": 11.73,
+      "proj": 11.67,
       "pts": null
      }
     ],
@@ -9105,7 +9097,7 @@
       "pos": "QB",
       "nfl": "TEN",
       "slot": "BN",
-      "proj": 16.4,
+      "proj": 16.17,
       "pts": null
      },
      {
@@ -9113,7 +9105,7 @@
       "pos": "WR",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 12.57,
+      "proj": 12.5,
       "pts": null
      },
      {
@@ -9121,7 +9113,7 @@
       "pos": "TE",
       "nfl": "CLE",
       "slot": "BN",
-      "proj": 9.23,
+      "proj": 9.19,
       "pts": null
      },
      {
@@ -9169,7 +9161,7 @@
       "pos": "QB",
       "nfl": "CIN",
       "slot": "BN",
-      "proj": 20.65,
+      "proj": 20.56,
       "pts": null
      },
      {
@@ -9193,7 +9185,7 @@
       "pos": "RB",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 13.85,
+      "proj": 13.86,
       "pts": null
      }
     ]
