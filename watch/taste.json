@@ -89,6 +89,51 @@
     "movie",
     "Children of Men",
     2006
+   ],
+   [
+    "movie",
+    "Reservoir Dogs",
+    1992
+   ],
+   [
+    "movie",
+    "Jackie Brown",
+    1997
+   ],
+   [
+    "movie",
+    "Kill Bill: Vol. 1",
+    2003
+   ],
+   [
+    "movie",
+    "Kill Bill: Vol. 2",
+    2004
+   ],
+   [
+    "movie",
+    "Death Proof",
+    2007
+   ],
+   [
+    "movie",
+    "Inglourious Basterds",
+    2009
+   ],
+   [
+    "movie",
+    "Django Unchained",
+    2012
+   ],
+   [
+    "movie",
+    "The Hateful Eight",
+    2015
+   ],
+   [
+    "movie",
+    "Once Upon a Time... in Hollywood",
+    2019
    ]
   ],
   "creators": {
@@ -157,6 +202,53 @@
   "cast": {
    "Michelle Williams": 1.2,
    "Uma Thurman": 1.0
-  }
+  },
+  "like": [
+   [
+    "movie",
+    "Reservoir Dogs",
+    1992
+   ],
+   [
+    "movie",
+    "Jackie Brown",
+    1997
+   ],
+   [
+    "movie",
+    "Kill Bill: Vol. 1",
+    2003
+   ],
+   [
+    "movie",
+    "Kill Bill: Vol. 2",
+    2004
+   ],
+   [
+    "movie",
+    "Death Proof",
+    2007
+   ],
+   [
+    "movie",
+    "Inglourious Basterds",
+    2009
+   ],
+   [
+    "movie",
+    "Django Unchained",
+    2012
+   ],
+   [
+    "movie",
+    "The Hateful Eight",
+    2015
+   ],
+   [
+    "movie",
+    "Once Upon a Time... in Hollywood",
+    2019
+   ]
+  ]
  }
 }
