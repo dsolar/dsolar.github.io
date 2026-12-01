@@ -96,6 +96,11 @@
     "movie",
     "Evil Dead II",
     1987
+   ],
+   [
+    "tv",
+    "Gary",
+    0
    ]
   ],
   "genres": {
@@ -357,6 +362,11 @@
     "movie",
     "Freaky Friday",
     2003
+   ],
+   [
+    "movie",
+    "Descendants: The Rise of Red",
+    2024
    ]
   ],
   "cast": {
@@ -377,6 +387,56 @@
     "movie",
     "Hercules",
     1997
+   ],
+   [
+    "movie",
+    "Mary Poppins",
+    1964
+   ],
+   [
+    "movie",
+    "A Christmas Carol",
+    2009
+   ],
+   [
+    "tv",
+    "Vampirina: Teenage Vampire",
+    0
+   ],
+   [
+    "tv",
+    "Sabrina, the Teenage Witch",
+    1996
+   ],
+   [
+    "movie",
+    "Flubber",
+    1997
+   ],
+   [
+    "movie",
+    "Beverly Hills Chihuahua",
+    2008
+   ],
+   [
+    "tv",
+    "Fancy Nancy",
+    2018
+   ],
+   [
+    "movie",
+    "Zombies 4: Dawn of the Vampires",
+    2025
+   ],
+   [
+    "tv",
+    "Alice's Wonderland Bakery",
+    2022
+   ],
+   [
+    "tv",
+    "Kids Baking Championship",
+    2015
    ]
   ]
  }

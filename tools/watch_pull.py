@@ -237,7 +237,8 @@ def resolve(kind, title, year):
     if (kind, title, year) in _found:
         return _found[(kind, title, year)]
     params = {"query": title, "language": "en-US"}
-    params["year" if kind == "movie" else "first_air_date_year"] = year
+    if year:
+        params["year" if kind == "movie" else "first_air_date_year"] = year
     res = (tmdb(f"/search/{kind}", **params) or {}).get("results", [])
     if not res:
         res = (tmdb(f"/search/{kind}", query=title, language="en-US") or {}).get("results", [])
