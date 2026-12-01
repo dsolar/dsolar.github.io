@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-01T02:07:19Z",
+ "updated": "2026-12-01T02:22:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -657,7 +657,7 @@
    "manager": "JeffS",
    "faab": 15,
    "proj": 143.24,
-   "points": 145.2,
+   "points": 145.4,
    "scores": [
     111.28,
     66.9,
@@ -963,7 +963,7 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 4.1,
+     "yahoo_actual": 4.3,
      "game": "Mon 8:15 pm",
      "opp": "vs CAR",
      "season": {
@@ -1249,7 +1249,7 @@
    "manager": "Scott",
    "faab": 8,
    "proj": 140.33,
-   "points": 140.98,
+   "points": 143.88,
    "scores": [
     95.18,
     94.64,
@@ -1558,7 +1558,7 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 15.3,
+     "yahoo_actual": 18.2,
      "game": "Mon 8:15 pm",
      "opp": "@ TB",
      "season": {
@@ -3723,7 +3723,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-01T02:07:22Z",
+  "updated": "2026-12-01T02:22:19Z",
   "players": 3046,
   "unmatched": []
  }
