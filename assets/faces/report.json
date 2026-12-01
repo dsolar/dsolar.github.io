@@ -1,8 +1,8 @@
 {
- "built": "2026-11-30",
+ "built": "2026-12-01",
  "sports": {
   "mlb": {
-   "registry": 12327,
+   "registry": 12344,
    "shown": 851,
    "found": 824,
    "missing": [
@@ -189,7 +189,7 @@
    "fixed": 1
   },
   "nfl": {
-   "registry": 7375,
+   "registry": 7376,
    "shown": 1153,
    "found": 1064,
    "missing": [
@@ -338,9 +338,9 @@
    "fixed": 3
   },
   "ncaab": {
-   "registry": 164,
-   "shown": 198,
-   "found": 162,
+   "registry": 171,
+   "shown": 205,
+   "found": 169,
    "missing": [
     "Adam Atamna",
     "Adan Diggs",
@@ -373,7 +373,7 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović"
+    "Stefan Joksimovic"
    ],
    "noPhoto": [
     "A.J. Williams",
@@ -415,12 +415,11 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
     "Tony Bryant"
    ]
   },
   "ncaaf": {
-   "registry": 228,
+   "registry": 229,
    "shown": 235,
    "found": 228,
    "missing": [
