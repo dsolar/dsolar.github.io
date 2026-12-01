@@ -352,10 +352,32 @@
     "movie",
     "The Parent Trap",
     1998
+   ],
+   [
+    "movie",
+    "Freaky Friday",
+    2003
    ]
   ],
   "cast": {
    "Lindsay Lohan": 1.4
-  }
+  },
+  "like": [
+   [
+    "movie",
+    "Camp Nowhere",
+    1994
+   ],
+   [
+    "movie",
+    "The Hunchback of Notre Dame",
+    1996
+   ],
+   [
+    "movie",
+    "Hercules",
+    1997
+   ]
+  ]
  }
 }
