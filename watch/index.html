@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>What to Watch | David Solar</title>
+<meta name="description" content="David and Natalie's picks across their streaming services and live TV, scored on how likely each of them is to like it.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#002244">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Besley:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/bar.css">
+<link rel="stylesheet" href="../assets/hub.css?v=20261129gm">
+<script src="../assets/analytics.js" defer></script>
+<link rel="stylesheet" href="../assets/navigation.css?v=20261129th">
+<script src="../assets/projects.js?v=20261124-bb" defer></script>
+<script src="../assets/navigation.js?v=20261130raf" defer></script>
+<style>
+  .w-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:4px 0 12px}
+  .w-seg{display:flex;align-items:center;gap:6px;font:600 13px/1 var(--body);color:var(--muted)}
+  .w-seg button,.w-chips button{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:7px 12px;font:700 13px/1 var(--body);color:var(--muted);cursor:pointer}
+  .w-seg button[aria-pressed="true"],.w-chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .w-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--rule);margin:0 0 14px}
+  .w-tabs::-webkit-scrollbar{display:none}
+  .w-tabs button{flex:none;border:0;background:none;padding:10px 12px;font:700 15px/1 var(--body);color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+  .w-tabs button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--red)}
+  .w-ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin:0 0 6px}
+  .w-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .w-chips::-webkit-scrollbar{display:none}
+  .w-chips button{flex:none}
+  .w-filt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:600 13.5px/1 var(--body);color:var(--ink)}
+  .w-filt select{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:6px 8px;font:600 13.5px var(--body);color:var(--ink)}
+  .w-sec{margin:20px 0 10px;font:800 21px/1.1 var(--display)}
+  .w-sec small{font:500 13px/1 var(--body);color:var(--muted);margin-left:6px}
+  .w-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+  .w-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(320px,360px);gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+  .w-strip .w-card{scroll-snap-align:start}
+  .w-card{background:var(--card);border:1px solid var(--rule);border-radius:12px;display:flex;gap:12px;padding:10px;min-width:0}
+  .w-poster{width:92px;height:138px;flex:none;border-radius:8px;object-fit:cover;background:var(--paper-2)}
+  .w-noimg{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font:700 12px/1.2 var(--body);color:var(--muted)}
+  .w-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+  .w-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .w-card h3,.w-lmain h3{margin:0;font:800 16.5px/1.2 var(--display);overflow-wrap:normal;word-break:normal}
+  .w-sub{margin:2px 0 0;font:500 12.5px/1.3 var(--body);color:var(--muted)}
+  .w-pct{flex:none;font:700 24px/1 var(--cond);padding:5px 7px;border-radius:8px;min-width:50px;text-align:center}
+  .w-pct small{font-size:13px;margin-left:1px}
+  .w-pct.hi{background:var(--t-elite);color:var(--t-elite-i)} .w-pct.ok{background:var(--t-strong);color:var(--t-strong-i)}
+  .w-pct.mid{background:var(--t-avg);color:var(--t-avg-i)} .w-pct.lo{background:var(--t-fringe);color:var(--t-fringe-i)}
+  .w-who{margin:0;font:600 12.5px/1.3 var(--body);color:var(--ink)}
+  .w-lean{display:inline-block;margin-left:4px;padding:2px 7px;border-radius:999px;font:700 11px/1.3 var(--body)}
+  .w-lean.ld{background:#DCE6F5;color:#0B3A75} .w-lean.ln{background:#F6DDE8;color:#8A1F4E}
+  .w-new{display:inline-block;vertical-align:2px;padding:2px 6px;border-radius:4px;background:var(--red);color:#fff;font:700 10.5px/1.2 var(--body);letter-spacing:.03em;text-transform:uppercase}
+  .w-svcs{display:flex;flex-wrap:wrap;gap:4px}
+  .w-svc{font:700 10.5px/1 var(--body);padding:3px 6px;border-radius:4px;background:var(--paper-2);color:var(--ink)}
+  .s-netflix{background:#E50914;color:#fff} .s-max{background:#002BE7;color:#fff} .s-disney{background:#113CCF;color:#fff}
+  .s-hulu{background:#1CE783;color:#04331C} .s-prime{background:#1A98FF;color:#fff} .s-peacock{background:#000;color:#fff}
+  .s-apple{background:#333;color:#fff} .s-paramount{background:#0064FF;color:#fff}
+  .w-why{margin:0;font:600 12.5px/1.3 var(--body);color:var(--gold)}
+  .w-o{margin:0;font:400 13px/1.4 var(--body);color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .w-o:hover{-webkit-line-clamp:unset}
+  .w-rate{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:4px}
+  .w-rate button{border:1px solid var(--rule);background:transparent;border-radius:6px;padding:5px 7px;font:600 12px/1 var(--body);color:var(--ink);cursor:pointer}
+  .w-rate button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .w-other{font:600 11.5px/1.2 var(--body);color:var(--muted)}
+  .w-note{background:#FFF7E0;border:1px solid #EBD38A;border-radius:10px;padding:10px 12px;margin:0 0 12px;font:600 14px/1.4 var(--body);color:var(--ink)}
+  .w-note button,.w-more{border:0;background:var(--ink);color:var(--paper);border-radius:999px;padding:6px 12px;font:700 13px/1 var(--body);margin-left:6px;cursor:pointer}
+  .w-more{display:block;margin:14px auto}
+  .w-help{font:500 13.5px/1.4 var(--body);color:var(--muted);margin:6px 0 10px}
+  .w-link{border:0;background:none;padding:0;font:inherit;color:var(--red);text-decoration:underline;cursor:pointer}
+  .w-verdict{font:700 15px/1.4 var(--body);color:var(--ink);margin:-4px 0 10px}
+  .w-empty{font:500 15px/1.4 var(--body);color:var(--muted);padding:14px 0}
+  .w-live{display:flex;flex-direction:column;gap:8px}
+  .w-lrow{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:10px 12px}
+  .w-ltime{width:78px;flex:none;display:flex;flex-direction:column;gap:3px;font:500 12px/1.2 var(--body);color:var(--muted)}
+  .w-ltime b{font:700 16px/1 var(--cond);color:var(--ink)}
+  .w-lmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .foot{font:500 12.5px/1.5 var(--body);color:var(--muted);margin:22px 0 10px}
+  @media (max-width:640px){.w-grid{grid-template-columns:1fr}.w-strip{grid-auto-columns:88%}.w-poster{width:76px;height:114px}.w-ltime{width:64px}}
+</style>
+<script src="../assets/theme.js?v=20261129th"></script>
+<link rel="manifest" href="/site.webmanifest">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+</head>
+<body>
+<nav class="ds-bar ds-navigation" data-ds-navigation aria-label="Main">
+  <a class="ds-brand" href="../" aria-label="David Solar, home"><img src="../assets/nav-mark.svg" alt="" width="38" height="38"><span>David Solar</span></a>
+  <a href="../#projects">Explore all projects</a>
+</nav>
+
+<main class="wrap">
+  <header class="mast">
+    <div>
+      <p class="kicker">David &amp; Natalie</p>
+      <h1>What to Watch</h1>
+      <p class="sub">Everything on our services and live TV, scored on how likely each of us is to like it.</p>
+    </div>
+  </header>
+  <div class="w-bar">
+    <div class="w-seg" role="group" aria-label="Picks for">Picks for
+      <button type="button" data-who="both">Together</button><button type="button" data-who="david">David</button><button type="button" data-who="natalie">Natalie</button>
+    </div>
+    <div class="w-seg" role="group" aria-label="Rating as">Rating as
+      <button type="button" data-rater="david">David</button><button type="button" data-rater="natalie">Natalie</button>
+    </div>
+  </div>
+  <nav class="w-tabs" aria-label="Sections">
+    <button type="button" data-tab="movie">Movies</button><button type="button" data-tab="tv">TV</button><button type="button" data-tab="live">Live TV</button><button type="button" data-tab="list">Watchlist</button><button type="button" data-tab="worth">Worth adding</button><button type="button" data-tab="starter">Starter list</button>
+  </nav>
+  <section id="view" aria-live="polite"><p class="w-empty">Loading…</p></section>
+  <p class="foot"><span id="w-updated"></span> Streaming availability from TMDB and JustWatch, refreshed every Monday; live TV from TVMaze, refreshed every morning. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</main>
+
+<script src="score.js?v=20261201"></script>
+<script src="app.js?v=20261201"></script>
+</body>
+</html>

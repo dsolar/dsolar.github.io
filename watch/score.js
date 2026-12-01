@@ -1,0 +1,83 @@
+/* What to Watch: the taste model. Plain functions, no page code, so it can be tested in Node (tests/watch.test.js).
+
+   Each person's ratings ({key: "love" | "like" | "no" | "up" | "down" | "skip"}) become a profile: a weight for every
+   genre, keyword, director/creator, cast member and language in what they rated. A title's match for that person is
+   how well its features line up with that profile, plus a boost when TMDB lists it as "recommended" next to something
+   they loved, plus a little for being well rated by everyone. 0-100, where 50 is "no idea".
+   Together = the average, docked for disagreement, so a pick you'd both like beats one only one of you would love. */
+(function (root) {
+  "use strict";
+  var VAL = { love: 2, like: 1, no: -1.6, up: 0.8, down: -1.1, skip: 0 };
+  var SEEN = { love: 1, like: 1, no: 1 };
+
+  function feats(it) {
+    var f = [];
+    (it.g || []).forEach(function (x) { f.push(["g:" + x, 1]); });
+    (it.kw || []).forEach(function (x) { f.push(["kw:" + x, 0.55]); });
+    (it.cr || []).forEach(function (x) { f.push(["cr:" + x, 1.6]); });
+    (it.ca || []).forEach(function (x, i) { f.push(["ca:" + x, i < 3 ? 0.7 : 0.4]); });
+    if (it.lang && it.lang !== "en") f.push(["lang:" + it.lang, 0.6]);
+    f.push(["type:" + String(it.k || "m").charAt(0), 0.35]);
+    return f;
+  }
+
+  // a profile: {w: {feature: weight}, loved: {key: value}, n: how many real ratings}
+  function profile(ratings, byKey) {
+    var S = {}, N = {}, rated = {}, n = 0;
+    Object.keys(ratings || {}).forEach(function (k) {
+      var v = VAL[ratings[k]]; if (!v) return;
+      var it = byKey[k]; if (!it) return;
+      n++; rated[k] = v;
+      feats(it).forEach(function (p) { S[p[0]] = (S[p[0]] || 0) + v * p[1]; N[p[0]] = (N[p[0]] || 0) + p[1]; });
+    });
+    var w = {};
+    Object.keys(S).forEach(function (f) { w[f] = S[f] / (N[f] + 1.5); });   // shrunk toward 0 until it's seen a few times
+    return { w: w, rated: rated, n: n };
+  }
+
+  function quality(it) {
+    var trust = Math.min(1, (it.vc || 0) / 400);
+    return ((it.va || 6.5) - 6.6) / 1.2 * trust;
+  }
+
+  // {pct, why}  why: the strongest reason, for the card
+  function match(it, prof, byKey) {
+    var fs = feats(it), sum = 0, wsum = 0, best = null;
+    fs.forEach(function (p) {
+      var w = prof.w[p[0]]; wsum += p[1];
+      if (w == null) return;
+      var c = w * p[1]; sum += c;
+      if (c > 0 && (!best || c > best.c) && p[0].indexOf("type:") !== 0) best = { c: c, f: p[0] };
+    });
+    var content = wsum ? sum / Math.sqrt(wsum) : 0;
+    // TMDB's recommendation links, either way round, to things they rated
+    var link = 0, linkBest = null;
+    (it.r || []).forEach(function (k) { var v = prof.rated[k]; if (v) { link += v; if (v > 0 && (!linkBest || v > linkBest.v)) linkBest = { v: v, k: k }; } });
+    Object.keys(prof.rated).forEach(function (k) {
+      var o = byKey[k]; if (!o || !o.r || o.r.indexOf(it.k) < 0) return;
+      var v = prof.rated[k]; link += v * 0.8; if (v > 0 && (!linkBest || v > linkBest.v)) linkBest = { v: v, k: k };
+    });
+    var confidence = Math.min(1, prof.n / 25);
+    var raw = content * 1.15 + Math.max(-2.5, Math.min(3, link * 0.45)) + quality(it) * (0.9 - 0.4 * confidence);
+    var pct = Math.round(50 + 46 * Math.tanh(raw / 2.2));
+    var why = "";
+    if (linkBest && byKey[linkBest.k]) why = "like " + byKey[linkBest.k].t;
+    else if (best) why = best.f.replace(/^(g|kw|cr|ca|lang):/, function (m, t) { return { g: "", kw: "", cr: "from ", ca: "with ", lang: "language: " }[t]; });
+    return { pct: pct, why: why };
+  }
+
+  function together(d, n) {
+    return Math.round((d + n) / 2 - 0.3 * Math.abs(d - n));
+  }
+
+  // "Leans David", "David's pick", or ""
+  function lean(d, n, names) {
+    var gap = d - n, who = gap > 0 ? names[0] : names[1], a = Math.abs(gap);
+    if (a >= 25) return who + "'s pick";
+    if (a >= 12) return "Leans " + who;
+    return "";
+  }
+
+  var api = { VAL: VAL, SEEN: SEEN, feats: feats, profile: profile, match: match, together: together, lean: lean, quality: quality };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.WatchScore = api;
+})(this);

@@ -37,6 +37,9 @@ dsolar.github.io/
     *.txt, players.json       raw contracts, stats and ratings
     build_site.py             puts page + data + engine together
   degenerate-trail/           The Degenerate Trail, plain files, edit directly
+  watch/                      What to Watch (hidden, David and Natalie only): index.html, app.js (page), score.js (taste
+                              model); data/ is written by tools/watch_pull.py (.github/workflows/watch.yml: TMDB catalog
+                              Mondays, needs the TMDB_API_KEY secret; TVMaze live TV daily). Ratings: tools/watch_supabase.sql
   nick-chat/                  Chat with Nick
   win-probability/            Win Probability: index.html (layout, styles), app.js (screens, play clock, crowd votes),
                               engine.js (grading, modes, style labels) and data.js (every scenario; generated, don't edit)

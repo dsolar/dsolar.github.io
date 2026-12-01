@@ -1,0 +1,348 @@
+#!/usr/bin/env python3
+"""What to Watch (watch/): the weekly catalog pull.
+
+Writes
+  watch/data/catalog.json  every movie and show streaming on our services (plus Paramount+, the maybe), with what the
+                           page needs to score it: genres, keywords, directors/creators, cast, TMDB's "recommended"
+                           links, rating, and when each title first showed up on each service
+  watch/data/live.json     the next 7 nights of US broadcast and cable TV (what YouTube TV carries), from TVMaze
+  watch/data/seen.json     first-seen dates per title and service, so "New this week" survives between runs
+
+Sources (both free): TMDB (needs the TMDB_API_KEY secret: a v3 API key or a v4 read access token, from
+themoviedb.org > Settings > API) for the catalog, whose streaming data comes from JustWatch; TVMaze (no key) for live TV.
+Without the key the catalog is skipped and only live.json is refreshed.
+
+Scoring happens on the page, in the browser, from David's and Natalie's ratings (tools/watch_supabase.sql), so nothing
+here needs to know who likes what.
+"""
+import concurrent.futures as cf
+import datetime as dt
+import json
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "watch", "data")
+TODAY = dt.date.today()
+
+# Our services, matched by TMDB's US provider names. "own": we pay for it; Paramount+ is the maybe.
+SERVICES = [
+    ("netflix", "Netflix", True, r"^netflix"),
+    ("max", "Max", True, r"^(hbo )?max$|^hbo max"),
+    ("disney", "Disney+", True, r"^disney ?(\+|plus)"),
+    ("hulu", "Hulu", True, r"^hulu"),
+    ("prime", "Prime Video", True, r"^amazon prime video"),
+    ("peacock", "Peacock", True, r"^peacock"),
+    ("apple", "Apple TV+", True, r"^apple tv ?(\+|plus)$|^apple tv$"),
+    ("paramount", "Paramount+", False, r"^paramount ?(\+|plus)"),
+]
+# add-on channels sold through another store aren't the service itself
+NOT_BASE = re.compile(r"amazon channel|apple tv channel|roku premium channel|on (amazon|apple|roku)", re.I)
+
+TV_GENRE_SPLIT = {"Action & Adventure": ["Action", "Adventure"], "Sci-Fi & Fantasy": ["Science Fiction", "Fantasy"],
+                  "War & Politics": ["War", "Politics"], "Kids": ["Family", "Kids"]}
+
+# The starter list: well-known titles that split tastes in useful ways. Rated once, on the page, by each of you.
+SEEDS = [
+    ("movie", "The Godfather", 1972), ("movie", "Pulp Fiction", 1994), ("movie", "The Shawshank Redemption", 1994),
+    ("movie", "Pride & Prejudice", 2005), ("movie", "The Notebook", 2004), ("movie", "Mamma Mia!", 2008),
+    ("movie", "Bridesmaids", 2011), ("movie", "Superbad", 2007), ("movie", "Step Brothers", 2008),
+    ("movie", "The Dark Knight", 2008), ("movie", "Inception", 2010), ("movie", "Top Gun: Maverick", 2022),
+    ("movie", "Oppenheimer", 2023), ("movie", "Barbie", 2023), ("movie", "La La Land", 2016),
+    ("movie", "Knives Out", 2019), ("movie", "Get Out", 2017), ("movie", "Parasite", 2019),
+    ("movie", "Moneyball", 2011), ("movie", "The Social Network", 2010), ("movie", "Little Women", 2019),
+    ("movie", "Everything Everywhere All at Once", 2022), ("movie", "The Departed", 2006),
+    ("movie", "Good Will Hunting", 1997), ("movie", "Crazy Rich Asians", 2018), ("movie", "Dune", 2021),
+    ("movie", "Mean Girls", 2004), ("movie", "When Harry Met Sally...", 1989), ("movie", "Anchorman: The Legend of Ron Burgundy", 2004),
+    ("movie", "Past Lives", 2023), ("movie", "Jurassic Park", 1993), ("movie", "The Devil Wears Prada", 2006),
+    ("tv", "The Sopranos", 1999), ("tv", "Breaking Bad", 2008), ("tv", "The Office", 2005),
+    ("tv", "Parks and Recreation", 2009), ("tv", "Succession", 2018), ("tv", "Ted Lasso", 2020),
+    ("tv", "The Bear", 2022), ("tv", "The White Lotus", 2021), ("tv", "Friday Night Lights", 2006),
+    ("tv", "Game of Thrones", 2011), ("tv", "Severance", 2022), ("tv", "Schitt's Creek", 2015),
+    ("tv", "Grey's Anatomy", 2005), ("tv", "This Is Us", 2016), ("tv", "Bridgerton", 2020),
+    ("tv", "The Crown", 2016), ("tv", "Yellowstone", 2018), ("tv", "Only Murders in the Building", 2021),
+    ("tv", "Abbott Elementary", 2021), ("tv", "Love Is Blind", 2020), ("tv", "The Rehearsal", 2022),
+    ("tv", "Fleabag", 2016), ("tv", "Mad Men", 2007), ("tv", "Veep", 2012), ("tv", "Shrinking", 2023),
+    ("tv", "The Great British Bake Off", 2010),
+]
+
+KEY = os.environ.get("TMDB_API_KEY", "").strip()
+
+
+def get(url, headers=None, tries=5):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=dict({"User-Agent": "davidsolar.dev what-to-watch", "Accept": "application/json"}, **(headers or {})))
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            if e.code in (429, 500, 502, 503, 504) and i < tries - 1:
+                time.sleep(1.5 * (i + 1))
+                continue
+            raise
+        except Exception:
+            if i < tries - 1:
+                time.sleep(1.5 * (i + 1))
+                continue
+            raise
+
+
+def tmdb(path, **params):
+    headers = {}
+    if len(KEY) > 40:                      # a v4 read access token
+        headers["Authorization"] = "Bearer " + KEY
+    else:
+        params["api_key"] = KEY
+    return get("https://api.themoviedb.org/3" + path + "?" + urllib.parse.urlencode(params), headers)
+
+
+def load(name, default):
+    try:
+        with open(os.path.join(OUT, name), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def save(name, data):
+    os.makedirs(OUT, exist_ok=True)
+    path = os.path.join(OUT, name)
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(path + ".tmp", path)
+
+
+# ---------------------------------------------------------------- catalog (TMDB)
+
+def provider_map():
+    """{tmdb provider id: our code}, from TMDB's US provider lists."""
+    ids = {}
+    for kind in ("movie", "tv"):
+        for p in (tmdb(f"/watch/providers/{kind}", watch_region="US") or {}).get("results", []):
+            name = (p.get("provider_name") or "").strip()
+            if NOT_BASE.search(name):
+                continue
+            for code, _label, _own, pat in SERVICES:
+                if re.search(pat, name, re.I):
+                    ids[p["provider_id"]] = code
+    return ids
+
+
+def genres(kind, d):
+    out = []
+    for g in d.get("genres") or []:
+        out += TV_GENRE_SPLIT.get(g["name"], [g["name"]])
+    return list(dict.fromkeys(out))
+
+
+def compact(kind, d, pmap):
+    k = ("m" if kind == "movie" else "t") + str(d["id"])
+    credits = d.get("credits") or {}
+    if kind == "movie":
+        title, date = d.get("title"), d.get("release_date") or ""
+        makers = [c["name"] for c in credits.get("crew", []) if c.get("job") == "Director"][:3]
+        length = f"{d['runtime']} min" if d.get("runtime") else ""
+        mins = d.get("runtime") or 0
+        kws = (d.get("keywords") or {}).get("keywords", [])
+    else:
+        title, date = d.get("name"), d.get("first_air_date") or ""
+        makers = [c["name"] for c in d.get("created_by") or []][:3]
+        n = d.get("number_of_seasons") or 0
+        length = f"{n} season{'s' if n != 1 else ''}" if n else ""
+        mins = (d.get("episode_run_time") or [0])[0] if d.get("episode_run_time") else 0
+        kws = (d.get("keywords") or {}).get("results", [])
+    us = ((d.get("watch/providers") or {}).get("results") or {}).get("US") or {}
+    svc = sorted({pmap[p["provider_id"]] for p in us.get("flatrate", []) if p["provider_id"] in pmap})
+    recs = [("m" if (r.get("media_type") or kind) == "movie" else "t") + str(r["id"]) for r in (d.get("recommendations") or {}).get("results", [])[:12]]
+    item = {
+        "k": k, "t": title, "y": date[:4], "rd": date, "p": d.get("poster_path") or "",
+        "o": (d.get("overview") or "")[:260], "g": genres(kind, d), "kw": [x["name"] for x in kws[:12]],
+        "cr": makers, "ca": [c["name"] for c in credits.get("cast", [])[:6]], "len": length, "min": mins,
+        "va": round(d.get("vote_average") or 0, 1), "vc": d.get("vote_count") or 0, "s": svc, "r": recs,
+        "lang": d.get("original_language") or "",
+    }
+    if kind == "tv":
+        item["st"] = d.get("status") or ""          # Returning Series, Ended, ...
+        seasons = [x for x in d.get("seasons") or [] if x.get("season_number") and x.get("air_date")]
+        if seasons:
+            item["sa"] = max(x["air_date"] for x in seasons)   # when the latest season started
+        nxt = d.get("next_episode_to_air") or {}
+        if nxt.get("air_date"):
+            item["next"] = nxt["air_date"]
+    return item
+
+
+def detail(kind, tid, pmap):
+    d = tmdb(f"/{kind}/{tid}", append_to_response="credits,keywords,watch/providers,recommendations", language="en-US")
+    return compact(kind, d, pmap) if d else None
+
+
+def discover(kind, provider_ids):
+    """Candidate ids for one service: popular, acclaimed, and new."""
+    ids = set()
+    base = {"watch_region": "US", "with_watch_providers": "|".join(map(str, provider_ids)),
+            "with_watch_monetization_types": "flatrate", "language": "en-US", "include_adult": "false"}
+    date_key = "primary_release_date" if kind == "movie" else "first_air_date"
+    queries = [
+        (dict(base, sort_by="popularity.desc", **{"vote_count.gte": 40 if kind == "movie" else 25}), 10),
+        (dict(base, sort_by="vote_average.desc", **{"vote_count.gte": 700 if kind == "movie" else 250}), 5),
+        (dict(base, sort_by="popularity.desc", **{f"{date_key}.gte": str(TODAY - dt.timedelta(days=150))}), 4),
+    ]
+    if kind == "tv":   # shows with a new season out lately
+        queries.append((dict(base, sort_by="popularity.desc", **{"air_date.gte": str(TODAY - dt.timedelta(days=45)), "vote_count.gte": 15}), 4))
+    for params, pages in queries:
+        for page in range(1, pages + 1):
+            j = tmdb(f"/discover/{kind}", page=page, **params) or {}
+            ids.update(r["id"] for r in j.get("results", []))
+            if page >= (j.get("total_pages") or 0):
+                break
+    return ids
+
+
+def seed_ids():
+    out = []
+    for kind, title, year in SEEDS:
+        params = {"query": title, "language": "en-US"}
+        params["year" if kind == "movie" else "first_air_date_year"] = year
+        res = (tmdb(f"/search/{kind}", **params) or {}).get("results", [])
+        if not res:
+            res = (tmdb(f"/search/{kind}", query=title, language="en-US") or {}).get("results", [])
+        if res:
+            out.append((kind, res[0]["id"]))
+        else:
+            print("  starter title not found:", title, file=sys.stderr)
+    return out
+
+
+def pull_catalog():
+    pmap = provider_map()
+    found = {code for code in pmap.values()}
+    print("providers matched:", {c: [i for i, x in pmap.items() if x == c] for c in sorted(found)})
+    missing = [label for code, label, _o, _p in SERVICES if code not in found]
+    if missing:
+        print("  WARNING: no TMDB provider matched for", missing, file=sys.stderr)
+
+    wanted = set()
+    for code, label, _own, _pat in SERVICES:
+        pids = [i for i, c in pmap.items() if c == code]
+        if not pids:
+            continue
+        for kind in ("movie", "tv"):
+            got = discover(kind, pids)
+            print(f"  {label} {kind}: {len(got)}")
+            wanted.update((kind, i) for i in got)
+    seeds = seed_ids()
+    seedkeys = {("m" if k == "movie" else "t") + str(i) for k, i in seeds}
+    wanted.update(seeds)
+    print("details to fetch:", len(wanted))
+
+    items, fails = [], 0
+    with cf.ThreadPoolExecutor(max_workers=8) as ex:
+        futs = {ex.submit(detail, kind, tid, pmap): (kind, tid) for kind, tid in wanted}
+        for f in cf.as_completed(futs):
+            try:
+                it = f.result()
+            except Exception as e:
+                fails += 1
+                continue
+            if not it:
+                continue
+            if it["k"] in seedkeys:
+                it["seed"] = 1
+            if it["s"] or it.get("seed"):
+                items.append(it)
+    if fails > len(wanted) * 0.2:
+        raise SystemExit(f"Too many TMDB failures ({fails} of {len(wanted)}); keeping last week's catalog.")
+
+    # first-seen dates per title and service; the first run is the baseline (nothing counts as new that day)
+    seen = load("seen.json", {})
+    baseline = seen.get("_baseline") or str(TODAY)
+    seen["_baseline"] = baseline
+    for it in items:
+        rec = seen.setdefault(it["k"], {})
+        for s in it["s"]:
+            rec.setdefault(s, str(TODAY))
+        it["fs"] = {s: rec[s] for s in it["s"]}
+    live_keys = {it["k"] for it in items}
+    seen = {k: v for k, v in seen.items() if k == "_baseline" or k in live_keys}   # gone titles start fresh if they return
+    save("seen.json", seen)
+
+    items.sort(key=lambda x: -(x["vc"] or 0))
+    save("catalog.json", {
+        "updated": str(TODAY), "baseline": baseline,
+        "services": [{"code": c, "name": n, "own": o} for c, n, o, _p in SERVICES],
+        "items": items,
+    })
+    print(f"catalog: {len(items)} titles")
+
+
+# ---------------------------------------------------------------- live TV (TVMaze)
+
+KEEP_TYPES = {"Scripted", "Reality", "Documentary", "Animation", "Variety", "Talk Show", "Award Show", "Game Show"}
+
+
+def pull_live():
+    nights = []
+    for i in range(7):
+        day = TODAY + dt.timedelta(days=i)
+        rows = get(f"https://api.tvmaze.com/schedule?country=US&date={day}") or []
+        out, seen = [], set()
+        for ep in rows:
+            show = ep.get("show") or {}
+            if show.get("type") not in KEEP_TYPES:
+                continue
+            stamp = ep.get("airstamp") or ""
+            try:
+                at = dt.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            et_hour = (at - dt.timedelta(hours=5)).hour      # Eastern (close enough for picking prime time)
+            num, season = ep.get("number"), ep.get("season")
+            premiere = num == 1
+            special = ep.get("type") == "significant_special"
+            if not (premiere or special or 19 <= et_hour <= 23):
+                continue
+            if show.get("type") == "Talk Show" and not (premiere or special):
+                continue
+            key = (show.get("id"), num, season)
+            if key in seen:
+                continue
+            seen.add(key)
+            net = (show.get("network") or {}).get("name") or ""
+            out.append({
+                "k": "v" + str(show.get("id")), "show": show.get("name"), "ep": ep.get("name") or "",
+                "se": f"S{season} E{num}" if season and num else ("Special" if special else ""),
+                "at": stamp, "net": net, "g": show.get("genres") or [], "type": show.get("type"),
+                "premiere": "series" if premiere and season == 1 else ("season" if premiere else ""),
+                "special": special, "va": ((show.get("rating") or {}).get("average")) or 0,
+                "img": ((show.get("image") or {}).get("medium")) or "",
+                "o": re.sub(r"<[^>]+>", "", show.get("summary") or "")[:220],
+                "len": ep.get("runtime") or show.get("runtime") or 0,
+            })
+        out.sort(key=lambda x: x["at"])
+        nights.append({"date": str(day), "shows": out})
+    save("live.json", {"updated": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "nights": nights})
+    print("live:", sum(len(n["shows"]) for n in nights), "airings over 7 nights")
+
+
+if __name__ == "__main__":
+    what = sys.argv[1] if len(sys.argv) > 1 else "all"
+    ok = True
+    if what in ("all", "live"):
+        try:
+            pull_live()
+        except Exception as e:
+            print("live TV pull failed:", e, file=sys.stderr)
+            ok = False
+    if what in ("all", "catalog"):
+        if not KEY:
+            print("No TMDB_API_KEY secret yet: skipping the streaming catalog.", file=sys.stderr)
+        else:
+            pull_catalog()
+    sys.exit(0 if ok else 1)
