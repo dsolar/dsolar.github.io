@@ -64,15 +64,29 @@
    "Steven Molaro": -1.2,
    "Ari Aster": 1.0,
    "Zach Cregger": 1.0,
-   "Alfred Hitchcock": 1.4
+   "Alfred Hitchcock": 1.4,
+   "Sam Raimi": 1.0
   },
   "quality": 2.2,
   "keywords": {
-   "anime": -2.0
+   "anime": -2.0,
+   "campy": 0.8
   },
   "cast": {
    "Justin Timberlake": -1.2
-  }
+  },
+  "like": [
+   [
+    "movie",
+    "The Evil Dead",
+    1981
+   ],
+   [
+    "movie",
+    "Evil Dead II",
+    1987
+   ]
+  ]
  },
  "david": {
   "love": [
