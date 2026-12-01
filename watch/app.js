@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var S = window.WatchScore;
-  var NAMES = { david: "David", natalie: "Natalie" };
+  var NAMES = { david: "David", natalie: "Natalie", kids: "Kids" };
   var IMG = "https://image.tmdb.org/t/p/w342", IMG_BIG = "https://image.tmdb.org/t/p/w500";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var read = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -11,7 +11,7 @@
 
   var prefs = Object.assign({ rater: "david", who: "both", tab: "top", kind: "", svc: null, fresh: false, genre: "", maxMin: 0, all: false, day: 0 }, read("wtw-prefs2", {}));
   var cat = null, live = null, taste = null, byKey = {}, liveByKey = {};
-  var ratings = read("wtw-cache", { david: {}, natalie: {} });
+  var ratings = Object.assign({ david: {}, natalie: {}, kids: {} }, read("wtw-cache", {}));
   var status = "loading";          // loading | out (signed out) | denied | ok | offline
   var profiles = null, scored = {}, shown = 30;
   var view = document.getElementById("view");
@@ -42,7 +42,8 @@
   // the starting tastes (watch/taste.json), under whatever's been rated on the page
   function eff(p) { return Object.assign({}, taste && taste[p] ? taste[p].ratings : {}, ratings[p] || {}); }
   function rescore() {
-    profiles = { david: S.profile(eff("david"), byKey, taste && taste.david), natalie: S.profile(eff("natalie"), byKey, taste && taste.natalie) };
+    profiles = { david: S.profile(eff("david"), byKey, taste && taste.david), natalie: S.profile(eff("natalie"), byKey, taste && taste.natalie),
+      kids: S.profile(eff("kids"), byKey, taste && taste.kids) };
     scored = {};
   }
   function score(it) {
@@ -58,7 +59,9 @@
     });
     var both = S.together(d.pct, n.pct);
     var why = prefs.who === "natalie" ? n.why : prefs.who === "david" ? d.why : (d.pct >= n.pct ? d.why : n.why);
-    return (scored[it.k] = { d: d.pct, n: n.pct, both: both, why: why, lean: S.lean(d.pct, n.pct, ["David", "Natalie"]) });
+    var kd = S.match(it, profiles.kids, byKey);
+    return (scored[it.k] = { d: d.pct, n: n.pct, both: both, why: why, lean: S.lean(d.pct, n.pct, ["David", "Natalie"]),
+      kids: kd.pct, kwhy: kd.why, fam: Math.round(0.6 * kd.pct + 0.4 * both) });
   }
   function pick(sc) { return prefs.who === "both" ? sc.both : sc[prefs.who.charAt(0)]; }
 
@@ -85,18 +88,19 @@
     return account().then(function (A) {
       if (!A || !A.me()) { status = "out"; return; }
       return A.cloud().then(function (c) { return c.rpc("watch_get", {}); }).then(function (r) {
-        ratings = { david: (r.ratings && r.ratings.david) || {}, natalie: (r.ratings && r.ratings.natalie) || {} };
+        ratings = { david: (r.ratings && r.ratings.david) || {}, natalie: (r.ratings && r.ratings.natalie) || {}, kids: (r.ratings && r.ratings.kids) || {} };
         write("wtw-cache", ratings); status = "ok";
       }).catch(function (e) { status = /just for/i.test(e.message) ? "denied" : "offline"; });
     });
   }
   function rate(k, r, who) {
     var p = who || prefs.rater, cur = (ratings[p] || {})[k] || "", next = cur === r ? "" : r;
+    ratings[p] = ratings[p] || {};
     if (next) ratings[p][k] = next; else delete ratings[p][k];
     write("wtw-cache", ratings); rescore(); draw(); if (sheetKey) openSheet(sheetKey);
     if (status !== "ok") { window.DSAccount && window.DSAccount.toast(status === "out" ? "Sign in to save ratings." : "Saved on this device only for now."); return; }
     window.DSAccount.cloud().then(function (c) { return c.rpc("watch_rate", { p_person: p, p_key: k, p_r: next }); }).then(function (r) {
-      if (r && r.ratings) { ratings = { david: r.ratings.david || {}, natalie: r.ratings.natalie || {} }; write("wtw-cache", ratings); }
+      if (r && r.ratings) { ratings = { david: r.ratings.david || {}, natalie: r.ratings.natalie || {}, kids: r.ratings.kids || {} }; write("wtw-cache", ratings); }
     }).catch(function () { window.DSAccount.toast("That rating didn't save. Try again."); });
   }
 
@@ -117,6 +121,13 @@
     var fresh = Object.keys(it.fs || {}).some(function (s) { return it.fs[s] > cat.baseline && it.fs[s] >= cut; });
     var released = it.rd && it.rd >= new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10) && it.rd <= cat.updated;
     return fresh || released;
+  }
+  // family night: rated for an 8-year-old (PG-13 and TV-14 only when asked), or a family/animated title with no rating
+  var KID = { "G": 1, "PG": 1, "TV-Y": 1, "TV-Y7": 1, "TV-Y7-FV": 1, "TV-G": 1, "TV-PG": 1 }, TEEN = { "PG-13": 1, "TV-14": 1 };
+  function familyOk(it) {
+    if (!it || it.k.charAt(0) === "v") return false;
+    if (it.cert) return !!(KID[it.cert] || (prefs.pg13 && TEEN[it.cert]));
+    return (it.g || []).some(function (g) { return g === "Family" || g === "Kids"; }) && (it.kw || []).indexOf("anime") < 0;
   }
   var tier = function (v) { return v >= 80 ? "hi" : v >= 65 ? "ok" : v >= 50 ? "mid" : "lo"; };
   var WORDS = { love: "Loved it", like: "Liked it", meh: "Meh", no: "Nope", up: "Wants to watch", down: "Passed", skip: "Hasn't seen" };
@@ -144,14 +155,15 @@
   // the poster card: tap anywhere to open the detail sheet
   function card(it, opts) {
     opts = opts || {};
-    var sc = score(it), v = pick(sc);
-    var lean = sc.lean ? '<span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "";
+    var sc = score(it), v = opts.fam ? sc.fam : pick(sc);
+    var lean = opts.fam ? "" : sc.lean ? '<span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "";
     return '<article class="w-card' + (opts.big ? " big" : "") + '" data-open="' + it.k + '" tabindex="0" role="button" aria-label="' + esc(it.t) + '">' +
       '<div class="w-art">' + (it.p ? '<img loading="lazy" alt="" src="' + IMG + esc(it.p) + '">' : '<span class="w-noimg">' + esc(it.t) + "</span>") +
         (opts.starter ? "" : '<span class="w-pct ' + tier(v) + '">' + v + "</span>") + badge(it) + "</div>" +
       '<div class="w-info"><h3>' + esc(it.t) + "</h3>" +
         '<p class="w-sub">' + esc([it.y, it.k.charAt(0) === "m" ? it.len : it.len || "TV"].filter(Boolean).join(" · ")) + "</p>" +
-        (opts.starter ? "" : bars(sc) + (lean || sc.why ? '<p class="w-why">' + lean + (sc.why ? "<span>" + esc(sc.why) + "</span>" : "") + "</p>" : "")) +
+        (opts.starter ? "" : opts.fam ? '<p class="w-bars"><span class="b-k">Kids ' + sc.kids + '</span><span class="b-y">You two ' + sc.both + "</span></p>" + (sc.kwhy ? '<p class="w-why"><span>' + esc(sc.kwhy) + "</span></p>" : "")
+          : bars(sc) + (lean || sc.why ? '<p class="w-why">' + lean + (sc.why ? "<span>" + esc(sc.why) + "</span>" : "") + "</p>" : "")) +
         (opts.big && it.o ? '<p class="w-blurb">' + esc(it.o) + "</p>" : "") +
         (opts.starter ? starterButtons(it) : '<div class="w-svcs">' + svcBadges(it, opts.big ? 4 : 2) + "</div>" + marks(it)) +
       "</div></article>";
@@ -167,7 +179,7 @@
     return '<section class="w-row"><h2 class="w-sec">' + title + (sub ? " <small>" + sub + "</small>" : "") + '</h2><div class="w-scroll">' +
       items.map(function (it) { return card(it, opts); }).join("") + "</div></section>";
   }
-  function grid(items) { return '<div class="w-grid">' + items.map(function (it) { return card(it); }).join("") + "</div>"; }
+  function grid(items, opts) { return '<div class="w-grid">' + items.map(function (it) { return card(it, opts); }).join("") + "</div>"; }
 
   /* ---------------- lists ---------------- */
   function pool(kind, opt) {
@@ -240,6 +252,23 @@
       (list.length > shown ? '<button type="button" class="w-more" data-more>Show more</button>' : "");
   }
 
+  function drawFamily() {
+    var on = chosen();
+    var kidsSeen = function (it) { var m = mark("kids", it.k); return S.SEEN[m] || m === "down"; };
+    var all = cat.items.filter(function (it) { return familyOk(it) && (it.s || []).some(function (c) { return on.indexOf(c) >= 0; }); });
+    var fresh = dedupe(all.filter(function (it) { return !kidsSeen(it) && ["david", "natalie"].every(function (p) { return mark(p, it.k) !== "down"; }); })
+      .sort(by(function (it) { return score(it).fam; })));
+    var again = all.filter(function (it) { var m = mark("kids", it.k); return m === "love" || m === "like"; }).sort(by(function (it) { return score(it).fam; }));
+    var n = Object.keys(eff("kids")).length;
+    return '<div class="w-ctl"><div class="w-chips"><button type="button" data-kind="m" aria-pressed="' + (prefs.kind === "m") + '">Movies</button><button type="button" data-kind="t" aria-pressed="' + (prefs.kind === "t") + '">TV</button><button type="button" data-kind="" aria-pressed="' + (!prefs.kind) + '">Both</button></div>' +
+      '<div class="w-filt"><label><input type="checkbox" data-f="pg13"' + (prefs.pg13 ? " checked" : "") + "> Include PG-13</label></div></div>" +
+      (n < 8 ? '<div class="w-note">The kids\' profile only has ' + n + " rating" + (n === 1 ? "" : "s") + ". Open anything they've seen and use the Kids row, and these picks get much better.</div>" : "") +
+      '<h2 class="w-sec">Family night <small>rated G, PG, TV-Y7, TV-G or TV-PG' + (prefs.pg13 ? ", plus PG-13" : "") + "; scored 60% kids, 40% you two</small></h2>" +
+      grid(fresh.filter(function (it) { return !prefs.kind || it.k.charAt(0) === prefs.kind; }).slice(0, shown), { fam: true }) +
+      (fresh.length > shown ? '<button type="button" class="w-more" data-more>More</button>' : "") +
+      row("The kids' favorites", "for a rewatch", again.slice(0, 12), { fam: true });
+  }
+
   function drawWatchlist() {
     var list = Object.keys(byKey).map(function (k) { return byKey[k]; }).filter(function (it) {
       return it.k.charAt(0) !== "v" && (mark("david", it.k) === "up" || mark("natalie", it.k) === "up");
@@ -305,7 +334,7 @@
     var personRow = function (p) {
       var m = (ratings[p] || {})[k] || mark(p, k);
       var btn = function (b) { return '<button type="button" data-k="' + k + '" data-r="' + b[0] + '" data-who="' + p + '" aria-pressed="' + (m === b[0]) + '">' + b[1] + "</button>"; };
-      return '<div class="w-prow"><div class="w-pname"><b>' + NAMES[p] + "</b><span>" + (p === "david" ? sc.d : sc.n) + '% match</span></div>' +
+      return '<div class="w-prow"><div class="w-pname"><b>' + NAMES[p] + "</b><span>" + (p === "david" ? sc.d : p === "natalie" ? sc.n : sc.kids) + '% match</span></div>' +
         '<div class="w-pbtns"><div><span class="w-plabel">Seen it</span>' + SEEN_SET.map(btn).join("") + '</div><div><span class="w-plabel">Haven\'t seen</span>' + UNSEEN_SET.map(btn).join("") + "</div></div></div>";
     };
     sheet.innerHTML = '<div class="w-sheet-in"><button type="button" class="w-x" data-close aria-label="Close">✕</button>' +
@@ -317,7 +346,7 @@
         (liveRow ? "" : '<div class="w-svcs">' + svcBadges(it, 8) + "</div>") + "</div></div>" +
       (it.o ? '<p class="w-o">' + esc(it.o) + "</p>" : "") +
       (people || (it.ca || []).length ? '<p class="w-credits">' + esc([people, (it.ca || []).length ? "With " + it.ca.slice(0, 5).join(", ") : ""].filter(Boolean).join(". ")) + "</p>" : "") +
-      personRow("david") + personRow("natalie") + "</div>";
+      personRow("david") + personRow("natalie") + (familyOk(it) || mark("kids", k) ? personRow("kids") : "") + "</div>";
     if (!sheet.open) { sheet.showModal(); }
   }
   sheet.addEventListener("close", function () { sheetKey = null; });
@@ -336,7 +365,7 @@
     document.querySelectorAll(".w-tabs [data-tab]").forEach(function (b) { b.setAttribute("aria-current", b.dataset.tab === prefs.tab ? "page" : "false"); });
     if (!cat) { view.innerHTML = '<p class="w-empty">The streaming catalog hasn\'t been pulled yet.</p>' + (live ? drawLive() : ""); return; }
     var body = prefs.tab === "top" ? drawTop() : prefs.tab === "movie" ? drawBrowse("m") : prefs.tab === "tv" ? drawBrowse("t") : prefs.tab === "live" ? drawLive()
-      : prefs.tab === "list" ? drawWatchlist() : prefs.tab === "worth" ? drawWorth() : drawStarter();
+      : prefs.tab === "family" ? drawFamily() : prefs.tab === "list" ? drawWatchlist() : prefs.tab === "worth" ? drawWorth() : drawStarter();
     view.innerHTML = notice() + body;
     var u = document.getElementById("w-updated");
     if (u) u.textContent = "Streaming catalog updated " + new Date(cat.updated + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ". " + cat.items.length + " titles.";

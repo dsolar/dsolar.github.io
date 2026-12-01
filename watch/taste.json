@@ -1,5 +1,5 @@
 {
- "_about": "What to Watch's starting tastes, from what David told Claude on Dec. 1, 2026. Edit freely. Titles are [type, title, year] (type 'movie' or 'tv'), looked up on TMDB at each pull. 'creators', 'cast', 'genres' and 'keywords' nudge every title with that director/creator, actor, genre or TMDB keyword (+ likes it, - doesn't). 'quality' scales how much critics' and audiences' ratings count (1 is normal). Ratings made on the page win over anything here.",
+ "_about": "What to Watch's starting tastes, from what David told Claude on Dec. 1, 2026. Edit freely. Titles are [type, title, year] (type 'movie' or 'tv'), looked up on TMDB at each pull. 'creators', 'cast', 'genres' and 'keywords' nudge every title with that director/creator, actor, genre or TMDB keyword (+ likes it, - doesn't). 'quality' scales how much critics' and audiences' ratings count (1 is normal). Ratings made on the page win over anything here. 'kids' is the twins' profile for the Family tab (it doesn't take the 'both' lines).",
  "both": {
   "love": [
    [
@@ -66,7 +66,10 @@
    "Zach Cregger": 1.0,
    "Alfred Hitchcock": 1.4
   },
-  "quality": 2.2
+  "quality": 2.2,
+  "keywords": {
+   "anime": -1.6
+  }
  },
  "david": {
   "love": [
@@ -248,6 +251,18 @@
     "movie",
     "Once Upon a Time... in Hollywood",
     2019
+   ]
+  ],
+  "writers": {
+   "Stephen King": 1.2
+  }
+ },
+ "kids": {
+  "love": [
+   [
+    "movie",
+    "Harry Potter and the Philosopher's Stone",
+    2001
    ]
   ]
  }

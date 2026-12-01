@@ -163,13 +163,25 @@ def compact(kind, d, pmap):
         length = f"{n} season{'s' if n != 1 else ''}" if n else ""
         mins = (d.get("episode_run_time") or [0])[0] if d.get("episode_run_time") else 0
         kws = (d.get("keywords") or {}).get("results", [])
+    writers = [c["name"] for c in credits.get("crew", []) if c.get("job") in ("Novel", "Author", "Book", "Screenplay", "Writer", "Story", "Characters")]
+    writers = list(dict.fromkeys(writers))[:3]
+    cert = ""
+    if kind == "movie":
+        for r in (d.get("release_dates") or {}).get("results", []):
+            if r.get("iso_3166_1") == "US":
+                certs = [x.get("certification") for x in r.get("release_dates", []) if x.get("certification")]
+                cert = certs[0] if certs else ""
+    else:
+        for r in (d.get("content_ratings") or {}).get("results", []):
+            if r.get("iso_3166_1") == "US":
+                cert = r.get("rating") or ""
     us = ((d.get("watch/providers") or {}).get("results") or {}).get("US") or {}
     svc = sorted({pmap[p["provider_id"]] for p in us.get("flatrate", []) if p["provider_id"] in pmap})
     recs = [("m" if (r.get("media_type") or kind) == "movie" else "t") + str(r["id"]) for r in (d.get("recommendations") or {}).get("results", [])[:12]]
     item = {
         "k": k, "t": title, "y": date[:4], "rd": date, "p": d.get("poster_path") or "",
         "o": (d.get("overview") or "")[:260], "g": genres(kind, d), "kw": [x["name"] for x in kws[:12]],
-        "cr": makers, "ca": [c["name"] for c in credits.get("cast", [])[:6]], "len": length, "min": mins,
+        "cr": makers, "wr": writers, "cert": cert, "ca": [c["name"] for c in credits.get("cast", [])[:6]], "len": length, "min": mins,
         "va": round(d.get("vote_average") or 0, 1), "vc": d.get("vote_count") or 0, "s": svc, "r": recs,
         "lang": d.get("original_language") or "",
     }
@@ -185,7 +197,7 @@ def compact(kind, d, pmap):
 
 
 def detail(kind, tid, pmap):
-    d = tmdb(f"/{kind}/{tid}", append_to_response="credits,keywords,watch/providers,recommendations", language="en-US")
+    d = tmdb(f"/{kind}/{tid}", append_to_response="credits,keywords,watch/providers,recommendations," + ("release_dates" if kind == "movie" else "content_ratings"), language="en-US")
     return compact(kind, d, pmap) if d else None
 
 
@@ -200,6 +212,8 @@ def discover(kind, provider_ids):
         (dict(base, sort_by="vote_average.desc", **{"vote_count.gte": 700 if kind == "movie" else 250}), 5),
         (dict(base, sort_by="popularity.desc", **{f"{date_key}.gte": str(TODAY - dt.timedelta(days=150))}), 4),
     ]
+    # family night: the most popular family titles on each service (the twins are 8)
+    queries.append((dict(base, sort_by="popularity.desc", with_genres="10751", **{"vote_count.gte": 30 if kind == "movie" else 15}), 4))
     if kind == "tv":   # shows with a new season out lately
         queries.append((dict(base, sort_by="popularity.desc", **{"air_date.gte": str(TODAY - dt.timedelta(days=45)), "vote_count.gte": 15}), 4))
     for params, pages in queries:
@@ -243,9 +257,9 @@ def taste():
         print("  no taste file:", e, file=sys.stderr)
         return [], None
     out, wanted = {}, []
-    for person in ("david", "natalie"):
-        mine, both = src.get(person) or {}, src.get("both") or {}
-        p = {"ratings": {}, "creators": {}, "keywords": {}, "genres": {}, "cast": {}, "quality": mine.get("quality", both.get("quality", 1))}
+    for person in ("david", "natalie", "kids"):
+        mine, both = src.get(person) or {}, (src.get("both") or {}) if person != "kids" else {}
+        p = {"ratings": {}, "creators": {}, "keywords": {}, "genres": {}, "cast": {}, "writers": {}, "quality": mine.get("quality", both.get("quality", 1))}
         for block in (both, mine):                       # the person's own lines win over "both"
             for r in ("love", "like", "no"):
                 for t in block.get(r) or []:
@@ -257,6 +271,7 @@ def taste():
             p["keywords"].update(block.get("keywords") or {})
             p["genres"].update(block.get("genres") or {})
             p["cast"].update(block.get("cast") or {})
+            p["writers"].update(block.get("writers") or {})
         out[person] = p
     return wanted, out
 

@@ -8,7 +8,7 @@
 --
 --   rpc watch_get()                                   -> {"ok": true, "ratings": {"david": {"m603": "love", ...}, "natalie": {...}}}
 --   rpc watch_rate(p_person, p_key, p_r)              -> same as watch_get
---       p_person 'david' | 'natalie'; p_key 'm<tmdb id>' | 't<tmdb id>' | 'v<tvmaze id>';
+--       p_person 'david' | 'natalie' | 'kids' (the twins, for family night); p_key 'm<tmdb id>' | 't<tmdb id>' | 'v<tvmaze id>';
 --       p_r 'love' | 'like' | 'meh' | 'no' (seen it) | 'up' | 'down' (haven't seen: want it / not for me) | 'skip' (starter list:
 --       haven't seen) | '' (clear)
 
@@ -19,12 +19,12 @@ alter table public.watch_members enable row level security;     -- no policies: 
 insert into public.watch_members (email) values ('davidbsolar@gmail.com') on conflict do nothing;
 
 create table if not exists public.watch_box (
-  person text primary key check (person in ('david', 'natalie')),
+  person text primary key check (person in ('david', 'natalie', 'kids')),
   v jsonb not null default '{}'::jsonb,
   at timestamptz not null default now()
 );
 alter table public.watch_box enable row level security;
-insert into public.watch_box (person) values ('david'), ('natalie') on conflict do nothing;
+insert into public.watch_box (person) values ('david'), ('natalie'), ('kids') on conflict do nothing;
 
 create or replace function public.watch_member() returns boolean
 language sql stable security definer set search_path = public as $$
@@ -42,7 +42,7 @@ create or replace function public.watch_rate(p_person text, p_key text, p_r text
 language plpgsql security definer set search_path = public as $$
 begin
   if not watch_member() then raise exception 'This page is just for David and Natalie.'; end if;
-  if p_person not in ('david', 'natalie') then raise exception 'Unknown person'; end if;
+  if p_person not in ('david', 'natalie', 'kids') then raise exception 'Unknown person'; end if;
   if p_key !~ '^[mtv][0-9]{1,9}$' then raise exception 'Unknown title'; end if;
   if coalesce(p_r, '') not in ('', 'love', 'like', 'meh', 'no', 'up', 'down', 'skip') then raise exception 'Unknown rating'; end if;
   update watch_box set

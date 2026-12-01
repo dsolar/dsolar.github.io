@@ -29,6 +29,7 @@
     (it.g || []).forEach(function (x) { f.push(["g:" + x, 1]); });
     (it.kw || []).forEach(function (x) { f.push(["kw:" + x, 0.55]); });
     (it.cr || []).forEach(function (x) { f.push(["cr:" + x, 1.6]); });
+    (it.wr || []).forEach(function (x) { if ((it.cr || []).indexOf(x) < 0) f.push(["wr:" + x, 0.9]); });
     (it.ca || []).forEach(function (x, i) { f.push(["ca:" + x, i < 3 ? 0.7 : 0.4]); });
     if (it.lang && it.lang !== "en") f.push(["lang:" + it.lang, 0.6]);
     f.push(["type:" + String(it.k || "m").charAt(0), 0.35]);
@@ -50,6 +51,7 @@
     extra = extra || {};
     Object.keys(extra.creators || {}).forEach(function (c) { w["cr:" + c] = (w["cr:" + c] || 0) + extra.creators[c]; });
     Object.keys(extra.keywords || {}).forEach(function (k) { w["kw:" + k] = (w["kw:" + k] || 0) + extra.keywords[k] / 0.55; });
+    Object.keys(extra.writers || {}).forEach(function (c) { w["wr:" + c] = (w["wr:" + c] || 0) + extra.writers[c]; });
     Object.keys(extra.cast || {}).forEach(function (c) { w["ca:" + c] = (w["ca:" + c] || 0) + extra.cast[c]; });
     Object.keys(extra.genres || {}).forEach(function (g) { w["g:" + g] = (w["g:" + g] || 0) + extra.genres[g]; });
     return { w: w, rated: rated, n: n, q: extra.quality || 1 };
@@ -82,7 +84,7 @@
     var pct = Math.round(50 + 47 * Math.tanh((raw - 0.55) / SPREAD));
     var why = "";
     if (linkBest && byKey[linkBest.k]) why = "like " + byKey[linkBest.k].t;
-    else if (best) why = best.f.replace(/^(g|kw|cr|ca|lang):/, function (m, t) { return { g: "", kw: "", cr: "from ", ca: "with ", lang: "language: " }[t]; });
+    else if (best) why = best.f.replace(/^(g|kw|cr|wr|ca|lang):/, function (m, t) { return { g: "", kw: "", cr: "from ", wr: "written by ", ca: "with ", lang: "language: " }[t]; });
     return { pct: pct, why: why };
   }
 
