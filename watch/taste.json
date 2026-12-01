@@ -145,11 +145,19 @@
    "Denis Villeneuve": 1.4,
    "Martin McDonagh": 1.4,
    "Joel Coen": 1.4,
-   "Ethan Coen": 1.4
+   "Ethan Coen": 1.4,
+   "Guy Ritchie": -0.6
   },
   "genres": {
    "Science Fiction": 0.8
-  }
+  },
+  "like": [
+   [
+    "movie",
+    "Lock, Stock and Two Smoking Barrels",
+    1998
+   ]
+  ]
  },
  "natalie": {
   "love": [
@@ -190,7 +198,8 @@
    "Joel Coen": 0.6,
    "Ethan Coen": 0.6,
    "Greta Gerwig": 1.2,
-   "Richard Linklater": 1.0
+   "Richard Linklater": 1.0,
+   "Guy Ritchie": -1.8
   },
   "keywords": {
    "violence": -0.5,
@@ -263,7 +272,15 @@
     "movie",
     "Harry Potter and the Philosopher's Stone",
     2001
+   ],
+   [
+    "movie",
+    "The Parent Trap",
+    1998
    ]
-  ]
+  ],
+  "cast": {
+   "Lindsay Lohan": 1.4
+  }
  }
 }
