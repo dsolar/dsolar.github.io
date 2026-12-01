@@ -167,18 +167,25 @@ def compact(kind, d, pmap):
         kws = (d.get("keywords") or {}).get("results", [])
     writers = [c["name"] for c in credits.get("crew", []) if c.get("job") in ("Novel", "Author", "Book", "Screenplay", "Writer", "Story", "Characters")]
     writers = list(dict.fromkeys(writers))[:3]
-    cert = ""
+    cert, digital = "", ""
     if kind == "movie":
         for r in (d.get("release_dates") or {}).get("results", []):
             if r.get("iso_3166_1") == "US":
                 certs = [x.get("certification") for x in r.get("release_dates", []) if x.get("certification")]
                 cert = certs[0] if certs else ""
+                digi = sorted((x.get("release_date") or "")[:10] for x in r.get("release_dates", []) if x.get("type") == 4)
+                digital = digi[0] if digi else ""
     else:
         for r in (d.get("content_ratings") or {}).get("results", []):
             if r.get("iso_3166_1") == "US":
                 cert = r.get("rating") or ""
     us = ((d.get("watch/providers") or {}).get("results") or {}).get("US") or {}
     svc = sorted({pmap[p["provider_id"]] for p in us.get("flatrate", []) if p["provider_id"] in pmap})
+    stores = []
+    for p in (us.get("rent") or []) + (us.get("buy") or []):
+        n = re.sub(r"\s*(Store|Video|Movies & TV)$", "", (p.get("provider_name") or "").strip())
+        if n and n not in stores and not NOT_BASE.search(n):
+            stores.append(n)
     recs = [("m" if (r.get("media_type") or kind) == "movie" else "t") + str(r["id"]) for r in (d.get("recommendations") or {}).get("results", [])[:12]]
     item = {
         "k": k, "t": title, "y": date[:4], "rd": date, "p": d.get("poster_path") or "", "bd": d.get("backdrop_path") or "",
@@ -189,6 +196,10 @@ def compact(kind, d, pmap):
         "col": ((d.get("belongs_to_collection") or {}).get("id")) or 0,
         "imdb": d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or "",
     }
+    if kind == "movie" and stores:
+        item["rent"] = stores[:5]
+        if digital:
+            item["dig"] = digital
     if kind == "tv":
         item["st"] = d.get("status") or ""          # Returning Series, Ended, ...
         seasons = [x for x in d.get("seasons") or [] if x.get("season_number") and x.get("air_date")]
@@ -299,6 +310,14 @@ def pull_catalog():
             got = discover(kind, pids)
             print(f"  {label} {kind}: {len(got)}")
             wanted.update((kind, i) for i in got)
+    # new on demand: recent movies you can rent or buy (premium VOD and digital releases)
+    rent_q = {"watch_region": "US", "with_watch_monetization_types": "rent|buy", "language": "en-US", "include_adult": "false",
+              "sort_by": "popularity.desc", "primary_release_date.gte": str(TODAY - dt.timedelta(days=200)), "vote_count.gte": 15}
+    for page in range(1, 7):
+        j = tmdb("/discover/movie", page=page, **rent_q) or {}
+        wanted.update(("movie", r["id"]) for r in j.get("results", []))
+        if page >= (j.get("total_pages") or 0):
+            break
     seeds = seed_ids()
     fav, tastes = taste()
     wanted.update(fav)
@@ -322,7 +341,8 @@ def pull_catalog():
                 it["seed"] = 1
             if it["k"] in favkeys:
                 it["fav"] = 1
-            if it["s"] or it.get("seed") or it.get("fav"):
+            recent_rent = it.get("rent") and (it.get("rd") or "") >= str(TODAY - dt.timedelta(days=240))
+            if it["s"] or it.get("seed") or it.get("fav") or recent_rent:
                 items.append(it)
     if fails > len(wanted) * 0.2:
         raise SystemExit(f"Too many TMDB failures ({fails} of {len(wanted)}); keeping last week's catalog.")

@@ -211,7 +211,8 @@
         (opts.starter ? "" : opts.fam ? '<p class="w-bars"><span class="b-k">Kids ' + sc.kids + '</span><span class="b-y">You two ' + sc.both + "</span></p>" + (sc.kwhy ? '<p class="w-why"><span>' + esc(cap(sc.kwhy)) + "</span></p>" : "")
           : bars(sc) + (lean || sc.why ? '<p class="w-why">' + lean + (sc.why ? "<span>" + esc(cap(sc.why)) + "</span>" : "") + "</p>" : "")) +
         (opts.big && it.o ? '<p class="w-blurb">' + esc(it.o) + "</p>" : "") +
-        (opts.starter ? starterButtons(it) : '<div class="w-svcs">' + svcBadges(it, opts.big ? 4 : 2) + "</div>" + marks(it)) +
+        (opts.starter ? starterButtons(it) : opts.rent ? '<p class="w-rentline">' + (it.dig ? "On demand " + new Date(it.dig + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " : "") + esc(it.rent.slice(0, 3).join(", ")) + "</p>"
+          : '<div class="w-svcs">' + svcBadges(it, opts.big ? 4 : 2) + "</div>" + marks(it)) +
       "</div></article>";
   }
   function starterButtons(it) {
@@ -370,6 +371,7 @@
     if (!list.length) return h + '<p class="w-empty">Nothing left on your services at the moment. Rate more, or loosen the filters.</p>';
     h += banner(list[0]); used[list[0].k] = 1;
     if (!fam && (prefs.who === "both" || prefs.who === "david")) h += tonightStrip();
+    h += rentStrip();
     var page = list.slice(1, Math.max(13, shown - 17));
     page.forEach(function (it) { used[it.k] = 1; });
     h += '<h2 class="w-sec">' + (fam ? "Family night" : "More top picks") + " <small>" +
@@ -450,6 +452,48 @@
     h += '<h2 class="w-sec">All ' + noun + " <small>" + list.length + " on your services, best match first</small></h2>" + grid(rest.slice(0, shown)) +
       (rest.length > shown ? '<button type="button" class="w-more" data-more>Show more</button>' : "");
     return h;
+  }
+
+  /* ---------------- rent & buy: new digital releases worth paying for ---------------- */
+  var dayISO = function (d) { return new Date(Date.now() + d * 864e5).toISOString().slice(0, 10); };
+  function rentList() {
+    if (!cat) return [];
+    var on = chosen(), since = dayISO(-200);
+    return dedupe(cat.items.filter(function (it) {
+      if (it.k.charAt(0) !== "m" || !it.rent || !it.rent.length) return false;
+      if ((it.s || []).some(function (c) { return on.indexOf(c) >= 0; })) return false;       // already on your services
+      var when = it.dig || it.rd || ""; if (!when || when < since || when > dayISO(0)) return false;
+      if (hidden(it)) return false;
+      if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
+      var good = (it.rt || 0) >= 80 || (it.mc || 0) >= 70 || (it.im || 0) >= 7.0;
+      return good && pick(score(it)) >= 62;
+    }).sort(by(function (it) { return pick(score(it)); })));
+  }
+  function rentIsNew(it) { return (it.dig || it.rd || "") >= dayISO(-21); }
+  function rentBadge() {
+    var seen = read("wtw-rent-seen", []), n = rentList().filter(function (it) { return rentIsNew(it) && pick(score(it)) >= 72 && seen.indexOf(it.k) < 0; }).length;
+    var tab = document.querySelector('.w-tabs [data-tab="rent"]');
+    if (tab) tab.innerHTML = "Rent &amp; buy" + (n ? ' <span class="w-badge">' + n + "</span>" : "");
+  }
+  function drawRent() {
+    var list = rentList(), fresh = list.filter(rentIsNew), rest = list.filter(function (it) { return !rentIsNew(it); });
+    write("wtw-rent-seen", list.map(function (it) { return it.k; }));
+    var h = '<div class="w-wl-head"><h2 class="w-sec">Rent &amp; buy <small>new on demand, not on your services yet</small></h2>' +
+      '<p class="w-help">Recent movies you can rent or buy on Apple TV, Amazon, Fandango at Home or YouTube, only the well-reviewed ones that fit ' +
+      (prefs.who === "both" ? "both of you" : FAM() ? "family night" : NAMES[prefs.who]) + '. Open one for links to rent it.</p></div>';
+    if (!list.length) return h + '<div class="w-quiet"><b>Nothing worth renting right now.</b><span>New digital releases show up here as soon as they land.</span></div>';
+    var stamp = function (it) { return it.dig ? "On demand " + new Date(it.dig + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : ""; };
+    var cards = function (items) { return '<div class="w-grid">' + items.map(function (it) { return card(it, { rent: true }); }).join("") + "</div>"; };
+    if (fresh.length) h += '<h3 class="w-wl-h">Just arrived <small>' + fresh.length + " in the last three weeks</small></h3>" + cards(fresh);
+    if (rest.length) h += '<h3 class="w-wl-h">Still worth it <small>' + rest.length + " from the last few months</small></h3>" + cards(rest.slice(0, 30));
+    return h;
+  }
+  function rentStrip() {
+    var fresh = rentList().filter(rentIsNew).slice(0, 4);
+    if (!fresh.length) return "";
+    return '<button type="button" class="w-tonight w-rentstrip" data-tab="rent"><span class="w-tn-k">New to rent</span>' +
+      fresh.map(function (it) { return '<span class="w-tn-i"><b>' + esc(it.t) + "</b> " + pick(score(it)) + "%" + (it.rt != null ? " · 🍅 " + it.rt + "%" : "") + "</span>"; }).join("") +
+      '<span class="w-tn-go">Rent &amp; buy →</span></button>';
   }
 
   function drawWatchlist() {
@@ -617,7 +661,11 @@
     var WHERE = { netflix: "https://www.netflix.com/search?q=" + q, max: "https://play.hbomax.com/search?q=" + q, disney: "https://www.disneyplus.com/search?q=" + q,
       hulu: "https://www.hulu.com/search?q=" + q, prime: "https://www.amazon.com/s?i=instant-video&k=" + q, peacock: "https://www.peacocktv.com/search?q=" + q,
       apple: "https://tv.apple.com/search?term=" + q, paramount: "https://www.paramountplus.com/search/?q=" + q };
-    var links = liveRow ? "" : '<div class="w-links">' + (it.s || []).map(function (c) { return WHERE[c] ? '<a class="w-svc s-' + c + '" target="_blank" rel="noopener" href="' + WHERE[c] + '">Watch on ' + esc(svcName(c)) + " ↗</a>" : ""; }).join("") +
+    var STORE = { "Apple TV": "https://tv.apple.com/search?term=" + q, "Amazon": "https://www.amazon.com/s?i=instant-video&k=" + q, "Fandango At Home": "https://athome.fandango.com/content/browse/search?searchString=" + q,
+      "YouTube": "https://www.youtube.com/results?search_query=" + q + "+full+movie", "Google Play": "https://play.google.com/store/search?c=movies&q=" + q };
+    var owns = (it.s || []).some(function (c) { return owned().indexOf(c) >= 0; });
+    var rentLinks = !owns && it.rent ? it.rent.filter(function (n) { return STORE[n]; }).map(function (n) { return '<a class="w-store" target="_blank" rel="noopener" href="' + STORE[n] + '">Rent or buy on ' + esc(n) + " ↗</a>"; }).join("") : "";
+    var links = liveRow ? "" : '<div class="w-links">' + (it.s || []).map(function (c) { return WHERE[c] ? '<a class="w-svc s-' + c + '" target="_blank" rel="noopener" href="' + WHERE[c] + '">Watch on ' + esc(svcName(c)) + " ↗</a>" : ""; }).join("") + rentLinks +
       '<a class="w-trailer" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(it.t + " " + (it.y || "") + " trailer") + '">▶ Trailer</a></div>';
     sheet.innerHTML = '<div class="w-sheet-in">' + (it.bd ? '<div class="w-sheet-bd" style="background-image:url(' + IMG_WIDE + it.bd + ')"></div>' : "") + '<button type="button" class="w-x" data-close aria-label="Close">✕</button>' +
       '<div class="w-sheet-top">' + (it.p ? '<img alt="" src="' + IMG_BIG + esc(it.p) + '">' : "") +
@@ -656,8 +704,9 @@
     document.querySelectorAll(".w-tabs [data-tab]").forEach(function (b) { b.setAttribute("aria-current", b.dataset.tab === prefs.tab ? "page" : "false"); });
     if (!cat) { view.innerHTML = '<p class="w-empty">The streaming catalog hasn\'t been pulled yet.</p>' + (live ? drawLive() : ""); return; }
     var body = prefs.tab === "top" ? drawTop() : prefs.tab === "movie" ? drawBrowse("m") : prefs.tab === "tv" ? drawBrowse("t") : prefs.tab === "live" ? drawLive()
-      : prefs.tab === "list" ? drawWatchlist() : prefs.tab === "worth" ? drawWorth() : drawStarter();
+      : prefs.tab === "rent" ? drawRent() : prefs.tab === "list" ? drawWatchlist() : prefs.tab === "worth" ? drawWorth() : drawStarter();
     view.innerHTML = notice() + body;
+    rentBadge();
     var u = document.getElementById("w-updated");
     if (u) u.textContent = "Streaming catalog updated " + new Date(cat.updated + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ". " + cat.items.length + " titles.";
   }
