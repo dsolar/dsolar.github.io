@@ -211,7 +211,8 @@
         (opts.starter ? "" : opts.fam ? '<p class="w-bars"><span class="b-k">Kids ' + sc.kids + '</span><span class="b-y">You two ' + sc.both + "</span></p>" + (sc.kwhy ? '<p class="w-why"><span>' + esc(cap(sc.kwhy)) + "</span></p>" : "")
           : bars(sc) + (lean || sc.why ? '<p class="w-why">' + lean + (sc.why ? "<span>" + esc(cap(sc.why)) + "</span>" : "") + "</p>" : "")) +
         (opts.big && it.o ? '<p class="w-blurb">' + esc(it.o) + "</p>" : "") +
-        (opts.starter ? starterButtons(it) : opts.rent ? '<p class="w-rentline">' + (it.dig ? "On demand " + new Date(it.dig + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " : "") + esc(it.rent.slice(0, 3).join(", ")) + "</p>"
+        (opts.starter ? starterButtons(it) : opts.coming ? '<p class="w-rentline">In theaters' + (it.rd ? " since " + new Date(it.rd + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "") + "</p>"
+          : opts.rent ? '<p class="w-rentline">' + (it.dig ? "On demand " + new Date(it.dig + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " : "") + esc(it.rent.slice(0, 3).join(", ")) + "</p>"
           : '<div class="w-svcs">' + svcBadges(it, opts.big ? 4 : 2) + "</div>" + marks(it)) +
       "</div></article>";
   }
@@ -469,6 +470,15 @@
       return good && pick(score(it)) >= 62;
     }).sort(by(function (it) { return pick(score(it)); })));
   }
+  function comingList() {
+    if (!cat) return [];
+    return dedupe(cat.items.filter(function (it) {
+      if (!it.th || hidden(it)) return false;
+      if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
+      var good = (it.rt || 0) >= 80 || (it.mc || 0) >= 70 || (it.im || 0) >= 7.0 || (!it.rt && !it.im && (it.va || 0) >= 7);
+      return good && pick(score(it)) >= 68;
+    }).sort(by(function (it) { return pick(score(it)); }))).slice(0, 12);
+  }
   function rentIsNew(it) { return (it.dig || it.rd || "") >= dayISO(-21); }
   function rentBadge() {
     var seen = read("wtw-rent-seen", []), n = rentList().filter(function (it) { return rentIsNew(it) && pick(score(it)) >= 72 && seen.indexOf(it.k) < 0; }).length;
@@ -481,10 +491,14 @@
     var h = '<div class="w-wl-head"><h2 class="w-sec">Rent &amp; buy <small>new on demand, not on your services yet</small></h2>' +
       '<p class="w-help">Recent movies you can rent or buy on Apple TV, Amazon, Fandango at Home or YouTube, only the well-reviewed ones that fit ' +
       (prefs.who === "both" ? "both of you" : FAM() ? "family night" : NAMES[prefs.who]) + '. Open one for links to rent it.</p></div>';
-    if (!list.length) return h + '<div class="w-quiet"><b>Nothing worth renting right now.</b><span>New digital releases show up here as soon as they land.</span></div>';
+    var coming = comingList();
+    var soon = coming.length ? '<h3 class="w-wl-h">Coming to rent <small>in theaters now, checked every morning</small></h3><div class="w-grid">' +
+      coming.map(function (it) { return card(it, { coming: true }); }).join("") + "</div>" : "";
+    if (!list.length) return h + '<div class="w-quiet"><b>Nothing new worth renting yet.</b><span>The movies below show up here the morning they hit on demand.</span></div>' + soon;
     var stamp = function (it) { return it.dig ? "On demand " + new Date(it.dig + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : ""; };
     var cards = function (items) { return '<div class="w-grid">' + items.map(function (it) { return card(it, { rent: true }); }).join("") + "</div>"; };
     if (fresh.length) h += '<h3 class="w-wl-h">Just arrived <small>' + fresh.length + " in the last three weeks</small></h3>" + cards(fresh);
+    h += soon;
     if (rest.length) h += '<h3 class="w-wl-h">Still worth it <small>' + rest.length + " from the last few months</small></h3>" + cards(rest.slice(0, 30));
     return h;
   }

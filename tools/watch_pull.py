@@ -318,6 +318,16 @@ def pull_catalog():
         wanted.update(("movie", r["id"]) for r in j.get("results", []))
         if page >= (j.get("total_pages") or 0):
             break
+    # in theaters now: big recent releases not on demand yet, watched daily until they can be rented
+    th_q = {"region": "US", "with_release_type": "2|3", "language": "en-US", "include_adult": "false", "sort_by": "popularity.desc",
+            "release_date.gte": str(TODAY - dt.timedelta(days=110)), "release_date.lte": str(TODAY), "vote_count.gte": 40}
+    theaters = set()
+    for page in range(1, 4):
+        j = tmdb("/discover/movie", page=page, **th_q) or {}
+        theaters.update(r["id"] for r in j.get("results", []))
+        if page >= (j.get("total_pages") or 0):
+            break
+    wanted.update(("movie", i) for i in theaters)
     seeds = seed_ids()
     fav, tastes = taste()
     wanted.update(fav)
@@ -342,7 +352,9 @@ def pull_catalog():
             if it["k"] in favkeys:
                 it["fav"] = 1
             recent_rent = it.get("rent") and (it.get("rd") or "") >= str(TODAY - dt.timedelta(days=240))
-            if it["s"] or it.get("seed") or it.get("fav") or recent_rent:
+            if not it["s"] and not it.get("rent") and it["k"][0] == "m" and int(it["k"][1:]) in theaters:
+                it["th"] = 1                     # in theaters, not on demand yet
+            if it["s"] or it.get("seed") or it.get("fav") or recent_rent or it.get("th"):
                 items.append(it)
     if fails > len(wanted) * 0.2:
         raise SystemExit(f"Too many TMDB failures ({fails} of {len(wanted)}); keeping last week's catalog.")
@@ -601,6 +613,32 @@ def pull_live():
     print("live:", sum(len(n["shows"]) for n in nights), "airings over 7 nights")
 
 
+def pull_rentwatch():
+    """Daily: re-check the in-theaters movies, so one that just went on demand shows up that morning."""
+    cat = load("catalog.json", None)
+    if not cat:
+        return
+    pmap, n = provider_map(), 0
+    keep = ("im", "iv", "rt", "mc", "fs", "seed", "fav")
+    for i, it in enumerate(cat["items"]):
+        if not it.get("th"):
+            continue
+        fresh = detail("movie", int(it["k"][1:]), pmap)
+        if not fresh:
+            continue
+        for f in keep:
+            if f in it:
+                fresh[f] = it[f]
+        if not fresh["s"] and not fresh.get("rent"):
+            fresh["th"] = 1
+        else:
+            n += 1
+            print("  now on demand:", fresh["t"], fresh.get("rent") or fresh["s"])
+        cat["items"][i] = fresh
+    save("catalog.json", cat)
+    print("rent watch:", sum(1 for it in cat["items"] if it.get("th")), "in theaters,", n, "newly on demand")
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "all"
     ok = True
@@ -615,4 +653,9 @@ if __name__ == "__main__":
             print("No TMDB_API_KEY secret yet: skipping the streaming catalog.", file=sys.stderr)
         else:
             pull_catalog()
+    if what == "live" and KEY:
+        try:
+            pull_rentwatch()
+        except Exception as e:
+            print("rent watch failed:", e, file=sys.stderr)
     sys.exit(0 if ok else 1)
