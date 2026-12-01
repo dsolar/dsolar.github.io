@@ -3956,3 +3956,11 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .pl-signin .pl-oauth:hover{border-color:#14202e}
 .pl-signin .pl-or{display:flex;align-items:center;gap:10px;max-width:420px;margin:10px 0;color:var(--muted);font-size:12px}
 .pl-signin .pl-or::before,.pl-signin .pl-or::after{content:"";flex:1;border-top:1px solid var(--rule)}
+
+/* the draft room's football stat line: rushing and receiving always on their own lines, so rows don't change shape
+   from one stat view to the next */
+#fk-pool td.fbl-c .fbl{display:block}
+
+/* an empty roster spot: a dashed line where the pick will go */
+.rslots li.open .rs-empty{display:block;padding:6px 10px;border:1px dashed var(--line);border-radius:6px;color:var(--muted);font-size:12px;font-style:normal;opacity:.85}
+.rslots li.open .slot{opacity:.7}

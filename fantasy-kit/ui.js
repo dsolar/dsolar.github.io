@@ -2066,7 +2066,7 @@
       const bd = mine != null ? myBoard.of(sport.key, opts.players) : null, at = bd && bd.custom ? myBoard.places(bd) : null;
       const lead = at ? [{ k: "my", label: "Mine", cls: "r num", title: "Your board, from the Rankings page", sort: (p) => (at[p.id] ? at[p.id].n : 1e4), asc: true, html: (p) => (at[p.id] ? `<b>${at[p.id].n}</b><span class="tier-n">T${at[p.id].tier}</span>` : "") }] : [];
       if (at && !ui.sortSet) { ui.sort = { k: "my", dir: 1 }; ui.sortSet = true; }
-      const cols = poolColumns(sport, { players: opts.players, group: groupOf(sport, ui.f), scoring: d.scoring, actions, lead, compact: true, auction: auction(), dynasty: !!(d.season && d.season.dynasty), money: auction() || opts.money === true ? undefined : false, value: opts.value, salary: !!d.hardCap });
+      const cols = poolColumns(sport, { players: opts.players, group: groupOf(sport, ui.f), scoring: d.scoring, actions, lead, compact: true, auction: auction(), dynasty: !!(d.season && d.season.dynasty), money: auction() || opts.money === true ? undefined : false, value: opts.value === true, salary: !!d.hardCap });
       rows = sortRows(rows, cols, ui.sort);
       const pat = pk ? F.packAt(d, F.packTurnNow(d)) : null, pw = pk ? packWhere(d, mine) : null;
       const sealed = pk && packOnly && pat.j === 0 && myTurn && !packOpened(pat.q);
@@ -2404,14 +2404,13 @@
       const starters = F.assign(sport, ps, d.lineup);
       const bench = ps.filter((p) => !starters.includes(p));
       const paid = (p) => { const s = auction() ? d.sales.find((x) => x.pid === p.id) : null; return s ? money(s.price) : ""; };
-      const li = (slot, p) => `<li class="${p ? "" : "open"}"><span class="slot">${esc(slot)}</span>${p ? `<span data-player="${esc(p.id)}" style="cursor:pointer;min-width:0">${pname(sport, p, "", { size: "sm" })}</span><span class="ps">${paid(p) || "#" + p.rank}</span>` : `<span class="ps">Open</span><span></span>`}</li>`;
-      // open spots read as one line of slot chips, not a row each: your picks stay on top and the picks to come in view
+      const li = (slot, p) => `<li class="${p ? "" : "open"}"><span class="slot">${esc(slot)}</span>${p ? `<span data-player="${esc(p.id)}" style="cursor:pointer;min-width:0">${pname(sport, p, "", { size: "sm" })}</span><span class="ps">${paid(p) || "#" + p.rank}</span>` : `<span class="rs-empty">Empty</span><span></span>`}</li>`;
+      // every spot on the roster as its own row, like Yahoo's draft room: the lineup in order, then the bench, each
+      // empty until a pick fills it, so you can see at a glance what's left to fill
       const openBn = Math.max(0, d.bench - bench.length);
-      const openSt = d.lineup.filter((s, i) => !starters[i]);
-      const openLine = openSt.length || openBn ? `<li class="open bn-left rs-open"><span class="slot">Open</span><span class="rs-chips">${openSt.map((s) => `<span class="slot sm">${esc(s)}</span>`).join("")}${openBn ? `<span class="ps">+ ${openBn} bench</span>` : ""}</span><span></span></li>` : "";
       return `<div class="mod-h">${teamAv(t, "sm")}<b class="ell">${esc(t.name)}</b><span class="ps" style="margin-left:auto;white-space:nowrap">${ps.length} of ${F.sizeOf(d, id)}${auction() ? `, ${money(t.budget)} left` : ""}</span></div>
         ${id === me() && d.phase !== "done" ? brief(id, starters) : ""}
-        <ul class="rslots">${d.lineup.map((s, i) => (starters[i] ? li(s, starters[i]) : "")).join("")}${bench.map((p) => li("BN", p)).join("")}${openLine}</ul>${upcoming(id)}`;
+        <ul class="rslots">${d.lineup.map((s, i) => li(s, starters[i] || null)).join("")}${bench.map((p) => li("BN", p)).join("")}${Array.from({ length: openBn }, () => li("BN", null)).join("")}</ul>${upcoming(id)}`;
     }
     /* league chat in the room (shared leagues pass opts.chat: posts(), send(body), unread(), seen()) */
     function chatPanel() {
@@ -3464,7 +3463,7 @@
       const fp = e.target.closest("[data-fpos]");
       if (fp) { ui.f.pos = fp.dataset.fpos; if (fp.classList.contains("br-chip")) { ui.left = "players"; ui.mobileRight = false; render(); } else renderLeft(); return; }
       const th = e.target.closest("th[data-sort]");
-      if (th) { const cols = poolColumns(sport, { scoring: D().scoring, group: groupOf(sport, ui.f), salary: !!D().hardCap }); ui.sort = nextSort(ui.sort, th.dataset.sort, cols); renderLeft(); return; }
+      if (th) { const cols = poolColumns(sport, { scoring: D().scoring, group: groupOf(sport, ui.f), salary: !!D().hardCap, value: opts.value === true }); ui.sort = nextSort(ui.sort, th.dataset.sort, cols); renderLeft(); return; }
       const tb = e.target.closest("[data-tr-yes],[data-tr-no],[data-tr-cancel],[data-trade-with]");
       if (tb) {
         e.stopPropagation();
@@ -3635,7 +3634,7 @@
     });
     el.addEventListener("change", (e) => {
       if (e.target.id === "fk-show") { ui.show = e.target.value; renderLeft(); }
-      if (e.target.id === "fk-psort") { const k = e.target.value, c = poolColumns(sport, { scoring: D().scoring, salary: !!D().hardCap }).find((x) => x.k === k); ui.sort = { k, dir: c && c.asc ? 1 : -1 }; render(); return; }
+      if (e.target.id === "fk-psort") { const k = e.target.value, c = poolColumns(sport, { scoring: D().scoring, salary: !!D().hardCap, value: opts.value === true }).find((x) => x.k === k); ui.sort = { k, dir: c && c.asc ? 1 : -1 }; render(); return; }
       if (e.target.id === "fk-statv" || e.target.id === "fk-statv2") { setView(sport, e.target.value); render(); }
       if (e.target.id === "fk-statset") { setStatSet(sport, e.target.value); render(); }
       if (e.target.id === "fk-tvvoice") {
