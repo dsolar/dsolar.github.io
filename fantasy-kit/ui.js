@@ -2114,7 +2114,7 @@
         return k == null ? null : { pk: d.board[k], k };
       };
       const nowK = !auction() && d.phase === "live" ? F.onClock(d, now()).index : -1;
-      let cells = `<div class="h"></div>${cols.map((id) => { const t = team(id); return `<div class="h${isMe(t) ? " me" : ""}" title="${esc(t.name)}${t.owner ? ", " + esc(t.owner) : ", bot"}">${teamAv(t, "sm")}<b>${esc(t.name)}</b><small>${auction() ? money(t.budget) + " left" : esc(t.owner || "Bot")}${inPerson() && !auction() && !F.inRoom(d, id) ? " · remote" : ""}</small></div>`; }).join("")}`;
+      let cells = `<div class="h"></div>${cols.map((id) => { const t = team(id); return `<div class="h${isMe(t) ? " me" : ""}" title="${esc(t.name)}${t.owner ? ", " + esc(t.owner) : t.phone ? ", picking on a phone" : ", bot"}">${teamAv(t, "sm")}<b>${esc(t.name)}</b><small>${auction() ? money(t.budget) + " left" : esc(t.owner || (t.phone ? "Phone" : "Bot"))}${inPerson() && !auction() && !F.inRoom(d, id) ? " · remote" : ""}</small></div>`; }).join("")}`;
       for (let r = 0; r < rounds; r++) {
         cells += `<div class="rn">${r + 1}</div>`;
         for (let col = 0; col < n; col++) {
@@ -3222,7 +3222,7 @@
     function roomDialog() {
       const d = D(), here = (t) => F.inRoom(d, t.id);
       dialog(`<h3>Who's in the room?</h3><p class="muted" style="margin:0 0 10px">Check the teams drafting in person: you enter their picks here. Everyone else picks from their own phone or computer, and a bot picks for a team nobody has. There's no clock for anyone.</p>
-        <form class="stack" style="gap:6px"><div class="stack" style="gap:4px;max-height:50vh;overflow:auto">${(d.round1 && d.round1.length === d.teams.length ? d.round1.map(team) : d.teams).map((t) => `<label class="check" style="display:flex;gap:10px;align-items:center;padding:6px 2px"><input type="checkbox" name="r" value="${t.id}"${here(t) ? " checked" : ""}>${teamAv(t, "sm")}<span><b>${esc(t.name)}</b> <small class="muted">${esc(t.owner || "Bot")}</small></span></label>`).join("")}</div>
+        <form class="stack" style="gap:6px"><div class="stack" style="gap:4px;max-height:50vh;overflow:auto">${(d.round1 && d.round1.length === d.teams.length ? d.round1.map(team) : d.teams).map((t) => `<label class="check" style="display:flex;gap:10px;align-items:center;padding:6px 2px"><input type="checkbox" name="r" value="${t.id}"${here(t) ? " checked" : ""}>${teamAv(t, "sm")}<span><b>${esc(t.name)}</b> <small class="muted">${esc(t.owner || (t.phone ? "Phone" : "Bot"))}</small></span></label>`).join("")}</div>
         <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn go">Save</button></div></form>`, (fd) => {
         const ids = fd.getAll("r").map(Number);
         const dd = D();

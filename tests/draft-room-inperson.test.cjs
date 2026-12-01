@@ -76,3 +76,12 @@ test("the pick screen for a second TV (?tv=card): each pick as a draft card, who
   void p;
   } finally { R.w.close(); }
 });
+
+test("phone pick codes: a team nobody claimed but handed a code is not a bot, so it gets the full clock", () => {
+  const path = require("node:path"), F = require(path.join(__dirname, "..", "fantasy-kit/draft.js"));
+  const isBot = F.isBot || (F.draft && F.draft.isBot);
+  assert.equal(isBot({ owner: null }), true, "no manager: a bot");
+  assert.equal(isBot({ owner: null, phone: true }), false, "a phone code: someone picks for it");
+  assert.equal(isBot({ owner: null, phone: false }), true, "switched back to bot picks");
+  assert.equal(isBot({ owner: "Nick", auto: true }), true, "autodraft still picks for a manager");
+});

@@ -804,6 +804,7 @@
 
   // The commissioner's page runs bots and the clock. Anyone else's page steps in when that's five seconds late,
   // so the draft keeps moving when the commissioner's page is closed.
+  const phoneSize = () => { try { return matchMedia("(max-width: 700px)").matches; } catch (e) { return false; } };
   function driveOk() {
     // the heist: the commissioner's page settles it, or anyone's once its clock is five seconds past
     if (D && D.phase === "heist" && canAct()) return info.commish || now() > D.heist.ends + 5000 || F.heistFoe(D, info.me) != null && F.heistDue(D, now());
@@ -811,8 +812,11 @@
     if (D && D.phase === "setup" && D.startAt && canAct()) return now() >= D.startAt;
     if (!D || D.phase !== "live" || !canAct()) return false;
     if (D.paused) return !!D.hold;                     // a draft held for a trade offer: any page can let it go on
-    if (info.commish) return true;
-    if (D.type === "auction") return Date.now() - lastChange > 8000;
+    // the commissioner's page runs the draft, but the commissioner is often signed in on a laptop and a phone at once:
+    // the one taking phone picks (or any bigger screen) runs it, and a phone without them steps in only after a beat,
+    // like any manager's page, so the two don't race to save every bot pick
+    if (info.commish && (remotesOn() || !phoneSize())) return true;
+    if (D.type === "auction") return Date.now() - lastChange > (info.commish ? 4000 : 8000);
     const c = F.onClock(D, now());
     if (!c) return false;
     // a bot's pick: any page makes it a moment after it's due (with live nudges, everyone sees it at once, and the save
@@ -836,9 +840,15 @@
     if (!r || r.error) { U.toast((r && r.error) || "Couldn't make the codes.", true); return; }
     try { localStorage.setItem(REMOTE_KEY, "1"); } catch (e) { /* private mode */ }
     const codes = r.codes || {}, teams = D.teams;
+    // handing out the codes means people are picking from phones: a team nobody has claimed stops being a bot (it
+    // would otherwise pick two seconds into its turn, before the phone's pick arrives). Bot picks can be put back per team.
+    let flip = false;
+    teams.forEach((t) => { if (!t.owner && t.phone == null) { t.phone = true; flip = true; } });
+    if (flip && D.phase !== "done") { room && room.refresh(); push(); }
     const who = (i) => (info.seats[i] != null ? info.seats[i] : teams[i].owner || "");
-    const card = (t, i) => { const url = remoteUrl(i, codes[i]); return `<div class="rmc">${U.teamAv(t, "sm")}<b>${esc(t.name)}</b>${who(i) ? `<small>${esc(who(i))}</small>` : ""}<div class="q">${qrSvg(url)}</div><div class="row"><button type="button" class="btn sm" data-rmcopy="${esc(url)}">Copy link</button>${navigator.share ? `<button type="button" class="btn sm ghost" data-rmshare="${i}">Share</button>` : ""}<button type="button" class="btn sm ghost" data-rmnew="${i}">New code</button></div></div>`; };
-    const dlg = U.dialog(`<h3>Phone picks</h3><p class="ps" style="margin:0 0 10px">Each team gets its own code. A manager scans theirs with a phone camera and drafts from the phone, no sign-in needed. Keep this draft room open: it's the page that puts the picks in. Hand each code only to its team: anyone with it can pick for that team. A new code retires the old one.</p>
+    const botBtn = (t, i) => (t.owner ? "" : `<button type="button" class="btn xs ${t.phone ? "go" : "ghost"}" data-rmbot="${i}" aria-pressed="${!!t.phone}" title="${t.phone ? "Someone picks for this team from a phone: it gets the full clock" : "Nobody picks for this team: its bot picks right away"}">${t.phone ? "Picks on a phone" : "Bot picks"}</button>`);
+    const card = (t, i) => { const url = remoteUrl(i, codes[i]); return `<div class="rmc">${U.teamAv(t, "sm")}<b>${esc(t.name)}</b>${who(i) ? `<small>${esc(who(i))}</small>` : ""}${botBtn(t, i)}<div class="q">${qrSvg(url)}</div><div class="row"><button type="button" class="btn sm" data-rmcopy="${esc(url)}">Copy link</button>${navigator.share ? `<button type="button" class="btn sm ghost" data-rmshare="${i}">Share</button>` : ""}<button type="button" class="btn sm ghost" data-rmnew="${i}">New code</button></div></div>`; };
+    const dlg = U.dialog(`<h3>Phone picks</h3><p class="ps" style="margin:0 0 10px">Each team gets its own code. A manager scans theirs with a phone camera and drafts from the phone, no sign-in needed. A team nobody has claimed waits for its phone pick; switch it to Bot picks if no one's picking for it. Keep this draft room open: it's the page that puts the picks in. Hand each code only to its team: anyone with it can pick for that team. A new code retires the old one.</p>
       <div class="rmc-grid">${teams.map(card).join("")}</div><div class="acts"><button type="button" class="btn" data-rmprint>Print the codes</button><button type="button" class="btn go" data-close>Done</button></div>`, null, { wide: true });
     dlg.onclick = (e) => {
       const b = e.target.closest("button"); if (!b) return;
@@ -846,6 +856,10 @@
       else if (b.dataset.rmshare != null) { const i = +b.dataset.rmshare; navigator.share({ title: `${teams[i].name}: your pick code`, text: `Your pick code for ${info.name || D.name}: open it on your phone to draft for ${teams[i].name}.`, url: remoteUrl(i, codes[i]) }).catch(() => {}); }
       else if (b.dataset.rmnew != null) U.confirm(`New code for ${teams[+b.dataset.rmnew].name}?`, "The old code stops working right away. Hand the new one to that team.", "Make a new code", () => remoteCodes([+b.dataset.rmnew]));
       else if (b.hasAttribute("data-rmprint")) remotePrint(codes);
+      else if (b.dataset.rmbot != null) {
+        const i = +b.dataset.rmbot, t = teams[i]; t.phone = !t.phone;
+        b.outerHTML = botBtn(t, i); if (room) room.refresh(); push();
+      }
     };
     remoteLoop();
   }

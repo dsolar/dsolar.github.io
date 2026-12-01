@@ -625,9 +625,11 @@
     return { round: Math.floor(sched / n) + 1, inRound: (sched % n) + 1, makeup: null };
   }
   const nextPickOf = (D, teamId) => { for (let k = 0; k < D.order.length; k++) if (!D.board[k] && D.order[k] === teamId) return k + 1; return null; };
-  const isBot = (t) => !t.owner || t.auto;
+  // a team with no manager signed in is a bot, unless the commissioner handed it a phone pick code (t.phone):
+  // then someone is picking for it from a phone, and it gets the full clock like any manager
+  const isBot = (t) => (!t.owner && !t.phone) || !!t.auto;
   // Autodraft only makes picks: trades are for teams nobody manages, never on a manager's behalf.
-  const tradesForThem = (t) => !t.owner;
+  const tradesForThem = (t) => !t.owner && !t.phone;
 
   function start(D, now, ctx) {
     if (D.phase !== "setup") return { ok: false, why: "The draft already started" };
@@ -784,7 +786,7 @@
     const k = nextIndex(D);
     if (k < 0 || T.ok[k] || T.bumped[k] || (T.cur && T.cur.k === k)) return false;
     const t = D.teams[D.order[k]];
-    if (!t.owner || t.auto) return false;                      // bots answer on their own; autodraft skips them
+    if ((!t.owner && !t.phone) || t.auto) return false;        // bots answer on their own; autodraft skips them
     const make = ctx && ctx.hooks && ctx.hooks.trivia;
     const q = make ? make(D, k) : null;
     // never the same question to the same manager twice (mine: every question each team has been asked; drafts from
