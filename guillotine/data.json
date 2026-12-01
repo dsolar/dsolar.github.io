@@ -4,7 +4,7 @@
  "week": 12,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-01T04:07:21Z",
+ "updated": "2026-12-01T04:22:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -891,6 +891,7 @@
      "yahoo_actual": 10.7,
      "game": "Mon 8:15 pm",
      "opp": "@ TB",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -917,6 +918,8 @@
      "proj": 11.66,
      "rank": "WR18",
      "date": "2026-11-30",
+     "actual": 10.7,
+     "final": true,
      "next_proj": 10.74
     },
     {
@@ -966,6 +969,7 @@
      "yahoo_actual": 28.7,
      "game": "Mon 8:15 pm",
      "opp": "vs CAR",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -995,6 +999,8 @@
      "proj": 19.23,
      "rank": "RB2",
      "date": "2026-11-30",
+     "actual": 28.7,
+     "final": true,
      "next_proj": 18.04,
      "in_best": true
     },
@@ -1209,6 +1215,7 @@
      "yahoo_actual": 1.9,
      "game": "Mon 8:15 pm",
      "opp": "@ TB",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -1234,15 +1241,17 @@
      "proj": 6.92,
      "rank": "TE16",
      "date": "2026-11-30",
+     "actual": 1.9,
+     "final": true,
      "next_proj": 6.45
     }
    ],
-   "points_final": 137.2,
+   "points_final": 176.6,
    "best": 146.8,
    "best_next": 137.9,
-   "locked": 137.2,
-   "locked_proj": 115.57,
-   "games_final": 7
+   "locked": 176.6,
+   "locked_proj": 146.46,
+   "games_final": 9
   },
   {
    "name": "Drake Mayezini",
@@ -1561,6 +1570,7 @@
      "yahoo_actual": 42.0,
      "game": "Mon 8:15 pm",
      "opp": "@ TB",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -1589,6 +1599,8 @@
      "proj": 14.04,
      "rank": "RB13",
      "date": "2026-11-30",
+     "actual": 42.0,
+     "final": true,
      "next_proj": 13.66,
      "in_best": true
     },
@@ -1760,12 +1772,12 @@
      "next_proj": 12.29
     }
    ],
-   "points_final": 125.68,
+   "points_final": 167.68,
    "best": 142.1,
    "best_next": 139.6,
-   "locked": 125.68,
-   "locked_proj": 125.55,
-   "games_final": 8
+   "locked": 167.68,
+   "locked_proj": 139.59,
+   "games_final": 9
   },
   {
    "name": "A Warren Boston",
@@ -3723,7 +3735,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-01T04:07:23Z",
+  "updated": "2026-12-01T04:22:24Z",
   "players": 3046,
   "unmatched": []
  }

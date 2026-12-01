@@ -8157,7 +8157,7 @@
       "nfl": "LV",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 21,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "Kenneth Walker III",
@@ -8205,7 +8205,7 @@
       "nfl": "BAL",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 0,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "DK Metcalf",
@@ -8464,7 +8464,7 @@
       "nfl": "CAR",
       "slot": "WR",
       "proj": 11.66,
-      "pts": null
+      "pts": 10.7
      },
      {
       "n": "T.J. Hockenson",
@@ -8480,7 +8480,7 @@
       "nfl": "TB",
       "slot": "W/R/T",
       "proj": 19.23,
-      "pts": null
+      "pts": 28.7
      },
      {
       "n": "Jayden Daniels",
@@ -8528,7 +8528,7 @@
       "nfl": "CAR",
       "slot": "BN",
       "proj": 6.92,
-      "pts": null
+      "pts": 1.9
      }
     ],
     "Drake Mayezini": [
@@ -8594,7 +8594,7 @@
       "nfl": "CAR",
       "slot": "W/R/T",
       "proj": 14.04,
-      "pts": null
+      "pts": 42
      },
      {
       "n": "C.J. Stroud",
