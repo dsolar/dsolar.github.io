@@ -417,6 +417,16 @@
     "tv",
     "I Think You Should Leave with Tim Robinson",
     2019
+   ],
+   [
+    "movie",
+    "Magnolia",
+    1999
+   ],
+   [
+    "movie",
+    "One Battle After Another",
+    2025
    ]
   ],
   "creators": {
@@ -431,7 +441,8 @@
    "Martin Scorsese": 1.4,
    "Olivia Wilde": 0.6,
    "James Cameron": 1.4,
-   "Terry Gilliam": 1.0
+   "Terry Gilliam": 1.0,
+   "Paul Thomas Anderson": 1.4
   },
   "genres": {
    "Science Fiction": 0.8
@@ -497,6 +508,11 @@
     "movie",
     "Before Midnight",
     2013
+   ],
+   [
+    "movie",
+    "Lost in Translation",
+    2003
    ]
   ],
   "creators": {
