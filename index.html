@@ -49,7 +49,7 @@
 <link rel="stylesheet" href="assets/navigation.css?v=20261129th">
 <link rel="stylesheet" href="assets/catalog.css?v=20261122-fit">
 <script src="assets/navigation.js?v=20261130raf" defer></script>
-<link rel="stylesheet" href="assets/mine.css?v=20261130cl">
+<link rel="stylesheet" href="assets/mine.css?v=20261201strip">
 <script src="assets/mine.js?v=20261130sl"></script>
 <script src="assets/theme.js?v=20261129th"></script>
 <link rel="manifest" href="/site.webmanifest">
@@ -86,19 +86,19 @@
   <!-- For someone signed in: their leagues and pools first (assets/mine.js). Hidden for everyone else. -->
   <section class="mine" id="mine" aria-label="Your leagues and pools" hidden>
     <div class="wrap">
-      <p class="mine-kick"><span>Welcome back</span><a href="my-teams/">My teams &rarr;</a></p>
-      <div id="mine-leagues" hidden></div>
-      <div id="mine-pools" hidden></div>
+      <span class="mine-kick">Your leagues</span>
+      <div class="mine-row"><div id="mine-leagues" hidden></div><div id="mine-pools" hidden></div></div>
+      <a class="mine-all" href="my-teams/">My teams &rarr;</a>
     </div>
   </section>
-  <script>if (window.Mine) Mine.mount({ wrap: document.getElementById("mine"), leagues: document.getElementById("mine-leagues"), pools: document.getElementById("mine-pools"), max: 4, cache: "home" });</script>
+  <script>if (window.Mine) Mine.mount({ wrap: document.getElementById("mine"), leagues: document.getElementById("mine-leagues"), pools: document.getElementById("mine-pools"), max: 3, cache: "home" });</script>
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap">
       <div class="hero-text">
         <p class="hero-kicker">Sports. Data. Nonsense.</p>
-        <h1 id="hero-title">A little competition.<br>A whole lot to explore.</h1>
-        <p class="hero-sub">Team hubs. Season-long rivalries. Daily challenges. A growing collection of things I make, play, and share with friends and family.</p>
-      <nav class="world-nav" aria-label="Explore the site"><a href="#hubs">Open a hub ↓</a><a href="fantasy/">Run your league ↗</a><a href="#games">Find a game ↓</a><a href="kids/">Explore the kids’ worlds ↗</a></nav>
+        <h1 id="hero-title">This whole site is my sandbox.</h1>
+        <p class="hero-sub">Passion projects, experiments and a few silly games I wanted to exist. Some of it is polished, some of it is half built, and all of it changes often.</p>
+      <nav class="world-nav" aria-label="Explore the site"><a href="#hubs">Hubs ↓</a><a href="fantasy/">Draft Lab ↗</a><a href="#games">Games ↓</a><a href="kids/">Kids’ games ↗</a></nav>
       </div>
       <!-- Today's slate: the daily games as a hand-turned scoreboard. assets/slate.js fills it from what each game saved on this device. -->
       <aside class="slate" id="slate" aria-labelledby="slate-title">
@@ -138,17 +138,17 @@
 
   <section class="fantasy-door wrap" id="fantasy" aria-labelledby="fantasy-title">
     <div class="fantasy-main">
-      <p class="world-label">02 / Fantasy sports</p>
-      <h2 id="fantasy-title">Your season.<br>Your obsession.</h2>
-      <p>The league doesn’t end when Sunday does. Draft a team, work the numbers, chase a title—and keep the receipts.</p>
+      <p class="world-label">Fantasy</p>
+      <h2 id="fantasy-title">Draft Lab</h2>
+      <p>Where I run my leagues: drafts, rosters, matchups and the odd formats ESPN and Yahoo don’t offer.</p>
       <a class="world-button" href="fantasy/">Open Draft Lab <span aria-hidden="true">↗</span></a>
       <div class="fantasy-shortcuts"><a href="fantasy/mock/">Mock draft</a><a href="fantasy/leagues/">My leagues</a><a href="fantasy/rankings/">Rankings</a></div>
     </div>
     <div class="fantasy-sports" aria-label="Featured fantasy destinations">
-      <a href="fantasy/nhl/"><span class="sport-label">Hockey / New this season</span><strong>Fantasy NHL</strong><span>Real players, live drafts, goalie stats and NHL contracts.</span><b aria-hidden="true">↗</b></a>
-      <a href="fantasy/quick/"><span class="sport-label">Any sport / One-week leagues</span><strong>Quick games</strong><span>Draft tonight. Steal a starter. Win by Monday.</span><b aria-hidden="true">↗</b></a>
-      <a href="guillotine/"><span class="sport-label">Football / Survival</span><strong>Bastille Day Odds</strong><span>One cut every week. Know where you stand.</span><b aria-hidden="true">↗</b></a>
-      <a href="yoenis/"><span class="sport-label">Baseball / The record book</span><strong>Don’t Forget to Wipe Yoenis</strong><span>The keepers, the champions, the history.</span><b aria-hidden="true">↗</b></a>
+      <a href="fantasy/nhl/"><span class="sport-label">Hockey</span><strong>Fantasy NHL</strong><span>Real players, live drafts, goalie stats and NHL contracts.</span><b aria-hidden="true">↗</b></a>
+      <a href="fantasy/quick/"><span class="sport-label">Any sport</span><strong>Quick games</strong><span>One-week leagues: draft tonight, done by Monday.</span><b aria-hidden="true">↗</b></a>
+      <a href="guillotine/"><span class="sport-label">Football</span><strong>Bastille Day Odds</strong><span>Weekly survival odds for the guillotine league.</span><b aria-hidden="true">↗</b></a>
+      <a href="yoenis/"><span class="sport-label">Baseball</span><strong>Don’t Forget to Wipe Yoenis</strong><span>Keepers, past champions and league history.</span><b aria-hidden="true">↗</b></a>
     </div>
   </section>
 
@@ -170,7 +170,7 @@
   </section>
 
   <section class="family-world wrap" aria-labelledby="family-title">
-    <div><p class="world-label">04 / Made with my daughters</p><h2 id="family-title">Their imagination.<br>Our next adventure.</h2><p>Plush companions, magical islands, and a home that’s entirely yours. Designed by Lucy and Charlotte, built together.</p><a class="btn" href="kids/">Explore their worlds ↗</a></div>
+    <div><p class="world-label">With my daughters</p><h2 id="family-title">Lucy and Charlotte’s games</h2><p>They come up with the ideas and I build them. Charlotte designs houses on an island, and Lucy runs a Jellycat battle club.</p><a class="btn" href="kids/">All their games ↗</a></div>
     <a class="family-feature" href="wild-bloom-isles/"><img src="assets/covers/wild-bloom-isles-studio.webp" alt="Wild Bloom Isles design studio" loading="lazy" width="1040" height="780"><span>Charlotte’s world <strong>Wild Bloom Isles ↗</strong></span></a>
     <a class="family-feature" href="jellycat-battle/"><img src="assets/covers/jellycat-battle.webp" alt="Jellycat Battle Club adventure" loading="lazy" width="1040" height="780"><span>Lucy’s world <strong>Jellycat Battle Club ↗</strong></span></a>
   </section>
@@ -324,7 +324,7 @@
 
 <script src="assets/projects.js?v=20261124-bb"></script>
 <script src="assets/project-cards.js?v=20261113-hubs"></script>
-<script src="assets/catalog.js?v=20261128bf"></script>
+<script src="assets/catalog.js?v=20261201cp"></script>
 <script>
 /* Draws the project list from assets/projects.js. You shouldn't need to edit this. */
 (function () {
