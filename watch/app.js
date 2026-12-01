@@ -67,7 +67,8 @@
     var why = prefs.who === "natalie" ? n.why : prefs.who === "david" ? d.why : (d.pct >= n.pct ? d.why : n.why);
     var kd = S.match(it, profiles.kids, byKey);
     // for ordering: the unsquashed scores (the percentages bunch up near the top) plus a nudge for how well reviewed it is
-    var q = 1.2 * S.quality(it), dr = (own ? d.pct / 10 : d.raw) + q, nr = (own ? n.pct / 10 : n.raw) + q;
+    var age = (Date.now() - Date.parse((it.sa || it.rd || "1900-01-01") + "T12:00:00")) / 864e5;
+    var q = 1.2 * S.quality(it) + (age < 400 ? 0.8 : age < 800 ? 0.4 : 0), dr = (own ? d.pct / 10 : d.raw) + q, nr = (own ? n.pct / 10 : n.raw) + q;
     return (scored[it.k] = { d: d.pct, n: n.pct, both: both, why: why, lean: S.lean(d.pct, n.pct, ["David", "Natalie"]),
       kids: kd.pct, kwhy: kd.why, fam: Math.round(0.6 * kd.pct + 0.4 * both),
       rk: { d: dr, n: nr, b: (dr + nr) / 2 - 0.3 * Math.abs(dr - nr) } });
@@ -354,6 +355,10 @@
       return it.k.charAt(0) !== "v" && !kidsOnly(it) && people.some(function (p) { return mark(p, it.k) === "up"; }) && (it.s || []).some(function (c) { return on.indexOf(c) >= 0; });
     }).sort(by(function (it) { return pick(score(it)); }));
     h += row("Your watchlist", "Things you marked to watch", take(wl));
+    // new movies: out in the last year and a half and streaming now
+    var since = new Date(Date.now() - 540 * 864e5).toISOString().slice(0, 10);
+    var newMov = loose.filter(function (it) { return it.k.charAt(0) === "m" && (it.rd || "") >= since && pick(score(it)) >= 65; });
+    h += row("New movies", "Out in the last year and a half, streaming now", take(newMov, 14), { go: "movie" });
     // all-time greats: the canon, widely seen and top rated, that nobody here has watched yet
     if (!FAM()) {
       var canon = loose.filter(function (it) {
@@ -461,7 +466,7 @@
     return h + arrange(rest);
   }
   // the rows, most useful first: the first five show, the rest wait behind a button
-  var ROW_ORDER = ["Your watchlist", "Holiday picks", "New episodes", "New seasons", "Because", "All-time greats", "Critics", "Leans David", "Leans Natalie", "Hidden gems", "Short on time", "Worth a rewatch", "New on your services"];
+  var ROW_ORDER = ["Your watchlist", "New movies", "Holiday picks", "New episodes", "New seasons", "Because", "All-time greats", "Critics", "Leans David", "Leans Natalie", "Hidden gems", "Short on time", "Worth a rewatch", "New on your services"];
   function arrange(html) {
     var parts = html.split('<section class="w-row">').filter(Boolean).map(function (p) { return '<section class="w-row">' + p; });
     var rank = function (p) { var t = (p.match(/<h2>([^<]*)/) || [])[1] || ""; for (var i = 0; i < ROW_ORDER.length; i++) if (t.indexOf(ROW_ORDER[i]) === 0) return i; return 99; };
