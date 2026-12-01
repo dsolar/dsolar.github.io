@@ -178,9 +178,21 @@ table.gp .w{color:var(--win);font-weight:700}.gp .l{color:var(--loss)}.gp .p{col
   .rec b{font-size:1.6rem}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* dark: the card stock goes night green; the band stays black (follows the site's Light/Dark choice through assets/theme.js) */
+@media (prefers-color-scheme: dark){
+  :root{--stock:#0E1411;--stock-2:#17201A;--card:#18201C;--ink:#E8EEE9;--ink-2:#B2BDB6;--faint:#8C978F;--rule:#34413A;--red:#E5484D;--red-ink:#FF7275;--win:#56C783;--loss:#FF7275;--push:#E2BB4E;--mark:#E8EEE9;--mark-ink:#0E1411;--focus:#7FA6FF;color-scheme:dark}
+  .band{background:linear-gradient(165deg,#050607 0%,#111416 60%,#2A1518 140%)}
+  .side+.side,table.st td,table.gp th,table.gp td,.grp{border-top-color:var(--rule)}
+  .row input{background:var(--card);color:var(--ink)}
+  .empty{background:rgba(255,255,255,.03)}
+  .toast{color:var(--stock)}
+  .toast.bad{color:#fff}
+}
 </style>
 <link rel="manifest" href="/site.webmanifest">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script src="/assets/theme.js?v=20261129th"></script>
 </head>
 <body>
 <nav class="ds-bar ds-navigation" data-ds-navigation aria-label="Main">

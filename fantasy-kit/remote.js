@@ -53,12 +53,22 @@
     if ("draft" in v) D = v.draft;
   }
   const rebuild = () => { ctx = F.context(D, players, sport, {}); };
+  // this team's picks on the board, to spot one the clock made for it
+  const myPicks = () => new Set((D && D.board || []).filter((x) => x && x.team === team && x.pid).map((x) => x.pid));
   async function pull() {
     const v = await C.rpc("fk_view", { p_id: id, p_since: version }).catch(() => null);
     if (!v || v.error) return;
-    const had = "draft" in v;
+    const had = "draft" in v, before = myPicks();
     take(v);
-    if (had) { rebuild(); landed(); render(); }
+    if (had) {
+      rebuild(); landed();
+      // time ran out and the clock drafted for this team: say so, rather than leaving "already taken" on screen
+      const auto = [...myPicks()].filter((pid) => !before.has(pid) && !(sending && sending.pid === pid));
+      auto.forEach((pid) => { const p = ctx.byId[pid]; U.toast(`Time ran out, so ${p ? p.n : "a player"} was picked for you.`); buzz([60, 40, 60]); });
+      // the player open in the sheet just went to someone: close it
+      if (sheet && ctx.own[sheet] != null) sheet = null;
+      render();
+    }
   }
   function poll() { setTimeout(async () => { await pull(); if (sending) await check(); poll(); }, document.hidden ? 15000 : rt && rt.live() ? 8000 : 2500); }
   // what happened to the pick we sent

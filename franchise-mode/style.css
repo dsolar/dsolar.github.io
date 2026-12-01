@@ -6,3 +6,11 @@
 @media(max-width:1050px){.desk-tasks article{grid-template-columns:1fr auto}.desk-tasks .eyebrow{grid-column:1 / -1}.workspace{grid-template-columns:160px minmax(0,1fr)}.office-nav button span{font-size:12px;margin-left:5px}.panel{padding:22px}.season-controls,.wire-panel{padding:20px 22px}}
 @media(max-width:740px){main{padding:20px 14px 36px}.masthead{padding:12px 14px}.masthead span{display:none}.heading{align-items:start;flex-wrap:wrap;gap:10px}h1{font-size:39px}#season{font-size:17px;padding:10px 0 10px 15px}#season small{font-size:9px}.intro{font-size:12px}.start-room{grid-template-columns:1fr;padding:25px;gap:28px}.metrics{grid-template-columns:1fr 1fr}.metric{padding:14px;border-bottom:1px solid var(--line)}.metric:nth-child(2){border-right:0}.metric:nth-child(3){border-bottom:0}.toolbar select{min-width:0;max-width:240px}.save-tools button,.save-tools .file{padding:7px 9px;font-size:11px}.workspace{grid-template-columns:minmax(0,1fr)}.office-nav{min-width:0}.office-nav{padding:10px}.office-nav>.eyebrow,.rules-link{display:none}.office-nav nav{flex-direction:row;overflow-x:auto;gap:3px}.office-nav button{flex:none;display:flex;gap:5px;padding:10px 8px;border-left:0;border-bottom:2px solid transparent}.office-nav button[aria-pressed=true]{border-bottom-color:#dfaa81}.office-nav button span{margin:0}.split{grid-template-columns:1fr}.desk-title{align-items:start}.desk-title h2{font-size:26px}.desk-record{font-size:15px}.desk-tasks article{grid-template-columns:1fr;gap:10px}.desk-tasks button{justify-self:start}.desk-brief{grid-template-columns:1fr}.panel{padding:20px 16px}.season-controls,.wire-panel{padding:20px 16px}.wire-heading>span:last-child{display:none}.season-controls .actions{width:100%}.season-controls button{flex:1}.desk-record small{max-width:130px}.scroll{margin-inline:-5px}th,td{padding:10px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* dark (follows the site's Light/Dark choice through assets/theme.js) */
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0F1418;--paper:#172027;--ink:#E6ECEF;--green:#7FB0CC;--line:#2C3943;--muted:#9AA8AF;--gold:#DFAA81;--navy:#0B1720;color-scheme:dark}
+  button,.file{background:#2A4D66;border-color:#2A4D66}
+  input,select{background:var(--paper);border-color:#3A4953;color:var(--ink)}
+  th{background:#1C2730}
+}
