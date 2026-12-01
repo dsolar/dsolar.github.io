@@ -139,7 +139,13 @@ def provider_map():
             for code, _label, _own, pat in SERVICES:
                 if re.search(pat, name, re.I):
                     ids[p["provider_id"]] = code
+                    pri = p.get("display_priority", 999)
+                    if p.get("logo_path") and (code not in LOGOS or pri < LOGOS[code][0]):
+                        LOGOS[code] = (pri, p["logo_path"])     # the service's own logo, from TMDB
     return ids
+
+
+LOGOS = {}
 
 
 def genres(kind, d):
@@ -394,7 +400,7 @@ def pull_catalog():
         save("taste.json", tastes)
     save("catalog.json", {
         "updated": str(TODAY), "baseline": baseline,
-        "services": [{"code": c, "name": n, "own": o} for c, n, o, _p in SERVICES],
+        "services": [dict({"code": c, "name": n, "own": o}, **({"logo": LOGOS[c][1]} if c in LOGOS else {})) for c, n, o, _p in SERVICES],
         "items": items,
     })
     print(f"catalog: {len(items)} titles")

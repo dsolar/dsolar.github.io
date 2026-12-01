@@ -183,10 +183,15 @@
     if ((!out.length || long) && it.va) out.push('<span class="sc-tmdb">TMDB ' + it.va + "</span>");
     return out.length ? '<p class="w-scores">' + out.join("") + "</p>" : "";
   }
+  function svcLogo(c) { var x = cat && cat.services.filter(function (v) { return v.code === c; })[0]; return x && x.logo; }
   function svcBadges(it, max) {
     var on = owned(), list = (it.s || []).slice().sort(function (a, b) { return (on.indexOf(b) >= 0) - (on.indexOf(a) >= 0); });
     var extra = list.length > max ? '<span class="w-svc">+' + (list.length - max) + "</span>" : "";
-    return list.slice(0, max).map(function (c) { return '<span class="w-svc s-' + c + '">' + esc(svcName(c)) + "</span>"; }).join("") + extra;
+    return list.slice(0, max).map(function (c) {
+      var lg = svcLogo(c);
+      return lg ? '<img class="w-logo" src="https://image.tmdb.org/t/p/w92' + lg + '" alt="' + esc(svcName(c)) + '" title="' + esc(svcName(c)) + '" loading="lazy" width="22" height="22">'
+        : '<span class="w-svc s-' + c + '">' + esc(svcName(c)) + "</span>";
+    }).join("") + extra;
   }
   function bars(sc) {
     return '<p class="w-bars"><span class="b-d">David ' + sc.d + '</span><span class="b-n">Natalie ' + sc.n + "</span></p>";
