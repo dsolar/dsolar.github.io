@@ -54,7 +54,7 @@
     Object.keys(extra.writers || {}).forEach(function (c) { w["wr:" + c] = (w["wr:" + c] || 0) + extra.writers[c]; });
     Object.keys(extra.cast || {}).forEach(function (c) { w["ca:" + c] = (w["ca:" + c] || 0) + extra.cast[c]; });
     Object.keys(extra.genres || {}).forEach(function (g) { w["g:" + g] = (w["g:" + g] || 0) + extra.genres[g]; });
-    return { w: w, rated: rated, n: n, q: extra.quality || 1, bb: extra.blockbuster || 0, fl: extra.femaleLead || 0, fd: extra.femaleDirector || 0, lift: extra.lift || 0, proc: extra.procedural || 0 };
+    return { w: w, rated: rated, n: n, q: extra.quality || 1, bb: extra.blockbuster || 0, fl: extra.femaleLead || 0, fd: extra.femaleDirector || 0, lift: extra.lift || 0, proc: extra.procedural || 0, netcom: extra.networkComedy || 0 };
   }
 
   // a big, much-watched movie with decent reviews (0 to 1): for someone who wants to see the noteworthy blockbusters
@@ -96,7 +96,13 @@
   function procedural(it) {
     if (String(it.k || "").charAt(0) !== "t" || !BROADCAST.test(it.net || "")) return false;
     if ((it.g || []).indexOf("Comedy") >= 0) return false;
-    return (it.g || []).indexOf("Crime") >= 0 || (it.kw || []).some(function (k) { return CASEY.test(k); });
+    var g = it.g || [], seasons = parseInt(it.len, 10) || 0;
+    return g.indexOf("Crime") >= 0 || g.indexOf("Mystery") >= 0 || (it.kw || []).some(function (k) { return CASEY.test(k); }) ||
+      (g.indexOf("Drama") >= 0 && seasons >= 5);
+  }
+  // a broadcast-network sitcom: fine, but "too network" for them
+  function netComedy(it) {
+    return String(it.k || "").charAt(0) === "t" && /^(CBS|NBC|ABC|FOX|The CW)$/.test(it.net || "") && (it.g || []).indexOf("Comedy") >= 0 && (it.g || []).indexOf("Animation") < 0;
   }
 
   // {pct, why}  why: the strongest reason, for the card
@@ -118,7 +124,7 @@
     });
     var confidence = Math.min(1, prof.n / 25);
     var raw = content * 1.15 + Math.max(-2.5, Math.min(3, link * 0.45)) + quality(it) * 0.9 * (prof.q || 1) + consensus(it) +
-      (prof.bb ? prof.bb * blockbuster(it) : 0) + (it.fl ? prof.fl : 0) + (it.fd ? prof.fd : 0) + prof.lift + (prof.proc && procedural(it) ? prof.proc : 0);
+      (prof.bb ? prof.bb * blockbuster(it) : 0) + (it.fl ? prof.fl : 0) + (it.fd ? prof.fd : 0) + prof.lift + (prof.proc && procedural(it) ? prof.proc : 0) + (prof.netcom && netComedy(it) ? prof.netcom : 0);
     var pct = Math.round(50 + 47 * Math.tanh((raw - 1.2) / SPREAD));
     var why = "";
     if (linkBest && byKey[linkBest.k]) why = (linkBest.v >= 2 ? "because you loved " : "because you liked ") + byKey[linkBest.k].t;

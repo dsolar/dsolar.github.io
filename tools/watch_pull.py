@@ -287,7 +287,8 @@ def taste():
         p = {"ratings": {}, "creators": {}, "keywords": {}, "genres": {}, "cast": {}, "writers": {}, "quality": mine.get("quality", both.get("quality", 1)),
              "blockbuster": mine.get("blockbuster", both.get("blockbuster", 0)),
              "femaleLead": mine.get("femaleLead", 0), "femaleDirector": mine.get("femaleDirector", 0), "lift": mine.get("lift", 0),
-             "procedural": mine.get("procedural", both.get("procedural", 0))}
+             "procedural": mine.get("procedural", both.get("procedural", 0)),
+             "networkComedy": mine.get("networkComedy", both.get("networkComedy", 0))}
         for block in (both, mine):                       # the person's own lines win over "both"
             for r in ("love", "like", "meh", "no", "hate", "seen"):
                 for t in block.get(r) or []:

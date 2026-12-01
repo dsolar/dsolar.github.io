@@ -106,6 +106,11 @@
     "tv",
     "Mindhunter",
     2017
+   ],
+   [
+    "movie",
+    "Interstellar",
+    2014
    ]
   ],
   "creators": {
@@ -116,7 +121,8 @@
    "Zach Cregger": 1.0,
    "Alfred Hitchcock": 1.4,
    "Sam Raimi": 1.0,
-   "Jordan Peele": 1.4
+   "Jordan Peele": 1.4,
+   "Christopher Guest": 1.0
   },
   "quality": 2.2,
   "keywords": {
@@ -146,6 +152,16 @@
     "movie",
     "Heathers",
     1989
+   ],
+   [
+    "movie",
+    "Ghostbusters",
+    1984
+   ],
+   [
+    "movie",
+    "Glass Onion: A Knives Out Mystery",
+    2022
    ]
   ],
   "genres": {
@@ -368,6 +384,11 @@
     "tv",
     "Ted Lasso",
     2020
+   ],
+   [
+    "tv",
+    "The Chair Company",
+    2025
    ]
   ],
   "meh": [
@@ -380,6 +401,16 @@
     "tv",
     "Silicon Valley",
     2014
+   ],
+   [
+    "tv",
+    "Schitt's Creek",
+    2015
+   ],
+   [
+    "tv",
+    "Modern Family",
+    2009
    ]
   ],
   "hate": [
@@ -389,7 +420,8 @@
     1999
    ]
   ],
-  "procedural": -1.6
+  "procedural": -3.4,
+  "networkComedy": -1.6
  },
  "david": {
   "love": [
@@ -702,6 +734,11 @@
     "tv",
     "Community",
     2009
+   ],
+   [
+    "movie",
+    "The Sting",
+    1973
    ]
   ],
   "creators": {
@@ -842,6 +879,16 @@
     "movie",
     "Clueless",
     1995
+   ],
+   [
+    "tv",
+    "Monty Python's Flying Circus",
+    1969
+   ],
+   [
+    "movie",
+    "The Nice Guys",
+    2016
    ]
   ],
   "keywords": {
@@ -1141,6 +1188,11 @@
     "tv",
     "Buffy the Vampire Slayer",
     1997
+   ],
+   [
+    "tv",
+    "New Girl",
+    2011
    ]
   ],
   "writers": {
@@ -1158,6 +1210,11 @@
     "movie",
     "A Clockwork Orange",
     1971
+   ],
+   [
+    "tv",
+    "Monty Python's Flying Circus",
+    1969
    ]
   ],
   "meh": [
