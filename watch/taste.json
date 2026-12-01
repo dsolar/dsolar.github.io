@@ -76,6 +76,21 @@
     "movie",
     "Spider-Man 2",
     2004
+   ],
+   [
+    "tv",
+    "The Leftovers",
+    2014
+   ],
+   [
+    "tv",
+    "The Queen's Gambit",
+    2020
+   ],
+   [
+    "tv",
+    "The Pitt",
+    2025
    ]
   ],
   "creators": {
@@ -328,6 +343,18 @@
     "movie",
     "Star Wars: Episode II - Attack of the Clones",
     2002
+   ],
+   [
+    "tv",
+    "Ted Lasso",
+    2020
+   ]
+  ],
+  "meh": [
+   [
+    "tv",
+    "Barry",
+    2018
    ]
   ]
  },
@@ -606,6 +633,21 @@
     "movie",
     "Civil War",
     2024
+   ],
+   [
+    "tv",
+    "It's Always Sunny in Philadelphia",
+    2005
+   ],
+   [
+    "tv",
+    "Atlanta",
+    2016
+   ],
+   [
+    "tv",
+    "Firefly",
+    2002
    ]
   ],
   "keywords": {
@@ -757,7 +799,21 @@
   ],
   "writers": {
    "Stephen King": 1.2
-  }
+  },
+  "no": [
+   [
+    "tv",
+    "It's Always Sunny in Philadelphia",
+    2005
+   ]
+  ],
+  "meh": [
+   [
+    "tv",
+    "Atlanta",
+    2016
+   ]
+  ]
  },
  "kids": {
   "love": [
