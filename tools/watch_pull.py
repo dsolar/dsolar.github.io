@@ -245,7 +245,7 @@ def taste():
     out, wanted = {}, []
     for person in ("david", "natalie"):
         mine, both = src.get(person) or {}, src.get("both") or {}
-        p = {"ratings": {}, "creators": {}, "keywords": {}, "quality": mine.get("quality", both.get("quality", 1))}
+        p = {"ratings": {}, "creators": {}, "keywords": {}, "genres": {}, "quality": mine.get("quality", both.get("quality", 1))}
         for block in (both, mine):                       # the person's own lines win over "both"
             for r in ("love", "like", "no"):
                 for t in block.get(r) or []:
@@ -255,6 +255,7 @@ def taste():
                         p["ratings"][("m" if got[0] == "movie" else "t") + str(got[1])] = r
             p["creators"].update(block.get("creators") or {})
             p["keywords"].update(block.get("keywords") or {})
+            p["genres"].update(block.get("genres") or {})
         out[person] = p
     return wanted, out
 
