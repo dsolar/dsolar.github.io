@@ -825,9 +825,9 @@
     else if (b.hasAttribute("data-all")) { prefs.all = !prefs.all; }
     else if (b.hasAttribute("data-more")) { shown += 30; }
     else if (b.hasAttribute("data-morerows")) { moreRows = true; }
-    if (d.tab && query) { query = ""; if (qBox) qBox.value = ""; }
     else if (b.hasAttribute("data-signin")) { window.DSAccount && window.DSAccount.openSignIn(); return; }
     else return;
+    if (d.tab && query) { query = ""; if (qBox) qBox.value = ""; }
     savePrefs(); draw();
   });
   document.addEventListener("keydown", function (e) {
