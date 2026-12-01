@@ -378,6 +378,38 @@ def add_scores(items):
             it["im"], it["iv"] = got[it["imdb"]]
     print(f"IMDb ratings: {sum(1 for it in items if it.get('im'))} of {len(items)}")
 
+    # Rotten Tomatoes from Wikidata (free, no key): the Tomatometer is a "review score" (P444) given by Rotten Tomatoes
+    # (P447 = Q105584), looked up by IMDb ID (P345)
+    rt = {}
+    imdb_ids = sorted(ids)
+    for i in range(0, len(imdb_ids), 250):
+        chunk = imdb_ids[i:i + 250]
+        q = ("SELECT ?imdb ?score ?method WHERE { VALUES ?imdb { " + " ".join('"%s"' % x for x in chunk) + " } "
+             "?f wdt:P345 ?imdb . ?f p:P444 ?st . ?st ps:P444 ?score ; pq:P447 wd:Q105584 . OPTIONAL { ?st pq:P459 ?method } }")
+        try:
+            req = urllib.request.Request("https://query.wikidata.org/sparql", data=urllib.parse.urlencode({"query": q, "format": "json"}).encode(),
+                                         headers={"User-Agent": "davidsolar.dev what-to-watch (personal, non-commercial)", "Accept": "application/sparql-results+json"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                rows = json.loads(r.read().decode("utf-8"))["results"]["bindings"]
+        except Exception as e:
+            print("  Wikidata batch failed:", str(e)[:100], file=sys.stderr)
+            time.sleep(3)
+            continue
+        for b in rows:
+            m = re.match(r"\s*(\d{1,3})\s*%", b["score"]["value"])
+            if not m:
+                continue
+            method = b.get("method", {}).get("value", "")
+            if "Q108403540" in method:          # audience score: skip, we want the critics' Tomatometer
+                continue
+            iid = b["imdb"]["value"]
+            rt.setdefault(iid, []).append(int(m.group(1)))
+        time.sleep(1)
+    for it in items:
+        if it.get("imdb") in rt:
+            it["rt"] = rt[it["imdb"]][-1]
+    print(f"Rotten Tomatoes (Wikidata): {sum(1 for it in items if it.get('rt') is not None)} of {len(items)}")
+
     cache = load("omdb.json", {})
     if OMDB:
         today = str(TODAY)
