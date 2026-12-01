@@ -181,7 +181,7 @@ def compact(kind, d, pmap):
     svc = sorted({pmap[p["provider_id"]] for p in us.get("flatrate", []) if p["provider_id"] in pmap})
     recs = [("m" if (r.get("media_type") or kind) == "movie" else "t") + str(r["id"]) for r in (d.get("recommendations") or {}).get("results", [])[:12]]
     item = {
-        "k": k, "t": title, "y": date[:4], "rd": date, "p": d.get("poster_path") or "",
+        "k": k, "t": title, "y": date[:4], "rd": date, "p": d.get("poster_path") or "", "bd": d.get("backdrop_path") or "",
         "o": (d.get("overview") or "")[:260], "g": genres(kind, d), "kw": [x["name"] for x in kws[:12]],
         "cr": makers, "wr": writers, "cert": cert, "ca": [c["name"] for c in credits.get("cast", [])[:6]], "len": length, "min": mins,
         "va": round(d.get("vote_average") or 0, 1), "vc": d.get("vote_count") or 0, "s": svc, "r": recs,

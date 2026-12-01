@@ -63,15 +63,16 @@
     return (scored[it.k] = { d: d.pct, n: n.pct, both: both, why: why, lean: S.lean(d.pct, n.pct, ["David", "Natalie"]),
       kids: kd.pct, kwhy: kd.why, fam: Math.round(0.6 * kd.pct + 0.4 * both) });
   }
-  function pick(sc) { return prefs.who === "both" ? sc.both : sc[prefs.who.charAt(0)]; }
+  function pick(sc) { return prefs.who === "both" ? sc.both : prefs.who === "family" ? sc.fam : sc[prefs.who.charAt(0)]; }
+  var FAM = function () { return prefs.who === "family"; };
 
   function mark(person, k) { return (ratings[person] || {})[k] || (taste && taste[person] && taste[person].ratings[k]) || ""; }
   // out of the lists: anything either person in view has seen (or passed on). New seasons and live airings of shows
   // you've seen still count, but only in their own rows (opt.again).
   function hidden(it, opt) {
-    var people = prefs.who === "both" ? ["david", "natalie"] : [prefs.who];
+    var people = prefs.who === "both" ? ["david", "natalie"] : FAM() ? ["kids"] : [prefs.who];
     var keys = [it.k].concat(it.twin ? [it.twin] : []);
-    var nope = people.some(function (p) { return keys.some(function (k) { return mark(p, k) === "down"; }); });
+    var nope = (FAM() ? ["david", "natalie", "kids"] : people).some(function (p) { return keys.some(function (k) { return mark(p, k) === "down"; }); });
     if (nope) return true;
     if (it.twin || (opt && opt.again)) return false;
     return people.some(function (p) { return S.SEEN[mark(p, it.k)]; });
@@ -164,6 +165,7 @@
   // the poster card: tap anywhere to open the detail sheet
   function card(it, opts) {
     opts = opts || {};
+    if (FAM() && opts.fam == null) opts.fam = true;
     var sc = score(it), v = opts.fam ? sc.fam : pick(sc);
     var lean = opts.fam ? "" : sc.lean ? '<span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "";
     return '<article class="w-card' + (opts.big ? " big" : "") + '" data-open="' + it.k + '" tabindex="0" role="button" aria-label="' + esc(it.t) + '">' +
@@ -197,6 +199,7 @@
     return cat.items.filter(function (it) {
       var k = it.k.charAt(0);
       if ((kind && k !== kind) || hidden(it, opt)) return false;
+      if (FAM() && !familyOk(it)) return false;
       if (!(it.s || []).some(function (c) { return on.indexOf(c) >= 0; })) return false;
       if (!opt.loose) {
         if (prefs.fresh && !isNew(it) && !newSeason(it)) return false;
@@ -223,27 +226,55 @@
       "</div></div>";
   }
 
+  var IMG_WIDE = "https://image.tmdb.org/t/p/w1280";
+  // the #1 pick, as a wide banner with the title's backdrop art
+  function banner(it) {
+    var sc = score(it), v = pick(sc), fam = FAM();
+    var who = fam ? "Tonight's family pick" : prefs.who === "both" ? "Tonight's pick for the two of you" : "Tonight's pick for " + NAMES[prefs.who];
+    var art = it.bd ? IMG_WIDE + it.bd : it.p ? IMG_BIG + it.p : "";
+    var why = fam ? sc.kwhy : sc.why;
+    return '<article class="w-banner" data-open="' + it.k + '" role="button" tabindex="0">' +
+      (art ? '<img class="w-banner-art' + (it.bd ? "" : " blur") + '" alt="" src="' + esc(art) + '">' : "") +
+      '<div class="w-banner-in"><p class="w-banner-k">' + who + "</p><h2>" + esc(it.t) + "</h2>" +
+      '<p class="w-banner-sub">' + esc([it.y, it.len, it.cert].filter(Boolean).join(" · ")) + "</p>" + scoresLine(it) +
+      '<div class="w-banner-score"><span class="w-pct ' + tier(v) + '">' + v + "</span>" +
+        (fam ? '<p class="w-bars"><span class="b-k">Kids ' + sc.kids + '</span><span class="b-y">You two ' + sc.both + "</span></p>" : bars(sc)) + "</div>" +
+      (why ? '<p class="w-banner-why">Why: ' + esc(why) + "</p>" : "") +
+      (it.o ? '<p class="w-banner-o">' + esc(it.o) + "</p>" : "") +
+      '<div class="w-svcs">' + svcBadges(it, 4) + "</div></div></article>";
+  }
+
   function drawTop() {
-    var kind = prefs.kind;
+    var kind = prefs.kind, fam = FAM();
     var list = dedupe(pool(kind).sort(by(function (it) { return pick(score(it)); })));
     var used = {};
-    var hero = list.slice(0, 4); hero.forEach(function (it) { used[it.k] = 1; });
-    var rest = list.filter(function (it) { return !used[it.k]; });
-    var h = '<div class="w-kind w-chips">' + [["", "Movies & TV"], ["m", "Movies"], ["t", "TV"]].map(function (x) {
-      return '<button type="button" data-kind="' + x[0] + '" aria-pressed="' + (kind === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
-    if (!hero.length) return h + '<p class="w-empty">Nothing left on your services at the moment. Rate more, or loosen the filters.</p>';
-    h += '<h2 class="w-sec">' + (prefs.who === "both" ? "Best bets for the two of you" : "Best bets for " + NAMES[prefs.who]) + "</h2>";
-    h += '<div class="w-hero">' + hero.map(function (it) { return card(it, { big: true }); }).join("") + "</div>";
-    var page = rest.slice(0, shown - 4);
+    var h = '<div class="w-ctl"><div class="w-kind w-chips">' + [["", "Movies & TV"], ["m", "Movies"], ["t", "TV"]].map(function (x) {
+      return '<button type="button" data-kind="' + x[0] + '" aria-pressed="' + (kind === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
+      (fam ? '<div class="w-filt"><label><input type="checkbox" data-f="pg13"' + (prefs.pg13 ? " checked" : "") + "> Include PG-13</label></div>" : "") + "</div>";
+    if (fam) {
+      var n = Object.keys(eff("kids")).length;
+      if (n < 8) h += '<div class="w-note">The kids\' profile only has ' + n + " rating" + (n === 1 ? "" : "s") + ". Open anything they've seen and use the Kids row, and these picks get much better.</div>";
+    }
+    if (!list.length) return h + '<p class="w-empty">Nothing left on your services at the moment. Rate more, or loosen the filters.</p>';
+    h += banner(list[0]); used[list[0].k] = 1;
+    var page = list.slice(1, shown);
     page.forEach(function (it) { used[it.k] = 1; });
+    h += '<h2 class="w-sec">' + (fam ? "Family night" : "More top picks") + " <small>" +
+      (fam ? "rated G, PG, TV-Y7, TV-G or TV-PG" + (prefs.pg13 ? ", plus PG-13" : "") + "; 60% kids, 40% you two" : "best match first") + "</small></h2>";
     h += grid(page);
-    if (rest.length > page.length) h += '<button type="button" class="w-more" data-more>More picks</button>';
-    // the nights on your own, then new seasons, then what's new
+    if (list.length > shown) h += '<button type="button" class="w-more" data-more>More picks</button>';
     if (prefs.who === "both") {
       var loose = pool(kind, { loose: true }).filter(function (it) { return !used[it.k]; });
       var dav = loose.filter(function (it) { var s = score(it); return s.d - s.n >= 12; }).sort(by(function (it) { return score(it).d; })).slice(0, 12);
       var nat = loose.filter(function (it) { var s = score(it); return s.n - s.d >= 12; }).sort(by(function (it) { return score(it).n; })).slice(0, 12);
       h += row("Leans David", "for a night on your own", dav) + row("Leans Natalie", "for a night on her own", nat);
+    }
+    if (fam) {
+      var on = chosen();
+      var again = cat.items.filter(function (it) { var m = mark("kids", it.k); return (m === "love" || m === "like") && familyOk(it) && (it.s || []).some(function (c) { return on.indexOf(c) >= 0; }); })
+        .sort(by(function (it) { return score(it).fam; }));
+      h += row("The kids' favorites", "for a rewatch", again.slice(0, 12));
+      return h;
     }
     var seasons = pool("t", { loose: true, again: true }).filter(function (it) {
       return newSeason(it) && !used[it.k] && ["david", "natalie"].some(function (p) { var m = mark(p, it.k); return m === "love" || m === "like" || m === "up"; });
@@ -259,23 +290,6 @@
     return filters(kind) + '<h2 class="w-sec">' + list.length + " " + (kind === "m" ? "movies" : "shows") + " <small>best match first</small></h2>" +
       (list.length ? grid(list.slice(0, shown)) : '<p class="w-empty">Nothing matches those filters.</p>') +
       (list.length > shown ? '<button type="button" class="w-more" data-more>Show more</button>' : "");
-  }
-
-  function drawFamily() {
-    var on = chosen();
-    var kidsSeen = function (it) { var m = mark("kids", it.k); return S.SEEN[m] || m === "down"; };
-    var all = cat.items.filter(function (it) { return familyOk(it) && (it.s || []).some(function (c) { return on.indexOf(c) >= 0; }); });
-    var fresh = dedupe(all.filter(function (it) { return !kidsSeen(it) && ["david", "natalie"].every(function (p) { return mark(p, it.k) !== "down"; }); })
-      .sort(by(function (it) { return score(it).fam; })));
-    var again = all.filter(function (it) { var m = mark("kids", it.k); return m === "love" || m === "like"; }).sort(by(function (it) { return score(it).fam; }));
-    var n = Object.keys(eff("kids")).length;
-    return '<div class="w-ctl"><div class="w-chips"><button type="button" data-kind="m" aria-pressed="' + (prefs.kind === "m") + '">Movies</button><button type="button" data-kind="t" aria-pressed="' + (prefs.kind === "t") + '">TV</button><button type="button" data-kind="" aria-pressed="' + (!prefs.kind) + '">Both</button></div>' +
-      '<div class="w-filt"><label><input type="checkbox" data-f="pg13"' + (prefs.pg13 ? " checked" : "") + "> Include PG-13</label></div></div>" +
-      (n < 8 ? '<div class="w-note">The kids\' profile only has ' + n + " rating" + (n === 1 ? "" : "s") + ". Open anything they've seen and use the Kids row, and these picks get much better.</div>" : "") +
-      '<h2 class="w-sec">Family night <small>rated G, PG, TV-Y7, TV-G or TV-PG' + (prefs.pg13 ? ", plus PG-13" : "") + "; scored 60% kids, 40% you two</small></h2>" +
-      grid(fresh.filter(function (it) { return !prefs.kind || it.k.charAt(0) === prefs.kind; }).slice(0, shown), { fam: true }) +
-      (fresh.length > shown ? '<button type="button" class="w-more" data-more>More</button>' : "") +
-      row("The kids' favorites", "for a rewatch", again.slice(0, 12), { fam: true });
   }
 
   function drawWatchlist() {
@@ -374,7 +388,7 @@
     document.querySelectorAll(".w-tabs [data-tab]").forEach(function (b) { b.setAttribute("aria-current", b.dataset.tab === prefs.tab ? "page" : "false"); });
     if (!cat) { view.innerHTML = '<p class="w-empty">The streaming catalog hasn\'t been pulled yet.</p>' + (live ? drawLive() : ""); return; }
     var body = prefs.tab === "top" ? drawTop() : prefs.tab === "movie" ? drawBrowse("m") : prefs.tab === "tv" ? drawBrowse("t") : prefs.tab === "live" ? drawLive()
-      : prefs.tab === "family" ? drawFamily() : prefs.tab === "list" ? drawWatchlist() : prefs.tab === "worth" ? drawWorth() : drawStarter();
+      : prefs.tab === "list" ? drawWatchlist() : prefs.tab === "worth" ? drawWorth() : drawStarter();
     view.innerHTML = notice() + body;
     var u = document.getElementById("w-updated");
     if (u) u.textContent = "Streaming catalog updated " + new Date(cat.updated + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ". " + cat.items.length + " titles.";
@@ -389,7 +403,7 @@
     if (b.hasAttribute("data-close")) { sheet.close(); return; }
     if (d.rater) { prefs.rater = d.rater; }
     else if (d.who) { prefs.who = d.who; scored = {}; }
-    else if (d.tab) { prefs.tab = d.tab; shown = 30; window.scrollTo(0, 0); }
+    else if (d.tab) { prefs.tab = d.tab === "family" ? "top" : d.tab; shown = 30; window.scrollTo(0, 0); }
     else if (d.kind != null) { prefs.kind = d.kind; shown = 30; }
     else if (d.svc) { var on = chosen(), i = on.indexOf(d.svc); if (i >= 0) on.splice(i, 1); else on.push(d.svc); prefs.svc = on.length ? on : null; shown = 30; }
     else if (d.day != null) { prefs.day = +d.day; }
