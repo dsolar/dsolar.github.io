@@ -883,7 +883,7 @@ table.tfeed tr.stale td{color:var(--red)}
 .sd .was{background:var(--rule)}
 .sd-v{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
 .sd-v em{font-style:normal;font-size:12px;font-weight:700;color:var(--faint);min-width:26px;text-align:right}
-.sd-v em.up{color:var(--up,#1a7f37)} .sd-v em.dn{color:var(--down,#c62828)}
+/* a change in mix is neither good nor bad, so no green or red */
 .sd-fg{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;display:grid}
 .sd-fg small{font-size:11px;color:var(--faint)}
 @media (max-width:520px){.sd-row{grid-template-columns:96px 1fr 64px 50px;gap:6px}.sd-z{font-size:12px;white-space:normal}}
