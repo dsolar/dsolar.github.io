@@ -3141,6 +3141,12 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
   .fk-mast.inline .ds-prod a{padding:7px 8px}
   .fk-mast.inline .mast-nav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
   .fk-mast.inline .mast-nav::after{content:"";flex:0 0 28px}
+  /* everything on the top line stays on it: New mock becomes a + (its words stay for screen readers) */
+  .fk-mast.inline .wrap{flex-wrap:wrap}
+  .fk-mast.inline .fk-who{flex-wrap:nowrap}
+  .fk-mast.inline .fk-who [data-act="new"]{position:relative;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;font-size:0;color:transparent}
+  .fk-mast.inline .fk-who [data-act="new"]::before{content:"+";position:absolute;inset:0;display:grid;place-items:center;font:700 22px/1 var(--f);color:#F2F5F8}
+  .fk-mast.inline .ds-acct-btn:not(.out){min-height:34px;padding:2px;gap:0}
 }
 /* narrow phones: Sign in becomes a person icon (its words stay for screen readers) */
 @media (max-width:400px){
@@ -3882,4 +3888,13 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
   #fk-players table td.nm{min-width:122px;width:122px;max-width:122px}
   #fk-players table td.nm .pn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #fk-players table th:first-child,#fk-players table th:nth-child(2){background:var(--surface-2);z-index:5}
+}
+/* narrow phones (under 380px): the top line tightens so it still fits on one line */
+@media (max-width:380px){
+  .fk-mast.inline .wrap{gap:4px;padding-left:10px;padding-right:10px}
+  .fk-mast.inline .fk-who{gap:4px}
+  .fk-mast.inline [data-act="theme"],.fk-mast.inline .fk-who [data-act="new"],.fk-mast.inline .ds-acct-btn.out{width:30px;min-width:30px;height:30px;min-height:30px}
+  .fk-mast.inline .fk-find input{width:30px;height:30px;min-height:30px;padding-left:26px}
+  .fk-mast.inline .ds-prod a{padding:6px 6px;font-size:11.5px}
+  .fk-mast.inline .ds-acct-btn:not(.out) .ds-acct-av{width:26px;height:26px;font-size:11px}
 }
