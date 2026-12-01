@@ -803,6 +803,80 @@
   const myTb = (b) => { const k = (b.picks || []).find((x) => x.user === me(b) && x.slot === "tb"); return k ? k.team : ""; };
   const dayOf = (t) => new Date(t).toLocaleDateString("en-US", Object.assign({ weekday: "short", month: "short", day: "numeric" }, ET));
   const ord = (n) => { const v = n % 100; return n + (v >= 11 && v <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); };
+  // ---------- saving as you go ----------
+  // a picks screen calls queue() on every change; the save goes out a moment later (taps close together go as one),
+  // and whatever's waiting goes out when you leave the page. The status line is any [data-savestate] on the page.
+  function autosaver(send) {
+    let timer = null, busy = false;
+    const html = () => ({ dirty: "Saving...", saving: "Saving...", saved: "Saved", bad: esc(st.saveWhy || "Fix the numbers to save"), error: `<button type="button" class="btn sm" data-saveretry>Didn't save. Try again</button>` })[st.saveState] || "Picks save as you go";
+    const paint = () => document.querySelectorAll("[data-savestate]").forEach((el) => { el.innerHTML = html(); el.dataset.savestate = st.saveState || ""; });
+    async function flush() {
+      clearTimeout(timer); timer = null;
+      if (busy) { timer = setTimeout(flush, 300); return; }
+      busy = true; st.saveState = "saving"; paint();
+      try { const r = await send(); st.saveState = r === false ? "bad" : timer ? "dirty" : "saved"; }
+      catch (e) { st.saveState = "error"; st.msg = e.message; }
+      busy = false; paint();
+    }
+    const queue = () => { st.saveState = "dirty"; clearTimeout(timer); timer = setTimeout(flush, 650); paint(); };
+    const pending = () => !!timer;
+    window.addEventListener("pagehide", () => { if (timer) flush(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden && timer) flush(); });
+    return { queue, flush, paint, html, pending };
+  }
+  // the board in hand takes a saved set of my picks, so counts and standings agree without a reload
+  const keepMine = (b, test, rows) => { const uid = me(b); b.picks = (b.picks || []).filter((k) => !(k.user === uid && test(k.slot))).concat(rows.map((x) => Object.assign({ user: uid }, x))); };
+  const bowlSave = autosaver(async () => {
+    const b = st.board; if (!b || !b.ok || !st.bd) return;
+    const chk = P.bowlsCheck(st.bd, (b.games || []).length);
+    if (!chk.ok) { st.saveWhy = chk.why; return false; }
+    const picks = Object.entries(st.bd).filter(([, k]) => k.team || k.pts).map(([game, k]) => ({ game, team: k.team || "", pts: k.pts || null }));
+    const tb = st.btb === "" || st.btb == null || isNaN(+st.btb) ? null : +st.btb;
+    ok(await srpc("mm_save_bowls", { p_pool: st.code, p_picks: picks, p_tb: tb }));
+    keepMine(b, (s) => s[0] === "g" || s === "tb", picks.map((x) => ({ slot: "g" + x.game, team: x.team, pts: x.pts })).concat(tb == null ? [] : [{ slot: "tb", team: String(tb), pts: null }]));
+  });
+
+  // game day: what's on now, the next kickoff, and how your picks went today
+  function bowlDay(b, B) {
+    const games = b.games || [], now = Date.now(), uid = me(b);
+    const today = dayOf(now), mine = (g) => (b.picks || []).find((k) => k.user === uid && k.slot === "g" + g.id) || {};
+    const live = games.filter((g) => g.a && g.b && Date.parse(g.kickoff) <= now && !g.final);
+    const todays = games.filter((g) => dayOf(g.kickoff) === today);
+    const next = games.filter((g) => g.a && g.b && Date.parse(g.kickoff) > now).sort((x, y) => Date.parse(x.kickoff) - Date.parse(y.kickoff))[0];
+    const last = games.filter((g) => g.final).sort((x, y) => Date.parse(y.kickoff) - Date.parse(x.kickoff))[0];
+    if (!live.length && !todays.length && !(last && now - Date.parse(last.kickoff) < 30 * 3600e3)) return "";
+    const nm = (t, full) => cfbName(t, full);
+    const liveRow = (g) => { const k = mine(g), lead = (g.ap || 0) === (g.bp || 0) ? null : (g.ap || 0) > (g.bp || 0) ? g.a : g.b, ahead = k.team && lead ? (lead === k.team ? " up" : " down") : "";
+      return `<li class="bw-lg${ahead}"><span class="bw-lg-n">${esc(g.label.replace(/ Presented by .*| Game$/, ""))}</span><span class="bw-lg-s">${nm(g.a, g.an)} <b>${g.ap || 0}</b>, ${nm(g.b, g.bn)} <b>${g.bp || 0}</b></span><small class="ps">${k.team ? `Your pick: ${nm(k.team)}${k.pts ? ` for ${k.pts}` : ""}` : "No pick"}</small></li>`; };
+    const doneToday = todays.filter((g) => g.final), right = doneToday.filter((g) => mine(g).team && g.w === mine(g).team);
+    const gained = right.reduce((t, g) => t + (+mine(g).pts || 0), 0);
+    const row = B.rows.find((r) => r.me);
+    const cells = [];
+    if (live.length) cells.push(`<div class="bw-lv-c bw-lv-live"><span class="bw-kick"><i class="bw-dot"></i>Live now</span><ul>${live.map(liveRow).join("")}</ul></div>`);
+    if (next) { const k = mine(next); cells.push(`<div class="bw-lv-c"><span class="bw-kick">Next kickoff</span><b class="bw-lv-big">${esc(next.label.replace(/ Presented by .*| Game$/, ""))}</b><small class="ps">${esc(tipTime(next.kickoff))}. ${nm(next.a, next.an)} vs. ${nm(next.b, next.bn)}. ${k.team ? `Your pick: <b>${nm(k.team)}</b>${k.pts ? ` for ${k.pts}` : ""}` : Date.parse(next.kickoff) > now ? "You haven't picked it." : ""}</small></div>`); }
+    if (doneToday.length) cells.push(`<div class="bw-lv-c"><span class="bw-kick">Today so far</span><b class="bw-lv-big">${right.length} of ${doneToday.length} right, +${gained}</b><small class="ps">${row ? `${ord(row.place)} of ${B.rows.length} with ${row.points}` : ""}</small></div>`);
+    else if (last) { const k = mine(last); cells.push(`<div class="bw-lv-c"><span class="bw-kick">Last final</span><b class="bw-lv-big">${nm(last.w, last.w === last.a ? last.an : last.bn)} won</b><small class="ps">${esc(last.label.replace(/ Presented by .*| Game$/, ""))}, ${Math.max(last.ap || 0, last.bp || 0)}-${Math.min(last.ap || 0, last.bp || 0)}. ${k.team ? (k.team === last.w ? `You had it: +${k.pts || 0}` : "You missed it.") : ""}</small></div>`); }
+    return cells.length ? `<div class="card bw-live"><div class="bd">${cells.join("")}</div></div>` : "";
+  }
+  // one game at a time, in kickoff order: tap a team and the next open game comes up
+  function bowlStep(b, open, card) {
+    const need = open.filter((g) => g.a && g.b && Date.now() < Date.parse(g.kickoff));
+    if (!need.length) return "";
+    const okg = (g) => !!(st.bd[g.id] || {}).team;
+    if (st.bwStep == null) { const i = need.findIndex((g) => !okg(g)); st.bwStep = i < 0 ? need.length : i; }
+    st.bwStep = Math.max(0, Math.min(need.length, st.bwStep));
+    const dots = `<div class="bw-dots">${need.map((g, i) => `<button type="button" data-bwgo="${i}" class="${okg(g) ? "on" : ""}${i === st.bwStep ? " cur" : ""}" title="${esc(g.label)}" aria-label="${esc(g.label)}${okg(g) ? ", picked" : ""}"></button>`).join("")}</div>`;
+    if (st.bwStep >= need.length) {
+      const left = need.filter((g) => !okg(g)).length;
+      return `<div class="card bw-done"><div class="bd"><h2>${left ? `${left} ${left === 1 ? "game" : "games"} still open` : "Every open game is picked"}</h2><p class="ps">${left ? "Tap a dot to go back to one." : "It's saved. Numbers went by confidence; change any of them on the full list."}</p>${dots}
+        <div class="bw-step-nav"><button type="button" class="btn" data-bwmode="list">See the full list</button></div></div></div>`;
+    }
+    const g = need[st.bwStep];
+    return `<div class="bw-step"><div class="bw-step-top"><span class="bw-kick">${esc(dayOf(g.kickoff))}</span><span class="ps">${st.bwStep + 1} of ${need.length}</span></div>${dots}
+      <div class="pl-bowls">${card(g, { v: dayOf(g.kickoff) })}</div>
+      <div class="bw-step-nav"><button type="button" class="btn ghost" data-bwstep="-1"${st.bwStep ? "" : " disabled"}>Back</button><button type="button" class="btn" data-bwstep="1">${okg(g) ? "Next" : "Skip"}</button></div></div>`;
+  }
+
   function bowlPicks(b) {
     const games = b.games || [], n = games.length, now = Date.now();
     if (!n) return `<div class="card"><div class="bd ps">The bowl schedule isn't out yet.</div></div>`;
@@ -830,14 +904,18 @@
     const anyOpen = games.some(isOpen);
     const toPick = games.filter((g) => isOpen(g) && g.a && g.b && !(st.bd[g.id] || {}).team).length, later = games.filter((g) => isOpen(g) && !(g.a && g.b)).length;
     // 5: what the line next to Save says
-    const say = !chk.ok ? esc(chk.why) : dirty ? "Not saved yet." : !picked && !numbered ? "Tap a team to pick it." : "Saved.";
+    const toPickAny = games.some((g) => isOpen(g) && g.a && g.b);
+    if (!st.bwMode) { let m = null; try { m = localStorage.getItem("pl-bw-mode"); } catch (e) { /* private mode */ } st.bwMode = m || (window.innerWidth < 700 && toPick > 0 ? "step" : "list"); }
+    const mode = toPickAny ? st.bwMode : "list";
+    if (!chk.ok && st.saveState !== "bad") { st.saveState = "bad"; st.saveWhy = chk.why; }
     const place = row && (row.right || row.wrong) ? `<span><b>${row.points}</b> points, ${row.right}-${row.wrong}, ${ord(row.place)} of ${B.rows.length}</span>` : "";
     const bar = `<div class="card pl-bar pl-bbar"><div class="bd">
-      <div class="pl-bstat"><span><b>${picked}</b> of ${n} picked</span><span><b>${numbered}</b> of ${n} numbered</span>${place}</div>
+      <div class="bw-bar-top"><div class="pl-bstat"><span><b>${picked}</b> of ${n} picked</span><span><b>${numbered}</b> of ${n} numbered</span>${place}</div>
+      ${toPickAny ? `<div class="seg bw-mode" role="tablist" aria-label="How to pick"><button type="button" role="tab" data-bwmode="step" aria-selected="${mode === "step"}">One at a time</button><button type="button" role="tab" data-bwmode="list" aria-selected="${mode === "list"}">Full list</button></div>` : ""}</div>
       ${toPick ? `<p class="pl-bhint">Tap the team you think wins. Each pick gets a number right away, the biggest going to your surest picks; change any number with its menu.</p>` : ""}
       ${later ? `<p class="pl-bhint">${later} playoff ${later === 1 ? "game fills" : "games fill"} in as teams advance, and the biggest numbers are held for ${later === 1 ? "it" : "them"}. Come back to pick ${later === 1 ? "it" : "them"} then; ${st.remind ? "you'll get an email about 3 hours before each one is due" : `<a href="#" data-bremind>email me before they're due</a>`}.</p>` : ""}
       ${anyOpen ? `<label class="pl-tb">Title game total points<input type="number" inputmode="numeric" min="0" max="200" data-btb value="${esc(st.btb || "")}" placeholder="e.g. 48"${tbLocked ? " disabled" : ""}></label>
-      <div class="pl-save">${toPick ? `<button type="button" class="btn sm" data-bfav title="Pick the team the college hub favors in every game you haven't picked">Pick the favorites</button>` : ""}<button type="button" class="btn sm" data-bauto title="Give the biggest numbers to your surest picks">Number by confidence</button><span class="ps">${say}</span><button type="button" class="btn go" data-bsave${chk.ok && dirty ? "" : " disabled"}>Save picks</button></div>` : `<p class="pl-bhint">Every game has kicked off, so picks are locked.${st.btb ? ` Your title game guess: <b>${esc(st.btb)}</b> points.` : ""}</p>`}</div></div>`;
+      <div class="pl-save">${toPick ? `<button type="button" class="btn sm" data-bfav title="Pick the team the college hub favors in every game you haven't picked">Pick the favorites</button>` : ""}<button type="button" class="btn sm" data-bauto title="Give the biggest numbers to your surest picks">Number by confidence</button><span class="ps pl-savest" data-savestate="${esc(st.saveState || "")}" role="status">${bowlSave.html()}</span></div>` : `<p class="pl-bhint">Every game has kicked off, so picks are locked.${st.btb ? ` Your title game guess: <b>${esc(st.btb)}</b> points.` : ""}</p>`}</div></div>`;
     const card = (g, lastDay) => {
       const k = st.bd[g.id] || {}, locked = !isOpen(g), d = dayOf(g.kickoff);
       const head = d !== lastDay.v ? `<h3 class="pl-bday">${esc(d)}</h3>` : ""; lastDay.v = d;
@@ -858,8 +936,8 @@
     const doneRows = done.map((g) => card(g, dd)).join(""), openRows = open.map((g) => card(g, od)).join("");
     const fold = done.length && open.length ? `<details class="pl-bdone"${st.bshowDone ? " open" : ""}><summary><b>${done.length} ${done.length === 1 ? "game" : "games"} finished</b>${row ? `<span>${row.right}-${row.wrong}, ${row.points} points</span>` : ""}<em>Show</em></summary>${doneRows}</details>` : doneRows;
     // with 40-odd games to go through, a save button follows you down the list once there's something to save
-    const float = chk.ok && dirty ? `<div class="pl-float"><span>${picked} picked, ${numbered} numbered</span><button type="button" class="btn go" data-bsave>Save picks</button></div>` : "";
-    return bowlWin(b, B) + bar + `<div class="pl-bowls">${fold}${openRows}</div><p class="ps">Chances come from the college football hub's ratings. Picking a number that's taken swaps it with that game.</p>` + float;
+    if (mode === "step") { const stp = bowlStep(b, open, card); if (stp) return bowlWin(b, B) + bowlDay(b, B) + bar + stp; }
+    return bowlWin(b, B) + bowlDay(b, B) + bar + `<div class="pl-bowls">${fold}${openRows}</div><p class="ps">Chances come from the college football hub's ratings. Picking a number that's taken swaps it with that game.</p>`;
   }
   // "Nick wins Bowl Season with 721 points": once every game is final
   function bowlWin(b, B) {
@@ -870,7 +948,7 @@
   }
   function bowlTable(b) {
     const B = P.bowls(b, Date.now()), tbOpen = b.lock && Date.now() >= Date.parse(b.lock);
-    return bowlWin(b, B) + standTop(B.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Right and wrong picks">W-L</th><th class="r" title="Points still possible">Max</th><th class="r pl-hide-s" title="Title game total points guess">TB</th></tr></thead><tbody>
+    return bowlWin(b, B) + bowlDay(b, B) + standTop(B.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Right and wrong picks">W-L</th><th class="r" title="Points still possible">Max</th><th class="r pl-hide-s" title="Title game total points guess">TB</th></tr></thead><tbody>
       ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm">${who(r)}${r.hidden ? "" : !r.picked ? `<small class="ps"> no picks yet</small>` : r.picked < B.n ? `<small class="ps"> ${r.picked} of ${B.n} picked</small>` : ""}</td>${ptsCell(r.points, B.rows, "points", r.place)}<td class="r num ps">${r.right}-${r.wrong}</td><td class="r num ps">${r.max}</td><td class="r num ps pl-hide-s">${tbOpen || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
       </tbody></table></div></div><p class="ps">A right pick scores its confidence number. Max is what an entry could still reach. Everyone's pick shows at each game's kickoff.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</p>`;
   }
@@ -1868,7 +1946,7 @@
     draw();
   });
   app.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-plhide],[data-plpush],[data-tab],[data-inv],[data-day],[data-week],[data-pick],[data-unpick],[data-npick],[data-nunpick],[data-five],[data-save5],[data-copy],[data-make],[data-sport],[data-panel],[data-pp],[data-ppans],[data-ppsave],[data-osc],[data-oscans],[data-oscsave],[data-oscfav],[data-oscmode],[data-oscstep],[data-oscgo],[data-oscview],[data-oscjump],[data-oscretry],[data-mfr],[data-mfslot],[data-mfadd],[data-mfclear],[data-mfsave],[data-pedadd],[data-peddel],[data-pedsave],[data-bk],[data-bkreg],[data-bkfill],[data-bkclear],[data-bkview],[data-bksave],[data-bteam],[data-bauto],[data-bfav],[data-bremind],[data-bsave],[data-kb],[data-ksave],[data-ffr],[data-ffslot],[data-ffpick],[data-ffsave],[data-sq],[data-sqdraw],[data-invite],[data-gsel],[data-leave],[data-rm],[data-ffcard],[data-luview],[data-champrm],[data-xferb],[data-as],[data-asdone],[data-planall],[data-ffstat],[data-ffview],[data-ffcol],[data-ffback]");
+    const t = e.target.closest("[data-plhide],[data-plpush],[data-tab],[data-inv],[data-day],[data-week],[data-pick],[data-unpick],[data-npick],[data-nunpick],[data-five],[data-save5],[data-copy],[data-make],[data-sport],[data-panel],[data-pp],[data-ppans],[data-ppsave],[data-osc],[data-oscans],[data-oscsave],[data-oscfav],[data-oscmode],[data-oscstep],[data-oscgo],[data-oscview],[data-oscjump],[data-oscretry],[data-mfr],[data-mfslot],[data-mfadd],[data-mfclear],[data-mfsave],[data-pedadd],[data-peddel],[data-pedsave],[data-bk],[data-bkreg],[data-bkfill],[data-bkclear],[data-bkview],[data-bksave],[data-bteam],[data-bauto],[data-bfav],[data-bwmode],[data-bwstep],[data-bwgo],[data-saveretry],[data-bremind],[data-bsave],[data-kb],[data-ksave],[data-ffr],[data-ffslot],[data-ffpick],[data-ffsave],[data-sq],[data-sqdraw],[data-invite],[data-gsel],[data-leave],[data-rm],[data-ffcard],[data-luview],[data-champrm],[data-xferb],[data-as],[data-asdone],[data-planall],[data-ffstat],[data-ffview],[data-ffcol],[data-ffback]");
     if (!t || t.disabled) return;
     st.msg = "";
     if (t.hasAttribute("data-plpush")) {
@@ -1984,8 +2062,19 @@
     if (t.dataset.bkview != null) { st.bkView = t.dataset.bkview || null; st.tab = "picks"; await render(); window.scrollTo(0, 0); return; }
     if (t.dataset.bteam) {
       // 2: a tap picks the team and numbers it at once: every number not set by hand is given out again by confidence
-      const [gid, tm] = t.dataset.bteam.split("|"); const k = st.bd[gid] = st.bd[gid] || {}; k.team = k.team === tm ? "" : tm;
+      const [gid, tm] = t.dataset.bteam.split("|"); const k = st.bd[gid] = st.bd[gid] || {}; const fresh = k.team !== tm; k.team = k.team === tm ? "" : tm;
       st.bd = P.autoRank(st.board.games, st.bd, cfbProb, Date.now(), st.bhand || {}, true);
+      bowlSave.queue();
+      if (st.bwMode === "step" && fresh && document.querySelector(".bw-step")) {
+        draw(); clearTimeout(st.bwAdv);
+        st.bwAdv = setTimeout(() => {
+          const need = (st.board.games || []).filter((g) => g.a && g.b && Date.now() < Date.parse(g.kickoff) && !g.final);
+          const from = st.bwStep || 0; let nx = -1;
+          for (let i = 1; i <= need.length; i++) { const j = (from + i) % need.length; if (!(st.bd[need[j].id] || {}).team) { nx = j; break; } }
+          st.bwStep = nx < 0 ? need.length : nx; draw();
+        }, 380);
+        return;
+      }
       return draw();
     }
     if (t.hasAttribute("data-bfav")) {
@@ -1998,7 +2087,8 @@
         k.team = pa >= 0.5 ? g.a : g.b; n++;
       });
       st.bd = P.autoRank(st.board.games, st.bd, cfbProb, Date.now(), st.bhand || {}, true);
-      st.msg = n ? `Picked the favorite in ${n} ${n === 1 ? "game" : "games"} and numbered them. Change any you like, then save.` : "No open games left to fill in.";
+      st.msg = n ? `Picked the favorite in ${n} ${n === 1 ? "game" : "games"} and numbered them. Change any you like.` : "No open games left to fill in.";
+      if (n) bowlSave.queue(); st.bwStep = null;
       return draw();
     }
     if (t.hasAttribute("data-bremind")) {
@@ -2006,7 +2096,11 @@
       C.rpc("mm_remind_set", { p_pool: st.code, p_on: true }).then(ok).then(() => { st.remind = true; st.msg = "Reminders on. You'll get an email about 3 hours before a pick is due."; render(); }).catch((x) => { st.msg = x.message; render(); });
       return;
     }
-    if (t.hasAttribute("data-bauto")) { st.bhand = {}; st.bd = P.autoRank(st.board.games, st.bd, cfbProb); st.msg = "Numbered: your surest picks carry the most. Save to keep it."; return draw(); }
+    if (t.hasAttribute("data-bauto")) { st.bhand = {}; st.bd = P.autoRank(st.board.games, st.bd, cfbProb); st.msg = "Numbered: your surest picks carry the most."; bowlSave.queue(); return draw(); }
+    if (t.dataset.bwmode) { st.bwMode = t.dataset.bwmode; try { localStorage.setItem("pl-bw-mode", st.bwMode); } catch (x) { /* private mode */ } st.bwStep = null; return draw(); }
+    if (t.dataset.bwstep) { st.bwStep = Math.max(0, (st.bwStep || 0) + +t.dataset.bwstep); return draw(); }
+    if (t.dataset.bwgo != null) { st.bwStep = +t.dataset.bwgo; return draw(); }
+    if (t.hasAttribute("data-saveretry")) { if (st.board && st.board.pool.kind === "bowls") bowlSave.queue(); return; }
     if (t.dataset.ffr) { st.ffr = +t.dataset.ffr; st.ffl = null; st.ffshut = false; return draw(); }
     if (t.dataset.ffslot != null) { st.ffslot = t.dataset.ffslot && st.ffslot !== t.dataset.ffslot ? t.dataset.ffslot : null; if (!st.ffslot) st.ffshut = true; st.ffq = ""; return draw(); }
     if (t.dataset.ffpick != null) { st.ffl[st.ffslot] = t.dataset.ffpick || undefined; if (!t.dataset.ffpick) delete st.ffl[st.ffslot]; const nx = P.FF_SLOTS.find((x) => !st.ffl[x]);
@@ -2098,7 +2192,7 @@
       // a number already on another open game trades places with this one
       const gid = t.dataset.bpts, v = t.value ? +t.value : null, k = st.bd[gid] = st.bd[gid] || {}, old = k.pts || null;
       if (v) Object.entries(st.bd).forEach(([id, o]) => { if (id !== gid && o.pts === v) { const g = (st.board.games || []).find((x) => x.id === id); if (g && Date.now() < Date.parse(g.kickoff)) o.pts = old; } });
-      k.pts = v; st.msg = ""; (st.bhand = st.bhand || {})[gid] = !!v; draw();
+      k.pts = v; st.msg = ""; (st.bhand = st.bhand || {})[gid] = !!v; bowlSave.queue(); draw();
     }
   });
   app.addEventListener("toggle", (e) => { const c = e.target.classList; if (!c) return; if (c.contains("pl-bdone")) st.bshowDone = e.target.open; if (c.contains("pl-more")) st.moreOpen = e.target.open; }, true);
@@ -2117,7 +2211,7 @@
     if (t.dataset.pedl != null) { st.ped[+t.dataset.pedl].line = t.value === "" ? null : +t.value; return; }
     if (t.dataset.pedp != null) { st.ped[+t.dataset.pedp].pts = Math.max(1, Math.min(10, +t.value || 1)); return; }
     if (t.hasAttribute("data-bktb")) { st.bktb = t.value; const b = document.querySelector("[data-bksave]"); if (b) b.disabled = false; return; }
-    if (t.hasAttribute("data-btb")) { st.btb = t.value; const b = document.querySelector("[data-bsave]"); if (b) b.disabled = !P.bowlsCheck(st.bd, (st.board.games || []).length).ok; }
+    if (t.hasAttribute("data-btb")) { st.btb = t.value; bowlSave.queue(); }
     if (t.hasAttribute("data-ffq")) {
       // filter the player list in place, so typing keeps the keyboard up
       st.ffq = t.value; const q = t.value.toLowerCase();

@@ -1469,3 +1469,40 @@ html{overflow-x:clip}
 
 /* a season like 2025-26 stays on one line in a title */
 .pl-band .nw{white-space:nowrap}
+
+/* ---- bowls: saving as you go, one game at a time, the game-day card ---- */
+.bw-bar-top{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
+.bw-mode button{font:700 13px/1 var(--f-cond,"Barlow Condensed",inherit);letter-spacing:.03em;padding:8px 12px}
+.pl-savest{min-width:96px;text-align:right}
+.pl-savest[data-savestate="saved"]{color:var(--up,#10A36B);font-weight:700}
+.pl-savest[data-savestate="saved"]::before{content:"\2713  "}
+.pl-savest[data-savestate="bad"]{color:var(--loss,#c0392b);font-weight:700}
+.bw-kick{display:inline-flex;align-items:center;gap:6px;font:800 12px/1.1 var(--f-cond,"Barlow Condensed",inherit);letter-spacing:.14em;text-transform:uppercase;color:var(--bw-red,var(--muted))}
+.bw-step{max-width:760px;margin:14px auto 0}
+.bw-step-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.bw-dots{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 14px}
+.bw-dots button{width:12px;height:12px;padding:0;border-radius:50%;border:1.5px solid var(--line-2);background:transparent;cursor:pointer}
+.bw-dots button.on{background:var(--bw-red,#C8102E);border-color:var(--bw-red,#C8102E)}
+.bw-dots button.cur{box-shadow:0 0 0 3px rgba(200,16,46,.28);border-color:var(--ink)}
+.bw-step .pl-bday{display:none}
+.bw-step-nav{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
+.bw-step-nav .btn{min-width:110px}
+.bw-done{max-width:760px;margin:14px auto 0}
+.bw-done h2{margin:0 0 4px;font:800 26px/1.1 var(--f-cond,"Barlow Condensed",inherit)}
+.bw-done .bw-dots{margin-top:12px}
+.bw-done .bw-step-nav{justify-content:center}
+.bw-live{margin:0 0 14px;border-top:3px solid var(--bw-red,#C8102E)}
+.bw-live .bd{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px}
+.bw-lv-c{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bw-lv-live{grid-column:1/-1}
+.bw-lv-big{font:800 20px/1.15 var(--f-cond,"Barlow Condensed",inherit)}
+.bw-dot{width:8px;height:8px;border-radius:50%;background:#E5484D;box-shadow:0 0 0 0 rgba(229,72,77,.6);animation:bwPulse 1.6s infinite}
+@keyframes bwPulse{70%{box-shadow:0 0 0 8px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+.bw-live ul{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.bw-lg{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--line-2);border-radius:var(--r)}
+.bw-lg.up{border-left-color:var(--up,#10A36B)}
+.bw-lg.down{border-left-color:var(--loss,#c0392b)}
+.bw-lg-n{font-weight:800;font-size:13px}
+.bw-lg-s{font-size:14px}
+@media (max-width:640px){.bw-bar-top{flex-direction:column;align-items:stretch}.bw-mode{display:flex}.bw-mode button{flex:1}.pl-savest{text-align:left}}
+@media (prefers-reduced-motion:reduce){.bw-dot{animation:none}}

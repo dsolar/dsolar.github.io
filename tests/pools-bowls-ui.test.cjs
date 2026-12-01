@@ -61,7 +61,7 @@ test("a tap picks and numbers only that game; the favorites button fills the res
   try {
     const app = w.document.getElementById("app");
     const nums = () => [...app.querySelectorAll("select[data-bpts]")].map((s) => s.value);
-    assert.match(app.textContent, /Tap a team to pick it\./, "no 'Saved.' before any pick");
+    assert.match(app.textContent, /Picks save as you go/, "no 'Saved' before any pick");
     app.querySelector('[data-bteam="g1|A1"]').click(); await pause(20);
     assert.deepEqual(nums().filter(Boolean).length, 2, "the picked game gets a number, and the title game holds one");
     assert.equal(app.querySelector('select[data-bpts="g5"]').value, "6", "the title game, not set yet, holds the biggest");
@@ -200,6 +200,48 @@ test("standings: level on points but behind on the tiebreak reads Level, not Lea
   try {
     const rows = [...w.document.querySelectorAll(".pl-st tbody tr")].map((r) => [r.cells[0].textContent.trim(), /Mike/.test(r.textContent) ? "Mike" : "David", r.querySelector(".pl-pts b").textContent, r.querySelector(".pl-pts small").textContent]);
     assert.deepEqual(rows, [["1", "Mike", "3", "Leader"], ["2", "David", "3", "Level"]], "the title game totaled 48: Mike's 48 beats David's 60");
+    assert.deepEqual(errs, []);
+  } finally { w.close(); }
+});
+
+test("picks save themselves: taps close together go out as one save, and the board in hand keeps them", async () => {
+  const { w, errs } = await boot(Date.parse("2026-12-10T12:00:00Z"), null, true);
+  try {
+    const app = w.document.getElementById("app"), calls = [], rpc = w.FK.cloud.rpc;
+    w.FK.cloud.rpc = async (fn, a) => { calls.push([fn, a]); return fn === "mm_save_bowls" ? { ok: true, saved: a.p_picks.length } : rpc(fn, a); };
+    assert.ok(!app.querySelector("[data-bsave]"), "no Save button");
+    app.querySelector('[data-bteam="g1|A1"]').click(); await pause(20);
+    app.querySelector('[data-bteam="g2|B2"]').click(); await pause(900);
+    const saves = calls.filter((c) => c[0] === "mm_save_bowls");
+    assert.equal(saves.length, 1);
+    assert.equal(saves[0][1].p_picks.filter((x) => x.team).map((x) => x.team).sort().join(","), "A1,B2");
+    assert.match(app.querySelector("[data-savestate]").textContent, /Saved/);
+    assert.deepEqual(errs, []);
+  } finally { w.close(); }
+});
+
+test("one at a time: a tap moves to the next open game; the end has a summary", async () => {
+  const { w, errs } = await boot(Date.parse("2026-12-10T12:00:00Z"), null, true);
+  try {
+    const app = w.document.getElementById("app");
+    app.querySelector('[data-bwmode="step"]').click(); await pause(20);
+    assert.match(app.querySelector(".bw-step .pl-bowl").textContent, /Bowl 0/);
+    app.querySelector('.bw-step [data-bteam="g0|A0"]').click(); await pause(500);
+    assert.match(app.querySelector(".bw-step .pl-bowl").textContent, /Bowl 1/);
+    for (let i = 0; i < 4; i++) { const b = app.querySelector(".bw-step [data-bteam]:not([disabled])"); if (b) { b.click(); await pause(450); } }
+    assert.ok(app.querySelector(".bw-done"), "every open game picked: the summary");
+    assert.deepEqual(errs, []);
+  } finally { w.close(); }
+});
+
+test("game day: the live card shows the game on now with your pick, and the next kickoff", async () => {
+  const { w, errs } = await boot(Date.parse("2026-12-22T19:00:00Z"));
+  try {
+    const live = w.document.querySelector(".bw-live").textContent;
+    assert.match(live, /Live now/); assert.match(live, /Bowl 2/); assert.match(live, /Your pick/);
+    assert.match(live, /Next kickoff/); assert.match(live, /Bowl 3/);
+    w.document.querySelector('[data-tab="standings"]').click(); await pause(50);
+    assert.ok(w.document.querySelector(".bw-live"), "on Standings too");
     assert.deepEqual(errs, []);
   } finally { w.close(); }
 });
