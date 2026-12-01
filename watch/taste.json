@@ -141,7 +141,10 @@
    "costume drama": -0.8,
    "cooking": -0.3,
    "reality competition": -2.5,
-   "dating": -0.6
+   "dating": -0.6,
+   "heist": -0.6,
+   "bank robbery": -0.3,
+   "con artist": -0.3
   },
   "cast": {
    "Justin Timberlake": -1.2,
