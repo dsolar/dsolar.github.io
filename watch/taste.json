@@ -527,6 +527,31 @@
     "movie",
     "The Shining",
     1980
+   ],
+   [
+    "movie",
+    "Being John Malkovich",
+    1999
+   ],
+   [
+    "movie",
+    "Synecdoche, New York",
+    2008
+   ],
+   [
+    "movie",
+    "Nebraska",
+    2013
+   ],
+   [
+    "movie",
+    "12 Angry Men",
+    1957
+   ],
+   [
+    "movie",
+    "Full Metal Jacket",
+    1987
    ]
   ],
   "creators": {
@@ -542,7 +567,11 @@
    "Olivia Wilde": 0.6,
    "James Cameron": 1.4,
    "Terry Gilliam": 1.0,
-   "Paul Thomas Anderson": 1.4
+   "Paul Thomas Anderson": 1.4,
+   "Charlie Kaufman": 1.2,
+   "Alexander Payne": 1.0,
+   "Stanley Kubrick": 1.2,
+   "Alex Garland": 1.0
   },
   "genres": {
    "Science Fiction": 0.8
@@ -572,6 +601,11 @@
     "movie",
     "Licorice Pizza",
     2021
+   ],
+   [
+    "movie",
+    "Civil War",
+    2024
    ]
   ],
   "keywords": {
