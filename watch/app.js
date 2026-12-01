@@ -186,6 +186,7 @@
     return '<p class="w-bars"><span class="b-d">David ' + sc.d + '</span><span class="b-n">Natalie ' + sc.n + "</span></p>";
   }
   function badge(it) {
+    if (it.next) { var dd = Math.round((Date.parse(it.next + "T12:00:00") - Date.now()) / 864e5); if (dd >= 0 && dd <= 7) return '<span class="w-flag ep">' + (dd <= 0 ? "New ep today" : dd === 1 ? "New ep tomorrow" : "New ep " + new Date(it.next + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" })) + "</span>"; }
     if (newSeason(it)) return '<span class="w-flag">New season</span>';
     if (isNew(it)) return '<span class="w-flag">New</span>';
     return "";
@@ -199,7 +200,7 @@
   function card(it, opts) {
     opts = opts || {};
     if (FAM() && opts.fam == null) opts.fam = true;
-    var sc = score(it), v = opts.fam ? sc.fam : pick(sc);
+    var sc = score(it), v = opts.fam ? sc.fam : opts.who === "d" ? sc.d : opts.who === "n" ? sc.n : opts.who === "both" ? sc.both : pick(sc);
     var lean = opts.fam ? "" : sc.lean ? '<span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "";
     return '<article class="w-card' + (opts.big ? " big" : "") + '" data-open="' + it.k + '" tabindex="0" role="button" aria-label="' + esc(it.t) + '">' +
       '<div class="w-art">' + (it.p ? '<img loading="lazy" alt="" src="' + IMG + esc(it.p) + '">' : '<span class="w-noimg">' + esc(it.t) + "</span>") +
@@ -224,7 +225,7 @@
     return '<section class="w-row"><h2 class="w-sec">' + title + (sub ? " <small>" + sub + "</small>" : "") + '</h2><div class="w-scroll">' +
       items.map(function (it) { return card(it, opts); }).join("") + "</div></section>";
   }
-  function grid(items, opts) { return '<div class="w-grid">' + items.map(function (it) { return card(it, opts); }).join("") + "</div>"; }
+  function grid(items, opts) { return '<div class="w-grid">' + items.map(function (it) { return card(it, opts ? Object.assign({}, opts) : null); }).join("") + "</div>"; }
 
   /* ---------------- lists ---------------- */
   function pool(kind, opt) {
@@ -394,6 +395,12 @@
     var loves = function (it) { return ((ratings.rewatch || {})[it.k] === "yes" ? 3 : 0) + people.filter(function (p) { return mark(p, it.k) === "love"; }).length + (it.im || 0) / 10; };
     re.sort(function (a, b) { return loves(b) - loves(a); });
     h += row("Worth a rewatch", "your favorites that are on now", dedupe(re).slice(0, 12));
+    var soon = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10), today = new Date().toISOString().slice(0, 10);
+    var eps = pool("t", { loose: true, again: true }).filter(function (it) {
+      return it.next && it.next >= today && it.next <= soon && !used[it.k] && people.some(function (p) { var m = mark(p, it.k); return m === "love" || m === "like" || m === "seen" || m === "up"; });
+    }).sort(function (a, b) { return a.next.localeCompare(b.next); });
+    eps.forEach(function (it) { used[it.k] = 1; });
+    h += row("New episodes this week", "shows you watch", eps.slice(0, 12), { epDate: true });
     var seasons = pool("t", { loose: true, again: true }).filter(function (it) {
       return newSeason(it) && !used[it.k] && ["david", "natalie"].some(function (p) { var m = mark(p, it.k); return m === "love" || m === "like" || m === "up" || m === "seen"; });
     });
@@ -446,12 +453,30 @@
   }
 
   function drawWatchlist() {
-    var list = Object.keys(byKey).map(function (k) { return byKey[k]; }).filter(function (it) {
-      return it.k.charAt(0) !== "v" && (mark("david", it.k) === "up" || mark("natalie", it.k) === "up");
-    }).sort(by(function (it) { return pick(score(it)); }));
-    return '<h2 class="w-sec">Watchlist <small>anything either of you wants to watch</small></h2>' +
-      (list.length ? grid(list) : '<p class="w-empty">Open any title and tap "Want to watch," and it lands here.</p>');
+    var on = chosen(), all = Object.keys(byKey).map(function (k) { return byKey[k]; }).filter(function (it) {
+      return it.k.charAt(0) !== "v" && ["david", "natalie", "kids"].some(function (p) { return mark(p, it.k) === "up"; });
+    });
+    var wants = function (it, p) { return mark(p, it.k) === "up"; };
+    var avail = function (it) { return (it.s || []).some(function (c) { return on.indexOf(c) >= 0; }); };
+    var sortBoth = by(function (it) { return (avail(it) ? 100 : 0) + score(it).both; });
+    var groups = [
+      ["Both of you", "you both want to watch these", all.filter(function (it) { return wants(it, "david") && wants(it, "natalie"); }), "both"],
+      ["David", "on your list", all.filter(function (it) { return wants(it, "david") && !wants(it, "natalie"); }), "d"],
+      ["Natalie", "on her list", all.filter(function (it) { return wants(it, "natalie") && !wants(it, "david"); }), "n"],
+      ["Family night", "for the kids", all.filter(function (it) { return wants(it, "kids"); }), "fam"]
+    ];
+    var total = all.length;
+    var h = '<div class="w-wl-head"><h2 class="w-sec">Watchlist <small>' + total + " title" + (total === 1 ? "" : "s") + '</small></h2><p class="w-help">Add anything with <b>+</b> on a card or "Want to watch" in its details. What you can stream right now comes first; tap + again to take it off.</p></div>';
+    if (!total) return h + '<div class="w-quiet"><b>Nothing on the list yet.</b><span>Hover any poster and tap + to save it for later.</span><button type="button" data-tab="top">Browse top picks</button></div>';
+    groups.forEach(function (g) {
+      if (!g[2].length) return;
+      var items = g[2].sort(g[3] === "d" ? by(function (it) { return (avail(it) ? 100 : 0) + score(it).d; }) : g[3] === "n" ? by(function (it) { return (avail(it) ? 100 : 0) + score(it).n; }) : sortBoth);
+      h += '<section class="w-wl"><h3 class="w-wl-h"><i class="a-' + (g[3] === "both" ? "b" : g[3] === "fam" ? "f" : g[3]) + '"></i>' + g[0] + " <small>" + g[2].length + " · " + g[1] + "</small></h3>" +
+        grid(items, g[3] === "fam" ? { fam: true } : { who: g[3] }) + "</section>";
+    });
+    return h;
   }
+
 
   function drawWorth() {
     var o = owned();
@@ -524,7 +549,21 @@
           ' <span class="w-flag inline g-' + (s.why === "Boston" ? "bos" : "gen") + '">' + esc(s.why) + '</span></h3><p class="w-sub">' + esc(s.ep) + "</p></div></div>";
       }).join("") + "</div></section>" : "";
     var keep = prefs.all ? rows : rows.filter(good);
-    var h = '<div class="w-days">' + days.map(tile).join("") + "</div>" +
+    // the week at a glance: big nights, premieres worth it, and Boston games, across all seven days
+    var hl = [];
+    days.forEach(function (d, i) { d.shows.forEach(function (s) {
+      var it = liveByKey[s.k]; if (!it || hidden(it)) return;
+      var v = pick(score(it));
+      if (s.event || (s.premiere && v >= 62) || (s.sport && s.why === "Boston" && (prefs.who === "both" || prefs.who === "david"))) hl.push({ s: s, i: i, v: v });
+    }); });
+    var seenHl = {};
+    hl = hl.filter(function (x) { var k = x.s.show + x.i; if (seenHl[k]) return false; seenHl[k] = 1; return true; }).slice(0, 10);
+    var dayName = function (i) { return i === 0 ? "Tonight" : i === 1 ? "Tomorrow" : new Date(days[i].date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }); };
+    var hlHtml = hl.length ? '<div class="w-week"><span class="w-tn-k">This week</span>' + hl.map(function (x) {
+      var tag = x.s.event ? "Big night" : x.s.sport ? "Boston" : x.s.premiere === "series" ? "Series premiere" : "Season premiere";
+      return '<button type="button" class="w-wk" data-day="' + x.i + '"><b>' + esc(x.s.show) + "</b><span>" + dayName(x.i) + " · " + tag + "</span></button>";
+    }).join("") + "</div>" : "";
+    var h = hlHtml + '<div class="w-days">' + days.map(tile).join("") + "</div>" +
       '<p class="w-help">Broadcast and cable on YouTube TV. ' + (prefs.all ? "Everything in prime time." : "Just the shows worth your night.") +
       ' <button type="button" class="w-link" data-all>' + (prefs.all ? "Only good matches" : "Show everything") + '</button> · Games are on <a href="/tonight/">Tonight</a>.</p>';
     if (!keep.length) return h + sportsHtml + '<div class="w-quiet"><b>Nothing ' + (sportsHtml ? "else " : "") + 'on ' + (di === 0 ? "tonight" : "that night") + " looks like your thing.</b><span>Good night for the streaming list.</span>" +
