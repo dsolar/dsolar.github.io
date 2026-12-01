@@ -422,7 +422,7 @@ def add_scores(items):
 
 KEEP_TYPES = {"Scripted", "Reality", "Documentary", "Animation", "Variety", "Talk Show", "Award Show", "Game Show"}
 # the big nights you watch live, whatever the show type
-EVENTS = re.compile(r"\b(oscars?|academy awards|golden globes?|emmys?|emmy awards|grammys?|grammy awards|tony awards|state of the union|"
+EVENTS = re.compile(r"\b(oscars?|academy awards|golden globes?|emmys?|emmy awards|grammys?|grammy awards|tony awards|state of the union(?! with)|"
                     r"presidential debate|vice presidential debate|election night|inauguration|super bowl|kennedy center honors|"
                     r"macy'?s thanksgiving day parade|new year'?s rockin|olympics? opening ceremony)\b", re.I)
 
@@ -457,18 +457,19 @@ def pull_sports():
             for e in j.get("events") or []:
                 c = (e.get("competitions") or [{}])[0]
                 teams = [x.get("team", {}).get("displayName", "") for x in c.get("competitors") or []]
+                places = [x.get("team", {}).get("location", "") for x in c.get("competitors") or []]
                 side = {x.get("homeAway"): x.get("team", {}).get("shortDisplayName") or x.get("team", {}).get("displayName") for x in c.get("competitors") or []}
                 at = dt.datetime.fromisoformat(e["date"].replace("Z", "+00:00"))
                 et = at - dt.timedelta(hours=5)
                 post = ((e.get("season") or {}).get("type") == 3)
                 boston = any(t in BOSTON for t in teams)
-                college = any(any(cname == t or t.startswith(cname + " ") for cname in COLLEGE) for t in teams)
+                college = any(p in COLLEGE for p in places)   # the main campuses only, not "Penn State York"
                 tnf = label == "NFL" and et.weekday() == 3
                 prime = label == "NFL" and et.hour >= 19 and et.weekday() in (0, 6)
                 if boston:
                     d, why = 96, "Boston"
                 elif college:
-                    d, why = 88, "BC" if "Boston College" in " ".join(teams) else "Penn State"
+                    d, why = 88, "BC" if "Boston College" in places else "Penn State"
                 elif post and label in ("NFL", "NBA", "NHL", "MLB"):
                     d, why = 86, "playoffs"
                 elif post and label == "College football":
