@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T13:58:23Z",
+ "updated": "2026-12-01T05:53:19Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -102,16 +102,6 @@
    "venue": "The Capitol Theatre",
    "low": null,
    "src": null
-  },
-  "tm-Z7r9jZ1AA7ZFp": {
-   "history": [],
-   "sg": 18634481,
-   "title": "LCD Soundsystem (16 and Over)",
-   "date": "2026-11-30",
-   "venue": "Brooklyn Steel",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7ZFp",
-   "src": null,
-   "low": null
   },
   "tm-rZ7HnEZ1AfuNZ7": {
    "history": [
@@ -305,6 +295,10 @@
     ],
     [
      "2026-11-30",
+     56
+    ],
+    [
+     "2026-12-01",
      56
     ]
    ],
@@ -509,6 +503,10 @@
     ],
     [
      "2026-11-30",
+     22
+    ],
+    [
+     "2026-12-01",
      22
     ]
    ],
@@ -790,6 +788,10 @@
     [
      "2026-11-30",
      44
+    ],
+    [
+     "2026-12-01",
+     44
     ]
    ],
    "sg": null,
@@ -869,6 +871,10 @@
     ],
     [
      "2026-11-30",
+     44
+    ],
+    [
+     "2026-12-01",
      44
     ]
    ],
@@ -1046,6 +1052,10 @@
     [
      "2026-11-30",
      34
+    ],
+    [
+     "2026-12-01",
+     34
     ]
    ],
    "sg": null,
@@ -1166,28 +1176,73 @@
    "url": "http://redsox.com/noahkahan",
    "src": null,
    "low": null
+  },
+  "espn-401892931": {
+   "history": [],
+   "sg": 18378528,
+   "title": "Bruins vs Panthers",
+   "date": "2026-12-15",
+   "venue": "TD Garden",
+   "url": "https://www.espn.com/nhl/game/_/gameId/401892931/panthers-bruins",
+   "src": null,
+   "low": null
+  },
+  "tm-rZ7HnEZ1A4vg-d": {
+   "history": [
+    [
+     "2026-12-01",
+     28
+    ]
+   ],
+   "sg": null,
+   "title": "A Phish After-Party Bushwick’s Dead",
+   "date": "2027-01-01",
+   "venue": "Cutting Room",
+   "url": "https://www.ticketweb.com/event/a-phish-after-party-bushwicks-cutting-room-tickets/15075843",
+   "src": "Ticketmaster",
+   "low": 28,
+   "first": 28
+  },
+  "tm-rZ7HnEZ1A4eZvd": {
+   "history": [
+    [
+     "2026-12-01",
+     37
+    ]
+   ],
+   "sg": null,
+   "title": "E Street Shuffle: Bruce Springsteen Show-The Clarence Clemons Sax Songs",
+   "date": "2027-02-06",
+   "venue": "Cutting Room",
+   "url": "https://www.ticketweb.com/event/e-street-shuffle-bruce-springsteen-cutting-room-tickets/15080043",
+   "src": "Ticketmaster",
+   "low": 37,
+   "first": 37
   }
  },
  "misses": {
-  "tm-rZ7HnEZ1AfuNZ7": "2026-11-28",
-  "tm-rZ7HnEZ1AfuYF0": "2026-11-28",
-  "tm-Z7r9jZ1AA77-E": "2026-11-28",
-  "tm-rZ7HnEZ1Af83jV": "2026-11-28",
-  "tm-rZ7HnEZ1Af83j7": "2026-11-28",
-  "tm-rZ7HnEZ1Af83Qf": "2026-11-28",
-  "tm-rZ7HnEZ1Af83j0": "2026-11-28",
-  "tm-rZ7HnEZ1Af83qf": "2026-11-28",
-  "tm-vv1AvZkf7GkdbzXaM": "2026-11-28",
-  "tm-vvG17Z_2wSVFP-": "2026-11-28",
-  "tm-rZ7HnEZ1AfCa-f": "2026-11-28",
-  "tm-rZ7HnEZ1AfCa0f": "2026-11-28",
-  "tm-vvG17Z_CTNmdDP": "2026-11-28",
-  "tm-vv177Z_KGknM09Yr": "2026-11-28",
-  "tm-k7vGF_KBmAa9o": "2026-11-28",
-  "tm-1AdZZ_KGklJMams": "2026-11-28",
-  "tm-vv177Z_pGklqR-Eh": "2026-11-28",
-  "tm-vv1AvZkfSGkdTcSmB": "2026-11-28",
-  "tm-rZ7HnEZ1A4v9FN": "2026-11-28"
+  "tm-rZ7HnEZ1AfuNZ7": "2026-12-01",
+  "tm-rZ7HnEZ1AfuYF0": "2026-12-01",
+  "tm-Z7r9jZ1AA77-E": "2026-12-01",
+  "tm-rZ7HnEZ1Af83jV": "2026-12-01",
+  "tm-rZ7HnEZ1Af83j7": "2026-12-01",
+  "tm-rZ7HnEZ1Af83Qf": "2026-12-01",
+  "tm-rZ7HnEZ1Af83j0": "2026-12-01",
+  "tm-rZ7HnEZ1Af83qf": "2026-12-01",
+  "tm-vv1AvZkf7GkdbzXaM": "2026-12-01",
+  "tm-vvG17Z_2wSVFP-": "2026-12-01",
+  "tm-rZ7HnEZ1AfCa-f": "2026-12-01",
+  "tm-rZ7HnEZ1AfCa0f": "2026-12-01",
+  "tm-vvG17Z_CTNmdDP": "2026-12-01",
+  "tm-vv177Z_KGknM09Yr": "2026-12-01",
+  "tm-k7vGF_KBmAa9o": "2026-12-01",
+  "tm-1AdZZ_KGklJMams": "2026-12-01",
+  "tm-vv177Z_pGklqR-Eh": "2026-12-01",
+  "tm-vv1AvZkfSGkdTcSmB": "2026-12-01",
+  "tm-rZ7HnEZ1A4v9FN": "2026-12-01",
+  "tm-rZ7HnEZ1A4vg-d": "2026-12-01",
+  "tm-rZ7HnEZ1A4eZvd": "2026-12-01",
+  "tm-vv1AvZk4zGkdLccUi": "2026-12-01"
  },
  "drops": []
 }
