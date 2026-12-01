@@ -344,15 +344,18 @@
       "n": "Ryan Yarbrough",
       "to": "CHC",
       "yrs": 1,
+      "tot": 2500000,
       "ctype": "Free Agent",
-      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+      "source": "https://pitcherlist.com/mlb-free-agent-tracker/"
     },
     {
       "fg": "sa3063835",
       "n": "Hiromi Itoh",
       "to": "CHC",
+      "yrs": 1,
+      "tot": 8000000,
       "ctype": "Free Agent",
-      "source": "https://www.mlb.com/news/mlb-moves-thanksgiving-holiday-2026"
+      "source": "https://www.mlbtraderumors.com/2026/12/cubs-to-sign-hiromi-itoh.html"
     },
     {
       "fg": "15761",
@@ -445,18 +448,20 @@
       "id": 669456,
       "n": "Shane Bieber",
       "to": "SD",
+      "yrs": 1,
+      "tot": 6000000,
       "ctype": "Free Agent",
-      "source": "https://www.espn.com/mlb/story/_/id/50641289/padres-sign-suzuki-bieber-abreu-king-france-flurry"
+      "source": "https://www.mlbtraderumors.com/2026/12/padres-to-sign-shane-bieber.html"
     },
     {
       "fg": "17982",
       "id": 664034,
       "n": "Ty France",
       "to": "SD",
-      "yrs": 3,
+      "yrs": 6,
       "tot": 45000000,
       "ctype": "Free Agent",
-      "source": "https://www.si.com/mlb/padres/padres-new-owners-deliver-promise-frantic-300-million-signing-spree"
+      "source": "https://www.mlbtraderumors.com/2026/12/padres-close-to-agreement-with-ty-france.html"
     },
     {
       "fg": "3096",
@@ -573,8 +578,9 @@
       "n": "Isiah Kiner-Falefa",
       "to": "ATH",
       "yrs": 1,
+      "tot": 6000000,
       "ctype": "Free Agent",
-      "source": "https://www.mlbtraderumors.com/2026/11/athletics-sign-isiah-kiner-falefa.html"
+      "source": "https://www.mlbtraderumors.com/2026/12/athletics-sign-isiah-kiner-falefa.html"
     },
     {
       "fg": "15823",
@@ -601,6 +607,98 @@
       "tot": 4500000,
       "ctype": "Free Agent",
       "source": "https://www.mlb.com/news/myles-straw-royals-contract"
+    },
+    {
+      "fg": "17677",
+      "id": 605488,
+      "n": "Jeffrey Springs",
+      "to": "TB",
+      "yrs": 1,
+      "tot": 4000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/rays/news/matthew-boyd-rays-contract"
+    },
+    {
+      "fg": "6655",
+      "id": 518886,
+      "n": "Craig Kimbrel",
+      "to": "KC",
+      "yrs": 1,
+      "tot": 1500000,
+      "ctype": "Free Agent",
+      "source": "https://mlb.com/royals/news/royals-sign-craig-kimbrel"
+    },
+    {
+      "fg": "17998",
+      "id": 664126,
+      "n": "Pete Fairbanks",
+      "to": "STL",
+      "yrs": 1,
+      "tot": 4000000,
+      "ctype": "Free Agent",
+      "source": "https://mlb.com/cardinals/news/pete-fairbanks-cardinals-contract"
+    },
+    {
+      "fg": "19479",
+      "id": 650644,
+      "n": "Aaron Civale",
+      "to": "BOS",
+      "yrs": 1,
+      "tot": 4000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlbtraderumors.com/2026/12/red-sox-to-sign-aaron-civale.html"
+    },
+    {
+      "fg": "10243",
+      "id": 545341,
+      "n": "Randal Grichuk",
+      "to": "MIA",
+      "yrs": 1,
+      "tot": 5000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlbtraderumors.com/2026/12/marlins-sign-randal-grichuk.html"
+    },
+    {
+      "fg": "17128",
+      "id": 657656,
+      "n": "Ramón Laureano",
+      "to": "PHI",
+      "yrs": 1,
+      "tot": 10000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlbtraderumors.com/2026/12/phillies-talks-sign-ramon-laureano.html"
+    },
+    {
+      "fg": "17232",
+      "id": 660162,
+      "n": "Yoán Moncada",
+      "to": "CHC",
+      "ctype": "MiLB",
+      "source": "https://www.mlbtraderumors.com/2026/12/cubs-sign-yoan-moncada.html"
+    },
+    {
+      "fg": "18363",
+      "id": 645302,
+      "n": "Victor Robles",
+      "to": "NYY",
+      "ctype": "MiLB",
+      "source": "https://mlbtraderumors.com/2026/12/yankees-victor-robles-agree-to-minor-league-deal.html"
+    },
+    {
+      "fg": "19955",
+      "id": 666158,
+      "n": "Gavin Lux",
+      "to": "CIN",
+      "ctype": "MiLB",
+      "source": "https://www.mlb.com/news/gavin-lux-reds-minor-league-deal"
+    },
+    {
+      "fg": "18126",
+      "id": 664774,
+      "n": "LaMonte Wade Jr.",
+      "to": "ARI",
+      "ctype": "MiLB",
+      "source": "https://www.mlbtraderumors.com/2026/11/d-backs-lamonte-wade-jr-agree-to-minor-league-deal.html"
     }
   ]
 }
