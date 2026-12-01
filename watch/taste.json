@@ -66,6 +66,11 @@
     "movie",
     "You Can See Everything",
     2026
+   ],
+   [
+    "tv",
+    "BEEF",
+    2023
    ]
   ],
   "creators": {
@@ -188,6 +193,11 @@
     "movie",
     "Mad Max: Fury Road",
     2015
+   ],
+   [
+    "tv",
+    "I Think You Should Leave with Tim Robinson",
+    2019
    ]
   ],
   "creators": {
@@ -211,13 +221,25 @@
     "movie",
     "Lock, Stock and Two Smoking Barrels",
     1998
+   ],
+   [
+    "tv",
+    "Tires",
+    2024
+   ],
+   [
+    "tv",
+    "Detroiters",
+    2017
    ]
   ],
   "keywords": {
    "superhero": -0.4
   },
   "cast": {
-   "Johnny Depp": -1.2
+   "Johnny Depp": -1.2,
+   "Shane Gillis": 1.2,
+   "Tim Robinson": 1.0
   },
   "blockbuster": 1.2
  },
@@ -288,7 +310,8 @@
    "Jodie Foster": 1.2,
    "Kate Winslet": 1.2,
    "Cate Blanchett": 1.2,
-   "Jason Segel": 0.8
+   "Jason Segel": 0.8,
+   "Claire Danes": 1.2
   },
   "like": [
    [
@@ -340,6 +363,11 @@
     "movie",
     "Blade Runner",
     1982
+   ],
+   [
+    "tv",
+    "The Beast in Me",
+    2025
    ]
   ],
   "writers": {
@@ -437,6 +465,11 @@
     "tv",
     "Kids Baking Championship",
     2015
+   ],
+   [
+    "movie",
+    "Paddington in Peru",
+    2024
    ]
   ]
  }
