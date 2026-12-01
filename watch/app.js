@@ -351,7 +351,7 @@
     for (var i = 0; i < loved.length && picked < 2; i++) {
       var src = byKey[loved[(day * 7 + i * 13) % loved.length]];
       if (!src) continue;
-      var near = loose.filter(function (it) { return (src.r || []).indexOf(it.k) >= 0 || (it.r || []).indexOf(src.k) >= 0; });
+      var near = loose.filter(function (it) { return pick(score(it)) >= 62 && ((src.r || []).indexOf(it.k) >= 0 || (it.r || []).indexOf(src.k) >= 0); });
       var items = take(near, 12);
       if (items.length >= 4) { h += row("Because " + (prefs.who === "both" ? "you both" : "you") + " loved " + esc(src.t), "", items); picked++; }
       else items.forEach(function (it) { delete used[it.k]; });
@@ -366,8 +366,8 @@
     var crit = loose.filter(function (it) { return pick(score(it)) >= 65 && ((it.rt || 0) >= 93 || (it.mc || 0) >= 85); });
     h += row("Critics' darlings", "Rotten Tomatoes 93%+ or Metacritic 85+", take(crit));
     if (prefs.who === "both") {
-      var dav = loose.filter(function (it) { var s = score(it); return s.d - s.n >= 12; }).sort(by(function (it) { return score(it).d; }));
-      var nat = loose.filter(function (it) { var s = score(it); return s.n - s.d >= 12; }).sort(by(function (it) { return score(it).n; }));
+      var dav = loose.filter(function (it) { var s = score(it); return s.d - s.n >= 12 && s.d >= 75; }).sort(by(function (it) { return score(it).d; }));
+      var nat = loose.filter(function (it) { var s = score(it); return s.n - s.d >= 12 && s.n >= 75; }).sort(by(function (it) { return score(it).n; }));
       h += row("Leans David", "for a night on your own", take(dav)) + row("Leans Natalie", "for a night on her own", take(nat));
     }
     return h;
@@ -484,7 +484,8 @@
       if (hidden(it) || isAnime(it)) return false;
       if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
       var good = (it.rt || 0) >= 80 || (it.mc || 0) >= 70 || (it.im || 0) >= 7.0;
-      return good && pick(score(it)) >= 62;
+      var sc = score(it);
+      return good && (pick(sc) >= 62 || (!FAM() && Math.max(sc.d, sc.n) >= 85));
     }).sort(by(function (it) { return pick(score(it)); })));
   }
   function comingList() {
@@ -492,8 +493,8 @@
     return dedupe(cat.items.filter(function (it) {
       if (!it.th || hidden(it) || isAnime(it)) return false;
       if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
-      var good = (it.rt || 0) >= 80 || (it.mc || 0) >= 70 || (it.im || 0) >= 7.0 || (!it.rt && !it.im && (it.va || 0) >= 7);
-      return good && pick(score(it)) >= 68;
+      var sc = score(it), good = (it.rt || 0) >= 80 || (it.mc || 0) >= 70 || (it.im || 0) >= 7.0 || (!it.rt && !it.im && (it.va || 0) >= 7);
+      return good && (pick(sc) >= 66 || (!FAM() && Math.max(sc.d, sc.n) >= 85));
     }).sort(by(function (it) { return pick(score(it)); }))).slice(0, 12);
   }
   function rentIsNew(it) { return (it.dig || it.rd || "") >= dayISO(-21); }
