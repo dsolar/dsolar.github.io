@@ -947,6 +947,13 @@
     "The Amazing Spider-Man",
     2012
    ]
+  ],
+  "no": [
+   [
+    "movie",
+    "The Shape of Water",
+    2017
+   ]
   ]
  },
  "natalie": {
@@ -1246,7 +1253,14 @@
   ],
   "femaleLead": 1.1,
   "femaleDirector": 0.7,
-  "lift": 0.5
+  "lift": 0.5,
+  "hate": [
+   [
+    "movie",
+    "The Shape of Water",
+    2017
+   ]
+  ]
  },
  "kids": {
   "love": [
