@@ -231,13 +231,18 @@
 
   /* ---------------- lists ---------------- */
   // neither of them likes anime: never suggest it
+  // no cartoon superheroes either (X-Men '97 and Invincible were the exceptions, and they're already rated)
+  function isToonHero(it) {
+    if ((it.g || []).indexOf("Animation") < 0) return false;
+    return (it.kw || []).some(function (k) { return /superhero|based on comic|dc comics|marvel|dc animated/i.test(k); });
+  }
   function isAnime(it) { return (it.kw || []).indexOf("anime") >= 0 || (it.lang === "ja" && (it.g || []).indexOf("Animation") >= 0); }
   function pool(kind, opt) {
     opt = opt || {};
     var on = chosen();
     return cat.items.filter(function (it) {
       var k = it.k.charAt(0);
-      if ((kind && k !== kind) || hidden(it, opt) || isAnime(it)) return false;
+      if ((kind && k !== kind) || hidden(it, opt) || isAnime(it) || isToonHero(it)) return false;
       if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
       if (!(it.s || []).some(function (c) { return on.indexOf(c) >= 0; })) return false;
       if (prefs.tab === "top" && prefs.mood && !moodOk(it)) return false;
@@ -481,7 +486,7 @@
       if (it.k.charAt(0) !== "m" || !it.rent || !it.rent.length) return false;
       if ((it.s || []).some(function (c) { return on.indexOf(c) >= 0; })) return false;       // already on your services
       var when = it.dig || it.rd || ""; if (!when || when < since || when > dayISO(0)) return false;
-      if (hidden(it) || isAnime(it)) return false;
+      if (hidden(it) || isAnime(it) || isToonHero(it)) return false;
       if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
       var good = (it.rt || 0) >= 80 || (it.mc || 0) >= 70 || (it.im || 0) >= 7.0;
       var sc = score(it);
