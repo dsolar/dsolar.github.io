@@ -604,6 +604,11 @@
     "movie",
     "Saving Private Ryan",
     1998
+   ],
+   [
+    "tv",
+    "Invincible",
+    2021
    ]
   ],
   "creators": {
@@ -673,6 +678,11 @@
     "tv",
     "Firefly",
     2002
+   ],
+   [
+    "movie",
+    "Furiosa: A Mad Max Saga",
+    2024
    ]
   ],
   "keywords": {
@@ -700,6 +710,16 @@
     "movie",
     "Marriage Story",
     2019
+   ],
+   [
+    "movie",
+    "Black Panther",
+    2018
+   ],
+   [
+    "movie",
+    "Avengers: Infinity War",
+    2018
    ]
   ]
  },
