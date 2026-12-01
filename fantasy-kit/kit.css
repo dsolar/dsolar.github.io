@@ -3868,3 +3868,4 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .dg-trade.fresh .dg-trs:first-of-type{animation:dgTrL .7s cubic-bezier(.2,.9,.25,1) both}.dg-trade.fresh .dg-trs:last-of-type{animation:dgTrR .7s cubic-bezier(.2,.9,.25,1) both}
 @keyframes dgTrL{from{transform:translateX(-110%)}to{transform:none}}@keyframes dgTrR{from{transform:translateX(110%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.dg-trade.fresh .dg-trs{animation:none!important}}
+.ri-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:62vh;overflow:auto;margin-bottom:12px}.ri{display:grid;gap:4px;text-decoration:none;color:inherit;font-size:12.5px;font-weight:650}.ri img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;border:1px solid var(--line)}

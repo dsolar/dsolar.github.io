@@ -2135,7 +2135,7 @@
       if (!R.steals.length && !R.reaches.length) return "";
       if (d.type !== "auction") { const gap = (x) => Math.abs(x.at - x.rank); R.steals.sort((a, b) => gap(b) - gap(a)); R.reaches.sort((a, b) => gap(b) - gap(a)); } // the five biggest by value, shown by picks
       const item = (x, good) => `<li><span data-player="${esc(x.pid)}" style="cursor:pointer;min-width:0">${pname(sport, ctx.byId[x.pid], `${d.type === "auction" ? `${money(x.price)} for ${money(x.$)} of value` : `${plab(x.at - 1)}, ranked #${x.rank}`}, ${esc(team(x.team).name)}`, { size: "sm" })}</span><b class="${good ? "win" : "loss"} num" title="${d.type === "auction" ? "Value against price" : "Picks after (or before) his rank"}">${recapGap(x, good)}</b></li>`;
-      return `<div class="card recap"><div class="mod-h"><b>Draft recap</b><span class="ps" style="margin-left:6px">Against the rankings at draft time</span><span class="grow"></span><button class="btn sm" data-act="recap">Copy recap</button></div>
+      return `<div class="card recap"><div class="mod-h"><b>Draft recap</b><span class="ps" style="margin-left:6px">Against the rankings at draft time</span><span class="grow"></span>${d.phase === "done" && d.teams.length > 1 ? `<button class="btn sm" data-act="recapimg">Recap images</button> ` : ""}<button class="btn sm" data-act="recap">Copy recap</button></div>
         <div class="recap-cols"><div><h4>Best values</h4><ul class="rslots">${R.steals.map((x) => item(x, true)).join("") || `<li class="ps">None to speak of</li>`}</ul></div>
         <div><h4>Biggest reaches</h4><ul class="rslots">${R.reaches.map((x) => item(x, false)).join("") || `<li class="ps">None to speak of</li>`}</ul></div>
         ${R.runs.length ? `<div><h4>Position runs</h4><ul class="rslots">${R.runs.map((r) => `<li><span><b>${esc(r.pos)}</b> ${r.count} of ${r.of} picks</span><span class="ps">${plab(r.fromPick - 1)} to ${plab(r.toPick - 1)}</span></li>`).join("")}</ul></div>` : ""}</div></div>`;
@@ -2655,7 +2655,7 @@
       nba: "ATL Atlanta Hawks|BOS Boston Celtics|BRK Brooklyn Nets|CHI Chicago Bulls|CHO Charlotte Hornets|CLE Cleveland Cavaliers|DAL Dallas Mavericks|DEN Denver Nuggets|DET Detroit Pistons|GSW Golden State Warriors|HOU Houston Rockets|IND Indiana Pacers|LAC Los Angeles Clippers|LAL Los Angeles Lakers|MEM Memphis Grizzlies|MIA Miami Heat|MIL Milwaukee Bucks|MIN Minnesota Timberwolves|NOP New Orleans Pelicans|NYK New York Knicks|OKC Oklahoma City Thunder|ORL Orlando Magic|PHI Philadelphia 76ers|PHO Phoenix Suns|POR Portland Trail Blazers|SAC Sacramento Kings|SAS San Antonio Spurs|TOR Toronto Raptors|UTA Utah Jazz|WAS Washington Wizards",
       mlb: "ARI Arizona Diamondbacks|ATH Athletics|ATL Atlanta Braves|BAL Baltimore Orioles|BOS Boston Red Sox|CHC Chicago Cubs|CIN Cincinnati Reds|CLE Cleveland Guardians|COL Colorado Rockies|CWS Chicago White Sox|DET Detroit Tigers|HOU Houston Astros|KC Kansas City Royals|LAA Los Angeles Angels|LAD Los Angeles Dodgers|MIA Miami Marlins|MIL Milwaukee Brewers|MIN Minnesota Twins|NYM New York Mets|NYY New York Yankees|PHI Philadelphia Phillies|PIT Pittsburgh Pirates|SD San Diego Padres|SEA Seattle Mariners|SF San Francisco Giants|STL St. Louis Cardinals|TB Tampa Bay Rays|TEX Texas Rangers|TOR Toronto Blue Jays|WSH Washington Nationals",
       nhl: "ANA Anaheim Ducks|BOS Boston Bruins|BUF Buffalo Sabres|CAR Carolina Hurricanes|CBJ Columbus Blue Jackets|CGY Calgary Flames|CHI Chicago Blackhawks|COL Colorado Avalanche|DAL Dallas Stars|DET Detroit Red Wings|EDM Edmonton Oilers|FLA Florida Panthers|LAK Los Angeles Kings|MIN Minnesota Wild|MTL Montreal Canadiens|NJD New Jersey Devils|NSH Nashville Predators|NYI New York Islanders|NYR New York Rangers|OTT Ottawa Senators|PHI Philadelphia Flyers|PIT Pittsburgh Penguins|SEA Seattle Kraken|SJS San Jose Sharks|STL St. Louis Blues|TBL Tampa Bay Lightning|TOR Toronto Maple Leafs|UTA Utah Mammoth|VAN Vancouver Canucks|VGK Vegas Golden Knights|WPG Winnipeg Jets|WSH Washington Capitals" };
-    const proTeam = (p) => {
+    const proTeamName = (p) => {
       if (!p || !p.t || p.t === "FA") return p && p.school ? p.school : "";
       if (p.school) return p.school;
       const row = String(PRO_TEAMS[sport.key] || "").split("|").find((x) => x.startsWith(p.t + " "));
@@ -2666,9 +2666,9 @@
       const p = ctx.byId[pk.pid], t = team(pk.team);
       if (!p || !t) return;
       const pos = POS_SAY[S.positions(p)[0]] || S.positions(p)[0] || "";
-      if (auction()) { const tm = proTeam(p); tvSpeak(`Sold! ${p.n}.${pos ? ` ${pos[0].toUpperCase()}${pos.slice(1)}.` : ""}${tm ? ` ${tm}.` : ""} To ${t.name}, for ${pk.price} dollars.`); return; }
+      if (auction()) { const tm = proTeamName(p); tvSpeak(`Sold! ${p.n}.${pos ? ` ${pos[0].toUpperCase()}${pos.slice(1)}.` : ""}${tm ? ` ${tm}.` : ""} To ${t.name}, for ${pk.price} dollars.`); return; }
       const nTeams = D().round1.length, r = Math.ceil(pk.n / nTeams), k = pk.n - (r - 1) * nTeams;
-      const tm = proTeam(p);
+      const tm = proTeamName(p);
       tvSpeak(`With the ${ord(k)} pick in round ${r}... ${t.name} select... ${p.n}.${pos ? ` ${pos[0].toUpperCase()}${pos.slice(1)}.` : ""}${tm ? ` ${tm}.` : ""}`);
     }
     /* ---------- the draft-night graphics: the team on the clock, then "the pick is in" ----------
@@ -2766,7 +2766,7 @@
           <header class="dg-top"><span class="dg-k">${auction() ? "Sold" : "The pick is in"}</span><span class="dg-sel">${esc(by.name)} ${auction() ? "buys" : "select"}</span></header>
           <div class="dg-hero">${tvPhoto(p)}
             <div class="dg-id"><h1 class="dg-name" style="--nl:${Math.max(6, last.length)}">${first ? `<small>${esc(first)}</small>` : ""}<b>${esc(last)}</b></h1>
-              <p class="dg-meta"><span class="dg-pos">${esc(S.positions(p).join(" / "))}</span>${plogo ? `<img src="${esc(plogo)}" alt="" onerror="this.remove()">` : ""}${proTeam(p) ? `<span>${esc(proTeam(p))}</span>` : ""}${p.col && !p.school ? `<span>${esc(p.col)}</span>` : ""}${p.age ? `<span>Age ${Math.floor(p.age)}</span>` : ""}</p></div></div>
+              <p class="dg-meta"><span class="dg-pos">${esc(S.positions(p).join(" / "))}</span>${plogo ? `<img src="${esc(plogo)}" alt="" onerror="this.remove()">` : ""}${proTeamName(p) ? `<span>${esc(proTeamName(p))}</span>` : ""}${p.col && !p.school ? `<span>${esc(p.col)}</span>` : ""}${p.age ? `<span>Age ${Math.floor(p.age)}</span>` : ""}</p></div></div>
           <div class="dg-stats">${ln ? `<section class="dg-ln"><h4>${esc(ln.title)}${ln.games ? `<em>${ln.games} games</em>` : ""}</h4><dl>${ln.cells.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></section>` : ""}
             ${rk.length ? `<section class="dg-rk"><h4>Outlook</h4><dl>${rk.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></section>` : ""}</div>
         </div>
@@ -2789,7 +2789,7 @@
         <aside class="dg-side"><div class="dg-crest">${teamAv(t, "xl")}</div><p class="dg-team"><b>${esc(t.name)}</b>${t.owner ? `<em>${esc(t.owner)}</em>` : ""}</p><p class="dg-slot"><span><small>Keepers</small><b>${list.length}</b></span></p></aside>
         <div class="dg-main">
           <header class="dg-top"><span class="dg-k">Keepers</span><span class="dg-sel">${when ? `The draft starts ${esc(when)}` : "Before the draft"}</span></header>
-          <ol class="dg-klist${list.length > 4 ? " many" : ""}">${list.map((x) => { const p = ctx.byId[x.pid]; return p ? `<li>${playerAv(sport, p, "lg")}<span><b>${esc(p.n)}</b><em>${esc(S.positions(p).join(", "))}${proTeam(p) ? ` · ${esc(proTeam(p))}` : ""}</em></span><i>${esc(x.cost)}</i></li>` : ""; }).join("")}</ol>
+          <ol class="dg-klist${list.length > 4 ? " many" : ""}">${list.map((x) => { const p = ctx.byId[x.pid]; return p ? `<li>${playerAv(sport, p, "lg")}<span><b>${esc(p.n)}</b><em>${esc(S.positions(p).join(", "))}${proTeamName(p) ? ` · ${esc(proTeamName(p))}` : ""}</em></span><i>${esc(x.cost)}</i></li>` : ""; }).join("")}</ol>
           <p class="dg-best"><small>Teams</small>${ids.map((id) => `<span class="${id === tid ? "on" : ""}">${teamAv(team(id), "sm")}</span>`).join("")}</p>
         </div>
       </article>`;
@@ -2840,6 +2840,99 @@
       };
       return `<article class="dg dg-trade${ui.tvTrade && Date.now() < ui.tvTrade.until - 10800 ? " fresh" : ""}" role="status" aria-live="assertive"><header class="dg-top"><span class="dg-k">Trade</span><span class="dg-sel">${esc(team(T.from).name)} and ${esc(team(T.to).name)} make a deal</span></header>
         <div class="dg-trb">${side(T.from, T.get)}<span class="dg-swap" aria-hidden="true">⇄</span>${side(T.to, T.give)}</div></article>`;
+    }
+    /* ---------- recap images: one picture per team for the group chat (1080 x 1350, drawn on a canvas) ----------
+       Its crest and color across the top with the grade and projected finish, then every pick, then its best value and
+       biggest reach. Nothing from another site is drawn, so the picture always saves. */
+    const cssVar = (name, fb) => { try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb; } catch (e) { return fb; } };
+    function crestImage(t, hex) {
+      return new Promise((res) => {
+        const img = new Image();
+        img.onload = () => res(img); img.onerror = () => res(null);
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(logoSvg(t).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" ').replace(/var\(--c\)/g, hex));
+      });
+    }
+    async function recapImage(r, R) {
+      const d = D(), t = team(r.team), W = 1080, H = 1350, c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const g = c.getContext("2d"), hex = cssVar(`--t${(t.color || 0) % 12}`, "#2563EB"), brand = cssVar("--brand", "#F5B83D");
+      const COND = '"Barlow Condensed","Arial Narrow",sans-serif', BODY = '"Barlow",system-ui,sans-serif';
+      try { if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load(`900 40px ${COND}`), document.fonts.load(`600 20px ${BODY}`)]); } catch (e) { /* the fallback fonts draw fine */ }
+      const fit = (txt, max, weight, size, fam) => { let s = size; g.font = `${weight} ${s}px ${fam}`; while (s > 12 && g.measureText(txt).width > max) { s -= 1; g.font = `${weight} ${s}px ${fam}`; } return s; };
+      // the dark field, the team's band across the top with its stripes
+      g.fillStyle = "#070b12"; g.fillRect(0, 0, W, H);
+      const band = g.createLinearGradient(0, 0, W, 380); band.addColorStop(0, hex); band.addColorStop(1, "#0b1220");
+      g.fillStyle = band; g.fillRect(0, 0, W, 380);
+      g.save(); g.globalAlpha = 0.07; g.strokeStyle = "#fff"; g.lineWidth = 3;
+      for (let x = -400; x < W + 400; x += 28) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 220, 380); g.stroke(); }
+      g.restore();
+      const crest = await crestImage(t, hex);
+      g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 30;
+      g.fillStyle = "#fff"; g.beginPath(); g.roundRect(60, 70, 240, 240, 54); g.fill(); g.restore();
+      g.fillStyle = hex; g.beginPath(); g.roundRect(68, 78, 224, 224, 48); g.fill();
+      if (crest) g.drawImage(crest, 78, 88, 204, 204);
+      g.fillStyle = brand; g.font = `800 26px ${COND}`; g.fillText("DRAFT RECAP", 340, 108);
+      g.fillStyle = "#fff"; fit(t.name.toUpperCase(), 680, 900, 92, COND); g.fillText(t.name.toUpperCase(), 336, 196);
+      g.fillStyle = "rgba(255,255,255,.8)"; g.font = `600 30px ${BODY}`; g.fillText(t.owner || "", 340, 240);
+      // the grade and the finish
+      const box = (x, label, val) => { g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.roundRect(x, 262, 170, 92, 16); g.fill(); g.fillStyle = "rgba(255,255,255,.75)"; g.font = `800 18px ${COND}`; g.fillText(label, x + 18, 290); g.fillStyle = "#fff"; g.font = `900 52px ${COND}`; g.fillText(val, x + 18, 342); };
+      box(340, "GRADE", r.grade); box(526, `PROJECTED, OF ${D().teams.length}`, ord(r.rank));
+      // every pick: keepers first, then the draft in order, two columns
+      const kept = (keepersOf(d)[r.team] || []).map((x) => ({ k: "Kept", p: ctx.byId[x.pid] }));
+      const picks = realPicks(d).filter((x) => x.team === r.team).sort((a, b) => a.n - b.n).map((x) => ({ k: auction() ? money(x.price) : plab(x.n - 1), p: ctx.byId[x.pid] }));
+      const rows = kept.concat(picks).filter((x) => x.p);
+      const per = Math.ceil(rows.length / 2), rowH = Math.min(80, Math.floor(600 / Math.max(1, per))), y0 = 440;
+      rows.forEach((x, i) => {
+        const col = i < per ? 0 : 1, y = y0 + (i % per) * rowH, x0 = 60 + col * 490;
+        g.fillStyle = x.k === "Kept" ? "rgba(255,255,255,.07)" : "rgba(255,255,255,.035)"; g.beginPath(); g.roundRect(x0, y - rowH * 0.62, 470, rowH - 8, 10); g.fill();
+        g.fillStyle = brand; g.font = `800 ${Math.round(rowH * 0.3)}px ${COND}`; g.fillText(String(x.k).toUpperCase(), x0 + 14, y);
+        const sub = `${S.positions(x.p)[0] || ""}${x.p.t && x.p.t !== "FA" ? " · " + x.p.t : ""}`;
+        g.font = `600 ${Math.round(rowH * 0.3)}px ${BODY}`; const w = g.measureText(sub).width;
+        g.fillStyle = "rgba(255,255,255,.6)"; g.fillText(sub, x0 + 456 - w, y);
+        g.fillStyle = "#fff"; fit(x.p.n, 456 - w - 96 - 14, 800, Math.round(rowH * 0.44), COND); g.fillText(x.p.n, x0 + 96, y + 2);
+      });
+      // best value and biggest reach
+      const bv = R.best[r.team], wv = R.worst[r.team], bp = bv && bv.diff > 0 && ctx.byId[bv.pid], wp = wv && wv !== bv && wv.diff < 0 && ctx.byId[wv.pid];
+      const note = (y, label, p, x, good) => {
+        g.fillStyle = "rgba(255,255,255,.05)"; g.beginPath(); g.roundRect(60, y, 960, 104, 16); g.fill();
+        g.fillStyle = good ? "#3DD68C" : "#FF6B78"; g.font = `800 20px ${COND}`; g.fillText(label, 84, y + 34);
+        g.fillStyle = "#fff"; fit(p.n.toUpperCase(), 480, 900, 40, COND); g.fillText(p.n.toUpperCase(), 84, y + 80);
+        const sub = `${recapLine(x).replace(p.n + " ", "").replace(/^, /, "")}, ${recapGap(x, good)}`;
+        g.fillStyle = "rgba(255,255,255,.7)"; fit(sub, 400, 600, 24, BODY); const w = g.measureText(sub).width; g.fillText(sub, 996 - w, y + 78);
+      };
+      let ny = 1150;
+      if (bp && wp) { note(1030, "BEST VALUE", bp, bv, true); note(1146, "BIGGEST REACH", wp, wv, false); }
+      else if (bp) note(ny, "BEST VALUE", bp, bv, true);
+      else if (wp) note(ny, "BIGGEST REACH", wp, wv, false);
+      // the footer: the draft's name and where it was drafted
+      g.fillStyle = "rgba(255,255,255,.45)"; g.font = `700 22px ${COND}`;
+      g.fillText(`${(d.name || (opts.brand && opts.brand.name) || "Draft").toUpperCase()}`, 60, 1312);
+      const foot = "DRAFT LAB · DAVIDSOLAR.DEV"; g.fillText(foot, W - 60 - g.measureText(foot).width, 1312);
+      return c;
+    }
+    async function recapImages() {
+      const d = D(), st = F.standings(d, ctx).slice().sort((a, b) => a.rank - b.rank), R = F.recap(d, ctx);
+      const D2 = dialog(`<h3>Recap images</h3><p class="ps" style="margin:0 0 10px">One picture per team, for the group chat or the league email. Tap one to save it.</p><div class="ri-grid"><p class="ps">Drawing them...</p></div><div class="acts"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn go" data-riall>Download all</button></div>`, null, { wide: true });
+      const box = D2 && (D2.el || D2).querySelector ? (D2.el || D2) : document;
+      const grid = box.querySelector(".ri-grid"), files = [];
+      grid.innerHTML = "";
+      const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      for (const r of st) {
+        const cv = await recapImage(r, R), url = cv.toDataURL("image/png"), name = `${slug(d.name || "draft")}-${slug(team(r.team).name)}.png`;
+        files.push({ url, name });
+        grid.insertAdjacentHTML("beforeend", `<a class="ri" href="${url}" download="${esc(name)}"><img src="${url}" alt="${esc(team(r.team).name)} draft recap"><span>${esc(team(r.team).name)} · ${esc(r.grade)}</span></a>`);
+      }
+      // a phone shares them straight to a group chat
+      try {
+        const asFiles = await Promise.all(files.map(async (f) => new File([await (await fetch(f.url)).blob()], f.name, { type: "image/png" })));
+        if (navigator.canShare && navigator.canShare({ files: asFiles })) {
+          const acts = box.querySelector(".acts");
+          acts.insertAdjacentHTML("beforeend", `<button type="button" class="btn go" data-rishare>Share</button>`);
+          acts.querySelector("[data-rishare]").onclick = () => navigator.share({ files: asFiles, title: `${d.name || "Draft"} recap` }).catch(() => {});
+        }
+      } catch (e) { /* no sharing here: the downloads still work */ }
+      const all = box.querySelector("[data-riall]");
+      if (all) all.onclick = () => files.forEach((f, i) => setTimeout(() => { const a = document.createElement("a"); a.href = f.url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }, i * 250));
     }
     // the team on the clock, big: its crest, the countdown, what it still needs, and the pick just made
     function clockGraphic(c) {
@@ -3298,6 +3391,7 @@
           }
           else if (a === "test-sound") { alerts.test().then(ok => toast(ok ? (alerts.on() ? "Test sound played. Leave this tab open for your turn alert." : "Sound is off. Turn sound on to hear alerts.") : "Sound is blocked. Check your browser’s sound settings.", !ok)); }
           else if (a === "trade") openTrade();
+          else if (a === "recapimg") recapImages();
           else if (a === "recap") { const txt = recapText(); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("Recap copied. Paste it in your group chat."), () => dialog(`<h3>Draft recap</h3><textarea rows="14" style="width:100%;font:inherit;font-size:13px" readonly>${esc(txt)}</textarea><div class="acts"><button type="button" class="btn" data-close>Close</button></div>`)); }
           else if (a === "alerts") { const v = !alerts.on(); alerts.set(v).then(() => { toast(v ? (typeof Notification !== "undefined" && Notification.permission === "denied" ? "Alerts on. Your browser blocks notifications, so you'll get the chime and tab only." : "Alerts on: a chime, and a notification when this tab is in the background.") : "Alerts off."); render(); }); }
           else if (a === "heistgo") {
