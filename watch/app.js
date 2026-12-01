@@ -66,9 +66,13 @@
     var both = S.together(d.pct, n.pct);
     var why = prefs.who === "natalie" ? n.why : prefs.who === "david" ? d.why : (d.pct >= n.pct ? d.why : n.why);
     var kd = S.match(it, profiles.kids, byKey);
+    // for ordering: the unsquashed scores (the percentages bunch up near the top) plus a nudge for how well reviewed it is
+    var q = 1.2 * S.quality(it), dr = (own ? d.pct / 10 : d.raw) + q, nr = (own ? n.pct / 10 : n.raw) + q;
     return (scored[it.k] = { d: d.pct, n: n.pct, both: both, why: why, lean: S.lean(d.pct, n.pct, ["David", "Natalie"]),
-      kids: kd.pct, kwhy: kd.why, fam: Math.round(0.6 * kd.pct + 0.4 * both) });
+      kids: kd.pct, kwhy: kd.why, fam: Math.round(0.6 * kd.pct + 0.4 * both),
+      rk: { d: dr, n: nr, b: (dr + nr) / 2 - 0.3 * Math.abs(dr - nr) } });
   }
+  function rank(it) { var sc = score(it); if (!sc.rk || FAM()) return pick(sc); return sc.rk[prefs.who === "both" ? "b" : prefs.who.charAt(0)]; }
   function pick(sc) { return prefs.who === "both" ? sc.both : prefs.who === "family" ? sc.fam : sc[prefs.who.charAt(0)]; }
   var FAM = function () { return prefs.who === "family"; };
 
@@ -400,7 +404,7 @@
   }
   function drawTop() {
     var kind = prefs.kind, fam = FAM();
-    var list = dedupe(pool(kind).sort(by(function (it) { return pick(score(it)); })));
+    var list = dedupe(pool(kind).sort(by(rank)));
     var used = {};
     var h = '<div class="w-ctl"><div class="w-kind w-chips">' + [["", "Movies & TV"], ["m", "Movies"], ["t", "TV"]].map(function (x) {
       return '<button type="button" data-kind="' + x[0] + '" aria-pressed="' + (kind === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
@@ -472,7 +476,7 @@
     if (prefs.sort === "imdb") return function (it) { return (it.im || 0) * 10 + (it.rt || 0) / 20; };
     if (prefs.sort === "rt") return function (it) { return (it.rt == null ? -1 : it.rt) * 10 + pick(score(it)) / 10; };
     if (prefs.sort === "new") return function (it) { return Date.parse(it.rd || "1900-01-01") / 864e5; };
-    return function (it) { return pick(score(it)); };
+    return rank;
   }
   // a numbered Top 10 shelf, like the streaming apps
   function topTen(items) {

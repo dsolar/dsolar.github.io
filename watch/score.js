@@ -54,7 +54,7 @@
     Object.keys(extra.writers || {}).forEach(function (c) { w["wr:" + c] = (w["wr:" + c] || 0) + extra.writers[c]; });
     Object.keys(extra.cast || {}).forEach(function (c) { w["ca:" + c] = (w["ca:" + c] || 0) + extra.cast[c]; });
     Object.keys(extra.genres || {}).forEach(function (g) { w["g:" + g] = (w["g:" + g] || 0) + extra.genres[g]; });
-    return { w: w, rated: rated, n: n, q: extra.quality || 1, bb: extra.blockbuster || 0, fl: extra.femaleLead || 0, fd: extra.femaleDirector || 0, lift: extra.lift || 0, proc: extra.procedural || 0, netcom: extra.networkComedy || 0, brit: extra.britishComedy || 0, anim: extra.adultAnimation || 0 };
+    return { w: w, rated: rated, n: n, q: extra.quality || 1, bb: extra.blockbuster || 0, fl: extra.femaleLead || 0, fd: extra.femaleDirector || 0, lift: extra.lift || 0, proc: extra.procedural || 0, netcom: extra.networkComedy || 0, brit: extra.britishComedy || 0, anim: extra.adultAnimation || 0, long: extra.longRunner || 0 };
   }
 
   // a big, much-watched movie with decent reviews (0 to 1): for someone who wants to see the noteworthy blockbusters
@@ -104,6 +104,8 @@
   function britCom(it) {
     return String(it.k || "").charAt(0) === "t" && /^(BBC|Channel 4|E4|ITV|Sky|Dave|Channel 5|UKTV)/.test(it.net || "") && (it.g || []).indexOf("Comedy") >= 0;
   }
+  // a long-running series (soapier, more filler): how many seasons past six
+  function longRun(it) { if (String(it.k || "").charAt(0) !== "t") return 0; var n = parseInt(it.len, 10) || 0; return n >= 9 ? 1 : n >= 7 ? 0.5 : 0; }
   // animation made for grown-ups (not tagged Family or Kids)
   function adultAnim(it) { var g = it.g || []; return g.indexOf("Animation") >= 0 && g.indexOf("Family") < 0 && g.indexOf("Kids") < 0; }
   // a broadcast-network sitcom: fine, but "too network" for them
@@ -130,7 +132,7 @@
     });
     var confidence = Math.min(1, prof.n / 25);
     var raw = content * 1.15 + Math.max(-2.5, Math.min(3, link * 0.45)) + quality(it) * 0.9 * (prof.q || 1) + consensus(it) +
-      (prof.bb ? prof.bb * blockbuster(it) : 0) + (it.fl ? prof.fl : 0) + (it.fd ? prof.fd : 0) + prof.lift + (prof.proc && procedural(it) ? prof.proc : 0) + (prof.netcom && netComedy(it) ? prof.netcom : 0) + (prof.brit && britCom(it) ? prof.brit : 0) + (prof.anim && adultAnim(it) ? prof.anim : 0);
+      (prof.bb ? prof.bb * blockbuster(it) : 0) + (it.fl ? prof.fl : 0) + (it.fd ? prof.fd : 0) + prof.lift + (prof.proc && procedural(it) ? prof.proc : 0) + (prof.netcom && netComedy(it) ? prof.netcom : 0) + (prof.brit && britCom(it) ? prof.brit : 0) + (prof.anim && adultAnim(it) ? prof.anim : 0) + (prof.long ? prof.long * longRun(it) : 0);
     var pct = Math.round(50 + 47 * Math.tanh((raw - 1.2) / SPREAD));
     var why = "";
     if (linkBest && byKey[linkBest.k]) why = (linkBest.v >= 2 ? "because you loved " : "because you liked ") + byKey[linkBest.k].t;
@@ -139,7 +141,7 @@
       why = (it.rt || 0) >= 90 ? "critics love it" : (it.im || 0) >= 8.3 && (it.iv || 0) >= 50000 ? "one of IMDb's highest rated" : "";
     }
     else if (best) why = best.f.replace(/^(cr|wr|ca):/, function (m, t) { return { cr: "from ", wr: "written by ", ca: "with " }[t]; });
-    return { pct: pct, why: why };
+    return { pct: pct, why: why, raw: raw };
   }
 
   function together(d, n) {
