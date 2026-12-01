@@ -134,6 +134,15 @@
   var SEEN_SET = [["love", "❤ Loved"], ["like", "👍 Liked"], ["meh", "😐 Meh"], ["no", "👎 Nope"]];
   var UNSEEN_SET = [["up", "+ Want to watch"], ["down", "✕ Not for me"]];
 
+  // the outside scores: IMDb, Rotten Tomatoes (critics), Metacritic, and TMDB when there's nothing else
+  function scoresLine(it, long) {
+    var out = [];
+    if (it.im) out.push('<span class="sc-imdb">IMDb ' + it.im.toFixed(1) + (long && it.iv ? " <small>(" + (it.iv >= 1000 ? Math.round(it.iv / 1000) + "k" : it.iv) + ")</small>" : "") + "</span>");
+    if (it.rt != null) out.push('<span class="sc-rt' + (it.rt >= 60 ? "" : " rot") + '">' + (it.rt >= 60 ? "🍅" : "🤢") + " " + it.rt + "%</span>");
+    if (long && it.mc != null) out.push('<span class="sc-mc">Metacritic ' + it.mc + "</span>");
+    if ((!out.length || long) && it.va) out.push('<span class="sc-tmdb">TMDB ' + it.va + "</span>");
+    return out.length ? '<p class="w-scores">' + out.join("") + "</p>" : "";
+  }
   function svcBadges(it, max) {
     var on = owned(), list = (it.s || []).slice().sort(function (a, b) { return (on.indexOf(b) >= 0) - (on.indexOf(a) >= 0); });
     var extra = list.length > max ? '<span class="w-svc">+' + (list.length - max) + "</span>" : "";
@@ -161,7 +170,7 @@
       '<div class="w-art">' + (it.p ? '<img loading="lazy" alt="" src="' + IMG + esc(it.p) + '">' : '<span class="w-noimg">' + esc(it.t) + "</span>") +
         (opts.starter ? "" : '<span class="w-pct ' + tier(v) + '">' + v + "</span>") + badge(it) + "</div>" +
       '<div class="w-info"><h3>' + esc(it.t) + "</h3>" +
-        '<p class="w-sub">' + esc([it.y, it.k.charAt(0) === "m" ? it.len : it.len || "TV"].filter(Boolean).join(" · ")) + "</p>" +
+        '<p class="w-sub">' + esc([it.y, it.k.charAt(0) === "m" ? it.len : it.len || "TV", it.cert].filter(Boolean).join(" · ")) + "</p>" + (opts.starter ? "" : scoresLine(it)) +
         (opts.starter ? "" : opts.fam ? '<p class="w-bars"><span class="b-k">Kids ' + sc.kids + '</span><span class="b-y">You two ' + sc.both + "</span></p>" + (sc.kwhy ? '<p class="w-why"><span>' + esc(sc.kwhy) + "</span></p>" : "")
           : bars(sc) + (lean || sc.why ? '<p class="w-why">' + lean + (sc.why ? "<span>" + esc(sc.why) + "</span>" : "") + "</p>" : "")) +
         (opts.big && it.o ? '<p class="w-blurb">' + esc(it.o) + "</p>" : "") +
@@ -329,7 +338,7 @@
     var it = byKey[k]; if (!it) return;
     sheetKey = k;
     var sc = score(it), liveRow = k.charAt(0) === "v";
-    var facts = [it.y, it.len, it.va ? "★ " + it.va + " (" + (it.vc || 0).toLocaleString() + ")" : ""].filter(Boolean).join(" · ");
+    var facts = [it.y, it.len, it.cert].filter(Boolean).join(" · ");
     var people = (it.cr || []).length ? (it.k.charAt(0) === "m" ? "Directed by " : "Created by ") + it.cr.join(", ") : "";
     var personRow = function (p) {
       var m = (ratings[p] || {})[k] || mark(p, k);
@@ -340,7 +349,7 @@
     sheet.innerHTML = '<div class="w-sheet-in"><button type="button" class="w-x" data-close aria-label="Close">✕</button>' +
       '<div class="w-sheet-top">' + (it.p ? '<img alt="" src="' + IMG_BIG + esc(it.p) + '">' : "") +
       '<div><p class="kicker">' + (k.charAt(0) === "m" ? "Movie" : "TV") + (it.g && it.g.length ? " · " + esc(it.g.slice(0, 3).join(", ")) : "") + "</p>" +
-        "<h2>" + esc(it.t) + '</h2><p class="w-sub">' + esc(facts) + "</p>" +
+        "<h2>" + esc(it.t) + '</h2><p class="w-sub">' + esc(facts) + "</p>" + scoresLine(it, true) +
         '<div class="w-big"><span class="w-pct ' + tier(sc.both) + '">' + sc.both + '</span><div><b>Together</b>' + (sc.lean ? ' <span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "") +
         (sc.why ? '<p class="w-why"><span>Why: ' + esc(sc.why) + "</span></p>" : "") + "</div></div>" +
         (liveRow ? "" : '<div class="w-svcs">' + svcBadges(it, 8) + "</div>") + "</div></div>" +

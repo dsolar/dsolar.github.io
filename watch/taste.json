@@ -68,7 +68,10 @@
   },
   "quality": 2.2,
   "keywords": {
-   "anime": -1.6
+   "anime": -2.0
+  },
+  "cast": {
+   "Justin Timberlake": -1.2
   }
  },
  "david": {
@@ -157,7 +160,10 @@
     "Lock, Stock and Two Smoking Barrels",
     1998
    ]
-  ]
+  ],
+  "keywords": {
+   "superhero": -0.4
+  }
  },
  "natalie": {
   "love": [
@@ -206,7 +212,8 @@
    "gore": -0.3,
    "torture": -0.8,
    "graphic violence": -0.6,
-   "musical": -1.5
+   "musical": -1.5,
+   "superhero": -1.6
   },
   "genres": {
    "Horror": 0.9

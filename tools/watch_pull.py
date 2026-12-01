@@ -16,6 +16,7 @@ Scoring happens on the page, in the browser, from David's and Natalie's ratings 
 here needs to know who likes what.
 """
 import concurrent.futures as cf
+import gzip
 import datetime as dt
 import json
 import os
@@ -77,6 +78,7 @@ SEEDS = [
 ]
 
 KEY = os.environ.get("TMDB_API_KEY", "").strip()
+OMDB = os.environ.get("OMDB_API_KEY", "").strip()
 
 
 def get(url, headers=None, tries=5):
@@ -184,6 +186,7 @@ def compact(kind, d, pmap):
         "cr": makers, "wr": writers, "cert": cert, "ca": [c["name"] for c in credits.get("cast", [])[:6]], "len": length, "min": mins,
         "va": round(d.get("vote_average") or 0, 1), "vc": d.get("vote_count") or 0, "s": svc, "r": recs,
         "lang": d.get("original_language") or "",
+        "imdb": d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or "",
     }
     if kind == "tv":
         item["st"] = d.get("status") or ""          # Returning Series, Ended, ...
@@ -197,7 +200,7 @@ def compact(kind, d, pmap):
 
 
 def detail(kind, tid, pmap):
-    d = tmdb(f"/{kind}/{tid}", append_to_response="credits,keywords,watch/providers,recommendations," + ("release_dates" if kind == "movie" else "content_ratings"), language="en-US")
+    d = tmdb(f"/{kind}/{tid}", append_to_response="credits,keywords,watch/providers,recommendations,external_ids," + ("release_dates" if kind == "movie" else "content_ratings"), language="en-US")
     return compact(kind, d, pmap) if d else None
 
 
@@ -321,6 +324,8 @@ def pull_catalog():
     if fails > len(wanted) * 0.2:
         raise SystemExit(f"Too many TMDB failures ({fails} of {len(wanted)}); keeping last week's catalog.")
 
+    add_scores(items)
+
     # first-seen dates per title and service; the first run is the baseline (nothing counts as new that day)
     seen = load("seen.json", {})
     baseline = seen.get("_baseline") or str(TODAY)
@@ -343,6 +348,73 @@ def pull_catalog():
         "items": items,
     })
     print(f"catalog: {len(items)} titles")
+
+
+# ---------------------------------------------------------------- IMDb and Rotten Tomatoes
+
+def add_scores(items):
+    """IMDb rating and votes for every title (IMDb's free daily ratings file), and, when the OMDB_API_KEY secret is
+    set, Rotten Tomatoes and Metacritic from OMDb (free key: 1,000 lookups a day, so they fill in over a few runs and
+    are cached in watch/data/omdb.json)."""
+    ids = {it["imdb"] for it in items if it.get("imdb")}
+    got = {}
+    try:
+        req = urllib.request.Request("https://datasets.imdbws.com/title.ratings.tsv.gz", headers={"User-Agent": "davidsolar.dev what-to-watch"})
+        with urllib.request.urlopen(req, timeout=120) as r, gzip.GzipFile(fileobj=r) as g:
+            for raw in g:
+                line = raw.decode("utf-8", "replace").rstrip("\n").split("\t")
+                if len(line) == 3 and line[0] in ids:
+                    try:
+                        got[line[0]] = (float(line[1]), int(line[2]))
+                    except ValueError:
+                        pass
+    except Exception as e:
+        print("  IMDb ratings file failed:", e, file=sys.stderr)
+    for it in items:
+        if it.get("imdb") in got:
+            it["im"], it["iv"] = got[it["imdb"]]
+    print(f"IMDb ratings: {sum(1 for it in items if it.get('im'))} of {len(items)}")
+
+    cache = load("omdb.json", {})
+    if OMDB:
+        today = str(TODAY)
+        stale = str(TODAY - dt.timedelta(days=45))
+        recent = str(TODAY - dt.timedelta(days=365))
+        def need(it):
+            c = cache.get(it.get("imdb"))
+            return not c or (c.get("at", "") < stale and (it.get("rd") or "") >= recent)
+        todo = sorted([it for it in items if it.get("imdb") and need(it)], key=lambda x: -(x.get("vc") or 0))[:950]
+        done = 0
+        for it in todo:
+            try:
+                j = get("https://www.omdbapi.com/?" + urllib.parse.urlencode({"i": it["imdb"], "apikey": OMDB}))
+            except Exception as e:
+                print("  OMDb stopped:", e, file=sys.stderr)
+                break
+            if not j:
+                continue
+            if j.get("Response") == "False":
+                if "limit" in (j.get("Error") or "").lower():
+                    print("  OMDb daily limit reached", file=sys.stderr)
+                    break
+                cache[it["imdb"]] = {"at": today}
+                continue
+            rec = {"at": today}
+            for r in j.get("Ratings") or []:
+                if r.get("Source") == "Rotten Tomatoes" and r.get("Value", "").endswith("%"):
+                    rec["rt"] = int(r["Value"][:-1])
+            if (j.get("Metascore") or "").isdigit():
+                rec["mc"] = int(j["Metascore"])
+            cache[it["imdb"]] = rec
+            done += 1
+        print(f"OMDb: looked up {done}; {len(cache)} cached")
+        save("omdb.json", cache)
+    for it in items:
+        c = cache.get(it.get("imdb")) or {}
+        if "rt" in c:
+            it["rt"] = c["rt"]
+        if "mc" in c:
+            it["mc"] = c["mc"]
 
 
 # ---------------------------------------------------------------- live TV (TVMaze)

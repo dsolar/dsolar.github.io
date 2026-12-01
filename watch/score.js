@@ -57,9 +57,18 @@
     return { w: w, rated: rated, n: n, q: extra.quality || 1 };
   }
 
+  // how well rated it is, from what's known: TMDB users, IMDb users, and critics (Rotten Tomatoes, Metacritic) counted extra
   function quality(it) {
-    var trust = Math.min(1, (it.vc || 0) / 1500);
-    return ((it.va || 6.5) - 6.6) / 1.2 * trust;
+    var parts = [], w = [];
+    var tm = Math.min(1, (it.vc || 0) / 1500);
+    if (tm) { parts.push(((it.va || 6.5) - 6.6) / 1.2 * tm); w.push(0.6); }
+    if (it.im) { var iv = Math.min(1, (it.iv || 0) / 25000); parts.push((it.im - 6.6) / 1.1 * iv); w.push(1); }
+    if (it.rt != null) { parts.push((it.rt - 72) / 22); w.push(1.3); }
+    if (it.mc != null) { parts.push((it.mc - 62) / 15); w.push(0.9); }
+    if (!parts.length) return 0;
+    var s = 0, ws = 0;
+    parts.forEach(function (p, i) { s += p * w[i]; ws += w[i]; });
+    return Math.max(-2.5, Math.min(2.5, s / ws));
   }
 
   // {pct, why}  why: the strongest reason, for the card
