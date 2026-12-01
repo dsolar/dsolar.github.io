@@ -213,7 +213,7 @@ function today(q) {
     '<div class="two" style="margin-top:16px">' +
     '<div class="panel"><h3>Prospects in action <small><a href="../draft/">NBA Big Board ↗</a></small></h3>' + (pros.length ? '<ul class="rlist">' + pros.slice(0, 10).map(p => "<li>" + '<span class="pill bb">#' + p.draftRank + "</span>" + playerLink(p) + '<span class="grow sub">' + esc(p.team) + " " + vs(p.teamId) + '</span><span class="num">' + f1(stat(p, "pts")) + " ppg</span></li>").join("") + "</ul>" : '<p class="body note">No Big Board prospects play this day.</p>') + "</div>" +
     '<div class="panel"><h3>Naismith candidates playing <small><a href="#/naismith">Full ladder →</a></small></h3>' + (nais.length ? '<ul class="rlist">' + nais.map(r => { const p = byPlayer[r.id]; return "<li>" + '<span class="pill nai">#' + r.rank + "</span>" + playerLink(p) + '<span class="grow sub">' + esc(p.team) + " " + vs(p.teamId) + '</span><span class="num">' + f1(stat(p, "pts")) + " ppg</span></li>"; }).join("") + "</ul>" : '<p class="body note">No watch-list players play this day.</p>') + "</div>" +
-    "</div>" + (SIM() ? '<div class="panel"><h3>National title odds <small><a href="#/bracket">Tournament odds →</a></small></h3><div class="body">' + titleStrip(8) + "</div></div>" : "");
+    "</div>" + trMovers() + (SIM() ? '<div class="panel"><h3>National title odds <small><a href="#/bracket">Tournament odds →</a></small></h3><div class="body">' + titleStrip(8) + "</div></div>" : "");
 }
 
 // Bart Torvik's T-Rank (data/torvik.json, pulled daily through a browser; tools/torvik_pull.js and tools/torvik.py)
@@ -358,7 +358,7 @@ function teamPage(q) {
     '<h2 class="sec">Roster</h2><div class="panel"><div class="scroll"><table class="t"><thead><tr><th class=l>Player</th><th>Pos</th><th>Yr</th><th>Ht</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TS%</th><th>GmSc</th></tr></thead><tbody>' +
     roster.map(p => "<tr><td class=\"l\">" + playerLink(p) + badges(p) + "</td><td>" + esc(p.pos || "") + "</td><td>" + esc(cls(p.year)) + "</td><td>" + esc(p.height || "") + "</td><td>" + f1(stat(p, "gp"), 0) + "</td><td>" + f1(stat(p, "min")) + "</td><td><b>" + f1(stat(p, "pts")) + "</b></td><td>" + f1(stat(p, "reb")) + "</td><td>" + f1(stat(p, "ast")) + "</td><td>" + f1(stat(p, "stl")) + "</td><td>" + f1(stat(p, "blk")) + "</td><td>" + f1(stat(p, "ts")) + "</td><td><b>" + f1(M.gameScore(p)) + "</b></td></tr>").join("") + "</tbody></table></div></div>";
   return head + window.PCard.facts([[od && fin(od.w) ? Math.round(od.w) + "-" + Math.round(od.l) : proj(t), "Projected record"], [f1(m.tempo), "Pace"]]) +
-    '<p class="callout">' + esc(M.teamStory(t, D.teams)) + "</p>" + teamBars(t) +
+    '<p class="callout">' + esc(M.teamStory(t, D.teams)) + "</p>" + teamBars(t) + rankTrend(t) +
     '<div class="controls"><label>Spread machine: ' + esc(t.short) + ' vs<select data-vs="' + esc(t.id) + '"><option value="">Pick an opponent</option>' + vsOpts.map(o => '<option value="' + esc(o.id) + '">' + esc(o.short) + "</option>").join("") + "</select></label></div>" +
 // Résumé and March outlook side by side (each its own column; one column when there are no tournament odds yet)
 '<div class="' + (odds(t.id) ? "two" : "") + '">' +
@@ -501,6 +501,66 @@ function spark(hist, delta) {
   const lo = Math.min(...h), hi = Math.max(...h), W = 70, Hh = 20, x = i => i / (h.length - 1) * W, y = v => hi === lo ? Hh / 2 : 2 + (v - lo) / (hi - lo) * (Hh - 4);
   const d = h.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" "), up = fin(delta) ? delta > 0 : h[h.length - 1] < h[0], dn = fin(delta) ? delta < 0 : h[h.length - 1] > h[0];
   return '<svg class="spark ' + (up ? "up" : dn ? "dn" : "") + '" viewBox="0 0 ' + W + " " + Hh + '" width="' + W + '" height="' + Hh + '" aria-hidden="true"><path d="' + d + '"/></svg>';
+}
+// T-Rank history (data/torvik_hist.json, tools/torvik.py): Torvik's ratings at the end of each day since Nov 2, for
+// a team's trend on its page and the week's biggest movers on Today. Loaded the first time either page needs it.
+// Each day: { teamId: [adjO, adjD, tempo] }. Net = offense minus defense; rank is by net among that day's teams.
+let TH = null;
+function ensureTH() {
+  if (TH !== null) return TH;
+  TH = false;
+  fetch("data/torvik_hist.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((v) => {
+    if (!v) return;
+    const days = Object.keys(v).sort(), by = {};
+    for (const d of days) {
+      const rows = Object.entries(v[d]).filter(([, x]) => Array.isArray(x) && fin(x[0]) && fin(x[1])).map(([id, x]) => [id, x[0] - x[1], x[0], x[1]]).sort((a, b) => b[1] - a[1]);
+      rows.forEach(([id, net, o, de], i) => { (by[id] = by[id] || []).push({ d: d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6), net, o, de, rk: i + 1 }); });
+    }
+    TH = { days, by };
+    if (D && ["team", "today"].includes(route().page)) render();
+  }).catch(() => {});
+  return TH;
+}
+// a team's color for its line, unless it's near white or near black (lost on the cream or the dark card): then ink
+const lineInk = (c) => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ""); if (!m) return "var(--ink)"; const n = parseInt(m[1], 16), l = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; return l > 0.72 || l < 0.12 ? "var(--ink)" : "#" + m[1]; };
+const thDay = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+// the team page: T-Rank by day as a line (No. 1 at the top), and what moved since the first day
+function rankTrend(t) {
+  const H = ensureTH(); if (!H) return "";
+  const h = H.by[t.id]; if (!h || h.length < 3) return "";
+  const a = h[0], z = h[h.length - 1], wk = h[Math.max(0, h.length - 8)];
+  // drawn at the screen's own width, so the labels stay readable on a phone instead of shrinking with the picture
+  const W = Math.round(Math.max(300, Math.min(1000, (window.innerWidth || 900) - 70))), Hh = W < 600 ? 170 : 200, L = 34, R = 12, T = 14, B = 26;
+  const lo = Math.max(1, Math.min(...h.map((x) => x.rk)) - 3), hi = Math.max(...h.map((x) => x.rk)) + 3;
+  const sx = (i) => L + (i / (h.length - 1)) * (W - L - R), sy = (r) => T + ((r - lo) / Math.max(1, hi - lo)) * (Hh - T - B);
+  const ticks = [...new Set([lo, Math.round((lo + hi) / 2), hi].map((v) => Math.max(1, v)))];
+  const path = h.map((x, i) => (i ? "L" : "M") + sx(i).toFixed(1) + " " + sy(x.rk).toFixed(1)).join(" ");
+  const step = (W - L - R) / (h.length - 1);
+  let svg = '<svg class="rk-chart" viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-label="' + esc(t.short) + "'s T-Rank by day, from No. " + a.rk + " on " + thDay(a.d) + " to No. " + z.rk + " on " + thDay(z.d) + '">';
+  svg += ticks.map((v) => '<line class="gr" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(v).toFixed(1) + '" y2="' + sy(v).toFixed(1) + '"/><text class="yl" x="' + (L - 6) + '" y="' + (sy(v) + 4).toFixed(1) + '" text-anchor="end">' + v + "</text>").join("");
+  svg += '<text class="xl" x="' + L + '" y="' + (Hh - 6) + '">' + thDay(a.d) + '</text><text class="xl" x="' + (W - R) + '" y="' + (Hh - 6) + '" text-anchor="end">' + thDay(z.d) + "</text>";
+  svg += '<path class="ln" style="stroke:' + lineInk(t.color) + '" d="' + path + '"/>';
+  svg += '<circle class="pt" cx="' + sx(h.length - 1).toFixed(1) + '" cy="' + sy(z.rk).toFixed(1) + '" r="4.5" style="fill:' + lineInk(t.color) + '"/>';
+  // one hover strip per day: the date, rank and net
+  svg += h.map((x, i) => '<g class="hv"><rect x="' + (sx(i) - step / 2).toFixed(1) + '" y="' + T + '" width="' + step.toFixed(1) + '" height="' + (Hh - T - B) + '"/><line x1="' + sx(i).toFixed(1) + '" x2="' + sx(i).toFixed(1) + '" y1="' + T + '" y2="' + (Hh - B) + '"/><title>' + thDay(x.d) + ": No. " + x.rk + ", net " + sg(x.net) + "</title></g>").join("");
+  svg += "</svg>";
+  const mv = a.rk - z.rk, mw = wk.rk - z.rk, dO = z.o - a.o, dD = z.de - a.de;
+  const moved = (n) => (n > 0 ? "up " + n : n < 0 ? "down " + -n : "no change");
+  const story = "No. " + z.rk + " now, " + moved(mv) + " since " + thDay(a.d) + (h.length > 8 ? " and " + moved(mw) + " in the last week" : "") + ". Offense " + f1(z.o) + " (" + sg(dO) + "), defense " + f1(z.de) + " (" + sg(dD) + (Math.abs(dD) >= 0.1 ? (dD < 0 ? ", better" : ", worse") : "") + ").";
+  return '<div class="panel"><h3>T-Rank by day <small>Bart Torvik, end of each day</small></h3><div class="body"><p class="tldr">' + story + "</p>" + svg + "</div></div>";
+}
+// Today: the teams whose Torvik net rating moved most over the last seven days
+function trMovers() {
+  const H = ensureTH(); if (!H || H.days.length < 8) return "";
+  const rows = Object.entries(H.by).filter(([id, h]) => byId[id] && h.length >= 8).map(([id, h]) => {
+    const z = h[h.length - 1], w = h[h.length - 8];
+    return { t: byId[id], d: z.net - w.net, rk: z.rk, was: w.rk, hist: h.slice(-14).map((x) => -x.net) };   // spark() puts low values on top; negated so a rise draws up
+  });
+  const up = rows.slice().sort((a, b) => b.d - a.d).slice(0, 6), dn = rows.slice().sort((a, b) => a.d - b.d).slice(0, 6);
+  const li = (r) => "<li>" + '<span class="pill">#' + r.rk + "</span>" + teamLink(r.t) + '<span class="grow sub"><span class="nw">was #' + r.was + "</span></span>" + spark(r.hist, r.d) + '<span class="mv ' + (r.d > 0 ? "up" : "dn") + '">' + sg(r.d) + "</span></li>";
+  const since = thDay(H.days[H.days.length - 8].replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3"));
+  return '<div class="two" style="margin-top:16px"><div class="panel"><h3>Rising this week <small>T-Rank net since ' + since + '</small></h3><ul class="rlist">' + up.map(li).join("") + "</ul></div>" +
+    '<div class="panel"><h3>Sliding this week <small>T-Rank net since ' + since + '</small></h3><ul class="rlist">' + dn.map(li).join("") + "</ul></div></div>";
 }
 function nextGame(tid) { const t0 = dayNY(); return D.games.filter(g => (g.home === tid || g.away === tid) && g.day >= t0 && g.state !== "post").sort((a, b) => (a.at || a.day).localeCompare(b.at || b.day))[0]; }
 function prospects(q) {
