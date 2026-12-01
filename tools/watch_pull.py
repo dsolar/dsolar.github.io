@@ -207,6 +207,9 @@ def compact(kind, d, pmap):
         if digital:
             item["dig"] = digital
     if kind == "tv":
+        nets = [n.get("name") for n in d.get("networks") or [] if n.get("name")]
+        if nets:
+            item["net"] = nets[0]
         item["st"] = d.get("status") or ""          # Returning Series, Ended, ...
         seasons = [x for x in d.get("seasons") or [] if x.get("season_number") and x.get("air_date")]
         if seasons:
@@ -283,7 +286,8 @@ def taste():
         mine, both = src.get(person) or {}, (src.get("both") or {}) if person != "kids" else {}
         p = {"ratings": {}, "creators": {}, "keywords": {}, "genres": {}, "cast": {}, "writers": {}, "quality": mine.get("quality", both.get("quality", 1)),
              "blockbuster": mine.get("blockbuster", both.get("blockbuster", 0)),
-             "femaleLead": mine.get("femaleLead", 0), "femaleDirector": mine.get("femaleDirector", 0), "lift": mine.get("lift", 0)}
+             "femaleLead": mine.get("femaleLead", 0), "femaleDirector": mine.get("femaleDirector", 0), "lift": mine.get("lift", 0),
+             "procedural": mine.get("procedural", both.get("procedural", 0))}
         for block in (both, mine):                       # the person's own lines win over "both"
             for r in ("love", "like", "meh", "no", "hate", "seen"):
                 for t in block.get(r) or []:
