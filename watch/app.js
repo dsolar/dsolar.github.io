@@ -131,6 +131,13 @@
     if (it.cert) return !!(KID[it.cert] || (prefs.pg13 && TEEN[it.cert]));
     return (it.g || []).some(function (g) { return g === "Family" || g === "Kids"; }) && (it.kw || []).indexOf("anime") < 0;
   }
+  // kids' stuff: only ever shown on family night
+  var KIDS_ANIM = { "G": 1, "PG": 1, "TV-Y": 1, "TV-Y7": 1, "TV-Y7-FV": 1, "TV-G": 1 };
+  function kidsOnly(it) {
+    var g = it.g || [];
+    if (g.indexOf("Family") >= 0 || g.indexOf("Kids") >= 0) return true;
+    return g.indexOf("Animation") >= 0 && (!!KIDS_ANIM[it.cert] || (!it.cert && it.k.charAt(0) === "m"));
+  }
   var tier = function (v) { return v >= 80 ? "hi" : v >= 65 ? "ok" : v >= 50 ? "mid" : "lo"; };
   var WORDS = { love: "Loved it", like: "Liked it", meh: "Meh", no: "Disliked it", hate: "Hated it", up: "Wants to watch", down: "Passed", skip: "Hasn't seen" };
   var SEEN_SET = [["love", "❤ Love"], ["like", "👍 Like"], ["meh", "😐 Meh"], ["no", "👎 Dislike"], ["hate", "💀 Hate"]];
@@ -200,7 +207,7 @@
     return cat.items.filter(function (it) {
       var k = it.k.charAt(0);
       if ((kind && k !== kind) || hidden(it, opt)) return false;
-      if (FAM() && !familyOk(it)) return false;
+      if (FAM() ? !familyOk(it) : kidsOnly(it)) return false;
       if (!(it.s || []).some(function (c) { return on.indexOf(c) >= 0; })) return false;
       if (!opt.loose) {
         if (prefs.fresh && !isNew(it) && !newSeason(it)) return false;
@@ -287,7 +294,7 @@
     var people = prefs.who === "both" ? ["david", "natalie"] : [prefs.who], on = chosen();
     var re = cat.items.filter(function (it) {
       var r = (ratings.rewatch || {})[it.k];
-      if (r === "no" || !(it.s || []).some(function (c) { return on.indexOf(c) >= 0; }) || (kind && it.k.charAt(0) !== kind)) return false;
+      if (r === "no" || kidsOnly(it) || !(it.s || []).some(function (c) { return on.indexOf(c) >= 0; }) || (kind && it.k.charAt(0) !== kind)) return false;
       if (r === "yes") return true;
       return people.some(function (p) { return mark(p, it.k) === "love"; }) && people.every(function (p) { return S.SEEN[mark(p, it.k)]; });
     });
@@ -357,7 +364,7 @@
     var o = owned();
     return cat.services.filter(function (s) { return !s.own; }).map(function (s) {
       var list = cat.items.filter(function (it) {
-        return (it.s || []).indexOf(s.code) >= 0 && !(it.s || []).some(function (c) { return o.indexOf(c) >= 0; }) && !hidden(it);
+        return (it.s || []).indexOf(s.code) >= 0 && !(it.s || []).some(function (c) { return o.indexOf(c) >= 0; }) && !hidden(it) && (FAM() ? familyOk(it) : !kidsOnly(it));
       }).sort(by(function (it) { return pick(score(it)); }));
       var great = list.filter(function (it) { return pick(score(it)) >= 80; });
       var verdict = great.length >= 5 ? "Probably worth a month: " + great.length + " titles you'd score 80 or better."
@@ -372,7 +379,7 @@
     var rated = function (p, k) { return !!mark(p, k); };
     var list = cat.items.filter(function (it) {
       if (qSkip[it.k] || (prefs.qkind && it.k.charAt(0) !== prefs.qkind)) return false;
-      if ((it.kw || []).indexOf("anime") >= 0 || (it.g || []).indexOf("Family") >= 0) return false;
+      if ((it.kw || []).indexOf("anime") >= 0 || kidsOnly(it)) return false;
       return !rated("david", it.k) || !rated("natalie", it.k);
     });
     // the starter titles first, then the best-known titles
