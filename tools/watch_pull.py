@@ -189,7 +189,7 @@ def compact(kind, d, pmap):
     recs = [("m" if (r.get("media_type") or kind) == "movie" else "t") + str(r["id"]) for r in (d.get("recommendations") or {}).get("results", [])[:12]]
     item = {
         "k": k, "t": title, "y": date[:4], "rd": date, "p": d.get("poster_path") or "", "bd": d.get("backdrop_path") or "",
-        "o": (d.get("overview") or "")[:260], "g": genres(kind, d), "kw": [x["name"] for x in kws[:12]],
+        "o": (d.get("overview") or "")[:220], "g": genres(kind, d), "kw": [x["name"] for x in kws[:12]],
         "cr": makers, "wr": writers, "cert": cert, "ca": [c["name"] for c in credits.get("cast", [])[:6]], "len": length, "min": mins,
         "va": round(d.get("vote_average") or 0, 1), "vc": d.get("vote_count") or 0, "s": svc, "r": recs,
         "lang": d.get("original_language") or "",
@@ -232,8 +232,8 @@ def discover(kind, provider_ids):
             "with_watch_monetization_types": "flatrate", "language": "en-US", "include_adult": "false"}
     date_key = "primary_release_date" if kind == "movie" else "first_air_date"
     queries = [
-        (dict(base, sort_by="popularity.desc", **{"vote_count.gte": 40 if kind == "movie" else 25}), 10),
-        (dict(base, sort_by="vote_average.desc", **{"vote_count.gte": 700 if kind == "movie" else 250}), 5),
+        (dict(base, sort_by="popularity.desc", **{"vote_count.gte": 40 if kind == "movie" else 25}), 16 if kind == "movie" else 12),
+        (dict(base, sort_by="vote_average.desc", **{"vote_count.gte": 300 if kind == "movie" else 100}), 10 if kind == "movie" else 8),
         (dict(base, sort_by="popularity.desc", **{f"{date_key}.gte": str(TODAY - dt.timedelta(days=150))}), 4),
     ]
     # family night: the most popular family titles on each service (the twins are 8)

@@ -755,11 +755,32 @@
     return "";
   }
 
+  /* ---------------- search: everything in the catalog, seen or not, plus people ---------------- */
+  var query = "";
+  var fold = function (x) { return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); };
+  function drawSearch() {
+    var q = fold(query), words = q.split(" ");
+    var hits = cat.items.map(function (it) {
+      var t = fold(it.t), ppl = fold((it.cr || []).concat(it.ca || [], it.wr || []).join(" | ")), sc = 0;
+      if (t === q) sc = 100; else if (t.indexOf(q) === 0) sc = 80; else if (t.indexOf(q) >= 0) sc = 60;
+      else if (words.every(function (w) { return t.indexOf(w) >= 0; })) sc = 50;
+      else if (q.length > 3 && ppl.indexOf(q) >= 0) sc = 40;
+      return sc ? { it: it, sc: sc + Math.min(9, (it.vc || 0) / 2000) } : null;
+    }).filter(Boolean).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 48).map(function (x) { return x.it; });
+    var on = owned();
+    var h = head("Results for “" + esc(query) + "”", hits.length ? hits.length + (hits.length === 48 ? "+" : "") + " found, including things you've seen" : "");
+    if (!hits.length) return h + '<div class="w-quiet"><b>Not in the catalog.</b><span>It may not be on your services. <a target="_blank" rel="noopener" href="https://www.justwatch.com/us/search?q=' + encodeURIComponent(query) + '">Check JustWatch ↗</a></span></div>';
+    return h + '<div class="w-grid">' + hits.map(function (it) {
+      var streams = (it.s || []).some(function (c) { return on.indexOf(c) >= 0; });
+      return card(it, !streams && it.rent ? { rent: true } : null);
+    }).join("") + "</div>";
+  }
+
   function draw() {
     document.querySelectorAll(".w-bar [data-who]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.who === prefs.who); });
     document.querySelectorAll(".w-tabs [data-tab]").forEach(function (b) { b.setAttribute("aria-current", b.dataset.tab === prefs.tab ? "page" : "false"); });
     if (!cat) { view.innerHTML = '<p class="w-empty">The streaming catalog hasn\'t been pulled yet.</p>' + (live ? drawLive() : ""); return; }
-    var body = prefs.tab === "top" ? drawTop() : prefs.tab === "movie" ? drawBrowse("m") : prefs.tab === "tv" ? drawBrowse("t") : prefs.tab === "live" ? drawLive()
+    var body = query ? drawSearch() : prefs.tab === "top" ? drawTop() : prefs.tab === "movie" ? drawBrowse("m") : prefs.tab === "tv" ? drawBrowse("t") : prefs.tab === "live" ? drawLive()
       : prefs.tab === "rent" ? drawRent() : prefs.tab === "list" ? drawWatchlist() : prefs.tab === "worth" ? drawWorth() : drawStarter();
     view.innerHTML = notice() + body;
     rentBadge();
@@ -800,6 +821,7 @@
     else if (b.hasAttribute("data-all")) { prefs.all = !prefs.all; }
     else if (b.hasAttribute("data-more")) { shown += 30; }
     else if (b.hasAttribute("data-morerows")) { moreRows = true; }
+    if (d.tab && query) { query = ""; if (qBox) qBox.value = ""; }
     else if (b.hasAttribute("data-signin")) { window.DSAccount && window.DSAccount.openSignIn(); return; }
     else return;
     savePrefs(); draw();
@@ -807,6 +829,14 @@
   document.addEventListener("keydown", function (e) {
     if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-open]")) { e.preventDefault(); openSheet(e.target.dataset.open); }
   });
+  var qTimer = 0, qBox = document.getElementById("w-q");
+  if (qBox) {
+    qBox.addEventListener("input", function () {
+      clearTimeout(qTimer);
+      qTimer = setTimeout(function () { query = qBox.value.trim().length >= 2 ? qBox.value.trim() : ""; draw(); }, 180);
+    });
+    qBox.addEventListener("keydown", function (e) { if (e.key === "Escape") { qBox.value = ""; query = ""; draw(); } });
+  }
   document.addEventListener("change", function (e) {
     var f = e.target.dataset && e.target.dataset.f; if (!f) return;
     prefs[f] = e.target.type === "checkbox" ? e.target.checked : (f === "maxMin" || f === "minRT" || f === "minIM") ? +e.target.value : e.target.value;
