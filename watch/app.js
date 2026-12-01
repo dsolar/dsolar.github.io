@@ -120,14 +120,14 @@
   }
   function otherMark(it) {
     var o = prefs.rater === "david" ? "natalie" : "david", m = mark(o, it.k);
-    var words = { love: "loved it", like: "liked it", no: "didn't like it", up: "wants to watch", down: "passed", skip: "" };
+    var words = { love: "loved it", like: "liked it", meh: "thought it was meh", no: "didn't like it", up: "wants to watch", down: "passed", skip: "" };
     return m && words[m] ? '<span class="w-other">' + NAMES[o] + " " + words[m] + "</span>" : "";
   }
   function buttons(it, starter) {
     var m = mark(prefs.rater, it.k);
     var set = starter
-      ? [["love", "Love"], ["like", "Fine"], ["no", "No"], ["skip", "Haven't seen"]]
-      : [["love", "❤ Loved"], ["like", "👍 Liked"], ["no", "👎 Nope"], ["up", "+ Want"], ["down", "✕ Pass"]];
+      ? [["love", "Love"], ["like", "Liked"], ["meh", "Meh"], ["no", "No"], ["skip", "Haven't seen"]]
+      : [["love", "❤ Loved"], ["like", "👍 Liked"], ["meh", "😐 Meh"], ["no", "👎 Nope"], ["up", "+ Want"], ["down", "✕ Pass"]];
     return '<div class="w-rate" role="group" aria-label="' + NAMES[prefs.rater] + "'s rating\">" + set.map(function (b) {
       return '<button type="button" data-k="' + it.k + '" data-r="' + b[0] + '" aria-pressed="' + (m === b[0]) + '">' + b[1] + "</button>";
     }).join("") + "</div>";

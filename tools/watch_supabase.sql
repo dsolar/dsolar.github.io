@@ -9,7 +9,7 @@
 --   rpc watch_get()                                   -> {"ok": true, "ratings": {"david": {"m603": "love", ...}, "natalie": {...}}}
 --   rpc watch_rate(p_person, p_key, p_r)              -> same as watch_get
 --       p_person 'david' | 'natalie'; p_key 'm<tmdb id>' | 't<tmdb id>' | 'v<tvmaze id>';
---       p_r 'love' | 'like' | 'no' (seen it) | 'up' | 'down' (haven't seen: want it / not for me) | 'skip' (starter list:
+--       p_r 'love' | 'like' | 'meh' | 'no' (seen it) | 'up' | 'down' (haven't seen: want it / not for me) | 'skip' (starter list:
 --       haven't seen) | '' (clear)
 
 create table if not exists public.watch_members (
@@ -44,7 +44,7 @@ begin
   if not watch_member() then raise exception 'This page is just for David and Natalie.'; end if;
   if p_person not in ('david', 'natalie') then raise exception 'Unknown person'; end if;
   if p_key !~ '^[mtv][0-9]{1,9}$' then raise exception 'Unknown title'; end if;
-  if coalesce(p_r, '') not in ('', 'love', 'like', 'no', 'up', 'down', 'skip') then raise exception 'Unknown rating'; end if;
+  if coalesce(p_r, '') not in ('', 'love', 'like', 'meh', 'no', 'up', 'down', 'skip') then raise exception 'Unknown rating'; end if;
   update watch_box set
     v = case when coalesce(p_r, '') = '' then v - p_key else v || jsonb_build_object(p_key, p_r) end,
     at = now()

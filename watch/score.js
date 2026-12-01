@@ -1,14 +1,14 @@
 /* What to Watch: the taste model. Plain functions, no page code, so it can be tested in Node (tests/watch.test.js).
 
-   Each person's ratings ({key: "love" | "like" | "no" | "up" | "down" | "skip"}) become a profile: a weight for every
+   Each person's ratings ({key: "love" | "like" | "meh" | "no" | "up" | "down" | "skip"}) become a profile: a weight for every
    genre, keyword, director/creator, cast member and language in what they rated. A title's match for that person is
    how well its features line up with that profile, plus a boost when TMDB lists it as "recommended" next to something
    they loved, plus a little for being well rated by everyone. 0-100, where 50 is "no idea".
    Together = the average, docked for disagreement, so a pick you'd both like beats one only one of you would love. */
 (function (root) {
   "use strict";
-  var VAL = { love: 2, like: 1, no: -1.6, up: 0.8, down: -1.1, skip: 0 };
-  var SEEN = { love: 1, like: 1, no: 1 };
+  var VAL = { love: 2, like: 1, meh: -0.5, no: -1.6, up: 0.8, down: -1.1, skip: 0 };
+  var SEEN = { love: 1, like: 1, meh: 1, no: 1 };
   var SPREAD = 2.6;
 
   // how rare each feature is across the catalog: "Comedy" says little, a director or a niche keyword says a lot
