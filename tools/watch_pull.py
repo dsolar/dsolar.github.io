@@ -196,6 +196,12 @@ def compact(kind, d, pmap):
         "col": ((d.get("belongs_to_collection") or {}).get("id")) or 0,
         "imdb": d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id") or "",
     }
+    cast = credits.get("cast", [])
+    if cast and cast[0].get("gender") == 1 or sum(1 for c in cast[:3] if c.get("gender") == 1) >= 2:
+        item["fl"] = 1                       # a woman leads it
+    dirs = [c for c in credits.get("crew", []) if c.get("job") == "Director"] if kind == "movie" else (d.get("created_by") or [])
+    if any(c.get("gender") == 1 for c in dirs):
+        item["fd"] = 1                       # directed or created by a woman
     if kind == "movie" and stores:
         item["rent"] = stores[:5]
         if digital:
@@ -276,7 +282,8 @@ def taste():
     for person in ("david", "natalie", "kids"):
         mine, both = src.get(person) or {}, (src.get("both") or {}) if person != "kids" else {}
         p = {"ratings": {}, "creators": {}, "keywords": {}, "genres": {}, "cast": {}, "writers": {}, "quality": mine.get("quality", both.get("quality", 1)),
-             "blockbuster": mine.get("blockbuster", both.get("blockbuster", 0))}
+             "blockbuster": mine.get("blockbuster", both.get("blockbuster", 0)),
+             "femaleLead": mine.get("femaleLead", 0), "femaleDirector": mine.get("femaleDirector", 0)}
         for block in (both, mine):                       # the person's own lines win over "both"
             for r in ("love", "like", "meh", "no", "hate", "seen"):
                 for t in block.get(r) or []:

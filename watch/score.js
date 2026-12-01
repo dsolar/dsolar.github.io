@@ -54,7 +54,7 @@
     Object.keys(extra.writers || {}).forEach(function (c) { w["wr:" + c] = (w["wr:" + c] || 0) + extra.writers[c]; });
     Object.keys(extra.cast || {}).forEach(function (c) { w["ca:" + c] = (w["ca:" + c] || 0) + extra.cast[c]; });
     Object.keys(extra.genres || {}).forEach(function (g) { w["g:" + g] = (w["g:" + g] || 0) + extra.genres[g]; });
-    return { w: w, rated: rated, n: n, q: extra.quality || 1, bb: extra.blockbuster || 0 };
+    return { w: w, rated: rated, n: n, q: extra.quality || 1, bb: extra.blockbuster || 0, fl: extra.femaleLead || 0, fd: extra.femaleDirector || 0 };
   }
 
   // a big, much-watched movie with decent reviews (0 to 1): for someone who wants to see the noteworthy blockbusters
@@ -109,7 +109,7 @@
     });
     var confidence = Math.min(1, prof.n / 25);
     var raw = content * 1.15 + Math.max(-2.5, Math.min(3, link * 0.45)) + quality(it) * 0.9 * (prof.q || 1) + consensus(it) +
-      (prof.bb ? prof.bb * blockbuster(it) : 0);
+      (prof.bb ? prof.bb * blockbuster(it) : 0) + (it.fl ? prof.fl : 0) + (it.fd ? prof.fd : 0);
     var pct = Math.round(50 + 47 * Math.tanh((raw - 1.2) / SPREAD));
     var why = "";
     if (linkBest && byKey[linkBest.k]) why = (linkBest.v >= 2 ? "because you loved " : "because you liked ") + byKey[linkBest.k].t;

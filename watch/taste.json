@@ -639,6 +639,26 @@
     "movie",
     "Casablanca",
     1942
+   ],
+   [
+    "movie",
+    "Serpico",
+    1973
+   ],
+   [
+    "movie",
+    "Raging Bull",
+    1980
+   ],
+   [
+    "movie",
+    "Total Recall",
+    1990
+   ],
+   [
+    "movie",
+    "28 Days Later",
+    2002
    ]
   ],
   "creators": {
@@ -728,6 +748,31 @@
     "movie",
     "District 9",
     2009
+   ],
+   [
+    "movie",
+    "Dunkirk",
+    2017
+   ],
+   [
+    "movie",
+    "City of God",
+    2002
+   ],
+   [
+    "movie",
+    "Close Encounters of the Third Kind",
+    1977
+   ],
+   [
+    "movie",
+    "Dark City",
+    1998
+   ],
+   [
+    "movie",
+    "Conclave",
+    2024
    ]
   ],
   "keywords": {
@@ -927,7 +972,9 @@
     "Atlanta",
     2016
    ]
-  ]
+  ],
+  "femaleLead": 1.1,
+  "femaleDirector": 0.7
  },
  "kids": {
   "love": [
