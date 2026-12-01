@@ -669,6 +669,11 @@
     "movie",
     "A Clockwork Orange",
     1971
+   ],
+   [
+    "tv",
+    "The Rehearsal",
+    2022
    ]
   ],
   "creators": {
@@ -688,7 +693,8 @@
    "Charlie Kaufman": 1.2,
    "Alexander Payne": 1.0,
    "Stanley Kubrick": 1.2,
-   "Alex Garland": 1.0
+   "Alex Garland": 1.0,
+   "Nathan Fielder": 1.2
   },
   "genres": {
    "Science Fiction": 0.8
@@ -1106,6 +1112,11 @@
     "tv",
     "The Crown",
     2016
+   ],
+   [
+    "tv",
+    "The Rehearsal",
+    2022
    ]
   ],
   "femaleLead": 1.1,
