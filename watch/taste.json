@@ -91,6 +91,11 @@
     "tv",
     "The Pitt",
     2025
+   ],
+   [
+    "movie",
+    "Under the Skin",
+    2013
    ]
   ],
   "creators": {
@@ -609,6 +614,31 @@
     "tv",
     "Invincible",
     2021
+   ],
+   [
+    "movie",
+    "Apocalypse Now",
+    1979
+   ],
+   [
+    "movie",
+    "Casino",
+    1995
+   ],
+   [
+    "movie",
+    "L.A. Confidential",
+    1997
+   ],
+   [
+    "movie",
+    "Seven Samurai",
+    1954
+   ],
+   [
+    "movie",
+    "Casablanca",
+    1942
    ]
   ],
   "creators": {
@@ -683,6 +713,21 @@
     "movie",
     "Furiosa: A Mad Max Saga",
     2024
+   ],
+   [
+    "movie",
+    "Gattaca",
+    1997
+   ],
+   [
+    "movie",
+    "Edge of Tomorrow",
+    2014
+   ],
+   [
+    "movie",
+    "District 9",
+    2009
    ]
   ],
   "keywords": {
