@@ -960,7 +960,8 @@
    "stand-up comedy": 1.2,
    "sports documentary": 0.3,
    "christmas": -0.2,
-   "true crime": 0.4
+   "true crime": 0.4,
+   "romantic comedy": 0.0
   },
   "cast": {
    "Johnny Depp": -1.2,
@@ -1183,10 +1184,12 @@
    "hallucination": 0.5,
    "memory loss": 0.5,
    "insanity": 0.6,
-   "police profiling": 0.8
+   "police profiling": 0.8,
+   "romantic comedy": 0.9
   },
   "genres": {
-   "Horror": 0.9
+   "Horror": 0.9,
+   "Romance": 0.4
   },
   "cast": {
    "Michelle Williams": 1.2,
