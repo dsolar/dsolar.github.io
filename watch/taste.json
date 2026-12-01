@@ -227,6 +227,16 @@
     "tv",
     "Insecure",
     2016
+   ],
+   [
+    "movie",
+    "Gremlins",
+    1984
+   ],
+   [
+    "movie",
+    "Planes, Trains and Automobiles",
+    1987
    ]
   ],
   "genres": {
@@ -1416,6 +1426,11 @@
     "tv",
     "Orange Is the New Black",
     2013
+   ],
+   [
+    "movie",
+    "While You Were Sleeping",
+    1995
    ]
   ],
   "writers": {

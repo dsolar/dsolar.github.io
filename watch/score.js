@@ -84,7 +84,7 @@
   // critics' consensus and the canon, on top of the blend: a clear Rotten Tomatoes verdict either way, and the
   // all-time greats (top rated by hundreds of thousands on IMDb) get pulled up
   function consensus(it) {
-    var x = 0, rt = it.rt;
+    var x = imdbOk(it) ? 0 : -1.5, rt = it.rt;   // regional titles: their scores are least reliable
     if (rt != null) x += rt >= 95 ? 0.9 : rt >= 90 ? 0.6 : rt >= 85 ? 0.3 : rt < 40 ? -1.6 : rt < 60 ? -0.9 : rt < 70 ? -0.3 : 0;
     if (it.mc != null) x += it.mc >= 85 ? 0.4 : it.mc < 45 ? -0.5 : 0;
     var iv = imdbOk(it) ? it.iv || 0 : 0, im = it.im || 0;
