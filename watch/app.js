@@ -145,6 +145,7 @@
   var KIDS_ANIM = { "G": 1, "PG": 1, "TV-Y": 1, "TV-Y7": 1, "TV-Y7-FV": 1, "TV-G": 1 };
   function kidsOnly(it) {
     var g = it.g || [];
+    if (g.indexOf("Documentary") >= 0 && g.indexOf("Animation") < 0) return false;   // nature docs are for everyone
     if (g.indexOf("Family") >= 0 || g.indexOf("Kids") >= 0) return true;
     if (g.indexOf("Animation") >= 0 && (!!KIDS_ANIM[it.cert] || (!it.cert && it.k.charAt(0) === "m"))) return true;
     // a title the kids love, or another film in one of their franchises (Harry Potter isn't tagged Family)

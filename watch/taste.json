@@ -127,7 +127,11 @@
   "quality": 2.2,
   "keywords": {
    "anime": -2.0,
-   "campy": 0.8
+   "campy": 0.8,
+   "nature documentary": 1.4,
+   "wildlife": 0.8,
+   "natural history": 0.8,
+   "nature": 0.5
   },
   "cast": {
    "Justin Timberlake": -1.2
@@ -172,6 +176,16 @@
     "tv",
     "Furious",
     2026
+   ],
+   [
+    "tv",
+    "Planet Earth",
+    2006
+   ],
+   [
+    "tv",
+    "Planet Earth II",
+    2016
    ]
   ],
   "genres": {
