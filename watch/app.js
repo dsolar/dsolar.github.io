@@ -10,7 +10,7 @@
   var write = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
 
   var prefs = Object.assign({ rater: "david", who: "both", tab: "movie", svc: null, fresh: false, genre: "", maxMin: 0, all: false, day: 0 }, read("wtw-prefs", {}));
-  var cat = null, live = null, byKey = {}, liveByKey = {};
+  var cat = null, live = null, taste = null, byKey = {}, liveByKey = {};
   var ratings = read("wtw-cache", { david: {}, natalie: {} });
   var status = "loading";          // loading | out (signed out) | denied | ok | offline
   var profiles = null, scored = {}, shown = 30;
@@ -38,8 +38,10 @@
     }); });
   }
 
+  // the starting tastes (watch/taste.json), under whatever's been rated on the page
+  function eff(p) { return Object.assign({}, taste && taste[p] ? taste[p].ratings : {}, ratings[p] || {}); }
   function rescore() {
-    profiles = { david: S.profile(ratings.david, byKey), natalie: S.profile(ratings.natalie, byKey) };
+    profiles = { david: S.profile(eff("david"), byKey, taste && taste.david), natalie: S.profile(eff("natalie"), byKey, taste && taste.natalie) };
     scored = {};
   }
   function score(it) {
@@ -58,7 +60,7 @@
   }
   function pick(sc) { return prefs.who === "both" ? sc.both : sc[prefs.who.charAt(0)]; }
 
-  function mark(person, k) { return (ratings[person] || {})[k] || ""; }
+  function mark(person, k) { return (ratings[person] || {})[k] || (taste && taste[person] && taste[person].ratings[k]) || ""; }
   function hidden(it) {
     var people = prefs.who === "both" ? ["david", "natalie"] : [prefs.who];
     var keys = [it.k].concat(it.twin ? [it.twin] : []);
@@ -250,7 +252,7 @@
     if (status === "out") return '<div class="w-note">Sign in to save your ratings to both of your profiles. <button type="button" data-signin>Sign in</button></div>';
     if (status === "denied") return '<div class="w-note">This page is just for David and Natalie. If that\'s you, ask David to add your sign-in email.</div>';
     if (status === "offline") return '<div class="w-note">Couldn\'t reach your ratings just now; showing the last ones this device saw.</div>';
-    var n = Object.keys(ratings[prefs.rater] || {}).filter(function (k) { return ratings[prefs.rater][k] !== "skip"; }).length;
+    var mine = eff(prefs.rater), n = Object.keys(mine).filter(function (k) { return mine[k] !== "skip"; }).length;
     if (n < 12 && prefs.tab !== "starter") return '<div class="w-note">' + NAMES[prefs.rater] + " has rated " + n + ". Picks get good around 20. <button type=\"button\" data-tab=\"starter\">Rate the starter list</button></div>";
     return "";
   }
@@ -294,8 +296,8 @@
   window.addEventListener("dsolar:auth", function () { loadRatings().then(function () { rescore(); draw(); }); });
 
   /* ---------------- start ---------------- */
-  Promise.all([getJSON("data/catalog.json"), getJSON("data/live.json")]).then(function (r) {
-    cat = r[0]; live = r[1];
+  Promise.all([getJSON("data/catalog.json"), getJSON("data/live.json"), getJSON("data/taste.json")]).then(function (r) {
+    cat = r[0]; live = r[1]; taste = r[2];
     index(); rescore(); draw();
     return loadRatings().then(function () { rescore(); draw(); });
   });

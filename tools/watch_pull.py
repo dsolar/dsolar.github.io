@@ -67,7 +67,13 @@ SEEDS = [
     ("tv", "The Crown", 2016), ("tv", "Yellowstone", 2018), ("tv", "Only Murders in the Building", 2021),
     ("tv", "Abbott Elementary", 2021), ("tv", "Love Is Blind", 2020), ("tv", "The Rehearsal", 2022),
     ("tv", "Fleabag", 2016), ("tv", "Mad Men", 2007), ("tv", "Veep", 2012), ("tv", "Shrinking", 2023),
-    ("tv", "The Great British Bake Off", 2010),
+    ("tv", "The Great British Bake Off", 2010), ("tv", "Hacks", 2021), ("tv", "Girls", 2012), ("tv", "Sex and the City", 1998),
+    ("movie", "Lost in Translation", 2003), ("movie", "The Virgin Suicides", 1999), ("movie", "Zodiac", 2007),
+    ("movie", "Gone Girl", 2014), ("movie", "Inglourious Basterds", 2009), ("movie", "Once Upon a Time... in Hollywood", 2019),
+    ("movie", "The Grand Budapest Hotel", 2014), ("movie", "Moonlight", 2016), ("movie", "Lady Bird", 2017),
+    ("movie", "Phantom Thread", 2017), ("movie", "The Banshees of Inisherin", 2022), ("movie", "Anatomy of a Fall", 2023),
+    ("movie", "Uncut Gems", 2019), ("movie", "TÁR", 2022), ("movie", "Licorice Pizza", 2021), ("movie", "Poor Things", 2023),
+    ("movie", "Booksmart", 2019), ("movie", "The 40 Year Old Virgin", 2005),
 ]
 
 KEY = os.environ.get("TMDB_API_KEY", "").strip()
@@ -205,19 +211,52 @@ def discover(kind, provider_ids):
     return ids
 
 
+_found = {}
+
+
+def resolve(kind, title, year):
+    """(kind, tmdb id) for a title, or None."""
+    if (kind, title, year) in _found:
+        return _found[(kind, title, year)]
+    params = {"query": title, "language": "en-US"}
+    params["year" if kind == "movie" else "first_air_date_year"] = year
+    res = (tmdb(f"/search/{kind}", **params) or {}).get("results", [])
+    if not res:
+        res = (tmdb(f"/search/{kind}", query=title, language="en-US") or {}).get("results", [])
+    got = (kind, res[0]["id"]) if res else None
+    if not got:
+        print("  title not found on TMDB:", kind, title, year, file=sys.stderr)
+    _found[(kind, title, year)] = got
+    return got
+
+
 def seed_ids():
-    out = []
-    for kind, title, year in SEEDS:
-        params = {"query": title, "language": "en-US"}
-        params["year" if kind == "movie" else "first_air_date_year"] = year
-        res = (tmdb(f"/search/{kind}", **params) or {}).get("results", [])
-        if not res:
-            res = (tmdb(f"/search/{kind}", query=title, language="en-US") or {}).get("results", [])
-        if res:
-            out.append((kind, res[0]["id"]))
-        else:
-            print("  starter title not found:", title, file=sys.stderr)
-    return out
+    return [x for x in (resolve(*t) for t in SEEDS) if x]
+
+
+def taste():
+    """watch/taste.json -> watch/data/taste.json: titles turned into rating keys, the rest passed through."""
+    try:
+        with open(os.path.join(ROOT, "watch", "taste.json"), encoding="utf-8") as f:
+            src = json.load(f)
+    except Exception as e:
+        print("  no taste file:", e, file=sys.stderr)
+        return [], None
+    out, wanted = {}, []
+    for person in ("david", "natalie"):
+        mine, both = src.get(person) or {}, src.get("both") or {}
+        p = {"ratings": {}, "creators": {}, "keywords": {}, "quality": mine.get("quality", both.get("quality", 1))}
+        for block in (both, mine):                       # the person's own lines win over "both"
+            for r in ("love", "like", "no"):
+                for t in block.get(r) or []:
+                    got = resolve(*t)
+                    if got:
+                        wanted.append(got)
+                        p["ratings"][("m" if got[0] == "movie" else "t") + str(got[1])] = r
+            p["creators"].update(block.get("creators") or {})
+            p["keywords"].update(block.get("keywords") or {})
+        out[person] = p
+    return wanted, out
 
 
 def pull_catalog():
@@ -238,6 +277,8 @@ def pull_catalog():
             print(f"  {label} {kind}: {len(got)}")
             wanted.update((kind, i) for i in got)
     seeds = seed_ids()
+    fav, tastes = taste()
+    wanted.update(fav)
     seedkeys = {("m" if k == "movie" else "t") + str(i) for k, i in seeds}
     wanted.update(seeds)
     print("details to fetch:", len(wanted))
@@ -274,6 +315,8 @@ def pull_catalog():
     save("seen.json", seen)
 
     items.sort(key=lambda x: -(x["vc"] or 0))
+    if tastes:
+        save("taste.json", tastes)
     save("catalog.json", {
         "updated": str(TODAY), "baseline": baseline,
         "services": [{"code": c, "name": n, "own": o} for c, n, o, _p in SERVICES],

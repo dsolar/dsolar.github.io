@@ -22,7 +22,8 @@
   }
 
   // a profile: {w: {feature: weight}, loved: {key: value}, n: how many real ratings}
-  function profile(ratings, byKey) {
+  // extra (optional, from watch/data/taste.json): {creators: {name: w}, keywords: {name: w}, quality: 1}
+  function profile(ratings, byKey, extra) {
     var S = {}, N = {}, rated = {}, n = 0;
     Object.keys(ratings || {}).forEach(function (k) {
       var v = VAL[ratings[k]]; if (!v) return;
@@ -32,7 +33,10 @@
     });
     var w = {};
     Object.keys(S).forEach(function (f) { w[f] = S[f] / (N[f] + 1.5); });   // shrunk toward 0 until it's seen a few times
-    return { w: w, rated: rated, n: n };
+    extra = extra || {};
+    Object.keys(extra.creators || {}).forEach(function (c) { w["cr:" + c] = (w["cr:" + c] || 0) + extra.creators[c]; });
+    Object.keys(extra.keywords || {}).forEach(function (k) { w["kw:" + k] = (w["kw:" + k] || 0) + extra.keywords[k] / 0.55; });
+    return { w: w, rated: rated, n: n, q: extra.quality || 1 };
   }
 
   function quality(it) {
@@ -58,7 +62,7 @@
       var v = prof.rated[k]; link += v * 0.8; if (v > 0 && (!linkBest || v > linkBest.v)) linkBest = { v: v, k: k };
     });
     var confidence = Math.min(1, prof.n / 25);
-    var raw = content * 1.15 + Math.max(-2.5, Math.min(3, link * 0.45)) + quality(it) * (0.9 - 0.4 * confidence);
+    var raw = content * 1.15 + Math.max(-2.5, Math.min(3, link * 0.45)) + quality(it) * (0.9 - 0.4 * confidence) * (prof.q || 1);
     var pct = Math.round(50 + 46 * Math.tanh(raw / 2.2));
     var why = "";
     if (linkBest && byKey[linkBest.k]) why = "like " + byKey[linkBest.k].t;
