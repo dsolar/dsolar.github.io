@@ -56,6 +56,11 @@
     "tv",
     "Enlightened",
     2011
+   ],
+   [
+    "movie",
+    "Forgetting Sarah Marshall",
+    2008
    ]
   ],
   "creators": {
@@ -86,7 +91,10 @@
     "Evil Dead II",
     1987
    ]
-  ]
+  ],
+  "genres": {
+   "Family": -1.0
+  }
  },
  "david": {
   "love": [
@@ -170,7 +178,8 @@
    "Ethan Coen": 1.4,
    "Guy Ritchie": -0.6,
    "Christopher Nolan": 1.4,
-   "Martin Scorsese": 1.4
+   "Martin Scorsese": 1.4,
+   "Olivia Wilde": 0.6
   },
   "genres": {
    "Science Fiction": 0.8
@@ -231,7 +240,8 @@
    "Richard Linklater": 1.0,
    "Guy Ritchie": -1.8,
    "Christopher Nolan": 0.6,
-   "Martin Scorsese": -0.2
+   "Martin Scorsese": -0.2,
+   "Olivia Wilde": 1.2
   },
   "keywords": {
    "violence": -0.5,
