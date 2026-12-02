@@ -210,7 +210,7 @@
       if (pre()) return tab === "league" ? [["overview", "Overview"], ["standings", gl() ? "Survivors" : "Standings"], ["managers", "Managers"], ["rules", "Rules"]].concat(opts.chat ? [["chat", "Chat", opts.chat.unread()]] : [])
         : tab === "team" ? [["roster", "Roster"]].concat(flat() ? [] : [["schedule", gl() ? "History" : "Schedule"]])
         : tab === "players" ? [["all", "All players"], ["watch", "Your queue"]].concat(OWN_SPORTS.has(sport.key) ? [["trends", "Trends"]].concat(hasNews() || sport.key === "mlb" ? [["news", "News"]] : []) : hasNews() ? [["news", "News"]] : []) : [];
-      if (tab === "league") return [["overview", "Overview"]].concat([["standings", gl() ? "Survivors" : "Standings"], ["scoreboard", gl() ? "Weekly results" : flat() ? "By week" : "Scoreboard"]].concat(recapOn() && lastDone() >= 1 ? [["recap", "Recap"]] : []).concat(pickOn() ? [["picks", "Pick'em"]] : []).concat(betOn() ? [["bets", "Side bets"]] : []).concat(!pts() && !gl() && sc().type === "cats" ? [["teamstats", "Team stats"]] : []).concat([["rosters", "Rosters"], ["transactions", "Transactions"], ["managers", "Managers"]]).concat(opts.dues ? [["dues", "Dues"]] : []).concat([["history", "History"], ["rules", "Rules"]]).concat(opts.chat ? [["chat", "Chat", opts.chat.unread()]] : []));
+      if (tab === "league") return [["overview", "Overview"]].concat([["standings", gl() ? "Survivors" : "Standings"]], pictureOn() ? [["picture", "Playoff picture"]] : [], [["scoreboard", gl() ? "Weekly results" : flat() ? "By week" : "Scoreboard"]].concat(recapOn() && lastDone() >= 1 ? [["recap", "Recap"]] : []).concat(pickOn() ? [["picks", "Pick'em"]] : []).concat(betOn() ? [["bets", "Side bets"]] : []).concat(!pts() && !gl() && sc().type === "cats" ? [["teamstats", "Team stats"]] : []).concat([["rosters", "Rosters"], ["transactions", "Transactions"], ["managers", "Managers"]]).concat(opts.dues ? [["dues", "Dues"]] : []).concat([["history", "History"], ["rules", "Rules"]]).concat(opts.chat ? [["chat", "Chat", opts.chat.unread()]] : []));
       if (tab === "commish") return [["home", "Overview"], ["season", "Season"], ["managers", "Managers"], ["rules", "Rules"], ["rosters", "Rosters & trades"]];
       if (tab === "team") return [["roster", "Roster"]].concat(flat() ? [] : [["schedule", gl() ? "History" : "Schedule"]]).concat(L().settings.trades === false ? [] : [["trades", "Trades", pendingTrades()]]);
       if (tab === "players") return [["fa", "Free agents"]].concat(L().settings.rental && !over() ? [["market", "Rental market"]] : []).concat([["all", "All players"], ["watch", "Watch list"]]).concat(L().settings.trades !== false && me() != null && !gl() ? [["finder", "Trade finder"]] : []).concat([ ["claims", "Waiver claims", L().claims.filter((c) => c.team === me() && c.status === "open").length]]).concat(hasNews() ? [["news", "News"]] : [], [["trends", "Trends"], ["tx", "Transactions"]]);
@@ -896,6 +896,81 @@
       return `<div class="medline"><span>Still to play:</span><span>${say(m.a, m.outlook[0])}</span><span>${say(m.b, m.outlook[1])}</span>${(L().settings.real && (opts.hooks || {}).real && opts.hooks.real.live) ? `<span class="ps">Live box scores, updated ${esc(new Date(opts.hooks.real.live.updated).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }))}</span>` : ""}</div>`;
     }
     // median scoring: where both teams stand against the league's median score this week
+    /* The playoff picture (G.playoffPicture): if the season ended today, each team's odds with a win and with a loss
+       this week, its bye chances, and a rooting guide. Worked out once per change, like the odds on the standings. */
+    function pictureOn() {
+      const s = L().settings;
+      return !pre() && !over() && !!s.playoffTeams && s.playoffTeams < L().teams.length && !gl() && !roto() && !tot() && !L().split && !s.split && !L().ladder && !s.halves && !(L().imported && L().imported.standings);
+    }
+    let ppMemo = { key: null, val: null };
+    const picture = () => {
+      if (!pictureOn()) return null;
+      const key = JSON.stringify([L().week, Object.keys(L().results || {}).length, (L().tx || []).length, L().settings.playoffTeams, L().settings.weeks, L().divs ? 1 : 0]);
+      if (ppMemo.key !== key) { let v = null; try { v = G.playoffPicture(L(), ctx); } catch (e) { v = null; } ppMemo = { key, val: v }; }
+      return ppMemo.val;
+    };
+    // a simulated share is never a sure thing: 100% of the runs reads ">99%" unless it's certain
+    const ppPct = (x, sure) => (x == null ? "-" : sure ? `${Math.round(x * 100)}%` : x >= 0.995 ? "&gt;99%" : x < 0.005 ? "&lt;1%" : `${Math.round(x * 100)}%`);
+    const ppWin = (x) => (x.winIn ? "In" : ppPct(x.ifWin)), ppLose = (x) => (x.loseOut ? "Out" : ppPct(x.ifLose));
+    const ppName = (id) => `<a href="${teamHref(id)}">${esc(T(id).name)}</a>`;
+    // a team's week in a sentence: what a win and a loss do (for a team already in, what they do to its bye)
+    function ppStakes(P, id) {
+      const x = P.team[id];
+      if (!x || x.ifWin == null) return "";
+      if (x.forBye) return `Bye: ${ppPct(x.bye)} now, ${ppPct(x.byeWin)} with a win, ${ppPct(x.byeLose)} with a loss`;
+      if (P.clinched[id] || P.out[id] || Math.abs(x.ifWin - x.ifLose) < 0.02) return "";
+      return `${ppPct(x.odds)} now, ${x.winIn ? "in" : ppPct(x.ifWin)} with a win, ${x.loseOut ? "out" : ppPct(x.ifLose)} with a loss`;
+    }
+    function ppRoot(P, id, n) {
+      const x = P.team[id], rs = (x && x.root || []).slice(0, n || 4);
+      if (!rs.length) return "";
+      return `<ul class="pp-root">${rs.map((r) => `<li>Root for <b>${ppName(r.team)}</b> over ${ppName(r.over)}<span class="pp-sw">+${Math.round(r.swing * 100)}</span></li>`).join("")}</ul>`;
+    }
+    function picturePage() {
+      const P = picture();
+      if (!P) return `<div class="wrap page"><div class="head"><h1 class="disp">Playoff picture</h1></div><p class="empty">${pre() ? "The playoff picture starts after the draft." : over() ? "The regular season is over. The bracket is on the standings page." : "This league's format doesn't have a playoff race to show."}</p></div>`;
+      const s = L().settings, N = s.playoffTeams, st = standings(), chase = s.playoffFinal === "chase";
+      const seedOf = (r) => (L().divs ? r.seed : r.rank), rec = (r) => `${r.w}-${r.l}${r.t ? "-" + r.t : ""}`;
+      const field = st.filter((r) => seedOf(r) && seedOf(r) <= N).sort((a, b) => seedOf(a) - seedOf(b)), E = field.map((r) => r.team);
+      const P2 = 2 ** Math.ceil(Math.log2(Math.max(2, N))), slots = [];
+      for (let i = 0; i < P2 / 2; i++) slots.push(E[P2 - 1 - i] == null ? { bye: E[i] } : { a: E[i], b: E[P2 - 1 - i] });
+      const byRow = Object.fromEntries(st.map((r) => [r.team, r])), sd = (id) => seedOf(byRow[id]);
+      const cut = field[field.length - 1], gb = (r) => (cut ? ((cut.w - r.w) + (r.l - cut.l)) / 2 : 0);
+      const bubble = st.filter((r) => !E.includes(r.team) && !P.out[r.team]).slice(0, 3);
+      const today = `<div class="card"><div class="mod-h"><h2>If the season ended today</h2></div><div class="bd"><ol class="pp-br">${chase
+          ? field.map((r) => `<li><span class="pp-sd">${seedOf(r)}</span>${ppName(r.team)}<small>${rec(r)}</small></li>`).join("")
+          : slots.map((x) => x.bye != null ? `<li><span class="pp-sd">${sd(x.bye)}</span>${ppName(x.bye)}<small>${rec(byRow[x.bye])}</small><span class="tag gold">Bye</span></li>`
+            : `<li><span class="pp-sd">${sd(x.a)}</span>${ppName(x.a)}<small>${rec(byRow[x.a])}</small><span class="pp-vs">vs</span><span class="pp-sd">${sd(x.b)}</span>${ppName(x.b)}<small>${rec(byRow[x.b])}</small></li>`).join("")}</ol>
+        ${bubble.length ? `<h3 class="pp-h3">On the bubble</h3><ul class="pp-bub">${bubble.map((r) => `<li>${ppName(r.team)}<small>${rec(r)}${gb(r) > 0 ? `, ${gb(r) % 1 ? gb(r) : gb(r).toFixed(0)} back` : ", tied for the last spot"}</small><b>${ppPct(P.team[r.team].odds)}</b></li>`).join("")}</ul>` : ""}</div></div>`;
+      // your week, first
+      const mid = me(), mx = mid != null ? P.team[mid] : null;
+      const mine = !mx ? "" : `<div class="card pp-me"><div class="mod-h"><h2>Your week</h2>${mx.opp != null ? `<span class="ps">vs ${esc(T(mx.opp).name)}</span>` : ""}</div><div class="bd">
+        <div class="pp-big"><div><b>${P.clinched[mid] ? "In" : P.out[mid] ? "Out" : ppPct(mx.odds)}</b><small>${P.clinched[mid] ? "Clinched" : P.out[mid] ? "Eliminated" : "to make the playoffs"}</small></div>
+          ${mx.ifWin != null && !P.clinched[mid] && !P.out[mid] ? `<div><b class="up">${ppWin(mx)}</b><small>with a win</small></div><div><b class="dn">${ppLose(mx)}</b><small>with a loss</small></div>` : ""}
+          ${P.nBye && !P.out[mid] ? `<div><b>${ppPct(mx.bye)}</b><small>for a bye${mx.forBye ? `: ${ppPct(mx.byeWin)} win, ${ppPct(mx.byeLose)} loss` : ""}</small></div>` : ""}</div>
+        ${mx.line && !P.clinched[mid] && !P.out[mid] ? `<p class="pp-line">${esc(mx.line)}.</p>` : ""}
+        ${mx.root.length ? `<h3 class="pp-h3">Root for${mx.forBye ? " (for the bye)" : ""}</h3>${ppRoot(P, mid)}` : !P.clinched[mid] && !P.out[mid] ? `<p class="ps">No other game this week moves your odds much. It's up to you.</p>` : ""}</div></div>`;
+      const cols = `<th class="r">Now</th><th class="r">Win</th><th class="r">Loss</th>${P.nBye ? `<th class="r pp-hs">Bye</th>` : ""}<th class="pp-hs">Outlook</th>`;
+      const rows = st.map((r) => { const x = P.team[r.team], sure = P.clinched[r.team] || P.out[r.team];
+        return `<tr class="${isMe(r.team) ? "me" : ""}"><td class="r num">${r.rank}</td><td class="nm">${ppName(r.team)}<small class="ps"> ${rec(r)}</small></td>
+          <td class="r num"><b>${P.clinched[r.team] ? "In" : P.out[r.team] ? "Out" : ppPct(x.odds)}</b></td><td class="r num up">${sure || x.ifWin == null ? "" : ppWin(x)}</td><td class="r num dn">${sure || x.ifLose == null ? "" : ppLose(x)}</td>
+          ${P.nBye ? `<td class="r num pp-hs">${P.out[r.team] ? "" : ppPct(x.bye)}</td>` : ""}<td class="pp-hs"><span class="ps">${esc(x.line || "")}</span></td></tr>`; }).join("");
+      const table = `<div class="card"><div class="mod-h"><h2>Every team</h2><span class="ps">Playoff odds now, with a win this week and with a loss</span></div><div class="table-wrap"><table class="t pp-t"><thead><tr><th class="r">#</th><th>Team</th>${cols}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+      const guides = st.filter((r) => P.team[r.team].root.length && !isMe(r.team)).map((r) => `<details class="pp-g"><summary>${esc(T(r.team).name)}<small class="ps">${ppStakes(P, r.team) || esc(P.team[r.team].line || "")}</small></summary>${ppRoot(P, r.team)}</details>`).join("");
+      return `<div class="wrap page"><div class="head"><h1 class="disp">Playoff picture</h1><span class="ps">${esc(weekLabel(P.week))}: ${P.weeksLeft === 1 ? "the last week" : `${P.weeksLeft} weeks left`} in the regular season. The top ${N} make it${P.nBye ? `, and the top ${P.nBye} get a first-round bye` : ""}.</span></div>
+        <div class="cols2 pp-top">${mine || ""}${today}</div>
+        ${table}
+        ${guides ? `<div class="card"><div class="mod-h"><h2>Rooting guides</h2><span class="ps">The other games this week that move each team's odds most</span></div><div class="bd">${guides}</div></div>` : ""}
+        <p class="ps" style="margin:0">From the rest of the regular season played out ${P.sims.toLocaleString("en-US")} times on each team's scoring so far and its current roster. "Win" and "Loss" are this week's game. A rooting swing is in percentage points; swings under 5 are left out as noise. Clinched, Out, "Win and you're in" and "Lose and you're out" are certain, from records alone.</p></div>`;
+    }
+    // the matchup page: what this week means for the playoffs
+    function stakesLine(w, m) {
+      const P = picture();
+      if (!P || w !== P.week) return "";
+      const xs = [m.a, m.b].map((id) => [id, ppStakes(P, id)]).filter((x) => x[1]);
+      if (!xs.length) return "";
+      return `<p class="pp-stakes"><b>Playoff stakes.</b> ${xs.map(([id, t]) => `${esc(T(id).name)}: ${t}.`).join(" ")} <a href="#league/picture">Playoff picture</a></p>`;
+    }
     function medianLine(w, m) {
       if (!L().settings.median || w > L().settings.weeks) return "";
       const md = G.medianOf(L(), ctx, w, frac(w));
@@ -1005,6 +1080,7 @@
         ${splitNote}${halvesNote}
         ${tables}
         ${po ? `<p class="ps" style="margin:0">Playoffs: the chance of making the top ${L().settings.playoffTeams}, from the rest of the regular season played out ${po.sims.toLocaleString("en-US")} times on each team's scoring so far and its current roster. ${L().divs ? "" : "Clinched and Out are certain. "}Updates as weeks finish and rosters change.</p>` : ""}
+        ${po && pictureOn() ? `<a class="pp-link" href="#league/picture"><b>Playoff picture</b><span>What a win or a loss does this week, byes, and who to root for</span></a>` : ""}
         ${br.length ? bracketCard(br) : ""}
         <div class="cols2">
           <div class="card"><div class="mod-h"><h2>Power rankings</h2><span class="ps">Record, scoring and roster strength</span></div><ol class="feed">${pw.map((r) => `<li style="grid-template-columns:24px auto minmax(0,1fr) auto;align-items:center;padding:8px 16px"><b class="ps num">${r.rank}</b>${teamAv(T(r.team), "sm")}<a class="ell" href="${teamHref(r.team)}" style="color:inherit;text-decoration:none"><b>${esc(T(r.team).name)}</b> <span class="ps">${recOf(r.team)}</span></a>${moveTag(r.move)}</li>`).join("")}</ol></div>
@@ -2594,7 +2670,7 @@
       return `<div class="wrap page">
         <div class="head"><h1 class="disp">${w > L().settings.weeks ? esc(kindName(m.kind, w)) : L().settings.showdown ? `${esc(L().settings.showdown.label)} showdown` : `${weekLabel(w)} matchup`}</h1>${!pts() ? `<span class="ps">Each starter's line for the week so far.</span>` : ""}</div>
         <div class="row" style="flex-wrap:wrap"><div class="chips" role="group" aria-label="Week">${weeks.map((x) => `<button type="button" data-mweek="${x}" aria-pressed="${x === w}">${weekChip(x)}</button>`).join("")}</div></div>
-        ${over() && oneWeekLg() ? finishCard() : ""}<div class="card">${U.versus(versusVM(w, m))}${leftHtml || outlookLine(m)}${medianLine(w, m)}${dealLine(m)}</div>${categoryPlan(m, w)}${w === 1 && L().heist ? heistCard(m.a) : ""}${playsHtml}${gamedayStatus(w)}
+        ${over() && oneWeekLg() ? finishCard() : ""}<div class="card">${U.versus(versusVM(w, m))}${leftHtml || outlookLine(m)}${medianLine(w, m)}${stakesLine(w, m)}${dealLine(m)}</div>${categoryPlan(m, w)}${w === 1 && L().heist ? heistCard(m.a) : ""}${playsHtml}${gamedayStatus(w)}
         ${wd ? dayStrip(w, wd, dsel) : ""}${boxes}<div class="cols2" style="grid-template-columns:minmax(0,1fr)${!pts() ? ";display:none" : ""}">${U.vsTable(sport, rows, pts() ? (preWk ? { a: m.pa, b: m.pb, proj: true } : { a: m.sa, b: m.sb }) : null, (x) => (x == null ? "-" : typeof x === "string" ? (/^(No games|Didn't play|Yet to play|Playing now|Done this week|No games this week|\d+ games? left)$/.test(x) ? `<span class="ps">${x}</span>` : x) : x.toFixed(1)))}</div>
         <div class="stack" style="gap:8px"><b class="ps">Other games, ${weekLabel(w).replace(/Week/, "week")}</b>${U.scoreboard(gamesVM(w), fmtS)}</div></div>`;
     }
@@ -3503,7 +3579,7 @@
       const keep = $("#fk-players") ? $("#fk-players").scrollTop : 0;
       const focus = U.focusKey(opts.el) || U.focusKey(opts.top);
       let html = "";
-      if (r.tab === "league") html = { overview, chat: chatPage, picks: picksPage, bets: betsPage, standings: standingsPage, scoreboard: () => scoreboardPage(r.arg), recap: () => recapPage(r.arg), managers: managersPage, transactions: txPage, teamstats: teamStatsPage, rosters: rostersPage, dues: duesPage, history: pastPage, rules: settingsPage }[r.sub]();
+      if (r.tab === "league") html = { overview, chat: chatPage, picks: picksPage, bets: betsPage, standings: standingsPage, picture: picturePage, scoreboard: () => scoreboardPage(r.arg), recap: () => recapPage(r.arg), managers: managersPage, transactions: txPage, teamstats: teamStatsPage, rosters: rostersPage, dues: duesPage, history: pastPage, rules: settingsPage }[r.sub]();
       else if (r.tab === "team") html = { roster: () => rosterPage(r.arg), schedule: () => schedulePage(r.arg), trades: () => tradesPage(r.arg) }[r.sub]();
       if (pre() && (r.tab === "team" || (r.tab === "league" && (r.sub === "standings" || r.sub === "managers")))) html = `<div class="wrap" style="padding-top:12px"><div class="banner pre-note"><b>Before the draft.</b> ${r.tab === "team" ? (r.sub === "schedule" ? "The schedule as it stands. It's set when the draft ends." : "These are the spots to fill. Rosters fill in at the draft; build your queue on the Players tab.") : "Everyone's 0-0 until the season starts after the draft."} <a href="#draft">Enter the draft room</a></div></div>` + html;
       else if (r.tab === "matchup") html = matchupPage(r.sub, r.arg);

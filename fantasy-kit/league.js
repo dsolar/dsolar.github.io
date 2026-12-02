@@ -1588,6 +1588,7 @@
       });
       const st = standings(Object.assign({}, L, { results: res }), weeks);
       for (const r of st) { if (r.inPlayoffs) inn[r.team]++; if ((L.divs ? r.seed : r.rank) === 1) top[r.team]++; }
+      if (opts.onSim) opts.onSim(res, st);
     }
     // certain marks, from records alone: games left a team can still win (ties count as losses for its rivals' sake)
     const cur = standings(L, weeks), clinched = {}, out = {};
@@ -1601,7 +1602,83 @@
       }
     }
     const share = (xs) => Object.fromEntries(L.teams.map((t) => [t.id, clinched[t.id] && xs === inn ? 1 : out[t.id] ? 0 : xs[t.id] / sims]));
-    return { odds: share(inn), top: share(top), clinched, out, sims, weeksLeft: left.length };
+    return { odds: share(inn), top: share(top), clinched, out, sims, weeksLeft: left.length, week: left[0] };
+  }
+  /* The playoff picture: the odds above, plus what this week does to them. One run of the simulation, with each of
+     this week's games noted, gives every team its odds if it wins and if it loses, its chance of a first-round bye,
+     and a rooting guide: the other games this week that move its odds most (a swing under 5 points is left out: at
+     3,000 runs that's within the noise). "Win and you're in" and "Lose and you're out" are certain, from records
+     alone, like Clinched and Out (game-by-game leagues without divisions); the softer lines come from the odds.
+     Needs a schedule for this week. null when the odds are. */
+  function playoffPicture(L, ctx, opts = {}) {
+    const n = L.teams.length, N = L.settings.playoffTeams || 0, weeks = L.settings.weeks;
+    const P = 2 ** Math.ceil(Math.log2(Math.max(2, N))), nBye = chaseOn(L.settings) ? 0 : P - N;
+    const done = Object.keys(L.results || {}).map(Number).filter((w) => w <= weeks && Array.isArray(L.results[w]) && L.results[w].length);
+    const wk = (done.length ? Math.max(...done) : 0) + 1, s0 = L.schedule && L.schedule[wk - 1];
+    const games = s0 && s0.length ? s0.map(([a, b]) => ({ a, b })) : [];
+    const gi = {}; games.forEach((g, i) => { gi[g.a] = i; gi[g.b] = i; });
+    const tot = games.map(() => ({ a: 0, b: 0 })), inn = games.map(() => ({ a: new Array(n).fill(0), b: new Array(n).fill(0) })), bye = new Array(n).fill(0);
+    const byeIn = games.map(() => ({ a: new Array(n).fill(0), b: new Array(n).fill(0) }));
+    const base = playoffOdds(L, ctx, Object.assign({ sims: 3000 }, opts, { onSim(res, st) {
+      if (nBye) for (const r of st) if (r.inPlayoffs && (L.divs ? r.seed : r.rank) <= nBye) bye[r.team]++;
+      (res[wk] || []).forEach((g, i) => {
+        if (i >= games.length || g.w === "t") return;
+        tot[i][g.w]++;
+        for (const r of st) if (r.inPlayoffs) { inn[i][g.w][r.team]++; if (nBye && (L.divs ? r.seed : r.rank) <= nBye) byeIn[i][g.w][r.team]++; }
+      });
+    } }));
+    if (!base) return null;
+    const sure = (t) => (base.clinched[t] ? 1 : base.out[t] ? 0 : null);
+    const pr = (i, side, t) => (tot[i][side] ? inn[i][side][t] / tot[i][side] : null);
+    const prB = (i, side, t) => (tot[i][side] ? byeIn[i][side][t] / tot[i][side] : null);
+    const marks = games.length ? certainIf(L, ctx, wk, games) : null;
+    const team = {};
+    for (const t of L.teams.map((x) => x.id)) {
+      const i = gi[t], side = i == null ? null : games[i].a === t ? "a" : "b", other = side === "a" ? "b" : "a";
+      const fixed = sure(t);
+      const ifWin = i == null ? null : fixed != null ? fixed : pr(i, side, t), ifLose = i == null ? null : fixed != null ? fixed : pr(i, other, t);
+      // in for sure with a bye still open: the stakes are the bye
+      const byeOdds = nBye ? (base.out[t] ? 0 : bye[t] / base.sims) : 0, forBye = fixed === 1 && byeOdds > 0 && byeOdds < 1;
+      const byeWin = i == null || !nBye ? null : prB(i, side, t), byeLose = i == null || !nBye ? null : prB(i, other, t);
+      const root = [], f = forBye ? prB : pr;
+      if (fixed == null || forBye) games.forEach((g, j) => {
+        if (j === i) return;
+        const pa = f(j, "a", t), pb = f(j, "b", t);
+        if (pa == null || pb == null || Math.abs(pa - pb) < 0.05) return;
+        root.push({ team: pa > pb ? g.a : g.b, over: pa > pb ? g.b : g.a, swing: Math.abs(pa - pb) });
+      });
+      root.sort((x, y) => y.swing - x.swing);
+      const m = marks && marks[t] || {}, odds = base.odds[t];
+      const line = base.clinched[t] ? "Clinched a playoff spot" : base.out[t] ? "Eliminated"
+        : m.winIn && m.loseOut ? "Win and you're in. Lose and you're out" : m.winIn ? "Win and you're in" : m.loseOut ? "Lose and you're out"
+        : ifWin == null ? "" : ifWin >= 0.97 ? "A win all but locks it up" : ifLose != null && ifLose <= 0.03 && odds >= 0.05 ? "Has to win"
+        : ifWin < 0.5 && odds < 0.35 ? (ifWin < 0.05 ? "Long shot: needs a win and lots of help" : "Needs a win and help") : "";
+      team[t] = { odds, top: base.top[t], bye: byeOdds, ifWin, ifLose, byeWin, byeLose, forBye, opp: i == null ? null : games[i][other], root: root.slice(0, 4), line, winIn: !!m.winIn, loseOut: !!m.loseOut };
+    }
+    return Object.assign({}, base, { nBye, games, team });
+  }
+  // certain outcomes of this week's game, from records alone (the logic of Clinched and Out with one game decided):
+  // { team: { winIn, loseOut } }. Game-by-game leagues without divisions only; null otherwise.
+  function certainIf(L, ctx, wk, games) {
+    const N = L.settings.playoffTeams, weeks = L.settings.weeks, tally = L.settings.tally || "game";
+    if (L.divs || tally !== "game") return null;
+    const per = 1 + (L.settings.median ? 1 : 0), cur = standings(L, weeks), out = {};
+    const gl = (t) => { let g = 0; for (let w = wk; w <= weeks; w++) { const s0 = L.schedule && L.schedule[w - 1]; g += !s0 || !s0.length || s0.some((x) => x.includes(t)) ? per : 0; } return g; };
+    const base = cur.map((r) => ({ team: r.team, W: r.w + r.t / 2, G: r.w + r.l + r.t, g: gl(r.team) }));
+    for (const g of games) for (const [t, o] of [[g.a, g.b], [g.b, g.a]]) {
+      // t wins its game (or loses it): one of its games left is decided, and its opponent's
+      const rows = (tWins) => base.map((x) => {
+        if (x.team !== t && x.team !== o) return { team: x.team, lo: (x.G + x.g) ? x.W / (x.G + x.g) : 0, hi: (x.G + x.g) ? (x.W + x.g) / (x.G + x.g) : 1 };
+        const won = (x.team === t) === tWins, tot = x.G + x.g, W = x.W + (won ? 1 : 0), left = x.g - 1;
+        return { team: x.team, lo: tot ? W / tot : 0, hi: tot ? (W + left) / tot : 1 };
+      });
+      const w = rows(true), l = rows(false), me = (b) => b.find((x) => x.team === t);
+      out[t] = {
+        winIn: w.filter((y) => y.team !== t && y.hi >= me(w).lo).length < N,
+        loseOut: l.filter((y) => y.team !== t && y.lo > me(l).hi).length >= N,
+      };
+    }
+    return out;
   }
   function standings(L, upTo, live) {
     // an imported season: its final standings as the other site had them, { team, w, l, t, rank }
@@ -3318,7 +3395,7 @@
     const seeds = seedOrder(L); return seeds.indexOf(m.a) <= seeds.indexOf(m.b) ? m.a : m.b;
   }
   return { rentalOk, rentalOn, rentalNow, rentalSits, rentalBench, lease, leaseOf, leaseLeft, leaseWeek, rebidBlocked, needsClaim, payroll, capRoom, sitting, graduated, prospectUpkeep, daily, dayIdx, dayNow, dayLines, hasDays, dailyLines, dailyPlayerLine, playoffWinner, recap, takerOf, openRaids, protectOf, kingOf, hungover, pyoTurn, pyoOptions, pyoPick, pyoAuto, runPyo, pyoLast, PYO_HOURS, realPts, commishVeto, reorderWaivers, seasonPickups, seasonPickupsLeft, vampireFill, vampireOf, openBite, biteCheck, bite, autoBite, runBites, skipBite, vampireFirst, summary, records, taxiOf, held, taxiSlots, taxiEligible, toTaxi, promote, stashRookies, DEFAULTS, WEEK, realWeek, canFinish, lineupLocked, isRoto, rotoLive, rotoStandings, isTotal, totalLive, totalStandings, flat, pickups, pickupsLeft, create, roundRobin, context, refresh, maxRoster, totalWeeks, weekStart, lineupFor, setLineup, move, scoring, playerWeek, teamWeek, projection, compare, matchups, winProb,
-    finishWeek, playoffOdds, badges, BADGES, matchupRanks, matchupOf, slotMult, setKicks, isLocked, freezeLineups, autoStart, setAutoStart, bestLineup, lockedStarter, projectCats, projectLine, catOdds, gamesLeft, plays, formOf, hot, standings, outlook, playoffGames, bracket, playoffPlan, roundOf, postseason, finish, seedOrder, medianOf, DIV_NAMES, blockOf, setBlock, blockNote, setRules, commishMove, reverseTrade, editTeam, setWaiverOrder, setDivisions, offseason, pickYear, pickSlot, pickProspect, pickRounds, pickOwner, picksOf, pickLabel, pickValue, overLimit, cutDown, power, onWaivers, canRoster, addDrop, claim, cancelClaim, moveClaim, myClaims, runWaivers, pValue, sideValue, keeperMarket, tradeCheck, dropsNeeded, propose, respond, cancelTrade, botsAct, rivalCheck, rivalsOf, draftLottery,
+    finishWeek, playoffOdds, playoffPicture, badges, BADGES, matchupRanks, matchupOf, slotMult, setKicks, isLocked, freezeLineups, autoStart, setAutoStart, bestLineup, lockedStarter, projectCats, projectLine, catOdds, gamesLeft, plays, formOf, hot, standings, outlook, playoffGames, bracket, playoffPlan, roundOf, postseason, finish, seedOrder, medianOf, DIV_NAMES, blockOf, setBlock, blockNote, setRules, commishMove, reverseTrade, editTeam, setWaiverOrder, setDivisions, offseason, pickYear, pickSlot, pickProspect, pickRounds, pickOwner, picksOf, pickLabel, pickValue, overLimit, cutDown, power, onWaivers, canRoster, addDrop, claim, cancelClaim, moveClaim, myClaims, runWaivers, pValue, sideValue, keeperMarket, tradeCheck, dropsNeeded, propose, respond, cancelTrade, botsAct, rivalCheck, rivalsOf, draftLottery,
     voters, vetoesNeeded, vote, finalize, execute, botAnswer, botsAnswer, botWeek, tick, log,
     halfOf, halvesOk, HALF_NAMES, weekFrac, joined, effFrac, bank, chaseOn, decideChase, ladderSeed, ladderSeeding: seeding, waiverPrice, waiverClear, nextWeekClear, waiverDays, clearAt, gameLockOn, lockPlayed, runDue, waiverWhen, fillLineup, offerEnds, closeSeason, IR_OK, irEligible, irSlots, toIR, activate, irBlocked, GUILLOTINE, isGuillotine, isAlive, block, chopOdds, chop, champion, survival, dealOffer, dealTake, dealPass, dealsLeft, dealDue, dealTaken, runDeals, ladderTargets, ladderChallenge, ladderRung, ladderBooked, ladderDone, splitOk, splitOn, splitNames, applySplit, waiverRunAt, botBids, bestBallIds };
 });

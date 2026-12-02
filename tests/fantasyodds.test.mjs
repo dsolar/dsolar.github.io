@@ -82,3 +82,45 @@ test('playoff odds: category leagues and guillotines', () => {
   const g = league({ format: 'guillotine' }, 8);
   assert.equal(G.playoffOdds(g.L, g.ctx), null);
 });
+
+test('playoff picture: a win never hurts, the odds sit between the win and loss odds, byes when the field needs them', () => {
+  const { L, ctx } = league({ playoffTeams: 6 }, 10);
+  Z.catchUp(L, ctx, L.start + 5 * WEEK + 1);
+  const P = G.playoffPicture(L, ctx, { sims: 1500 });
+  assert.ok(P); assert.equal(P.nBye, 2, 'six teams in an eight-team bracket: two byes');
+  assert.equal(P.games.length, 5);
+  for (const t of L.teams.map((x) => x.id)) {
+    const x = P.team[t];
+    assert.ok(x.ifWin >= x.ifLose - 1e-9, `team ${t}: a win can't hurt`);
+    if (!P.clinched[t] && !P.out[t]) assert.ok(x.odds <= x.ifWin + 0.03 && x.odds >= x.ifLose - 0.03, `team ${t}: odds between`);
+    assert.ok(x.bye <= x.odds + 1e-9, 'a bye means a spot');
+    for (const r of x.root) { assert.ok(r.swing >= 0.05); assert.notEqual(r.team, t); assert.notEqual(r.over, t); }
+  }
+  const sum = Object.values(P.team).reduce((a, x) => a + x.bye, 0);
+  assert.ok(Math.abs(sum - 2) < 1e-6, 'two byes in all');
+  // same league, same picture
+  assert.deepEqual(G.playoffPicture(L, ctx, { sims: 1500 }).team, P.team);
+});
+
+test("playoff picture: Win and you're in, Lose and you're out hold in every way the last week can go", () => {
+  let lines = 0;
+  for (const seed of Array.from({ length: 30 }, (_, k) => k + 1)) {
+    const { L, ctx } = league({ weeks: 3, playoffTeams: 2 }, 4);
+    L.seed = seed;
+    Z.catchUp(L, ctx, L.start + 2 * WEEK + 1);
+    const P = G.playoffPicture(L, ctx, { sims: 100 }), games = L.schedule[2];
+    for (const t of L.teams.map((x) => x.id)) {
+      const x = P.team[t];
+      if (!x.winIn && !x.loseOut) continue;
+      lines++;
+      for (let m = 0; m < 1 << games.length; m++) {
+        const res = Object.assign({}, L.results, { 3: games.map(([a, b], k) => { const aw = (m >> k) & 1; return { a, b, sa: aw ? 100 : 50, sb: aw ? 50 : 100, w: aw ? 'a' : 'b' }; }) });
+        const g = res[3].find((r) => r.a === t || r.b === t), won = (g.a === t) === (g.w === 'a');
+        const st = G.standings(Object.assign({}, L, { results: res }), 3), me = st.find((r) => r.team === t);
+        if (x.winIn && won) assert.ok(st.filter((r) => r.team !== t && r.pct >= me.pct).length < 2, `seed ${seed}: team ${t} won and could miss`);
+        if (x.loseOut && !won) assert.ok(st.filter((r) => r.team !== t && r.pct > me.pct).length >= 2, `seed ${seed}: team ${t} lost and could get in`);
+      }
+    }
+  }
+  assert.ok(lines > 0, 'some team had a certain line');
+});
