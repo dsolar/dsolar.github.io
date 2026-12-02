@@ -699,6 +699,34 @@
       "to": "ARI",
       "ctype": "MiLB",
       "source": "https://www.mlbtraderumors.com/2026/11/d-backs-lamonte-wade-jr-agree-to-minor-league-deal.html"
+    },
+    {
+      "fg": "18383",
+      "id": 647336,
+      "n": "Michael Soroka",
+      "to": "MIL",
+      "yrs": 1,
+      "tot": 16500000,
+      "ctype": "Free Agent",
+      "source": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027"
+    },
+    {
+      "fg": "15454",
+      "id": 601713,
+      "n": "Nick Pivetta",
+      "to": "WSH",
+      "yrs": 1,
+      "tot": 10000000,
+      "ctype": "Free Agent",
+      "source": "https://www.mlb.com/news/nick-pivetta-nationals-contract"
+    },
+    {
+      "fg": "14706",
+      "id": 607455,
+      "n": "Anthony Banda",
+      "to": "ARI",
+      "ctype": "MiLB",
+      "source": "https://www.mlbtraderumors.com/2026/12/diamondbacks-sign-anthony-banda-to-minor-league-deal.html"
     }
   ]
 }
