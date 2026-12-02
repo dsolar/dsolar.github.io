@@ -1,5 +1,5 @@
 {
- "built": "2026-12-01",
+ "built": "2026-12-02",
  "sports": {
   "mlb": {
    "registry": 12345,
@@ -190,8 +190,8 @@
   },
   "nfl": {
    "registry": 7375,
-   "shown": 1146,
-   "found": 1057,
+   "shown": 1144,
+   "found": 1055,
    "missing": [
     "Derek M. Smith",
     "Maceo Beard"
