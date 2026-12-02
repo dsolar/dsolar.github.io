@@ -8864,38 +8864,38 @@
   "13": {
    "teams": {
     "Drake Mayezini": {
-     "chop": 0.4017,
-     "win": 0.2869,
-     "expected": 145.6,
+     "chop": 0.3959,
+     "win": 0.2864,
+     "expected": 145.8,
      "surv": [
-      0.5984,
-      0.2869
+      0.6042,
+      0.2864
      ],
      "faab": 0
     },
     "Tai Streetz Lata?": {
-     "chop": 0.2251,
-     "win": 0.4721,
-     "expected": 157.2,
+     "chop": 0.2336,
+     "win": 0.4696,
+     "expected": 157.1,
      "surv": [
-      0.775,
-      0.4721
+      0.7665,
+      0.4696
      ],
      "faab": 3
     },
     "A Warren Boston": {
-     "chop": 0.3733,
-     "win": 0.241,
-     "expected": 147.2,
+     "chop": 0.3706,
+     "win": 0.2441,
+     "expected": 147.1,
      "surv": [
-      0.6267,
-      0.241
+      0.6294,
+      0.2441
      ],
      "faab": 0
     }
    },
-   "cut_line": 128.7,
-   "taken": "2026-12-02T11:47:28Z",
+   "cut_line": 128.4,
+   "taken": "2026-12-02T12:26:31Z",
    "lineups": {
     "Drake Mayezini": [
      {
@@ -8919,7 +8919,7 @@
       "pos": "RB",
       "nfl": "BUF",
       "slot": "RB",
-      "proj": 17.77,
+      "proj": 17.93,
       "pts": null
      },
      {
@@ -9017,7 +9017,7 @@
       "pos": "QB",
       "nfl": "CHI",
       "slot": "QB",
-      "proj": 18.21,
+      "proj": 18.11,
       "pts": null
      },
      {
@@ -9089,7 +9089,7 @@
       "pos": "QB",
       "nfl": "JAX",
       "slot": "BN",
-      "proj": 18.1,
+      "proj": 17.88,
       "pts": null
      },
      {
@@ -9113,7 +9113,7 @@
       "pos": "QB",
       "nfl": "BUF",
       "slot": "BN",
-      "proj": 21.31,
+      "proj": 21.21,
       "pts": null
      },
      {
@@ -9139,7 +9139,7 @@
       "pos": "WR",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 12.66,
+      "proj": 12.58,
       "pts": null
      },
      {
@@ -9219,7 +9219,7 @@
       "pos": "RB",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 13.87,
+      "proj": 13.81,
       "pts": null
      },
      {

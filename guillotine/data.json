@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-02T11:47:25Z",
+ "updated": "2026-12-02T12:26:28Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -143,7 +143,7 @@
        "fum_lost": 2
       }
      },
-     "proj": 17.77,
+     "proj": 17.93,
      "rank": "RB5",
      "date": "2026-12-06",
      "next_proj": 15.58,
@@ -341,7 +341,7 @@
       }
      },
      "proj": 13.86,
-     "rank": "RB9",
+     "rank": "RB8",
      "date": "2026-12-06",
      "next_proj": 17.16,
      "in_best": true
@@ -537,7 +537,7 @@
       }
      },
      "proj": 18.04,
-     "rank": "QB10",
+     "rank": "QB9",
      "date": "2026-12-06",
      "next_proj": 19.38
     },
@@ -579,7 +579,7 @@
     }
    ],
    "points_final": 0,
-   "best": 145.6,
+   "best": 145.8,
    "best_next": 130.7,
    "locked": 0,
    "locked_proj": 0,
@@ -639,7 +639,7 @@
        "pass_int": 6
       }
      },
-     "proj": 18.21,
+     "proj": 18.11,
      "rank": "QB8",
      "date": "2026-12-06",
      "next_proj": 21.48
@@ -1037,8 +1037,8 @@
        "rush_td": 1
       }
      },
-     "proj": 18.1,
-     "rank": "QB9",
+     "proj": 17.88,
+     "rank": "QB11",
      "date": "2026-12-06",
      "next_proj": 19.4
     },
@@ -1157,7 +1157,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 21.31,
+     "proj": 21.21,
      "rank": "QB1",
      "date": "2026-12-06",
      "next_proj": 19.74,
@@ -1205,9 +1205,9 @@
     }
    ],
    "points_final": 0,
-   "best": 157.2,
+   "best": 157.1,
    "best_next": 148.5,
-   "fill": 136.43,
+   "fill": 136.33,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -1352,7 +1352,7 @@
        "rec_td": 4
       }
      },
-     "proj": 12.66,
+     "proj": 12.58,
      "rank": "WR12",
      "date": "2026-12-06",
      "next_proj": 13.77,
@@ -1749,8 +1749,8 @@
        "rec_td": 1
       }
      },
-     "proj": 13.87,
-     "rank": "RB8",
+     "proj": 13.81,
+     "rank": "RB9",
      "date": "2026-12-06",
      "next_proj": 15.03,
      "in_best": true,
@@ -1835,7 +1835,7 @@
     }
    ],
    "points_final": 0,
-   "best": 147.2,
+   "best": 147.1,
    "best_next": 146.9,
    "locked": 0,
    "locked_proj": 0,
@@ -3002,7 +3002,7 @@
     "name": "Josh Allen",
     "pos": "QB",
     "nfl": "BUF",
-    "proj": 21.31,
+    "proj": 21.21,
     "rank": "QB1",
     "next_proj": 19.74,
     "avg": 22.7,
@@ -3028,7 +3028,7 @@
     "pos": "QB",
     "nfl": "KC",
     "proj": 17.94,
-    "rank": "QB11",
+    "rank": "QB10",
     "next_proj": 20.3,
     "avg": 19.4,
     "g": 11,
@@ -3155,7 +3155,7 @@
     "name": "Chris Rodriguez Jr.",
     "pos": "RB",
     "nfl": "JAX",
-    "proj": 6.97,
+    "proj": 6.93,
     "rank": "RB35",
     "next_proj": 5.18,
     "avg": 7.2,
@@ -3170,7 +3170,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-02T11:47:28Z",
+  "updated": "2026-12-02T12:26:30Z",
   "players": 3046,
   "unmatched": []
  }
