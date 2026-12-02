@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T05:53:19Z",
+ "updated": "2026-12-02T03:02:06Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -1218,6 +1218,16 @@
    "src": "Ticketmaster",
    "low": 37,
    "first": 37
+  },
+  "tm-vv177Z_4GkU1IEQT": {
+   "history": [],
+   "sg": 18728725,
+   "title": "Noah Kahan: The Last Of The Bugs World Tour",
+   "date": "2027-05-30",
+   "venue": "Fenway Park",
+   "url": "http://redsox.com/noahkahan",
+   "src": null,
+   "low": null
   }
  },
  "misses": {
