@@ -4,14 +4,14 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-01T15:21:55Z",
+ "updated": "2026-12-02T07:19:11Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 8,
-   "proj": 135.19,
+   "proj": 134.71,
    "scores": [
     95.18,
     94.64,
@@ -62,10 +62,10 @@
        "rec_yd": 3
       }
      },
-     "proj": 19.05,
+     "proj": 19.52,
      "rank": "QB7",
      "date": "2026-12-06",
-     "next_proj": 19.96,
+     "next_proj": 21.7,
      "in_best": true
     },
     {
@@ -103,10 +103,10 @@
        "rec_td": 4
       }
      },
-     "proj": 18.38,
-     "rank": "RB3",
+     "proj": 18.31,
+     "rank": "RB4",
      "date": "2026-12-06",
-     "next_proj": 17.3,
+     "next_proj": 16.62,
      "in_best": true
     },
     {
@@ -143,10 +143,10 @@
        "fum_lost": 2
       }
      },
-     "proj": 16.75,
-     "rank": "RB6",
+     "proj": 17.77,
+     "rank": "RB5",
      "date": "2026-12-06",
-     "next_proj": 16.92,
+     "next_proj": 15.48,
      "in_best": true
     },
     {
@@ -182,8 +182,8 @@
        "rush_yd": 6
       }
      },
-     "proj": 10.73,
-     "rank": "WR22",
+     "proj": 11.22,
+     "rank": "WR18",
      "date": "2026-12-07",
      "bye_next": true,
      "next_proj": 0.0
@@ -221,10 +221,10 @@
        "rush_yd": 6
       }
      },
-     "proj": 14.38,
-     "rank": "WR6",
+     "proj": 14.28,
+     "rank": "WR7",
      "date": "2026-12-06",
-     "next_proj": 12.81,
+     "next_proj": 12.73,
      "in_best": true
     },
     {
@@ -259,10 +259,10 @@
        "fum_lost": 1
       }
      },
-     "proj": 12.29,
-     "rank": "WR13",
+     "proj": 12.12,
+     "rank": "WR14",
      "date": "2026-12-06",
-     "next_proj": 11.07,
+     "next_proj": 10.76,
      "in_best": true
     },
     {
@@ -298,7 +298,7 @@
        "rush_yd": 4
       }
      },
-     "proj": 13.18,
+     "proj": 12.48,
      "rank": "TE1",
      "date": "2026-12-06",
      "bye_next": true,
@@ -339,54 +339,14 @@
        "rec_td": 2
       }
      },
-     "proj": 13.81,
+     "proj": 13.86,
      "rank": "RB9",
      "date": "2026-12-06",
-     "next_proj": 17.0,
+     "next_proj": 17.15,
      "in_best": true
     },
     {
      "slot": "Q/W/R/T",
-     "name": "C.J. Stroud",
-     "nfl": "HOU",
-     "pos": "QB",
-     "yahoo_actual": 0.0,
-     "game": "Sun 8:20 pm",
-     "opp": "@ PIT",
-     "season": {
-      "g": 11,
-      "wk": [
-       16.5,
-       17.0,
-       11.7,
-       23.1,
-       20.9,
-       24.0,
-       16.5,
-       null,
-       36.4,
-       21.4,
-       21.5,
-       24.5
-      ],
-      "tot": {
-       "pass_yd": 3002,
-       "pass_td": 24,
-       "rush_att": 34,
-       "rush_yd": 174,
-       "fum_lost": 2,
-       "rush_td": 1,
-       "pass_int": 4
-      }
-     },
-     "proj": 18.36,
-     "rank": "QB9",
-     "date": "2026-12-06",
-     "next_proj": 20.5,
-     "in_best": true
-    },
-    {
-     "slot": "BN",
      "name": "Dak Prescott",
      "nfl": "DAL",
      "pos": "QB",
@@ -419,11 +379,51 @@
        "fum_lost": 1
       }
      },
-     "proj": 15.36,
+     "proj": 15.37,
      "rank": "QB17",
      "date": "2026-12-07",
      "bye_next": true,
      "next_proj": 0.0
+    },
+    {
+     "slot": "BN",
+     "name": "C.J. Stroud",
+     "nfl": "HOU",
+     "pos": "QB",
+     "yahoo_actual": 0.0,
+     "game": "Sun 8:20 pm",
+     "opp": "@ PIT",
+     "season": {
+      "g": 11,
+      "wk": [
+       16.5,
+       17.0,
+       11.7,
+       23.1,
+       20.9,
+       24.0,
+       16.5,
+       null,
+       36.4,
+       21.4,
+       21.5,
+       24.5
+      ],
+      "tot": {
+       "pass_yd": 3002,
+       "pass_td": 24,
+       "rush_att": 34,
+       "rush_yd": 174,
+       "fum_lost": 2,
+       "rush_td": 1,
+       "pass_int": 4
+      }
+     },
+     "proj": 18.03,
+     "rank": "QB10",
+     "date": "2026-12-06",
+     "next_proj": 19.59,
+     "in_best": true
     },
     {
      "slot": "BN",
@@ -458,16 +458,16 @@
        "rec_td": 6
       }
      },
-     "proj": 13.01,
-     "rank": "WR10",
+     "proj": 12.81,
+     "rank": "WR11",
      "date": "2026-12-06",
-     "next_proj": 14.02,
+     "next_proj": 13.56,
      "in_best": true
     }
    ],
    "points_final": 0,
    "best": 139.2,
-   "best_next": 129.6,
+   "best_next": 127.6,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -476,7 +476,7 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 15,
-   "proj": 18.63,
+   "proj": 18.99,
    "scores": [
     111.28,
     66.9,
@@ -526,10 +526,11 @@
        "pass_int": 6
       }
      },
-     "proj": 18.16,
-     "rank": "QB11",
+     "proj": 18.21,
+     "rank": "QB8",
      "date": "2026-12-06",
-     "next_proj": 20.87
+     "next_proj": 21.92,
+     "in_best": true
     },
     {
      "slot": "RB",
@@ -554,7 +555,7 @@
     {
      "slot": "WR",
      "empty": true,
-     "assumed": "Parker Washington"
+     "assumed": "Tetairoa McMillan"
     },
     {
      "slot": "TE",
@@ -605,10 +606,10 @@
        "fum_lost": 1
       }
      },
-     "proj": 14.28,
+     "proj": 14.24,
      "rank": "WR8",
      "date": "2026-12-06",
-     "next_proj": 15.9,
+     "next_proj": 14.74,
      "in_best": true,
      "assumed_slot": "WR"
     },
@@ -644,10 +645,12 @@
        "rec_td": 4
       }
      },
-     "proj": 10.88,
-     "rank": "WR20",
+     "proj": 10.97,
+     "rank": "WR21",
      "date": "2026-12-06",
-     "next_proj": 12.85
+     "next_proj": 12.58,
+     "in_best": true,
+     "assumed_slot": "WR"
     },
     {
      "slot": "BN",
@@ -682,10 +685,10 @@
        "rec_td": 1
       }
      },
-     "proj": 14.92,
+     "proj": 15.25,
      "rank": "WR3",
      "date": "2026-12-06",
-     "next_proj": 13.19,
+     "next_proj": 12.73,
      "in_best": true,
      "assumed_slot": "WR"
     },
@@ -720,10 +723,10 @@
        "rec_td": 4
       }
      },
-     "proj": 8.4,
-     "rank": "TE8",
+     "proj": 8.41,
+     "rank": "TE9",
      "date": "2026-12-06",
-     "next_proj": 9.45,
+     "next_proj": 8.75,
      "in_best": true,
      "assumed_slot": "TE"
     },
@@ -758,10 +761,10 @@
        "rec_td": 4
       }
      },
-     "proj": 6.55,
-     "rank": "TE16",
+     "proj": 6.1,
+     "rank": "TE17",
      "date": "2026-12-06",
-     "next_proj": 7.73
+     "next_proj": 7.0
     },
     {
      "slot": "BN",
@@ -797,10 +800,10 @@
        "pass_int": 3
       }
      },
-     "proj": 22.26,
-     "rank": "QB1",
+     "proj": 20.83,
+     "rank": "QB2",
      "date": "2026-12-06",
-     "next_proj": 19.99,
+     "next_proj": 19.65,
      "in_best": true,
      "assumed_slot": "Q/W/R/T"
     },
@@ -839,10 +842,10 @@
        "rec_td": 1
       }
      },
-     "proj": 18.29,
-     "rank": "RB4",
+     "proj": 18.6,
+     "rank": "RB3",
      "date": "2026-12-06",
-     "next_proj": 14.97,
+     "next_proj": 15.54,
      "in_best": true,
      "assumed_slot": "RB"
     },
@@ -880,10 +883,10 @@
        "rush_td": 7
       }
      },
-     "proj": 18.39,
+     "proj": 19.45,
      "rank": "RB2",
      "date": "2026-12-06",
-     "next_proj": 18.46,
+     "next_proj": 19.55,
      "in_best": true,
      "assumed_slot": "RB"
     },
@@ -921,7 +924,7 @@
        "rec_td": 3
       }
      },
-     "proj": 12.34,
+     "proj": 12.6,
      "rank": "RB14",
      "date": "2026-12-07",
      "bye_next": true,
@@ -963,7 +966,7 @@
       }
      },
      "proj": 0.0,
-     "next_proj": 13.88
+     "next_proj": 14.33
     },
     {
      "slot": "BN",
@@ -999,11 +1002,10 @@
        "rush_td": 1
       }
      },
-     "proj": 18.47,
-     "rank": "QB8",
+     "proj": 18.1,
+     "rank": "QB9",
      "date": "2026-12-06",
-     "next_proj": 20.1,
-     "in_best": true
+     "next_proj": 19.55
     },
     {
      "slot": "BN",
@@ -1040,7 +1042,7 @@
       }
      },
      "proj": 0.0,
-     "next_proj": 16.74
+     "next_proj": 16.32
     },
     {
      "slot": "BN",
@@ -1076,18 +1078,15 @@
        "rush_yd": 13
       }
      },
-     "proj": 11.67,
-     "rank": "WR15",
+     "proj": 0.0,
      "date": "2026-12-06",
-     "next_proj": 13.14,
-     "in_best": true,
-     "assumed_slot": "WR"
+     "next_proj": 12.64
     }
    ],
    "points_final": 0,
-   "best": 139.0,
-   "best_next": 140.0,
-   "fill": 120.55,
+   "best": 138.6,
+   "best_next": 139.8,
+   "fill": 120.35,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -1135,12 +1134,12 @@
     {
      "slot": "WR",
      "empty": true,
-     "assumed": "Luther Burden III"
+     "assumed": "DeVonta Smith"
     },
     {
      "slot": "WR",
      "empty": true,
-     "assumed": "Chris Olave"
+     "assumed": "Luther Burden III"
     },
     {
      "slot": "TE",
@@ -1191,10 +1190,10 @@
        "fum_lost": 2
       }
      },
-     "proj": 16.17,
+     "proj": 15.88,
      "rank": "QB16",
      "date": "2026-12-06",
-     "next_proj": 17.01,
+     "next_proj": 16.22,
      "in_best": true,
      "assumed_slot": "Q/W/R/T"
     },
@@ -1232,10 +1231,10 @@
        "rec_td": 4
       }
      },
-     "proj": 12.5,
+     "proj": 12.67,
      "rank": "WR12",
      "date": "2026-12-06",
-     "next_proj": 14.01,
+     "next_proj": 14.13,
      "in_best": true,
      "assumed_slot": "WR"
     },
@@ -1273,10 +1272,10 @@
        "rush_yd": -3
       }
      },
-     "proj": 9.19,
+     "proj": 9.11,
      "rank": "TE7",
      "date": "2026-12-06",
-     "next_proj": 9.11
+     "next_proj": 9.18
     },
     {
      "slot": "BN",
@@ -1309,12 +1308,10 @@
        "rec_td": 2
       }
      },
-     "proj": 11.64,
-     "rank": "WR16",
+     "proj": 11.17,
+     "rank": "WR20",
      "date": "2026-12-06",
-     "next_proj": 11.78,
-     "in_best": true,
-     "assumed_slot": "WR"
+     "next_proj": 10.98
     },
     {
      "slot": "BN",
@@ -1348,10 +1345,12 @@
        "rec_td": 4
       }
      },
-     "proj": 11.48,
-     "rank": "WR17",
+     "proj": 12.91,
+     "rank": "WR10",
      "date": "2026-12-06",
-     "next_proj": 11.66
+     "next_proj": 12.7,
+     "in_best": true,
+     "assumed_slot": "WR"
     },
     {
      "slot": "BN",
@@ -1386,10 +1385,10 @@
        "rush_yd": 9
       }
      },
-     "proj": 16.79,
+     "proj": 17.43,
      "rank": "WR2",
      "date": "2026-12-06",
-     "next_proj": 17.9,
+     "next_proj": 19.06,
      "in_best": true,
      "assumed_slot": "WR"
     },
@@ -1426,10 +1425,10 @@
        "rec_yd": 192
       }
      },
-     "proj": 14.96,
-     "rank": "RB7",
+     "proj": 17.61,
+     "rank": "RB6",
      "date": "2026-12-06",
-     "next_proj": 12.9,
+     "next_proj": 12.4,
      "in_best": true,
      "assumed_slot": "RB"
     },
@@ -1468,10 +1467,10 @@
        "rec_td": 2
       }
      },
-     "proj": 24.73,
+     "proj": 24.98,
      "rank": "RB1",
      "date": "2026-12-06",
-     "next_proj": 26.3,
+     "next_proj": 28.33,
      "in_best": true,
      "assumed_slot": "RB"
     },
@@ -1510,10 +1509,10 @@
        "rush_td": 4
       }
      },
-     "proj": 20.56,
-     "rank": "QB4",
+     "proj": 20.67,
+     "rank": "QB3",
      "date": "2026-12-06",
-     "next_proj": 20.47,
+     "next_proj": 20.68,
      "in_best": true,
      "assumed_slot": "QB"
     },
@@ -1551,10 +1550,10 @@
        "rec_yd": 86
       }
      },
-     "proj": 8.09,
-     "rank": "RB30",
+     "proj": 11.22,
+     "rank": "RB18",
      "date": "2026-12-06",
-     "next_proj": 10.88
+     "next_proj": 10.03
     },
     {
      "slot": "BN",
@@ -1587,10 +1586,10 @@
        "rec_td": 7
       }
      },
-     "proj": 11.27,
+     "proj": 11.2,
      "rank": "TE2",
      "date": "2026-12-06",
-     "next_proj": 10.12,
+     "next_proj": 9.85,
      "in_best": true,
      "assumed_slot": "TE"
     },
@@ -1629,17 +1628,17 @@
        "rec_td": 1
       }
      },
-     "proj": 13.86,
+     "proj": 13.87,
      "rank": "RB8",
      "date": "2026-12-06",
-     "next_proj": 13.53,
+     "next_proj": 14.95,
      "in_best": true,
      "assumed_slot": "W/R/T"
     }
    ],
    "points_final": 0,
-   "best": 142.5,
-   "best_next": 144.0,
+   "best": 147.2,
+   "best_next": 148.3,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -2710,9 +2709,9 @@
     "name": "Jaxon Smith-Njigba",
     "pos": "WR",
     "nfl": "SEA",
-    "proj": 25.21,
+    "proj": 23.96,
     "rank": "WR1",
-    "next_proj": 21.09,
+    "next_proj": 21.33,
     "avg": 22.5,
     "g": 11,
     "last": 23.3
@@ -2721,9 +2720,9 @@
     "name": "Josh Allen",
     "pos": "QB",
     "nfl": "BUF",
-    "proj": 21.93,
-    "rank": "QB2",
-    "next_proj": 22.69,
+    "proj": 21.3,
+    "rank": "QB1",
+    "next_proj": 19.78,
     "avg": 22.7,
     "g": 11,
     "last": 5.54
@@ -2732,41 +2731,41 @@
     "name": "Brock Purdy",
     "pos": "QB",
     "nfl": "SF",
-    "proj": 19.86,
+    "proj": 19.94,
     "rank": "QB6",
-    "next_proj": 20.09,
+    "next_proj": 19.24,
     "avg": 23.0,
     "g": 10,
-    "last": 0
-   },
-   {
-    "name": "Kenneth Walker III",
-    "pos": "RB",
-    "nfl": "KC",
-    "proj": 17.76,
-    "rank": "RB5",
-    "next_proj": 21.03,
-    "avg": 22.9,
-    "g": 8,
     "last": 0
    },
    {
     "name": "Patrick Mahomes",
     "pos": "QB",
     "nfl": "KC",
-    "proj": 17.95,
-    "rank": "QB12",
+    "proj": 17.94,
+    "rank": "QB11",
     "next_proj": 20.49,
     "avg": 19.4,
     "g": 11,
     "last": 7.16
    },
    {
+    "name": "Kenneth Walker III",
+    "pos": "RB",
+    "nfl": "KC",
+    "proj": 15.99,
+    "rank": "RB7",
+    "next_proj": 21.03,
+    "avg": 22.9,
+    "g": 8,
+    "last": 0
+   },
+   {
     "name": "Ja'Marr Chase",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 14.73,
-    "rank": "WR5",
+    "proj": 14.8,
+    "rank": "WR4",
     "next_proj": 15.0,
     "avg": 15.4,
     "g": 11,
@@ -2776,9 +2775,9 @@
     "name": "Christian Watson",
     "pos": "WR",
     "nfl": "GB",
-    "proj": 14.9,
-    "rank": "WR4",
-    "next_proj": 13.66,
+    "proj": 14.74,
+    "rank": "WR5",
+    "next_proj": 13.59,
     "avg": 15.6,
     "g": 11,
     "last": 14.5
@@ -2787,8 +2786,8 @@
     "name": "Tee Higgins",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 13.18,
-    "rank": "WR9",
+    "proj": 12.3,
+    "rank": "WR13",
     "next_proj": 13.48,
     "avg": 15.6,
     "g": 10,
@@ -2798,9 +2797,9 @@
     "name": "George Kittle",
     "pos": "TE",
     "nfl": "SF",
-    "proj": 10.97,
+    "proj": 11.02,
     "rank": "TE3",
-    "next_proj": 11.61,
+    "next_proj": 11.23,
     "avg": 12.3,
     "g": 11,
     "last": 12.5
@@ -2809,40 +2808,40 @@
     "name": "Chase Brown",
     "pos": "RB",
     "nfl": "CIN",
-    "proj": 10.73,
-    "rank": "RB20",
-    "next_proj": 9.11,
+    "proj": 10.14,
+    "rank": "RB25",
+    "next_proj": 8.76,
     "avg": 10.5,
     "g": 11,
     "last": 3.5
-   },
-   {
-    "name": "CeeDee Lamb",
-    "pos": "WR",
-    "nfl": "DAL",
-    "proj": 14.33,
-    "rank": "WR7",
-    "next_proj": 0.0,
-    "avg": 18.8,
-    "g": 12,
-    "last": 16.9
    },
    {
     "name": "Jonathan Taylor",
     "pos": "RB",
     "nfl": "IND",
     "proj": 0.0,
-    "next_proj": 14.16,
+    "next_proj": 14.77,
     "avg": 15.7,
     "g": 12,
     "last": 31.4
+   },
+   {
+    "name": "CeeDee Lamb",
+    "pos": "WR",
+    "nfl": "DAL",
+    "proj": 14.46,
+    "rank": "WR6",
+    "next_proj": 0.0,
+    "avg": 18.8,
+    "g": 12,
+    "last": 16.9
    },
    {
     "name": "Derrick Henry",
     "pos": "RB",
     "nfl": "BAL",
     "proj": 0.0,
-    "next_proj": 12.3,
+    "next_proj": 13.42,
     "avg": 14.9,
     "g": 12,
     "last": 9.1
@@ -2851,8 +2850,8 @@
     "name": "Emmett Johnson",
     "pos": "RB",
     "nfl": "KC",
-    "proj": 5.64,
-    "rank": "RB40",
+    "proj": 6.77,
+    "rank": "RB37",
     "next_proj": 6.6,
     "avg": 11.4,
     "g": 11,
@@ -2862,9 +2861,9 @@
     "name": "Chris Rodriguez Jr.",
     "pos": "RB",
     "nfl": "JAX",
-    "proj": 5.36,
-    "rank": "RB42",
-    "next_proj": 5.16,
+    "proj": 6.96,
+    "rank": "RB35",
+    "next_proj": 5.24,
     "avg": 7.2,
     "g": 11,
     "last": 21.8
@@ -2877,7 +2876,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-01T15:22:06Z",
+  "updated": "2026-12-02T07:19:21Z",
   "players": 3046,
   "unmatched": []
  }
