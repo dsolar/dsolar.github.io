@@ -8762,7 +8762,7 @@
       "nfl": "CIN",
       "claimed_by": "Drake Mayezini",
       "bid": 5,
-      "next_proj": 14.82
+      "next_proj": 14.75
      },
      {
       "n": "Josh Allen",
@@ -8770,7 +8770,7 @@
       "nfl": "BUF",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 4,
-      "next_proj": 19.74
+      "next_proj": 19.66
      },
      {
       "n": "CeeDee Lamb",
@@ -8798,7 +8798,7 @@
       "n": "Chase Brown",
       "pos": "RB",
       "nfl": "CIN",
-      "next_proj": 8.79
+      "next_proj": 8.81
      },
      {
       "n": "Chris Rodriguez Jr.",
@@ -8810,7 +8810,7 @@
       "n": "Christian Watson",
       "pos": "WR",
       "nfl": "GB",
-      "next_proj": 13.54
+      "next_proj": 13.48
      },
      {
       "n": "Derrick Henry",
@@ -8834,19 +8834,19 @@
       "n": "Kenneth Walker III",
       "pos": "RB",
       "nfl": "KC",
-      "next_proj": 21.19
+      "next_proj": 21.25
      },
      {
       "n": "Patrick Mahomes",
       "pos": "QB",
       "nfl": "KC",
-      "next_proj": 20.3
+      "next_proj": 20.21
      },
      {
       "n": "Tee Higgins",
       "pos": "WR",
       "nfl": "CIN",
-      "next_proj": 13.3
+      "next_proj": 13.24
      }
     ]
    },
@@ -8864,38 +8864,38 @@
   "13": {
    "teams": {
     "Drake Mayezini": {
-     "chop": 0.3959,
-     "win": 0.2864,
+     "chop": 0.395,
+     "win": 0.2903,
      "expected": 145.8,
      "surv": [
-      0.6042,
-      0.2864
+      0.605,
+      0.2903
      ],
      "faab": 0
     },
     "Tai Streetz Lata?": {
-     "chop": 0.2336,
-     "win": 0.4696,
-     "expected": 157.1,
+     "chop": 0.232,
+     "win": 0.4761,
+     "expected": 157,
      "surv": [
-      0.7665,
-      0.4696
+      0.768,
+      0.4761
      ],
      "faab": 3
     },
     "A Warren Boston": {
-     "chop": 0.3706,
-     "win": 0.2441,
-     "expected": 147.1,
+     "chop": 0.373,
+     "win": 0.2337,
+     "expected": 147,
      "surv": [
-      0.6294,
-      0.2441
+      0.627,
+      0.2337
      ],
      "faab": 0
     }
    },
    "cut_line": 128.4,
-   "taken": "2026-12-02T12:26:31Z",
+   "taken": "2026-12-02T14:17:28Z",
    "lineups": {
     "Drake Mayezini": [
      {
@@ -9021,27 +9021,19 @@
       "pts": null
      },
      {
-      "n": "Justin Jefferson",
-      "pos": "WR",
-      "nfl": "MIN",
+      "n": "Josh Allen",
+      "pos": "QB",
+      "nfl": "BUF",
       "slot": "BN",
-      "proj": 14.24,
+      "proj": 21.21,
       "pts": null
      },
      {
-      "n": "Tetairoa McMillan",
-      "pos": "WR",
-      "nfl": "CAR",
+      "n": "Javonte Williams",
+      "pos": "RB",
+      "nfl": "DAL",
       "slot": "BN",
-      "proj": 10.97,
-      "pts": null
-     },
-     {
-      "n": "Drake London",
-      "pos": "WR",
-      "nfl": "ATL",
-      "slot": "BN",
-      "proj": 15.25,
+      "proj": 12.6,
       "pts": null
      },
      {
@@ -9053,11 +9045,27 @@
       "pts": null
      },
      {
-      "n": "Jayden Daniels",
-      "pos": "QB",
-      "nfl": "WAS",
+      "n": "Drake London",
+      "pos": "WR",
+      "nfl": "ATL",
       "slot": "BN",
-      "proj": 20.82,
+      "proj": 15.25,
+      "pts": null
+     },
+     {
+      "n": "Jaxon Smith-Njigba",
+      "pos": "WR",
+      "nfl": "SEA",
+      "slot": "BN",
+      "proj": 23.96,
+      "pts": null
+     },
+     {
+      "n": "Justin Jefferson",
+      "pos": "WR",
+      "nfl": "MIN",
+      "slot": "BN",
+      "proj": 14.24,
       "pts": null
      },
      {
@@ -9077,11 +9085,19 @@
       "pts": null
      },
      {
-      "n": "Javonte Williams",
-      "pos": "RB",
-      "nfl": "DAL",
+      "n": "Tetairoa McMillan",
+      "pos": "WR",
+      "nfl": "CAR",
       "slot": "BN",
-      "proj": 12.6,
+      "proj": 10.97,
+      "pts": null
+     },
+     {
+      "n": "Jayden Daniels",
+      "pos": "QB",
+      "nfl": "WAS",
+      "slot": "BN",
+      "proj": 20.66,
       "pts": null
      },
      {
@@ -9101,22 +9117,6 @@
       "pts": null
      },
      {
-      "n": "Jaxon Smith-Njigba",
-      "pos": "WR",
-      "nfl": "SEA",
-      "slot": "BN",
-      "proj": 23.96,
-      "pts": null
-     },
-     {
-      "n": "Josh Allen",
-      "pos": "QB",
-      "nfl": "BUF",
-      "slot": "BN",
-      "proj": 21.21,
-      "pts": null
-     },
-     {
       "n": "George Kittle",
       "pos": "TE",
       "nfl": "SF",
@@ -9131,7 +9131,7 @@
       "pos": "QB",
       "nfl": "TEN",
       "slot": "BN",
-      "proj": 15.87,
+      "proj": 15.79,
       "pts": null
      },
      {
