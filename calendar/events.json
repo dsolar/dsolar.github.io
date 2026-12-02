@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T08:15:26Z",
+ "updated": "2026-12-02T10:42:06Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -3492,17 +3492,17 @@
    "score": 0
   },
   {
-   "id": "sg-18825218",
+   "id": "sg-18997707",
    "date": "2027-01-17",
    "time": "19:00",
    "title": "Trevor Hall",
    "cat": "music",
    "venue": "The Cabot",
    "city": "Beverly, MA",
-   "url": "https://seatgeek.com/trevor-hall-tickets/beverly-massachusetts-the-cabot-2027-01-17-7-pm/concert/18825218",
+   "url": "https://seatgeek.com/trevor-hall-tickets/beverly-massachusetts-the-cabot-2027-01-17-7-pm/concert/18997707",
    "source": "seatgeek",
    "aka": [
-    "sg-18997707"
+    "sg-18825218"
    ],
    "score": 0
   },
@@ -4374,9 +4374,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/bronwyn-boston-massachusetts-02-04-2027/event/0100653CA4F8B4E2",
    "source": "ticketmaster",
-   "aka": [
-    "sg-18659786"
-   ],
    "score": 0
   },
   {
