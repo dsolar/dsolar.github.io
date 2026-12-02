@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T10:42:01Z",
+ "updated": "2026-12-02T08:15:26Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,138 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "tm-vvG17Z_5QxVWEi",
-   "date": "2026-12-01",
-   "time": "19:00",
-   "title": "10 Years of 6LACK Tour",
-   "cat": "music",
-   "venue": "Citizens House of Blues Boston",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/10-years-of-6lack-tour-boston-massachusetts-12-01-2026/event/010064B6A2D3D9EC",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18736510"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vvG17Z_CJSHePP",
-   "date": "2026-12-01",
-   "time": "19:00",
-   "title": "Nate Smith ft. Kiefer & CARRTOONS w/ Fonville x Fribush (18+)",
-   "cat": "music",
-   "venue": "Paradise Rock Club presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/nate-smith-ft-kiefer-carrtoons-w-boston-massachusetts-12-01-2026/event/010064E9B3F02965",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18371966",
-    "2026-12-01-nate-smith-paradise-rock-club"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vv1A8vNaYGAC9FY1",
-   "date": "2026-12-01",
-   "time": "19:00",
-   "title": "Sabaton: Legends on Tour",
-   "cat": "music",
-   "venue": "MGM Music Hall at Fenway",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/sabaton-legends-on-tour-boston-massachusetts-12-01-2026/event/010063270E5C8C0A",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-17732703",
-    "2026-12-01-sabaton-mgm-music-hall-at-fe"
-   ],
-   "sub": "with Pop Evil and Wings of Steel",
-   "score": 0
-  },
-  {
-   "id": "tm-vv177Z_KGkDNsw0y",
-   "date": "2026-12-01",
-   "time": "19:00",
-   "title": "Sasha Alex Sloan: And The Crowd Goes Mild Tour ft Macy Todd",
-   "cat": "music",
-   "venue": "Brighton Music Hall presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/sasha-alex-sloan-and-the-crowd-boston-massachusetts-12-01-2026/event/0100653EE3C72939",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18655811"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18746342",
-   "date": "2026-12-01",
-   "time": "19:00",
-   "title": "Sister's Christmas Catechism",
-   "cat": "comedy",
-   "venue": "Charles Playhouse",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/sisters-christmas-catechism-tickets/comedy/2026-12-01-7-pm/18746342",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "tm-Z7r9jZ1AA7bqx",
-   "date": "2026-12-01",
-   "time": "20:00",
-   "title": "An Evening With Trevor Hall",
-   "cat": "music",
-   "venue": "The Cabot",
-   "city": "Beverly, MA",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7bqx",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18825218"
-   ],
-   "score": 0
-  },
-  {
-   "id": "espn-401892835",
-   "date": "2026-12-01",
-   "time": "20:00",
-   "title": "Bruins vs Avalanche",
-   "cat": "sports",
-   "venue": "TD Garden",
-   "city": "Boston, MA",
-   "url": "https://www.espn.com/nhl/game/_/gameId/401892835/avalanche-bruins",
-   "source": "espn",
-   "score": 1
-  },
-  {
-   "id": "tm-Z7r9jZ1AA7e--",
-   "date": "2026-12-01",
-   "time": "20:00",
-   "title": "LCD Soundsystem (16 and Over)",
-   "cat": "music",
-   "venue": "Brooklyn Steel",
-   "city": "Brooklyn, NY",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7e--",
-   "source": "ticketmaster",
-   "drive_hours": 4.25,
-   "act": "LCD Soundsystem",
-   "aka": [
-    "sg-18634480"
-   ],
-   "score": 2,
-   "why": "big"
-  },
-  {
-   "id": "sg-18508072",
-   "date": "2026-12-01",
-   "time": "20:00",
-   "title": "Venna",
-   "cat": "music",
-   "venue": "The Sinclair - Cambridge",
-   "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/venna-tickets/cambridge-massachusetts-the-sinclair-cambridge-2026-12-01-8-pm/concert/18508072",
-   "source": "seatgeek",
-   "score": 0
-  },
   {
    "id": "tm-vv1AvZkf7GkdugQBv",
    "date": "2026-12-02",
@@ -3043,6 +2911,18 @@
    "why": "love"
   },
   {
+   "id": "sg-18997850",
+   "date": "2027-01-01",
+   "time": "21:00",
+   "title": "Zoe (21+)",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/zoe-tickets/boston-massachusetts-big-night-live-2027-01-01-9-pm/concert/18997850",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-rZ7HnEZ1AfuYF0",
    "date": "2027-01-01",
    "time": "23:59",
@@ -3612,6 +3492,21 @@
    "score": 0
   },
   {
+   "id": "sg-18825218",
+   "date": "2027-01-17",
+   "time": "19:00",
+   "title": "Trevor Hall",
+   "cat": "music",
+   "venue": "The Cabot",
+   "city": "Beverly, MA",
+   "url": "https://seatgeek.com/trevor-hall-tickets/beverly-massachusetts-the-cabot-2027-01-17-7-pm/concert/18825218",
+   "source": "seatgeek",
+   "aka": [
+    "sg-18997707"
+   ],
+   "score": 0
+  },
+  {
    "id": "tm-G5vVZ_4hZcSpT",
    "date": "2027-01-17",
    "time": "20:00",
@@ -4002,6 +3897,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/richard-thompson-band-boston-massachusetts-01-24-2027/event/01006546CEFDB67D",
    "source": "ticketmaster",
+   "aka": [
+    "sg-18683861"
+   ],
    "score": 0
   },
   {
@@ -4576,6 +4474,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv1avZk4y8beZZe5F",
+   "date": "2027-02-05",
+   "time": "21:00",
+   "title": "Electric Feels ( 18+ )",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/electric-feels-18-boston-massachusetts-02-05-2027/event/01006579418080A7",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "sg-18830711",
    "date": "2027-02-06",
    "time": "13:30",
@@ -4682,6 +4592,18 @@
     "2027-02-06-ibeyi-paradise-rock-club"
    ],
    "score": 0
+  },
+  {
+   "id": "tm-vv177Z_9GkRiFgAC",
+   "date": "2027-02-06",
+   "time": "19:00",
+   "title": "Marcus D. Wiley",
+   "cat": "comedy",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/marcus-d-wiley-boston-massachusetts-02-06-2027/event/0100657BEC23514E",
+   "source": "ticketmaster",
+   "score": 1
   },
   {
    "id": "tm-vv1AvZkftGkeyYgcG",
@@ -4952,6 +4874,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZk4zGkdrfcm5",
+   "date": "2027-02-11",
+   "time": "19:30",
+   "title": "NOEL MILLER: LIVE",
+   "cat": "comedy",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/noel-miller-live-boston-massachusetts-02-11-2027/event/01006578DE52DB8B",
+   "source": "ticketmaster",
+   "score": 1
+  },
+  {
    "id": "sg-18825200",
    "date": "2027-02-11",
    "time": "20:00",
@@ -5100,6 +5034,18 @@
     "sg-18649824",
     "2027-02-12-flo-mgm-music-hall-at-fe"
    ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZk4yGkePrELj",
+   "date": "2027-02-13",
+   "time": "17:00",
+   "title": "Goldfinger w/ Big D and the Kids Table, Zebrahead & Sullvn",
+   "cat": "music",
+   "venue": "Citizens House of Blues Boston",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/goldfinger-w-big-d-and-the-boston-massachusetts-02-13-2027/event/01006579A57A77DC",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -5577,6 +5523,18 @@
    "aka": [
     "sg-18699592"
    ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZk4MGkd9NqRJ",
+   "date": "2027-02-24",
+   "time": "19:00",
+   "title": "Yoke Lore - Kisses + Fists Tour",
+   "cat": "music",
+   "venue": "Paradise Rock Club presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/yoke-lore-kisses-fists-tour-boston-massachusetts-02-24-2027/event/01006577D78DDBE6",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -6479,6 +6437,9 @@
    "url": "https://www.ticketmaster.com/gianmarco-soresi-the-misery-loves-tour-boston-massachusetts-03-07-2027/event/01006578DFB6DDAC",
    "source": "ticketmaster",
    "act": "Gianmarco Soresi",
+   "aka": [
+    "sg-18995977"
+   ],
    "score": 2,
    "why": "fav"
   },
@@ -7119,6 +7080,21 @@
    "url": "https://www.espn.com/nhl/game/_/gameId/401893530/islanders-bruins",
    "source": "espn",
    "score": 1
+  },
+  {
+   "id": "tm-vv177Z_9GkR1arD1",
+   "date": "2027-03-16",
+   "time": "19:00",
+   "title": "Andrea Bejar",
+   "cat": "music",
+   "venue": "Brighton Music Hall presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/andrea-bejar-boston-massachusetts-03-16-2027/event/0100657BCA25EECA",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18999068"
+   ],
+   "score": 0
   },
   {
    "id": "tm-vv177Z_4GkwzWPL7",
@@ -7908,6 +7884,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv177Z_pGkln0Kc6",
+   "date": "2027-03-28",
+   "time": "18:00",
+   "title": "Power Trip",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/power-trip-boston-massachusetts-03-28-2027/event/0100656AEA913B47",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZkfkGke0h71x",
    "date": "2027-03-28",
    "time": "19:00",
@@ -8072,6 +8060,18 @@
    "aka": [
     "sg-18918382"
    ],
+   "score": 1
+  },
+  {
+   "id": "tm-vv1A8vPrFGA2Kf0N",
+   "date": "2027-04-02",
+   "time": "19:00",
+   "title": "Adam Ray and Andrew Santino: STEPDADS",
+   "cat": "comedy",
+   "venue": "MGM Music Hall at Fenway",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/adam-ray-and-andrew-santino-stepdads-boston-massachusetts-04-02-2027/event/010065788F4D4923",
+   "source": "ticketmaster",
    "score": 1
   },
   {
@@ -8666,6 +8666,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv177Z_pGkMOgNJO",
+   "date": "2027-04-09",
+   "time": "20:00",
+   "title": "Ricardo Arjona - Lo Que El Seco No Dijo Parte II",
+   "cat": "music",
+   "venue": "TD Garden",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/ricardo-arjona-lo-que-el-seco-boston-massachusetts-04-09-2027/event/0100656DE0D639A0",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "sg-18851786",
    "date": "2027-04-09",
    "time": "20:00",
@@ -9091,6 +9103,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZk4UGkd8ADKU",
+   "date": "2027-04-17",
+   "time": "19:00",
+   "title": "James McMurtry and the Martial Law Review (18+)",
+   "cat": "music",
+   "venue": "Brighton Music Hall presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/james-mcmurtry-and-the-martial-law-boston-massachusetts-04-17-2027/event/01006576D017B4F6",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "tm-vv1avZkfza_GKZeuv",
    "date": "2027-04-17",
    "time": "19:00",
@@ -9368,6 +9392,18 @@
    "aka": [
     "sg-18593769"
    ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv177Z_9GkR89ZEn",
+   "date": "2027-04-23",
+   "time": "19:00",
+   "title": "Jacob Banks",
+   "cat": "music",
+   "venue": "Brighton Music Hall presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/jacob-banks-boston-massachusetts-04-23-2027/event/0100657BD05C09EA",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -10123,6 +10159,33 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZk4MGkdx7TZF",
+   "date": "2027-05-11",
+   "time": "18:00",
+   "title": "Breaking Balls Tour 2027 (18+)",
+   "cat": "music",
+   "venue": "Paradise Rock Club presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/breaking-balls-tour-2027-18-boston-massachusetts-05-11-2027/event/01006577E213F008",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
+   "id": "tm-vv177Z_pGkIomiF_",
+   "date": "2027-05-11",
+   "time": "18:30",
+   "title": "PRESIDENT: LIVE ACROSS NORTH AMERICA 2027",
+   "cat": "music",
+   "venue": "MGM Music Hall at Fenway",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/president-live-across-north-america-2027-boston-massachusetts-05-11-2027/event/0100656A11BAC219",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18998377"
+   ],
+   "score": 0
+  },
+  {
    "id": "sg-18871055",
    "date": "2027-05-12",
    "time": "20:00",
@@ -10422,6 +10485,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/joey-diaz-i-didnt-get-the-boston-massachusetts-05-21-2027/event/01006579D3E4BF59",
    "source": "ticketmaster",
+   "aka": [
+    "sg-18729920"
+   ],
    "score": 1
   },
   {
@@ -10434,6 +10500,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/joey-diaz-i-didnt-get-the-boston-massachusetts-05-22-2027/event/01006579D3EABF74",
    "source": "ticketmaster",
+   "aka": [
+    "sg-18995976"
+   ],
    "score": 1
   },
   {
@@ -10731,8 +10800,8 @@
  "sources": {
   "picks": 1,
   "venues": 0,
-  "espn": 62,
-  "ticketmaster": 476,
+  "espn": 61,
+  "ticketmaster": 483,
   "seatgeek": 173
  }
 }
