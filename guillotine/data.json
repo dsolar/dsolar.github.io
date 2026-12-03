@@ -4,14 +4,14 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-03T12:05:19Z",
+ "updated": "2026-12-03T14:17:19Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 144.9,
+   "proj": 145.11,
    "scores": [
     95.18,
     94.64,
@@ -219,7 +219,7 @@
        "rec_td": 7
       }
      },
-     "proj": 14.85,
+     "proj": 14.8,
      "rank": "WR4",
      "date": "2026-12-06",
      "next_proj": 14.77,
@@ -592,7 +592,7 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 18.8,
+   "proj": 18.51,
    "scores": [
     111.28,
     66.9,
@@ -1087,7 +1087,7 @@
      "proj": 20.33,
      "rank": "QB3",
      "date": "2026-12-06",
-     "next_proj": 19.45,
+     "next_proj": 19.66,
      "in_best": true
     },
     {
@@ -1208,7 +1208,7 @@
    ],
    "points_final": 0,
    "best": 157.4,
-   "best_next": 147.7,
+   "best_next": 147.8,
    "fill": 137.12,
    "locked": 0,
    "locked_proj": 0,
@@ -1314,7 +1314,7 @@
        "rush_td": 4
       }
      },
-     "proj": 20.8,
+     "proj": 20.67,
      "rank": "QB2",
      "date": "2026-12-06",
      "next_proj": 20.41,
@@ -1835,7 +1835,7 @@
     }
    ],
    "points_final": 0,
-   "best": 148.1,
+   "best": 148.0,
    "best_next": 153.2,
    "locked": 0,
    "locked_proj": 0,
@@ -3094,7 +3094,7 @@
     "name": "Ja'Marr Chase",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 14.85,
+    "proj": 14.8,
     "rank": "WR4",
     "next_proj": 14.77,
     "avg": 15.4,
@@ -3119,7 +3119,7 @@
     "name": "Tee Higgins",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 12.36,
+    "proj": 12.37,
     "rank": "WR13",
     "next_proj": 13.25,
     "avg": 15.6,
@@ -3144,8 +3144,8 @@
     "name": "Chase Brown",
     "pos": "RB",
     "nfl": "CIN",
-    "proj": 10.21,
-    "rank": "RB24",
+    "proj": 10.14,
+    "rank": "RB25",
     "next_proj": 8.81,
     "avg": 10.5,
     "g": 11,
@@ -3215,7 +3215,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-03T12:05:23Z",
+  "updated": "2026-12-03T14:17:21Z",
   "players": 3046,
   "unmatched": []
  }
