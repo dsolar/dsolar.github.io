@@ -8754,7 +8754,7 @@
       "nfl": "SEA",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 8,
-      "next_proj": 20.76
+      "next_proj": 20.98
      },
      {
       "n": "Ja'Marr Chase",
@@ -8762,7 +8762,7 @@
       "nfl": "CIN",
       "claimed_by": "Drake Mayezini",
       "bid": 5,
-      "next_proj": 14.75
+      "next_proj": 14.77
      },
      {
       "n": "Josh Allen",
@@ -8770,7 +8770,7 @@
       "nfl": "BUF",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 4,
-      "next_proj": 19.66
+      "next_proj": 19.59
      },
      {
       "n": "CeeDee Lamb",
@@ -8781,18 +8781,36 @@
       "next_proj": 0
      },
      {
+      "n": "Brock Purdy",
+      "pos": "QB",
+      "nfl": "SF",
+      "claimed_by": "Drake Mayezini",
+      "bid": 0,
+      "next_proj": 18.96
+     },
+     {
       "n": "George Kittle",
       "pos": "TE",
       "nfl": "SF",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 0,
-      "next_proj": 11.12
+      "next_proj": 11.04
      },
      {
-      "n": "Brock Purdy",
+      "n": "Kenneth Walker III",
+      "pos": "RB",
+      "nfl": "KC",
+      "claimed_by": "Drake Mayezini",
+      "bid": 0,
+      "next_proj": 21.24
+     },
+     {
+      "n": "Patrick Mahomes",
       "pos": "QB",
-      "nfl": "SF",
-      "next_proj": 19.19
+      "nfl": "KC",
+      "claimed_by": "A Warren Boston",
+      "bid": 0,
+      "next_proj": 20.22
      },
      {
       "n": "Chase Brown",
@@ -8804,19 +8822,19 @@
       "n": "Chris Rodriguez Jr.",
       "pos": "RB",
       "nfl": "JAX",
-      "next_proj": 5.18
+      "next_proj": 5.34
      },
      {
       "n": "Christian Watson",
       "pos": "WR",
       "nfl": "GB",
-      "next_proj": 13.48
+      "next_proj": 13.46
      },
      {
       "n": "Derrick Henry",
       "pos": "RB",
       "nfl": "BAL",
-      "next_proj": 13.42
+      "next_proj": 13.44
      },
      {
       "n": "Emmett Johnson",
@@ -8831,22 +8849,10 @@
       "next_proj": 14.93
      },
      {
-      "n": "Kenneth Walker III",
-      "pos": "RB",
-      "nfl": "KC",
-      "next_proj": 21.25
-     },
-     {
-      "n": "Patrick Mahomes",
-      "pos": "QB",
-      "nfl": "KC",
-      "next_proj": 20.21
-     },
-     {
       "n": "Tee Higgins",
       "pos": "WR",
       "nfl": "CIN",
-      "next_proj": 13.24
+      "next_proj": 13.25
      }
     ]
    },
@@ -8864,38 +8870,38 @@
   "13": {
    "teams": {
     "Drake Mayezini": {
-     "chop": 0.395,
-     "win": 0.2903,
-     "expected": 145.8,
+     "chop": 0.3792,
+     "win": 0.2977,
+     "expected": 147.8,
      "surv": [
-      0.605,
-      0.2903
+      0.6209,
+      0.2977
      ],
      "faab": 0
     },
     "Tai Streetz Lata?": {
-     "chop": 0.232,
-     "win": 0.4761,
-     "expected": 157,
+     "chop": 0.2399,
+     "win": 0.4547,
+     "expected": 157.4,
      "surv": [
-      0.768,
-      0.4761
+      0.7602,
+      0.4547
      ],
      "faab": 3
     },
     "A Warren Boston": {
-     "chop": 0.373,
-     "win": 0.2337,
-     "expected": 147,
+     "chop": 0.381,
+     "win": 0.2476,
+     "expected": 148.1,
      "surv": [
-      0.627,
-      0.2337
+      0.619,
+      0.2476
      ],
      "faab": 0
     }
    },
-   "cut_line": 128.4,
-   "taken": "2026-12-02T14:17:28Z",
+   "cut_line": 129.5,
+   "taken": "2026-12-03T09:47:28Z",
    "lineups": {
     "Drake Mayezini": [
      {
@@ -8903,7 +8909,7 @@
       "pos": "QB",
       "nfl": "DET",
       "slot": "QB",
-      "proj": 19.52,
+      "proj": 19.45,
       "pts": null
      },
      {
@@ -8919,7 +8925,7 @@
       "pos": "RB",
       "nfl": "BUF",
       "slot": "RB",
-      "proj": 17.93,
+      "proj": 17.92,
       "pts": null
      },
      {
@@ -8927,7 +8933,7 @@
       "pos": "WR",
       "nfl": "GB",
       "slot": "WR",
-      "proj": 14.28,
+      "proj": 14.24,
       "pts": null
      },
      {
@@ -8935,7 +8941,7 @@
       "pos": "WR",
       "nfl": "CIN",
       "slot": "WR",
-      "proj": 14.8,
+      "proj": 14.85,
       "pts": null
      },
      {
@@ -8951,7 +8957,7 @@
       "pos": "TE",
       "nfl": "ARI",
       "slot": "TE",
-      "proj": 12.48,
+      "proj": 12.19,
       "pts": null
      },
      {
@@ -8959,7 +8965,7 @@
       "pos": "RB",
       "nfl": "CAR",
       "slot": "W/R/T",
-      "proj": 13.86,
+      "proj": 13.85,
       "pts": null
      },
      {
@@ -8967,7 +8973,7 @@
       "pos": "QB",
       "nfl": "GB",
       "slot": "Q/W/R/T",
-      "proj": 20.12,
+      "proj": 20.05,
       "pts": null
      },
      {
@@ -8983,23 +8989,7 @@
       "pos": "WR",
       "nfl": "NYG",
       "slot": "BN",
-      "proj": 12.12,
-      "pts": null
-     },
-     {
-      "n": "George Pickens",
-      "pos": "WR",
-      "nfl": "DAL",
-      "slot": "BN",
-      "proj": 11.22,
-      "pts": null
-     },
-     {
-      "n": "C.J. Stroud",
-      "pos": "QB",
-      "nfl": "HOU",
-      "slot": "BN",
-      "proj": 18.04,
+      "proj": 12.11,
       "pts": null
      },
      {
@@ -9007,7 +8997,23 @@
       "pos": "WR",
       "nfl": "SF",
       "slot": "BN",
-      "proj": 13.29,
+      "proj": 13.22,
+      "pts": null
+     },
+     {
+      "n": "Brock Purdy",
+      "pos": "QB",
+      "nfl": "SF",
+      "slot": "BN",
+      "proj": 19.93,
+      "pts": null
+     },
+     {
+      "n": "Kenneth Walker III",
+      "pos": "RB",
+      "nfl": "KC",
+      "slot": "BN",
+      "proj": 15.81,
       "pts": null
      }
     ],
@@ -9017,7 +9023,7 @@
       "pos": "QB",
       "nfl": "CHI",
       "slot": "QB",
-      "proj": 18.11,
+      "proj": 17.97,
       "pts": null
      },
      {
@@ -9025,7 +9031,7 @@
       "pos": "QB",
       "nfl": "BUF",
       "slot": "BN",
-      "proj": 21.21,
+      "proj": 21.25,
       "pts": null
      },
      {
@@ -9041,7 +9047,7 @@
       "pos": "TE",
       "nfl": "MIN",
       "slot": "BN",
-      "proj": 8.41,
+      "proj": 8.4,
       "pts": null
      },
      {
@@ -9049,7 +9055,7 @@
       "pos": "WR",
       "nfl": "ATL",
       "slot": "BN",
-      "proj": 15.25,
+      "proj": 15.03,
       "pts": null
      },
      {
@@ -9065,7 +9071,7 @@
       "pos": "WR",
       "nfl": "MIN",
       "slot": "BN",
-      "proj": 14.24,
+      "proj": 14.29,
       "pts": null
      },
      {
@@ -9073,7 +9079,7 @@
       "pos": "RB",
       "nfl": "TB",
       "slot": "BN",
-      "proj": 18.6,
+      "proj": 19.49,
       "pts": null
      },
      {
@@ -9081,7 +9087,7 @@
       "pos": "RB",
       "nfl": "ATL",
       "slot": "BN",
-      "proj": 19.45,
+      "proj": 19.48,
       "pts": null
      },
      {
@@ -9089,7 +9095,7 @@
       "pos": "WR",
       "nfl": "CAR",
       "slot": "BN",
-      "proj": 10.97,
+      "proj": 10.96,
       "pts": null
      },
      {
@@ -9097,7 +9103,7 @@
       "pos": "QB",
       "nfl": "WAS",
       "slot": "BN",
-      "proj": 20.66,
+      "proj": 20.33,
       "pts": null
      },
      {
@@ -9105,7 +9111,7 @@
       "pos": "QB",
       "nfl": "JAX",
       "slot": "BN",
-      "proj": 17.88,
+      "proj": 17.86,
       "pts": null
      },
      {
@@ -9121,41 +9127,41 @@
       "pos": "TE",
       "nfl": "SF",
       "slot": "BN",
-      "proj": 11.02,
+      "proj": 11.01,
       "pts": null
      }
     ],
     "A Warren Boston": [
      {
-      "n": "Cam Ward",
+      "n": "Joe Burrow",
       "pos": "QB",
-      "nfl": "TEN",
+      "nfl": "CIN",
       "slot": "BN",
-      "proj": 15.79,
+      "proj": 20.8,
       "pts": null
      },
      {
-      "n": "Luther Burden III",
-      "pos": "WR",
-      "nfl": "CHI",
+      "n": "Zach Charbonnet",
+      "pos": "RB",
+      "nfl": "SEA",
       "slot": "BN",
-      "proj": 12.58,
+      "proj": 13.56,
       "pts": null
      },
      {
-      "n": "Harold Fannin Jr.",
+      "n": "Sam LaPorta",
       "pos": "TE",
-      "nfl": "CLE",
+      "nfl": "DET",
       "slot": "BN",
-      "proj": 9.11,
+      "proj": 10.34,
       "pts": null
      },
      {
-      "n": "Chris Olave",
+      "n": "Amon-Ra St. Brown",
       "pos": "WR",
-      "nfl": "NO",
+      "nfl": "DET",
       "slot": "BN",
-      "proj": 11.17,
+      "proj": 17.35,
       "pts": null
      },
      {
@@ -9167,19 +9173,11 @@
       "pts": null
      },
      {
-      "n": "Amon-Ra St. Brown",
+      "n": "Chris Olave",
       "pos": "WR",
-      "nfl": "DET",
+      "nfl": "NO",
       "slot": "BN",
-      "proj": 17.43,
-      "pts": null
-     },
-     {
-      "n": "Jonah Coleman",
-      "pos": "RB",
-      "nfl": "DEN",
-      "slot": "BN",
-      "proj": 17.62,
+      "proj": 11.23,
       "pts": null
      },
      {
@@ -9187,15 +9185,31 @@
       "pos": "RB",
       "nfl": "DET",
       "slot": "BN",
-      "proj": 24.98,
+      "proj": 24.79,
       "pts": null
      },
      {
-      "n": "Joe Burrow",
-      "pos": "QB",
-      "nfl": "CIN",
+      "n": "Jonah Coleman",
+      "pos": "RB",
+      "nfl": "DEN",
       "slot": "BN",
-      "proj": 20.67,
+      "proj": 17.05,
+      "pts": null
+     },
+     {
+      "n": "Cam Ward",
+      "pos": "QB",
+      "nfl": "TEN",
+      "slot": "BN",
+      "proj": 15.81,
+      "pts": null
+     },
+     {
+      "n": "Luther Burden III",
+      "pos": "WR",
+      "nfl": "CHI",
+      "slot": "BN",
+      "proj": 12.52,
       "pts": null
      },
      {
@@ -9203,7 +9217,7 @@
       "pos": "RB",
       "nfl": "LAC",
       "slot": "BN",
-      "proj": 11.22,
+      "proj": 11.42,
       "pts": null
      },
      {
@@ -9219,27 +9233,20 @@
       "pos": "RB",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 13.81,
+      "proj": 13.71,
       "pts": null
      },
      {
-      "n": "Josh Jacobs",
-      "pos": "RB",
-      "nfl": "GB",
+      "n": "Patrick Mahomes",
+      "pos": "QB",
+      "nfl": "KC",
       "slot": "BN",
-      "proj": 11.67,
-      "pts": null
-     },
-     {
-      "n": "Zach Charbonnet",
-      "pos": "RB",
-      "nfl": "SEA",
-      "slot": "BN",
-      "proj": 13.55,
+      "proj": 17.79,
       "pts": null
      }
     ]
-   }
+   },
+   "frozen": true
   }
  },
  "last_seen": {
