@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T03:02:06Z",
+ "updated": "2026-12-03T02:39:00Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -300,6 +300,10 @@
     [
      "2026-12-01",
      56
+    ],
+    [
+     "2026-12-02",
+     56
     ]
    ],
    "sg": null,
@@ -508,6 +512,10 @@
     [
      "2026-12-01",
      22
+    ],
+    [
+     "2026-12-02",
+     22
     ]
    ],
    "sg": null,
@@ -518,16 +526,6 @@
    "src": "Ticketmaster",
    "low": 22,
    "first": 22
-  },
-  "tm-Z7r9jZ1AA7e--": {
-   "history": [],
-   "sg": 18634480,
-   "title": "LCD Soundsystem (16 and Over)",
-   "date": "2026-12-01",
-   "venue": "Brooklyn Steel",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7e--",
-   "src": null,
-   "low": null
   },
   "tm-vv1AvZkC3Gkd2DoNO": {
    "history": [],
@@ -792,6 +790,10 @@
     [
      "2026-12-01",
      44
+    ],
+    [
+     "2026-12-02",
+     44
     ]
    ],
    "sg": null,
@@ -876,6 +878,10 @@
     [
      "2026-12-01",
      44
+    ],
+    [
+     "2026-12-02",
+     44
     ]
    ],
    "sg": null,
@@ -944,16 +950,6 @@
    "date": "2027-03-11",
    "venue": "State Theatre",
    "url": "https://www.ticketmaster.com/dropkick-murphys-portland-maine-03-11-2027/event/0100653CC5CA1AB3",
-   "src": null,
-   "low": null
-  },
-  "espn-401892835": {
-   "history": [],
-   "sg": 18378519,
-   "title": "Bruins vs Avalanche",
-   "date": "2026-12-01",
-   "venue": "TD Garden",
-   "url": "https://www.espn.com/nhl/game/_/gameId/401892835/avalanche-bruins",
    "src": null,
    "low": null
   },
@@ -1055,6 +1051,10 @@
     ],
     [
      "2026-12-01",
+     34
+    ],
+    [
+     "2026-12-02",
      34
     ]
    ],
@@ -1192,6 +1192,10 @@
     [
      "2026-12-01",
      28
+    ],
+    [
+     "2026-12-02",
+     28
     ]
    ],
    "sg": null,
@@ -1207,6 +1211,10 @@
    "history": [
     [
      "2026-12-01",
+     37
+    ],
+    [
+     "2026-12-02",
      37
     ]
    ],
@@ -1226,6 +1234,16 @@
    "date": "2027-05-30",
    "venue": "Fenway Park",
    "url": "http://redsox.com/noahkahan",
+   "src": null,
+   "low": null
+  },
+  "espn-401910117": {
+   "history": [],
+   "sg": 18495298,
+   "title": "Celtics vs Wizards",
+   "date": "2026-12-16",
+   "venue": "TD Garden",
+   "url": "https://www.espn.com/nba/game/_/gameId/401910117/wizards-celtics",
    "src": null,
    "low": null
   }
