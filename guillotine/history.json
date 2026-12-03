@@ -8754,7 +8754,7 @@
       "nfl": "SEA",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 8,
-      "next_proj": 20.98
+      "next_proj": 21.15
      },
      {
       "n": "Ja'Marr Chase",
@@ -8834,7 +8834,7 @@
       "n": "Derrick Henry",
       "pos": "RB",
       "nfl": "BAL",
-      "next_proj": 13.44
+      "next_proj": 13.41
      },
      {
       "n": "Emmett Johnson",
@@ -8949,7 +8949,7 @@
       "pos": "WR",
       "nfl": "DAL",
       "slot": "WR",
-      "proj": 14.46,
+      "proj": 14.43,
       "pts": null
      },
      {
@@ -8981,7 +8981,7 @@
       "pos": "QB",
       "nfl": "DAL",
       "slot": "BN",
-      "proj": 15.37,
+      "proj": 15.35,
       "pts": null
      },
      {
@@ -8989,7 +8989,7 @@
       "pos": "WR",
       "nfl": "NYG",
       "slot": "BN",
-      "proj": 12.11,
+      "proj": 12.12,
       "pts": null
      },
      {
@@ -9005,7 +9005,7 @@
       "pos": "QB",
       "nfl": "SF",
       "slot": "BN",
-      "proj": 19.93,
+      "proj": 19.94,
       "pts": null
      },
      {
@@ -9039,7 +9039,7 @@
       "pos": "RB",
       "nfl": "DAL",
       "slot": "BN",
-      "proj": 12.6,
+      "proj": 12.62,
       "pts": null
      },
      {
@@ -9063,7 +9063,7 @@
       "pos": "WR",
       "nfl": "SEA",
       "slot": "BN",
-      "proj": 23.96,
+      "proj": 23.92,
       "pts": null
      },
      {
@@ -9111,7 +9111,7 @@
       "pos": "QB",
       "nfl": "JAX",
       "slot": "BN",
-      "proj": 17.86,
+      "proj": 17.85,
       "pts": null
      },
      {
@@ -9145,7 +9145,7 @@
       "pos": "RB",
       "nfl": "SEA",
       "slot": "BN",
-      "proj": 13.56,
+      "proj": 13.57,
       "pts": null
      },
      {
@@ -9193,7 +9193,7 @@
       "pos": "RB",
       "nfl": "DEN",
       "slot": "BN",
-      "proj": 17.05,
+      "proj": 17.04,
       "pts": null
      },
      {
@@ -9209,7 +9209,7 @@
       "pos": "WR",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 12.52,
+      "proj": 12.51,
       "pts": null
      },
      {
