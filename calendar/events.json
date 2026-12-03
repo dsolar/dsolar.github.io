@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T10:41:56Z",
+ "updated": "2026-12-03T12:52:34Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -3098,6 +3098,18 @@
    "score": 0
   },
   {
+   "id": "sg-19009329",
+   "date": "2027-01-10",
+   "time": "18:00",
+   "title": "Yurie Collins",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/yurie-collins-tickets/comedy/2027-01-10-6-pm/19009329",
+   "source": "seatgeek",
+   "score": 1
+  },
+  {
    "id": "espn-401873180",
    "date": "2027-01-10",
    "time": null,
@@ -3167,6 +3179,18 @@
    "city": "Boston, MA",
    "url": "https://www.espn.com/nhl/game/_/gameId/401893135/stars-bruins",
    "source": "espn",
+   "score": 1
+  },
+  {
+   "id": "tm-vv1AvZkpvGkdr7XM_",
+   "date": "2027-01-14",
+   "time": "19:30",
+   "title": "Anthony Jeselnik: Wrath of Man",
+   "cat": "comedy",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/anthony-jeselnik-wrath-of-man-boston-massachusetts-01-14-2027/event/01006581DE13EDD9",
+   "source": "ticketmaster",
    "score": 1
   },
   {
@@ -3378,18 +3402,6 @@
    "aka": [
     "sg-18747183"
    ],
-   "score": 0
-  },
-  {
-   "id": "sg-18825218",
-   "date": "2027-01-17",
-   "time": "19:00",
-   "title": "Trevor Hall",
-   "cat": "music",
-   "venue": "The Cabot",
-   "city": "Beverly, MA",
-   "url": "https://seatgeek.com/trevor-hall-tickets/beverly-massachusetts-the-cabot-2027-01-17-7-pm/concert/18825218",
-   "source": "seatgeek",
    "score": 0
   },
   {
@@ -5170,6 +5182,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/sorcha-richardson-boston-massachusetts-02-17-2027/event/01006576DAD8C6C7",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19008456"
+   ],
    "score": 0
   },
   {
@@ -8263,6 +8278,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/sidepiece-21-boston-massachusetts-04-03-2027/event/0100657944608291",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19011374"
+   ],
    "score": 0
   },
   {
@@ -9355,6 +9373,18 @@
    "score": 0
   },
   {
+   "id": "sg-19008629",
+   "date": "2027-04-23",
+   "time": "19:00",
+   "title": "Dan Carney",
+   "cat": "comedy",
+   "venue": "The Rockwell - Somerville",
+   "city": "Somerville, MA",
+   "url": "https://seatgeek.com/dan-carney-tickets/comedy/2027-04-23-7-pm/19008629",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-vv177Z_9GkR89ZEn",
    "date": "2027-04-23",
    "time": "19:00",
@@ -9820,6 +9850,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/beach-weather-new-aesthetic-tour-boston-massachusetts-05-01-2027/event/0100657987B14B7C",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19008372"
+   ],
    "score": 0
   },
   {
@@ -10848,7 +10881,7 @@
   "picks": 1,
   "venues": 0,
   "espn": 60,
-  "ticketmaster": 484,
-  "seatgeek": 176
+  "ticketmaster": 485,
+  "seatgeek": 177
  }
 }
