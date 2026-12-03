@@ -8770,7 +8770,7 @@
       "nfl": "BUF",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 4,
-      "next_proj": 19.75
+      "next_proj": 19.5
      },
      {
       "n": "CeeDee Lamb",
@@ -8778,7 +8778,7 @@
       "nfl": "DAL",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 0
+      "next_proj": 0.0
      },
      {
       "n": "Brock Purdy",
@@ -8828,13 +8828,13 @@
       "n": "Christian Watson",
       "pos": "WR",
       "nfl": "GB",
-      "next_proj": 13.7
+      "next_proj": 13.4
      },
      {
       "n": "Derrick Henry",
       "pos": "RB",
       "nfl": "BAL",
-      "next_proj": 13.42
+      "next_proj": 13.53
      },
      {
       "n": "Emmett Johnson",
