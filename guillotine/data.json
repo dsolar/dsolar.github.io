@@ -4,14 +4,14 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-04T03:52:21Z",
+ "updated": "2026-12-04T04:07:16Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 144.95,
+   "proj": 145.02,
    "scores": [
     95.18,
     94.64,
@@ -546,9 +546,10 @@
      "name": "Kenneth Walker III",
      "nfl": "KC",
      "pos": "RB",
-     "yahoo_actual": 15.8,
+     "yahoo_actual": 17.5,
      "game": "Thu 8:15 pm",
      "opp": "@ LAR",
+     "yfinal": true,
      "season": {
       "g": 8,
       "wk": [
@@ -578,6 +579,8 @@
      "proj": 15.69,
      "rank": "RB7",
      "date": "2026-12-03",
+     "actual": 17.5,
+     "final": true,
      "next_proj": 20.44,
      "in_best": true
     }
@@ -593,7 +596,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 144.11,
+   "proj": 144.16,
    "scores": [
     132.74,
     120.2,
@@ -1118,9 +1121,10 @@
      "name": "Patrick Mahomes",
      "nfl": "KC",
      "pos": "QB",
-     "yahoo_actual": 13.12,
+     "yahoo_actual": 15.2,
      "game": "Thu 8:15 pm",
      "opp": "@ LAR",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -1150,6 +1154,8 @@
      "proj": 17.65,
      "rank": "QB10",
      "date": "2026-12-03",
+     "actual": 15.2,
+     "final": true,
      "next_proj": 19.76,
      "in_best": true
     }
@@ -1165,7 +1171,7 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 18.35,
+   "proj": 18.31,
    "scores": [
     111.28,
     66.9,
@@ -3161,7 +3167,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-04T03:52:26Z",
+  "updated": "2026-12-04T04:07:18Z",
   "players": 3046,
   "unmatched": []
  }

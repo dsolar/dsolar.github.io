@@ -8778,7 +8778,7 @@
       "nfl": "DAL",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "Brock Purdy",
@@ -9014,7 +9014,7 @@
       "nfl": "KC",
       "slot": "BN",
       "proj": 15.69,
-      "pts": null
+      "pts": 17.5
      }
     ],
     "A Warren Boston": [
@@ -9128,7 +9128,7 @@
       "nfl": "KC",
       "slot": "BN",
       "proj": 17.65,
-      "pts": null
+      "pts": 15.2
      }
     ],
     "Tai Streetz Lata?": [
