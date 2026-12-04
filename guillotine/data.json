@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-04T00:37:20Z",
+ "updated": "2026-12-04T00:52:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -462,7 +462,7 @@
      "proj": 12.11,
      "rank": "WR14",
      "date": "2026-12-06",
-     "next_proj": 10.65
+     "next_proj": 10.54
     },
     {
      "slot": "BN",
@@ -575,7 +575,7 @@
        "rec_td": 4
       }
      },
-     "proj": 15.74,
+     "proj": 15.69,
      "rank": "RB7",
      "date": "2026-12-03",
      "next_proj": 21.25,
@@ -583,7 +583,7 @@
     }
    ],
    "points_final": 0,
-   "best": 147.3,
+   "best": 147.2,
    "best_next": 135.9,
    "locked": 0,
    "locked_proj": 0,
@@ -886,7 +886,7 @@
      "proj": 23.69,
      "rank": "WR1",
      "date": "2026-12-07",
-     "next_proj": 21.1,
+     "next_proj": 20.92,
      "in_best": true,
      "assumed_slot": "WR"
     },
@@ -966,7 +966,7 @@
        "rec_td": 1
       }
      },
-     "proj": 19.41,
+     "proj": 19.46,
      "rank": "RB3",
      "date": "2026-12-06",
      "next_proj": 15.41,
@@ -1126,7 +1126,7 @@
       }
      },
      "proj": 17.66,
-     "rank": "QB11",
+     "rank": "QB10",
      "date": "2026-12-06",
      "next_proj": 19.23
     },
@@ -1165,7 +1165,7 @@
       }
      },
      "proj": 0.0,
-     "next_proj": 16.41
+     "next_proj": 16.32
     },
     {
      "slot": "BN",
@@ -1208,9 +1208,9 @@
     }
    ],
    "points_final": 0,
-   "best": 157.1,
-   "best_next": 148.1,
-   "fill": 137.0,
+   "best": 157.2,
+   "best_next": 147.9,
+   "fill": 137.05,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -1356,7 +1356,7 @@
      "proj": 13.7,
      "rank": "RB9",
      "date": "2026-12-07",
-     "next_proj": 10.74,
+     "next_proj": 10.81,
      "in_best": true,
      "assumed_slot": "W/R/T"
     },
@@ -1709,10 +1709,10 @@
        "rec_yd": 86
       }
      },
-     "proj": 11.54,
-     "rank": "RB19",
+     "proj": 11.61,
+     "rank": "RB18",
      "date": "2026-12-06",
-     "next_proj": 10.14
+     "next_proj": 10.03
     },
     {
      "slot": "BN",
@@ -1748,7 +1748,7 @@
      "proj": 11.19,
      "rank": "TE2",
      "date": "2026-12-06",
-     "next_proj": 9.7,
+     "next_proj": 9.56,
      "in_best": true,
      "assumed_slot": "TE"
     },
@@ -1826,8 +1826,8 @@
        "fum_lost": 1
       }
      },
-     "proj": 17.72,
-     "rank": "QB9",
+     "proj": 17.65,
+     "rank": "QB11",
      "date": "2026-12-03",
      "next_proj": 20.21,
      "in_best": true,
@@ -1835,7 +1835,7 @@
     }
    ],
    "points_final": 0,
-   "best": 147.3,
+   "best": 147.2,
    "best_next": 153.2,
    "locked": 0,
    "locked_proj": 0,
@@ -3026,7 +3026,7 @@
     "nfl": "SEA",
     "proj": 23.69,
     "rank": "WR1",
-    "next_proj": 21.1,
+    "next_proj": 20.92,
     "avg": 22.5,
     "g": 11,
     "last": 23.3,
@@ -3066,8 +3066,8 @@
     "name": "Patrick Mahomes",
     "pos": "QB",
     "nfl": "KC",
-    "proj": 17.72,
-    "rank": "QB9",
+    "proj": 17.65,
+    "rank": "QB11",
     "next_proj": 20.21,
     "avg": 19.4,
     "g": 11,
@@ -3080,7 +3080,7 @@
     "name": "Kenneth Walker III",
     "pos": "RB",
     "nfl": "KC",
-    "proj": 15.74,
+    "proj": 15.69,
     "rank": "RB7",
     "next_proj": 21.25,
     "avg": 22.9,
@@ -3189,8 +3189,8 @@
     "name": "Emmett Johnson",
     "pos": "RB",
     "nfl": "KC",
-    "proj": 6.71,
-    "rank": "RB37",
+    "proj": 6.64,
+    "rank": "RB39",
     "next_proj": 6.59,
     "avg": 11.4,
     "g": 11,
@@ -3201,7 +3201,7 @@
     "pos": "RB",
     "nfl": "JAX",
     "proj": 6.69,
-    "rank": "RB38",
+    "rank": "RB37",
     "next_proj": 5.27,
     "avg": 7.2,
     "g": 11,
@@ -3215,7 +3215,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-04T00:37:24Z",
+  "updated": "2026-12-04T00:52:21Z",
   "players": 3046,
   "unmatched": []
  }
