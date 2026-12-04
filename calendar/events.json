@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T12:52:34Z",
+ "updated": "2026-12-04T10:41:52Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,143 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "tm-vvG17Z_1DkXEbv",
-   "date": "2026-12-03",
-   "time": "19:00",
-   "title": "DAX - The Anger Management Tour (18+)",
-   "cat": "music",
-   "venue": "Paradise Rock Club presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/dax-the-anger-management-tour-18-boston-massachusetts-12-03-2026/event/010064AEC6FA7601",
-   "source": "ticketmaster",
-   "times": [
-    "19:00",
-    "20:00"
-   ],
-   "aka": [
-    "sg-18254016"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vv177Z_KGkM8oft3",
-   "date": "2026-12-03",
-   "time": "19:30",
-   "title": "Gianmarco Soresi: The Misery Loves Tour",
-   "cat": "comedy",
-   "venue": "The Wilbur",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/gianmarco-soresi-the-misery-loves-tour-boston-massachusetts-12-03-2026/event/0100653DD0454A52",
-   "source": "ticketmaster",
-   "act": "Gianmarco Soresi",
-   "aka": [
-    "sg-18652858",
-    "2026-12-03-gianmarco-soresi-the-wilbur"
-   ],
-   "sub": "The Misery Loves Tour",
-   "score": 2,
-   "why": "fav"
-  },
-  {
-   "id": "tm-vvG17Z_1LuUXcE",
-   "date": "2026-12-03",
-   "time": "19:30",
-   "title": "Michelle Wolf: Best Job in the World",
-   "cat": "comedy",
-   "venue": "Chevalier Theatre",
-   "city": "Medford, MA",
-   "url": "https://www.ticketmaster.com/michelle-wolf-best-job-in-the-medford-massachusetts-12-03-2026/event/010064A7CDDBEB67",
-   "source": "ticketmaster",
-   "act": "Michelle Wolf",
-   "aka": [
-    "sg-18236562",
-    "2026-12-03-michelle-wolf-chevalier-theatre"
-   ],
-   "score": 2,
-   "why": "fav"
-  },
-  {
-   "id": "sg-18601267",
-   "date": "2026-12-03",
-   "time": "19:30",
-   "title": "Sister's Christmas Catechism",
-   "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/sisters-christmas-catechism-tickets/comedy/2026-12-03-7-30-pm/18601267",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "tm-vv1avZkfd00r8ZeCe",
-   "date": "2026-12-03",
-   "time": "20:00",
-   "title": "Allman Betts Family Revival: A DECADE OF REVIVAL",
-   "cat": "music",
-   "venue": "Orpheum Theatre presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/allman-betts-family-revival-a-decade-boston-massachusetts-12-03-2026/event/01006503924790D1",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18508864",
-    "2026-12-03-the-allman-betts-family-revival-orpheum-theatre"
-   ],
-   "sub": "with Duane Betts, Robert Randolph, Judith Hill and more",
-   "score": 0
-  },
-  {
-   "id": "sg-18299531",
-   "date": "2026-12-03",
-   "time": "20:00",
-   "title": "Kyle Gordon ",
-   "cat": "comedy",
-   "venue": "The Sinclair - Cambridge",
-   "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/kyle-gordon-tickets/comedy/2026-12-03-8-pm/18299531",
-   "source": "seatgeek",
-   "aka": [
-    "2026-12-03-kyle-gordon-the-sinclair"
-   ],
-   "score": 1
-  },
-  {
-   "id": "tm-Z7r9jZ1AA7Foo",
-   "date": "2026-12-03",
-   "time": "20:00",
-   "title": "LCD Soundsystem (16 and Over)",
-   "cat": "music",
-   "venue": "Brooklyn Steel",
-   "city": "Brooklyn, NY",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7Foo",
-   "source": "ticketmaster",
-   "drive_hours": 4.25,
-   "act": "LCD Soundsystem",
-   "aka": [
-    "sg-18634490"
-   ],
-   "score": 2,
-   "why": "big"
-  },
-  {
-   "id": "tm-vv1AvZkC3Gkd2H-Ng",
-   "date": "2026-12-03",
-   "time": "20:00",
-   "title": "Nikki Glaser: The Stunning Tour",
-   "cat": "comedy",
-   "venue": "MGM Music Hall at Fenway",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/nikki-glaser-the-stunning-tour-boston-massachusetts-12-03-2026/event/01006392CFF218F5",
-   "source": "ticketmaster",
-   "act": "Nikki Glaser",
-   "aka": [
-    "sg-18006392",
-    "2026-12-03-nikki-glaser-mgm-music-hall-at-fe"
-   ],
-   "sub": "The Stunning Tour",
-   "score": 2,
-   "why": "fav"
-  },
   {
    "id": "tm-vv1A8vPuOGACdL7P",
    "date": "2026-12-04",
@@ -286,16 +149,17 @@
    "date": "2026-12-04",
    "time": "20:00",
    "title": "Brett Eldredge: Glow 10 Year Anniversary Tour",
-   "cat": "music",
+   "cat": "comedy",
    "venue": "Boch Center Wang Theatre",
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/brett-eldredge-glow-10-year-anniversary-boston-massachusetts-12-04-2026/event/010064F1B45E5D6E",
    "source": "ticketmaster",
    "aka": [
+    "tm-vvG17Z_2kV9Pgm",
     "sg-18399302",
     "2026-12-04-brett-eldredge-wang-theatre"
    ],
-   "score": 0
+   "score": 1
   },
   {
    "id": "sg-18752611",
@@ -587,16 +451,17 @@
    "date": "2026-12-05",
    "time": "20:00",
    "title": "Brett Eldredge: Glow 10 Year Anniversary Tour",
-   "cat": "music",
+   "cat": "comedy",
    "venue": "Boch Center Wang Theatre",
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/brett-eldredge-glow-10-year-anniversary-boston-massachusetts-12-05-2026/event/010064F1B4615D79",
    "source": "ticketmaster",
    "aka": [
+    "tm-vvG17Z_2kVb4gy",
     "sg-18399303",
     "2026-12-05-brett-eldredge-wang-theatre"
    ],
-   "score": 0
+   "score": 1
   },
   {
    "id": "tm-vv16vZk48PaZAuauuF",
@@ -2230,6 +2095,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZkpdGkdLGKD5",
+   "date": "2026-12-23",
+   "time": "22:00",
+   "title": "Reggae Bash World ( 21+ )",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/reggae-bash-world-21-boston-massachusetts-12-23-2026/event/01006583DF313ECB",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "sg-18601277",
    "date": "2026-12-24",
    "time": "14:00",
@@ -2922,6 +2799,18 @@
    "act": "Grateful Dead",
    "score": 3,
    "why": "love"
+  },
+  {
+   "id": "tm-vv1AvZkpdGkd56vu6",
+   "date": "2027-01-03",
+   "time": "21:00",
+   "title": "GOUYAD FEST - BOSTON ( 18+ )",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/gouyad-fest-boston-18-boston-massachusetts-01-03-2027/event/01006583CB1C1347",
+   "source": "ticketmaster",
+   "score": 0
   },
   {
    "id": "espn-401873157",
@@ -5201,6 +5090,18 @@
     "sg-18603799"
    ],
    "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkpvGkec1_No",
+   "date": "2027-02-18",
+   "time": "19:30",
+   "title": "OFF BOOK - THE IMPROVISED MUSICAL",
+   "cat": "comedy",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/off-book-the-improvised-musical-boston-massachusetts-02-18-2027/event/01006581AD2998D1",
+   "source": "ticketmaster",
+   "score": 1
   },
   {
    "id": "tm-vv177Z_4GkSv4EAz",
@@ -8699,6 +8600,21 @@
    "score": 0
   },
   {
+   "id": "tm-vv1k7Z_bkfG7WUKr",
+   "date": "2027-04-10",
+   "time": "19:00",
+   "title": "Ella Langley - The Dandelion Tour",
+   "cat": "music",
+   "venue": "TD Garden",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/ella-langley-the-dandelion-tour-boston-massachusetts-04-10-2027/event/0100658194F764DE",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-19012412"
+   ],
+   "score": 0
+  },
+  {
    "id": "tm-vv177Z_4GkD1Agiz",
    "date": "2027-04-10",
    "time": "19:00",
@@ -10781,27 +10697,84 @@
    "why": "big"
   },
   {
-   "id": "sg-18281797",
+   "id": "tm-vvG17Z_5RYEt2J",
    "date": "2027-06-01",
    "time": "20:00",
-   "title": "FKJ",
+   "title": "FKJ - TYBER TOUR",
    "cat": "music",
    "venue": "MGM Music Hall at Fenway",
    "city": "Boston, MA",
-   "url": "https://seatgeek.com/fkj-tickets/boston-massachusetts-mgm-music-hall-at-fenway-2027-06-01-8-pm/concert/18281797",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/fkj-tyber-tour-boston-massachusetts-06-01-2027/event/010064BBF09E93E6",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18281797"
+   ],
    "score": 0
   },
   {
-   "id": "sg-18689289",
+   "id": "tm-Z7r9jZ1AA737v",
    "date": "2027-06-01",
    "time": "20:00",
-   "title": "She Past Away",
+   "title": "She Past Away - Mizantrop Tour 2027 - Ages 18+",
    "cat": "music",
-   "venue": "Royale - Boston",
+   "venue": "Royale Boston",
    "city": "Boston, MA",
-   "url": "https://seatgeek.com/she-past-away-tickets/boston-massachusetts-royale-boston-2027-06-01-8-pm/concert/18689289",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA737v",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18689289"
+   ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv177Z_4GkU5C6OM",
+   "date": "2027-06-02",
+   "time": "18:00",
+   "title": "Noah Kahan: The Last Of The Bugs World Tour",
+   "cat": "music",
+   "venue": "Fenway Park",
+   "city": "Boston, MA",
+   "url": "http://redsox.com/noahkahan",
+   "source": "ticketmaster",
+   "act": "Noah Kahan",
+   "aka": [
+    "tm-Z7r9jZ1AA7wo9",
+    "tm-vv177Z_4GkU5C6OM",
+    "tm-Z7r9jZ1AA7wo9",
+    "sg-18728726",
+    "sg-18728726"
+   ],
+   "score": 2,
+   "why": "big"
+  },
+  {
+   "id": "tm-vv177Z_fGkSVneM2",
+   "date": "2027-06-02",
+   "time": "19:00",
+   "title": "Papa Roach: Rise Of The Roach Tour W/ Ice Nine Kills & Ninth Key",
+   "cat": "music",
+   "venue": "Leader Bank Pavilion",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/papa-roach-rise-of-the-roach-boston-massachusetts-06-02-2027/event/0100654CF4A82DCF",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18696620"
+   ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv177Z_pGkSAImxF",
+   "date": "2027-06-02",
+   "time": "19:00",
+   "title": "Where Else Would I Go? XANA Plus Special Guest",
+   "cat": "music",
+   "venue": "Paradise Rock Club presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/where-else-would-i-go-xana-boston-massachusetts-06-02-2027/event/0100656CC5A2E888",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18780966"
+   ],
    "score": 0
   }
  ],
@@ -10881,7 +10854,7 @@
   "picks": 1,
   "venues": 0,
   "espn": 60,
-  "ticketmaster": 485,
-  "seatgeek": 177
+  "ticketmaster": 488,
+  "seatgeek": 173
  }
 }
