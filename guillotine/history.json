@@ -8778,7 +8778,7 @@
       "nfl": "DAL",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "Brock Purdy",
@@ -8941,7 +8941,7 @@
       "pos": "WR",
       "nfl": "CIN",
       "slot": "WR",
-      "proj": 14.78,
+      "proj": 14.7,
       "pts": null
      },
      {
@@ -9013,7 +9013,7 @@
       "pos": "RB",
       "nfl": "KC",
       "slot": "BN",
-      "proj": 15.79,
+      "proj": 15.74,
       "pts": null
      }
     ],
@@ -9023,7 +9023,7 @@
       "pos": "QB",
       "nfl": "CHI",
       "slot": "QB",
-      "proj": 17.71,
+      "proj": 18.03,
       "pts": null
      },
      {
@@ -9111,7 +9111,7 @@
       "pos": "QB",
       "nfl": "JAX",
       "slot": "BN",
-      "proj": 17.37,
+      "proj": 17.66,
       "pts": null
      },
      {
@@ -9137,7 +9137,7 @@
       "pos": "QB",
       "nfl": "CIN",
       "slot": "BN",
-      "proj": 20.71,
+      "proj": 20.62,
       "pts": null
      },
      {
@@ -9193,7 +9193,7 @@
       "pos": "RB",
       "nfl": "DEN",
       "slot": "BN",
-      "proj": 16.33,
+      "proj": 16.34,
       "pts": null
      },
      {
@@ -9209,7 +9209,7 @@
       "pos": "WR",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 12.4,
+      "proj": 12.69,
       "pts": null
      },
      {
@@ -9233,7 +9233,7 @@
       "pos": "RB",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 13.66,
+      "proj": 13.5,
       "pts": null
      },
      {
@@ -9241,7 +9241,7 @@
       "pos": "QB",
       "nfl": "KC",
       "slot": "BN",
-      "proj": 17.86,
+      "proj": 17.72,
       "pts": null
      }
     ]
