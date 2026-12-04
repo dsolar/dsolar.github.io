@@ -1,12 +1,10 @@
 {
- "ok": false,
- "problems": [
-  "market-mlb.json: fp failed, using numbers 0.0 days old"
- ],
+ "ok": true,
+ "problems": [],
  "files": {
   "nfl.json": {
    "players": 596,
-   "updated": "2026-12-04T22:17:13+00:00",
+   "updated": "2026-12-04T23:07:13+00:00",
    "lines": [
     "tot",
     "proj",
@@ -25,7 +23,7 @@
   },
   "mlb.json": {
    "players": 1323,
-   "updated": "2026-12-04T22:17:13+00:00",
+   "updated": "2026-12-04T23:07:13+00:00",
    "lines": [
     "bat",
     "pit",
@@ -34,8 +32,8 @@
    ]
   },
   "nhl.json": {
-   "players": 901,
-   "updated": "2026-12-04T22:17:32.530Z",
+   "players": 900,
+   "updated": "2026-12-04T23:07:31.993Z",
    "lines": [
     "sk",
     "goalie",
@@ -45,47 +43,46 @@
   },
   "nfl-idp.json": {
    "players": 571,
-   "updated": "2026-12-04T22:17:13+00:00"
+   "updated": "2026-12-04T23:07:13+00:00"
   },
   "dynasty-nfl.json": {
    "players": 387,
-   "updated": "2026-12-04T22:17:34+00:00"
+   "updated": "2026-12-04T23:07:34+00:00"
   },
   "dynasty-nba.json": {
    "players": 359,
-   "updated": "2026-12-04T22:17:34+00:00"
+   "updated": "2026-12-04T23:07:34+00:00"
   },
   "dynasty-mlb.json": {
    "players": 1186,
-   "updated": "2026-12-04T22:17:34+00:00"
+   "updated": "2026-12-04T23:07:34+00:00"
   },
   "market-nfl.json": {
    "players": 595,
-   "updated": "2026-12-04T22:17:42+00:00",
+   "updated": "2026-12-04T23:07:43+00:00",
    "fp": {
     "ok": true,
-    "at": "2026-12-04T22:17:42+00:00"
+    "at": "2026-12-04T23:07:43+00:00"
    },
    "tr": {
     "ok": true,
-    "at": "2026-12-04T22:17:42+00:00"
+    "at": "2026-12-04T23:07:43+00:00"
    }
   },
   "market-nba.json": {
    "players": 618,
-   "updated": "2026-12-04T22:17:42+00:00",
+   "updated": "2026-12-04T23:07:43+00:00",
    "fp": {
     "ok": true,
-    "at": "2026-12-04T22:17:42+00:00"
+    "at": "2026-12-04T23:07:43+00:00"
    }
   },
   "market-mlb.json": {
    "players": 1185,
-   "updated": "2026-12-04T22:17:42+00:00",
+   "updated": "2026-12-04T23:07:43+00:00",
    "fp": {
-    "ok": false,
-    "at": "2026-12-04T21:07:45+00:00",
-    "failed": "2026-12-04T22:17:42+00:00"
+    "ok": true,
+    "at": "2026-12-04T23:07:43+00:00"
    }
   },
   "draft/nfl.json": {
