@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-04T01:07:30Z",
+ "updated": "2026-12-04T01:22:28Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -546,7 +546,7 @@
      "name": "Kenneth Walker III",
      "nfl": "KC",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 2.3,
      "game": "Thu 8:15 pm",
      "opp": "@ LAR",
      "season": {
@@ -1277,8 +1277,7 @@
     },
     {
      "slot": "Q/W/R/T",
-     "empty": true,
-     "assumed": "Patrick Mahomes"
+     "empty": true
     },
     {
      "slot": "BN",
@@ -1797,7 +1796,7 @@
      "name": "Patrick Mahomes",
      "nfl": "KC",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.92,
      "game": "Thu 8:15 pm",
      "opp": "@ LAR",
      "season": {
@@ -1830,8 +1829,7 @@
      "rank": "QB11",
      "date": "2026-12-03",
      "next_proj": 20.21,
-     "in_best": true,
-     "assumed_slot": "Q/W/R/T"
+     "in_best": true
     }
    ],
    "points_final": 0,
@@ -3215,7 +3213,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-04T01:07:33Z",
+  "updated": "2026-12-04T01:22:29Z",
   "players": 3046,
   "unmatched": []
  }
