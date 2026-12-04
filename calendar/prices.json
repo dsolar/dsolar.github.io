@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T02:39:00Z",
+ "updated": "2026-12-04T04:33:02Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -304,6 +304,10 @@
     [
      "2026-12-02",
      56
+    ],
+    [
+     "2026-12-03",
+     56
     ]
    ],
    "sg": null,
@@ -516,6 +520,10 @@
     [
      "2026-12-02",
      22
+    ],
+    [
+     "2026-12-03",
+     22
     ]
    ],
    "sg": null,
@@ -526,16 +534,6 @@
    "src": "Ticketmaster",
    "low": 22,
    "first": 22
-  },
-  "tm-vv1AvZkC3Gkd2DoNO": {
-   "history": [],
-   "sg": 18002896,
-   "title": "Nikki Glaser: The Stunning Tour",
-   "date": "2026-12-02",
-   "venue": "MGM Music Hall at Fenway",
-   "url": "https://www.ticketmaster.com/nikki-glaser-the-stunning-tour-boston-massachusetts-12-02-2026/event/01006392CFED18E0",
-   "src": null,
-   "low": null
   },
   "tm-vv177Z_KGkM8oft3": {
    "history": [],
@@ -794,6 +792,10 @@
     [
      "2026-12-02",
      44
+    ],
+    [
+     "2026-12-03",
+     44
     ]
    ],
    "sg": null,
@@ -882,6 +884,10 @@
     [
      "2026-12-02",
      44
+    ],
+    [
+     "2026-12-03",
+     44
     ]
    ],
    "sg": null,
@@ -960,16 +966,6 @@
    "date": "2027-03-12",
    "venue": "MGM Music Hall at Fenway",
    "url": "https://www.ticketmaster.com/dropkick-murphys-boston-massachusetts-03-12-2027/event/01006533FFA73B59",
-   "src": null,
-   "low": null
-  },
-  "espn-401910078": {
-   "history": [],
-   "sg": 18495291,
-   "title": "Celtics vs Hornets",
-   "date": "2026-12-02",
-   "venue": "TD Garden",
-   "url": "https://www.espn.com/nba/game/_/gameId/401910078/hornets-celtics",
    "src": null,
    "low": null
   },
@@ -1055,6 +1051,10 @@
     ],
     [
      "2026-12-02",
+     34
+    ],
+    [
+     "2026-12-03",
      34
     ]
    ],
@@ -1196,6 +1196,10 @@
     [
      "2026-12-02",
      28
+    ],
+    [
+     "2026-12-03",
+     28
     ]
    ],
    "sg": null,
@@ -1216,6 +1220,10 @@
     [
      "2026-12-02",
      37
+    ],
+    [
+     "2026-12-03",
+     43
     ]
    ],
    "sg": null,
@@ -1224,7 +1232,7 @@
    "venue": "Cutting Room",
    "url": "https://www.ticketweb.com/event/e-street-shuffle-bruce-springsteen-cutting-room-tickets/15080043",
    "src": "Ticketmaster",
-   "low": 37,
+   "low": 43,
    "first": 37
   },
   "tm-vv177Z_4GkU1IEQT": {
@@ -1246,31 +1254,59 @@
    "url": "https://www.espn.com/nba/game/_/gameId/401910117/wizards-celtics",
    "src": null,
    "low": null
+  },
+  "espn-401892946": {
+   "history": [],
+   "sg": 18378529,
+   "title": "Bruins vs Blues",
+   "date": "2026-12-17",
+   "venue": "TD Garden",
+   "url": "https://www.espn.com/nhl/game/_/gameId/401892946/blues-bruins",
+   "src": null,
+   "low": null
+  },
+  "tm-vv1AvZk4zGkdLccUi": {
+   "history": [],
+   "sg": 18995977,
+   "title": "Gianmarco Soresi: The Misery Loves Tour",
+   "date": "2027-03-07",
+   "venue": "The Wilbur",
+   "url": "https://www.ticketmaster.com/gianmarco-soresi-the-misery-loves-tour-boston-massachusetts-03-07-2027/event/01006578DFB6DDAC",
+   "src": null,
+   "low": null
+  },
+  "tm-vv177Z_4GkU1H9rv": {
+   "history": [],
+   "sg": 18728724,
+   "title": "Noah Kahan: The Last Of The Bugs World Tour",
+   "date": "2027-06-01",
+   "venue": "Fenway Park",
+   "url": "http://redsox.com/noahkahan",
+   "src": null,
+   "low": null
   }
  },
  "misses": {
-  "tm-rZ7HnEZ1AfuNZ7": "2026-12-01",
-  "tm-rZ7HnEZ1AfuYF0": "2026-12-01",
-  "tm-Z7r9jZ1AA77-E": "2026-12-01",
-  "tm-rZ7HnEZ1Af83jV": "2026-12-01",
-  "tm-rZ7HnEZ1Af83j7": "2026-12-01",
-  "tm-rZ7HnEZ1Af83Qf": "2026-12-01",
-  "tm-rZ7HnEZ1Af83j0": "2026-12-01",
-  "tm-rZ7HnEZ1Af83qf": "2026-12-01",
-  "tm-vv1AvZkf7GkdbzXaM": "2026-12-01",
-  "tm-vvG17Z_2wSVFP-": "2026-12-01",
-  "tm-rZ7HnEZ1AfCa-f": "2026-12-01",
-  "tm-rZ7HnEZ1AfCa0f": "2026-12-01",
-  "tm-vvG17Z_CTNmdDP": "2026-12-01",
-  "tm-vv177Z_KGknM09Yr": "2026-12-01",
-  "tm-k7vGF_KBmAa9o": "2026-12-01",
-  "tm-1AdZZ_KGklJMams": "2026-12-01",
-  "tm-vv177Z_pGklqR-Eh": "2026-12-01",
-  "tm-vv1AvZkfSGkdTcSmB": "2026-12-01",
-  "tm-rZ7HnEZ1A4v9FN": "2026-12-01",
-  "tm-rZ7HnEZ1A4vg-d": "2026-12-01",
-  "tm-rZ7HnEZ1A4eZvd": "2026-12-01",
-  "tm-vv1AvZk4zGkdLccUi": "2026-12-01"
+  "tm-rZ7HnEZ1AfuNZ7": "2026-12-03",
+  "tm-rZ7HnEZ1AfuYF0": "2026-12-03",
+  "tm-rZ7HnEZ1Af83jV": "2026-12-03",
+  "tm-rZ7HnEZ1Af83j7": "2026-12-03",
+  "tm-rZ7HnEZ1Af83Qf": "2026-12-03",
+  "tm-rZ7HnEZ1Af83j0": "2026-12-03",
+  "tm-rZ7HnEZ1Af83qf": "2026-12-03",
+  "tm-vv1AvZkf7GkdbzXaM": "2026-12-03",
+  "tm-vvG17Z_2wSVFP-": "2026-12-03",
+  "tm-rZ7HnEZ1AfCa-f": "2026-12-03",
+  "tm-rZ7HnEZ1AfCa0f": "2026-12-03",
+  "tm-vvG17Z_CTNmdDP": "2026-12-03",
+  "tm-vv177Z_KGknM09Yr": "2026-12-03",
+  "tm-k7vGF_KBmAa9o": "2026-12-03",
+  "tm-1AdZZ_KGklJMams": "2026-12-03",
+  "tm-vv177Z_pGklqR-Eh": "2026-12-03",
+  "tm-vv1AvZkfSGkdTcSmB": "2026-12-03",
+  "tm-rZ7HnEZ1A4v9FN": "2026-12-03",
+  "tm-rZ7HnEZ1A4vg-d": "2026-12-03",
+  "tm-rZ7HnEZ1A4eZvd": "2026-12-03"
  },
  "drops": []
 }
