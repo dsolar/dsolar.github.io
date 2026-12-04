@@ -4,14 +4,14 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-04T11:01:44Z",
+ "updated": "2026-12-04T13:17:27Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 144.96,
+   "proj": 144.95,
    "scores": [
     95.18,
     94.64,
@@ -594,7 +594,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 144.08,
+   "proj": 144.06,
    "scores": [
     132.74,
     120.2,
@@ -1169,7 +1169,7 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 18.3,
+   "proj": 18.36,
    "scores": [
     111.28,
     66.9,
@@ -1383,7 +1383,7 @@
      "proj": 8.48,
      "rank": "TE8",
      "date": "2026-12-06",
-     "next_proj": 8.71
+     "next_proj": 8.63
     },
     {
      "slot": "BN",
@@ -1503,7 +1503,7 @@
      "proj": 14.32,
      "rank": "WR6",
      "date": "2026-12-06",
-     "next_proj": 14.72,
+     "next_proj": 14.58,
      "in_best": true,
      "assumed_slot": "WR"
     },
@@ -1664,7 +1664,7 @@
      "proj": 20.02,
      "rank": "QB4",
      "date": "2026-12-06",
-     "next_proj": 19.44,
+     "next_proj": 19.65,
      "in_best": true
     },
     {
@@ -1785,7 +1785,7 @@
    ],
    "points_final": 0,
    "best": 156.9,
-   "best_next": 148.1,
+   "best_next": 147.9,
    "fill": 136.86,
    "locked": 0,
    "locked_proj": 0,
@@ -3177,7 +3177,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-04T11:01:48Z",
+  "updated": "2026-12-04T13:17:30Z",
   "players": 3046,
   "unmatched": []
  }
