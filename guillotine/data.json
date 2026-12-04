@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-04T04:37:19Z",
+ "updated": "2026-12-04T05:52:22Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -221,7 +221,7 @@
      "proj": 14.54,
      "rank": "WR5",
      "date": "2026-12-06",
-     "next_proj": 15.12,
+     "next_proj": 14.67,
      "in_best": true
     },
     {
@@ -579,15 +579,15 @@
      "proj": 15.69,
      "rank": "RB7",
      "date": "2026-12-03",
-     "actual": 17.5,
      "final": true,
-     "next_proj": 20.44,
+     "actual": 17.5,
+     "next_proj": 21.33,
      "in_best": true
     }
    ],
    "points_final": 0,
    "best": 147.1,
-   "best_next": 135.5,
+   "best_next": 135.9,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -649,7 +649,7 @@
      "proj": 20.49,
      "rank": "QB2",
      "date": "2026-12-06",
-     "next_proj": 21.08,
+     "next_proj": 20.46,
      "in_best": true
     },
     {
@@ -1154,15 +1154,15 @@
      "proj": 17.65,
      "rank": "QB10",
      "date": "2026-12-03",
-     "actual": 15.2,
      "final": true,
-     "next_proj": 19.76,
+     "actual": 15.2,
+     "next_proj": 20.15,
      "in_best": true
     }
    ],
    "points_final": 0,
    "best": 147.0,
-   "best_next": 153.4,
+   "best_next": 153.2,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -3020,7 +3020,7 @@
     "nfl": "KC",
     "proj": 17.65,
     "rank": "QB10",
-    "next_proj": 19.76,
+    "next_proj": 20.15,
     "avg": 19.4,
     "g": 11,
     "last": 7.16,
@@ -3034,7 +3034,7 @@
     "nfl": "KC",
     "proj": 15.69,
     "rank": "RB7",
-    "next_proj": 20.44,
+    "next_proj": 21.33,
     "avg": 22.9,
     "g": 8,
     "last": 0,
@@ -3048,7 +3048,7 @@
     "nfl": "CIN",
     "proj": 14.54,
     "rank": "WR5",
-    "next_proj": 15.12,
+    "next_proj": 14.67,
     "avg": 15.4,
     "g": 11,
     "last": 2,
@@ -3073,7 +3073,7 @@
     "nfl": "CIN",
     "proj": 12.07,
     "rank": "WR13",
-    "next_proj": 13.54,
+    "next_proj": 13.21,
     "avg": 15.6,
     "g": 10,
     "last": 0
@@ -3098,7 +3098,7 @@
     "nfl": "CIN",
     "proj": 10.31,
     "rank": "RB24",
-    "next_proj": 8.89,
+    "next_proj": 8.88,
     "avg": 10.5,
     "g": 11,
     "last": 3.5
@@ -3143,7 +3143,7 @@
     "nfl": "KC",
     "proj": 6.64,
     "rank": "RB39",
-    "next_proj": 6.41,
+    "next_proj": 6.59,
     "avg": 11.4,
     "g": 11,
     "last": 17.6
@@ -3167,7 +3167,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-04T04:37:22Z",
+  "updated": "2026-12-04T05:52:26Z",
   "players": 3046,
   "unmatched": []
  }

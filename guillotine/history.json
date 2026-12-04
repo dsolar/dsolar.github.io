@@ -8762,7 +8762,7 @@
       "nfl": "CIN",
       "claimed_by": "Drake Mayezini",
       "bid": 5,
-      "next_proj": 15.12
+      "next_proj": 14.67
      },
      {
       "n": "Josh Allen",
@@ -8778,7 +8778,7 @@
       "nfl": "DAL",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 0
+      "next_proj": 0.0
      },
      {
       "n": "Brock Purdy",
@@ -8802,7 +8802,7 @@
       "nfl": "KC",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 20.44
+      "next_proj": 21.33
      },
      {
       "n": "Patrick Mahomes",
@@ -8810,13 +8810,13 @@
       "nfl": "KC",
       "claimed_by": "A Warren Boston",
       "bid": 0,
-      "next_proj": 19.76
+      "next_proj": 20.15
      },
      {
       "n": "Chase Brown",
       "pos": "RB",
       "nfl": "CIN",
-      "next_proj": 8.89
+      "next_proj": 8.88
      },
      {
       "n": "Chris Rodriguez Jr.",
@@ -8840,7 +8840,7 @@
       "n": "Emmett Johnson",
       "pos": "RB",
       "nfl": "KC",
-      "next_proj": 6.41
+      "next_proj": 6.59
      },
      {
       "n": "Jonathan Taylor",
@@ -8852,7 +8852,7 @@
       "n": "Tee Higgins",
       "pos": "WR",
       "nfl": "CIN",
-      "next_proj": 13.54
+      "next_proj": 13.21
      }
     ]
    },
