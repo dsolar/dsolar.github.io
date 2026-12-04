@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T04:33:02Z",
+ "updated": "2026-12-04T15:03:18Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -308,6 +308,10 @@
     [
      "2026-12-03",
      56
+    ],
+    [
+     "2026-12-04",
+     56
     ]
    ],
    "sg": null,
@@ -524,6 +528,10 @@
     [
      "2026-12-03",
      22
+    ],
+    [
+     "2026-12-04",
+     22
     ]
    ],
    "sg": null,
@@ -534,46 +542,6 @@
    "src": "Ticketmaster",
    "low": 22,
    "first": 22
-  },
-  "tm-vv177Z_KGkM8oft3": {
-   "history": [],
-   "sg": 18652858,
-   "title": "Gianmarco Soresi: The Misery Loves Tour",
-   "date": "2026-12-03",
-   "venue": "The Wilbur",
-   "url": "https://www.ticketmaster.com/gianmarco-soresi-the-misery-loves-tour-boston-massachusetts-12-03-2026/event/0100653DD0454A52",
-   "src": null,
-   "low": null
-  },
-  "tm-vvG17Z_1LuUXcE": {
-   "history": [],
-   "sg": 18236562,
-   "title": "Michelle Wolf: Best Job in the World",
-   "date": "2026-12-03",
-   "venue": "Chevalier Theatre",
-   "url": "https://www.ticketmaster.com/michelle-wolf-best-job-in-the-medford-massachusetts-12-03-2026/event/010064A7CDDBEB67",
-   "src": null,
-   "low": null
-  },
-  "tm-Z7r9jZ1AA7Foo": {
-   "history": [],
-   "sg": 18634490,
-   "title": "LCD Soundsystem (16 and Over)",
-   "date": "2026-12-03",
-   "venue": "Brooklyn Steel",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7Foo",
-   "src": null,
-   "low": null
-  },
-  "tm-vv1AvZkC3Gkd2H-Ng": {
-   "history": [],
-   "sg": 18006392,
-   "title": "Nikki Glaser: The Stunning Tour",
-   "date": "2026-12-03",
-   "venue": "MGM Music Hall at Fenway",
-   "url": "https://www.ticketmaster.com/nikki-glaser-the-stunning-tour-boston-massachusetts-12-03-2026/event/01006392CFF218F5",
-   "src": null,
-   "low": null
   },
   "tm-vv1AvZkC3Gkd2Wo0b": {
    "history": [],
@@ -796,6 +764,10 @@
     [
      "2026-12-03",
      44
+    ],
+    [
+     "2026-12-04",
+     44
     ]
    ],
    "sg": null,
@@ -887,6 +859,10 @@
     ],
     [
      "2026-12-03",
+     44
+    ],
+    [
+     "2026-12-04",
      44
     ]
    ],
@@ -1056,6 +1032,10 @@
     [
      "2026-12-03",
      34
+    ],
+    [
+     "2026-12-04",
+     34
     ]
    ],
    "sg": null,
@@ -1200,6 +1180,10 @@
     [
      "2026-12-03",
      28
+    ],
+    [
+     "2026-12-04",
+     28
     ]
    ],
    "sg": null,
@@ -1223,6 +1207,10 @@
     ],
     [
      "2026-12-03",
+     43
+    ],
+    [
+     "2026-12-04",
      43
     ]
    ],
@@ -1280,6 +1268,26 @@
    "sg": 18728724,
    "title": "Noah Kahan: The Last Of The Bugs World Tour",
    "date": "2027-06-01",
+   "venue": "Fenway Park",
+   "url": "http://redsox.com/noahkahan",
+   "src": null,
+   "low": null
+  },
+  "espn-401910136": {
+   "history": [],
+   "sg": 18495302,
+   "title": "Celtics vs Jazz",
+   "date": "2026-12-18",
+   "venue": "TD Garden",
+   "url": "https://www.espn.com/nba/game/_/gameId/401910136/jazz-celtics",
+   "src": null,
+   "low": null
+  },
+  "tm-vv177Z_4GkU5C6OM": {
+   "history": [],
+   "sg": 18728726,
+   "title": "Noah Kahan: The Last Of The Bugs World Tour",
+   "date": "2027-06-02",
    "venue": "Fenway Park",
    "url": "http://redsox.com/noahkahan",
    "src": null,
