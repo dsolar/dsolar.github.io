@@ -1,5 +1,5 @@
 {
- "built": "2026-12-03",
+ "built": "2026-12-04",
  "sports": {
   "mlb": {
    "registry": 12345,
@@ -90,8 +90,8 @@
   },
   "nba": {
    "registry": 1193,
-   "shown": 1244,
-   "found": 1155,
+   "shown": 1245,
+   "found": 1156,
    "missing": [
     "Nikola Milutinov"
    ],
@@ -189,9 +189,9 @@
    "fixed": 1
   },
   "nfl": {
-   "registry": 7375,
-   "shown": 1144,
-   "found": 1055,
+   "registry": 7376,
+   "shown": 1145,
+   "found": 1056,
    "missing": [
     "Derek M. Smith",
     "Maceo Beard"
