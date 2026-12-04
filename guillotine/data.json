@@ -4,14 +4,14 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-04T01:52:22Z",
+ "updated": "2026-12-04T02:07:24Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 144.95,
+   "proj": 144.93,
    "scores": [
     95.18,
     94.64,
@@ -546,7 +546,7 @@
      "name": "Kenneth Walker III",
      "nfl": "KC",
      "pos": "RB",
-     "yahoo_actual": 4.9,
+     "yahoo_actual": 5.3,
      "game": "Thu 8:15 pm",
      "opp": "@ LAR",
      "season": {
@@ -1796,7 +1796,7 @@
      "name": "Patrick Mahomes",
      "nfl": "KC",
      "pos": "QB",
-     "yahoo_actual": 2.28,
+     "yahoo_actual": 2.84,
      "game": "Thu 8:15 pm",
      "opp": "@ LAR",
      "season": {
@@ -3213,7 +3213,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-04T01:52:25Z",
+  "updated": "2026-12-04T02:07:28Z",
   "players": 3046,
   "unmatched": []
  }
