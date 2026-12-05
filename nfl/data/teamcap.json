@@ -1,6 +1,6 @@
 {
- "src": "Over The Cap, salary cap space page (overthecap.com/salary-cap-space), pulled 2026-12-03",
- "asOf": "2026-12-03",
+ "src": "Over The Cap, salary cap space page (overthecap.com/salary-cap-space), pulled 2026-12-05",
+ "asOf": "2026-12-05",
  "note": "teamCap = base cap plus carryover and adjustments (cap space + active spending + dead money). Dead money is what still counts for players no longer on the team. 2027 uses OTC's projected $327M base cap.",
  "base": {
   "2026": 301200000,
@@ -8,12 +8,6 @@
  },
  "years": {
   "2026": {
-   "SF": {
-    "space": 40229602,
-    "active": 239911511,
-    "dead": 60421986,
-    "teamCap": 340563099
-   },
    "TEN": {
     "space": 38570500,
     "active": 240701857,
@@ -37,6 +31,12 @@
     "active": 191968335,
     "dead": 80521628,
     "teamCap": 304846648
+   },
+   "SF": {
+    "space": 31419602,
+    "active": 248721511,
+    "dead": 60421986,
+    "teamCap": 340563099
    },
    "LAC": {
     "space": 25266113,
@@ -74,12 +74,6 @@
     "dead": 122636150,
     "teamCap": 338447347
    },
-   "PHI": {
-    "space": 10348974,
-    "active": 212493474,
-    "dead": 93254187,
-    "teamCap": 316096635
-   },
    "NYJ": {
     "space": 10262069,
     "active": 192271459,
@@ -104,12 +98,6 @@
     "dead": 62083178,
     "teamCap": 314432085
    },
-   "ARI": {
-    "space": 8248846,
-    "active": 211242332,
-    "dead": 108018146,
-    "teamCap": 327509324
-   },
    "CIN": {
     "space": 7654199,
     "active": 295870090,
@@ -123,8 +111,8 @@
     "teamCap": 310062068
    },
    "DEN": {
-    "space": 7578095,
-    "active": 287084434,
+    "space": 7355428,
+    "active": 287307101,
     "dead": 8854999,
     "teamCap": 303517528
    },
@@ -133,6 +121,12 @@
     "active": 181036414,
     "dead": 128720779,
     "teamCap": 317005466
+   },
+   "PHI": {
+    "space": 7191974,
+    "active": 215650474,
+    "dead": 93254187,
+    "teamCap": 316096635
    },
    "MIN": {
     "space": 6717758,
@@ -145,6 +139,12 @@
     "active": 257827045,
     "dead": 49795045,
     "teamCap": 314259464
+   },
+   "ARI": {
+    "space": 6385235,
+    "active": 211581499,
+    "dead": 109542590,
+    "teamCap": 327509324
    },
    "NE": {
     "space": 5445356,
@@ -188,17 +188,17 @@
     "dead": 15433430,
     "teamCap": 313607830
    },
-   "CHI": {
-    "space": 2459495,
-    "active": 279956108,
-    "dead": 26960931,
-    "teamCap": 309376534
-   },
    "KC": {
     "space": 2103948,
     "active": 281627337,
     "dead": 17838798,
     "teamCap": 301570083
+   },
+   "CHI": {
+    "space": 1958384,
+    "active": 280496108,
+    "dead": 26922042,
+    "teamCap": 309376534
    }
   },
   "2027": {
@@ -311,8 +311,8 @@
     "teamCap": 332000675
    },
    "SF": {
-    "space": 25528913,
-    "active": 321969821,
+    "space": 27200913,
+    "active": 320297821,
     "dead": 19404035,
     "teamCap": 366902769
    },
