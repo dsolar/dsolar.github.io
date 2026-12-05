@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T10:42:00Z",
+ "updated": "2026-12-05T18:57:53Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -33,7 +33,7 @@
    "cat": "sports",
    "venue": "TD Garden",
    "city": "Boston, MA",
-   "url": "https://www.espn.com/nhl/game/_/gameId/401892859/red-wings-bruins",
+   "url": "https://www.espn.com/nhl/game/_/gameId/401892859",
    "source": "espn",
    "score": 1
   },
@@ -2538,6 +2538,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/all-the-feels-rb-fest-21-boston-massachusetts-01-02-2027/event/0100658103E5482D",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19025722"
+   ],
    "score": 0
   },
   {
@@ -2681,6 +2684,18 @@
    "score": 0
   },
   {
+   "id": "sg-19010886",
+   "date": "2027-01-08",
+   "time": "19:30",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-08-7-30-pm/19010886",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-Z7r9jZ1AAZIuN",
    "date": "2027-01-08",
    "time": "20:00",
@@ -2738,6 +2753,25 @@
    ],
    "aka": [
     "tm-vv1AvZkpeGkeTX1H6"
+   ],
+   "score": 0
+  },
+  {
+   "id": "sg-19010873",
+   "date": "2027-01-09",
+   "time": "14:00",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-09-2-pm/19010873",
+   "source": "seatgeek",
+   "times": [
+    "14:00",
+    "19:30"
+   ],
+   "aka": [
+    "sg-19010900"
    ],
    "score": 0
   },
@@ -2812,6 +2846,18 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-10-2027/event/01006582C004AF1A",
    "source": "ticketmaster",
+   "score": 0
+  },
+  {
+   "id": "sg-19010891",
+   "date": "2027-01-10",
+   "time": "14:00",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-10-2-pm/19010891",
+   "source": "seatgeek",
    "score": 0
   },
   {
@@ -2947,6 +2993,18 @@
    "score": 0
   },
   {
+   "id": "sg-19010902",
+   "date": "2027-01-15",
+   "time": "19:30",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-15-7-30-pm/19010902",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "sg-18548275",
    "date": "2027-01-15",
    "time": "20:00",
@@ -3019,6 +3077,25 @@
    ],
    "aka": [
     "tm-vv1AvZkpeGkdZ71HT"
+   ],
+   "score": 0
+  },
+  {
+   "id": "sg-19010899",
+   "date": "2027-01-16",
+   "time": "14:00",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-16-2-pm/19010899",
+   "source": "seatgeek",
+   "times": [
+    "14:00",
+    "19:30"
+   ],
+   "aka": [
+    "sg-19010875"
    ],
    "score": 0
   },
@@ -3168,14 +3245,14 @@
    "score": 0
   },
   {
-   "id": "sg-18825218",
+   "id": "sg-19010895",
    "date": "2027-01-17",
-   "time": "19:00",
-   "title": "Trevor Hall",
-   "cat": "music",
-   "venue": "The Cabot",
-   "city": "Beverly, MA",
-   "url": "https://seatgeek.com/trevor-hall-tickets/beverly-massachusetts-the-cabot-2027-01-17-7-pm/concert/18825218",
+   "time": "14:00",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-17-2-pm/19010895",
    "source": "seatgeek",
    "score": 0
   },
@@ -3408,6 +3485,18 @@
    "score": 0
   },
   {
+   "id": "sg-19010881",
+   "date": "2027-01-22",
+   "time": "19:30",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-22-7-30-pm/19010881",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "sg-18825190",
    "date": "2027-01-22",
    "time": "20:00",
@@ -3462,6 +3551,25 @@
    ],
    "aka": [
     "tm-vv1AvZkpeGkdZ1QX_"
+   ],
+   "score": 0
+  },
+  {
+   "id": "sg-19010893",
+   "date": "2027-01-23",
+   "time": "14:00",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-23-2-pm/19010893",
+   "source": "seatgeek",
+   "times": [
+    "14:00",
+    "19:30"
+   ],
+   "aka": [
+    "sg-19010890"
    ],
    "score": 0
   },
@@ -3829,6 +3937,18 @@
    "score": 1
   },
   {
+   "id": "sg-19010872",
+   "date": "2027-01-29",
+   "time": "19:30",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-29-7-30-pm/19010872",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-Z7r9jZ1AAA3Zf",
    "date": "2027-01-29",
    "time": "20:00",
@@ -3902,6 +4022,25 @@
    ],
    "aka": [
     "tm-vv1AvZkpeGkdZo5Zv"
+   ],
+   "score": 0
+  },
+  {
+   "id": "sg-19010889",
+   "date": "2027-01-30",
+   "time": "14:00",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-30-2-pm/19010889",
+   "source": "seatgeek",
+   "times": [
+    "14:00",
+    "19:30"
+   ],
+   "aka": [
+    "sg-19010887"
    ],
    "score": 0
   },
@@ -4058,10 +4197,22 @@
    "score": 0
   },
   {
+   "id": "sg-19010871",
+   "date": "2027-01-31",
+   "time": "14:00",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-31-2-pm/19010871",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "sg-19016394",
    "date": "2027-01-31",
    "time": "18:00",
-   "title": "The Portuguese Kids Present",
+   "title": "The Portuguese Kids Improvisita",
    "cat": "comedy",
    "venue": "Laugh Boston",
    "city": "Boston, MA",
@@ -4273,6 +4424,18 @@
    "score": 0
   },
   {
+   "id": "sg-19010879",
+   "date": "2027-02-05",
+   "time": "19:30",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-05-7-30-pm/19010879",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZk4eGkdP6Cdw",
    "date": "2027-02-05",
    "time": "20:00",
@@ -4298,9 +4461,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/electric-feels-18-boston-massachusetts-02-05-2027/event/01006579418080A7",
    "source": "ticketmaster",
-   "aka": [
-    "sg-19005617"
-   ],
    "score": 0
   },
   {
@@ -4331,6 +4491,25 @@
    ],
    "aka": [
     "tm-vv1AvZkpeGkdZp5vr"
+   ],
+   "score": 0
+  },
+  {
+   "id": "sg-19010897",
+   "date": "2027-02-06",
+   "time": "14:00",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-06-2-pm/19010897",
+   "source": "seatgeek",
+   "times": [
+    "14:00",
+    "19:30"
+   ],
+   "aka": [
+    "sg-19010883"
    ],
    "score": 0
   },
@@ -4484,6 +4663,18 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-02-07-2027/event/01006582C064B086",
    "source": "ticketmaster",
+   "score": 0
+  },
+  {
+   "id": "sg-19010901",
+   "date": "2027-02-07",
+   "time": "14:00",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-07-2-pm/19010901",
+   "source": "seatgeek",
    "score": 0
   },
   {
@@ -4795,6 +4986,22 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZkp7GkdVPJBY",
+   "date": "2027-02-12",
+   "time": "19:30",
+   "title": "Free Funko Pop Promo",
+   "cat": "comedy",
+   "venue": "Agganis Arena",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/free-funko-pop-promo-boston-massachusetts-02-12-2027/event/01006584F4966EB0",
+   "source": "ticketmaster",
+   "aka": [
+    "tm-vvG17Z_G9x1qT7",
+    "sg-18299557"
+   ],
+   "score": 1
+  },
+  {
    "id": "tm-vv1AvZkf_GkdvfdNf",
    "date": "2027-02-12",
    "time": "19:30",
@@ -4822,19 +5029,16 @@
    "score": 0
   },
   {
-   "id": "tm-vvG17Z_G9x1qT7",
+   "id": "sg-19010892",
    "date": "2027-02-12",
    "time": "19:30",
-   "title": "Puppers Presents Letterkenny Live",
+   "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Agganis Arena",
+   "venue": "Charles Playhouse - Stage II",
    "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/puppers-presents-letterkenny-live-boston-massachusetts-02-12-2027/event/010064C5E229DFC4",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18299557"
-   ],
-   "score": 1
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-12-7-30-pm/19010892",
+   "source": "seatgeek",
+   "score": 0
   },
   {
    "id": "tm-Z7r9jZ1AA7E8A",
@@ -4926,6 +5130,25 @@
    "score": 0
   },
   {
+   "id": "sg-19010876",
+   "date": "2027-02-13",
+   "time": "14:00",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-13-2-pm/19010876",
+   "source": "seatgeek",
+   "times": [
+    "14:00",
+    "19:30"
+   ],
+   "aka": [
+    "sg-19010885"
+   ],
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZk4yGkePrELj",
    "date": "2027-02-13",
    "time": "17:00",
@@ -4935,6 +5158,10 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/goldfinger-w-big-d-and-the-boston-massachusetts-02-13-2027/event/01006579A57A77DC",
    "source": "ticketmaster",
+   "times": [
+    "17:00",
+    "18:00"
+   ],
    "aka": [
     "sg-19000090"
    ],
@@ -5104,6 +5331,18 @@
    "score": 0
   },
   {
+   "id": "sg-19010877",
+   "date": "2027-02-14",
+   "time": "14:00",
+   "title": "Till Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse - Stage II",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-14-2-pm/19010877",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "sg-18878287",
    "date": "2027-02-14",
    "time": "19:00",
@@ -5170,6 +5409,18 @@
    "score": 0
   },
   {
+   "id": "sg-19024786",
+   "date": "2027-02-15",
+   "time": "20:00",
+   "title": "Snail Mail",
+   "cat": "music",
+   "venue": "The Sinclair - Cambridge",
+   "city": "Cambridge, MA",
+   "url": "https://seatgeek.com/snail-mail-tickets/cambridge-massachusetts-the-sinclair-cambridge-2027-02-15-8-pm/concert/19024786",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZk4UGkdQUGh6",
    "date": "2027-02-17",
    "time": "19:00",
@@ -5179,10 +5430,26 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/sorcha-richardson-boston-massachusetts-02-17-2027/event/01006576DAD8C6C7",
    "source": "ticketmaster",
+   "times": [
+    "19:00",
+    "20:00"
+   ],
    "aka": [
     "sg-19008456"
    ],
    "score": 0
+  },
+  {
+   "id": "sg-19023528",
+   "date": "2027-02-17",
+   "time": "19:30",
+   "title": "Pod Meets World Live",
+   "cat": "comedy",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/pod-meets-world-podcast-tickets/comedy/2027-02-17-7-30-pm/19023528",
+   "source": "seatgeek",
+   "score": 1
   },
   {
    "id": "tm-vv177Z_3Gkn-QLOu",
@@ -5209,6 +5476,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/off-book-the-improvised-musical-boston-massachusetts-02-18-2027/event/01006581AD2998D1",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19023529"
+   ],
    "score": 1
   },
   {
@@ -5285,6 +5555,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/the-rock-roll-playhouse-plays-music-boston-massachusetts-02-20-2027/event/01006582E8ADEF2B",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19023652"
+   ],
    "score": 0
   },
   {
@@ -5318,6 +5591,18 @@
    "score": 1
   },
   {
+   "id": "sg-19017540",
+   "date": "2027-02-20",
+   "time": "20:00",
+   "title": "Jayski and the Dawn",
+   "cat": "music",
+   "venue": "The Sinclair - Cambridge",
+   "city": "Cambridge, MA",
+   "url": "https://seatgeek.com/jayski-and-the-dawn-tickets/cambridge-massachusetts-the-sinclair-cambridge-2027-02-20-8-pm/concert/19017540",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "sg-18715617",
    "date": "2027-02-20",
    "time": "20:00",
@@ -5343,6 +5628,18 @@
     "sg-18757651"
    ],
    "score": 0
+  },
+  {
+   "id": "sg-19002965",
+   "date": "2027-02-21",
+   "time": "18:00",
+   "title": "Nish Kumar",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/nish-kumar-tickets/comedy/2027-02-21-6-pm/19002965",
+   "source": "seatgeek",
+   "score": 1
   },
   {
    "id": "tm-Z7r9jZ1A7P-Co",
@@ -7520,6 +7817,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAAYCf",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19025834"
+   ],
    "score": 0
   },
   {
@@ -7868,6 +8168,10 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/power-trip-boston-massachusetts-03-28-2027/event/0100656AEA913B47",
    "source": "ticketmaster",
+   "times": [
+    "18:00",
+    "20:00"
+   ],
    "aka": [
     "sg-19005618"
    ],
@@ -8172,7 +8476,6 @@
    "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAAoFs",
    "source": "ticketmaster",
    "aka": [
-    "sg-18830716",
     "sg-18786542"
    ],
    "score": 0
@@ -9154,6 +9457,10 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/james-mcmurtry-and-the-martial-law-boston-massachusetts-04-17-2027/event/01006576D017B4F6",
    "source": "ticketmaster",
+   "times": [
+    "19:00",
+    "20:00"
+   ],
    "aka": [
     "sg-19000407"
    ],
@@ -10267,6 +10574,10 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/snot-nonpoint-breaking-balls-tour-2027-boston-massachusetts-05-11-2027/event/01006577E213F008",
    "source": "ticketmaster",
+   "times": [
+    "18:00",
+    "19:00"
+   ],
    "aka": [
     "sg-19000108"
    ],
@@ -11030,6 +11341,6 @@
   "venues": 0,
   "espn": 60,
   "ticketmaster": 504,
-  "seatgeek": 170
+  "seatgeek": 190
  }
 }
