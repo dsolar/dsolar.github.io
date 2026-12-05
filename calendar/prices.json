@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T15:03:18Z",
+ "updated": "2026-12-05T08:01:29Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -312,6 +312,10 @@
     [
      "2026-12-04",
      56
+    ],
+    [
+     "2026-12-05",
+     56
     ]
    ],
    "sg": null,
@@ -532,6 +536,10 @@
     [
      "2026-12-04",
      22
+    ],
+    [
+     "2026-12-05",
+     22
     ]
    ],
    "sg": null,
@@ -542,26 +550,6 @@
    "src": "Ticketmaster",
    "low": 22,
    "first": 22
-  },
-  "tm-vv1AvZkC3Gkd2Wo0b": {
-   "history": [],
-   "sg": 18178308,
-   "title": "Nikki Glaser: The Stunning Tour",
-   "date": "2026-12-04",
-   "venue": "MGM Music Hall at Fenway",
-   "url": "https://www.ticketmaster.com/nikki-glaser-the-stunning-tour-boston-massachusetts-12-04-2026/event/01006392CFF51918",
-   "src": null,
-   "low": null
-  },
-  "tm-vv1AvZkoyGkdn0R7v": {
-   "history": [],
-   "sg": 18149269,
-   "title": "Gianmarco Soresi: The Misery Loves Tour",
-   "date": "2026-12-04",
-   "venue": "The Wilbur",
-   "url": "https://www.ticketmaster.com/gianmarco-soresi-the-misery-loves-tour-boston-massachusetts-12-04-2026/event/01006479EA92F101",
-   "src": null,
-   "low": null
   },
   "tm-vv1AvZkosGkdFaSYJ": {
    "history": [],
@@ -768,6 +756,10 @@
     [
      "2026-12-04",
      44
+    ],
+    [
+     "2026-12-05",
+     44
     ]
    ],
    "sg": null,
@@ -863,6 +855,10 @@
     ],
     [
      "2026-12-04",
+     44
+    ],
+    [
+     "2026-12-05",
      44
     ]
    ],
@@ -1036,6 +1032,10 @@
     [
      "2026-12-04",
      34
+    ],
+    [
+     "2026-12-05",
+     34
     ]
    ],
    "sg": null,
@@ -1184,6 +1184,10 @@
     [
      "2026-12-04",
      28
+    ],
+    [
+     "2026-12-05",
+     28
     ]
    ],
    "sg": null,
@@ -1211,6 +1215,10 @@
     ],
     [
      "2026-12-04",
+     43
+    ],
+    [
+     "2026-12-05",
      43
     ]
    ],
