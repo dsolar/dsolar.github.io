@@ -4,14 +4,14 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-05T09:47:22Z",
+ "updated": "2026-12-05T11:47:22Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 145.54,
+   "proj": 145.62,
    "scores": [
     95.18,
     94.64,
@@ -218,8 +218,8 @@
        "rec_td": 7
       }
      },
-     "proj": 14.66,
-     "rank": "WR4",
+     "proj": 14.59,
+     "rank": "WR5",
      "date": "2026-12-06",
      "next_proj": 14.77,
      "in_best": true
@@ -341,7 +341,7 @@
      "proj": 13.9,
      "rank": "RB8",
      "date": "2026-12-06",
-     "next_proj": 17.25
+     "next_proj": 17.12
     },
     {
      "slot": "Q/W/R/T",
@@ -377,7 +377,7 @@
        "rush_td": 2
       }
      },
-     "proj": 20.01,
+     "proj": 20.02,
      "rank": "QB3",
      "date": "2026-12-06",
      "next_proj": 19.13,
@@ -455,7 +455,7 @@
        "rec_td": 4
       }
      },
-     "proj": 14.51,
+     "proj": 14.52,
      "rank": "WR6",
      "date": "2026-12-06",
      "next_proj": 12.85,
@@ -538,7 +538,7 @@
       }
      },
      "proj": 14.65,
-     "rank": "WR5",
+     "rank": "WR4",
      "date": "2026-12-06",
      "next_proj": 13.46,
      "in_best": true
@@ -576,14 +576,14 @@
        "rec_td": 6
       }
      },
-     "proj": 12.38,
+     "proj": 12.45,
      "rank": "WR11",
      "date": "2026-12-06",
-     "next_proj": 13.27
+     "next_proj": 13.34
     }
    ],
    "points_final": 0,
-   "best": 148.5,
+   "best": 148.4,
    "best_next": 137.4,
    "locked": 0,
    "locked_proj": 0,
@@ -593,7 +593,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 141.61,
+   "proj": 141.66,
    "scores": [
     132.74,
     120.2,
@@ -644,7 +644,7 @@
        "rush_td": 4
       }
      },
-     "proj": 20.31,
+     "proj": 20.26,
      "rank": "QB2",
      "date": "2026-12-06",
      "next_proj": 20.41,
@@ -683,7 +683,7 @@
        "rec_yd": 192
       }
      },
-     "proj": 16.73,
+     "proj": 16.69,
      "rank": "RB6",
      "date": "2026-12-06",
      "next_proj": 12.65,
@@ -803,7 +803,7 @@
      "proj": 11.23,
      "rank": "WR16",
      "date": "2026-12-06",
-     "next_proj": 10.83
+     "next_proj": 10.94
     },
     {
      "slot": "WR",
@@ -839,8 +839,8 @@
        "rec_td": 4
       }
      },
-     "proj": 12.24,
-     "rank": "WR13",
+     "proj": 12.38,
+     "rank": "WR12",
      "date": "2026-12-06",
      "next_proj": 13.85,
      "in_best": true
@@ -1029,7 +1029,7 @@
        "rec_td": 7
       }
      },
-     "proj": 11.7,
+     "proj": 11.71,
      "rank": "TE2",
      "date": "2026-12-06",
      "next_proj": 9.74,
@@ -1109,8 +1109,8 @@
        "rec_td": 1
       }
      },
-     "proj": 13.55,
-     "rank": "RB10",
+     "proj": 13.47,
+     "rank": "RB11",
      "date": "2026-12-06",
      "next_proj": 14.72
     },
@@ -1169,7 +1169,7 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 18.28,
+   "proj": 18.31,
    "scores": [
     111.28,
     66.9,
@@ -1218,7 +1218,7 @@
        "pass_int": 6
       }
      },
-     "proj": 17.49,
+     "proj": 17.58,
      "rank": "QB9",
      "date": "2026-12-06",
      "next_proj": 21.33
@@ -1545,7 +1545,7 @@
      "proj": 19.37,
      "rank": "RB2",
      "date": "2026-12-06",
-     "next_proj": 15.4,
+     "next_proj": 15.37,
      "in_best": true,
      "assumed_slot": "RB"
     },
@@ -1625,7 +1625,7 @@
      "proj": 10.98,
      "rank": "WR18",
      "date": "2026-12-06",
-     "next_proj": 12.36
+     "next_proj": 12.48
     },
     {
      "slot": "BN",
@@ -1664,7 +1664,7 @@
      "proj": 19.71,
      "rank": "QB6",
      "date": "2026-12-06",
-     "next_proj": 19.66,
+     "next_proj": 19.73,
      "in_best": true
     },
     {
@@ -1701,8 +1701,8 @@
        "rush_td": 1
       }
      },
-     "proj": 17.01,
-     "rank": "QB13",
+     "proj": 17.09,
+     "rank": "QB12",
      "date": "2026-12-06",
      "next_proj": 19.22
     },
@@ -1775,7 +1775,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 11.59,
+     "proj": 11.6,
      "rank": "TE3",
      "date": "2026-12-06",
      "next_proj": 11.2,
@@ -1784,9 +1784,9 @@
     }
    ],
    "points_final": 0,
-   "best": 156.3,
-   "best_next": 148.4,
-   "fill": 136.64,
+   "best": 156.4,
+   "best_next": 148.5,
+   "fill": 136.65,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -3020,7 +3020,7 @@
     "name": "Brock Purdy",
     "pos": "QB",
     "nfl": "SF",
-    "proj": 20.01,
+    "proj": 20.02,
     "rank": "QB3",
     "next_proj": 19.13,
     "avg": 23.0,
@@ -3062,8 +3062,8 @@
     "name": "Ja'Marr Chase",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 14.66,
-    "rank": "WR4",
+    "proj": 14.59,
+    "rank": "WR5",
     "next_proj": 14.77,
     "avg": 15.4,
     "g": 11,
@@ -3077,7 +3077,7 @@
     "pos": "WR",
     "nfl": "GB",
     "proj": 14.65,
-    "rank": "WR5",
+    "rank": "WR4",
     "next_proj": 13.46,
     "avg": 15.6,
     "g": 11,
@@ -3090,7 +3090,7 @@
     "name": "Tee Higgins",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 12.22,
+    "proj": 12.16,
     "rank": "WR14",
     "next_proj": 13.25,
     "avg": 15.6,
@@ -3101,7 +3101,7 @@
     "name": "George Kittle",
     "pos": "TE",
     "nfl": "SF",
-    "proj": 11.59,
+    "proj": 11.6,
     "rank": "TE3",
     "next_proj": 11.2,
     "avg": 12.3,
@@ -3115,7 +3115,7 @@
     "name": "Chase Brown",
     "pos": "RB",
     "nfl": "CIN",
-    "proj": 10.1,
+    "proj": 10.11,
     "rank": "RB25",
     "next_proj": 8.8,
     "avg": 10.5,
@@ -3126,7 +3126,7 @@
     "name": "Chris Rodriguez Jr.",
     "pos": "RB",
     "nfl": "JAX",
-    "proj": 12.3,
+    "proj": 12.24,
     "rank": "RB15",
     "next_proj": 5.27,
     "avg": 7.2,
@@ -3162,7 +3162,7 @@
     "pos": "RB",
     "nfl": "BAL",
     "proj": 0.0,
-    "next_proj": 13.45,
+    "next_proj": 13.42,
     "avg": 14.9,
     "g": 12,
     "last": 9.1
@@ -3186,7 +3186,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-05T09:47:27Z",
+  "updated": "2026-12-05T11:47:26Z",
   "players": 3046,
   "unmatched": []
  }

@@ -8836,7 +8836,7 @@
       "n": "Derrick Henry",
       "pos": "RB",
       "nfl": "BAL",
-      "next_proj": 13.45
+      "next_proj": 13.42
      },
      {
       "n": "Emmett Johnson",
@@ -8943,7 +8943,7 @@
       "pos": "WR",
       "nfl": "CIN",
       "slot": "WR",
-      "proj": 14.66,
+      "proj": 14.59,
       "pts": null
      },
      {
@@ -8975,7 +8975,7 @@
       "pos": "QB",
       "nfl": "SF",
       "slot": "Q/W/R/T",
-      "proj": 20.01,
+      "proj": 20.02,
       "pts": null
      },
      {
@@ -8991,7 +8991,7 @@
       "pos": "WR",
       "nfl": "SF",
       "slot": "BN",
-      "proj": 14.51,
+      "proj": 14.52,
       "pts": null
      },
      {
@@ -9015,7 +9015,7 @@
       "pos": "WR",
       "nfl": "HOU",
       "slot": "BN",
-      "proj": 12.38,
+      "proj": 12.45,
       "pts": null
      }
     ],
@@ -9025,7 +9025,7 @@
       "pos": "QB",
       "nfl": "CIN",
       "slot": "QB",
-      "proj": 20.31,
+      "proj": 20.26,
       "pts": null
      },
      {
@@ -9033,7 +9033,7 @@
       "pos": "RB",
       "nfl": "DEN",
       "slot": "RB",
-      "proj": 16.73,
+      "proj": 16.69,
       "pts": null
      },
      {
@@ -9065,7 +9065,7 @@
       "pos": "WR",
       "nfl": "CHI",
       "slot": "WR",
-      "proj": 12.24,
+      "proj": 12.38,
       "pts": null
      },
      {
@@ -9105,7 +9105,7 @@
       "pos": "TE",
       "nfl": "NYG",
       "slot": "BN",
-      "proj": 11.7,
+      "proj": 11.71,
       "pts": null
      },
      {
@@ -9121,7 +9121,7 @@
       "pos": "RB",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 13.55,
+      "proj": 13.47,
       "pts": null
      },
      {
@@ -9139,7 +9139,7 @@
       "pos": "QB",
       "nfl": "CHI",
       "slot": "QB",
-      "proj": 17.49,
+      "proj": 17.58,
       "pts": null
      },
      {
@@ -9227,7 +9227,7 @@
       "pos": "QB",
       "nfl": "JAX",
       "slot": "BN",
-      "proj": 17.01,
+      "proj": 17.09,
       "pts": null
      },
      {
@@ -9243,7 +9243,7 @@
       "pos": "TE",
       "nfl": "SF",
       "slot": "BN",
-      "proj": 11.59,
+      "proj": 11.6,
       "pts": null
      }
     ]
