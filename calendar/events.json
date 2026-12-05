@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T19:26:46Z",
+ "updated": "2026-12-05T10:42:00Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,263 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "tm-vv1A8vPuOGACdL7P",
-   "date": "2026-12-04",
-   "time": "18:00",
-   "title": "Hunxho - 2Night Only Tour",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/hunxho-2night-only-tour-boston-massachusetts-12-04-2026/event/010065360E0DF125",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18623014"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vv1AvZkfIGkeXtk5f",
-   "date": "2026-12-04",
-   "time": "18:30",
-   "title": "Caspian (18+)",
-   "cat": "music",
-   "venue": "Paradise Rock Club presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/caspian-18-boston-massachusetts-12-04-2026/event/01006528BEA462D4",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18583426",
-    "2026-12-04-caspian-and-pile-paradise-rock-club"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vvG17Z_G3E04Ng",
-   "date": "2026-12-04",
-   "time": "19:00",
-   "title": "Dexter and The Moonrocks",
-   "cat": "music",
-   "venue": "Citizens House of Blues Boston",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/dexter-and-the-moonrocks-boston-massachusetts-12-04-2026/event/010064C4A79158F5",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18294762",
-    "2026-12-04-dexter-and-the-moonrocks-citizens-house-of-bl"
-   ],
-   "sub": "with Cigarettes @ Sunset and High June",
-   "score": 0
-  },
-  {
-   "id": "sg-18670568",
-   "date": "2026-12-04",
-   "time": "19:00",
-   "title": "Gabby Bryan",
-   "cat": "comedy",
-   "venue": "Laugh Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/gabby-bryan-tickets/comedy/2026-12-04-7-pm/18670568",
-   "source": "seatgeek",
-   "score": 1
-  },
-  {
-   "id": "tm-vv1AvZkC3Gkd2Wo0b",
-   "date": "2026-12-04",
-   "time": "19:00",
-   "title": "Nikki Glaser: The Stunning Tour",
-   "cat": "comedy",
-   "venue": "MGM Music Hall at Fenway",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/nikki-glaser-the-stunning-tour-boston-massachusetts-12-04-2026/event/01006392CFF51918",
-   "source": "ticketmaster",
-   "act": "Nikki Glaser",
-   "aka": [
-    "sg-18178308",
-    "2026-12-04-nikki-glaser-mgm-music-hall-at-fe"
-   ],
-   "sub": "The Stunning Tour",
-   "score": 2,
-   "why": "fav"
-  },
-  {
-   "id": "tm-vv1AvZkf7GkdQtrPh",
-   "date": "2026-12-04",
-   "time": "19:00",
-   "title": "Thee Sinseers: Love Stories Tour (18+)",
-   "cat": "music",
-   "venue": "Brighton Music Hall presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/thee-sinseers-love-stories-tour-18-boston-massachusetts-12-04-2026/event/01006504DAA5E95B",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18484997"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vv1AvZkoyGkdn0R7v",
-   "date": "2026-12-04",
-   "time": "19:30",
-   "title": "Gianmarco Soresi: The Misery Loves Tour",
-   "cat": "comedy",
-   "venue": "The Wilbur",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/gianmarco-soresi-the-misery-loves-tour-boston-massachusetts-12-04-2026/event/01006479EA92F101",
-   "source": "ticketmaster",
-   "act": "Gianmarco Soresi",
-   "times": [
-    "19:30",
-    "22:00"
-   ],
-   "aka": [
-    "tm-vv177Z_6GkInnBbL",
-    "sg-18149269",
-    "sg-18150726",
-    "2026-12-04-gianmarco-soresi-the-wilbur"
-   ],
-   "sub": "The Misery Loves Tour",
-   "score": 2,
-   "why": "fav"
-  },
-  {
-   "id": "sg-18601264",
-   "date": "2026-12-04",
-   "time": "19:30",
-   "title": "Sister's Christmas Catechism",
-   "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/sisters-christmas-catechism-tickets/comedy/2026-12-04-7-30-pm/18601264",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "tm-vvG17Z_2kV9Pgm",
-   "date": "2026-12-04",
-   "time": "20:00",
-   "title": "Brett Eldredge: Glow 10 Year Anniversary Tour",
-   "cat": "comedy",
-   "venue": "Boch Center Wang Theatre",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/brett-eldredge-glow-10-year-anniversary-boston-massachusetts-12-04-2026/event/010064F1B45E5D6E",
-   "source": "ticketmaster",
-   "aka": [
-    "tm-vvG17Z_2kV9Pgm",
-    "sg-18399302",
-    "2026-12-04-brett-eldredge-wang-theatre"
-   ],
-   "score": 1
-  },
-  {
-   "id": "sg-18752611",
-   "date": "2026-12-04",
-   "time": "20:00",
-   "title": "In Conversation with Countess LuAnn - Luann de Lesseps",
-   "cat": "music",
-   "venue": "The Cabot",
-   "city": "Beverly, MA",
-   "url": "https://seatgeek.com/luann-de-lesseps-tickets/beverly-massachusetts-the-cabot-2026-12-04-8-pm/concert/18752611",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "tm-Z7r9jZ1A7PVOa",
-   "date": "2026-12-04",
-   "time": "20:00",
-   "title": "Karina Rykman",
-   "cat": "music",
-   "venue": "The Sinclair Music Hall",
-   "city": "Cambridge, MA",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7PVOa",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18349671"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-Z7r9jZ1A7071k",
-   "date": "2026-12-04",
-   "time": "20:00",
-   "title": "Streetlight Manifesto",
-   "cat": "music",
-   "venue": "Roadrunner-Boston",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7071k",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18573280",
-    "2026-12-04-streetlight-manifesto-roadrunner"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18797419",
-   "date": "2026-12-04",
-   "time": "21:30",
-   "title": "Abby Govindan",
-   "cat": "comedy",
-   "venue": "The Rockwell - Somerville",
-   "city": "Somerville, MA",
-   "url": "https://seatgeek.com/abby-govindan-tickets/comedy/2026-12-04-9-30-pm/18797419",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "sg-18918401",
-   "date": "2026-12-04",
-   "time": "21:30",
-   "title": "Dirty Disney!",
-   "cat": "comedy",
-   "venue": "Laugh Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/dirty-disney-tickets/comedy/2026-12-04-9-30-pm/18918401",
-   "source": "seatgeek",
-   "score": 1
-  },
-  {
-   "id": "tm-vv1k7Z_8QpG7SRer",
-   "date": "2026-12-04",
-   "time": "22:00",
-   "title": "Eric Prydz ( 21+ )",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/eric-prydz-21-boston-massachusetts-12-04-2026/event/0100650696CEF09E",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18498594"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-1718v0G65n0LONB",
-   "date": "2026-12-04",
-   "time": "22:00",
-   "title": "Franky Rizardo",
-   "cat": "music",
-   "venue": "Royale Boston",
-   "city": "Boston, MA",
-   "url": "https://www.ticketweb.com/event/franky-rizardo-royale-boston-tickets/14947833?REFERRAL_ID=tmfeed",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18257215"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18747173",
-   "date": "2026-12-04",
-   "time": "22:00",
-   "title": "The Glitter Boys",
-   "cat": "music",
-   "venue": "The Sinclair - Cambridge",
-   "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/the-glitter-boys-tickets/cambridge-massachusetts-the-sinclair-cambridge-2026-12-04-10-pm/concert/18747173",
-   "source": "seatgeek",
-   "score": 0
-  },
   {
    "id": "tm-vv16vZk4J_oZA8d5v2",
    "date": "2026-12-05",
@@ -1087,6 +830,18 @@
    "act": "moe.",
    "score": 3,
    "why": "love"
+  },
+  {
+   "id": "tm-vv1AvZkp7Gkdd8Xto",
+   "date": "2026-12-11",
+   "time": "21:00",
+   "title": "ASO's Santa's Most Wanted at Studio B ( 18+ )",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/asos-santas-most-wanted-at-studio-boston-massachusetts-12-11-2026/event/01006584C343EA51",
+   "source": "ticketmaster",
+   "score": 0
   },
   {
    "id": "tm-vv177Z_fGkYwZhNg",
@@ -2899,6 +2654,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZkpeGkeTHQDB",
+   "date": "2027-01-08",
+   "time": "19:30",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-08-2027/event/01006582BFF1AEFA",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "tm-Z7r9jZ1AA7YZK",
    "date": "2027-01-08",
    "time": "19:30",
@@ -2952,6 +2719,25 @@
    "source": "ticketmaster",
    "aka": [
     "tm-vv1AvZkpeGkdInrHI"
+   ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkpeGkeTTnHu",
+   "date": "2027-01-09",
+   "time": "14:00",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-09-2027/event/01006582BFFEAF0D",
+   "source": "ticketmaster",
+   "times": [
+    "14:00",
+    "19:30"
+   ],
+   "aka": [
+    "tm-vv1AvZkpeGkeTX1H6"
    ],
    "score": 0
   },
@@ -3014,6 +2800,18 @@
    "aka": [
     "sg-18698006"
    ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkpeGkdZv1HQ",
+   "date": "2027-01-10",
+   "time": "14:00",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-10-2027/event/01006582C004AF1A",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -3137,6 +2935,18 @@
    "score": 1
   },
   {
+   "id": "tm-vv1AvZkpeGkdZenH0",
+   "date": "2027-01-15",
+   "time": "19:30",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-15-2027/event/01006582C00AAF24",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "sg-18548275",
    "date": "2027-01-15",
    "time": "20:00",
@@ -3191,6 +3001,25 @@
    "city": "Beverly, MA",
    "url": "https://seatgeek.com/the-machine-pink-floyd-tribute-tickets/beverly-massachusetts-the-cabot-2027-01-15-8-pm/concert/18825186",
    "source": "seatgeek",
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkpeGkdZABWG",
+   "date": "2027-01-16",
+   "time": "14:00",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-16-2027/event/01006582C017AF4C",
+   "source": "ticketmaster",
+   "times": [
+    "14:00",
+    "19:30"
+   ],
+   "aka": [
+    "tm-vv1AvZkpeGkdZ71HT"
+   ],
    "score": 0
   },
   {
@@ -3324,6 +3153,18 @@
    "aka": [
     "sg-18747183"
    ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkpeGkdZ6QW0",
+   "date": "2027-01-17",
+   "time": "14:00",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-17-2027/event/01006582C01DAF64",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -3555,6 +3396,18 @@
    "score": 1
   },
   {
+   "id": "tm-vv1AvZkpeGkdZFBWw",
+   "date": "2027-01-22",
+   "time": "19:30",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-22-2027/event/01006582C023AF72",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "sg-18825190",
    "date": "2027-01-22",
    "time": "20:00",
@@ -3590,6 +3443,25 @@
    "source": "ticketmaster",
    "aka": [
     "sg-18603831"
+   ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkpeGkdZ5BXO",
+   "date": "2027-01-23",
+   "time": "14:00",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-23-2027/event/01006582C02FAFA0",
+   "source": "ticketmaster",
+   "times": [
+    "14:00",
+    "19:30"
+   ],
+   "aka": [
+    "tm-vv1AvZkpeGkdZ1QX_"
    ],
    "score": 0
   },
@@ -3690,6 +3562,18 @@
    "aka": [
     "sg-18705507"
    ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkpeGkdZunT8",
+   "date": "2027-01-24",
+   "time": "14:00",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-24-2027/event/01006582C036AFD0",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -3918,6 +3802,18 @@
    "score": 1
   },
   {
+   "id": "tm-vv1AvZkpeGkdZ2BTR",
+   "date": "2027-01-29",
+   "time": "19:30",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-29-2027/event/01006582C03FAFEF",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZk4KGkeWiyzV",
    "date": "2027-01-29",
    "time": "19:30",
@@ -3972,6 +3868,41 @@
    "city": "Beverly, MA",
    "url": "https://seatgeek.com/the-young-americans-tickets/beverly-massachusetts-the-cabot-2027-01-29-8-pm/concert/18825194",
    "source": "seatgeek",
+   "score": 0
+  },
+  {
+   "id": "tm-rZ7HnEZ1Af89G0",
+   "date": "2027-01-29",
+   "time": "23:55",
+   "title": "Chris Beck Quartet",
+   "cat": "music",
+   "venue": "Smalls Jazz Club",
+   "city": "New York, NY",
+   "url": "https://www.ticketweb.com/event/chris-beck-quartet-smalls-jazz-club-tickets/14417324",
+   "source": "ticketmaster",
+   "drive_hours": 4.25,
+   "act": "Beck",
+   "from": 44,
+   "score": 2,
+   "why": "big"
+  },
+  {
+   "id": "tm-vv1AvZkpeGkdZ3hZ3",
+   "date": "2027-01-30",
+   "time": "14:00",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-30-2027/event/01006582C049B012",
+   "source": "ticketmaster",
+   "times": [
+    "14:00",
+    "19:30"
+   ],
+   "aka": [
+    "tm-vv1AvZkpeGkdZo5Zv"
+   ],
    "score": 0
   },
   {
@@ -4096,6 +4027,34 @@
    "aka": [
     "sg-18757649"
    ],
+   "score": 0
+  },
+  {
+   "id": "tm-rZ7HnEZ1A4e3AK",
+   "date": "2027-01-30",
+   "time": "23:55",
+   "title": "Chris Beck Quartet",
+   "cat": "music",
+   "venue": "Smalls Jazz Club",
+   "city": "New York, NY",
+   "url": "https://www.ticketweb.com/event/chris-beck-quartet-smalls-jazz-club-tickets/15092153",
+   "source": "ticketmaster",
+   "drive_hours": 4.25,
+   "act": "Beck",
+   "from": 44,
+   "score": 2,
+   "why": "big"
+  },
+  {
+   "id": "tm-vv1AvZkpeGkdZKlZn",
+   "date": "2027-01-31",
+   "time": "14:00",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-31-2027/event/01006582C04EB02A",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -4302,6 +4261,18 @@
    "score": 1
   },
   {
+   "id": "tm-vv1AvZkpeGkdZfDvC",
+   "date": "2027-02-05",
+   "time": "19:30",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-02-05-2027/event/01006582C053B04E",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZk4eGkdP6Cdw",
    "date": "2027-02-05",
    "time": "20:00",
@@ -4342,6 +4313,25 @@
    "city": "Boston, MA",
    "url": "https://seatgeek.com/something-in-the-way-music-festival-tickets/boston-massachusetts-roadrunner-boston-2027-02-06-1-30-pm/music-festival/18830711",
    "source": "seatgeek",
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkpeGkdZ9hvP",
+   "date": "2027-02-06",
+   "time": "14:00",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-02-06-2027/event/01006582C05DB065",
+   "source": "ticketmaster",
+   "times": [
+    "14:00",
+    "19:30"
+   ],
+   "aka": [
+    "tm-vv1AvZkpeGkdZp5vr"
+   ],
    "score": 0
   },
   {
@@ -4482,6 +4472,18 @@
    "city": "Lynn, MA",
    "url": "https://seatgeek.com/youve-still-got-a-friend-tribute-to-carole-king-and-james-taylor-tickets/lynn-massachusetts-lynn-memorial-auditorium-2027-02-06-8-pm/concert/18608478",
    "source": "seatgeek",
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkpeGkdZ_5ek",
+   "date": "2027-02-07",
+   "time": "14:00",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-02-07-2027/event/01006582C064B086",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -4766,15 +4768,18 @@
    "score": 0
   },
   {
-   "id": "sg-18829465",
+   "id": "tm-Z7r9jZ1AAevFK",
    "date": "2027-02-12",
    "time": "19:00",
    "title": "Juston McKinney",
    "cat": "comedy",
    "venue": "Marilyn Rodman Performing Arts Center",
    "city": "Foxborough, MA",
-   "url": "https://seatgeek.com/juston-mckinney-tickets/comedy/2027-02-12-7-pm/18829465",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAevFK",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18829465"
+   ],
    "score": 0
   },
   {
@@ -4803,6 +4808,18 @@
     "sg-18551641"
    ],
    "score": 1
+  },
+  {
+   "id": "tm-vv1AvZkpeGkdZQhe3",
+   "date": "2027-02-12",
+   "time": "19:30",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-02-12-2027/event/01006582C069B092",
+   "source": "ticketmaster",
+   "score": 0
   },
   {
    "id": "tm-vvG17Z_G9x1qT7",
@@ -4890,6 +4907,25 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZkpeGkdZjDeg",
+   "date": "2027-02-13",
+   "time": "14:00",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-02-13-2027/event/01006582C073B0B5",
+   "source": "ticketmaster",
+   "times": [
+    "14:00",
+    "19:30"
+   ],
+   "aka": [
+    "tm-vv1AvZkpeGkdZhler"
+   ],
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZk4yGkePrELj",
    "date": "2027-02-13",
    "time": "17:00",
@@ -4973,15 +5009,18 @@
    "score": 0
   },
   {
-   "id": "sg-18829468",
+   "id": "tm-Z7r9jZ1AAevF3",
    "date": "2027-02-13",
    "time": "19:00",
    "title": "Juston McKinney",
    "cat": "comedy",
    "venue": "Marilyn Rodman Performing Arts Center",
    "city": "Foxborough, MA",
-   "url": "https://seatgeek.com/juston-mckinney-tickets/comedy/2027-02-13-7-pm/18829468",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAevF3",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18829468"
+   ],
    "score": 0
   },
   {
@@ -5051,6 +5090,18 @@
    "url": "https://www.espn.com/nba/game/_/gameId/401910568/raptors-celtics",
    "source": "espn",
    "score": 1
+  },
+  {
+   "id": "tm-vv1AvZkpeGkdZr5eD",
+   "date": "2027-02-14",
+   "time": "14:00",
+   "title": "Late Nite Catechism: Til Death Do Us Part",
+   "cat": "comedy",
+   "venue": "Charles Playhouse Theater 2",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-02-14-2027/event/01006582C078B0BB",
+   "source": "ticketmaster",
+   "score": 0
   },
   {
    "id": "sg-18878287",
@@ -10888,6 +10939,18 @@
     "sg-18780966"
    ],
    "score": 0
+  },
+  {
+   "id": "sg-18835586",
+   "date": "2027-06-03",
+   "time": "19:00",
+   "title": "Natalie Cuomo",
+   "cat": "comedy",
+   "venue": "Off Cabot Comedy and Events",
+   "city": "Beverly, MA",
+   "url": "https://seatgeek.com/natalie-cuomo-tickets/comedy/2027-06-03-7-pm/18835586",
+   "source": "seatgeek",
+   "score": 1
   }
  ],
  "movies": [
@@ -10966,7 +11029,7 @@
   "picks": 1,
   "venues": 0,
   "espn": 60,
-  "ticketmaster": 492,
-  "seatgeek": 177
+  "ticketmaster": 504,
+  "seatgeek": 170
  }
 }
