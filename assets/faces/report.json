@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04",
+ "built": "2026-12-05",
  "sports": {
   "mlb": {
    "registry": 12345,
@@ -190,8 +190,8 @@
   },
   "nfl": {
    "registry": 7376,
-   "shown": 1145,
-   "found": 1056,
+   "shown": 1146,
+   "found": 1057,
    "missing": [
     "Derek M. Smith",
     "Maceo Beard"
@@ -338,9 +338,9 @@
    "fixed": 3
   },
   "ncaab": {
-   "registry": 171,
+   "registry": 172,
    "shown": 205,
-   "found": 169,
+   "found": 170,
    "missing": [
     "Adam Atamna",
     "Adan Diggs",
@@ -373,11 +373,10 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović"
+    "Stefan Joksimovic"
    ],
    "noPhoto": [
     "A.J. Williams",
-    "Arafan Diane",
     "Brandon McCoy",
     "Tony Bryant"
    ],
@@ -415,7 +414,6 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
     "Tony Bryant"
    ]
   },
