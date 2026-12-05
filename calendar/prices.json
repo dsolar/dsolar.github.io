@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T08:01:29Z",
+ "updated": "2026-12-05T18:09:54Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -1300,6 +1300,38 @@
    "url": "http://redsox.com/noahkahan",
    "src": null,
    "low": null
+  },
+  "tm-rZ7HnEZ1Af89G0": {
+   "history": [
+    [
+     "2026-12-05",
+     44
+    ]
+   ],
+   "sg": null,
+   "title": "Chris Beck Quartet",
+   "date": "2027-01-29",
+   "venue": "Smalls Jazz Club",
+   "url": "https://www.ticketweb.com/event/chris-beck-quartet-smalls-jazz-club-tickets/14417324",
+   "src": "Ticketmaster",
+   "low": 44,
+   "first": 44
+  },
+  "tm-rZ7HnEZ1A4e3AK": {
+   "history": [
+    [
+     "2026-12-05",
+     44
+    ]
+   ],
+   "sg": null,
+   "title": "Chris Beck Quartet",
+   "date": "2027-01-30",
+   "venue": "Smalls Jazz Club",
+   "url": "https://www.ticketweb.com/event/chris-beck-quartet-smalls-jazz-club-tickets/15092153",
+   "src": "Ticketmaster",
+   "low": 44,
+   "first": 44
   }
  },
  "misses": {
@@ -1322,7 +1354,9 @@
   "tm-vv1AvZkfSGkdTcSmB": "2026-12-03",
   "tm-rZ7HnEZ1A4v9FN": "2026-12-03",
   "tm-rZ7HnEZ1A4vg-d": "2026-12-03",
-  "tm-rZ7HnEZ1A4eZvd": "2026-12-03"
+  "tm-rZ7HnEZ1A4eZvd": "2026-12-03",
+  "tm-rZ7HnEZ1Af89G0": "2026-12-05",
+  "tm-rZ7HnEZ1A4e3AK": "2026-12-05"
  },
  "drops": []
 }
