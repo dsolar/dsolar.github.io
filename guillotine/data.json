@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T23:07:25Z",
+ "updated": "2026-12-06T23:22:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -613,7 +613,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.86,
-   "points": 126.74,
+   "points": 128.34,
    "scores": [
     95.18,
     94.64,
@@ -721,7 +721,7 @@
      "name": "James Cook III",
      "nfl": "BUF",
      "pos": "RB",
-     "yahoo_actual": 2.1,
+     "yahoo_actual": 2.4,
      "game": "Sun 4:25 pm",
      "opp": "@ NE",
      "season": {
@@ -922,7 +922,7 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 5.4,
+     "yahoo_actual": 6.2,
      "game": "Sun 4:25 pm",
      "opp": "@ MIN",
      "season": {
@@ -1216,7 +1216,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 145.65,
-   "points": 59.34,
+   "points": 60.04,
    "scores": [
     132.74,
     120.2,
@@ -1280,7 +1280,7 @@
      "name": "Jonah Coleman",
      "nfl": "DEN",
      "pos": "RB",
-     "yahoo_actual": 6.8,
+     "yahoo_actual": 7.5,
      "game": "Sun 4:05 pm",
      "opp": "vs MIA",
      "season": {
@@ -1648,7 +1648,7 @@
      "name": "DeVonta Smith",
      "nfl": "PHI",
      "pos": "WR",
-     "yahoo_actual": 11.5,
+     "yahoo_actual": 14.0,
      "game": "Sun 4:05 pm",
      "opp": "@ ARI",
      "season": {
@@ -3227,7 +3227,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T23:07:29Z",
+  "updated": "2026-12-06T23:22:19Z",
   "players": 3046,
   "unmatched": []
  }
