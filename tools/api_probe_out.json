@@ -1,48 +1,398 @@
 {
- "slates": {
-  "sport": "nhl",
-  "season": "2026-27",
-  "error": null,
-  "days": [
+ "sack_atp_2024": {
+  "error": "HTTP Error 404: Not Found"
+ },
+ "sack_atp_2025": {
+  "error": "HTTP Error 404: Not Found"
+ },
+ "sack_atp_2026": {
+  "error": "HTTP Error 404: Not Found"
+ },
+ "sack_atp_rk": {
+  "error": "HTTP Error 404: Not Found"
+ },
+ "sack_wta_2024": {
+  "error": "HTTP Error 404: Not Found"
+ },
+ "sack_wta_2025": {
+  "error": "HTTP Error 404: Not Found"
+ },
+ "sack_wta_2026": {
+  "error": "HTTP Error 404: Not Found"
+ },
+ "sack_wta_rk": {
+  "error": "HTTP Error 404: Not Found"
+ },
+ "atp_sb_range": {
+  "status": 200,
+  "bytes": 2292094,
+  "head": null,
+  "events": [
    {
-    "day": "2026-11-25",
-    "games": 14,
-    "first": [
+    "name": "Kinoshita Group Japan Open Tennis Championships",
+    "date": "2026-09-27T04:00Z",
+    "groupings": [
      {
-      "id": "2026020386",
-      "at": "2026-11-26T00:00:00Z",
-      "away": "WPG",
-      "home": "BOS",
-      "state": "in"
+      "slug": "mens-singles",
+      "n": 43
      },
      {
-      "id": "2026020387",
-      "at": "2026-11-26T00:00:00Z",
-      "away": "NYR",
-      "home": "BUF",
-      "state": "in"
+      "slug": "mens-doubles",
+      "n": 18
      }
     ]
    },
    {
-    "day": "2026-11-26",
-    "games": 0,
-    "first": []
+    "name": "China Open",
+    "date": "2026-09-27T04:00Z",
+    "groupings": [
+     {
+      "slug": "mens-singles",
+      "n": 43
+     },
+     {
+      "slug": "womens-singles",
+      "n": 131
+     },
+     {
+      "slug": "mens-doubles",
+      "n": 18
+     },
+     {
+      "slug": "womens-doubles",
+      "n": 31
+     }
+    ]
+   },
+   {
+    "name": "Rolex Shanghai Masters",
+    "date": "2026-10-05T04:00Z",
+    "groupings": [
+     {
+      "slug": "mens-singles",
+      "n": 131
+     },
+     {
+      "slug": "mens-doubles",
+      "n": 31
+     }
+    ]
+   },
+   {
+    "name": "BNP Paribas Fortis European Open",
+    "date": "2026-10-17T04:00Z",
+    "groupings": [
+     {
+      "slug": "mens-singles",
+      "n": 39
+     },
+     {
+      "slug": "mens-doubles",
+      "n": 15
+     }
+    ]
+   },
+   {
+    "name": "Almaty Open",
+    "date": "2026-10-17T04:00Z",
+    "groupings": [
+     {
+      "slug": "mens-singles",
+      "n": 39
+     },
+     {
+      "slug": "mens-doubles",
+      "n": 15
+     }
+    ]
+   },
+   {
+    "name": "Grand Prix Auvergne-Rh\u00f4ne-Alpes",
+    "date": "2026-10-18T04:00Z",
+    "groupings": [
+     {
+      "slug": "mens-singles",
+      "n": 39
+     },
+     {
+      "slug": "mens-doubles",
+      "n": 15
+     }
+    ]
+   },
+   {
+    "name": "Grand Prix Auvergne-Rh\u00f4ne-Alpes",
+    "date": "2026-10-18T04:00Z",
+    "groupings": []
+   },
+   {
+    "name": "Erste Bank Open",
+    "date": "2026-10-24T04:00Z",
+    "groupings": [
+     {
+      "slug": "mens-singles",
+      "n": 43
+     },
+     {
+      "slug": "mens-doubles",
+      "n": 18
+     }
+    ]
+   },
+   {
+    "name": "Swiss Indoors Basel",
+    "date": "2026-10-24T04:00Z",
+    "groupings": [
+     {
+      "slug": "mens-singles",
+      "n": 43
+     },
+     {
+      "slug": "mens-doubles",
+      "n": 18
+     }
+    ]
+   },
+   {
+    "name": "Rolex Paris Masters",
+    "date": "2026-10-31T04:00Z",
+    "groupings": [
+     {
+      "slug": "mens-singles",
+      "n": 76
+     },
+     {
+      "slug": "mens-doubles",
+      "n": 27
+     }
+    ]
+   },
+   {
+    "name": "Bybit Stockholm Open",
+    "date": "2026-11-07T05:00Z",
+    "groupings": [
+     {
+      "slug": "mens-singles",
+      "n": 39
+     },
+     {
+      "slug": "mens-doubles",
+      "n": 15
+     }
+    ]
+   },
+   {
+    "name": "Nitto ATP Finals",
+    "date": "2026-11-15T05:00Z",
+    "groupings": [
+     {
+      "slug": "mens-doubles",
+      "n": 15
+     },
+     {
+      "slug": "mens-singles",
+      "n": 15
+     }
+    ]
    }
-  ]
+  ],
+  "sample_comp": "{\"id\": \"186244\", \"uid\": \"s:850~l:851~e:5-2026~c:186244\", \"date\": \"2026-09-28T02:00Z\", \"startDate\": \"2026-09-28T02:00Z\", \"timeValid\": true, \"recent\": false, \"status\": {\"period\": 2, \"type\": {\"id\": \"3\", \"name\": \"STATUS_FINAL\", \"state\": \"post\", \"completed\": true, \"description\": \"Final\", \"detail\": \"Final\", \"shortDetail\": \"Final\"}}, \"venue\": {\"fullName\": \"Tokyo, Japan\", \"court\": \"Indoor 1\"}, \"format\": {\"regulation\": {\"periods\": 5}}, \"notes\": [{\"text\": \"Rinky Hijikata (AUS) bt Camilo Ugo Carabelli (ARG) 6-2 6-3\", \"type\": \"event\"}], \"geoBroadcasts\": [], \"broadcasts\": [], \"broadcast\": \"\", \"competitors\": [{\"id\": \"3666\", \"uid\": \"s:850~l:851~a:3666\", \"type\": \"athlete\", \"order\": 2, \"homeAway\": \"away\", \"winner\": false, \"linescores\": [{\"value\": 2.0, \"winner\": false}, {\"value\": 3.0, \"winner\": false}], \"athlete\": {\"guid\": \"8020d6a0-c8ba-1710-6013-ee9e3ca22740\", \"displayName\": \"Camilo Ugo Carabelli\", \"shortName\": \"C. Ugo Carabelli\", \"fullName\": \"Camilo Ugo Carabelli\", \"flag\": {\"href\": \"https://a.espncdn.com/i/teamlogos/countries/500/arg.png\", \"alt\": \"Argentina\", \"rel\": [\"country-flag\"]}, \"links\": [{\"language\": \"en-US\", \"rel\": [\"playercard\", \"desktop\", \"athlete\"], \"href\": \"https://www.espn.com/tennis/player/_/id/3666/camilo-ugo-carabelli\", \"text\": \"Player Card\", \"shortText\": \"Player Card\", \"isExternal\": false, \"isPremium\": false, \"isHidden\": false}]}, \"statistics\": []}, {\"id\": \"3716\", \"uid\": \"s:850~l:851~a:3716\", \"type\": \"athlete\", \"order\": 1, \"homeAway\": \"home\", \"winner\": true, \"linescores\": ["
  },
- "games": {
-  "2026020386": {
-   "state": "in",
-   "players": 38
-  },
-  "2026020387": {
-   "state": "in",
-   "players": 38
-  },
-  "2026020388": {
-   "state": "in",
-   "players": 38
-  }
+ "atp_sb_day": {
+  "status": 200,
+  "bytes": 263177,
+  "head": null,
+  "events": [
+   {
+    "name": "Rolex Paris Masters",
+    "date": "2026-10-31T04:00Z",
+    "groupings": [
+     {
+      "slug": "mens-singles",
+      "n": 76
+     },
+     {
+      "slug": "mens-doubles",
+      "n": 27
+     }
+    ]
+   }
+  ],
+  "sample_comp": "{\"id\": \"187334\", \"uid\": \"s:850~l:851~e:13-2026~c:187334\", \"date\": \"2026-10-31T10:05Z\", \"startDate\": \"2026-10-31T10:05Z\", \"timeValid\": true, \"recent\": false, \"status\": {\"period\": 2, \"type\": {\"id\": \"3\", \"name\": \"STATUS_FINAL\", \"state\": \"post\", \"completed\": true, \"description\": \"Final\", \"detail\": \"Final\", \"shortDetail\": \"Final\"}}, \"venue\": {\"fullName\": \"Paris, France\", \"court\": \"Court 1\"}, \"format\": {\"regulation\": {\"periods\": 5}}, \"notes\": [{\"text\": \"Mattia Bellucci (ITA) bt Pablo Carreno Busta (ESP) 6-1 7-6 (7-3)\", \"type\": \"event\"}], \"geoBroadcasts\": [], \"broadcasts\": [], \"broadcast\": \"\", \"competitors\": [{\"id\": \"10153\", \"uid\": \"s:850~l:851~a:10153\", \"type\": \"athlete\", \"order\": 2, \"homeAway\": \"away\", \"winner\": true, \"linescores\": [{\"value\": 6.0, \"winner\": true}, {\"value\": 7.0, \"tiebreak\": 7, \"winner\": true}], \"athlete\": {\"guid\": \"cf0b31da-aa35-3e23-b986-0726c501656b\", \"displayName\": \"Mattia Bellucci\", \"shortName\": \"M. Bellucci\", \"fullName\": \"Mattia Bellucci\", \"flag\": {\"href\": \"https://a.espncdn.com/i/teamlogos/countries/500/ita.png\", \"alt\": \"Italy\", \"rel\": [\"country-flag\"]}, \"links\": [{\"language\": \"en-US\", \"rel\": [\"playercard\", \"desktop\", \"athlete\"], \"href\": \"https://www.espn.com/tennis/player/_/id/10153/mattia-bellucci\", \"text\": \"Player Card\", \"shortText\": \"Player Card\", \"isExternal\": false, \"isPremium\": false, \"isHidden\": false}]}, \"statistics\": []}, {\"id\": \"1590\", \"uid\": \"s:850~l:851~a:1590\", \"type\": \"athlete\", \"order\": 1, \"homeAway\": \"home\", \"winner\": false, \"linescores\": [{"
+ },
+ "wta_sb_range": {
+  "status": 200,
+  "bytes": 3822894,
+  "head": null,
+  "events": [
+   {
+    "name": "Jingshan Tennis Open",
+    "date": "2026-09-25T04:00Z",
+    "groupings": [
+     {
+      "slug": "womens-singles",
+      "n": 42
+     },
+     {
+      "slug": "womens-doubles",
+      "n": 15
+     }
+    ]
+   },
+   {
+    "name": "Adana Open",
+    "date": "2026-09-26T04:00Z",
+    "groupings": [
+     {
+      "slug": "womens-singles",
+      "n": 42
+     },
+     {
+      "slug": "womens-doubles",
+      "n": 15
+     }
+    ]
+   },
+   {
+    "name": "China Open",
+    "date": "2026-09-27T04:00Z",
+    "groupings": [
+     {
+      "slug": "mens-singles",
+      "n": 43
+     },
+     {
+      "slug": "womens-singles",
+      "n": 131
+     },
+     {
+      "slug": "mens-doubles",
+      "n": 18
+     },
+     {
+      "slug": "womens-doubles",
+      "n": 31
+     }
+    ]
+   },
+   {
+    "name": "Suzhou Open",
+    "date": "2026-10-03T04:00Z",
+    "groupings": [
+     {
+      "slug": "womens-singles",
+      "n": 43
+     },
+     {
+      "slug": "womens-doubles",
+      "n": 15
+     }
+    ]
+   },
+   {
+    "name": "Samsun Open",
+    "date": "2026-10-04T04:00Z",
+    "groupings": [
+     {
+      "slug": "womens-singles",
+      "n": 49
+     },
+     {
+      "slug": "womens-doubles",
+      "n": 13
+     }
+    ]
+   },
+   {
+    "name": "Wuhan Open",
+    "date": "2026-10-09T04:00Z",
+    "groupings": [
+     {
+      "slug": "womens-singles",
+      "n": 79
+     },
+     {
+      "slug": "womens-doubles",
+      "n": 27
+     }
+    ]
+   },
+   {
+    "name": "Vanda Pharmaceuticals Mallorca Women's Championships",
+    "date": "2026-10-11T04:00Z",
+    "groupings": [
+     {
+      "slug": "womens-singles",
+      "n": 43
+     },
+     {
+      "slug": "womens-doubles",
+      "n": 7
+     }
+    ]
+   },
+   {
+    "name": "RoveretOpen Citt\u00e0 della Pace",
+    "date": "2026-10-11T04:00Z",
+    "groupings": [
+     {
+      "slug": "womens-singles",
+      "n": 43
+     },
+     {
+      "slug": "womens-doubles",
+      "n": 14
+     }
+    ]
+   },
+   {
+    "name": "Lisboa Belem Open",
+    "date": "2026-10-11T04:00Z",
+    "groupings": [
+     {
+      "slug": "womens-singles",
+      "n": 43
+     },
+     {
+      "slug": "womens-doubles",
+      "n": 15
+     }
+    ]
+   },
+   {
+    "name": "Kinoshita Group Japan Open",
+    "date": "2026-10-16T04:00Z",
+    "groupings": [
+     {
+      "slug": "womens-singles",
+      "n": 49
+     },
+     {
+      "slug": "womens-doubles",
+      "n": 15
+     }
+    ]
+   },
+   {
+    "name": "Ningbo Open",
+    "date": "2026-10-16T04:00Z",
+    "groupings": [
+     {
+      "slug": "womens-singles",
+      "n": 45
+     },
+     {
+      "slug": "womens-doubles",
+      "n": 15
+     }
+    ]
+   },
+   {
+    "name": "R\u00edo Ladies Open by MundoT\u00eanis Tours",
+    "date": "2026-10-17T04:00Z",
+    "groupings": []
+   }
+  ],
+  "sample_comp": "{\"id\": \"186181\", \"uid\": \"s:850~l:900~e:1028-2026~c:186181\", \"date\": \"2026-09-26T03:05Z\", \"startDate\": \"2026-09-26T03:05Z\", \"timeValid\": true, \"recent\": false, \"status\": {\"period\": 3, \"type\": {\"id\": \"3\", \"name\": \"STATUS_FINAL\", \"state\": \"post\", \"completed\": true, \"description\": \"Final\", \"detail\": \"Final\", \"shortDetail\": \"Final\"}}, \"venue\": {\"fullName\": \"Jingshan, China PR\", \"court\": \"Court 3\"}, \"format\": {\"regulation\": {\"periods\": 3}}, \"notes\": [{\"text\": \"Kristiana Sidorova (RUS) bt Aruzhan Sagandykova (KAZ) 3-6 6-2 6-1\", \"type\": \"event\"}], \"geoBroadcasts\": [], \"broadcasts\": [], \"broadcast\": \"\", \"competitors\": [{\"id\": \"19093\", \"uid\": \"s:850~l:900~a:19093\", \"type\": \"athlete\", \"order\": 2, \"homeAway\": \"away\", \"winner\": false, \"linescores\": [{\"value\": 6.0, \"winner\": true}, {\"value\": 2.0, \"winner\": false}, {\"value\": 1.0, \"winner\": false}], \"athlete\": {\"guid\": \"9fec0e77-bdf6-3f31-9d47-37a02894ce97\", \"displayName\": \"Aruzhan  Sagandykova\", \"shortName\": \"A. Sagandykova\", \"fullName\": \"Aruzhan  Sagandykova\", \"flag\": {\"href\": \"https://a.espncdn.com/i/teamlogos/countries/500/kaz.png\", \"alt\": \"Kazakhstan\", \"rel\": [\"country-flag\"]}, \"links\": [{\"language\": \"en-US\", \"rel\": [\"playercard\", \"desktop\", \"athlete\"], \"href\": \"https://www.espn.com/tennis/player/_/id/19093/aruzhan-sagandykova\", \"text\": \"Player Card\", \"shortText\": \"Player Card\", \"isExternal\": false, \"isPremium\": false, \"isHidden\": false}]}, \"statistics\": []}, {\"id\": \"17362\", \"uid\": \"s:850~l:900~a:17362\", \"type\": \"athlete\", \"order\": 1, \""
  }
 }
