@@ -8912,7 +8912,7 @@
       "nfl": "DET",
       "slot": "QB",
       "proj": 19.84,
-      "pts": null
+      "pts": 15.32
      },
      {
       "n": "Christian McCaffrey",
@@ -8920,7 +8920,7 @@
       "nfl": "SF",
       "slot": "RB",
       "proj": 19.06,
-      "pts": null
+      "pts": 22.3
      },
      {
       "n": "James Cook III",
@@ -8936,7 +8936,7 @@
       "nfl": "CIN",
       "slot": "WR",
       "proj": 15.02,
-      "pts": null
+      "pts": 23.2
      },
      {
       "n": "CeeDee Lamb",
@@ -8952,7 +8952,7 @@
       "nfl": "GB",
       "slot": "WR",
       "proj": 15.07,
-      "pts": null
+      "pts": 18.3
      },
      {
       "n": "Trey McBride",
@@ -8976,7 +8976,7 @@
       "nfl": "SF",
       "slot": "Q/W/R/T",
       "proj": 20.42,
-      "pts": null
+      "pts": 29.32
      },
      {
       "n": "Jordan Love",
@@ -8984,7 +8984,7 @@
       "nfl": "GB",
       "slot": "BN",
       "proj": 20.72,
-      "pts": null
+      "pts": 24.76
      },
      {
       "n": "Matthew Golden",
@@ -8992,7 +8992,7 @@
       "nfl": "GB",
       "slot": "BN",
       "proj": 14.56,
-      "pts": null
+      "pts": 22.6
      },
      {
       "n": "Mike Evans",
@@ -9000,7 +9000,7 @@
       "nfl": "SF",
       "slot": "BN",
       "proj": 14.76,
-      "pts": null
+      "pts": 7.4
      },
      {
       "n": "Kenneth Walker III",
@@ -9026,7 +9026,7 @@
       "nfl": "CIN",
       "slot": "QB",
       "proj": 19.59,
-      "pts": null
+      "pts": 11.24
      },
      {
       "n": "Jonah Coleman",
@@ -9042,7 +9042,7 @@
       "nfl": "DET",
       "slot": "RB",
       "proj": 25.47,
-      "pts": null
+      "pts": 21
      },
      {
       "n": "Amon-Ra St. Brown",
@@ -9050,7 +9050,7 @@
       "nfl": "DET",
       "slot": "WR",
       "proj": 17.64,
-      "pts": null
+      "pts": 9.1
      },
      {
       "n": "Chris Olave",
@@ -9058,7 +9058,7 @@
       "nfl": "NO",
       "slot": "WR",
       "proj": 11.91,
-      "pts": null
+      "pts": 1.4
      },
      {
       "n": "Luther Burden III",
@@ -9066,7 +9066,7 @@
       "nfl": "CHI",
       "slot": "WR",
       "proj": 12.15,
-      "pts": null
+      "pts": 6
      },
      {
       "n": "Sam LaPorta",
@@ -9074,7 +9074,7 @@
       "nfl": "DET",
       "slot": "TE",
       "proj": 10.5,
-      "pts": null
+      "pts": 3.8
      },
      {
       "n": "Zach Charbonnet",
@@ -9122,7 +9122,7 @@
       "nfl": "CHI",
       "slot": "BN",
       "proj": 13.43,
-      "pts": null
+      "pts": 3.5
      },
      {
       "n": "Patrick Mahomes",
@@ -9156,7 +9156,7 @@
       "nfl": "ATL",
       "slot": "RB",
       "proj": 19.36,
-      "pts": null
+      "pts": 12.2
      },
      {
       "n": "Jaxon Smith-Njigba",
@@ -9180,7 +9180,7 @@
       "nfl": "ATL",
       "slot": "WR",
       "proj": 14.94,
-      "pts": null
+      "pts": 18.8
      },
      {
       "n": "George Kittle",
@@ -9188,7 +9188,7 @@
       "nfl": "SF",
       "slot": "TE",
       "proj": 11.77,
-      "pts": null
+      "pts": 13.3
      },
      {
       "n": "Javonte Williams",
@@ -9212,7 +9212,7 @@
       "nfl": "CHI",
       "slot": "BN",
       "proj": 17.29,
-      "pts": null
+      "pts": 21.16
      },
      {
       "n": "T.J. Hockenson",

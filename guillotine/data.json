@@ -4,14 +4,14 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T21:07:21Z",
+ "updated": "2026-12-06T21:22:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 147.82,
+   "proj": 147.86,
    "points": 108.44,
    "scores": [
     95.18,
@@ -36,6 +36,7 @@
      "yahoo_actual": 15.32,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -66,6 +67,8 @@
      "proj": 19.84,
      "rank": "QB4",
      "date": "2026-12-06",
+     "actual": 15.32,
+     "final": true,
      "next_proj": 19.41
     },
     {
@@ -76,6 +79,7 @@
      "yahoo_actual": 22.3,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -106,6 +110,8 @@
      "proj": 19.06,
      "rank": "RB4",
      "date": "2026-12-06",
+     "actual": 22.3,
+     "final": true,
      "next_proj": 16.56,
      "in_best": true
     },
@@ -157,6 +163,7 @@
      "yahoo_actual": 23.2,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -183,6 +190,8 @@
      "proj": 15.02,
      "rank": "WR4",
      "date": "2026-12-06",
+     "actual": 23.2,
+     "final": true,
      "next_proj": 14.77,
      "in_best": true
     },
@@ -234,6 +243,7 @@
      "yahoo_actual": 18.3,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -261,6 +271,8 @@
      "proj": 15.07,
      "rank": "WR3",
      "date": "2026-12-06",
+     "actual": 18.3,
+     "final": true,
      "next_proj": 13.58,
      "in_best": true
     },
@@ -351,6 +363,7 @@
      "yahoo_actual": 29.32,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -379,6 +392,8 @@
      "proj": 20.42,
      "rank": "QB3",
      "date": "2026-12-06",
+     "actual": 29.32,
+     "final": true,
      "next_proj": 19.2,
      "in_best": true
     },
@@ -390,6 +405,7 @@
      "yahoo_actual": 24.76,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -419,6 +435,8 @@
      "proj": 20.72,
      "rank": "QB2",
      "date": "2026-12-06",
+     "actual": 24.76,
+     "final": true,
      "next_proj": 17.55,
      "in_best": true
     },
@@ -430,6 +448,7 @@
      "yahoo_actual": 22.6,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -458,6 +477,8 @@
      "proj": 14.56,
      "rank": "WR7",
      "date": "2026-12-06",
+     "actual": 22.6,
+     "final": true,
      "next_proj": 12.73
     },
     {
@@ -468,6 +489,7 @@
      "yahoo_actual": 7.4,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
+     "yfinal": true,
      "season": {
       "g": 8,
       "wk": [
@@ -494,6 +516,8 @@
      "proj": 14.76,
      "rank": "WR6",
      "date": "2026-12-06",
+     "actual": 7.4,
+     "final": true,
      "next_proj": 12.89,
      "in_best": true
     },
@@ -579,19 +603,19 @@
      "next_proj": 13.39
     }
    ],
-   "points_final": 0,
+   "points_final": 108.44,
    "best": 151.0,
    "best_next": 135.2,
-   "locked": 0,
-   "locked_proj": 0,
-   "games_final": 0
+   "locked": 108.44,
+   "locked_proj": 89.41,
+   "games_final": 5
   },
   {
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 145.66,
-   "points": 53.34,
+   "proj": 145.65,
+   "points": 54.54,
    "scores": [
     132.74,
     120.2,
@@ -615,6 +639,7 @@
      "yahoo_actual": 11.24,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -644,6 +669,8 @@
      "proj": 19.59,
      "rank": "QB5",
      "date": "2026-12-06",
+     "actual": 11.24,
+     "final": true,
      "next_proj": 20.25,
      "in_best": true
     },
@@ -652,7 +679,7 @@
      "name": "Jonah Coleman",
      "nfl": "DEN",
      "pos": "RB",
-     "yahoo_actual": 0.8,
+     "yahoo_actual": 2.0,
      "game": "Sun 4:05 pm",
      "opp": "vs MIA",
      "season": {
@@ -695,6 +722,7 @@
      "yahoo_actual": 21.0,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -725,6 +753,8 @@
      "proj": 25.47,
      "rank": "RB1",
      "date": "2026-12-06",
+     "actual": 21.0,
+     "final": true,
      "next_proj": 26.89,
      "in_best": true
     },
@@ -736,6 +766,7 @@
      "yahoo_actual": 9.1,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -764,6 +795,8 @@
      "proj": 17.64,
      "rank": "WR2",
      "date": "2026-12-06",
+     "actual": 9.1,
+     "final": true,
      "next_proj": 17.32,
      "in_best": true
     },
@@ -775,6 +808,7 @@
      "yahoo_actual": 1.4,
      "game": "Sun 1:00 pm",
      "opp": "vs GB",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -801,6 +835,8 @@
      "proj": 11.91,
      "rank": "WR14",
      "date": "2026-12-06",
+     "actual": 1.4,
+     "final": true,
      "next_proj": 11.32
     },
     {
@@ -811,6 +847,7 @@
      "yahoo_actual": 6.0,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -840,6 +877,8 @@
      "proj": 12.15,
      "rank": "WR13",
      "date": "2026-12-06",
+     "actual": 6.0,
+     "final": true,
      "next_proj": 13.89,
      "in_best": true
     },
@@ -851,6 +890,7 @@
      "yahoo_actual": 3.8,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -879,6 +919,8 @@
      "proj": 10.5,
      "rank": "TE4",
      "date": "2026-12-06",
+     "actual": 3.8,
+     "final": true,
      "next_proj": 10.49,
      "in_best": true
     },
@@ -1087,6 +1129,7 @@
      "yahoo_actual": 3.5,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -1117,6 +1160,8 @@
      "proj": 13.43,
      "rank": "RB11",
      "date": "2026-12-06",
+     "actual": 3.5,
+     "final": true,
      "next_proj": 14.63
     },
     {
@@ -1162,18 +1207,18 @@
      "next_proj": 20.24
     }
    ],
-   "points_final": 0,
+   "points_final": 52.54,
    "best": 149.5,
    "best_next": 149.4,
-   "locked": 0,
-   "locked_proj": 0,
-   "games_final": 0
+   "locked": 52.54,
+   "locked_proj": 97.26,
+   "games_final": 6
   },
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 137.19,
+   "proj": 137.17,
    "points": 64.0,
    "scores": [
     111.28,
@@ -1195,7 +1240,7 @@
      "name": "Jayden Daniels",
      "nfl": "WAS",
      "pos": "QB",
-     "status": "O",
+     "status": "Q",
      "yahoo_actual": 0.4,
      "game": "Sun 1:00 pm",
      "opp": "@ TEN",
@@ -1231,7 +1276,8 @@
      "date": "2026-12-06",
      "actual": 0.4,
      "final": true,
-     "next_proj": 19.38
+     "next_proj": 19.38,
+     "in_best": true
     },
     {
      "slot": "RB",
@@ -1285,6 +1331,7 @@
      "yahoo_actual": 12.2,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -1314,6 +1361,8 @@
      "proj": 19.36,
      "rank": "RB3",
      "date": "2026-12-06",
+     "actual": 12.2,
+     "final": true,
      "next_proj": 19.51,
      "in_best": true
     },
@@ -1405,6 +1454,7 @@
      "yahoo_actual": 18.8,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -1433,6 +1483,8 @@
      "proj": 14.94,
      "rank": "WR5",
      "date": "2026-12-06",
+     "actual": 18.8,
+     "final": true,
      "next_proj": 12.91,
      "in_best": true
     },
@@ -1444,6 +1496,7 @@
      "yahoo_actual": 13.3,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -1471,6 +1524,8 @@
      "proj": 11.77,
      "rank": "TE2",
      "date": "2026-12-06",
+     "actual": 13.3,
+     "final": true,
      "next_proj": 11.23,
      "in_best": true
     },
@@ -1562,9 +1617,10 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 21.36,
+     "yahoo_actual": 21.16,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
+     "yfinal": true,
      "season": {
       "g": 8,
       "wk": [
@@ -1593,8 +1649,9 @@
      "proj": 17.29,
      "rank": "QB10",
      "date": "2026-12-06",
-     "next_proj": 21.42,
-     "in_best": true
+     "actual": 21.16,
+     "final": true,
+     "next_proj": 21.42
     },
     {
      "slot": "BN",
@@ -1750,12 +1807,12 @@
      "in_best": true
     }
    ],
-   "points_final": 19.7,
-   "best": 154.7,
+   "points_final": 64.0,
+   "best": 156.8,
    "best_next": 149.8,
-   "locked": 19.7,
-   "locked_proj": 38.79,
-   "games_final": 2
+   "locked": 64.0,
+   "locked_proj": 84.86,
+   "games_final": 5
   },
   {
    "name": "Love a Kittle Lamb & WhiteRice",
@@ -3169,7 +3226,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T21:07:25Z",
+  "updated": "2026-12-06T21:22:19Z",
   "players": 3046,
   "unmatched": []
  }
