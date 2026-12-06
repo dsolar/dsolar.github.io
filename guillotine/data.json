@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T17:37:24Z",
+ "updated": "2026-12-06T17:52:19Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -588,7 +588,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 147.67,
+   "proj": 147.69,
    "scores": [
     95.18,
     94.64,
@@ -873,7 +873,7 @@
        "rush_yd": 4
       }
      },
-     "proj": 12.27,
+     "proj": 12.36,
      "rank": "TE1",
      "date": "2026-12-06",
      "bye_next": true,
@@ -1156,7 +1156,7 @@
     }
    ],
    "points_final": 0,
-   "best": 150.7,
+   "best": 150.8,
    "best_next": 137.6,
    "locked": 0,
    "locked_proj": 0,
@@ -1603,7 +1603,7 @@
        "rec_td": 4
       }
      },
-     "proj": 12.93,
+     "proj": 13.01,
      "rank": "WR10",
      "date": "2026-12-06",
      "next_proj": 12.53,
@@ -1732,7 +1732,7 @@
     }
    ],
    "points_final": 0,
-   "best": 149.7,
+   "best": 149.8,
    "best_next": 153.9,
    "locked": 0,
    "locked_proj": 0,
@@ -3150,7 +3150,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T17:37:27Z",
+  "updated": "2026-12-06T17:52:22Z",
   "players": 3046,
   "unmatched": []
  }
