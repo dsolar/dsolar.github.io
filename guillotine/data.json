@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T18:37:21Z",
+ "updated": "2026-12-06T18:52:16Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 156.91,
-   "points": 4.4,
+   "points": 5.9,
    "scores": [
     111.28,
     66.9,
@@ -33,7 +33,8 @@
      "name": "Jayden Daniels",
      "nfl": "WAS",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "status": "Q",
+     "yahoo_actual": 0.4,
      "game": "Sun 1:00 pm",
      "opp": "@ TEN",
      "season": {
@@ -73,7 +74,7 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 1.3,
+     "yahoo_actual": 2.0,
      "game": "Sun 1:00 pm",
      "opp": "vs LAC",
      "season": {
@@ -114,7 +115,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 0.9,
+     "yahoo_actual": 1.3,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
      "season": {
@@ -234,6 +235,7 @@
      "name": "Drake London",
      "nfl": "ATL",
      "pos": "WR",
+     "status": "Q",
      "yahoo_actual": 2.2,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
@@ -394,7 +396,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 0.88,
+     "yahoo_actual": 1.08,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -425,7 +427,7 @@
      "proj": 17.29,
      "rank": "QB10",
      "date": "2026-12-06",
-     "next_proj": 21.42
+     "next_proj": 21.38
     },
     {
      "slot": "BN",
@@ -498,7 +500,7 @@
      "proj": 10.98,
      "rank": "WR18",
      "date": "2026-12-06",
-     "next_proj": 12.5
+     "next_proj": 12.38
     },
     {
      "slot": "BN",
@@ -542,7 +544,7 @@
      "name": "Tony Pollard",
      "nfl": "TEN",
      "pos": "RB",
-     "yahoo_actual": 2.1,
+     "yahoo_actual": 3.1,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
      "season": {
@@ -574,13 +576,13 @@
      "proj": 13.21,
      "rank": "RB12",
      "date": "2026-12-06",
-     "next_proj": 13.06,
+     "next_proj": 13.71,
      "in_best": true
     }
    ],
    "points_final": 0,
    "best": 156.6,
-   "best_next": 149.0,
+   "best_next": 149.6,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -590,7 +592,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.7,
-   "points": 19.3,
+   "points": 29.14,
    "scores": [
     95.18,
     94.64,
@@ -611,7 +613,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 6.4,
+     "yahoo_actual": 7.08,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -644,14 +646,14 @@
      "proj": 19.84,
      "rank": "QB4",
      "date": "2026-12-06",
-     "next_proj": 21.92
+     "next_proj": 19.41
     },
     {
      "slot": "RB",
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": -0.1,
+     "yahoo_actual": 1.5,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -732,7 +734,7 @@
      "name": "Ja'Marr Chase",
      "nfl": "CIN",
      "pos": "WR",
-     "yahoo_actual": 6.3,
+     "yahoo_actual": 12.3,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -919,14 +921,14 @@
      "proj": 13.9,
      "rank": "RB9",
      "date": "2026-12-06",
-     "next_proj": 17.11
+     "next_proj": 17.24
     },
     {
      "slot": "Q/W/R/T",
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 5.6,
+     "yahoo_actual": 7.16,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -1159,7 +1161,7 @@
    ],
    "points_final": 0,
    "best": 150.9,
-   "best_next": 137.6,
+   "best_next": 135.2,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -1169,7 +1171,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 145.64,
-   "points": 6.58,
+   "points": 13.32,
    "scores": [
     132.74,
     120.2,
@@ -1190,7 +1192,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 2.08,
+     "yahoo_actual": 4.72,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -1302,7 +1304,7 @@
      "proj": 25.47,
      "rank": "RB1",
      "date": "2026-12-06",
-     "next_proj": 28.45,
+     "next_proj": 26.89,
      "in_best": true
     },
     {
@@ -1310,7 +1312,7 @@
      "name": "Amon-Ra St. Brown",
      "nfl": "DET",
      "pos": "WR",
-     "yahoo_actual": 0.4,
+     "yahoo_actual": 3.1,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -1341,7 +1343,7 @@
      "proj": 17.64,
      "rank": "WR2",
      "date": "2026-12-06",
-     "next_proj": 19.18,
+     "next_proj": 17.32,
      "in_best": true
     },
     {
@@ -1349,7 +1351,7 @@
      "name": "Chris Olave",
      "nfl": "NO",
      "pos": "WR",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 1.4,
      "game": "Sun 1:00 pm",
      "opp": "vs GB",
      "season": {
@@ -1378,7 +1380,7 @@
      "proj": 11.91,
      "rank": "WR14",
      "date": "2026-12-06",
-     "next_proj": 11.43
+     "next_proj": 11.32
     },
     {
      "slot": "WR",
@@ -1456,7 +1458,7 @@
      "proj": 10.5,
      "rank": "TE4",
      "date": "2026-12-06",
-     "next_proj": 11.63,
+     "next_proj": 10.49,
      "in_best": true
     },
     {
@@ -1540,7 +1542,7 @@
      "name": "Cam Ward",
      "nfl": "TEN",
      "pos": "QB",
-     "yahoo_actual": 9.04,
+     "yahoo_actual": 10.08,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
      "season": {
@@ -1572,7 +1574,7 @@
      "proj": 14.54,
      "rank": "QB19",
      "date": "2026-12-06",
-     "next_proj": 16.49
+     "next_proj": 16.64
     },
     {
      "slot": "BN",
@@ -1617,7 +1619,7 @@
      "name": "Omarion Hampton",
      "nfl": "LAC",
      "pos": "RB",
-     "yahoo_actual": 2.6,
+     "yahoo_actual": 2.5,
      "game": "Sun 1:00 pm",
      "opp": "@ TB",
      "season": {
@@ -1656,7 +1658,7 @@
      "name": "D'Andre Swift",
      "nfl": "CHI",
      "pos": "RB",
-     "yahoo_actual": 0.3,
+     "yahoo_actual": 0.4,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -1736,7 +1738,7 @@
    ],
    "points_final": 0,
    "best": 149.4,
-   "best_next": 153.9,
+   "best_next": 149.4,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -3153,7 +3155,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T18:37:24Z",
+  "updated": "2026-12-06T18:52:17Z",
   "players": 3046,
   "unmatched": []
  }
