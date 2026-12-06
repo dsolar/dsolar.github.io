@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T18:18:47Z",
+ "updated": "2026-12-06T18:22:20Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 156.91,
-   "points": 1.6,
+   "points": 2.1,
    "scores": [
     111.28,
     66.9,
@@ -115,7 +115,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 0.7,
+     "yahoo_actual": 1.2,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
      "season": {
@@ -395,7 +395,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 0.16,
+     "yahoo_actual": 0.36,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -591,7 +591,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.7,
-   "points": 15.36,
+   "points": 19.4,
    "scores": [
     95.18,
     94.64,
@@ -927,7 +927,7 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 1.56,
+     "yahoo_actual": 5.6,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -966,7 +966,7 @@
      "name": "Jordan Love",
      "nfl": "GB",
      "pos": "QB",
-     "yahoo_actual": 0.28,
+     "yahoo_actual": 4.64,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -1006,7 +1006,7 @@
      "name": "Matthew Golden",
      "nfl": "GB",
      "pos": "WR",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 7.4,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -3154,7 +3154,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T18:18:49Z",
+  "updated": "2026-12-06T18:22:24Z",
   "players": 3046,
   "unmatched": []
  }
