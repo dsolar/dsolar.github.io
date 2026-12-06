@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T20:37:17Z",
+ "updated": "2026-12-06T20:52:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.81,
-   "points": 93.06,
+   "points": 97.76,
    "scores": [
     95.18,
     94.64,
@@ -33,7 +33,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 14.72,
+     "yahoo_actual": 15.32,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -73,7 +73,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 19.1,
+     "yahoo_actual": 20.4,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -341,14 +341,14 @@
      "proj": 13.98,
      "rank": "RB9",
      "date": "2026-12-06",
-     "next_proj": 17.24
+     "next_proj": 17.23
     },
     {
      "slot": "Q/W/R/T",
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 21.84,
+     "yahoo_actual": 24.64,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -387,7 +387,7 @@
      "name": "Jordan Love",
      "nfl": "GB",
      "pos": "QB",
-     "yahoo_actual": 22.44,
+     "yahoo_actual": 22.76,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -427,7 +427,7 @@
      "name": "Matthew Golden",
      "nfl": "GB",
      "pos": "WR",
-     "yahoo_actual": 18.2,
+     "yahoo_actual": 19.5,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -465,7 +465,7 @@
      "name": "Mike Evans",
      "nfl": "SF",
      "pos": "WR",
-     "yahoo_actual": 5.7,
+     "yahoo_actual": 7.4,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -591,7 +591,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 145.66,
-   "points": 51.48,
+   "points": 52.58,
    "scores": [
     132.74,
     120.2,
@@ -683,7 +683,7 @@
      "proj": 16.6,
      "rank": "RB6",
      "date": "2026-12-06",
-     "next_proj": 12.58,
+     "next_proj": 12.56,
      "in_best": true
     },
     {
@@ -691,6 +691,7 @@
      "name": "Jahmyr Gibbs",
      "nfl": "DET",
      "pos": "RB",
+     "status": "Q",
      "yahoo_actual": 21.0,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
@@ -807,7 +808,7 @@
      "name": "Luther Burden III",
      "nfl": "CHI",
      "pos": "WR",
-     "yahoo_actual": 4.9,
+     "yahoo_actual": 6.0,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -916,7 +917,7 @@
      "proj": 15.36,
      "rank": "RB8",
      "date": "2026-12-07",
-     "next_proj": 13.14,
+     "next_proj": 13.13,
      "in_best": true
     },
     {
@@ -962,7 +963,7 @@
      "name": "Cam Ward",
      "nfl": "TEN",
      "pos": "QB",
-     "yahoo_actual": 21.28,
+     "yahoo_actual": 25.88,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
      "season": {
@@ -1030,7 +1031,7 @@
      "proj": 13.01,
      "rank": "WR10",
      "date": "2026-12-06",
-     "next_proj": 12.53,
+     "next_proj": 12.59,
      "in_best": true
     },
     {
@@ -1077,7 +1078,7 @@
      "name": "D'Andre Swift",
      "nfl": "CHI",
      "pos": "RB",
-     "yahoo_actual": 1.4,
+     "yahoo_actual": 3.2,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -1167,7 +1168,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 137.03,
-   "points": 38.2,
+   "points": 57.3,
    "scores": [
     111.28,
     66.9,
@@ -1221,14 +1222,14 @@
      "proj": 19.42,
      "rank": "QB6",
      "date": "2026-12-06",
-     "next_proj": 19.6
+     "next_proj": 19.38
     },
     {
      "slot": "RB",
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 16.4,
+     "yahoo_actual": 17.1,
      "game": "Sun 1:00 pm",
      "opp": "vs LAC",
      "season": {
@@ -1261,7 +1262,7 @@
      "proj": 19.37,
      "rank": "RB2",
      "date": "2026-12-06",
-     "next_proj": 15.33,
+     "next_proj": 15.3,
      "in_best": true
     },
     {
@@ -1269,7 +1270,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 7.3,
+     "yahoo_actual": 10.0,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
      "season": {
@@ -1381,7 +1382,7 @@
      "proj": 14.15,
      "rank": "WR9",
      "date": "2026-12-06",
-     "next_proj": 15.76,
+     "next_proj": 15.77,
      "in_best": true
     },
     {
@@ -1389,7 +1390,7 @@
      "name": "Drake London",
      "nfl": "ATL",
      "pos": "WR",
-     "yahoo_actual": 7.2,
+     "yahoo_actual": 16.5,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
      "season": {
@@ -1428,7 +1429,7 @@
      "name": "George Kittle",
      "nfl": "SF",
      "pos": "TE",
-     "yahoo_actual": 6.9,
+     "yahoo_actual": 13.3,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -1549,7 +1550,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 15.04,
+     "yahoo_actual": 15.4,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -1580,7 +1581,7 @@
      "proj": 17.29,
      "rank": "QB10",
      "date": "2026-12-06",
-     "next_proj": 21.38,
+     "next_proj": 21.42,
      "in_best": true
     },
     {
@@ -1654,7 +1655,7 @@
      "proj": 10.98,
      "rank": "WR19",
      "date": "2026-12-06",
-     "next_proj": 12.38
+     "next_proj": 12.39
     },
     {
      "slot": "BN",
@@ -1698,7 +1699,7 @@
      "name": "Tony Pollard",
      "nfl": "TEN",
      "pos": "RB",
-     "yahoo_actual": 10.2,
+     "yahoo_actual": 11.2,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
      "season": {
@@ -3095,7 +3096,7 @@
     "pos": "RB",
     "nfl": "IND",
     "proj": 0.0,
-    "next_proj": 14.93,
+    "next_proj": 14.83,
     "avg": 15.7,
     "g": 12,
     "last": 31.4
@@ -3129,7 +3130,7 @@
     "pos": "RB",
     "nfl": "BAL",
     "proj": 0.0,
-    "next_proj": 13.3,
+    "next_proj": 13.25,
     "avg": 14.9,
     "g": 12,
     "last": 9.1
@@ -3153,7 +3154,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T20:37:20Z",
+  "updated": "2026-12-06T20:52:18Z",
   "players": 3046,
   "unmatched": []
  }

@@ -8778,7 +8778,7 @@
       "nfl": "DAL",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 0
+      "next_proj": 0.0
      },
      {
       "n": "Brock Purdy",
@@ -8836,7 +8836,7 @@
       "n": "Derrick Henry",
       "pos": "RB",
       "nfl": "BAL",
-      "next_proj": 13.3
+      "next_proj": 13.25
      },
      {
       "n": "Emmett Johnson",
@@ -8848,7 +8848,7 @@
       "n": "Jonathan Taylor",
       "pos": "RB",
       "nfl": "IND",
-      "next_proj": 14.93
+      "next_proj": 14.83
      },
      {
       "n": "Tee Higgins",
