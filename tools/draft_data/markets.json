@@ -3,209 +3,63 @@
  "updated": "2026-12-06",
  "events": [
   {
-   "league": "nfl",
-   "series": "KXNFLDRAFTQB",
-   "event": "KXNFLDRAFTQB-27P1",
-   "title": "Pro Football 1st Quarterback Drafted in 2027",
-   "sub": "1st QB 2027",
-   "url": "https://kalshi.com/markets/kxnfldraftqb",
+   "league": "nba",
+   "series": "KXNBADRAFTPICK",
+   "event": "KXNBADRAFTPICK-27-1",
+   "title": "Pro Basketball #1 Overall Pick in 2027",
+   "sub": "1st Pick 2027",
+   "url": "https://kalshi.com/markets/kxnbadraftpick",
    "outcomes": [
     {
-     "name": "Drew Mestemaker",
-     "price": 66.0,
-     "last": 68.0,
-     "bid": 64.0,
-     "ask": 68.0,
-     "volume": 5208
+     "name": "Tyran Stokes",
+     "price": 71.0,
+     "last": 72.0,
+     "bid": 69.0,
+     "ask": 73.0,
+     "volume": 6002
     },
     {
-     "name": "CJ Carr",
-     "price": 14.0,
-     "last": 15.0,
-     "bid": 12.0,
+     "name": "Caleb Holt",
+     "price": 13.0,
+     "last": 11.0,
+     "bid": 10.0,
      "ask": 16.0,
-     "volume": 3065
+     "volume": 1427
     },
     {
-     "name": "Darian Mensah",
-     "price": 11.5,
-     "last": 14.0,
-     "bid": 9.0,
-     "ask": 14.0,
-     "volume": 1661
+     "name": "Jordan Smith Jr.",
+     "price": 4.5,
+     "last": 13.0,
+     "bid": 2.0,
+     "ask": 7.0,
+     "volume": 1827
     },
     {
-     "name": "Trinidad Chambliss",
-     "price": 2.5,
-     "last": 1.0,
-     "bid": 1.0,
-     "ask": 4.0,
-     "volume": 1006
-    },
-    {
-     "name": "Arch Manning",
-     "price": 2.5,
+     "name": "Bruce Branch III",
+     "price": 3.5,
      "last": 6.0,
      "bid": 1.0,
-     "ask": 4.0,
-     "volume": 1021
+     "ask": 6.0,
+     "volume": 448
     },
     {
-     "name": "Austin Simmons",
-     "price": 2.5,
-     "last": 4.0,
-     "bid": 1.0,
-     "ask": 4.0,
-     "volume": 7826
-    },
-    {
-     "name": "Dante Moore",
-     "price": 1.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 552
-    },
-    {
-     "name": "Nico Iamaleava",
-     "price": 1.0,
-     "last": 3.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 100
-    },
-    {
-     "name": "Julian Sayin",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Jayden Maiava",
-     "price": 1.0,
-     "last": 40.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 523
-    },
-    {
-     "name": "Drake Lindsey",
-     "price": 1.0,
-     "last": 3.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 925
-    },
-    {
-     "name": "Sam Leavitt",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Josh Hoover",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Katin Houser",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 4
-    },
-    {
-     "name": "LaNorris Sellers",
-     "price": 1.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 1559
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFTQB",
-   "event": "KXNFLDRAFTQB-27P2",
-   "title": "Pro Football 2nd Quarterback Drafted in 2027",
-   "sub": "2nd QB 2027",
-   "url": "https://kalshi.com/markets/kxnfldraftqb",
-   "outcomes": [
-    {
-     "name": "CJ Carr",
-     "price": 26.0,
-     "last": 25.0,
-     "bid": 23.0,
-     "ask": 29.0,
-     "volume": 309
-    },
-    {
-     "name": "Darian Mensah",
-     "price": 21.5,
-     "last": 10.0,
-     "bid": 17.0,
-     "ask": 26.0,
-     "volume": 0
-    },
-    {
-     "name": "Drew Mestemaker",
-     "price": 14.0,
-     "last": 50.0,
-     "bid": 11.0,
-     "ask": 17.0,
-     "volume": 3
-    },
-    {
-     "name": "Trinidad Chambliss",
-     "price": 11.5,
-     "last": 0.0,
-     "bid": 7.0,
-     "ask": 16.0,
-     "volume": 0
-    },
-    {
-     "name": "Arch Manning",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 12.0,
-     "volume": 0
-    },
-    {
-     "name": "Austin Simmons",
-     "price": 7.0,
+     "name": "Thomas Haugh",
+     "price": 3.5,
      "last": 8.0,
-     "bid": 2.0,
-     "ask": 12.0,
-     "volume": 301
-    },
-    {
-     "name": "LaNorris Sellers",
-     "price": 5.0,
-     "last": 7.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 7.0,
-     "volume": 50
+     "volume": 300
     },
     {
-     "name": "Dante Moore",
-     "price": 4.0,
-     "last": 0.0,
+     "name": "Braylon Mullins",
+     "price": 3.0,
+     "last": 5.0,
      "bid": 1.0,
-     "ask": 7.0,
-     "volume": 0
+     "ask": 5.0,
+     "volume": 228
     },
     {
-     "name": "Jayden Maiava",
+     "name": "Motiejus Krivas",
      "price": 3.0,
      "last": 0.0,
      "bid": 1.0,
@@ -213,15 +67,31 @@
      "volume": 0
     },
     {
-     "name": "Sam Leavitt",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
+     "name": "Patrick Ngongba II",
+     "price": 3.0,
+     "last": 10.0,
+     "bid": 1.0,
      "ask": 5.0,
-     "volume": 0
+     "volume": 281
     },
     {
-     "name": "Nico Iamaleava",
+     "name": "Colben Landrew",
+     "price": 3.0,
+     "last": 30.0,
+     "bid": 1.0,
+     "ask": 5.0,
+     "volume": 845
+    },
+    {
+     "name": "Baba Oladotun",
+     "price": 2.0,
+     "last": 6.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 193
+    },
+    {
+     "name": "Amari Allen",
      "price": 2.0,
      "last": 0.0,
      "bid": 0.0,
@@ -229,7 +99,7 @@
      "volume": 0
     },
     {
-     "name": "Julian Sayin",
+     "name": "Dylan Mingo",
      "price": 2.0,
      "last": 0.0,
      "bid": 0.0,
@@ -237,105 +107,451 @@
      "volume": 0
     },
     {
-     "name": "Drake Lindsey",
+     "name": "Hugo Yimga-Moukouri",
      "price": 2.0,
-     "last": 0.0,
+     "last": 4.0,
      "bid": 0.0,
      "ask": 4.0,
-     "volume": 0
+     "volume": 109
     },
     {
-     "name": "Josh Hoover",
-     "price": 2.0,
-     "last": 0.0,
+     "name": "Cameron Williams",
+     "price": 1.0,
+     "last": 1.0,
      "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
+     "ask": 2.0,
+     "volume": 1454
     },
     {
-     "name": "Katin Houser",
-     "price": 2.0,
-     "last": 0.0,
+     "name": "Brandon McCoy",
+     "price": 1.0,
+     "last": 1.0,
      "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
+     "ask": 2.0,
+     "volume": 81
     }
    ]
   },
   {
    "league": "nfl",
-   "series": "KXNFLDRAFTQB",
-   "event": "KXNFLDRAFTQB-27P3",
-   "title": "Pro Football 3rd Quarterback Drafted in 2027",
-   "sub": "3rd QB 2027",
-   "url": "https://kalshi.com/markets/kxnfldraftqb",
+   "series": "KXNFLDRAFT1ST",
+   "event": "KXNFLDRAFT1ST-27",
+   "title": "Team to make the 1st Overall Pick in the 2027 Pro Football Draft",
+   "sub": "2027 Pro Football Draft",
+   "url": "https://kalshi.com/markets/kxnfldraft1st",
    "outcomes": [
     {
-     "name": "Darian Mensah",
-     "price": 17.5,
-     "last": 0.0,
-     "bid": 15.0,
-     "ask": 20.0,
+     "name": "Miami",
+     "price": 40.5,
+     "last": 41.0,
+     "bid": 40.0,
+     "ask": 41.0,
+     "volume": 33789
+    },
+    {
+     "name": "Tennessee",
+     "price": 16.5,
+     "last": 22.0,
+     "bid": 11.0,
+     "ask": 22.0,
+     "volume": 12430
+    },
+    {
+     "name": "Los Angeles C",
+     "price": 16.0,
+     "last": 20.0,
+     "bid": 13.0,
+     "ask": 19.0,
+     "volume": 10904
+    },
+    {
+     "name": "New York J",
+     "price": 4.0,
+     "last": 6.0,
+     "bid": 2.0,
+     "ask": 6.0,
+     "volume": 15675
+    },
+    {
+     "name": "Arizona",
+     "price": 1.0,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 13196
+    },
+    {
+     "name": "Atlanta",
+     "price": 1.0,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 7235
+    },
+    {
+     "name": "Baltimore",
+     "price": 1.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 3246
+    },
+    {
+     "name": "Carolina",
+     "price": 1.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 6875
+    },
+    {
+     "name": "Cleveland",
+     "price": 1.0,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 7099
+    },
+    {
+     "name": "Las Vegas",
+     "price": 1.0,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 3746
+    },
+    {
+     "name": "New Orleans",
+     "price": 1.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 3161
+    },
+    {
+     "name": "Philadelphia",
+     "price": 1.0,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 4760
+    },
+    {
+     "name": "San Francisco",
+     "price": 1.0,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 2853
+    },
+    {
+     "name": "Washington",
+     "price": 1.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 3731
+    },
+    {
+     "name": "Buffalo",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 946
+    },
+    {
+     "name": "Chicago",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 14
+    },
+    {
+     "name": "Cincinnati",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 175
+    },
+    {
+     "name": "Dallas",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 3088
+    },
+    {
+     "name": "Denver",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 28
+    },
+    {
+     "name": "Detroit",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 44
+    },
+    {
+     "name": "Green Bay",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 226
+    },
+    {
+     "name": "Houston",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 2679
+    },
+    {
+     "name": "Indianapolis",
+     "price": 0.5,
+     "last": 3.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 11202
+    },
+    {
+     "name": "Jacksonville",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 187
+    },
+    {
+     "name": "Kansas City",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 1701
+    },
+    {
+     "name": "Los Angeles R",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 2848
+    },
+    {
+     "name": "Minnesota",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 1035
+    },
+    {
+     "name": "New England",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 617
+    },
+    {
+     "name": "New York G",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 5750
+    },
+    {
+     "name": "Pittsburgh",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 2489
+    },
+    {
+     "name": "Seattle",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 1742
+    },
+    {
+     "name": "Tampa Bay",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 4456
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTTOP",
+   "event": "KXNFLDRAFTTOP-27-5",
+   "title": "Pro Football Players Drafted Top 5",
+   "sub": "Top 5 2027",
+   "url": "https://kalshi.com/markets/kxnfldrafttop",
+   "outcomes": [
+    {
+     "name": "Jeremiah Smith",
+     "price": 94.5,
+     "last": 95.0,
+     "bid": 94.0,
+     "ask": 95.0,
+     "volume": 2808
+    },
+    {
+     "name": "Drew Mestemaker",
+     "price": 87.5,
+     "last": 89.0,
+     "bid": 86.0,
+     "ask": 89.0,
+     "volume": 494
+    },
+    {
+     "name": "Colin Simmons",
+     "price": 64.5,
+     "last": 67.0,
+     "bid": 62.0,
+     "ask": 67.0,
      "volume": 0
+    },
+    {
+     "name": "Leonard Moore",
+     "price": 45.5,
+     "last": 58.0,
+     "bid": 41.0,
+     "ask": 50.0,
+     "volume": 59
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 36.0,
+     "last": 18.0,
+     "bid": 9.0,
+     "ask": 63.0,
+     "volume": 679
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 32.0,
+     "last": 6.0,
+     "bid": 27.0,
+     "ask": 37.0,
+     "volume": 313
+    },
+    {
+     "name": "CJ Carr",
+     "price": 32.0,
+     "last": 36.0,
+     "bid": 28.0,
+     "ask": 36.0,
+     "volume": 372
+    },
+    {
+     "name": "Charlie Becker",
+     "price": 24.0,
+     "last": 0.0,
+     "bid": 19.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Dylan Stewart",
+     "price": 23.5,
+     "last": 19.0,
+     "bid": 19.0,
+     "ask": 28.0,
+     "volume": 247
+    },
+    {
+     "name": "Jordan Seaton",
+     "price": 14.0,
+     "last": 11.0,
+     "bid": 12.0,
+     "ask": 16.0,
+     "volume": 41
     },
     {
      "name": "Trinidad Chambliss",
-     "price": 17.5,
+     "price": 11.0,
+     "last": 1.0,
+     "bid": 7.0,
+     "ask": 15.0,
+     "volume": 746
+    },
+    {
+     "name": "Ashton Hampton",
+     "price": 11.0,
      "last": 0.0,
-     "bid": 13.0,
-     "ask": 22.0,
+     "bid": 6.0,
+     "ask": 16.0,
      "volume": 0
     },
     {
-     "name": "Arch Manning",
-     "price": 11.5,
-     "last": 0.0,
-     "bid": 9.0,
+     "name": "Chris Cole",
+     "price": 9.5,
+     "last": 13.0,
+     "bid": 5.0,
      "ask": 14.0,
+     "volume": 51
+    },
+    {
+     "name": "Arch Manning",
+     "price": 8.0,
+     "last": 6.0,
+     "bid": 6.0,
+     "ask": 10.0,
+     "volume": 14930
+    },
+    {
+     "name": "Xavier Gilliam",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 3.0,
+     "ask": 9.0,
+     "volume": 0
+    },
+    {
+     "name": "Trevor Lauck",
+     "price": 5.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Dante Moore",
-     "price": 11.5,
-     "last": 10.0,
-     "bid": 11.0,
-     "ask": 12.0,
-     "volume": 6
-    },
-    {
-     "name": "Austin Simmons",
-     "price": 10.0,
-     "last": 9.0,
-     "bid": 6.0,
-     "ask": 14.0,
-     "volume": 206
-    },
-    {
-     "name": "CJ Carr",
-     "price": 9.0,
-     "last": 13.0,
-     "bid": 5.0,
-     "ask": 13.0,
-     "volume": 50
-    },
-    {
-     "name": "Jayden Maiava",
-     "price": 8.5,
-     "last": 7.0,
-     "bid": 8.0,
-     "ask": 9.0,
-     "volume": 6
+     "price": 4.5,
+     "last": 11.0,
+     "bid": 1.0,
+     "ask": 8.0,
+     "volume": 433
     },
     {
      "name": "LaNorris Sellers",
-     "price": 7.0,
+     "price": 4.5,
      "last": 10.0,
-     "bid": 4.0,
-     "ask": 10.0,
-     "volume": 50
+     "bid": 3.0,
+     "ask": 6.0,
+     "volume": 237
     },
     {
-     "name": "Sam Leavitt",
+     "name": "Boubacar Traore",
      "price": 4.0,
      "last": 0.0,
      "bid": 1.0,
@@ -343,7 +559,15 @@
      "volume": 0
     },
     {
-     "name": "Drew Mestemaker",
+     "name": "Ellis Robinson IV",
+     "price": 4.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Jackson Harris",
      "price": 3.5,
      "last": 0.0,
      "bid": 1.0,
@@ -351,31 +575,31 @@
      "volume": 0
     },
     {
-     "name": "Josh Hoover",
-     "price": 3.0,
+     "name": "Zereoue Williams",
+     "price": 3.5,
      "last": 0.0,
      "bid": 1.0,
-     "ask": 5.0,
+     "ask": 6.0,
      "volume": 0
     },
     {
-     "name": "Nico Iamaleava",
-     "price": 2.5,
+     "name": "Nick Marsh",
+     "price": 3.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 6.0,
      "volume": 0
     },
     {
      "name": "Julian Sayin",
      "price": 2.5,
-     "last": 0.0,
+     "last": 2.0,
      "bid": 0.0,
      "ask": 5.0,
-     "volume": 0
+     "volume": 95
     },
     {
-     "name": "Drake Lindsey",
+     "name": "Cam Coleman",
      "price": 2.5,
      "last": 0.0,
      "bid": 0.0,
@@ -383,11 +607,107 @@
      "volume": 0
     },
     {
-     "name": "Katin Houser",
+     "name": "Quincy Rhodes Jr.",
      "price": 2.5,
      "last": 0.0,
      "bid": 0.0,
      "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Ryan Williams",
+     "price": 2.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 103
+    },
+    {
+     "name": "John Mateer",
+     "price": 2.5,
+     "last": 7.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 929
+    },
+    {
+     "name": "Nico Iamaleava",
+     "price": 2.5,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 104
+    },
+    {
+     "name": "Jayden Maiava",
+     "price": 2.5,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 214
+    },
+    {
+     "name": "Greg Johnson",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Jadan Baugh",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Kade Pieper",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Kelley Jones",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Bolden",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Duff",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Trevor Goosby",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "DJ Lagway",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
      "volume": 0
     }
    ]
@@ -401,66 +721,74 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
+     "name": "San Francisco",
+     "price": 49.0,
+     "last": 4.0,
+     "bid": 0.0,
+     "ask": 98.0,
+     "volume": 23
+    },
+    {
      "name": "New York J",
-     "price": 13.5,
+     "price": 7.5,
      "last": 15.0,
-     "bid": 12.0,
+     "bid": 0.0,
      "ask": 15.0,
      "volume": 0
     },
     {
      "name": "Philadelphia",
-     "price": 9.0,
+     "price": 6.0,
      "last": 0.0,
-     "bid": 6.0,
+     "bid": 0.0,
      "ask": 12.0,
      "volume": 0
     },
     {
      "name": "Baltimore",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Tampa Bay",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Las Vegas",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Cleveland",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "New Orleans",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -495,14 +823,6 @@
      "bid": 0.0,
      "ask": 5.0,
      "volume": 0
-    },
-    {
-     "name": "San Francisco",
-     "price": 2.5,
-     "last": 4.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 23
     },
     {
      "name": "Buffalo",
@@ -668,57 +988,57 @@
    "outcomes": [
     {
      "name": "New York J",
-     "price": 14.0,
+     "price": 8.5,
      "last": 0.0,
-     "bid": 11.0,
+     "bid": 0.0,
      "ask": 17.0,
      "volume": 0
     },
     {
      "name": "Baltimore",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Philadelphia",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Las Vegas",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Tampa Bay",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Cleveland",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -934,81 +1254,81 @@
    "outcomes": [
     {
      "name": "New York J",
-     "price": 12.0,
+     "price": 7.5,
      "last": 0.0,
-     "bid": 9.0,
+     "bid": 0.0,
      "ask": 15.0,
      "volume": 0
     },
     {
      "name": "Las Vegas",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Philadelphia",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Cleveland",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Baltimore",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Tampa Bay",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "Houston",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "New England",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "Washington",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -1199,259 +1519,259 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
-     "name": "New York J",
-     "price": 10.5,
+     "name": "Arizona",
+     "price": 50.0,
      "last": 0.0,
-     "bid": 7.0,
-     "ask": 14.0,
-     "volume": 0
-    },
-    {
-     "name": "Las Vegas",
-     "price": 9.5,
-     "last": 0.0,
-     "bid": 6.0,
-     "ask": 13.0,
-     "volume": 0
-    },
-    {
-     "name": "Cleveland",
-     "price": 8.5,
-     "last": 0.0,
-     "bid": 5.0,
-     "ask": 12.0,
-     "volume": 0
-    },
-    {
-     "name": "New England",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 4.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Houston",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Philadelphia",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Washington",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Baltimore",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 4.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Tampa Bay",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Carolina",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Dallas",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "New Orleans",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "New York G",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Pittsburgh",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Arizona",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Buffalo",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Carolina",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Chicago",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Cincinnati",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Dallas",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Denver",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Detroit",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Jacksonville",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Kansas City",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Los Angeles C",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Miami",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Minnesota",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "San Francisco",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Seattle",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Tennessee",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Green Bay",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Indianapolis",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Jacksonville",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Kansas City",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Los Angeles C",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Los Angeles R",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Miami",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Minnesota",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New Orleans",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Pittsburgh",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "San Francisco",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Seattle",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Tampa Bay",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Tennessee",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New York G",
+     "price": 22.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 45.0,
+     "volume": 0
+    },
+    {
+     "name": "New York J",
+     "price": 22.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 44.0,
+     "volume": 0
+    },
+    {
+     "name": "Las Vegas",
+     "price": 21.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 43.0,
+     "volume": 0
+    },
+    {
+     "name": "Cleveland",
+     "price": 21.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 42.0,
+     "volume": 0
+    },
+    {
+     "name": "New England",
+     "price": 20.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 41.0,
+     "volume": 0
+    },
+    {
+     "name": "Houston",
+     "price": 20.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 40.0,
+     "volume": 0
+    },
+    {
+     "name": "Philadelphia",
+     "price": 20.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 40.0,
+     "volume": 0
+    },
+    {
+     "name": "Washington",
+     "price": 20.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 40.0,
+     "volume": 0
+    },
+    {
+     "name": "Baltimore",
+     "price": 19.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 39.0,
      "volume": 0
     }
    ]
@@ -1465,259 +1785,259 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
-     "name": "Cleveland",
-     "price": 9.5,
-     "last": 0.0,
-     "bid": 6.0,
-     "ask": 13.0,
-     "volume": 0
-    },
-    {
-     "name": "Las Vegas",
-     "price": 9.5,
-     "last": 0.0,
-     "bid": 6.0,
-     "ask": 13.0,
-     "volume": 0
-    },
-    {
-     "name": "New York J",
-     "price": 9.5,
-     "last": 0.0,
-     "bid": 6.0,
-     "ask": 13.0,
-     "volume": 0
-    },
-    {
-     "name": "New England",
-     "price": 8.5,
-     "last": 0.0,
-     "bid": 5.0,
-     "ask": 12.0,
-     "volume": 0
-    },
-    {
-     "name": "Houston",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 4.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Washington",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 4.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Philadelphia",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "Baltimore",
-     "price": 4.0,
+     "name": "Arizona",
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Tampa Bay",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 3.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 7.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
-     "name": "Dallas",
-     "price": 3.5,
+     "name": "Baltimore",
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Pittsburgh",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Carolina",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "New Orleans",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "New York G",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Seattle",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Arizona",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Buffalo",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Carolina",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Chicago",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Cincinnati",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Dallas",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Denver",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Detroit",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Jacksonville",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Kansas City",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Los Angeles C",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Miami",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Minnesota",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "San Francisco",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Tennessee",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Green Bay",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Indianapolis",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Jacksonville",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Kansas City",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Los Angeles C",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Los Angeles R",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Miami",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Minnesota",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New Orleans",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New York G",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Pittsburgh",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "San Francisco",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Seattle",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Tampa Bay",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Tennessee",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Cleveland",
+     "price": 21.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 43.0,
+     "volume": 0
+    },
+    {
+     "name": "Las Vegas",
+     "price": 21.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 43.0,
+     "volume": 0
+    },
+    {
+     "name": "New York J",
+     "price": 21.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 43.0,
+     "volume": 0
+    },
+    {
+     "name": "New England",
+     "price": 21.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 42.0,
+     "volume": 0
+    },
+    {
+     "name": "Houston",
+     "price": 20.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 41.0,
+     "volume": 0
+    },
+    {
+     "name": "Washington",
+     "price": 20.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 41.0,
+     "volume": 0
+    },
+    {
+     "name": "Philadelphia",
+     "price": 19.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 39.0,
      "volume": 0
     }
    ]
@@ -1732,57 +2052,57 @@
    "outcomes": [
     {
      "name": "Cleveland",
-     "price": 9.0,
+     "price": 6.0,
      "last": 0.0,
-     "bid": 6.0,
+     "bid": 0.0,
      "ask": 12.0,
      "volume": 0
     },
     {
      "name": "New England",
-     "price": 9.0,
+     "price": 6.0,
      "last": 0.0,
-     "bid": 6.0,
+     "bid": 0.0,
      "ask": 12.0,
      "volume": 0
     },
     {
      "name": "Las Vegas",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "New York J",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Washington",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Houston",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Philadelphia",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -1998,65 +2318,65 @@
    "outcomes": [
     {
      "name": "Cleveland",
-     "price": 10.0,
+     "price": 6.5,
      "last": 0.0,
-     "bid": 7.0,
+     "bid": 0.0,
      "ask": 13.0,
      "volume": 0
     },
     {
      "name": "Washington",
-     "price": 10.0,
+     "price": 6.5,
      "last": 0.0,
-     "bid": 7.0,
+     "bid": 0.0,
      "ask": 13.0,
      "volume": 0
     },
     {
      "name": "Dallas",
-     "price": 9.0,
+     "price": 6.0,
      "last": 0.0,
-     "bid": 6.0,
+     "bid": 0.0,
      "ask": 12.0,
      "volume": 0
     },
     {
      "name": "Houston",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "New England",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Seattle",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "New York J",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "Pittsburgh",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -2264,41 +2584,41 @@
    "outcomes": [
     {
      "name": "Dallas",
-     "price": 14.0,
+     "price": 8.5,
      "last": 0.0,
-     "bid": 11.0,
+     "bid": 0.0,
      "ask": 17.0,
      "volume": 0
     },
     {
      "name": "Cleveland",
-     "price": 13.0,
+     "price": 8.0,
      "last": 0.0,
-     "bid": 10.0,
+     "bid": 0.0,
      "ask": 16.0,
      "volume": 0
     },
     {
      "name": "Seattle",
-     "price": 13.0,
+     "price": 8.0,
      "last": 0.0,
-     "bid": 10.0,
+     "bid": 0.0,
      "ask": 16.0,
      "volume": 0
     },
     {
      "name": "Washington",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "New York G",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -2530,33 +2850,33 @@
    "outcomes": [
     {
      "name": "Dallas",
-     "price": 19.5,
+     "price": 26.5,
      "last": 19.0,
-     "bid": 16.0,
-     "ask": 23.0,
+     "bid": 0.0,
+     "ask": 53.0,
      "volume": 24
     },
     {
      "name": "Seattle",
-     "price": 15.0,
+     "price": 9.0,
      "last": 0.0,
-     "bid": 12.0,
+     "bid": 0.0,
      "ask": 18.0,
      "volume": 0
     },
     {
      "name": "Cleveland",
-     "price": 13.0,
+     "price": 8.0,
      "last": 0.0,
-     "bid": 10.0,
+     "bid": 0.0,
      "ask": 16.0,
      "volume": 0
     },
     {
      "name": "Detroit",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
@@ -2796,41 +3116,41 @@
    "outcomes": [
     {
      "name": "Carolina",
-     "price": 20.0,
+     "price": 11.5,
      "last": 0.0,
-     "bid": 17.0,
+     "bid": 0.0,
      "ask": 23.0,
      "volume": 0
     },
     {
      "name": "New England",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Cleveland",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Houston",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Pittsburgh",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
@@ -3062,19 +3382,27 @@
    "outcomes": [
     {
      "name": "Tennessee",
-     "price": 25.5,
+     "price": 29.0,
      "last": 16.0,
-     "bid": 22.0,
-     "ask": 29.0,
+     "bid": 0.0,
+     "ask": 58.0,
      "volume": 1394
     },
     {
      "name": "Miami",
-     "price": 22.5,
+     "price": 12.5,
      "last": 11.0,
-     "bid": 22.0,
+     "bid": 2.0,
      "ask": 23.0,
      "volume": 0
+    },
+    {
+     "name": "New York J",
+     "price": 11.0,
+     "last": 12.0,
+     "bid": 5.0,
+     "ask": 17.0,
+     "volume": 139
     },
     {
      "name": "Los Angeles C",
@@ -3083,14 +3411,6 @@
      "bid": 3.0,
      "ask": 17.0,
      "volume": 16
-    },
-    {
-     "name": "New York J",
-     "price": 8.0,
-     "last": 12.0,
-     "bid": 5.0,
-     "ask": 11.0,
-     "volume": 139
     },
     {
      "name": "Arizona",
@@ -3327,259 +3647,259 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
-     "name": "Pittsburgh",
-     "price": 11.5,
-     "last": 0.0,
-     "bid": 8.0,
-     "ask": 15.0,
-     "volume": 0
-    },
-    {
-     "name": "Carolina",
-     "price": 10.5,
-     "last": 0.0,
-     "bid": 7.0,
-     "ask": 14.0,
-     "volume": 0
-    },
-    {
-     "name": "New England",
-     "price": 8.5,
-     "last": 0.0,
-     "bid": 5.0,
-     "ask": 12.0,
-     "volume": 0
-    },
-    {
-     "name": "New York G",
-     "price": 8.5,
-     "last": 0.0,
-     "bid": 5.0,
-     "ask": 12.0,
-     "volume": 0
-    },
-    {
-     "name": "Cleveland",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 4.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Houston",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Washington",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Jacksonville",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Las Vegas",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Cincinnati",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Dallas",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Denver",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Detroit",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Kansas City",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Minnesota",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "New York J",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Seattle",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
      "name": "Arizona",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Baltimore",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Buffalo",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Chicago",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
-     "name": "Los Angeles C",
-     "price": 2.5,
+     "name": "Cincinnati",
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
-     "name": "Miami",
-     "price": 2.5,
+     "name": "Dallas",
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
-     "name": "New Orleans",
-     "price": 2.5,
+     "name": "Denver",
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
-     "name": "Philadelphia",
-     "price": 2.5,
+     "name": "Detroit",
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "San Francisco",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Tampa Bay",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Tennessee",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Green Bay",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Indianapolis",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Jacksonville",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Kansas City",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Las Vegas",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Los Angeles C",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Los Angeles R",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Miami",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Minnesota",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New Orleans",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New York J",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Philadelphia",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "San Francisco",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Seattle",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Tampa Bay",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Tennessee",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Washington",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Pittsburgh",
+     "price": 22.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 45.0,
+     "volume": 0
+    },
+    {
+     "name": "Carolina",
+     "price": 22.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 44.0,
+     "volume": 0
+    },
+    {
+     "name": "New England",
+     "price": 21.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 42.0,
+     "volume": 0
+    },
+    {
+     "name": "New York G",
+     "price": 21.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 42.0,
+     "volume": 0
+    },
+    {
+     "name": "Cleveland",
+     "price": 20.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 41.0,
+     "volume": 0
+    },
+    {
+     "name": "Houston",
+     "price": 20.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 40.0,
      "volume": 0
     }
    ]
@@ -3593,50 +3913,50 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
-     "name": "Pittsburgh",
-     "price": 10.0,
-     "last": 0.0,
-     "bid": 7.0,
-     "ask": 13.0,
-     "volume": 0
-    },
-    {
-     "name": "New York G",
-     "price": 9.5,
-     "last": 11.0,
-     "bid": 6.0,
-     "ask": 13.0,
-     "volume": 0
-    },
-    {
      "name": "Carolina",
-     "price": 7.0,
+     "price": 22.0,
      "last": 10.0,
      "bid": 4.0,
-     "ask": 10.0,
+     "ask": 40.0,
      "volume": 10
     },
     {
-     "name": "Cleveland",
-     "price": 6.0,
+     "name": "New York G",
+     "price": 21.5,
+     "last": 11.0,
+     "bid": 0.0,
+     "ask": 43.0,
+     "volume": 0
+    },
+    {
+     "name": "Pittsburgh",
+     "price": 6.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
+     "ask": 13.0,
+     "volume": 0
+    },
+    {
+     "name": "Cleveland",
+     "price": 4.5,
+     "last": 0.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Detroit",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "Jacksonville",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -3859,259 +4179,259 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
-     "name": "Denver",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 4.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Detroit",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 4.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "New York G",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 4.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Cincinnati",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Jacksonville",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Kansas City",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Minnesota",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Pittsburgh",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Cleveland",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "Seattle",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Carolina",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Chicago",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Dallas",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "New England",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "New York J",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Washington",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
      "name": "Arizona",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Baltimore",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Buffalo",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
-     "name": "Houston",
-     "price": 2.5,
+     "name": "Carolina",
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
-     "name": "Las Vegas",
-     "price": 2.5,
+     "name": "Chicago",
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
-     "name": "Los Angeles C",
-     "price": 2.5,
+     "name": "Dallas",
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Miami",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "New Orleans",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Philadelphia",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "San Francisco",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Tampa Bay",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Tennessee",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Green Bay",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Houston",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Indianapolis",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Las Vegas",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Los Angeles C",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Los Angeles R",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Miami",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New England",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New Orleans",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New York J",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Philadelphia",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "San Francisco",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Seattle",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Tampa Bay",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Tennessee",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Washington",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Denver",
+     "price": 20.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 41.0,
+     "volume": 0
+    },
+    {
+     "name": "Detroit",
+     "price": 20.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 41.0,
+     "volume": 0
+    },
+    {
+     "name": "New York G",
+     "price": 20.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 41.0,
+     "volume": 0
+    },
+    {
+     "name": "Cincinnati",
+     "price": 20.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 40.0,
+     "volume": 0
+    },
+    {
+     "name": "Jacksonville",
+     "price": 20.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 40.0,
+     "volume": 0
+    },
+    {
+     "name": "Kansas City",
+     "price": 20.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 40.0,
+     "volume": 0
+    },
+    {
+     "name": "Minnesota",
+     "price": 20.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 40.0,
+     "volume": 0
+    },
+    {
+     "name": "Pittsburgh",
+     "price": 20.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 40.0,
+     "volume": 0
+    },
+    {
+     "name": "Cleveland",
+     "price": 19.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 39.0,
      "volume": 0
     }
    ]
@@ -4125,58 +4445,58 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
+     "name": "Detroit",
+     "price": 23.5,
+     "last": 11.0,
+     "bid": 5.0,
+     "ask": 42.0,
+     "volume": 44
+    },
+    {
      "name": "Denver",
-     "price": 10.0,
+     "price": 6.5,
      "last": 0.0,
-     "bid": 7.0,
+     "bid": 0.0,
      "ask": 13.0,
      "volume": 0
     },
     {
-     "name": "Detroit",
-     "price": 8.5,
-     "last": 11.0,
-     "bid": 5.0,
-     "ask": 12.0,
-     "volume": 44
-    },
-    {
      "name": "Kansas City",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Minnesota",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Cincinnati",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Jacksonville",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Chicago",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -4391,259 +4711,259 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
-     "name": "Chicago",
-     "price": 13.5,
-     "last": 0.0,
-     "bid": 10.0,
-     "ask": 17.0,
-     "volume": 0
-    },
-    {
-     "name": "Minnesota",
-     "price": 11.5,
-     "last": 0.0,
-     "bid": 8.0,
-     "ask": 15.0,
-     "volume": 0
-    },
-    {
-     "name": "Denver",
-     "price": 9.5,
-     "last": 0.0,
-     "bid": 6.0,
-     "ask": 13.0,
-     "volume": 0
-    },
-    {
-     "name": "Kansas City",
-     "price": 8.5,
-     "last": 0.0,
-     "bid": 5.0,
-     "ask": 12.0,
-     "volume": 0
-    },
-    {
-     "name": "Detroit",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 4.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Cincinnati",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Jacksonville",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "San Francisco",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Buffalo",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Cleveland",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "New York G",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "New York J",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Seattle",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
      "name": "Arizona",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Baltimore",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Buffalo",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Carolina",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Cleveland",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Dallas",
-     "price": 2.5,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Houston",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Las Vegas",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Los Angeles C",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Miami",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "New England",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "New Orleans",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Philadelphia",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Pittsburgh",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Tampa Bay",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Tennessee",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Washington",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Green Bay",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Houston",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Indianapolis",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Las Vegas",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Los Angeles C",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Los Angeles R",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Miami",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New England",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New Orleans",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New York G",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New York J",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Philadelphia",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Pittsburgh",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "San Francisco",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Seattle",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Tampa Bay",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Tennessee",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Washington",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Chicago",
+     "price": 23.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 47.0,
+     "volume": 0
+    },
+    {
+     "name": "Minnesota",
+     "price": 22.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 45.0,
+     "volume": 0
+    },
+    {
+     "name": "Denver",
+     "price": 21.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 43.0,
+     "volume": 0
+    },
+    {
+     "name": "Kansas City",
+     "price": 21.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 42.0,
+     "volume": 0
+    },
+    {
+     "name": "Detroit",
+     "price": 20.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 41.0,
+     "volume": 0
+    },
+    {
+     "name": "Cincinnati",
+     "price": 20.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 40.0,
+     "volume": 0
+    },
+    {
+     "name": "Jacksonville",
+     "price": 19.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 39.0,
      "volume": 0
     }
    ]
@@ -4658,49 +4978,49 @@
    "outcomes": [
     {
      "name": "Carolina",
-     "price": 11.0,
+     "price": 7.0,
      "last": 0.0,
-     "bid": 8.0,
+     "bid": 0.0,
      "ask": 14.0,
      "volume": 0
     },
     {
      "name": "Cleveland",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "New York G",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Pittsburgh",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Houston",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "Jacksonville",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -4924,65 +5244,65 @@
    "outcomes": [
     {
      "name": "Cincinnati",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Jacksonville",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Denver",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Detroit",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Kansas City",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Minnesota",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Cleveland",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "New York G",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -5190,73 +5510,73 @@
    "outcomes": [
     {
      "name": "Cincinnati",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Kansas City",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Denver",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Jacksonville",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Kansas City",
-     "price": 7.0,
-     "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Buffalo",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Chicago",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Detroit",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Minnesota",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "San Francisco",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -5456,46 +5776,54 @@
    "outcomes": [
     {
      "name": "San Francisco",
-     "price": 17.0,
+     "price": 10.0,
      "last": 0.0,
-     "bid": 14.0,
+     "bid": 0.0,
      "ask": 20.0,
      "volume": 0
     },
     {
      "name": "Buffalo",
-     "price": 15.0,
+     "price": 9.0,
      "last": 0.0,
-     "bid": 12.0,
+     "bid": 0.0,
      "ask": 18.0,
      "volume": 0
     },
     {
      "name": "Chicago",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Denver",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Kansas City",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "Cincinnati",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Detroit",
      "price": 3.5,
      "last": 0.0,
      "bid": 0.0,
@@ -5512,14 +5840,6 @@
     },
     {
      "name": "Cleveland",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Detroit",
      "price": 3.0,
      "last": 0.0,
      "bid": 0.0,
@@ -5721,259 +6041,259 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
-     "name": "Jacksonville",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 4.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Cincinnati",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Kansas City",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Carolina",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "Cleveland",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "Denver",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "Detroit",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "Minnesota",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "Buffalo",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Chicago",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "New York G",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Houston",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Pittsburgh",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "San Francisco",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Seattle",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Dallas",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "New England",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "New York J",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
      "name": "Washington",
-     "price": 3.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 6.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Arizona",
-     "price": 2.5,
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 29.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 2.5,
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 29.0,
      "volume": 0
     },
     {
      "name": "Baltimore",
-     "price": 2.5,
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 29.0,
      "volume": 0
     },
     {
-     "name": "Las Vegas",
-     "price": 2.5,
+     "name": "Buffalo",
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 29.0,
      "volume": 0
     },
     {
-     "name": "Los Angeles C",
-     "price": 2.5,
+     "name": "Carolina",
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 29.0,
      "volume": 0
     },
     {
-     "name": "Miami",
-     "price": 2.5,
+     "name": "Chicago",
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 29.0,
      "volume": 0
     },
     {
-     "name": "New Orleans",
-     "price": 2.5,
+     "name": "Cincinnati",
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 29.0,
      "volume": 0
     },
     {
-     "name": "Philadelphia",
-     "price": 2.5,
+     "name": "Cleveland",
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 29.0,
      "volume": 0
     },
     {
-     "name": "Tampa Bay",
-     "price": 2.5,
+     "name": "Dallas",
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 29.0,
      "volume": 0
     },
     {
-     "name": "Tennessee",
-     "price": 2.5,
+     "name": "Denver",
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Detroit",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
      "volume": 0
     },
     {
      "name": "Green Bay",
-     "price": 2.0,
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Houston",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
      "volume": 0
     },
     {
      "name": "Indianapolis",
-     "price": 2.0,
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Jacksonville",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Kansas City",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Las Vegas",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Los Angeles C",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
      "volume": 0
     },
     {
      "name": "Los Angeles R",
-     "price": 2.0,
+     "price": 14.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Miami",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Minnesota",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "New England",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "New Orleans",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "New York G",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "New York J",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Philadelphia",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Pittsburgh",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "San Francisco",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Seattle",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Tampa Bay",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Tennessee",
+     "price": 14.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 29.0,
      "volume": 0
     }
    ]
@@ -5987,52 +6307,68 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
+     "name": "Philadelphia",
+     "price": 37.5,
+     "last": 9.0,
+     "bid": 0.0,
+     "ask": 75.0,
+     "volume": 501
+    },
+    {
      "name": "Los Angeles C",
-     "price": 23.5,
+     "price": 29.0,
      "last": 18.0,
-     "bid": 20.0,
-     "ask": 27.0,
+     "bid": 1.0,
+     "ask": 57.0,
      "volume": 287
     },
     {
+     "name": "Tennessee",
+     "price": 28.5,
+     "last": 15.0,
+     "bid": 10.0,
+     "ask": 47.0,
+     "volume": 7
+    },
+    {
      "name": "Miami",
-     "price": 16.0,
+     "price": 9.5,
      "last": 0.0,
-     "bid": 13.0,
+     "bid": 0.0,
      "ask": 19.0,
      "volume": 0
     },
     {
      "name": "New York J",
-     "price": 14.0,
+     "price": 8.5,
      "last": 0.0,
-     "bid": 11.0,
+     "bid": 0.0,
      "ask": 17.0,
      "volume": 0
     },
     {
-     "name": "Tennessee",
-     "price": 13.5,
-     "last": 15.0,
-     "bid": 10.0,
-     "ask": 17.0,
-     "volume": 7
-    },
-    {
      "name": "Arizona",
-     "price": 9.0,
+     "price": 6.0,
      "last": 4.0,
-     "bid": 6.0,
+     "bid": 0.0,
      "ask": 12.0,
      "volume": 287
     },
     {
      "name": "New Orleans",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
+    },
+    {
+     "name": "Indianapolis",
+     "price": 3.0,
+     "last": 4.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 200
     },
     {
      "name": "Atlanta",
@@ -6065,22 +6401,6 @@
      "bid": 0.0,
      "ask": 4.0,
      "volume": 0
-    },
-    {
-     "name": "Indianapolis",
-     "price": 2.0,
-     "last": 4.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 200
-    },
-    {
-     "name": "Philadelphia",
-     "price": 2.0,
-     "last": 9.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 501
     },
     {
      "name": "Buffalo",
@@ -6253,66 +6573,74 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
+     "name": "Los Angeles C",
+     "price": 14.5,
+     "last": 5.0,
+     "bid": 0.0,
+     "ask": 29.0,
+     "volume": 62
+    },
+    {
      "name": "Buffalo",
-     "price": 13.0,
+     "price": 8.0,
      "last": 0.0,
-     "bid": 10.0,
+     "bid": 0.0,
      "ask": 16.0,
      "volume": 0
     },
     {
      "name": "San Francisco",
-     "price": 12.0,
+     "price": 7.5,
      "last": 0.0,
-     "bid": 9.0,
+     "bid": 0.0,
      "ask": 15.0,
      "volume": 0
     },
     {
      "name": "Chicago",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Kansas City",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Cincinnati",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "Denver",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "Jacksonville",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "Minnesota",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -6331,14 +6659,6 @@
      "bid": 0.0,
      "ask": 6.0,
      "volume": 0
-    },
-    {
-     "name": "Los Angeles C",
-     "price": 2.5,
-     "last": 5.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 62
     },
     {
      "name": "New York J",
@@ -6520,49 +6840,49 @@
    "outcomes": [
     {
      "name": "Buffalo",
-     "price": 10.0,
+     "price": 6.5,
      "last": 0.0,
-     "bid": 7.0,
+     "bid": 0.0,
      "ask": 13.0,
      "volume": 0
     },
     {
      "name": "San Francisco",
-     "price": 10.0,
+     "price": 6.5,
      "last": 0.0,
-     "bid": 7.0,
+     "bid": 0.0,
      "ask": 13.0,
      "volume": 0
     },
     {
      "name": "Chicago",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Cincinnati",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Jacksonville",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Kansas City",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
@@ -6786,50 +7106,42 @@
    "outcomes": [
     {
      "name": "San Francisco",
-     "price": 13.0,
+     "price": 8.0,
      "last": 17.0,
-     "bid": 10.0,
+     "bid": 0.0,
      "ask": 16.0,
      "volume": 22
     },
     {
      "name": "Buffalo",
-     "price": 11.0,
+     "price": 7.0,
      "last": 14.0,
-     "bid": 8.0,
+     "bid": 0.0,
      "ask": 14.0,
      "volume": 153
     },
     {
      "name": "Chicago",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Cincinnati",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
     {
      "name": "Jacksonville",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Kansas City",
-     "price": 5.0,
-     "last": 7.0,
-     "bid": 3.0,
-     "ask": 7.0,
      "volume": 0
     },
     {
@@ -6844,6 +7156,14 @@
      "name": "Detroit",
      "price": 3.5,
      "last": 0.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Kansas City",
+     "price": 3.5,
+     "last": 7.0,
      "bid": 0.0,
      "ask": 7.0,
      "volume": 0
@@ -7051,259 +7371,259 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
-     "name": "New York J",
-     "price": 22.5,
-     "last": 0.0,
-     "bid": 19.0,
-     "ask": 26.0,
-     "volume": 0
-    },
-    {
-     "name": "Arizona",
-     "price": 17.5,
-     "last": 0.0,
-     "bid": 14.0,
-     "ask": 21.0,
-     "volume": 0
-    },
-    {
-     "name": "Los Angeles C",
-     "price": 11.5,
-     "last": 0.0,
-     "bid": 8.0,
-     "ask": 15.0,
-     "volume": 0
-    },
-    {
-     "name": "New Orleans",
-     "price": 10.5,
-     "last": 0.0,
-     "bid": 7.0,
-     "ask": 14.0,
-     "volume": 0
-    },
-    {
-     "name": "Miami",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Tennessee",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Atlanta",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "Tampa Bay",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
      "name": "Baltimore",
-     "price": 3.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Philadelphia",
-     "price": 3.0,
-     "last": 6.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 23
-    },
-    {
-     "name": "Cleveland",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Buffalo",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Carolina",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Chicago",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Cincinnati",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Cleveland",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Dallas",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Denver",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Detroit",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Green Bay",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Houston",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Indianapolis",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Jacksonville",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Kansas City",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Las Vegas",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Los Angeles R",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Minnesota",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "New England",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "New York G",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
+     "name": "Philadelphia",
+     "price": 50.0,
+     "last": 6.0,
+     "bid": 0.0,
+     "ask": 100.0,
+     "volume": 23
+    },
+    {
      "name": "Pittsburgh",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "San Francisco",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Seattle",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "Tampa Bay",
+     "price": 50.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 100.0,
      "volume": 0
     },
     {
      "name": "Washington",
-     "price": 2.0,
+     "price": 50.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 100.0,
+     "volume": 0
+    },
+    {
+     "name": "New York J",
+     "price": 28.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 56.0,
+     "volume": 0
+    },
+    {
+     "name": "Arizona",
+     "price": 25.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 51.0,
+     "volume": 0
+    },
+    {
+     "name": "Los Angeles C",
+     "price": 22.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 45.0,
+     "volume": 0
+    },
+    {
+     "name": "New Orleans",
+     "price": 22.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 44.0,
+     "volume": 0
+    },
+    {
+     "name": "Miami",
+     "price": 20.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 40.0,
+     "volume": 0
+    },
+    {
+     "name": "Tennessee",
+     "price": 20.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 40.0,
+     "volume": 0
+    },
+    {
+     "name": "Atlanta",
+     "price": 19.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 39.0,
      "volume": 0
     }
    ]
@@ -7318,57 +7638,57 @@
    "outcomes": [
     {
      "name": "New York J",
-     "price": 22.0,
+     "price": 12.5,
      "last": 0.0,
-     "bid": 19.0,
+     "bid": 0.0,
      "ask": 25.0,
      "volume": 0
     },
     {
      "name": "Arizona",
-     "price": 16.0,
+     "price": 9.5,
      "last": 0.0,
-     "bid": 13.0,
+     "bid": 0.0,
      "ask": 19.0,
      "volume": 0
     },
     {
      "name": "New Orleans",
-     "price": 12.0,
+     "price": 7.5,
      "last": 0.0,
-     "bid": 9.0,
+     "bid": 0.0,
      "ask": 15.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Los Angeles C",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Tampa Bay",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
     {
      "name": "Baltimore",
-     "price": 5.0,
+     "price": 4.0,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 0.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -7584,57 +7904,57 @@
    "outcomes": [
     {
      "name": "New York J",
-     "price": 17.0,
+     "price": 10.0,
      "last": 0.0,
-     "bid": 14.0,
+     "bid": 0.0,
      "ask": 20.0,
      "volume": 0
     },
     {
      "name": "Arizona",
-     "price": 11.0,
+     "price": 7.0,
      "last": 0.0,
-     "bid": 8.0,
+     "bid": 0.0,
      "ask": 14.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 9.0,
+     "price": 6.0,
      "last": 0.0,
-     "bid": 6.0,
+     "bid": 0.0,
      "ask": 12.0,
      "volume": 0
     },
     {
-     "name": "New Orleans",
-     "price": 8.5,
-     "last": 9.0,
-     "bid": 8.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
      "name": "Baltimore",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Tampa Bay",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
+     "name": "New Orleans",
+     "price": 4.5,
+     "last": 9.0,
+     "bid": 0.0,
+     "ask": 9.0,
+     "volume": 0
+    },
+    {
      "name": "Philadelphia",
-     "price": 5.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 2.0,
+     "bid": 1.0,
      "ask": 8.0,
      "volume": 0
     },
@@ -7849,59 +8169,59 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
+     "name": "Arizona",
+     "price": 21.5,
+     "last": 10.0,
+     "bid": 0.0,
+     "ask": 43.0,
+     "volume": 30
+    },
+    {
      "name": "New York J",
-     "price": 16.0,
+     "price": 9.5,
      "last": 0.0,
-     "bid": 13.0,
+     "bid": 0.0,
      "ask": 19.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 10.0,
+     "price": 6.5,
      "last": 0.0,
-     "bid": 7.0,
+     "bid": 0.0,
      "ask": 13.0,
      "volume": 0
     },
     {
-     "name": "Arizona",
-     "price": 9.5,
-     "last": 10.0,
-     "bid": 6.0,
-     "ask": 13.0,
-     "volume": 30
-    },
-    {
      "name": "Baltimore",
-     "price": 9.0,
+     "price": 6.0,
      "last": 0.0,
-     "bid": 6.0,
+     "bid": 0.0,
      "ask": 12.0,
      "volume": 0
     },
     {
      "name": "New Orleans",
-     "price": 9.0,
+     "price": 6.0,
      "last": 0.0,
-     "bid": 6.0,
+     "bid": 0.0,
      "ask": 12.0,
      "volume": 0
     },
     {
-     "name": "Tampa Bay",
-     "price": 7.0,
+     "name": "Philadelphia",
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
-     "ask": 10.0,
+     "bid": 1.0,
+     "ask": 9.0,
      "volume": 0
     },
     {
-     "name": "Philadelphia",
-     "price": 6.0,
+     "name": "Tampa Bay",
+     "price": 5.0,
      "last": 0.0,
-     "bid": 3.0,
-     "ask": 9.0,
+     "bid": 0.0,
+     "ask": 10.0,
      "volume": 0
     },
     {
@@ -8116,57 +8436,57 @@
    "outcomes": [
     {
      "name": "New York J",
-     "price": 16.0,
+     "price": 9.5,
      "last": 0.0,
-     "bid": 13.0,
+     "bid": 0.0,
      "ask": 19.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 9.0,
+     "price": 6.0,
      "last": 0.0,
-     "bid": 6.0,
+     "bid": 0.0,
      "ask": 12.0,
      "volume": 0
     },
     {
      "name": "Baltimore",
-     "price": 9.0,
+     "price": 6.0,
      "last": 0.0,
-     "bid": 6.0,
+     "bid": 0.0,
      "ask": 12.0,
      "volume": 0
     },
     {
      "name": "New Orleans",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Tampa Bay",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Philadelphia",
-     "price": 7.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 4.0,
+     "bid": 0.0,
      "ask": 10.0,
      "volume": 0
     },
     {
      "name": "Arizona",
-     "price": 6.0,
+     "price": 4.5,
      "last": 0.0,
-     "bid": 3.0,
+     "bid": 0.0,
      "ask": 9.0,
      "volume": 0
     },
@@ -8381,1077 +8701,95 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
+     "name": "Las Vegas",
+     "price": 21.0,
+     "last": 12.0,
+     "bid": 3.0,
+     "ask": 39.0,
+     "volume": 79
+    },
+    {
      "name": "New York J",
-     "price": 16.0,
+     "price": 9.5,
      "last": 19.0,
-     "bid": 13.0,
+     "bid": 0.0,
      "ask": 19.0,
      "volume": 0
     },
     {
      "name": "Philadelphia",
-     "price": 9.0,
+     "price": 6.0,
      "last": 0.0,
-     "bid": 6.0,
+     "bid": 0.0,
      "ask": 12.0,
      "volume": 0
     },
     {
      "name": "Atlanta",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "Baltimore",
-     "price": 8.0,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 5.0,
+     "bid": 0.0,
      "ask": 11.0,
      "volume": 0
     },
     {
      "name": "New Orleans",
-     "price": 7.0,
-     "last": 0.0,
-     "bid": 4.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Tampa Bay",
-     "price": 7.0,
-     "last": 0.0,
-     "bid": 4.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Las Vegas",
-     "price": 6.0,
-     "last": 12.0,
-     "bid": 3.0,
-     "ask": 9.0,
-     "volume": 79
-    },
-    {
-     "name": "Arizona",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Cleveland",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Houston",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Washington",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Carolina",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Chicago",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "Dallas",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Los Angeles C",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Miami",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "New England",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Pittsburgh",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Seattle",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Tennessee",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Buffalo",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "Cincinnati",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "Denver",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "Detroit",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "Green Bay",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "Indianapolis",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "Jacksonville",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "Kansas City",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "Los Angeles R",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "Minnesota",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "New York G",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "San Francisco",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNCAAFDRAFTDECLARE",
-   "event": "KXNCAAFDRAFTDECLARE-2027DMES",
-   "title": "Will Drew Mestemaker declare for the 2027 Pro Football Draft?",
-   "sub": "Drew Mestemaker (2027)",
-   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
-   "outcomes": [
-    {
-     "name": "Drew Mestemaker to declare for the Pro Football Draft",
-     "price": 74.0,
-     "last": 70.0,
-     "bid": 71.0,
-     "ask": 77.0,
-     "volume": 2890
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNCAAFDRAFTDECLARE",
-   "event": "KXNCAAFDRAFTDECLARE-27AMAN",
-   "title": "Will Arch Manning declare for the 2027 Pro Football Draft?",
-   "sub": "Arch Manning (2027)",
-   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
-   "outcomes": [
-    {
-     "name": "Arch Manning to declare for the Pro Football Draft",
-     "price": 40.0,
-     "last": 39.0,
-     "bid": 37.0,
-     "ask": 43.0,
-     "volume": 3823
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNCAAFDRAFTDECLARE",
-   "event": "KXNCAAFDRAFTDECLARE-27ASIM",
-   "title": "Will Austin Simmons declare for the 2027 Pro Football Draft?",
-   "sub": "Austin Simmons (2027)",
-   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
-   "outcomes": [
-    {
-     "name": "Austin Simmons to declare for the Pro Football Draft",
-     "price": 56.0,
-     "last": 54.0,
-     "bid": 51.0,
-     "ask": 61.0,
-     "volume": 305
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNCAAFDRAFTDECLARE",
-   "event": "KXNCAAFDRAFTDECLARE-27CCAR",
-   "title": "Will CJ Carr declare for the 2027 Pro Football Draft?",
-   "sub": "CJ Carr (2027)",
-   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
-   "outcomes": [
-    {
-     "name": "CJ Carr to declare for the Pro Football Draft",
-     "price": 59.5,
-     "last": 61.0,
-     "bid": 58.0,
-     "ask": 61.0,
-     "volume": 1637
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNCAAFDRAFTDECLARE",
-   "event": "KXNCAAFDRAFTDECLARE-27DMEN",
-   "title": "Will Darian Mensah declare for the 2027 Pro Football Draft?",
-   "sub": "Darian Mensah (2027)",
-   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
-   "outcomes": [
-    {
-     "name": "Darian Mensah to declare for the Pro Football Draft",
-     "price": 84.0,
-     "last": 80.0,
-     "bid": 81.0,
-     "ask": 87.0,
-     "volume": 189
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNCAAFDRAFTDECLARE",
-   "event": "KXNCAAFDRAFTDECLARE-27DMOO",
-   "title": "Will Dante Moore declare for the 2027 Pro Football Draft?",
-   "sub": "Dante Moore (2027)",
-   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
-   "outcomes": [
-    {
-     "name": "Dante Moore to declare for the Pro Football Draft",
-     "price": 36.5,
-     "last": 38.0,
-     "bid": 34.0,
-     "ask": 39.0,
-     "volume": 1751
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNCAAFDRAFTDECLARE",
-   "event": "KXNCAAFDRAFTDECLARE-27JBAU",
-   "title": "Will Jadan Baugh declare for the 2027 Pro Football Draft?",
-   "sub": "Jadan Baugh (2027)",
-   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
-   "outcomes": [
-    {
-     "name": "Jadan Baugh to declare for the Pro Football Draft",
-     "price": 89.0,
-     "last": 85.0,
-     "bid": 85.0,
-     "ask": 93.0,
-     "volume": 156
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNCAAFDRAFTDECLARE",
-   "event": "KXNCAAFDRAFTDECLARE-27RCOL",
-   "title": "Will Ryan Coleman-Williams declare for the 2027 Pro Football Draft?",
-   "sub": "Ryan Coleman-Williams (2027)",
-   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
-   "outcomes": [
-    {
-     "name": "Ryan Coleman-Williams to declare for the Pro Football Draft",
-     "price": 78.5,
-     "last": 76.0,
-     "bid": 75.0,
-     "ask": 82.0,
-     "volume": 301
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFTTOP",
-   "event": "KXNFLDRAFTTOP-27-5",
-   "title": "Pro Football Players Drafted Top 5",
-   "sub": "Top 5 2027",
-   "url": "https://kalshi.com/markets/kxnfldrafttop",
-   "outcomes": [
-    {
-     "name": "Jeremiah Smith",
-     "price": 94.5,
-     "last": 95.0,
-     "bid": 94.0,
-     "ask": 95.0,
-     "volume": 2808
-    },
-    {
-     "name": "Drew Mestemaker",
-     "price": 87.5,
-     "last": 89.0,
-     "bid": 86.0,
-     "ask": 89.0,
-     "volume": 494
-    },
-    {
-     "name": "Colin Simmons",
-     "price": 64.5,
-     "last": 67.0,
-     "bid": 62.0,
-     "ask": 67.0,
-     "volume": 0
-    },
-    {
-     "name": "Leonard Moore",
-     "price": 45.5,
-     "last": 58.0,
-     "bid": 41.0,
-     "ask": 50.0,
-     "volume": 59
-    },
-    {
-     "name": "Austin Simmons",
-     "price": 45.5,
-     "last": 18.0,
-     "bid": 29.0,
-     "ask": 62.0,
-     "volume": 679
-    },
-    {
-     "name": "CJ Carr",
-     "price": 32.0,
-     "last": 36.0,
-     "bid": 28.0,
-     "ask": 36.0,
-     "volume": 372
-    },
-    {
-     "name": "Darian Mensah",
-     "price": 31.0,
-     "last": 6.0,
-     "bid": 27.0,
-     "ask": 35.0,
-     "volume": 313
-    },
-    {
-     "name": "Charlie Becker",
-     "price": 24.0,
-     "last": 0.0,
-     "bid": 19.0,
-     "ask": 29.0,
-     "volume": 0
-    },
-    {
-     "name": "Dylan Stewart",
-     "price": 23.5,
-     "last": 19.0,
-     "bid": 19.0,
-     "ask": 28.0,
-     "volume": 247
-    },
-    {
-     "name": "Jordan Seaton",
-     "price": 14.0,
-     "last": 11.0,
-     "bid": 12.0,
-     "ask": 16.0,
-     "volume": 41
-    },
-    {
-     "name": "Trinidad Chambliss",
-     "price": 11.0,
-     "last": 1.0,
-     "bid": 7.0,
-     "ask": 15.0,
-     "volume": 746
-    },
-    {
-     "name": "Ashton Hampton",
-     "price": 11.0,
-     "last": 0.0,
-     "bid": 6.0,
-     "ask": 16.0,
-     "volume": 0
-    },
-    {
-     "name": "Chris Cole",
-     "price": 10.0,
-     "last": 13.0,
-     "bid": 6.0,
-     "ask": 14.0,
-     "volume": 51
-    },
-    {
-     "name": "Arch Manning",
-     "price": 9.5,
-     "last": 9.0,
-     "bid": 7.0,
-     "ask": 12.0,
-     "volume": 14824
-    },
-    {
-     "name": "Xavier Gilliam",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "Trevor Lauck",
      "price": 5.0,
      "last": 0.0,
-     "bid": 1.0,
-     "ask": 9.0,
+     "bid": 0.0,
+     "ask": 10.0,
      "volume": 0
-    },
-    {
-     "name": "Dante Moore",
-     "price": 4.5,
-     "last": 11.0,
-     "bid": 1.0,
-     "ask": 8.0,
-     "volume": 433
-    },
-    {
-     "name": "LaNorris Sellers",
-     "price": 4.5,
-     "last": 10.0,
-     "bid": 3.0,
-     "ask": 6.0,
-     "volume": 237
-    },
-    {
-     "name": "Boubacar Traore",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Ellis Robinson IV",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Jackson Harris",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Zereoue Williams",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Nick Marsh",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Julian Sayin",
-     "price": 2.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 95
-    },
-    {
-     "name": "Cam Coleman",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Quincy Rhodes Jr.",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Ryan Williams",
-     "price": 2.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 103
-    },
-    {
-     "name": "John Mateer",
-     "price": 2.5,
-     "last": 7.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 929
-    },
-    {
-     "name": "Nico Iamaleava",
-     "price": 2.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 104
-    },
-    {
-     "name": "Jayden Maiava",
-     "price": 2.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 214
-    },
-    {
-     "name": "Greg Johnson",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Jadan Baugh",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Kade Pieper",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Kelley Jones",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "KJ Bolden",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "KJ Duff",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Trevor Goosby",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "DJ Lagway",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFT1ST",
-   "event": "KXNFLDRAFT1ST-27",
-   "title": "Team to make the 1st Overall Pick in the 2027 Pro Football Draft",
-   "sub": "2027 Pro Football Draft",
-   "url": "https://kalshi.com/markets/kxnfldraft1st",
-   "outcomes": [
-    {
-     "name": "Miami",
-     "price": 48.5,
-     "last": 44.0,
-     "bid": 44.0,
-     "ask": 53.0,
-     "volume": 33738
-    },
-    {
-     "name": "Tennessee",
-     "price": 26.5,
-     "last": 28.0,
-     "bid": 25.0,
-     "ask": 28.0,
-     "volume": 12089
-    },
-    {
-     "name": "Los Angeles C",
-     "price": 18.5,
-     "last": 17.0,
-     "bid": 17.0,
-     "ask": 20.0,
-     "volume": 10890
-    },
-    {
-     "name": "New York J",
-     "price": 4.5,
-     "last": 6.0,
-     "bid": 3.0,
-     "ask": 6.0,
-     "volume": 15675
-    },
-    {
-     "name": "Arizona",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 13196
-    },
-    {
-     "name": "Atlanta",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 7235
-    },
-    {
-     "name": "Baltimore",
-     "price": 1.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 3246
-    },
-    {
-     "name": "Carolina",
-     "price": 1.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 6875
-    },
-    {
-     "name": "Cleveland",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 7099
-    },
-    {
-     "name": "Las Vegas",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 3746
-    },
-    {
-     "name": "New Orleans",
-     "price": 1.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 3161
-    },
-    {
-     "name": "Philadelphia",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 4760
-    },
-    {
-     "name": "San Francisco",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 2853
-    },
-    {
-     "name": "Washington",
-     "price": 1.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 3731
-    },
-    {
-     "name": "Buffalo",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 946
-    },
-    {
-     "name": "Chicago",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 14
-    },
-    {
-     "name": "Cincinnati",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 175
-    },
-    {
-     "name": "Dallas",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 3088
-    },
-    {
-     "name": "Denver",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 28
-    },
-    {
-     "name": "Detroit",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 44
-    },
-    {
-     "name": "Green Bay",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 226
-    },
-    {
-     "name": "Houston",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2679
-    },
-    {
-     "name": "Indianapolis",
-     "price": 0.5,
-     "last": 3.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 11202
-    },
-    {
-     "name": "Jacksonville",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 187
-    },
-    {
-     "name": "Kansas City",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 1701
-    },
-    {
-     "name": "Los Angeles R",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2848
-    },
-    {
-     "name": "Minnesota",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 1035
-    },
-    {
-     "name": "New England",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 617
-    },
-    {
-     "name": "New York G",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 5750
-    },
-    {
-     "name": "Pittsburgh",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2489
-    },
-    {
-     "name": "Seattle",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 1742
     },
     {
      "name": "Tampa Bay",
-     "price": 0.5,
-     "last": 1.0,
+     "price": 5.0,
+     "last": 0.0,
      "bid": 0.0,
-     "ask": 1.0,
-     "volume": 4456
-    }
-   ]
-  },
-  {
-   "league": "nba",
-   "series": "KXNBADRAFTPICK",
-   "event": "KXNBADRAFTPICK-27-1",
-   "title": "Pro Basketball #1 Overall Pick in 2027",
-   "sub": "1st Pick 2027",
-   "url": "https://kalshi.com/markets/kxnbadraftpick",
-   "outcomes": [
-    {
-     "name": "Tyran Stokes",
-     "price": 71.0,
-     "last": 72.0,
-     "bid": 69.0,
-     "ask": 73.0,
-     "volume": 6002
+     "ask": 10.0,
+     "volume": 0
     },
     {
-     "name": "Caleb Holt",
-     "price": 12.5,
-     "last": 11.0,
-     "bid": 9.0,
-     "ask": 16.0,
-     "volume": 1427
-    },
-    {
-     "name": "Jordan Smith Jr.",
-     "price": 7.0,
-     "last": 13.0,
-     "bid": 6.0,
-     "ask": 8.0,
-     "volume": 1827
-    },
-    {
-     "name": "Bruce Branch III",
-     "price": 4.0,
-     "last": 6.0,
-     "bid": 1.0,
-     "ask": 7.0,
-     "volume": 448
-    },
-    {
-     "name": "Thomas Haugh",
+     "name": "Arizona",
      "price": 3.5,
-     "last": 8.0,
+     "last": 0.0,
      "bid": 0.0,
      "ask": 7.0,
-     "volume": 300
+     "volume": 0
     },
     {
-     "name": "Braylon Mullins",
-     "price": 3.0,
-     "last": 5.0,
-     "bid": 1.0,
-     "ask": 5.0,
-     "volume": 228
+     "name": "Cleveland",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 0
     },
     {
-     "name": "Motiejus Krivas",
+     "name": "Houston",
      "price": 3.0,
      "last": 0.0,
-     "bid": 1.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Washington",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
      "ask": 5.0,
      "volume": 0
     },
     {
-     "name": "Patrick Ngongba II",
-     "price": 3.0,
-     "last": 10.0,
-     "bid": 1.0,
-     "ask": 5.0,
-     "volume": 281
-    },
-    {
-     "name": "Colben Landrew",
-     "price": 3.0,
-     "last": 30.0,
-     "bid": 1.0,
-     "ask": 5.0,
-     "volume": 845
-    },
-    {
-     "name": "Baba Oladotun",
-     "price": 2.0,
-     "last": 6.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 193
-    },
-    {
-     "name": "Amari Allen",
+     "name": "Carolina",
      "price": 2.0,
      "last": 0.0,
      "bid": 0.0,
@@ -9459,7 +8797,15 @@
      "volume": 0
     },
     {
-     "name": "Dylan Mingo",
+     "name": "Chicago",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "Dallas",
      "price": 2.0,
      "last": 0.0,
      "bid": 0.0,
@@ -9467,28 +8813,148 @@
      "volume": 0
     },
     {
-     "name": "Hugo Yimga-Moukouri",
+     "name": "Los Angeles C",
      "price": 2.0,
-     "last": 4.0,
+     "last": 0.0,
      "bid": 0.0,
      "ask": 4.0,
-     "volume": 109
+     "volume": 0
     },
     {
-     "name": "Cameron Williams",
-     "price": 1.0,
-     "last": 1.0,
+     "name": "Miami",
+     "price": 2.0,
+     "last": 0.0,
      "bid": 0.0,
-     "ask": 2.0,
-     "volume": 1454
+     "ask": 4.0,
+     "volume": 0
     },
     {
-     "name": "Brandon McCoy",
-     "price": 1.0,
-     "last": 1.0,
+     "name": "New England",
+     "price": 2.0,
+     "last": 0.0,
      "bid": 0.0,
-     "ask": 2.0,
-     "volume": 81
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Pittsburgh",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Seattle",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Tennessee",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Buffalo",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "Cincinnati",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "Denver",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "Detroit",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "Green Bay",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "Indianapolis",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "Jacksonville",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "Kansas City",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "Los Angeles R",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "Minnesota",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "New York G",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "San Francisco",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
     }
    ]
   },
@@ -9510,18 +8976,18 @@
     },
     {
      "name": "Drew Mestemaker",
-     "price": 22.0,
+     "price": 21.5,
      "last": 25.0,
      "bid": 19.0,
-     "ask": 25.0,
+     "ask": 24.0,
      "volume": 424
     },
     {
      "name": "Colin Simmons",
-     "price": 13.0,
+     "price": 12.5,
      "last": 16.0,
      "bid": 10.0,
-     "ask": 16.0,
+     "ask": 15.0,
      "volume": 478
     },
     {
@@ -9792,10 +9258,10 @@
     },
     {
      "name": "Drew Mestemaker",
-     "price": 17.0,
+     "price": 14.5,
      "last": 20.0,
-     "bid": 15.0,
-     "ask": 19.0,
+     "bid": 11.0,
+     "ask": 18.0,
      "volume": 368
     },
     {
@@ -9808,11 +9274,11 @@
     },
     {
      "name": "CJ Carr",
-     "price": 12.0,
+     "price": 11.0,
      "last": 9.0,
-     "bid": 10.0,
-     "ask": 14.0,
-     "volume": 614
+     "bid": 9.0,
+     "ask": 13.0,
+     "volume": 625
     },
     {
      "name": "Leonard Moore",
@@ -9824,19 +9290,11 @@
     },
     {
      "name": "Dylan Stewart",
-     "price": 5.0,
-     "last": 8.0,
-     "bid": 2.0,
-     "ask": 8.0,
-     "volume": 74
-    },
-    {
-     "name": "Austin Simmons",
      "price": 4.0,
-     "last": 7.0,
+     "last": 1.0,
      "bid": 1.0,
      "ask": 7.0,
-     "volume": 46
+     "volume": 99
     },
     {
      "name": "Jordan Seaton",
@@ -9845,6 +9303,14 @@
      "bid": 1.0,
      "ask": 6.0,
      "volume": 50
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 3.5,
+     "last": 1.0,
+     "bid": 1.0,
+     "ask": 6.0,
+     "volume": 82
     },
     {
      "name": "Darian Mensah",
@@ -10105,20 +9571,20 @@
      "volume": 2
     },
     {
-     "name": "Jeremiah Smith",
-     "price": 4.5,
-     "last": 8.0,
-     "bid": 1.0,
-     "ask": 8.0,
-     "volume": 1
-    },
-    {
      "name": "Drew Mestemaker",
      "price": 4.5,
      "last": 0.0,
      "bid": 2.0,
      "ask": 7.0,
      "volume": 0
+    },
+    {
+     "name": "Jeremiah Smith",
+     "price": 4.0,
+     "last": 8.0,
+     "bid": 1.0,
+     "ask": 7.0,
+     "volume": 1
     },
     {
      "name": "Charlie Becker",
@@ -10130,10 +9596,10 @@
     },
     {
      "name": "Jordan Seaton",
-     "price": 4.0,
+     "price": 3.5,
      "last": 7.0,
      "bid": 1.0,
-     "ask": 7.0,
+     "ask": 6.0,
      "volume": 50
     },
     {
@@ -10347,20 +9813,20 @@
    "url": "https://kalshi.com/markets/kxnfldraftpick",
    "outcomes": [
     {
-     "name": "Colin Simmons",
-     "price": 10.5,
-     "last": 16.0,
-     "bid": 6.0,
-     "ask": 15.0,
-     "volume": 243
-    },
-    {
      "name": "Leonard Moore",
      "price": 10.5,
      "last": 11.0,
-     "bid": 6.0,
-     "ask": 15.0,
+     "bid": 7.0,
+     "ask": 14.0,
      "volume": 227
+    },
+    {
+     "name": "Colin Simmons",
+     "price": 10.0,
+     "last": 16.0,
+     "bid": 6.0,
+     "ask": 14.0,
+     "volume": 243
     },
     {
      "name": "Dylan Stewart",
@@ -10372,19 +9838,11 @@
     },
     {
      "name": "CJ Carr",
-     "price": 6.0,
+     "price": 5.5,
      "last": 10.0,
      "bid": 2.0,
-     "ask": 10.0,
+     "ask": 9.0,
      "volume": 95
-    },
-    {
-     "name": "Jordan Seaton",
-     "price": 4.5,
-     "last": 8.0,
-     "bid": 1.0,
-     "ask": 8.0,
-     "volume": 18
     },
     {
      "name": "Darian Mensah",
@@ -10403,11 +9861,19 @@
      "volume": 2
     },
     {
-     "name": "Austin Simmons",
+     "name": "Jordan Seaton",
      "price": 4.0,
-     "last": 6.0,
+     "last": 8.0,
      "bid": 1.0,
      "ask": 7.0,
+     "volume": 18
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 3.5,
+     "last": 6.0,
+     "bid": 1.0,
+     "ask": 6.0,
      "volume": 104
     },
     {
@@ -10630,27 +10096,27 @@
    "outcomes": [
     {
      "name": "Jeremiah Smith",
-     "price": 44.0,
-     "last": 46.0,
-     "bid": 43.0,
-     "ask": 45.0,
-     "volume": 123256
+     "price": 42.0,
+     "last": 41.0,
+     "bid": 40.0,
+     "ask": 44.0,
+     "volume": 123747
     },
     {
      "name": "Drew Mestemaker",
-     "price": 41.0,
-     "last": 40.0,
-     "bid": 40.0,
-     "ask": 42.0,
-     "volume": 91684
+     "price": 42.0,
+     "last": 41.0,
+     "bid": 41.0,
+     "ask": 43.0,
+     "volume": 91688
     },
     {
      "name": "CJ Carr",
      "price": 11.5,
-     "last": 13.0,
+     "last": 10.0,
      "bid": 10.0,
      "ask": 13.0,
-     "volume": 56056
+     "volume": 56061
     },
     {
      "name": "Arch Manning",
@@ -10658,15 +10124,15 @@
      "last": 4.0,
      "bid": 3.0,
      "ask": 4.0,
-     "volume": 180148
+     "volume": 180269
     },
     {
      "name": "Austin Simmons",
-     "price": 2.0,
-     "last": 2.0,
-     "bid": 1.0,
+     "price": 2.5,
+     "last": 3.0,
+     "bid": 2.0,
      "ask": 3.0,
-     "volume": 19650
+     "volume": 19840
     },
     {
      "name": "Darian Mensah",
@@ -10674,7 +10140,7 @@
      "last": 1.0,
      "bid": 1.0,
      "ask": 2.0,
-     "volume": 56875
+     "volume": 56951
     },
     {
      "name": "Trinidad Chambliss",
@@ -10682,7 +10148,7 @@
      "last": 1.0,
      "bid": 1.0,
      "ask": 2.0,
-     "volume": 56632
+     "volume": 56637
     },
     {
      "name": "Dante Moore",
@@ -10805,12 +10271,546 @@
      "volume": 701
     }
    ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNCAAFDRAFTDECLARE",
+   "event": "KXNCAAFDRAFTDECLARE-2027DMES",
+   "title": "Will Drew Mestemaker declare for the 2027 Pro Football Draft?",
+   "sub": "Drew Mestemaker (2027)",
+   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
+   "outcomes": [
+    {
+     "name": "Drew Mestemaker to declare for the Pro Football Draft",
+     "price": 68.0,
+     "last": 71.0,
+     "bid": 64.0,
+     "ask": 72.0,
+     "volume": 3395
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNCAAFDRAFTDECLARE",
+   "event": "KXNCAAFDRAFTDECLARE-27AMAN",
+   "title": "Will Arch Manning declare for the 2027 Pro Football Draft?",
+   "sub": "Arch Manning (2027)",
+   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
+   "outcomes": [
+    {
+     "name": "Arch Manning to declare for the Pro Football Draft",
+     "price": 41.0,
+     "last": 44.0,
+     "bid": 38.0,
+     "ask": 44.0,
+     "volume": 3846
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNCAAFDRAFTDECLARE",
+   "event": "KXNCAAFDRAFTDECLARE-27ASIM",
+   "title": "Will Austin Simmons declare for the 2027 Pro Football Draft?",
+   "sub": "Austin Simmons (2027)",
+   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
+   "outcomes": [
+    {
+     "name": "Austin Simmons to declare for the Pro Football Draft",
+     "price": 56.0,
+     "last": 54.0,
+     "bid": 51.0,
+     "ask": 61.0,
+     "volume": 305
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNCAAFDRAFTDECLARE",
+   "event": "KXNCAAFDRAFTDECLARE-27CCAR",
+   "title": "Will CJ Carr declare for the 2027 Pro Football Draft?",
+   "sub": "CJ Carr (2027)",
+   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
+   "outcomes": [
+    {
+     "name": "CJ Carr to declare for the Pro Football Draft",
+     "price": 67.0,
+     "last": 71.0,
+     "bid": 62.0,
+     "ask": 72.0,
+     "volume": 2032
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNCAAFDRAFTDECLARE",
+   "event": "KXNCAAFDRAFTDECLARE-27DMEN",
+   "title": "Will Darian Mensah declare for the 2027 Pro Football Draft?",
+   "sub": "Darian Mensah (2027)",
+   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
+   "outcomes": [
+    {
+     "name": "Darian Mensah to declare for the Pro Football Draft",
+     "price": 84.0,
+     "last": 87.0,
+     "bid": 81.0,
+     "ask": 87.0,
+     "volume": 200
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNCAAFDRAFTDECLARE",
+   "event": "KXNCAAFDRAFTDECLARE-27DMOO",
+   "title": "Will Dante Moore declare for the 2027 Pro Football Draft?",
+   "sub": "Dante Moore (2027)",
+   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
+   "outcomes": [
+    {
+     "name": "Dante Moore to declare for the Pro Football Draft",
+     "price": 36.5,
+     "last": 38.0,
+     "bid": 34.0,
+     "ask": 39.0,
+     "volume": 1751
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNCAAFDRAFTDECLARE",
+   "event": "KXNCAAFDRAFTDECLARE-27JBAU",
+   "title": "Will Jadan Baugh declare for the 2027 Pro Football Draft?",
+   "sub": "Jadan Baugh (2027)",
+   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
+   "outcomes": [
+    {
+     "name": "Jadan Baugh to declare for the Pro Football Draft",
+     "price": 87.5,
+     "last": 84.0,
+     "bid": 83.0,
+     "ask": 92.0,
+     "volume": 186
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNCAAFDRAFTDECLARE",
+   "event": "KXNCAAFDRAFTDECLARE-27RCOL",
+   "title": "Will Ryan Coleman-Williams declare for the 2027 Pro Football Draft?",
+   "sub": "Ryan Coleman-Williams (2027)",
+   "url": "https://kalshi.com/markets/kxncaafdraftdeclare",
+   "outcomes": [
+    {
+     "name": "Ryan Coleman-Williams to declare for the Pro Football Draft",
+     "price": 76.5,
+     "last": 73.0,
+     "bid": 72.0,
+     "ask": 81.0,
+     "volume": 350
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTQB",
+   "event": "KXNFLDRAFTQB-27P1",
+   "title": "Pro Football 1st Quarterback Drafted in 2027",
+   "sub": "1st QB 2027",
+   "url": "https://kalshi.com/markets/kxnfldraftqb",
+   "outcomes": [
+    {
+     "name": "Drew Mestemaker",
+     "price": 66.0,
+     "last": 68.0,
+     "bid": 64.0,
+     "ask": 68.0,
+     "volume": 5208
+    },
+    {
+     "name": "CJ Carr",
+     "price": 14.0,
+     "last": 15.0,
+     "bid": 12.0,
+     "ask": 16.0,
+     "volume": 3065
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 11.5,
+     "last": 14.0,
+     "bid": 9.0,
+     "ask": 14.0,
+     "volume": 1661
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 2.5,
+     "last": 1.0,
+     "bid": 1.0,
+     "ask": 4.0,
+     "volume": 1006
+    },
+    {
+     "name": "Arch Manning",
+     "price": 2.5,
+     "last": 6.0,
+     "bid": 1.0,
+     "ask": 4.0,
+     "volume": 1021
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 2.5,
+     "last": 1.0,
+     "bid": 1.0,
+     "ask": 4.0,
+     "volume": 7906
+    },
+    {
+     "name": "Dante Moore",
+     "price": 1.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 552
+    },
+    {
+     "name": "Nico Iamaleava",
+     "price": 1.0,
+     "last": 3.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 100
+    },
+    {
+     "name": "Julian Sayin",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Jayden Maiava",
+     "price": 1.0,
+     "last": 40.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 523
+    },
+    {
+     "name": "Drake Lindsey",
+     "price": 1.0,
+     "last": 3.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 925
+    },
+    {
+     "name": "Sam Leavitt",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Josh Hoover",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Katin Houser",
+     "price": 1.0,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 4
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 1.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 1559
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTQB",
+   "event": "KXNFLDRAFTQB-27P2",
+   "title": "Pro Football 2nd Quarterback Drafted in 2027",
+   "sub": "2nd QB 2027",
+   "url": "https://kalshi.com/markets/kxnfldraftqb",
+   "outcomes": [
+    {
+     "name": "CJ Carr",
+     "price": 25.5,
+     "last": 29.0,
+     "bid": 22.0,
+     "ask": 29.0,
+     "volume": 319
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 21.5,
+     "last": 10.0,
+     "bid": 17.0,
+     "ask": 26.0,
+     "volume": 0
+    },
+    {
+     "name": "Drew Mestemaker",
+     "price": 13.0,
+     "last": 50.0,
+     "bid": 11.0,
+     "ask": 15.0,
+     "volume": 3
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 11.5,
+     "last": 0.0,
+     "bid": 7.0,
+     "ask": 16.0,
+     "volume": 0
+    },
+    {
+     "name": "Arch Manning",
+     "price": 7.5,
+     "last": 0.0,
+     "bid": 3.0,
+     "ask": 12.0,
+     "volume": 0
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 7.0,
+     "last": 8.0,
+     "bid": 2.0,
+     "ask": 12.0,
+     "volume": 301
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 5.0,
+     "last": 7.0,
+     "bid": 3.0,
+     "ask": 7.0,
+     "volume": 50
+    },
+    {
+     "name": "Dante Moore",
+     "price": 4.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Jayden Maiava",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Sam Leavitt",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Nico Iamaleava",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Julian Sayin",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Drake Lindsey",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Josh Hoover",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Katin Houser",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTQB",
+   "event": "KXNFLDRAFTQB-27P3",
+   "title": "Pro Football 3rd Quarterback Drafted in 2027",
+   "sub": "3rd QB 2027",
+   "url": "https://kalshi.com/markets/kxnfldraftqb",
+   "outcomes": [
+    {
+     "name": "Darian Mensah",
+     "price": 17.5,
+     "last": 0.0,
+     "bid": 15.0,
+     "ask": 20.0,
+     "volume": 0
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 17.5,
+     "last": 0.0,
+     "bid": 13.0,
+     "ask": 22.0,
+     "volume": 0
+    },
+    {
+     "name": "Arch Manning",
+     "price": 11.5,
+     "last": 0.0,
+     "bid": 9.0,
+     "ask": 14.0,
+     "volume": 0
+    },
+    {
+     "name": "Dante Moore",
+     "price": 11.5,
+     "last": 10.0,
+     "bid": 11.0,
+     "ask": 12.0,
+     "volume": 6
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 10.0,
+     "last": 9.0,
+     "bid": 6.0,
+     "ask": 14.0,
+     "volume": 206
+    },
+    {
+     "name": "CJ Carr",
+     "price": 8.5,
+     "last": 13.0,
+     "bid": 4.0,
+     "ask": 13.0,
+     "volume": 50
+    },
+    {
+     "name": "Jayden Maiava",
+     "price": 8.5,
+     "last": 7.0,
+     "bid": 8.0,
+     "ask": 9.0,
+     "volume": 6
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 7.0,
+     "last": 10.0,
+     "bid": 4.0,
+     "ask": 10.0,
+     "volume": 50
+    },
+    {
+     "name": "Sam Leavitt",
+     "price": 4.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Drew Mestemaker",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Josh Hoover",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Nico Iamaleava",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Julian Sayin",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Drake Lindsey",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Katin Houser",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    }
+   ]
   }
  ],
  "_seen": [
   {
-   "series": "KXNFLDRAFTQB",
-   "event": "KXNFLDRAFTQB-27P1",
+   "series": "KXNBADRAFTPICK",
+   "event": "KXNBADRAFTPICK-27-1",
    "n": 15,
    "keys": [
     "can_close_early",
@@ -10844,6 +10844,7 @@
     "settlement_timer_seconds",
     "status",
     "strike_type",
+    "subtitle",
     "ticker",
     "title",
     "updated_time",
@@ -10857,15 +10858,15 @@
    ]
   },
   {
-   "series": "KXNFLDRAFTQB",
-   "event": "KXNFLDRAFTQB-27P2",
-   "n": 15,
+   "series": "KXNFLDRAFT1ST",
+   "event": "KXNFLDRAFT1ST-27",
+   "n": 32,
    "keys": null
   },
   {
-   "series": "KXNFLDRAFTQB",
-   "event": "KXNFLDRAFTQB-27P3",
-   "n": 15,
+   "series": "KXNFLDRAFTTOP",
+   "event": "KXNFLDRAFTTOP-27-5",
+   "n": 38,
    "keys": null
   },
   {
@@ -11055,6 +11056,36 @@
    "keys": null
   },
   {
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-2",
+   "n": 34,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-3",
+   "n": 34,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-4",
+   "n": 34,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-5",
+   "n": 34,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-1",
+   "n": 22,
+   "keys": null
+  },
+  {
    "series": "KXNCAAFDRAFTDECLARE",
    "event": "KXNCAAFDRAFTDECLARE-2027DMES",
    "n": 1,
@@ -11103,51 +11134,21 @@
    "keys": null
   },
   {
-   "series": "KXNFLDRAFTTOP",
-   "event": "KXNFLDRAFTTOP-27-5",
-   "n": 38,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFT1ST",
-   "event": "KXNFLDRAFT1ST-27",
-   "n": 32,
-   "keys": null
-  },
-  {
-   "series": "KXNBADRAFTPICK",
-   "event": "KXNBADRAFTPICK-27-1",
+   "series": "KXNFLDRAFTQB",
+   "event": "KXNFLDRAFTQB-27P1",
    "n": 15,
    "keys": null
   },
   {
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-2",
-   "n": 34,
+   "series": "KXNFLDRAFTQB",
+   "event": "KXNFLDRAFTQB-27P2",
+   "n": 15,
    "keys": null
   },
   {
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-3",
-   "n": 34,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-4",
-   "n": 34,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-5",
-   "n": 34,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-1",
-   "n": 22,
+   "series": "KXNFLDRAFTQB",
+   "event": "KXNFLDRAFTQB-27P3",
+   "n": 15,
    "keys": null
   }
  ]
