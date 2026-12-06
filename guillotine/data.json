@@ -4,14 +4,14 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T15:52:17Z",
+ "updated": "2026-12-06T16:07:24Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 156.69,
+   "proj": 156.68,
    "scores": [
     111.28,
     66.9,
@@ -299,7 +299,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 11.81,
+     "proj": 11.77,
      "rank": "TE2",
      "date": "2026-12-06",
      "next_proj": 11.23,
@@ -578,7 +578,7 @@
     }
    ],
    "points_final": 0,
-   "best": 156.6,
+   "best": 156.5,
    "best_next": 148.2,
    "locked": 0,
    "locked_proj": 0,
@@ -1026,7 +1026,7 @@
        "rec_td": 4
       }
      },
-     "proj": 13.07,
+     "proj": 13.01,
      "rank": "WR10",
      "date": "2026-12-06",
      "next_proj": 12.52,
@@ -1165,7 +1165,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 145.83,
+   "proj": 145.77,
    "scores": [
     95.18,
     94.64,
@@ -1256,7 +1256,7 @@
        "rec_td": 4
       }
      },
-     "proj": 19.19,
+     "proj": 19.06,
      "rank": "RB4",
      "date": "2026-12-06",
      "next_proj": 16.56,
@@ -1530,7 +1530,7 @@
        "rush_td": 2
       }
      },
-     "proj": 20.51,
+     "proj": 20.42,
      "rank": "QB2",
      "date": "2026-12-06",
      "next_proj": 19.16,
@@ -1647,7 +1647,7 @@
        "rec_td": 4
       }
      },
-     "proj": 14.75,
+     "proj": 14.76,
      "rank": "WR5",
      "date": "2026-12-06",
      "next_proj": 12.89,
@@ -1736,7 +1736,7 @@
     }
    ],
    "points_final": 0,
-   "best": 150.0,
+   "best": 149.7,
    "best_next": 137.7,
    "locked": 0,
    "locked_proj": 0,
@@ -2989,7 +2989,7 @@
     "name": "Brock Purdy",
     "pos": "QB",
     "nfl": "SF",
-    "proj": 20.51,
+    "proj": 20.42,
     "rank": "QB2",
     "next_proj": 19.16,
     "avg": 23.0,
@@ -3070,7 +3070,7 @@
     "name": "George Kittle",
     "pos": "TE",
     "nfl": "SF",
-    "proj": 11.81,
+    "proj": 11.77,
     "rank": "TE2",
     "next_proj": 11.23,
     "avg": 12.3,
@@ -3155,7 +3155,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T15:52:18Z",
+  "updated": "2026-12-06T16:07:27Z",
   "players": 3046,
   "unmatched": []
  }
