@@ -4,15 +4,15 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T20:22:17Z",
+ "updated": "2026-12-06T20:37:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 147.72,
-   "points": 82.5,
+   "proj": 147.81,
+   "points": 93.06,
    "scores": [
     95.18,
     94.64,
@@ -33,7 +33,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 12.6,
+     "yahoo_actual": 14.72,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -73,7 +73,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 15.0,
+     "yahoo_actual": 19.1,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -154,7 +154,7 @@
      "name": "Ja'Marr Chase",
      "nfl": "CIN",
      "pos": "WR",
-     "yahoo_actual": 19.3,
+     "yahoo_actual": 22.0,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -348,7 +348,7 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 20.2,
+     "yahoo_actual": 21.84,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -387,7 +387,7 @@
      "name": "Jordan Love",
      "nfl": "GB",
      "pos": "QB",
-     "yahoo_actual": 21.12,
+     "yahoo_actual": 22.44,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -427,7 +427,7 @@
      "name": "Matthew Golden",
      "nfl": "GB",
      "pos": "WR",
-     "yahoo_actual": 14.4,
+     "yahoo_actual": 18.2,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -465,7 +465,7 @@
      "name": "Mike Evans",
      "nfl": "SF",
      "pos": "WR",
-     "yahoo_actual": 3.8,
+     "yahoo_actual": 5.7,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -590,8 +590,8 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 145.65,
-   "points": 46.86,
+   "proj": 145.66,
+   "points": 51.48,
    "scores": [
     132.74,
     120.2,
@@ -612,7 +612,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 10.36,
+     "yahoo_actual": 11.28,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -691,7 +691,7 @@
      "name": "Jahmyr Gibbs",
      "nfl": "DET",
      "pos": "RB",
-     "yahoo_actual": 20.9,
+     "yahoo_actual": 21.0,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -732,7 +732,7 @@
      "name": "Amon-Ra St. Brown",
      "nfl": "DET",
      "pos": "WR",
-     "yahoo_actual": 6.3,
+     "yahoo_actual": 9.1,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -807,7 +807,7 @@
      "name": "Luther Burden III",
      "nfl": "CHI",
      "pos": "WR",
-     "yahoo_actual": 4.1,
+     "yahoo_actual": 4.9,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -962,7 +962,7 @@
      "name": "Cam Ward",
      "nfl": "TEN",
      "pos": "QB",
-     "yahoo_actual": 20.64,
+     "yahoo_actual": 21.28,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
      "season": {
@@ -1166,8 +1166,8 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 136.89,
-   "points": 35.8,
+   "proj": 137.03,
+   "points": 38.2,
    "scores": [
     111.28,
     66.9,
@@ -1228,7 +1228,7 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 15.6,
+     "yahoo_actual": 16.4,
      "game": "Sun 1:00 pm",
      "opp": "vs LAC",
      "season": {
@@ -1269,7 +1269,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 5.7,
+     "yahoo_actual": 7.3,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
      "season": {
@@ -1549,7 +1549,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 14.16,
+     "yahoo_actual": 15.04,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -1698,7 +1698,7 @@
      "name": "Tony Pollard",
      "nfl": "TEN",
      "pos": "RB",
-     "yahoo_actual": 8.6,
+     "yahoo_actual": 10.2,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
      "season": {
@@ -3153,7 +3153,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T20:22:18Z",
+  "updated": "2026-12-06T20:37:20Z",
   "players": 3046,
   "unmatched": []
  }
