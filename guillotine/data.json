@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T19:22:17Z",
+ "updated": "2026-12-06T19:37:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 156.9,
-   "points": 18.2,
+   "points": 26.3,
    "scores": [
     111.28,
     66.9,
@@ -115,7 +115,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 2.2,
+     "yahoo_actual": 2.3,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
      "season": {
@@ -235,7 +235,7 @@
      "name": "Drake London",
      "nfl": "ATL",
      "pos": "WR",
-     "yahoo_actual": 2.2,
+     "yahoo_actual": 3.3,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
      "season": {
@@ -274,7 +274,7 @@
      "name": "George Kittle",
      "nfl": "SF",
      "pos": "TE",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 6.9,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -395,7 +395,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 1.08,
+     "yahoo_actual": 8.28,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -591,7 +591,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.73,
-   "points": 49.48,
+   "points": 60.14,
    "scores": [
     95.18,
     94.64,
@@ -612,7 +612,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 7.96,
+     "yahoo_actual": 9.16,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -652,7 +652,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 10.9,
+     "yahoo_actual": 11.1,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -733,7 +733,7 @@
      "name": "Ja'Marr Chase",
      "nfl": "CIN",
      "pos": "WR",
-     "yahoo_actual": 12.3,
+     "yahoo_actual": 17.4,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -927,7 +927,7 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 15.12,
+     "yahoo_actual": 19.28,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -966,7 +966,7 @@
      "name": "Jordan Love",
      "nfl": "GB",
      "pos": "QB",
-     "yahoo_actual": 6.12,
+     "yahoo_actual": 6.16,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -1006,7 +1006,7 @@
      "name": "Matthew Golden",
      "nfl": "GB",
      "pos": "WR",
-     "yahoo_actual": 7.4,
+     "yahoo_actual": 8.6,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -1044,7 +1044,7 @@
      "name": "Mike Evans",
      "nfl": "SF",
      "pos": "WR",
-     "yahoo_actual": 3.7,
+     "yahoo_actual": 3.8,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -1170,7 +1170,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 145.64,
-   "points": 22.8,
+   "points": 27.58,
    "scores": [
     132.74,
     120.2,
@@ -1191,7 +1191,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 6.2,
+     "yahoo_actual": 9.08,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -1270,7 +1270,7 @@
      "name": "Jahmyr Gibbs",
      "nfl": "DET",
      "pos": "RB",
-     "yahoo_actual": 7.3,
+     "yahoo_actual": 5.8,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -1311,7 +1311,7 @@
      "name": "Amon-Ra St. Brown",
      "nfl": "DET",
      "pos": "WR",
-     "yahoo_actual": 3.1,
+     "yahoo_actual": 4.7,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -1386,7 +1386,7 @@
      "name": "Luther Burden III",
      "nfl": "CHI",
      "pos": "WR",
-     "yahoo_actual": 0.9,
+     "yahoo_actual": 2.8,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -1426,7 +1426,7 @@
      "name": "Sam LaPorta",
      "nfl": "DET",
      "pos": "TE",
-     "yahoo_actual": 3.9,
+     "yahoo_actual": 3.8,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -1580,7 +1580,6 @@
      "name": "DeVonta Smith",
      "nfl": "PHI",
      "pos": "WR",
-     "status": "Q",
      "yahoo_actual": 0.0,
      "game": "Sun 4:05 pm",
      "opp": "@ ARI",
@@ -3154,7 +3153,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T19:22:20Z",
+  "updated": "2026-12-06T19:37:18Z",
   "players": 3046,
   "unmatched": []
  }
