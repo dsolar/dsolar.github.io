@@ -9199,10 +9199,18 @@
       "pts": null
      },
      {
+      "n": "Sam Darnold",
+      "pos": "QB",
+      "nfl": "SEA",
+      "slot": "Q/W/R/T",
+      "proj": 19.08,
+      "pts": null
+     },
+     {
       "n": "Cam Ward",
       "pos": "QB",
       "nfl": "TEN",
-      "slot": "Q/W/R/T",
+      "slot": "BN",
       "proj": 14.54,
       "pts": null
      },
@@ -9237,14 +9245,6 @@
       "slot": "BN",
       "proj": 17.65,
       "pts": 15.2
-     },
-     {
-      "n": "Sam Darnold",
-      "pos": "QB",
-      "nfl": "SEA",
-      "slot": "BN",
-      "proj": 19.08,
-      "pts": null
      }
     ]
    },

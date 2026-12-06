@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T15:07:20Z",
+ "updated": "2026-12-06T15:22:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -1169,7 +1169,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 142.91,
+   "proj": 145.72,
    "scores": [
     132.74,
     120.2,
@@ -1500,6 +1500,44 @@
     },
     {
      "slot": "Q/W/R/T",
+     "name": "Sam Darnold",
+     "nfl": "SEA",
+     "pos": "QB",
+     "yahoo_actual": 0.0,
+     "game": "Mon 8:15 pm",
+     "opp": "vs DAL",
+     "season": {
+      "g": 8,
+      "wk": [
+       0.5,
+       null,
+       29.7,
+       14.3,
+       10.3,
+       13.0,
+       15.0,
+       18.5,
+       null,
+       null,
+       null,
+       17.0
+      ],
+      "tot": {
+       "pass_yd": 1689,
+       "pass_td": 12,
+       "pass_int": 11,
+       "rush_att": 13,
+       "rush_yd": 98
+      }
+     },
+     "proj": 19.08,
+     "rank": "QB7",
+     "date": "2026-12-07",
+     "next_proj": 16.48,
+     "in_best": true
+    },
+    {
+     "slot": "BN",
      "name": "Cam Ward",
      "nfl": "TEN",
      "pos": "QB",
@@ -1695,44 +1733,6 @@
      "final": true,
      "actual": 15.2,
      "next_proj": 20.23
-    },
-    {
-     "slot": "BN",
-     "name": "Sam Darnold",
-     "nfl": "SEA",
-     "pos": "QB",
-     "yahoo_actual": 0.0,
-     "game": "Mon 8:15 pm",
-     "opp": "vs DAL",
-     "season": {
-      "g": 8,
-      "wk": [
-       0.5,
-       null,
-       29.7,
-       14.3,
-       10.3,
-       13.0,
-       15.0,
-       18.5,
-       null,
-       null,
-       null,
-       17.0
-      ],
-      "tot": {
-       "pass_yd": 1689,
-       "pass_td": 12,
-       "pass_int": 11,
-       "rush_att": 13,
-       "rush_yd": 98
-      }
-     },
-     "proj": 19.08,
-     "rank": "QB7",
-     "date": "2026-12-07",
-     "next_proj": 16.48,
-     "in_best": true
     }
    ],
    "points_final": 0,
@@ -3155,7 +3155,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T15:07:21Z",
+  "updated": "2026-12-06T15:22:20Z",
   "players": 3046,
   "unmatched": []
  }
