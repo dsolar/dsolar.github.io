@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T14:37:16Z",
+ "updated": "2026-12-06T14:52:16Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -185,7 +185,7 @@
      "proj": 22.93,
      "rank": "WR1",
      "date": "2026-12-07",
-     "next_proj": 20.14,
+     "next_proj": 20.28,
      "in_best": true
     },
     {
@@ -225,7 +225,7 @@
      "proj": 14.08,
      "rank": "WR9",
      "date": "2026-12-06",
-     "next_proj": 14.83,
+     "next_proj": 14.82,
      "in_best": true
     },
     {
@@ -299,7 +299,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 11.77,
+     "proj": 11.81,
      "rank": "TE2",
      "date": "2026-12-06",
      "next_proj": 11.23,
@@ -497,7 +497,7 @@
      "proj": 10.98,
      "rank": "WR19",
      "date": "2026-12-06",
-     "next_proj": 12.56
+     "next_proj": 12.57
     },
     {
      "slot": "BN",
@@ -534,7 +534,7 @@
       }
      },
      "proj": 0.0,
-     "next_proj": 16.49
+     "next_proj": 16.32
     },
     {
      "slot": "BN",
@@ -573,13 +573,13 @@
      "proj": 13.27,
      "rank": "RB12",
      "date": "2026-12-06",
-     "next_proj": 13.07,
+     "next_proj": 13.06,
      "in_best": true
     }
    ],
    "points_final": 0,
    "best": 156.6,
-   "best_next": 148.1,
+   "best_next": 148.2,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -588,7 +588,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 145.75,
+   "proj": 145.77,
    "scores": [
     95.18,
     94.64,
@@ -642,7 +642,7 @@
      "proj": 19.63,
      "rank": "QB5",
      "date": "2026-12-06",
-     "next_proj": 21.68
+     "next_proj": 21.92
     },
     {
      "slot": "RB",
@@ -679,7 +679,7 @@
        "rec_td": 4
       }
      },
-     "proj": 19.06,
+     "proj": 19.19,
      "rank": "RB4",
      "date": "2026-12-06",
      "next_proj": 16.56,
@@ -874,7 +874,7 @@
        "rush_yd": 4
       }
      },
-     "proj": 12.33,
+     "proj": 12.42,
      "rank": "TE1",
      "date": "2026-12-06",
      "bye_next": true,
@@ -953,7 +953,7 @@
        "rush_td": 2
       }
      },
-     "proj": 20.42,
+     "proj": 20.51,
      "rank": "QB2",
      "date": "2026-12-06",
      "next_proj": 19.16,
@@ -1070,7 +1070,7 @@
        "rec_td": 4
       }
      },
-     "proj": 14.76,
+     "proj": 14.75,
      "rank": "WR5",
      "date": "2026-12-06",
      "next_proj": 12.89,
@@ -1159,8 +1159,8 @@
     }
    ],
    "points_final": 0,
-   "best": 149.7,
-   "best_next": 137.4,
+   "best": 150.0,
+   "best_next": 137.7,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -1169,7 +1169,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 143.0,
+   "proj": 143.03,
    "scores": [
     132.74,
     120.2,
@@ -1259,10 +1259,10 @@
        "rec_yd": 192
       }
      },
-     "proj": 16.63,
+     "proj": 16.68,
      "rank": "RB6",
      "date": "2026-12-06",
-     "next_proj": 12.59,
+     "next_proj": 12.58,
      "in_best": true
     },
     {
@@ -1303,7 +1303,7 @@
      "proj": 25.28,
      "rank": "RB1",
      "date": "2026-12-06",
-     "next_proj": 28.18,
+     "next_proj": 28.45,
      "in_best": true
     },
     {
@@ -1342,7 +1342,7 @@
      "proj": 17.46,
      "rank": "WR2",
      "date": "2026-12-06",
-     "next_proj": 19.04,
+     "next_proj": 19.18,
      "in_best": true
     },
     {
@@ -1457,7 +1457,7 @@
      "proj": 10.37,
      "rank": "TE4",
      "date": "2026-12-06",
-     "next_proj": 11.55,
+     "next_proj": 11.63,
      "in_best": true
     },
     {
@@ -1495,7 +1495,7 @@
      "proj": 15.44,
      "rank": "RB8",
      "date": "2026-12-07",
-     "next_proj": 13.14,
+     "next_proj": 13.13,
      "in_best": true
     },
     {
@@ -1535,7 +1535,7 @@
      "proj": 14.54,
      "rank": "QB19",
      "date": "2026-12-06",
-     "next_proj": 16.42
+     "next_proj": 16.59
     },
     {
      "slot": "BN",
@@ -1569,7 +1569,7 @@
        "rec_td": 4
       }
      },
-     "proj": 12.99,
+     "proj": 13.07,
      "rank": "WR10",
      "date": "2026-12-06",
      "next_proj": 12.52,
@@ -1612,7 +1612,7 @@
      "proj": 11.59,
      "rank": "RB19",
      "date": "2026-12-06",
-     "next_proj": 10.24
+     "next_proj": 10.03
     },
     {
      "slot": "BN",
@@ -1731,13 +1731,13 @@
      "proj": 19.08,
      "rank": "QB7",
      "date": "2026-12-07",
-     "next_proj": 16.33,
+     "next_proj": 16.48,
      "in_best": true
     }
    ],
    "points_final": 0,
-   "best": 149.4,
-   "best_next": 153.6,
+   "best": 149.5,
+   "best_next": 154.1,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -2963,7 +2963,7 @@
     "nfl": "SEA",
     "proj": 22.93,
     "rank": "WR1",
-    "next_proj": 20.14,
+    "next_proj": 20.28,
     "avg": 22.5,
     "g": 11,
     "last": 23.3,
@@ -2989,7 +2989,7 @@
     "name": "Brock Purdy",
     "pos": "QB",
     "nfl": "SF",
-    "proj": 20.42,
+    "proj": 20.51,
     "rank": "QB2",
     "next_proj": 19.16,
     "avg": 23.0,
@@ -3070,7 +3070,7 @@
     "name": "George Kittle",
     "pos": "TE",
     "nfl": "SF",
-    "proj": 11.77,
+    "proj": 11.81,
     "rank": "TE2",
     "next_proj": 11.23,
     "avg": 12.3,
@@ -3155,7 +3155,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T14:37:18Z",
+  "updated": "2026-12-06T14:52:17Z",
   "players": 3046,
   "unmatched": []
  }
