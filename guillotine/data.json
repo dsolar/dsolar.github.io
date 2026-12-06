@@ -4,14 +4,15 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T17:52:19Z",
+ "updated": "2026-12-06T18:07:20Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 154.84,
+   "proj": 156.86,
+   "points": 0.5,
    "scores": [
     111.28,
     66.9,
@@ -29,48 +30,50 @@
    "roster": [
     {
      "slot": "QB",
-     "name": "Caleb Williams",
-     "nfl": "CHI",
+     "name": "Jayden Daniels",
+     "nfl": "WAS",
      "pos": "QB",
      "yahoo_actual": 0.0,
      "game": "Sun 1:00 pm",
-     "opp": "vs JAX",
+     "opp": "@ TEN",
      "season": {
-      "g": 8,
+      "g": 9,
       "wk": [
-       37.3,
-       8.7,
+       17.7,
+       14.7,
        null,
        null,
+       32.3,
+       21.0,
        null,
-       16.5,
-       22.1,
-       14.0,
-       16.8,
-       null,
-       15.3,
-       25.3
+       15.0,
+       14.6,
+       22.8,
+       17.1,
+       8.1
       ],
       "tot": {
-       "pass_yd": 2072,
-       "pass_td": 12,
-       "rush_att": 38,
-       "rush_yd": 171,
+       "pass_yd": 1948,
+       "pass_td": 10,
+       "rush_att": 53,
+       "rush_yd": 362,
        "rush_td": 2,
-       "pass_int": 6
+       "fum_lost": 1,
+       "pass_int": 3
       }
      },
-     "proj": 17.29,
-     "rank": "QB10",
+     "proj": 19.42,
+     "rank": "QB6",
      "date": "2026-12-06",
-     "next_proj": 21.42
+     "next_proj": 19.6,
+     "in_best": true
     },
     {
      "slot": "RB",
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.5,
      "game": "Sun 1:00 pm",
      "opp": "vs LAC",
      "season": {
@@ -388,43 +391,41 @@
     },
     {
      "slot": "BN",
-     "name": "Jayden Daniels",
-     "nfl": "WAS",
+     "name": "Caleb Williams",
+     "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.16,
      "game": "Sun 1:00 pm",
-     "opp": "@ TEN",
+     "opp": "vs JAX",
      "season": {
-      "g": 9,
+      "g": 8,
       "wk": [
-       17.7,
-       14.7,
+       37.3,
+       8.7,
        null,
        null,
-       32.3,
-       21.0,
        null,
-       15.0,
-       14.6,
-       22.8,
-       17.1,
-       8.1
+       16.5,
+       22.1,
+       14.0,
+       16.8,
+       null,
+       15.3,
+       25.3
       ],
       "tot": {
-       "pass_yd": 1948,
-       "pass_td": 10,
-       "rush_att": 53,
-       "rush_yd": 362,
+       "pass_yd": 2072,
+       "pass_td": 12,
+       "rush_att": 38,
+       "rush_yd": 171,
        "rush_td": 2,
-       "fum_lost": 1,
-       "pass_int": 3
+       "pass_int": 6
       }
      },
-     "proj": 19.42,
-     "rank": "QB6",
+     "proj": 17.29,
+     "rank": "QB10",
      "date": "2026-12-06",
-     "next_proj": 19.64,
-     "in_best": true
+     "next_proj": 21.42
     },
     {
      "slot": "BN",
@@ -589,6 +590,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.69,
+   "points": 1.06,
    "scores": [
     95.18,
     94.64,
@@ -609,7 +611,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": -0.04,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -640,7 +642,7 @@
       }
      },
      "proj": 19.84,
-     "rank": "QB5",
+     "rank": "QB4",
      "date": "2026-12-06",
      "next_proj": 21.92
     },
@@ -730,7 +732,7 @@
      "name": "Ja'Marr Chase",
      "nfl": "CIN",
      "pos": "WR",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 1.1,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -756,7 +758,7 @@
        "rec_td": 7
       }
      },
-     "proj": 15.17,
+     "proj": 15.05,
      "rank": "WR3",
      "date": "2026-12-06",
      "next_proj": 14.77,
@@ -834,7 +836,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 14.97,
+     "proj": 14.99,
      "rank": "WR4",
      "date": "2026-12-06",
      "next_proj": 13.58,
@@ -992,7 +994,7 @@
        "rush_td": 2
       }
      },
-     "proj": 20.5,
+     "proj": 20.62,
      "rank": "QB2",
      "date": "2026-12-06",
      "next_proj": 17.55,
@@ -1031,7 +1033,7 @@
        "rush_yd": 6
       }
      },
-     "proj": 14.45,
+     "proj": 14.47,
      "rank": "WR7",
      "date": "2026-12-06",
      "next_proj": 12.73
@@ -1149,7 +1151,7 @@
        "rec_td": 6
       }
      },
-     "proj": 12.32,
+     "proj": 12.33,
      "rank": "WR11",
      "date": "2026-12-06",
      "next_proj": 13.39
@@ -1166,7 +1168,8 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 145.68,
+   "proj": 145.62,
+   "points": 2.14,
    "scores": [
     132.74,
     120.2,
@@ -1187,7 +1190,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.24,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -1216,8 +1219,8 @@
        "rush_td": 4
       }
      },
-     "proj": 19.91,
-     "rank": "QB4",
+     "proj": 19.69,
+     "rank": "QB5",
      "date": "2026-12-06",
      "next_proj": 20.25,
      "in_best": true
@@ -1266,7 +1269,7 @@
      "name": "Jahmyr Gibbs",
      "nfl": "DET",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.6,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -1307,7 +1310,7 @@
      "name": "Amon-Ra St. Brown",
      "nfl": "DET",
      "pos": "WR",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.4,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -1372,17 +1375,17 @@
        "rec_td": 2
       }
      },
-     "proj": 11.79,
-     "rank": "WR15",
+     "proj": 11.89,
+     "rank": "WR14",
      "date": "2026-12-06",
-     "next_proj": 10.9
+     "next_proj": 11.43
     },
     {
      "slot": "WR",
      "name": "Luther Burden III",
      "nfl": "CHI",
      "pos": "WR",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.9,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -1537,7 +1540,7 @@
      "name": "Cam Ward",
      "nfl": "TEN",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 7.32,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
      "season": {
@@ -1569,7 +1572,7 @@
      "proj": 14.54,
      "rank": "QB19",
      "date": "2026-12-06",
-     "next_proj": 16.59
+     "next_proj": 16.49
     },
     {
      "slot": "BN",
@@ -1653,7 +1656,7 @@
      "name": "D'Andre Swift",
      "nfl": "CHI",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.5,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -1732,7 +1735,7 @@
     }
    ],
    "points_final": 0,
-   "best": 149.8,
+   "best": 149.6,
    "best_next": 153.9,
    "locked": 0,
    "locked_proj": 0,
@@ -3027,7 +3030,7 @@
     "name": "Ja'Marr Chase",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 15.17,
+    "proj": 15.05,
     "rank": "WR3",
     "next_proj": 14.77,
     "avg": 15.4,
@@ -3041,7 +3044,7 @@
     "name": "Christian Watson",
     "pos": "WR",
     "nfl": "GB",
-    "proj": 14.97,
+    "proj": 14.99,
     "rank": "WR4",
     "next_proj": 13.58,
     "avg": 15.6,
@@ -3150,7 +3153,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T17:52:22Z",
+  "updated": "2026-12-06T18:07:25Z",
   "players": 3046,
   "unmatched": []
  }
