@@ -167,13 +167,14 @@ def seed_lines(n=128, seeds=32):
 
 
 def simulate(field, real, best5, rng):
-    """field: [(pid, rating, rank)], 128 of them. real: None before the draw, else {pairs: [(a, b)] in draw order,
-    out: set of pids already beaten, wins: {pid: matches won}}. Returns {pid: [reach R2, R3, R4, QF, SF, F, champion]}."""
+    """field: [(pid, rating, rank)]. real: None before the draw, else real_draw()'s {pairs, links, done}.
+    Returns {pid: [reach R2, R3, R4, QF, SF, F, champion]}."""
     n = len(field)
     rate = {p: r for p, r, _ in field}
     reach = {p: [0] * 7 for p, _, _ in field}
+    by_rank = sorted(field, key=lambda x: (x[2] or 999, -x[1]))
+    seed = {p: i + 1 for i, (p, _, _) in enumerate(by_rank[:32])}
     if real is None:
-        by_rank = sorted(field, key=lambda x: (x[2] or 999, -x[1]))
         seeds = [p for p, _, _ in by_rank[:32]]
         rest = [p for p, _, _ in by_rank[32:]]
         tiers = seed_lines(n, 32)
@@ -182,7 +183,7 @@ def simulate(field, real, best5, rng):
     def win(a, b):
         k = (a, b)
         if k not in memo:
-            p = 1 / (1 + 10 ** ((rate[b] - rate[a]) / 400))
+            p = 1 / (1 + 10 ** ((rate.get(b, 1400) - rate.get(a, 1400)) / 400))
             memo[k] = bo5(p) if best5 else p
         return memo[k]
 
@@ -202,7 +203,7 @@ def simulate(field, real, best5, rng):
             it = iter(pool)
             lines = [x if x is not None else next(it) for x in lines]
         else:
-            lines = [x for pr in real["pairs"] for x in pr]
+            lines = bracket(real, seed, rng)
         alive = lines
         for r in range(7):
             nxt = []
@@ -210,21 +211,50 @@ def simulate(field, real, best5, rng):
                 a, b = alive[j], alive[j + 1]
                 if a is None or b is None:
                     w = a or b
-                elif real is not None and real["done"].get((r, a, b)):
+                elif real is not None and (r, a, b) in real["done"]:
                     w = real["done"][(r, a, b)]
                 else:
                     w = a if rng.random() < win(a, b) else b
                 if w is not None:
-                    reach[w][r] += 1
+                    reach.setdefault(w, [0] * 7)[r] += 1
                 nxt.append(w)
             alive = nxt
     return {p: [c / SIMS for c in v] for p, v in reach.items()}
 
 
-def real_draw(event, tour):
-    """The draw from ESPN's event once it's out: first-round pairs in the order ESPN lists them, and every finished
-    match keyed by round and pair, so the simulation keeps real results. None if ESPN's order doesn't hold up as a
-    bracket (later rounds' real pairs should come from neighbouring first-round matches)."""
+def bracket(real, seed, rng):
+    """One possible bracket for a real draw: ESPN lists the first-round matches but not where they sit, so the blocks
+    are joined level by level. Joins the results already show (a round-two match between two first-round winners,
+    and so on up) are kept; the rest follow the seeding rules: at each level the blocks holding the better seeds meet
+    the ones holding the worse, drawn at random within that (seeds against unseeded in round two, 1-16 against
+    17-32 in round three, 1-8 against 9-16, 1-4 against 5-8, 1-2 against 3-4)."""
+    blocks = [[a, b] for a, b in real["pairs"]]
+    for lvl in range(1, 7):
+        where = {p: i for i, bl in enumerate(blocks) for p in bl if p}
+        used, nxt = set(), []
+        for a, b in real["links"].get(lvl, []):
+            i, j = where.get(a), where.get(b)
+            if i is None or j is None or i == j or i in used or j in used:
+                continue
+            used |= {i, j}
+            nxt.append(blocks[i] + blocks[j])
+        rest = [i for i in range(len(blocks)) if i not in used]
+        top = lambda i: min([seed[p] for p in blocks[i] if p in seed] or [99])
+        rng.shuffle(rest)
+        rest.sort(key=top)
+        half = len(rest) // 2
+        hi, lo = rest[:half], rest[half:]
+        rng.shuffle(lo)
+        for i, j in zip(hi, lo):
+            nxt.append(blocks[i] + blocks[j])
+        rng.shuffle(nxt)
+        blocks = nxt
+    return blocks[0]
+
+
+def real_draw(event, tour, cutoff=None):
+    """The draw from ESPN's event once it's out: the first-round pairs, which blocks later rounds have already joined,
+    and every finished match. cutoff (an ISO time) replays the Slam as it stood then, for testing."""
     slug = {"m": "mens-singles", "w": "womens-singles"}[tour]
     by_round = {r: [] for r in range(7)}
     for g in (event or {}).get("groupings") or []:
@@ -234,6 +264,8 @@ def real_draw(event, tour):
             rnd = (c.get("round") or {}).get("displayName") if isinstance(c.get("round"), dict) else None
             if rnd not in ROUNDS:
                 continue
+            r = ROUNDS.index(rnd)
+            when = c.get("date") or ""
             ids, winner = [], None
             for x in c.get("competitors") or []:
                 at = x.get("athlete") or {}
@@ -243,32 +275,24 @@ def real_draw(event, tour):
                 if pid and x.get("winner"):
                     winner = pid
             st = (c.get("status") or {}).get("type") or {}
-            by_round[ROUNDS.index(rnd)].append({"id": c.get("id"), "ids": ids, "w": winner if st.get("completed") else None})
-    r1 = sorted(by_round[0], key=lambda c: int(c["id"]) if str(c["id"]).isdigit() else 0)
+            if cutoff and r > 0 and when > cutoff:
+                # set after the cutoff: as of then, this match's players weren't known unless the previous round was done
+                continue
+            played = st.get("completed") and not (cutoff and when > cutoff)
+            by_round[r].append({"id": c.get("id"), "ids": (ids + [None, None])[:2], "w": winner if played else None, "d": when})
+    r1 = sorted(by_round[0], key=lambda c: (c["d"], int(c["id"]) if str(c["id"]).isdigit() else 0))
     if len(r1) < 64:
         return None
-    pairs = [tuple((c["ids"] + [None, None])[:2]) for c in r1[:64]]
-    # check the order: a real round-two pair should be two players from neighbouring first-round matches
-    slot = {p: i for i, pr in enumerate(pairs) for p in pr if p}
-    ok = bad = 0
-    for c in by_round[1]:
-        a, b = (c["ids"] + [None, None])[:2]
-        if a in slot and b in slot:
-            if slot[a] // 2 == slot[b] // 2 and slot[a] != slot[b]:
-                ok += 1
-            else:
-                bad += 1
-    if bad > max(2, ok // 5):
-        print(f"{tour}: ESPN's first-round order isn't the bracket ({ok} pairs fit, {bad} don't)", file=sys.stderr)
-        return None
+    pairs = [tuple(c["ids"]) for c in r1[:64]]
+    links = {r: [tuple(c["ids"]) for c in by_round[r] if all(c["ids"])] for r in range(1, 7)}
     done = {}
     for r, cs in by_round.items():
         for c in cs:
-            a, b = (c["ids"] + [None, None])[:2]
+            a, b = c["ids"]
             if c["w"] and a and b:
                 done[(r, a, b)] = c["w"]
                 done[(r, b, a)] = c["w"]
-    return {"pairs": pairs, "done": done, "r1": r1}
+    return {"pairs": pairs, "links": links, "done": done, "r1": r1}
 
 
 def main():
@@ -305,7 +329,7 @@ def main():
             r = R.get(p)
             return (r["all"] + r[sf]) / 2 if r else 1400.0
         field = [(p, blend(p), v.get("rk")) for p, v in fld]
-        real = real_draw(event, tour) if draw else None
+        real = real_draw(event, tour, os.environ.get("CUTOFF")) if draw else None
         if draw and real is None:
             print(f"{tour}: draw is out but not usable; simulating random draws of the real field", file=sys.stderr)
         if real:
@@ -316,16 +340,21 @@ def main():
             field = sorted(field, key=lambda x: x[2] or 999)[:len(field) - len(field) % 2]
         reach = simulate(field, real, tour == "m", rng) if len(field) >= 64 else {}
         seeds = {p: i + 1 for i, (p, _, _) in enumerate(sorted(field, key=lambda x: (x[2] or 999, -x[1]))[:32])}
+        # each player's wins and losses so far, from the draw's own finished matches (each is keyed both ways round)
+        wl = {}
+        for (r_, a_, b_), w_ in (real["done"].items() if real else []):
+            if a_ < b_:
+                wl.setdefault(w_, [0, 0])[0] += 1
+                wl.setdefault(b_ if w_ == a_ else a_, [0, 0])[1] += 1
         rows = []
         for p, rating, rk in field:
             v = players.get(p) or names.get(p) or {"n": p, "s": p}
             r = R.get(p) or {}
-            rec = records.get(p) or {"w": 0, "l": 0}
             rc = reach.get(p, [0] * 7)
-            # matches already won plus every round still to win, weighted by the chance to win it
-            won = rec["w"]
+            # matches already won count as won rounds in the simulation, so expected wins is the sum of every round's chance
+            won, lost = wl.get(p, [0, 0])
             xw = sum(rc)
-            out = bool(rec["l"]) if real else False
+            out = bool(lost)
             rows.append({"id": p, "n": v.get("n"), "s": v.get("s"), "c": v.get("c") or (names.get(p) or {}).get("c"), "rk": rk,
                          "seed": seeds.get(p) if not real else (seeds.get(p) if rk else None), "elo": round(rating), "w": won,
                          "out": out, "r": [round(x, 4) for x in rc], "xw": round(xw, 3)})
@@ -361,12 +390,14 @@ def main():
     opp = {m["op"] for v in recent.values() for m in v}
     out = {"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": "ESPN",
            "slam": dict(slam, surface=sf, draw=draw, done=done), "sims": SIMS, "matches": len(matches),
-           "since": (end - dt.timedelta(days=730)).isoformat(), "tours": tours, "recent": recent,
-           "names": {p: (names.get(p) or {}).get("n") for p in opp if names.get(p)}}
+           "since": (end - dt.timedelta(days=730)).isoformat(), "tours": tours}
+    # the player cards' recent matches in a file of their own, loaded when a card opens, so the page itself stays light
+    side = {"recent": recent, "names": {p: (names.get(p) or {}).get("n") for p in opp if names.get(p)}}
     path = os.environ.get("OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tennis", "data", "hub.json")
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "w") as f:
-        json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
+    for pth, obj in ((path, out), (path.replace(".json", "-recent.json") if path.endswith(".json") else path + "-recent", side)):
+        with open(pth, "w") as f:
+            json.dump(obj, f, separators=(",", ":"), ensure_ascii=False)
     top = {T: [(r["s"], round(r["r"][6] * 100, 1)) for r in t["field"][:3]] for T, t in tours.items()}
     print(f"{slam['name']} {slam['year']} ({sf}): {len(matches)} matches rated, draw {'out' if draw else 'not out'}, favorites {top}")
 

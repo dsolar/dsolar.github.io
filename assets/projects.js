@@ -291,6 +291,21 @@ window.PROJECTS = [
     cover: { image: "assets/covers/cfb-hub.svg", bg: "#F5F4F0", band: "#002244" }
   },
   {
+    title: "Tennis Hub",
+    hub: true,
+    line: "Grand Slam title odds, the draw, and a draft cheat sheet for the Slam pool",
+    tag: "Updated daily",
+    type: "Simulations",
+    released: "2026-12",
+    url: "tennis/",
+    action: "Open the hub",
+    question: "Who wins the next Slam, and who's worth a pick in the Slam draft?",
+    summary: "Elo ratings for both tours from two years of ESPN results, overall and by surface, and the next Grand Slam simulated 20,000 times: title odds, every round's odds and expected match wins for both singles draws, the real draw once it's out, and a cheat sheet ranked the way the Slam draft pool scores.",
+    facts: [["2", "tours rated"], ["20,000", "draws simulated"], ["256", "players in the draws"]],
+    stack: ["JavaScript", "Python", "GitHub Actions"],
+    cover: { image: "assets/covers/tennis-hub.svg", bg: "#F5F4F0", band: "#002244" }
+  },
+  {
     title: "Big Board",
     // lives under the NBA and NFL hubs now (each hub's Draft tab): listed nowhere, direct links still work
     section: "off",

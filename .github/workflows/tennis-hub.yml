@@ -22,6 +22,9 @@ on:
       out:
         description: "Where to write it (empty: tennis/data/hub.json)"
         required: false
+      cutoff:
+        description: "Replay the Slam as of this time (ISO, e.g. 2026-09-04T00:00Z), for testing"
+        required: false
 permissions:
   contents: write
 concurrency:
@@ -39,12 +42,15 @@ jobs:
         env:
           SLAM: ${{ github.event.inputs.slam }}
           OUT: ${{ github.event.inputs.out }}
+          CUTOFF: ${{ github.event.inputs.cutoff }}
         run: python3 tools/tennis_hub.py
       - name: Commit it
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tennis/data/ ${{ github.event.inputs.out }}
+          OUT="${{ github.event.inputs.out }}"
+          git add tennis/data/
+          if [ -n "$OUT" ]; then git add "$OUT" "${OUT%.json}-recent.json"; fi
           git diff --cached --quiet && exit 0
           git commit -m "Tennis hub data"
           git pull --rebase && git push
