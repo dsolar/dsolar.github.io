@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T14:07:21Z",
+ "updated": "2026-12-06T14:17:22Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -61,8 +61,8 @@
        "pass_int": 3
       }
      },
-     "proj": 19.66,
-     "rank": "QB5",
+     "proj": 19.51,
+     "rank": "QB6",
      "date": "2026-12-06",
      "next_proj": 19.63,
      "in_best": true
@@ -382,7 +382,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 21.34,
+     "proj": 21.49,
      "rank": "QB1",
      "date": "2026-12-06",
      "next_proj": 19.79,
@@ -570,7 +570,7 @@
        "rec_td": 1
       }
      },
-     "proj": 13.38,
+     "proj": 13.27,
      "rank": "RB12",
      "date": "2026-12-06",
      "next_proj": 13.07,
@@ -578,7 +578,7 @@
     }
    ],
    "points_final": 0,
-   "best": 156.9,
+   "best": 156.8,
    "best_next": 148.1,
    "locked": 0,
    "locked_proj": 0,
@@ -640,7 +640,7 @@
       }
      },
      "proj": 19.63,
-     "rank": "QB6",
+     "rank": "QB5",
      "date": "2026-12-06",
      "next_proj": 21.68
     },
@@ -719,7 +719,7 @@
        "fum_lost": 2
       }
      },
-     "proj": 17.86,
+     "proj": 17.91,
      "rank": "RB5",
      "date": "2026-12-06",
      "next_proj": 15.63,
@@ -756,7 +756,7 @@
        "rec_td": 7
       }
      },
-     "proj": 14.49,
+     "proj": 14.41,
      "rank": "WR6",
      "date": "2026-12-06",
      "next_proj": 14.77,
@@ -835,8 +835,8 @@
        "fum_lost": 1
       }
      },
-     "proj": 14.75,
-     "rank": "WR5",
+     "proj": 14.77,
+     "rank": "WR4",
      "date": "2026-12-06",
      "next_proj": 13.5,
      "in_best": true
@@ -993,8 +993,8 @@
        "rush_td": 2
       }
      },
-     "proj": 20.05,
-     "rank": "QB4",
+     "proj": 20.19,
+     "rank": "QB3",
      "date": "2026-12-06",
      "next_proj": 17.41,
      "in_best": true
@@ -1033,7 +1033,7 @@
        "rush_yd": 6
       }
      },
-     "proj": 14.24,
+     "proj": 14.32,
      "rank": "WR7",
      "date": "2026-12-06",
      "next_proj": 12.65
@@ -1071,7 +1071,7 @@
       }
      },
      "proj": 14.76,
-     "rank": "WR4",
+     "rank": "WR5",
      "date": "2026-12-06",
      "next_proj": 12.89,
      "in_best": true
@@ -1159,7 +1159,7 @@
     }
    ],
    "points_final": 0,
-   "best": 149.4,
+   "best": 149.5,
    "best_next": 137.4,
    "locked": 0,
    "locked_proj": 0,
@@ -1220,8 +1220,8 @@
        "rush_td": 4
       }
      },
-     "proj": 20.13,
-     "rank": "QB3",
+     "proj": 20.01,
+     "rank": "QB4",
      "date": "2026-12-06",
      "next_proj": 20.42,
      "in_best": true
@@ -1376,7 +1376,7 @@
        "rec_td": 2
       }
      },
-     "proj": 11.23,
+     "proj": 11.25,
      "rank": "WR16",
      "date": "2026-12-06",
      "next_proj": 10.91
@@ -1532,7 +1532,7 @@
        "fum_lost": 2
       }
      },
-     "proj": 14.72,
+     "proj": 14.63,
      "rank": "QB19",
      "date": "2026-12-06",
      "next_proj": 16.42
@@ -1569,7 +1569,7 @@
        "rec_td": 4
       }
      },
-     "proj": 12.87,
+     "proj": 12.99,
      "rank": "WR10",
      "date": "2026-12-06",
      "next_proj": 12.52,
@@ -2975,7 +2975,7 @@
     "name": "Josh Allen",
     "pos": "QB",
     "nfl": "BUF",
-    "proj": 21.34,
+    "proj": 21.49,
     "rank": "QB1",
     "next_proj": 19.79,
     "avg": 22.7,
@@ -3031,7 +3031,7 @@
     "name": "Ja'Marr Chase",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 14.49,
+    "proj": 14.41,
     "rank": "WR6",
     "next_proj": 14.77,
     "avg": 15.4,
@@ -3045,8 +3045,8 @@
     "name": "Christian Watson",
     "pos": "WR",
     "nfl": "GB",
-    "proj": 14.75,
-    "rank": "WR5",
+    "proj": 14.77,
+    "rank": "WR4",
     "next_proj": 13.5,
     "avg": 15.6,
     "g": 11,
@@ -3059,7 +3059,7 @@
     "name": "Tee Higgins",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 12.07,
+    "proj": 12.05,
     "rank": "WR14",
     "next_proj": 13.26,
     "avg": 15.6,
@@ -3084,8 +3084,8 @@
     "name": "Chase Brown",
     "pos": "RB",
     "nfl": "CIN",
-    "proj": 10.12,
-    "rank": "RB24",
+    "proj": 10.16,
+    "rank": "RB23",
     "next_proj": 8.8,
     "avg": 10.5,
     "g": 11,
@@ -3155,7 +3155,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T14:07:24Z",
+  "updated": "2026-12-06T14:17:25Z",
   "players": 3046,
   "unmatched": []
  }
