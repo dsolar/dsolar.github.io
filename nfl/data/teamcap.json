@@ -1,6 +1,6 @@
 {
- "src": "Over The Cap, salary cap space page (overthecap.com/salary-cap-space), pulled 2026-12-05",
- "asOf": "2026-12-05",
+ "src": "Over The Cap, salary cap space page (overthecap.com/salary-cap-space), pulled 2026-12-06",
+ "asOf": "2026-12-06",
  "note": "teamCap = base cap plus carryover and adjustments (cap space + active spending + dead money). Dead money is what still counts for players no longer on the team. 2027 uses OTC's projected $327M base cap.",
  "base": {
   "2026": 301200000,
@@ -9,9 +9,9 @@
  "years": {
   "2026": {
    "TEN": {
-    "space": 38570500,
-    "active": 240701857,
-    "dead": 63666026,
+    "space": 38501043,
+    "active": 240288398,
+    "dead": 64148942,
     "teamCap": 342938383
    },
    "IND": {
@@ -63,8 +63,8 @@
     "teamCap": 316695507
    },
    "SEA": {
-    "space": 12908072,
-    "active": 292927827,
+    "space": 12549739,
+    "active": 293286160,
     "dead": 8577874,
     "teamCap": 314413773
    },
@@ -81,9 +81,9 @@
     "teamCap": 323038428
    },
    "JAX": {
-    "space": 9564767,
-    "active": 238458523,
-    "dead": 62125178,
+    "space": 9508912,
+    "active": 238211434,
+    "dead": 62428122,
     "teamCap": 310148468
    },
    "PIT": {
@@ -104,12 +104,6 @@
     "dead": 13840230,
     "teamCap": 317364519
    },
-   "HOU": {
-    "space": 7621594,
-    "active": 225890485,
-    "dead": 76549989,
-    "teamCap": 310062068
-   },
    "DEN": {
     "space": 7355428,
     "active": 287307101,
@@ -127,6 +121,12 @@
     "active": 215650474,
     "dead": 93254187,
     "teamCap": 316096635
+   },
+   "HOU": {
+    "space": 6863905,
+    "active": 225973090,
+    "dead": 77225073,
+    "teamCap": 310062068
    },
    "MIN": {
     "space": 6717758,
@@ -269,8 +269,8 @@
     "teamCap": 338871285
    },
    "TEN": {
-    "space": 69410510,
-    "active": 268438677,
+    "space": 68290510,
+    "active": 269558677,
     "dead": 28073434,
     "teamCap": 365922621
    },
