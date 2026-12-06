@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T18:57:53Z",
+ "updated": "2026-12-06T10:42:01Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,241 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "tm-vv16vZk4J_oZA8d5v2",
-   "date": "2026-12-05",
-   "time": "12:00",
-   "title": "For The Children 2026",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/for-the-children-2026-boston-massachusetts-12-05-2026/event/01006566651F2A0E",
-   "source": "ticketmaster",
-   "score": 0
-  },
-  {
-   "id": "espn-401892859",
-   "date": "2026-12-05",
-   "time": "13:00",
-   "title": "Bruins vs Red Wings",
-   "cat": "sports",
-   "venue": "TD Garden",
-   "city": "Boston, MA",
-   "url": "https://www.espn.com/nhl/game/_/gameId/401892859",
-   "source": "espn",
-   "score": 1
-  },
-  {
-   "id": "sg-18601250",
-   "date": "2026-12-05",
-   "time": "14:00",
-   "title": "Sister's Christmas Catechism",
-   "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/sisters-christmas-catechism-tickets/comedy/2026-12-05-2-pm/18601250",
-   "source": "seatgeek",
-   "times": [
-    "14:00",
-    "19:30"
-   ],
-   "aka": [
-    "sg-18601253"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18918389",
-   "date": "2026-12-05",
-   "time": "16:00",
-   "title": "Gabby Bryan",
-   "cat": "comedy",
-   "venue": "Laugh Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/gabby-bryan-tickets/comedy/2026-12-05-4-pm/18918389",
-   "source": "seatgeek",
-   "times": [
-    "16:00",
-    "18:30",
-    "21:00"
-   ],
-   "aka": [
-    "sg-18666675",
-    "sg-18666681"
-   ],
-   "score": 1
-  },
-  {
-   "id": "tm-vv1avZkfEFAjEZe2u",
-   "date": "2026-12-05",
-   "time": "19:00",
-   "title": "GA-20 / Sue Foley: Together for the Holidays (18+)",
-   "cat": "music",
-   "venue": "Brighton Music Hall presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/ga20-sue-foley-together-for-the-boston-massachusetts-12-05-2026/event/01006527205727EC",
-   "source": "ticketmaster",
-   "times": [
-    "19:00",
-    "19:30"
-   ],
-   "aka": [
-    "sg-18571956"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vv1AvZkosGkdFaSYJ",
-   "date": "2026-12-05",
-   "time": "19:00",
-   "title": "Gianmarco Soresi: The Misery Loves Tour",
-   "cat": "comedy",
-   "venue": "The Wilbur",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/gianmarco-soresi-the-misery-loves-tour-boston-massachusetts-12-05-2026/event/01006471C8273C26",
-   "source": "ticketmaster",
-   "act": "Gianmarco Soresi",
-   "times": [
-    "19:00",
-    "21:45"
-   ],
-   "aka": [
-    "tm-vvG17Z_GXcmCQK",
-    "sg-18138811",
-    "sg-18318690",
-    "2026-12-05-gianmarco-soresi-the-wilbur"
-   ],
-   "sub": "The Misery Loves Tour",
-   "score": 2,
-   "why": "fav"
-  },
-  {
-   "id": "tm-vv1AvZkf7GkdbzXaM",
-   "date": "2026-12-05",
-   "time": "19:00",
-   "title": "Mihali presents: Mihalidaze (18+)",
-   "cat": "music",
-   "venue": "Paradise Rock Club presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/mihali-presents-mihalidaze-18-boston-massachusetts-12-05-2026/event/01006504D8E3E277",
-   "source": "ticketmaster",
-   "act": "Mihali",
-   "times": [
-    "19:00",
-    "20:00"
-   ],
-   "aka": [
-    "sg-18484942",
-    "2026-12-05-mihali-paradise-rock-club"
-   ],
-   "score": 2,
-   "why": "like"
-  },
-  {
-   "id": "tm-vvG17Z_1D8ayTE",
-   "date": "2026-12-05",
-   "time": "19:00",
-   "title": "Rosebud Baker: Paper Bag Princess Tour",
-   "cat": "comedy",
-   "venue": "Crystal Ballroom at Somerville Theatre",
-   "city": "Somerville, MA",
-   "url": "https://www.ticketmaster.com/rosebud-baker-paper-bag-princess-tour-somerville-massachusetts-12-05-2026/event/010064AED0279FE7",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18256643"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vv1AvZkfgGkdLc1NV",
-   "date": "2026-12-05",
-   "time": "19:30",
-   "title": "Mix 104.1's Deck The Hall Ball: Sara Bareilles & more!",
-   "cat": "music",
-   "venue": "Agganis Arena",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/mix-1041s-deck-the-hall-ball-boston-massachusetts-12-05-2026/event/01006535DFB4A8F4",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18629300",
-    "2026-12-05-sara-bareilles-and-matt-nathanso-agganis-arena"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-Z7r9jZ1AAvt4_",
-   "date": "2026-12-05",
-   "time": "20:00",
-   "title": "Alleycvt - Ages 18+",
-   "cat": "music",
-   "venue": "Roadrunner-Boston",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAvt4_",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18573334"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vvG17Z_2kVb4gy",
-   "date": "2026-12-05",
-   "time": "20:00",
-   "title": "Brett Eldredge: Glow 10 Year Anniversary Tour",
-   "cat": "comedy",
-   "venue": "Boch Center Wang Theatre",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/brett-eldredge-glow-10-year-anniversary-boston-massachusetts-12-05-2026/event/010064F1B4615D79",
-   "source": "ticketmaster",
-   "aka": [
-    "tm-vvG17Z_2kVb4gy",
-    "sg-18399303",
-    "2026-12-05-brett-eldredge-wang-theatre"
-   ],
-   "score": 1
-  },
-  {
-   "id": "tm-vv16vZk48PaZAuauuF",
-   "date": "2026-12-05",
-   "time": "20:00",
-   "title": "Meek Mill: Dream Chasers Nights",
-   "cat": "music",
-   "venue": "MGM Music Hall at Fenway",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/meek-mill-dream-chasers-nights-boston-massachusetts-12-05-2026/event/01006550949C8CC7",
-   "source": "ticketmaster",
-   "score": 0
-  },
-  {
-   "id": "tm-Z7r9jZ1AAvAvK",
-   "date": "2026-12-05",
-   "time": "20:00",
-   "title": "The Tartan Terrors",
-   "cat": "music",
-   "venue": "The Cabot",
-   "city": "Beverly, MA",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAvAvK",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18825160"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vv1AvZkfNGkdBy1cu",
-   "date": "2026-12-05",
-   "time": "22:30",
-   "title": "NGHTMRE: The NGHTMRE Before Xmas Tour ( 21+ )",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/nghtmre-the-nghtmre-before-xmas-tour-boston-massachusetts-12-05-2026/event/01006523FAE4AB4D",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18572543"
-   ],
-   "score": 0
-  },
   {
    "id": "sg-18601254",
    "date": "2026-12-06",
@@ -11262,6 +11027,18 @@
    "url": "https://seatgeek.com/natalie-cuomo-tickets/comedy/2027-06-03-7-pm/18835586",
    "source": "seatgeek",
    "score": 1
+  },
+  {
+   "id": "sg-18918437",
+   "date": "2027-06-04",
+   "time": "19:00",
+   "title": "Natalie Cuomo",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/natalie-cuomo-tickets/comedy/2027-06-04-7-pm/18918437",
+   "source": "seatgeek",
+   "score": 1
   }
  ],
  "movies": [
@@ -11339,8 +11116,8 @@
  "sources": {
   "picks": 1,
   "venues": 0,
-  "espn": 60,
-  "ticketmaster": 504,
-  "seatgeek": 190
+  "espn": 59,
+  "ticketmaster": 493,
+  "seatgeek": 189
  }
 }
