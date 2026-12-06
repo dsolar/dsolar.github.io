@@ -1,0 +1,50 @@
+# The Tennis hub (tennis/): Elo ratings from two years of ESPN results and the next Slam simulated (tools/tennis_hub.py),
+# to tennis/data/hub.json. Every morning, and every hour while a Slam is on so odds follow the results.
+name: Tennis hub
+on:
+  schedule:
+    - cron: "41 10 * * *"
+    - cron: "37 * 17-31 1 *"
+    - cron: "37 * 23-31 5 *"
+    - cron: "37 * 1-7 6 *"
+    - cron: "37 * 28-30 6 *"
+    - cron: "37 * 1-12 7 *"
+    - cron: "37 * 29-31 8 *"
+    - cron: "37 * 1-13 9 *"
+  push:
+    branches: [main]
+    paths: [tools/tennis_hub.py, .github/workflows/tennis-hub.yml]
+  workflow_dispatch:
+    inputs:
+      slam:
+        description: "A Slam's key (ao-2027, uso-2026, ...). Empty: the current or next one."
+        required: false
+      out:
+        description: "Where to write it (empty: tennis/data/hub.json)"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: tennis-hub-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Rate and simulate
+        env:
+          SLAM: ${{ github.event.inputs.slam }}
+          OUT: ${{ github.event.inputs.out }}
+        run: python3 tools/tennis_hub.py
+      - name: Commit it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tennis/data/ ${{ github.event.inputs.out }}
+          git diff --cached --quiet && exit 0
+          git commit -m "Tennis hub data"
+          git pull --rebase && git push
