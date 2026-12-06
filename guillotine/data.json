@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T22:37:24Z",
+ "updated": "2026-12-06T22:52:19Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 157.18,
-   "points": 97.54,
+   "points": 99.96,
    "scores": [
     111.28,
     66.9,
@@ -204,7 +204,7 @@
      "name": "Justin Jefferson",
      "nfl": "MIN",
      "pos": "WR",
-     "yahoo_actual": 23.5,
+     "yahoo_actual": 26.0,
      "game": "Sun 4:25 pm",
      "opp": "vs CAR",
      "season": {
@@ -367,7 +367,7 @@
      "name": "Josh Allen",
      "nfl": "BUF",
      "pos": "QB",
-     "yahoo_actual": 10.04,
+     "yahoo_actual": 9.96,
      "game": "Sun 4:25 pm",
      "opp": "@ NE",
      "season": {
@@ -452,7 +452,7 @@
      "name": "T.J. Hockenson",
      "nfl": "MIN",
      "pos": "TE",
-     "yahoo_actual": 1.7,
+     "yahoo_actual": 6.2,
      "game": "Sun 4:25 pm",
      "opp": "vs CAR",
      "season": {
@@ -613,7 +613,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.86,
-   "points": 125.14,
+   "points": 125.34,
    "scores": [
     95.18,
     94.64,
@@ -721,7 +721,7 @@
      "name": "James Cook III",
      "nfl": "BUF",
      "pos": "RB",
-     "yahoo_actual": 1.9,
+     "yahoo_actual": 2.1,
      "game": "Sun 4:25 pm",
      "opp": "@ NE",
      "season": {
@@ -1216,7 +1216,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 145.65,
-   "points": 57.34,
+   "points": 57.74,
    "scores": [
     132.74,
     120.2,
@@ -1280,7 +1280,7 @@
      "name": "Jonah Coleman",
      "nfl": "DEN",
      "pos": "RB",
-     "yahoo_actual": 4.8,
+     "yahoo_actual": 5.2,
      "game": "Sun 4:05 pm",
      "opp": "vs MIA",
      "season": {
@@ -3227,7 +3227,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T22:37:28Z",
+  "updated": "2026-12-06T22:52:23Z",
   "players": 3046,
   "unmatched": []
  }
