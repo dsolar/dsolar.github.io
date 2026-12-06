@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T19:07:20Z",
+ "updated": "2026-12-06T19:22:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 156.9,
-   "points": 7.4,
+   "points": 18.2,
    "scores": [
     111.28,
     66.9,
@@ -74,7 +74,7 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 3.3,
+     "yahoo_actual": 13.4,
      "game": "Sun 1:00 pm",
      "opp": "vs LAC",
      "season": {
@@ -115,7 +115,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 1.5,
+     "yahoo_actual": 2.2,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
      "season": {
@@ -543,7 +543,7 @@
      "name": "Tony Pollard",
      "nfl": "TEN",
      "pos": "RB",
-     "yahoo_actual": 3.2,
+     "yahoo_actual": 4.6,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
      "season": {
@@ -591,7 +591,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.73,
-   "points": 44.3,
+   "points": 49.48,
    "scores": [
     95.18,
     94.64,
@@ -612,7 +612,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 7.56,
+     "yahoo_actual": 7.96,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -652,7 +652,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 8.4,
+     "yahoo_actual": 10.9,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -927,7 +927,7 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 12.84,
+     "yahoo_actual": 15.12,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -1044,7 +1044,7 @@
      "name": "Mike Evans",
      "nfl": "SF",
      "pos": "WR",
-     "yahoo_actual": 1.5,
+     "yahoo_actual": 3.7,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -1170,7 +1170,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 145.64,
-   "points": 17.8,
+   "points": 22.8,
    "scores": [
     132.74,
     120.2,
@@ -1270,7 +1270,7 @@
      "name": "Jahmyr Gibbs",
      "nfl": "DET",
      "pos": "RB",
-     "yahoo_actual": 3.8,
+     "yahoo_actual": 7.3,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -1426,7 +1426,7 @@
      "name": "Sam LaPorta",
      "nfl": "DET",
      "pos": "TE",
-     "yahoo_actual": 2.4,
+     "yahoo_actual": 3.9,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -1541,7 +1541,7 @@
      "name": "Cam Ward",
      "nfl": "TEN",
      "pos": "QB",
-     "yahoo_actual": 12.62,
+     "yahoo_actual": 13.02,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
      "season": {
@@ -1657,7 +1657,7 @@
      "name": "D'Andre Swift",
      "nfl": "CHI",
      "pos": "RB",
-     "yahoo_actual": 0.4,
+     "yahoo_actual": 1.1,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -3154,7 +3154,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T19:07:23Z",
+  "updated": "2026-12-06T19:22:20Z",
   "players": 3046,
   "unmatched": []
  }
