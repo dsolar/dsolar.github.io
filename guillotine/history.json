@@ -8754,7 +8754,7 @@
       "nfl": "SEA",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 8,
-      "next_proj": 20.28
+      "next_proj": 20.21
      },
      {
       "n": "Ja'Marr Chase",
@@ -8770,7 +8770,7 @@
       "nfl": "BUF",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 4,
-      "next_proj": 19.79
+      "next_proj": 19.71
      },
      {
       "n": "CeeDee Lamb",
@@ -8778,7 +8778,7 @@
       "nfl": "DAL",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 0
+      "next_proj": 0.0
      },
      {
       "n": "Brock Purdy",
@@ -8786,7 +8786,7 @@
       "nfl": "SF",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 19.16
+      "next_proj": 19.2
      },
      {
       "n": "Christian Watson",
@@ -8794,7 +8794,7 @@
       "nfl": "GB",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 13.5
+      "next_proj": 13.58
      },
      {
       "n": "George Kittle",
@@ -8810,7 +8810,7 @@
       "nfl": "KC",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 21.23
+      "next_proj": 21.09
      },
      {
       "n": "Patrick Mahomes",
@@ -8818,13 +8818,13 @@
       "nfl": "KC",
       "claimed_by": "A Warren Boston",
       "bid": 0,
-      "next_proj": 20.23
+      "next_proj": 20.24
      },
      {
       "n": "Chase Brown",
       "pos": "RB",
       "nfl": "CIN",
-      "next_proj": 8.8
+      "next_proj": 8.74
      },
      {
       "n": "Chris Rodriguez Jr.",
@@ -8836,13 +8836,13 @@
       "n": "Derrick Henry",
       "pos": "RB",
       "nfl": "BAL",
-      "next_proj": 13.44
+      "next_proj": 13.3
      },
      {
       "n": "Emmett Johnson",
       "pos": "RB",
       "nfl": "KC",
-      "next_proj": 6.59
+      "next_proj": 6.6
      },
      {
       "n": "Jonathan Taylor",
@@ -8854,7 +8854,7 @@
       "n": "Tee Higgins",
       "pos": "WR",
       "nfl": "CIN",
-      "next_proj": 13.26
+      "next_proj": 13.31
      }
     ]
    },
