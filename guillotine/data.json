@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T21:49:45Z",
+ "updated": "2026-12-06T21:52:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 157.18,
-   "points": 71.96,
+   "points": 84.96,
    "scores": [
     111.28,
     66.9,
@@ -69,7 +69,7 @@
      "date": "2026-12-06",
      "actual": 0.4,
      "final": true,
-     "next_proj": 19.38,
+     "next_proj": 19.6,
      "in_best": true
     },
     {
@@ -156,7 +156,7 @@
      "date": "2026-12-06",
      "actual": 12.2,
      "final": true,
-     "next_proj": 19.51,
+     "next_proj": 19.5,
      "in_best": true
     },
     {
@@ -204,7 +204,7 @@
      "name": "Justin Jefferson",
      "nfl": "MIN",
      "pos": "WR",
-     "yahoo_actual": 14.1,
+     "yahoo_actual": 14.2,
      "game": "Sun 4:25 pm",
      "opp": "vs CAR",
      "season": {
@@ -278,7 +278,7 @@
      "date": "2026-12-06",
      "actual": 18.8,
      "final": true,
-     "next_proj": 12.91,
+     "next_proj": 12.8,
      "in_best": true
     },
     {
@@ -602,7 +602,7 @@
    ],
    "points_final": 64.0,
    "best": 156.8,
-   "best_next": 149.8,
+   "best_next": 149.7,
    "locked": 64.0,
    "locked_proj": 84.86,
    "games_final": 5
@@ -3226,7 +3226,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T21:49:49Z",
+  "updated": "2026-12-06T21:52:22Z",
   "players": 3046,
   "unmatched": []
  }
