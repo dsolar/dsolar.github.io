@@ -4,15 +4,15 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T19:52:17Z",
+ "updated": "2026-12-06T20:07:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 147.73,
-   "points": 60.66,
+   "proj": 147.72,
+   "points": 77.0,
    "scores": [
     95.18,
     94.64,
@@ -73,7 +73,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 11.1,
+     "yahoo_actual": 15.0,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -231,7 +231,7 @@
      "name": "Christian Watson",
      "nfl": "GB",
      "pos": "WR",
-     "yahoo_actual": 3.2,
+     "yahoo_actual": 15.4,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -297,7 +297,7 @@
        "rush_yd": 4
       }
      },
-     "proj": 12.36,
+     "proj": 12.35,
      "rank": "TE1",
      "date": "2026-12-06",
      "bye_next": true,
@@ -348,7 +348,7 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 19.8,
+     "yahoo_actual": 20.04,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -387,7 +387,7 @@
      "name": "Jordan Love",
      "nfl": "GB",
      "pos": "QB",
-     "yahoo_actual": 8.28,
+     "yahoo_actual": 14.56,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -590,8 +590,8 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 145.64,
-   "points": 27.58,
+   "proj": 145.65,
+   "points": 28.4,
    "scores": [
     132.74,
     120.2,
@@ -612,7 +612,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 9.08,
+     "yahoo_actual": 9.8,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -680,7 +680,7 @@
        "rec_yd": 192
       }
      },
-     "proj": 16.54,
+     "proj": 16.6,
      "rank": "RB6",
      "date": "2026-12-06",
      "next_proj": 12.58,
@@ -691,7 +691,7 @@
      "name": "Jahmyr Gibbs",
      "nfl": "DET",
      "pos": "RB",
-     "yahoo_actual": 5.8,
+     "yahoo_actual": 5.9,
      "game": "Sun 1:00 pm",
      "opp": "@ ATL",
      "season": {
@@ -962,7 +962,7 @@
      "name": "Cam Ward",
      "nfl": "TEN",
      "pos": "QB",
-     "yahoo_actual": 13.02,
+     "yahoo_actual": 20.36,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
      "season": {
@@ -1038,7 +1038,7 @@
      "name": "Omarion Hampton",
      "nfl": "LAC",
      "pos": "RB",
-     "yahoo_actual": 5.0,
+     "yahoo_actual": 4.8,
      "game": "Sun 1:00 pm",
      "opp": "@ TB",
      "season": {
@@ -1156,7 +1156,7 @@
     }
    ],
    "points_final": 0,
-   "best": 149.4,
+   "best": 149.5,
    "best_next": 149.4,
    "locked": 0,
    "locked_proj": 0,
@@ -1167,7 +1167,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 136.89,
-   "points": 29.6,
+   "points": 33.6,
    "scores": [
     111.28,
     66.9,
@@ -1228,7 +1228,7 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 13.4,
+     "yahoo_actual": 14.6,
      "game": "Sun 1:00 pm",
      "opp": "vs LAC",
      "season": {
@@ -1269,7 +1269,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 4.1,
+     "yahoo_actual": 4.5,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
      "season": {
@@ -1301,7 +1301,7 @@
      "proj": 19.36,
      "rank": "RB3",
      "date": "2026-12-06",
-     "next_proj": 19.49,
+     "next_proj": 19.51,
      "in_best": true
     },
     {
@@ -1389,7 +1389,7 @@
      "name": "Drake London",
      "nfl": "ATL",
      "pos": "WR",
-     "yahoo_actual": 4.8,
+     "yahoo_actual": 7.2,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
      "season": {
@@ -1420,7 +1420,7 @@
      "proj": 14.94,
      "rank": "WR5",
      "date": "2026-12-06",
-     "next_proj": 12.8,
+     "next_proj": 12.91,
      "in_best": true
     },
     {
@@ -1549,7 +1549,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 8.28,
+     "yahoo_actual": 13.56,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -1698,7 +1698,7 @@
      "name": "Tony Pollard",
      "nfl": "TEN",
      "pos": "RB",
-     "yahoo_actual": 4.6,
+     "yahoo_actual": 8.3,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
      "season": {
@@ -1736,7 +1736,7 @@
    ],
    "points_final": 0,
    "best": 154.5,
-   "best_next": 149.6,
+   "best_next": 149.8,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -3153,7 +3153,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T19:52:20Z",
+  "updated": "2026-12-06T20:07:19Z",
   "players": 3046,
   "unmatched": []
  }
