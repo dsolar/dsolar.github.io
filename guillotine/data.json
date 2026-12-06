@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T22:52:19Z",
+ "updated": "2026-12-06T23:07:25Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -69,7 +69,7 @@
      "date": "2026-12-06",
      "actual": 0.4,
      "final": true,
-     "next_proj": 19.6,
+     "next_proj": 19.64,
      "in_best": true
     },
     {
@@ -156,7 +156,7 @@
      "date": "2026-12-06",
      "actual": 12.2,
      "final": true,
-     "next_proj": 19.5,
+     "next_proj": 19.52,
      "in_best": true
     },
     {
@@ -196,7 +196,7 @@
      "proj": 23.06,
      "rank": "WR1",
      "date": "2026-12-07",
-     "next_proj": 20.21,
+     "next_proj": 20.11,
      "in_best": true
     },
     {
@@ -236,7 +236,7 @@
      "proj": 14.15,
      "rank": "WR9",
      "date": "2026-12-06",
-     "next_proj": 15.77,
+     "next_proj": 15.68,
      "in_best": true
     },
     {
@@ -278,7 +278,7 @@
      "date": "2026-12-06",
      "actual": 18.8,
      "final": true,
-     "next_proj": 12.8,
+     "next_proj": 12.77,
      "in_best": true
     },
     {
@@ -319,7 +319,7 @@
      "date": "2026-12-06",
      "actual": 13.3,
      "final": true,
-     "next_proj": 11.23,
+     "next_proj": 11.07,
      "in_best": true
     },
     {
@@ -481,7 +481,7 @@
      "proj": 8.32,
      "rank": "TE7",
      "date": "2026-12-06",
-     "next_proj": 9.33
+     "next_proj": 9.29
     },
     {
      "slot": "BN",
@@ -518,7 +518,7 @@
      "proj": 10.98,
      "rank": "WR19",
      "date": "2026-12-06",
-     "next_proj": 12.39
+     "next_proj": 12.41
     },
     {
      "slot": "BN",
@@ -603,7 +603,7 @@
    ],
    "points_final": 64.0,
    "best": 156.8,
-   "best_next": 149.7,
+   "best_next": 149.3,
    "locked": 64.0,
    "locked_proj": 84.86,
    "games_final": 5
@@ -613,7 +613,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.86,
-   "points": 125.34,
+   "points": 126.74,
    "scores": [
     95.18,
     94.64,
@@ -713,7 +713,7 @@
      "date": "2026-12-06",
      "actual": 22.3,
      "final": true,
-     "next_proj": 16.56,
+     "next_proj": 16.64,
      "in_best": true
     },
     {
@@ -793,7 +793,7 @@
      "date": "2026-12-06",
      "actual": 23.2,
      "final": true,
-     "next_proj": 14.77,
+     "next_proj": 14.75,
      "in_best": true
     },
     {
@@ -922,7 +922,7 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 3.5,
+     "yahoo_actual": 5.4,
      "game": "Sun 4:25 pm",
      "opp": "@ MIN",
      "season": {
@@ -954,7 +954,7 @@
      "proj": 13.98,
      "rank": "RB9",
      "date": "2026-12-06",
-     "next_proj": 17.23
+     "next_proj": 17.22
     },
     {
      "slot": "Q/W/R/T",
@@ -995,7 +995,7 @@
      "date": "2026-12-06",
      "actual": 29.32,
      "final": true,
-     "next_proj": 19.2,
+     "next_proj": 19.03,
      "in_best": true
     },
     {
@@ -1119,7 +1119,7 @@
      "date": "2026-12-06",
      "actual": 7.4,
      "final": true,
-     "next_proj": 12.89,
+     "next_proj": 12.77,
      "in_best": true
     },
     {
@@ -1162,7 +1162,7 @@
      "date": "2026-12-03",
      "final": true,
      "actual": 17.5,
-     "next_proj": 21.09,
+     "next_proj": 21.11,
      "in_best": true
     },
     {
@@ -1206,7 +1206,7 @@
    ],
    "points_final": 108.44,
    "best": 151.0,
-   "best_next": 135.2,
+   "best_next": 135.1,
    "locked": 108.44,
    "locked_proj": 89.41,
    "games_final": 5
@@ -1216,7 +1216,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 145.65,
-   "points": 57.74,
+   "points": 59.34,
    "scores": [
     132.74,
     120.2,
@@ -1272,7 +1272,7 @@
      "date": "2026-12-06",
      "actual": 11.24,
      "final": true,
-     "next_proj": 20.25,
+     "next_proj": 20.24,
      "in_best": true
     },
     {
@@ -1280,7 +1280,7 @@
      "name": "Jonah Coleman",
      "nfl": "DEN",
      "pos": "RB",
-     "yahoo_actual": 5.2,
+     "yahoo_actual": 6.8,
      "game": "Sun 4:05 pm",
      "opp": "vs MIA",
      "season": {
@@ -1311,7 +1311,7 @@
      "proj": 16.6,
      "rank": "RB6",
      "date": "2026-12-06",
-     "next_proj": 12.56,
+     "next_proj": 12.55,
      "in_best": true
     },
     {
@@ -1438,7 +1438,7 @@
      "date": "2026-12-06",
      "actual": 1.4,
      "final": true,
-     "next_proj": 11.32
+     "next_proj": 11.35
     },
     {
      "slot": "WR",
@@ -1560,7 +1560,7 @@
      "proj": 15.36,
      "rank": "RB8",
      "date": "2026-12-07",
-     "next_proj": 13.13,
+     "next_proj": 13.15,
      "in_best": true
     },
     {
@@ -1598,7 +1598,7 @@
      "proj": 19.15,
      "rank": "QB7",
      "date": "2026-12-07",
-     "next_proj": 16.33,
+     "next_proj": 16.32,
      "in_best": true
     },
     {
@@ -1648,7 +1648,7 @@
      "name": "DeVonta Smith",
      "nfl": "PHI",
      "pos": "WR",
-     "yahoo_actual": 9.9,
+     "yahoo_actual": 11.5,
      "game": "Sun 4:05 pm",
      "opp": "@ ARI",
      "season": {
@@ -1677,7 +1677,7 @@
      "proj": 13.01,
      "rank": "WR10",
      "date": "2026-12-06",
-     "next_proj": 12.59,
+     "next_proj": 12.6,
      "in_best": true
     },
     {
@@ -1805,7 +1805,7 @@
      "date": "2026-12-03",
      "final": true,
      "actual": 15.2,
-     "next_proj": 20.24
+     "next_proj": 20.23
     }
    ],
    "points_final": 52.54,
@@ -3036,7 +3036,7 @@
     "nfl": "SEA",
     "proj": 23.06,
     "rank": "WR1",
-    "next_proj": 20.21,
+    "next_proj": 20.11,
     "avg": 22.5,
     "g": 11,
     "last": 23.3,
@@ -3064,7 +3064,7 @@
     "nfl": "SF",
     "proj": 20.42,
     "rank": "QB3",
-    "next_proj": 19.2,
+    "next_proj": 19.03,
     "avg": 23.0,
     "g": 10,
     "last": 0,
@@ -3078,7 +3078,7 @@
     "nfl": "KC",
     "proj": 17.65,
     "rank": "QB8",
-    "next_proj": 20.24,
+    "next_proj": 20.23,
     "avg": 19.4,
     "g": 11,
     "last": 7.16,
@@ -3092,7 +3092,7 @@
     "nfl": "KC",
     "proj": 15.69,
     "rank": "RB7",
-    "next_proj": 21.09,
+    "next_proj": 21.11,
     "avg": 22.9,
     "g": 8,
     "last": 0,
@@ -3106,7 +3106,7 @@
     "nfl": "CIN",
     "proj": 15.02,
     "rank": "WR4",
-    "next_proj": 14.77,
+    "next_proj": 14.75,
     "avg": 15.4,
     "g": 11,
     "last": 2,
@@ -3134,7 +3134,7 @@
     "nfl": "SF",
     "proj": 11.77,
     "rank": "TE2",
-    "next_proj": 11.23,
+    "next_proj": 11.07,
     "avg": 12.3,
     "g": 11,
     "last": 12.5,
@@ -3148,7 +3148,7 @@
     "nfl": "CIN",
     "proj": 10.46,
     "rank": "RB23",
-    "next_proj": 8.74,
+    "next_proj": 8.75,
     "avg": 10.5,
     "g": 11,
     "last": 3.5
@@ -3169,7 +3169,7 @@
     "pos": "RB",
     "nfl": "IND",
     "proj": 0.0,
-    "next_proj": 14.83,
+    "next_proj": 14.82,
     "avg": 15.7,
     "g": 12,
     "last": 31.4
@@ -3193,7 +3193,7 @@
     "pos": "WR",
     "nfl": "CIN",
     "proj": 0.0,
-    "next_proj": 13.31,
+    "next_proj": 13.29,
     "avg": 15.6,
     "g": 10,
     "last": 0
@@ -3227,7 +3227,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T22:52:23Z",
+  "updated": "2026-12-06T23:07:29Z",
   "players": 3046,
   "unmatched": []
  }
