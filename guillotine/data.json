@@ -4,15 +4,15 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T20:52:17Z",
+ "updated": "2026-12-06T21:07:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 147.81,
-   "points": 97.76,
+   "proj": 147.82,
+   "points": 108.44,
    "scores": [
     95.18,
     94.64,
@@ -73,7 +73,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 20.4,
+     "yahoo_actual": 22.3,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -143,7 +143,7 @@
        "fum_lost": 2
       }
      },
-     "proj": 18.14,
+     "proj": 17.9,
      "rank": "RB5",
      "date": "2026-12-06",
      "next_proj": 15.54,
@@ -154,7 +154,7 @@
      "name": "Ja'Marr Chase",
      "nfl": "CIN",
      "pos": "WR",
-     "yahoo_actual": 22.0,
+     "yahoo_actual": 23.2,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -231,7 +231,7 @@
      "name": "Christian Watson",
      "nfl": "GB",
      "pos": "WR",
-     "yahoo_actual": 15.4,
+     "yahoo_actual": 18.3,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -348,7 +348,7 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 24.64,
+     "yahoo_actual": 29.32,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -387,7 +387,7 @@
      "name": "Jordan Love",
      "nfl": "GB",
      "pos": "QB",
-     "yahoo_actual": 22.76,
+     "yahoo_actual": 24.76,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -427,7 +427,7 @@
      "name": "Matthew Golden",
      "nfl": "GB",
      "pos": "WR",
-     "yahoo_actual": 19.5,
+     "yahoo_actual": 22.6,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -580,7 +580,7 @@
     }
    ],
    "points_final": 0,
-   "best": 151.2,
+   "best": 151.0,
    "best_next": 135.2,
    "locked": 0,
    "locked_proj": 0,
@@ -591,7 +591,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 145.66,
-   "points": 52.58,
+   "points": 53.34,
    "scores": [
     132.74,
     120.2,
@@ -612,7 +612,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 11.28,
+     "yahoo_actual": 11.24,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -652,7 +652,7 @@
      "name": "Jonah Coleman",
      "nfl": "DEN",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.8,
      "game": "Sun 4:05 pm",
      "opp": "vs MIA",
      "season": {
@@ -963,9 +963,10 @@
      "name": "Cam Ward",
      "nfl": "TEN",
      "pos": "QB",
-     "yahoo_actual": 25.88,
+     "yahoo_actual": 26.1,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -995,6 +996,8 @@
      "proj": 14.54,
      "rank": "QB20",
      "date": "2026-12-06",
+     "actual": 26.1,
+     "final": true,
      "next_proj": 16.64
     },
     {
@@ -1042,6 +1045,7 @@
      "yahoo_actual": 4.9,
      "game": "Sun 1:00 pm",
      "opp": "@ TB",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -1071,6 +1075,8 @@
      "proj": 11.65,
      "rank": "RB19",
      "date": "2026-12-06",
+     "actual": 4.9,
+     "final": true,
      "next_proj": 10.02
     },
     {
@@ -1078,7 +1084,7 @@
      "name": "D'Andre Swift",
      "nfl": "CHI",
      "pos": "RB",
-     "yahoo_actual": 3.2,
+     "yahoo_actual": 3.5,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -1167,8 +1173,8 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 137.03,
-   "points": 57.3,
+   "proj": 137.19,
+   "points": 64.0,
    "scores": [
     111.28,
     66.9,
@@ -1193,6 +1199,7 @@
      "yahoo_actual": 0.4,
      "game": "Sun 1:00 pm",
      "opp": "@ TEN",
+     "yfinal": true,
      "season": {
       "g": 9,
       "wk": [
@@ -1222,6 +1229,8 @@
      "proj": 19.42,
      "rank": "QB6",
      "date": "2026-12-06",
+     "actual": 0.4,
+     "final": true,
      "next_proj": 19.38
     },
     {
@@ -1229,9 +1238,10 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 17.1,
+     "yahoo_actual": 19.3,
      "game": "Sun 1:00 pm",
      "opp": "vs LAC",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -1262,6 +1272,8 @@
      "proj": 19.37,
      "rank": "RB2",
      "date": "2026-12-06",
+     "actual": 19.3,
+     "final": true,
      "next_proj": 15.3,
      "in_best": true
     },
@@ -1270,7 +1282,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 10.0,
+     "yahoo_actual": 12.2,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
      "season": {
@@ -1390,7 +1402,7 @@
      "name": "Drake London",
      "nfl": "ATL",
      "pos": "WR",
-     "yahoo_actual": 16.5,
+     "yahoo_actual": 18.8,
      "game": "Sun 1:00 pm",
      "opp": "vs DET",
      "season": {
@@ -1539,7 +1551,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 21.78,
+     "proj": 21.5,
      "rank": "QB1",
      "date": "2026-12-06",
      "next_proj": 19.71,
@@ -1550,7 +1562,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 15.4,
+     "yahoo_actual": 21.36,
      "game": "Sun 1:00 pm",
      "opp": "vs JAX",
      "season": {
@@ -1702,6 +1714,7 @@
      "yahoo_actual": 11.2,
      "game": "Sun 1:00 pm",
      "opp": "vs WAS",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -1731,16 +1744,18 @@
      "proj": 13.21,
      "rank": "RB12",
      "date": "2026-12-06",
+     "actual": 11.2,
+     "final": true,
      "next_proj": 13.71,
      "in_best": true
     }
    ],
-   "points_final": 0,
-   "best": 154.9,
+   "points_final": 19.7,
+   "best": 154.7,
    "best_next": 149.8,
-   "locked": 0,
-   "locked_proj": 0,
-   "games_final": 0
+   "locked": 19.7,
+   "locked_proj": 38.79,
+   "games_final": 2
   },
   {
    "name": "Love a Kittle Lamb & WhiteRice",
@@ -2975,7 +2990,7 @@
     "name": "Josh Allen",
     "pos": "QB",
     "nfl": "BUF",
-    "proj": 21.78,
+    "proj": 21.5,
     "rank": "QB1",
     "next_proj": 19.71,
     "avg": 22.7,
@@ -3154,7 +3169,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T20:52:18Z",
+  "updated": "2026-12-06T21:07:25Z",
   "players": 3046,
   "unmatched": []
  }

@@ -8778,7 +8778,7 @@
       "nfl": "DAL",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "Brock Purdy",
@@ -8927,7 +8927,7 @@
       "pos": "RB",
       "nfl": "BUF",
       "slot": "RB",
-      "proj": 18.14,
+      "proj": 17.9,
       "pts": null
      },
      {
@@ -9098,7 +9098,7 @@
       "nfl": "TEN",
       "slot": "BN",
       "proj": 14.54,
-      "pts": null
+      "pts": 26.1
      },
      {
       "n": "DeVonta Smith",
@@ -9114,7 +9114,7 @@
       "nfl": "LAC",
       "slot": "BN",
       "proj": 11.65,
-      "pts": null
+      "pts": 4.9
      },
      {
       "n": "D'Andre Swift",
@@ -9140,7 +9140,7 @@
       "nfl": "WAS",
       "slot": "QB",
       "proj": 19.42,
-      "pts": null
+      "pts": 0.4
      },
      {
       "n": "Bucky Irving",
@@ -9148,7 +9148,7 @@
       "nfl": "TB",
       "slot": "RB",
       "proj": 19.37,
-      "pts": null
+      "pts": 19.3
      },
      {
       "n": "Bijan Robinson",
@@ -9203,7 +9203,7 @@
       "pos": "QB",
       "nfl": "BUF",
       "slot": "Q/W/R/T",
-      "proj": 21.78,
+      "proj": 21.5,
       "pts": null
      },
      {
@@ -9244,7 +9244,7 @@
       "nfl": "TEN",
       "slot": "BN",
       "proj": 13.21,
-      "pts": null
+      "pts": 11.2
      }
     ]
    },
