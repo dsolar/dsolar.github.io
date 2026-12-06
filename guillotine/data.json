@@ -4,594 +4,15 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T19:37:17Z",
+ "updated": "2026-12-06T19:52:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
-  {
-   "name": "Tai Streetz Lata?",
-   "manager": "JeffS",
-   "faab": 3,
-   "proj": 156.9,
-   "points": 26.3,
-   "scores": [
-    111.28,
-    66.9,
-    129.9,
-    133.8,
-    124.38,
-    113.94,
-    139.1,
-    131.08,
-    111.34,
-    152.24,
-    133.3,
-    176.6
-   ],
-   "roster": [
-    {
-     "slot": "QB",
-     "name": "Jayden Daniels",
-     "nfl": "WAS",
-     "pos": "QB",
-     "status": "Q",
-     "yahoo_actual": 0.4,
-     "game": "Sun 1:00 pm",
-     "opp": "@ TEN",
-     "season": {
-      "g": 9,
-      "wk": [
-       17.7,
-       14.7,
-       null,
-       null,
-       32.3,
-       21.0,
-       null,
-       15.0,
-       14.6,
-       22.8,
-       17.1,
-       8.1
-      ],
-      "tot": {
-       "pass_yd": 1948,
-       "pass_td": 10,
-       "rush_att": 53,
-       "rush_yd": 362,
-       "rush_td": 2,
-       "fum_lost": 1,
-       "pass_int": 3
-      }
-     },
-     "proj": 19.42,
-     "rank": "QB6",
-     "date": "2026-12-06",
-     "next_proj": 19.6,
-     "in_best": true
-    },
-    {
-     "slot": "RB",
-     "name": "Bucky Irving",
-     "nfl": "TB",
-     "pos": "RB",
-     "yahoo_actual": 13.4,
-     "game": "Sun 1:00 pm",
-     "opp": "vs LAC",
-     "season": {
-      "g": 11,
-      "wk": [
-       16.8,
-       11.0,
-       6.8,
-       6.1,
-       30.5,
-       5.9,
-       23.5,
-       21.0,
-       26.5,
-       null,
-       17.5,
-       28.7
-      ],
-      "tot": {
-       "rush_att": 200,
-       "rush_yd": 1037,
-       "rush_td": 10,
-       "rec": 27,
-       "rec_tgt": 34,
-       "rec_yd": 151,
-       "fum_lost": 2,
-       "rec_td": 1
-      }
-     },
-     "proj": 19.37,
-     "rank": "RB2",
-     "date": "2026-12-06",
-     "next_proj": 15.33,
-     "in_best": true
-    },
-    {
-     "slot": "RB",
-     "name": "Bijan Robinson",
-     "nfl": "ATL",
-     "pos": "RB",
-     "yahoo_actual": 2.3,
-     "game": "Sun 1:00 pm",
-     "opp": "vs DET",
-     "season": {
-      "g": 11,
-      "wk": [
-       27.3,
-       9.6,
-       34.3,
-       27.2,
-       13.8,
-       6.3,
-       14.7,
-       7.6,
-       23.7,
-       15.7,
-       null,
-       25.3
-      ],
-      "tot": {
-       "rush_att": 212,
-       "rush_yd": 1102,
-       "rec": 37,
-       "rec_tgt": 47,
-       "rec_yd": 288,
-       "rec_td": 1,
-       "rush_td": 7
-      }
-     },
-     "proj": 19.36,
-     "rank": "RB3",
-     "date": "2026-12-06",
-     "next_proj": 19.49,
-     "in_best": true
-    },
-    {
-     "slot": "WR",
-     "name": "Jaxon Smith-Njigba",
-     "nfl": "SEA",
-     "pos": "WR",
-     "yahoo_actual": 0.0,
-     "game": "Mon 8:15 pm",
-     "opp": "vs DAL",
-     "season": {
-      "g": 11,
-      "wk": [
-       22.2,
-       38.0,
-       30.4,
-       10.1,
-       20.3,
-       19.4,
-       26.8,
-       20.8,
-       8.6,
-       27.1,
-       null,
-       23.3
-      ],
-      "tot": {
-       "rec": 86,
-       "rec_tgt": 117,
-       "rec_yd": 1345,
-       "rec_td": 11,
-       "pass_yd": 14,
-       "rush_att": 3,
-       "rush_yd": 29
-      }
-     },
-     "proj": 23.04,
-     "rank": "WR1",
-     "date": "2026-12-07",
-     "next_proj": 20.21,
-     "in_best": true
-    },
-    {
-     "slot": "WR",
-     "name": "Justin Jefferson",
-     "nfl": "MIN",
-     "pos": "WR",
-     "yahoo_actual": 0.0,
-     "game": "Sun 4:25 pm",
-     "opp": "vs CAR",
-     "season": {
-      "g": 10,
-      "wk": [
-       27.2,
-       7.0,
-       4.2,
-       null,
-       15.8,
-       null,
-       6.4,
-       11.8,
-       7.3,
-       11.9,
-       10.2,
-       11.4
-      ],
-      "tot": {
-       "rec": 55,
-       "rec_tgt": 86,
-       "rec_yd": 627,
-       "rec_td": 4,
-       "rush_att": 2,
-       "rush_yd": -10,
-       "fum_lost": 1
-      }
-     },
-     "proj": 14.09,
-     "rank": "WR9",
-     "date": "2026-12-06",
-     "next_proj": 15.76,
-     "in_best": true
-    },
-    {
-     "slot": "WR",
-     "name": "Drake London",
-     "nfl": "ATL",
-     "pos": "WR",
-     "yahoo_actual": 3.3,
-     "game": "Sun 1:00 pm",
-     "opp": "vs DET",
-     "season": {
-      "g": 11,
-      "wk": [
-       4.5,
-       6.9,
-       23.9,
-       12.1,
-       15.3,
-       10.2,
-       16.1,
-       1.3,
-       9.3,
-       13.9,
-       null,
-       13.8
-      ],
-      "tot": {
-       "rush_att": 2,
-       "rush_yd": 4,
-       "rec": 56,
-       "rec_tgt": 90,
-       "rec_yd": 909,
-       "rec_td": 1
-      }
-     },
-     "proj": 14.94,
-     "rank": "WR5",
-     "date": "2026-12-06",
-     "next_proj": 12.8,
-     "in_best": true
-    },
-    {
-     "slot": "TE",
-     "name": "George Kittle",
-     "nfl": "SF",
-     "pos": "TE",
-     "yahoo_actual": 6.9,
-     "game": "Sun 1:00 pm",
-     "opp": "@ NYG",
-     "season": {
-      "g": 11,
-      "wk": [
-       2.2,
-       16.0,
-       23.2,
-       15.0,
-       4.9,
-       15.4,
-       10.8,
-       null,
-       7.8,
-       10.4,
-       16.9,
-       12.5
-      ],
-      "tot": {
-       "rec": 49,
-       "rec_tgt": 73,
-       "rec_yd": 646,
-       "rec_td": 8,
-       "fum_lost": 1
-      }
-     },
-     "proj": 11.77,
-     "rank": "TE2",
-     "date": "2026-12-06",
-     "next_proj": 11.23,
-     "in_best": true
-    },
-    {
-     "slot": "W/R/T",
-     "name": "Javonte Williams",
-     "nfl": "DAL",
-     "pos": "RB",
-     "yahoo_actual": 0.0,
-     "game": "Mon 8:15 pm",
-     "opp": "@ SEA",
-     "season": {
-      "g": 12,
-      "wk": [
-       21.7,
-       6.5,
-       17.3,
-       28.8,
-       13.2,
-       12.0,
-       21.5,
-       6.2,
-       20.4,
-       7.2,
-       22.6,
-       31.8
-      ],
-      "tot": {
-       "rush_att": 217,
-       "rush_yd": 860,
-       "rush_td": 12,
-       "rec": 31,
-       "rec_tgt": 36,
-       "rec_yd": 177,
-       "rec_td": 3
-      }
-     },
-     "proj": 12.95,
-     "rank": "RB13",
-     "date": "2026-12-07",
-     "bye_next": true,
-     "next_proj": 0.0
-    },
-    {
-     "slot": "Q/W/R/T",
-     "name": "Josh Allen",
-     "nfl": "BUF",
-     "pos": "QB",
-     "yahoo_actual": 0.0,
-     "game": "Sun 4:25 pm",
-     "opp": "@ NE",
-     "season": {
-      "g": 11,
-      "wk": [
-       35.7,
-       40.8,
-       19.0,
-       19.5,
-       31.5,
-       18.3,
-       null,
-       27.6,
-       13.9,
-       23.3,
-       14.2,
-       5.5
-      ],
-      "tot": {
-       "pass_yd": 2608,
-       "pass_td": 14,
-       "rush_att": 73,
-       "rush_yd": 333,
-       "rush_td": 11,
-       "pass_int": 11,
-       "rec": 1,
-       "rec_tgt": 1,
-       "rec_yd": 1,
-       "fum_lost": 1
-      }
-     },
-     "proj": 21.4,
-     "rank": "QB1",
-     "date": "2026-12-06",
-     "next_proj": 19.71,
-     "in_best": true
-    },
-    {
-     "slot": "BN",
-     "name": "Caleb Williams",
-     "nfl": "CHI",
-     "pos": "QB",
-     "yahoo_actual": 8.28,
-     "game": "Sun 1:00 pm",
-     "opp": "vs JAX",
-     "season": {
-      "g": 8,
-      "wk": [
-       37.3,
-       8.7,
-       null,
-       null,
-       null,
-       16.5,
-       22.1,
-       14.0,
-       16.8,
-       null,
-       15.3,
-       25.3
-      ],
-      "tot": {
-       "pass_yd": 2072,
-       "pass_td": 12,
-       "rush_att": 38,
-       "rush_yd": 171,
-       "rush_td": 2,
-       "pass_int": 6
-      }
-     },
-     "proj": 17.29,
-     "rank": "QB10",
-     "date": "2026-12-06",
-     "next_proj": 21.38
-    },
-    {
-     "slot": "BN",
-     "name": "T.J. Hockenson",
-     "nfl": "MIN",
-     "pos": "TE",
-     "yahoo_actual": 0.0,
-     "game": "Sun 4:25 pm",
-     "opp": "vs CAR",
-     "season": {
-      "g": 10,
-      "wk": [
-       11.6,
-       4.4,
-       2.1,
-       18.4,
-       1.2,
-       null,
-       11.5,
-       13.8,
-       5.3,
-       null,
-       8.5,
-       15.8
-      ],
-      "tot": {
-       "rec": 46,
-       "rec_tgt": 57,
-       "rec_yd": 456,
-       "rec_td": 4
-      }
-     },
-     "proj": 8.32,
-     "rank": "TE7",
-     "date": "2026-12-06",
-     "next_proj": 9.33
-    },
-    {
-     "slot": "BN",
-     "name": "Tetairoa McMillan",
-     "nfl": "CAR",
-     "pos": "WR",
-     "yahoo_actual": 0.0,
-     "game": "Sun 4:25 pm",
-     "opp": "@ MIN",
-     "season": {
-      "g": 11,
-      "wk": [
-       8.0,
-       12.6,
-       2.7,
-       38.2,
-       null,
-       11.6,
-       6.0,
-       8.8,
-       13.6,
-       5.0,
-       16.1,
-       10.7
-      ],
-      "tot": {
-       "rec": 61,
-       "rec_tgt": 93,
-       "rec_yd": 808,
-       "fum_lost": 1,
-       "rec_td": 4
-      }
-     },
-     "proj": 10.98,
-     "rank": "WR18",
-     "date": "2026-12-06",
-     "next_proj": 12.38
-    },
-    {
-     "slot": "BN",
-     "name": "Brock Bowers",
-     "nfl": "LV",
-     "pos": "TE",
-     "status": "O",
-     "yahoo_actual": 0.0,
-     "bye": true,
-     "season": {
-      "g": 8,
-      "wk": [
-       null,
-       null,
-       22.6,
-       17.6,
-       19.0,
-       9.0,
-       10.3,
-       24.7,
-       18.8,
-       2.8,
-       null,
-       null
-      ],
-      "tot": {
-       "rec": 50,
-       "rec_tgt": 72,
-       "rec_yd": 676,
-       "rec_td": 6,
-       "fum_lost": 2,
-       "rush_att": 1,
-       "rush_yd": 2
-      }
-     },
-     "proj": 0.0,
-     "next_proj": 16.32
-    },
-    {
-     "slot": "BN",
-     "name": "Tony Pollard",
-     "nfl": "TEN",
-     "pos": "RB",
-     "yahoo_actual": 4.6,
-     "game": "Sun 1:00 pm",
-     "opp": "vs WAS",
-     "season": {
-      "g": 11,
-      "wk": [
-       3.9,
-       7.0,
-       11.6,
-       12.0,
-       5.2,
-       7.6,
-       35.0,
-       27.2,
-       null,
-       19.9,
-       11.0,
-       11.7
-      ],
-      "tot": {
-       "rush_att": 183,
-       "rush_yd": 813,
-       "rec": 27,
-       "rec_tgt": 36,
-       "rec_yd": 153,
-       "rush_td": 6,
-       "rec_td": 1
-      }
-     },
-     "proj": 13.21,
-     "rank": "RB12",
-     "date": "2026-12-06",
-     "next_proj": 13.71,
-     "in_best": true
-    }
-   ],
-   "points_final": 0,
-   "best": 156.6,
-   "best_next": 149.6,
-   "locked": 0,
-   "locked_proj": 0,
-   "games_final": 0
-  },
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
    "proj": 147.73,
-   "points": 60.14,
+   "points": 60.66,
    "scores": [
     95.18,
     94.64,
@@ -927,7 +348,7 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 19.28,
+     "yahoo_actual": 19.8,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
      "season": {
@@ -966,7 +387,7 @@
      "name": "Jordan Love",
      "nfl": "GB",
      "pos": "QB",
-     "yahoo_actual": 6.16,
+     "yahoo_actual": 8.28,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -1006,7 +427,7 @@
      "name": "Matthew Golden",
      "nfl": "GB",
      "pos": "WR",
-     "yahoo_actual": 8.6,
+     "yahoo_actual": 14.4,
      "game": "Sun 1:00 pm",
      "opp": "@ NO",
      "season": {
@@ -1617,7 +1038,7 @@
      "name": "Omarion Hampton",
      "nfl": "LAC",
      "pos": "RB",
-     "yahoo_actual": 3.8,
+     "yahoo_actual": 5.0,
      "game": "Sun 1:00 pm",
      "opp": "@ TB",
      "season": {
@@ -1737,6 +1158,585 @@
    "points_final": 0,
    "best": 149.4,
    "best_next": 149.4,
+   "locked": 0,
+   "locked_proj": 0,
+   "games_final": 0
+  },
+  {
+   "name": "Tai Streetz Lata?",
+   "manager": "JeffS",
+   "faab": 3,
+   "proj": 136.89,
+   "points": 29.6,
+   "scores": [
+    111.28,
+    66.9,
+    129.9,
+    133.8,
+    124.38,
+    113.94,
+    139.1,
+    131.08,
+    111.34,
+    152.24,
+    133.3,
+    176.6
+   ],
+   "roster": [
+    {
+     "slot": "QB",
+     "name": "Jayden Daniels",
+     "nfl": "WAS",
+     "pos": "QB",
+     "status": "O",
+     "yahoo_actual": 0.4,
+     "game": "Sun 1:00 pm",
+     "opp": "@ TEN",
+     "season": {
+      "g": 9,
+      "wk": [
+       17.7,
+       14.7,
+       null,
+       null,
+       32.3,
+       21.0,
+       null,
+       15.0,
+       14.6,
+       22.8,
+       17.1,
+       8.1
+      ],
+      "tot": {
+       "pass_yd": 1948,
+       "pass_td": 10,
+       "rush_att": 53,
+       "rush_yd": 362,
+       "rush_td": 2,
+       "fum_lost": 1,
+       "pass_int": 3
+      }
+     },
+     "proj": 19.42,
+     "rank": "QB6",
+     "date": "2026-12-06",
+     "next_proj": 19.6
+    },
+    {
+     "slot": "RB",
+     "name": "Bucky Irving",
+     "nfl": "TB",
+     "pos": "RB",
+     "yahoo_actual": 13.4,
+     "game": "Sun 1:00 pm",
+     "opp": "vs LAC",
+     "season": {
+      "g": 11,
+      "wk": [
+       16.8,
+       11.0,
+       6.8,
+       6.1,
+       30.5,
+       5.9,
+       23.5,
+       21.0,
+       26.5,
+       null,
+       17.5,
+       28.7
+      ],
+      "tot": {
+       "rush_att": 200,
+       "rush_yd": 1037,
+       "rush_td": 10,
+       "rec": 27,
+       "rec_tgt": 34,
+       "rec_yd": 151,
+       "fum_lost": 2,
+       "rec_td": 1
+      }
+     },
+     "proj": 19.37,
+     "rank": "RB2",
+     "date": "2026-12-06",
+     "next_proj": 15.33,
+     "in_best": true
+    },
+    {
+     "slot": "RB",
+     "name": "Bijan Robinson",
+     "nfl": "ATL",
+     "pos": "RB",
+     "yahoo_actual": 4.1,
+     "game": "Sun 1:00 pm",
+     "opp": "vs DET",
+     "season": {
+      "g": 11,
+      "wk": [
+       27.3,
+       9.6,
+       34.3,
+       27.2,
+       13.8,
+       6.3,
+       14.7,
+       7.6,
+       23.7,
+       15.7,
+       null,
+       25.3
+      ],
+      "tot": {
+       "rush_att": 212,
+       "rush_yd": 1102,
+       "rec": 37,
+       "rec_tgt": 47,
+       "rec_yd": 288,
+       "rec_td": 1,
+       "rush_td": 7
+      }
+     },
+     "proj": 19.36,
+     "rank": "RB3",
+     "date": "2026-12-06",
+     "next_proj": 19.49,
+     "in_best": true
+    },
+    {
+     "slot": "WR",
+     "name": "Jaxon Smith-Njigba",
+     "nfl": "SEA",
+     "pos": "WR",
+     "yahoo_actual": 0.0,
+     "game": "Mon 8:15 pm",
+     "opp": "vs DAL",
+     "season": {
+      "g": 11,
+      "wk": [
+       22.2,
+       38.0,
+       30.4,
+       10.1,
+       20.3,
+       19.4,
+       26.8,
+       20.8,
+       8.6,
+       27.1,
+       null,
+       23.3
+      ],
+      "tot": {
+       "rec": 86,
+       "rec_tgt": 117,
+       "rec_yd": 1345,
+       "rec_td": 11,
+       "pass_yd": 14,
+       "rush_att": 3,
+       "rush_yd": 29
+      }
+     },
+     "proj": 23.04,
+     "rank": "WR1",
+     "date": "2026-12-07",
+     "next_proj": 20.21,
+     "in_best": true
+    },
+    {
+     "slot": "WR",
+     "name": "Justin Jefferson",
+     "nfl": "MIN",
+     "pos": "WR",
+     "yahoo_actual": 0.0,
+     "game": "Sun 4:25 pm",
+     "opp": "vs CAR",
+     "season": {
+      "g": 10,
+      "wk": [
+       27.2,
+       7.0,
+       4.2,
+       null,
+       15.8,
+       null,
+       6.4,
+       11.8,
+       7.3,
+       11.9,
+       10.2,
+       11.4
+      ],
+      "tot": {
+       "rec": 55,
+       "rec_tgt": 86,
+       "rec_yd": 627,
+       "rec_td": 4,
+       "rush_att": 2,
+       "rush_yd": -10,
+       "fum_lost": 1
+      }
+     },
+     "proj": 14.09,
+     "rank": "WR9",
+     "date": "2026-12-06",
+     "next_proj": 15.76,
+     "in_best": true
+    },
+    {
+     "slot": "WR",
+     "name": "Drake London",
+     "nfl": "ATL",
+     "pos": "WR",
+     "yahoo_actual": 4.8,
+     "game": "Sun 1:00 pm",
+     "opp": "vs DET",
+     "season": {
+      "g": 11,
+      "wk": [
+       4.5,
+       6.9,
+       23.9,
+       12.1,
+       15.3,
+       10.2,
+       16.1,
+       1.3,
+       9.3,
+       13.9,
+       null,
+       13.8
+      ],
+      "tot": {
+       "rush_att": 2,
+       "rush_yd": 4,
+       "rec": 56,
+       "rec_tgt": 90,
+       "rec_yd": 909,
+       "rec_td": 1
+      }
+     },
+     "proj": 14.94,
+     "rank": "WR5",
+     "date": "2026-12-06",
+     "next_proj": 12.8,
+     "in_best": true
+    },
+    {
+     "slot": "TE",
+     "name": "George Kittle",
+     "nfl": "SF",
+     "pos": "TE",
+     "yahoo_actual": 6.9,
+     "game": "Sun 1:00 pm",
+     "opp": "@ NYG",
+     "season": {
+      "g": 11,
+      "wk": [
+       2.2,
+       16.0,
+       23.2,
+       15.0,
+       4.9,
+       15.4,
+       10.8,
+       null,
+       7.8,
+       10.4,
+       16.9,
+       12.5
+      ],
+      "tot": {
+       "rec": 49,
+       "rec_tgt": 73,
+       "rec_yd": 646,
+       "rec_td": 8,
+       "fum_lost": 1
+      }
+     },
+     "proj": 11.77,
+     "rank": "TE2",
+     "date": "2026-12-06",
+     "next_proj": 11.23,
+     "in_best": true
+    },
+    {
+     "slot": "W/R/T",
+     "name": "Javonte Williams",
+     "nfl": "DAL",
+     "pos": "RB",
+     "yahoo_actual": 0.0,
+     "game": "Mon 8:15 pm",
+     "opp": "@ SEA",
+     "season": {
+      "g": 12,
+      "wk": [
+       21.7,
+       6.5,
+       17.3,
+       28.8,
+       13.2,
+       12.0,
+       21.5,
+       6.2,
+       20.4,
+       7.2,
+       22.6,
+       31.8
+      ],
+      "tot": {
+       "rush_att": 217,
+       "rush_yd": 860,
+       "rush_td": 12,
+       "rec": 31,
+       "rec_tgt": 36,
+       "rec_yd": 177,
+       "rec_td": 3
+      }
+     },
+     "proj": 12.95,
+     "rank": "RB13",
+     "date": "2026-12-07",
+     "bye_next": true,
+     "next_proj": 0.0
+    },
+    {
+     "slot": "Q/W/R/T",
+     "name": "Josh Allen",
+     "nfl": "BUF",
+     "pos": "QB",
+     "yahoo_actual": 0.0,
+     "game": "Sun 4:25 pm",
+     "opp": "@ NE",
+     "season": {
+      "g": 11,
+      "wk": [
+       35.7,
+       40.8,
+       19.0,
+       19.5,
+       31.5,
+       18.3,
+       null,
+       27.6,
+       13.9,
+       23.3,
+       14.2,
+       5.5
+      ],
+      "tot": {
+       "pass_yd": 2608,
+       "pass_td": 14,
+       "rush_att": 73,
+       "rush_yd": 333,
+       "rush_td": 11,
+       "pass_int": 11,
+       "rec": 1,
+       "rec_tgt": 1,
+       "rec_yd": 1,
+       "fum_lost": 1
+      }
+     },
+     "proj": 21.4,
+     "rank": "QB1",
+     "date": "2026-12-06",
+     "next_proj": 19.71,
+     "in_best": true
+    },
+    {
+     "slot": "BN",
+     "name": "Caleb Williams",
+     "nfl": "CHI",
+     "pos": "QB",
+     "yahoo_actual": 8.28,
+     "game": "Sun 1:00 pm",
+     "opp": "vs JAX",
+     "season": {
+      "g": 8,
+      "wk": [
+       37.3,
+       8.7,
+       null,
+       null,
+       null,
+       16.5,
+       22.1,
+       14.0,
+       16.8,
+       null,
+       15.3,
+       25.3
+      ],
+      "tot": {
+       "pass_yd": 2072,
+       "pass_td": 12,
+       "rush_att": 38,
+       "rush_yd": 171,
+       "rush_td": 2,
+       "pass_int": 6
+      }
+     },
+     "proj": 17.29,
+     "rank": "QB10",
+     "date": "2026-12-06",
+     "next_proj": 21.38,
+     "in_best": true
+    },
+    {
+     "slot": "BN",
+     "name": "T.J. Hockenson",
+     "nfl": "MIN",
+     "pos": "TE",
+     "yahoo_actual": 0.0,
+     "game": "Sun 4:25 pm",
+     "opp": "vs CAR",
+     "season": {
+      "g": 10,
+      "wk": [
+       11.6,
+       4.4,
+       2.1,
+       18.4,
+       1.2,
+       null,
+       11.5,
+       13.8,
+       5.3,
+       null,
+       8.5,
+       15.8
+      ],
+      "tot": {
+       "rec": 46,
+       "rec_tgt": 57,
+       "rec_yd": 456,
+       "rec_td": 4
+      }
+     },
+     "proj": 8.32,
+     "rank": "TE7",
+     "date": "2026-12-06",
+     "next_proj": 9.33
+    },
+    {
+     "slot": "BN",
+     "name": "Tetairoa McMillan",
+     "nfl": "CAR",
+     "pos": "WR",
+     "yahoo_actual": 0.0,
+     "game": "Sun 4:25 pm",
+     "opp": "@ MIN",
+     "season": {
+      "g": 11,
+      "wk": [
+       8.0,
+       12.6,
+       2.7,
+       38.2,
+       null,
+       11.6,
+       6.0,
+       8.8,
+       13.6,
+       5.0,
+       16.1,
+       10.7
+      ],
+      "tot": {
+       "rec": 61,
+       "rec_tgt": 93,
+       "rec_yd": 808,
+       "fum_lost": 1,
+       "rec_td": 4
+      }
+     },
+     "proj": 10.98,
+     "rank": "WR18",
+     "date": "2026-12-06",
+     "next_proj": 12.38
+    },
+    {
+     "slot": "BN",
+     "name": "Brock Bowers",
+     "nfl": "LV",
+     "pos": "TE",
+     "status": "O",
+     "yahoo_actual": 0.0,
+     "bye": true,
+     "season": {
+      "g": 8,
+      "wk": [
+       null,
+       null,
+       22.6,
+       17.6,
+       19.0,
+       9.0,
+       10.3,
+       24.7,
+       18.8,
+       2.8,
+       null,
+       null
+      ],
+      "tot": {
+       "rec": 50,
+       "rec_tgt": 72,
+       "rec_yd": 676,
+       "rec_td": 6,
+       "fum_lost": 2,
+       "rush_att": 1,
+       "rush_yd": 2
+      }
+     },
+     "proj": 0.0,
+     "next_proj": 16.32
+    },
+    {
+     "slot": "BN",
+     "name": "Tony Pollard",
+     "nfl": "TEN",
+     "pos": "RB",
+     "yahoo_actual": 4.6,
+     "game": "Sun 1:00 pm",
+     "opp": "vs WAS",
+     "season": {
+      "g": 11,
+      "wk": [
+       3.9,
+       7.0,
+       11.6,
+       12.0,
+       5.2,
+       7.6,
+       35.0,
+       27.2,
+       null,
+       19.9,
+       11.0,
+       11.7
+      ],
+      "tot": {
+       "rush_att": 183,
+       "rush_yd": 813,
+       "rec": 27,
+       "rec_tgt": 36,
+       "rec_yd": 153,
+       "rush_td": 6,
+       "rec_td": 1
+      }
+     },
+     "proj": 13.21,
+     "rank": "RB12",
+     "date": "2026-12-06",
+     "next_proj": 13.71,
+     "in_best": true
+    }
+   ],
+   "points_final": 0,
+   "best": 154.5,
+   "best_next": 149.6,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -3153,7 +3153,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T19:37:18Z",
+  "updated": "2026-12-06T19:52:20Z",
   "players": 3046,
   "unmatched": []
  }

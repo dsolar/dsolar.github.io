@@ -4,9 +4,9 @@
    "cut_team": "J Free FTW",
    "cut_score": 78.36,
    "scores": {
-    "Tai Streetz Lata?": 111.28,
     "Drake Mayezini": 95.18,
     "A Warren Boston": 132.74,
+    "Tai Streetz Lata?": 111.28,
     "Love a Kittle Lamb & WhiteRice": 135.46,
     "Holofernes": 137.26,
     "Love Purdy Flowers": 134.08,
@@ -229,9 +229,9 @@
    "cut_team": "23 Richard",
    "cut_score": 50.36,
    "scores": {
-    "Tai Streetz Lata?": 66.9,
     "Drake Mayezini": 94.64,
     "A Warren Boston": 120.2,
+    "Tai Streetz Lata?": 66.9,
     "Love a Kittle Lamb & WhiteRice": 161.16,
     "Holofernes": 86.62,
     "Love Purdy Flowers": 101.78,
@@ -468,9 +468,9 @@
    "cut_team": "Filet-O-Fate",
    "cut_score": 82.4,
    "scores": {
-    "Tai Streetz Lata?": 129.9,
     "Drake Mayezini": 90.74,
     "A Warren Boston": 130.74,
+    "Tai Streetz Lata?": 129.9,
     "Love a Kittle Lamb & WhiteRice": 132.38,
     "Holofernes": 133.82,
     "Love Purdy Flowers": 127.06,
@@ -721,9 +721,9 @@
    "cut_team": "Fly Zone Kristi",
    "cut_score": 74.14,
    "scores": {
-    "Tai Streetz Lata?": 133.8,
     "Drake Mayezini": 154.6,
     "A Warren Boston": 114.08,
+    "Tai Streetz Lata?": 133.8,
     "Love a Kittle Lamb & WhiteRice": 121.96,
     "Holofernes": 108.64,
     "Love Purdy Flowers": 141.6,
@@ -958,9 +958,9 @@
    "cut_team": "Beast Mode Samuel",
    "cut_score": 94.12,
    "scores": {
-    "Tai Streetz Lata?": 124.38,
     "Drake Mayezini": 145.3,
     "A Warren Boston": 129.46,
+    "Tai Streetz Lata?": 124.38,
     "Love a Kittle Lamb & WhiteRice": 116.16,
     "Holofernes": 137.26,
     "Love Purdy Flowers": 103.44,
@@ -1376,9 +1376,9 @@
    "cut_team": "Maye I see your TDs",
    "cut_score": 86.12,
    "scores": {
-    "Tai Streetz Lata?": 113.94,
     "Drake Mayezini": 97.58,
     "A Warren Boston": 137.36,
+    "Tai Streetz Lata?": 113.94,
     "Love a Kittle Lamb & WhiteRice": 113.72,
     "Holofernes": 114.52,
     "Love Purdy Flowers": 119.3,
@@ -2977,9 +2977,9 @@
    "cut_team": "Liberté Égalité Henri",
    "cut_score": 95.28,
    "scores": {
-    "Tai Streetz Lata?": 139.1,
     "Drake Mayezini": 136.56,
     "A Warren Boston": 112.9,
+    "Tai Streetz Lata?": 139.1,
     "Love a Kittle Lamb & WhiteRice": 105.12,
     "Holofernes": 123.78,
     "Love Purdy Flowers": 107.78,
@@ -5464,9 +5464,9 @@
    },
    "cut_team": "Deviated Rectums",
    "scores": {
-    "Tai Streetz Lata?": 131.08,
     "Drake Mayezini": 125.34,
     "A Warren Boston": 127.34,
+    "Tai Streetz Lata?": 131.08,
     "Love a Kittle Lamb & WhiteRice": 134.7,
     "Holofernes": 171.46,
     "Love Purdy Flowers": 97.56,
@@ -6432,9 +6432,9 @@
    "cut_team": "Breece’s Pieces",
    "cut_score": 87.7,
    "scores": {
-    "Tai Streetz Lata?": 111.34,
     "Drake Mayezini": 92.86,
     "A Warren Boston": 136.32,
+    "Tai Streetz Lata?": 111.34,
     "Love a Kittle Lamb & WhiteRice": 131.94,
     "Holofernes": 186.82,
     "Love Purdy Flowers": 149.56,
@@ -7460,9 +7460,9 @@
    "cut_team": "Love Purdy Flowers",
    "cut_score": 148.86,
    "scores": {
-    "Tai Streetz Lata?": 152.24,
     "Drake Mayezini": 169.04,
     "A Warren Boston": 172.54,
+    "Tai Streetz Lata?": 152.24,
     "Love a Kittle Lamb & WhiteRice": 166.72,
     "Holofernes": 155.18,
     "Love Purdy Flowers": 148.86
@@ -8236,9 +8236,9 @@
    "cut_team": "Holofernes",
    "cut_score": 117.82,
    "scores": {
-    "Tai Streetz Lata?": 133.3,
     "Drake Mayezini": 164.82,
     "A Warren Boston": 128.2,
+    "Tai Streetz Lata?": 133.3,
     "Love a Kittle Lamb & WhiteRice": 150.96,
     "Holofernes": 117.82
    },
@@ -8861,9 +8861,9 @@
    "cut_team": "Love a Kittle Lamb & WhiteRice",
    "cut_score": 110.3,
    "scores": {
-    "Tai Streetz Lata?": 176.6,
     "Drake Mayezini": 167.68,
     "A Warren Boston": 145.04,
+    "Tai Streetz Lata?": 176.6,
     "Love a Kittle Lamb & WhiteRice": 110.3
    },
    "next_team": "A Warren Boston",
@@ -8905,120 +8905,6 @@
    "cut_line": 129.5,
    "taken": "2026-12-03T09:47:28Z",
    "lineups": {
-    "Tai Streetz Lata?": [
-     {
-      "n": "Jayden Daniels",
-      "pos": "QB",
-      "nfl": "WAS",
-      "slot": "QB",
-      "proj": 19.42,
-      "pts": null
-     },
-     {
-      "n": "Bucky Irving",
-      "pos": "RB",
-      "nfl": "TB",
-      "slot": "RB",
-      "proj": 19.37,
-      "pts": null
-     },
-     {
-      "n": "Bijan Robinson",
-      "pos": "RB",
-      "nfl": "ATL",
-      "slot": "RB",
-      "proj": 19.36,
-      "pts": null
-     },
-     {
-      "n": "Jaxon Smith-Njigba",
-      "pos": "WR",
-      "nfl": "SEA",
-      "slot": "WR",
-      "proj": 23.04,
-      "pts": null
-     },
-     {
-      "n": "Justin Jefferson",
-      "pos": "WR",
-      "nfl": "MIN",
-      "slot": "WR",
-      "proj": 14.09,
-      "pts": null
-     },
-     {
-      "n": "Drake London",
-      "pos": "WR",
-      "nfl": "ATL",
-      "slot": "WR",
-      "proj": 14.94,
-      "pts": null
-     },
-     {
-      "n": "George Kittle",
-      "pos": "TE",
-      "nfl": "SF",
-      "slot": "TE",
-      "proj": 11.77,
-      "pts": null
-     },
-     {
-      "n": "Javonte Williams",
-      "pos": "RB",
-      "nfl": "DAL",
-      "slot": "W/R/T",
-      "proj": 12.95,
-      "pts": null
-     },
-     {
-      "n": "Josh Allen",
-      "pos": "QB",
-      "nfl": "BUF",
-      "slot": "Q/W/R/T",
-      "proj": 21.4,
-      "pts": null
-     },
-     {
-      "n": "Caleb Williams",
-      "pos": "QB",
-      "nfl": "CHI",
-      "slot": "BN",
-      "proj": 17.29,
-      "pts": null
-     },
-     {
-      "n": "T.J. Hockenson",
-      "pos": "TE",
-      "nfl": "MIN",
-      "slot": "BN",
-      "proj": 8.32,
-      "pts": null
-     },
-     {
-      "n": "Tetairoa McMillan",
-      "pos": "WR",
-      "nfl": "CAR",
-      "slot": "BN",
-      "proj": 10.98,
-      "pts": null
-     },
-     {
-      "n": "Brock Bowers",
-      "pos": "TE",
-      "nfl": "LV",
-      "slot": "BN",
-      "proj": 0,
-      "pts": null
-     },
-     {
-      "n": "Tony Pollard",
-      "pos": "RB",
-      "nfl": "TEN",
-      "slot": "BN",
-      "proj": 13.21,
-      "pts": null
-     }
-    ],
     "Drake Mayezini": [
      {
       "n": "Jared Goff",
@@ -9245,6 +9131,120 @@
       "slot": "BN",
       "proj": 17.65,
       "pts": 15.2
+     }
+    ],
+    "Tai Streetz Lata?": [
+     {
+      "n": "Jayden Daniels",
+      "pos": "QB",
+      "nfl": "WAS",
+      "slot": "QB",
+      "proj": 19.42,
+      "pts": null
+     },
+     {
+      "n": "Bucky Irving",
+      "pos": "RB",
+      "nfl": "TB",
+      "slot": "RB",
+      "proj": 19.37,
+      "pts": null
+     },
+     {
+      "n": "Bijan Robinson",
+      "pos": "RB",
+      "nfl": "ATL",
+      "slot": "RB",
+      "proj": 19.36,
+      "pts": null
+     },
+     {
+      "n": "Jaxon Smith-Njigba",
+      "pos": "WR",
+      "nfl": "SEA",
+      "slot": "WR",
+      "proj": 23.04,
+      "pts": null
+     },
+     {
+      "n": "Justin Jefferson",
+      "pos": "WR",
+      "nfl": "MIN",
+      "slot": "WR",
+      "proj": 14.09,
+      "pts": null
+     },
+     {
+      "n": "Drake London",
+      "pos": "WR",
+      "nfl": "ATL",
+      "slot": "WR",
+      "proj": 14.94,
+      "pts": null
+     },
+     {
+      "n": "George Kittle",
+      "pos": "TE",
+      "nfl": "SF",
+      "slot": "TE",
+      "proj": 11.77,
+      "pts": null
+     },
+     {
+      "n": "Javonte Williams",
+      "pos": "RB",
+      "nfl": "DAL",
+      "slot": "W/R/T",
+      "proj": 12.95,
+      "pts": null
+     },
+     {
+      "n": "Josh Allen",
+      "pos": "QB",
+      "nfl": "BUF",
+      "slot": "Q/W/R/T",
+      "proj": 21.4,
+      "pts": null
+     },
+     {
+      "n": "Caleb Williams",
+      "pos": "QB",
+      "nfl": "CHI",
+      "slot": "BN",
+      "proj": 17.29,
+      "pts": null
+     },
+     {
+      "n": "T.J. Hockenson",
+      "pos": "TE",
+      "nfl": "MIN",
+      "slot": "BN",
+      "proj": 8.32,
+      "pts": null
+     },
+     {
+      "n": "Tetairoa McMillan",
+      "pos": "WR",
+      "nfl": "CAR",
+      "slot": "BN",
+      "proj": 10.98,
+      "pts": null
+     },
+     {
+      "n": "Brock Bowers",
+      "pos": "TE",
+      "nfl": "LV",
+      "slot": "BN",
+      "proj": 0,
+      "pts": null
+     },
+     {
+      "n": "Tony Pollard",
+      "pos": "RB",
+      "nfl": "TEN",
+      "slot": "BN",
+      "proj": 13.21,
+      "pts": null
      }
     ]
    },
