@@ -4,14 +4,14 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T15:22:18Z",
+ "updated": "2026-12-06T15:37:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 156.68,
+   "proj": 156.69,
    "scores": [
     111.28,
     66.9,
@@ -142,7 +142,7 @@
        "rush_td": 7
       }
      },
-     "proj": 19.31,
+     "proj": 19.36,
      "rank": "RB3",
      "date": "2026-12-06",
      "next_proj": 19.49,
@@ -261,7 +261,7 @@
        "rec_td": 1
       }
      },
-     "proj": 14.93,
+     "proj": 14.94,
      "rank": "WR3",
      "date": "2026-12-06",
      "next_proj": 12.81,
@@ -382,7 +382,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 21.49,
+     "proj": 21.4,
      "rank": "QB1",
      "date": "2026-12-06",
      "next_proj": 19.79,
@@ -585,10 +585,587 @@
    "games_final": 0
   },
   {
+   "name": "A Warren Boston",
+   "manager": "Noah M",
+   "faab": 0,
+   "proj": 145.87,
+   "scores": [
+    132.74,
+    120.2,
+    130.74,
+    114.08,
+    129.46,
+    137.36,
+    112.9,
+    127.34,
+    136.32,
+    172.54,
+    128.2,
+    145.04
+   ],
+   "roster": [
+    {
+     "slot": "QB",
+     "name": "Joe Burrow",
+     "nfl": "CIN",
+     "pos": "QB",
+     "status": "Q",
+     "yahoo_actual": 0.0,
+     "game": "Sun 1:00 pm",
+     "opp": "@ CLE",
+     "season": {
+      "g": 11,
+      "wk": [
+       15.2,
+       16.2,
+       22.6,
+       25.7,
+       24.6,
+       null,
+       28.9,
+       42.5,
+       29.5,
+       33.2,
+       19.9,
+       19.1
+      ],
+      "tot": {
+       "pass_yd": 3236,
+       "pass_td": 30,
+       "pass_int": 6,
+       "rush_att": 34,
+       "rush_yd": 119,
+       "fum_lost": 1,
+       "rush_td": 4
+      }
+     },
+     "proj": 20.0,
+     "rank": "QB4",
+     "date": "2026-12-06",
+     "next_proj": 20.42,
+     "in_best": true
+    },
+    {
+     "slot": "RB",
+     "name": "Jonah Coleman",
+     "nfl": "DEN",
+     "pos": "RB",
+     "yahoo_actual": 0.0,
+     "game": "Sun 4:05 pm",
+     "opp": "vs MIA",
+     "season": {
+      "g": 7,
+      "wk": [
+       0.0,
+       13.3,
+       null,
+       null,
+       null,
+       null,
+       7.9,
+       18.4,
+       16.8,
+       null,
+       32.9,
+       11.2
+      ],
+      "tot": {
+       "rush_att": 86,
+       "rush_yd": 328,
+       "rush_td": 6,
+       "rec": 25,
+       "rec_tgt": 29,
+       "rec_yd": 192
+      }
+     },
+     "proj": 16.68,
+     "rank": "RB6",
+     "date": "2026-12-06",
+     "next_proj": 12.58,
+     "in_best": true
+    },
+    {
+     "slot": "RB",
+     "name": "Jahmyr Gibbs",
+     "nfl": "DET",
+     "pos": "RB",
+     "yahoo_actual": 0.0,
+     "game": "Sun 1:00 pm",
+     "opp": "@ ATL",
+     "season": {
+      "g": 11,
+      "wk": [
+       31.1,
+       20.3,
+       37.9,
+       15.7,
+       35.2,
+       null,
+       14.8,
+       23.8,
+       13.4,
+       40.7,
+       25.8,
+       45.7
+      ],
+      "tot": {
+       "rush_att": 243,
+       "rush_yd": 1303,
+       "rush_td": 16,
+       "rec": 50,
+       "rec_tgt": 63,
+       "rec_yd": 451,
+       "fum_lost": 2,
+       "rec_td": 2
+      }
+     },
+     "proj": 25.47,
+     "rank": "RB1",
+     "date": "2026-12-06",
+     "next_proj": 28.45,
+     "in_best": true
+    },
+    {
+     "slot": "WR",
+     "name": "Amon-Ra St. Brown",
+     "nfl": "DET",
+     "pos": "WR",
+     "yahoo_actual": 0.0,
+     "game": "Sun 1:00 pm",
+     "opp": "@ ATL",
+     "season": {
+      "g": 11,
+      "wk": [
+       23.7,
+       30.7,
+       9.9,
+       11.5,
+       9.9,
+       null,
+       19.7,
+       9.1,
+       12.6,
+       23.8,
+       12.2,
+       18.1
+      ],
+      "tot": {
+       "rec": 77,
+       "rec_tgt": 107,
+       "rec_yd": 938,
+       "rec_td": 8,
+       "rush_att": 2,
+       "rush_yd": 9
+      }
+     },
+     "proj": 17.64,
+     "rank": "WR2",
+     "date": "2026-12-06",
+     "next_proj": 19.18,
+     "in_best": true
+    },
+    {
+     "slot": "WR",
+     "name": "Chris Olave",
+     "nfl": "NO",
+     "pos": "WR",
+     "yahoo_actual": 0.0,
+     "game": "Sun 1:00 pm",
+     "opp": "vs GB",
+     "season": {
+      "g": 11,
+      "wk": [
+       23.2,
+       18.6,
+       15.2,
+       15.6,
+       6.6,
+       12.3,
+       8.6,
+       null,
+       13.3,
+       4.5,
+       14.7,
+       16.4
+      ],
+      "tot": {
+       "rec": 75,
+       "rec_tgt": 113,
+       "rec_yd": 995,
+       "rec_td": 2
+      }
+     },
+     "proj": 11.33,
+     "rank": "WR16",
+     "date": "2026-12-06",
+     "next_proj": 10.91
+    },
+    {
+     "slot": "WR",
+     "name": "Luther Burden III",
+     "nfl": "CHI",
+     "pos": "WR",
+     "yahoo_actual": 0.0,
+     "game": "Sun 1:00 pm",
+     "opp": "vs JAX",
+     "season": {
+      "g": 11,
+      "wk": [
+       7.0,
+       4.7,
+       16.3,
+       9.4,
+       6.9,
+       13.5,
+       21.7,
+       15.1,
+       17.2,
+       null,
+       2.3,
+       6.0
+      ],
+      "tot": {
+       "rush_att": 10,
+       "rush_yd": 33,
+       "rec": 54,
+       "rec_tgt": 76,
+       "rec_yd": 698,
+       "fum_lost": 2,
+       "rec_td": 4
+      }
+     },
+     "proj": 12.15,
+     "rank": "WR13",
+     "date": "2026-12-06",
+     "next_proj": 13.87,
+     "in_best": true
+    },
+    {
+     "slot": "TE",
+     "name": "Sam LaPorta",
+     "nfl": "DET",
+     "pos": "TE",
+     "yahoo_actual": 0.0,
+     "game": "Sun 1:00 pm",
+     "opp": "@ ATL",
+     "season": {
+      "g": 11,
+      "wk": [
+       7.3,
+       14.2,
+       5.9,
+       18.4,
+       17.3,
+       null,
+       2.3,
+       5.0,
+       5.2,
+       2.1,
+       7.7,
+       12.4
+      ],
+      "tot": {
+       "rec": 43,
+       "rec_tgt": 64,
+       "rec_yd": 521,
+       "rec_td": 4,
+       "rush_att": 1,
+       "rush_yd": 2
+      }
+     },
+     "proj": 10.5,
+     "rank": "TE4",
+     "date": "2026-12-06",
+     "next_proj": 11.63,
+     "in_best": true
+    },
+    {
+     "slot": "W/R/T",
+     "name": "Zach Charbonnet",
+     "nfl": "SEA",
+     "pos": "RB",
+     "yahoo_actual": 0.0,
+     "game": "Mon 8:15 pm",
+     "opp": "vs DAL",
+     "season": {
+      "g": 4,
+      "wk": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       4.4,
+       9.1,
+       9.4,
+       null,
+       8.5
+      ],
+      "tot": {
+       "rush_att": 57,
+       "rush_yd": 252,
+       "rec": 7,
+       "rec_tgt": 9,
+       "rec_yd": 27
+      }
+     },
+     "proj": 15.44,
+     "rank": "RB8",
+     "date": "2026-12-07",
+     "next_proj": 13.13,
+     "in_best": true
+    },
+    {
+     "slot": "Q/W/R/T",
+     "name": "Sam Darnold",
+     "nfl": "SEA",
+     "pos": "QB",
+     "yahoo_actual": 0.0,
+     "game": "Mon 8:15 pm",
+     "opp": "vs DAL",
+     "season": {
+      "g": 8,
+      "wk": [
+       0.5,
+       null,
+       29.7,
+       14.3,
+       10.3,
+       13.0,
+       15.0,
+       18.5,
+       null,
+       null,
+       null,
+       17.0
+      ],
+      "tot": {
+       "pass_yd": 1689,
+       "pass_td": 12,
+       "pass_int": 11,
+       "rush_att": 13,
+       "rush_yd": 98
+      }
+     },
+     "proj": 19.08,
+     "rank": "QB7",
+     "date": "2026-12-07",
+     "next_proj": 16.48,
+     "in_best": true
+    },
+    {
+     "slot": "BN",
+     "name": "Cam Ward",
+     "nfl": "TEN",
+     "pos": "QB",
+     "yahoo_actual": 0.0,
+     "game": "Sun 1:00 pm",
+     "opp": "vs WAS",
+     "season": {
+      "g": 11,
+      "wk": [
+       11.7,
+       20.0,
+       10.4,
+       16.6,
+       6.0,
+       7.8,
+       6.7,
+       26.3,
+       null,
+       20.1,
+       22.2,
+       24.4
+      ],
+      "tot": {
+       "pass_yd": 2215,
+       "pass_td": 11,
+       "rush_att": 38,
+       "rush_yd": 197,
+       "rush_td": 4,
+       "pass_int": 6,
+       "fum_lost": 2
+      }
+     },
+     "proj": 14.54,
+     "rank": "QB19",
+     "date": "2026-12-06",
+     "next_proj": 16.59
+    },
+    {
+     "slot": "BN",
+     "name": "DeVonta Smith",
+     "nfl": "PHI",
+     "pos": "WR",
+     "status": "Q",
+     "yahoo_actual": 0.0,
+     "game": "Sun 4:05 pm",
+     "opp": "@ ARI",
+     "season": {
+      "g": 6,
+      "wk": [
+       6.8,
+       22.7,
+       9.5,
+       null,
+       null,
+       17.0,
+       null,
+       null,
+       null,
+       null,
+       6.6,
+       37.5
+      ],
+      "tot": {
+       "rec": 42,
+       "rec_tgt": 67,
+       "rec_yd": 551,
+       "rec_td": 4
+      }
+     },
+     "proj": 13.07,
+     "rank": "WR10",
+     "date": "2026-12-06",
+     "next_proj": 12.52,
+     "in_best": true
+    },
+    {
+     "slot": "BN",
+     "name": "Omarion Hampton",
+     "nfl": "LAC",
+     "pos": "RB",
+     "yahoo_actual": 0.0,
+     "game": "Sun 1:00 pm",
+     "opp": "@ TB",
+     "season": {
+      "g": 11,
+      "wk": [
+       8.3,
+       16.5,
+       5.6,
+       12.3,
+       4.4,
+       5.9,
+       null,
+       3.7,
+       6.0,
+       17.0,
+       9.8,
+       18.9
+      ],
+      "tot": {
+       "rush_att": 160,
+       "rush_yd": 663,
+       "rush_td": 5,
+       "fum_lost": 2,
+       "rec": 15,
+       "rec_tgt": 18,
+       "rec_yd": 86
+      }
+     },
+     "proj": 11.59,
+     "rank": "RB19",
+     "date": "2026-12-06",
+     "next_proj": 10.03
+    },
+    {
+     "slot": "BN",
+     "name": "D'Andre Swift",
+     "nfl": "CHI",
+     "pos": "RB",
+     "yahoo_actual": 0.0,
+     "game": "Sun 1:00 pm",
+     "opp": "vs JAX",
+     "season": {
+      "g": 11,
+      "wk": [
+       31.9,
+       10.4,
+       9.8,
+       6.4,
+       15.3,
+       21.0,
+       17.0,
+       26.9,
+       3.1,
+       null,
+       10.9,
+       25.7
+      ],
+      "tot": {
+       "rush_att": 177,
+       "rush_yd": 692,
+       "rush_td": 11,
+       "rec": 33,
+       "rec_tgt": 40,
+       "rec_yd": 267,
+       "fum_lost": 3,
+       "rec_td": 1
+      }
+     },
+     "proj": 13.43,
+     "rank": "RB11",
+     "date": "2026-12-06",
+     "next_proj": 14.64
+    },
+    {
+     "slot": "BN",
+     "name": "Patrick Mahomes",
+     "nfl": "KC",
+     "pos": "QB",
+     "yahoo_actual": 15.2,
+     "game": "Thu 8:15 pm",
+     "opp": "@ LAR",
+     "yfinal": true,
+     "season": {
+      "g": 11,
+      "wk": [
+       22.7,
+       29.0,
+       16.9,
+       17.0,
+       null,
+       11.5,
+       7.0,
+       25.4,
+       16.5,
+       35.4,
+       25.0,
+       7.2
+      ],
+      "tot": {
+       "pass_yd": 2883,
+       "pass_td": 22,
+       "pass_int": 4,
+       "rush_att": 28,
+       "rush_yd": 102,
+       "rush_td": 1,
+       "fum_lost": 1
+      }
+     },
+     "proj": 17.65,
+     "rank": "QB8",
+     "date": "2026-12-03",
+     "final": true,
+     "actual": 15.2,
+     "next_proj": 20.23
+    }
+   ],
+   "points_final": 0,
+   "best": 150.0,
+   "best_next": 154.1,
+   "locked": 0,
+   "locked_proj": 0,
+   "games_final": 0
+  },
+  {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 145.79,
+   "proj": 145.83,
    "scores": [
     95.18,
     94.64,
@@ -639,7 +1216,7 @@
        "rec_yd": 3
       }
      },
-     "proj": 19.63,
+     "proj": 19.84,
      "rank": "QB5",
      "date": "2026-12-06",
      "next_proj": 21.92
@@ -719,7 +1296,7 @@
        "fum_lost": 2
       }
      },
-     "proj": 17.91,
+     "proj": 17.84,
      "rank": "RB5",
      "date": "2026-12-06",
      "next_proj": 15.63,
@@ -1161,583 +1738,6 @@
    "points_final": 0,
    "best": 150.0,
    "best_next": 137.7,
-   "locked": 0,
-   "locked_proj": 0,
-   "games_final": 0
-  },
-  {
-   "name": "A Warren Boston",
-   "manager": "Noah M",
-   "faab": 0,
-   "proj": 145.72,
-   "scores": [
-    132.74,
-    120.2,
-    130.74,
-    114.08,
-    129.46,
-    137.36,
-    112.9,
-    127.34,
-    136.32,
-    172.54,
-    128.2,
-    145.04
-   ],
-   "roster": [
-    {
-     "slot": "QB",
-     "name": "Joe Burrow",
-     "nfl": "CIN",
-     "pos": "QB",
-     "status": "Q",
-     "yahoo_actual": 0.0,
-     "game": "Sun 1:00 pm",
-     "opp": "@ CLE",
-     "season": {
-      "g": 11,
-      "wk": [
-       15.2,
-       16.2,
-       22.6,
-       25.7,
-       24.6,
-       null,
-       28.9,
-       42.5,
-       29.5,
-       33.2,
-       19.9,
-       19.1
-      ],
-      "tot": {
-       "pass_yd": 3236,
-       "pass_td": 30,
-       "pass_int": 6,
-       "rush_att": 34,
-       "rush_yd": 119,
-       "fum_lost": 1,
-       "rush_td": 4
-      }
-     },
-     "proj": 20.0,
-     "rank": "QB4",
-     "date": "2026-12-06",
-     "next_proj": 20.42,
-     "in_best": true
-    },
-    {
-     "slot": "RB",
-     "name": "Jonah Coleman",
-     "nfl": "DEN",
-     "pos": "RB",
-     "yahoo_actual": 0.0,
-     "game": "Sun 4:05 pm",
-     "opp": "vs MIA",
-     "season": {
-      "g": 7,
-      "wk": [
-       0.0,
-       13.3,
-       null,
-       null,
-       null,
-       null,
-       7.9,
-       18.4,
-       16.8,
-       null,
-       32.9,
-       11.2
-      ],
-      "tot": {
-       "rush_att": 86,
-       "rush_yd": 328,
-       "rush_td": 6,
-       "rec": 25,
-       "rec_tgt": 29,
-       "rec_yd": 192
-      }
-     },
-     "proj": 16.68,
-     "rank": "RB6",
-     "date": "2026-12-06",
-     "next_proj": 12.58,
-     "in_best": true
-    },
-    {
-     "slot": "RB",
-     "name": "Jahmyr Gibbs",
-     "nfl": "DET",
-     "pos": "RB",
-     "yahoo_actual": 0.0,
-     "game": "Sun 1:00 pm",
-     "opp": "@ ATL",
-     "season": {
-      "g": 11,
-      "wk": [
-       31.1,
-       20.3,
-       37.9,
-       15.7,
-       35.2,
-       null,
-       14.8,
-       23.8,
-       13.4,
-       40.7,
-       25.8,
-       45.7
-      ],
-      "tot": {
-       "rush_att": 243,
-       "rush_yd": 1303,
-       "rush_td": 16,
-       "rec": 50,
-       "rec_tgt": 63,
-       "rec_yd": 451,
-       "fum_lost": 2,
-       "rec_td": 2
-      }
-     },
-     "proj": 25.28,
-     "rank": "RB1",
-     "date": "2026-12-06",
-     "next_proj": 28.45,
-     "in_best": true
-    },
-    {
-     "slot": "WR",
-     "name": "Amon-Ra St. Brown",
-     "nfl": "DET",
-     "pos": "WR",
-     "yahoo_actual": 0.0,
-     "game": "Sun 1:00 pm",
-     "opp": "@ ATL",
-     "season": {
-      "g": 11,
-      "wk": [
-       23.7,
-       30.7,
-       9.9,
-       11.5,
-       9.9,
-       null,
-       19.7,
-       9.1,
-       12.6,
-       23.8,
-       12.2,
-       18.1
-      ],
-      "tot": {
-       "rec": 77,
-       "rec_tgt": 107,
-       "rec_yd": 938,
-       "rec_td": 8,
-       "rush_att": 2,
-       "rush_yd": 9
-      }
-     },
-     "proj": 17.46,
-     "rank": "WR2",
-     "date": "2026-12-06",
-     "next_proj": 19.18,
-     "in_best": true
-    },
-    {
-     "slot": "WR",
-     "name": "Chris Olave",
-     "nfl": "NO",
-     "pos": "WR",
-     "yahoo_actual": 0.0,
-     "game": "Sun 1:00 pm",
-     "opp": "vs GB",
-     "season": {
-      "g": 11,
-      "wk": [
-       23.2,
-       18.6,
-       15.2,
-       15.6,
-       6.6,
-       12.3,
-       8.6,
-       null,
-       13.3,
-       4.5,
-       14.7,
-       16.4
-      ],
-      "tot": {
-       "rec": 75,
-       "rec_tgt": 113,
-       "rec_yd": 995,
-       "rec_td": 2
-      }
-     },
-     "proj": 11.33,
-     "rank": "WR16",
-     "date": "2026-12-06",
-     "next_proj": 10.91
-    },
-    {
-     "slot": "WR",
-     "name": "Luther Burden III",
-     "nfl": "CHI",
-     "pos": "WR",
-     "yahoo_actual": 0.0,
-     "game": "Sun 1:00 pm",
-     "opp": "vs JAX",
-     "season": {
-      "g": 11,
-      "wk": [
-       7.0,
-       4.7,
-       16.3,
-       9.4,
-       6.9,
-       13.5,
-       21.7,
-       15.1,
-       17.2,
-       null,
-       2.3,
-       6.0
-      ],
-      "tot": {
-       "rush_att": 10,
-       "rush_yd": 33,
-       "rec": 54,
-       "rec_tgt": 76,
-       "rec_yd": 698,
-       "fum_lost": 2,
-       "rec_td": 4
-      }
-     },
-     "proj": 12.15,
-     "rank": "WR13",
-     "date": "2026-12-06",
-     "next_proj": 13.87,
-     "in_best": true
-    },
-    {
-     "slot": "TE",
-     "name": "Sam LaPorta",
-     "nfl": "DET",
-     "pos": "TE",
-     "yahoo_actual": 0.0,
-     "game": "Sun 1:00 pm",
-     "opp": "@ ATL",
-     "season": {
-      "g": 11,
-      "wk": [
-       7.3,
-       14.2,
-       5.9,
-       18.4,
-       17.3,
-       null,
-       2.3,
-       5.0,
-       5.2,
-       2.1,
-       7.7,
-       12.4
-      ],
-      "tot": {
-       "rec": 43,
-       "rec_tgt": 64,
-       "rec_yd": 521,
-       "rec_td": 4,
-       "rush_att": 1,
-       "rush_yd": 2
-      }
-     },
-     "proj": 10.37,
-     "rank": "TE4",
-     "date": "2026-12-06",
-     "next_proj": 11.63,
-     "in_best": true
-    },
-    {
-     "slot": "W/R/T",
-     "name": "Zach Charbonnet",
-     "nfl": "SEA",
-     "pos": "RB",
-     "yahoo_actual": 0.0,
-     "game": "Mon 8:15 pm",
-     "opp": "vs DAL",
-     "season": {
-      "g": 4,
-      "wk": [
-       null,
-       null,
-       null,
-       null,
-       null,
-       null,
-       null,
-       4.4,
-       9.1,
-       9.4,
-       null,
-       8.5
-      ],
-      "tot": {
-       "rush_att": 57,
-       "rush_yd": 252,
-       "rec": 7,
-       "rec_tgt": 9,
-       "rec_yd": 27
-      }
-     },
-     "proj": 15.44,
-     "rank": "RB8",
-     "date": "2026-12-07",
-     "next_proj": 13.13,
-     "in_best": true
-    },
-    {
-     "slot": "Q/W/R/T",
-     "name": "Sam Darnold",
-     "nfl": "SEA",
-     "pos": "QB",
-     "yahoo_actual": 0.0,
-     "game": "Mon 8:15 pm",
-     "opp": "vs DAL",
-     "season": {
-      "g": 8,
-      "wk": [
-       0.5,
-       null,
-       29.7,
-       14.3,
-       10.3,
-       13.0,
-       15.0,
-       18.5,
-       null,
-       null,
-       null,
-       17.0
-      ],
-      "tot": {
-       "pass_yd": 1689,
-       "pass_td": 12,
-       "pass_int": 11,
-       "rush_att": 13,
-       "rush_yd": 98
-      }
-     },
-     "proj": 19.08,
-     "rank": "QB7",
-     "date": "2026-12-07",
-     "next_proj": 16.48,
-     "in_best": true
-    },
-    {
-     "slot": "BN",
-     "name": "Cam Ward",
-     "nfl": "TEN",
-     "pos": "QB",
-     "yahoo_actual": 0.0,
-     "game": "Sun 1:00 pm",
-     "opp": "vs WAS",
-     "season": {
-      "g": 11,
-      "wk": [
-       11.7,
-       20.0,
-       10.4,
-       16.6,
-       6.0,
-       7.8,
-       6.7,
-       26.3,
-       null,
-       20.1,
-       22.2,
-       24.4
-      ],
-      "tot": {
-       "pass_yd": 2215,
-       "pass_td": 11,
-       "rush_att": 38,
-       "rush_yd": 197,
-       "rush_td": 4,
-       "pass_int": 6,
-       "fum_lost": 2
-      }
-     },
-     "proj": 14.54,
-     "rank": "QB19",
-     "date": "2026-12-06",
-     "next_proj": 16.59
-    },
-    {
-     "slot": "BN",
-     "name": "DeVonta Smith",
-     "nfl": "PHI",
-     "pos": "WR",
-     "status": "Q",
-     "yahoo_actual": 0.0,
-     "game": "Sun 4:05 pm",
-     "opp": "@ ARI",
-     "season": {
-      "g": 6,
-      "wk": [
-       6.8,
-       22.7,
-       9.5,
-       null,
-       null,
-       17.0,
-       null,
-       null,
-       null,
-       null,
-       6.6,
-       37.5
-      ],
-      "tot": {
-       "rec": 42,
-       "rec_tgt": 67,
-       "rec_yd": 551,
-       "rec_td": 4
-      }
-     },
-     "proj": 13.07,
-     "rank": "WR10",
-     "date": "2026-12-06",
-     "next_proj": 12.52,
-     "in_best": true
-    },
-    {
-     "slot": "BN",
-     "name": "Omarion Hampton",
-     "nfl": "LAC",
-     "pos": "RB",
-     "yahoo_actual": 0.0,
-     "game": "Sun 1:00 pm",
-     "opp": "@ TB",
-     "season": {
-      "g": 11,
-      "wk": [
-       8.3,
-       16.5,
-       5.6,
-       12.3,
-       4.4,
-       5.9,
-       null,
-       3.7,
-       6.0,
-       17.0,
-       9.8,
-       18.9
-      ],
-      "tot": {
-       "rush_att": 160,
-       "rush_yd": 663,
-       "rush_td": 5,
-       "fum_lost": 2,
-       "rec": 15,
-       "rec_tgt": 18,
-       "rec_yd": 86
-      }
-     },
-     "proj": 11.59,
-     "rank": "RB19",
-     "date": "2026-12-06",
-     "next_proj": 10.03
-    },
-    {
-     "slot": "BN",
-     "name": "D'Andre Swift",
-     "nfl": "CHI",
-     "pos": "RB",
-     "yahoo_actual": 0.0,
-     "game": "Sun 1:00 pm",
-     "opp": "vs JAX",
-     "season": {
-      "g": 11,
-      "wk": [
-       31.9,
-       10.4,
-       9.8,
-       6.4,
-       15.3,
-       21.0,
-       17.0,
-       26.9,
-       3.1,
-       null,
-       10.9,
-       25.7
-      ],
-      "tot": {
-       "rush_att": 177,
-       "rush_yd": 692,
-       "rush_td": 11,
-       "rec": 33,
-       "rec_tgt": 40,
-       "rec_yd": 267,
-       "fum_lost": 3,
-       "rec_td": 1
-      }
-     },
-     "proj": 13.43,
-     "rank": "RB11",
-     "date": "2026-12-06",
-     "next_proj": 14.64
-    },
-    {
-     "slot": "BN",
-     "name": "Patrick Mahomes",
-     "nfl": "KC",
-     "pos": "QB",
-     "yahoo_actual": 15.2,
-     "game": "Thu 8:15 pm",
-     "opp": "@ LAR",
-     "yfinal": true,
-     "season": {
-      "g": 11,
-      "wk": [
-       22.7,
-       29.0,
-       16.9,
-       17.0,
-       null,
-       11.5,
-       7.0,
-       25.4,
-       16.5,
-       35.4,
-       25.0,
-       7.2
-      ],
-      "tot": {
-       "pass_yd": 2883,
-       "pass_td": 22,
-       "pass_int": 4,
-       "rush_att": 28,
-       "rush_yd": 102,
-       "rush_td": 1,
-       "fum_lost": 1
-      }
-     },
-     "proj": 17.65,
-     "rank": "QB8",
-     "date": "2026-12-03",
-     "final": true,
-     "actual": 15.2,
-     "next_proj": 20.23
-    }
-   ],
-   "points_final": 0,
-   "best": 149.5,
-   "best_next": 154.1,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -2975,7 +2975,7 @@
     "name": "Josh Allen",
     "pos": "QB",
     "nfl": "BUF",
-    "proj": 21.49,
+    "proj": 21.4,
     "rank": "QB1",
     "next_proj": 19.79,
     "avg": 22.7,
@@ -3155,7 +3155,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T15:22:20Z",
+  "updated": "2026-12-06T15:37:23Z",
   "players": 3046,
   "unmatched": []
  }
