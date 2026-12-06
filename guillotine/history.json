@@ -8907,11 +8907,11 @@
    "lineups": {
     "Tai Streetz Lata?": [
      {
-      "n": "Jayden Daniels",
+      "n": "Caleb Williams",
       "pos": "QB",
-      "nfl": "WAS",
+      "nfl": "CHI",
       "slot": "QB",
-      "proj": 19.46,
+      "proj": 17.29,
       "pts": null
      },
      {
@@ -8959,7 +8959,7 @@
       "pos": "TE",
       "nfl": "SF",
       "slot": "TE",
-      "proj": 11.81,
+      "proj": 11.77,
       "pts": null
      },
      {
@@ -8979,19 +8979,19 @@
       "pts": null
      },
      {
+      "n": "Jayden Daniels",
+      "pos": "QB",
+      "nfl": "WAS",
+      "slot": "BN",
+      "proj": 19.42,
+      "pts": null
+     },
+     {
       "n": "T.J. Hockenson",
       "pos": "TE",
       "nfl": "MIN",
       "slot": "BN",
       "proj": 8.31,
-      "pts": null
-     },
-     {
-      "n": "Caleb Williams",
-      "pos": "QB",
-      "nfl": "CHI",
-      "slot": "BN",
-      "proj": 17.29,
       "pts": null
      },
      {
@@ -9033,7 +9033,7 @@
       "pos": "RB",
       "nfl": "SF",
       "slot": "RB",
-      "proj": 19.19,
+      "proj": 19.06,
       "pts": null
      },
      {
@@ -9065,7 +9065,7 @@
       "pos": "WR",
       "nfl": "GB",
       "slot": "WR",
-      "proj": 15.03,
+      "proj": 14.97,
       "pts": null
      },
      {
@@ -9073,7 +9073,7 @@
       "pos": "TE",
       "nfl": "ARI",
       "slot": "TE",
-      "proj": 12.33,
+      "proj": 12.27,
       "pts": null
      },
      {
@@ -9089,7 +9089,7 @@
       "pos": "QB",
       "nfl": "SF",
       "slot": "Q/W/R/T",
-      "proj": 20.51,
+      "proj": 20.42,
       "pts": null
      },
      {
@@ -9097,7 +9097,7 @@
       "pos": "QB",
       "nfl": "GB",
       "slot": "BN",
-      "proj": 20.62,
+      "proj": 20.5,
       "pts": null
      },
      {
@@ -9113,7 +9113,7 @@
       "pos": "WR",
       "nfl": "SF",
       "slot": "BN",
-      "proj": 14.75,
+      "proj": 14.76,
       "pts": null
      },
      {
@@ -9129,7 +9129,7 @@
       "pos": "WR",
       "nfl": "HOU",
       "slot": "BN",
-      "proj": 12.38,
+      "proj": 12.32,
       "pts": null
      }
     ],
@@ -9139,7 +9139,7 @@
       "pos": "QB",
       "nfl": "CIN",
       "slot": "QB",
-      "proj": 19.95,
+      "proj": 19.91,
       "pts": null
      },
      {
