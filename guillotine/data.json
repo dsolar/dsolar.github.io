@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T16:07:24Z",
+ "updated": "2026-12-06T16:37:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -182,7 +182,7 @@
        "rush_yd": 29
       }
      },
-     "proj": 22.93,
+     "proj": 23.04,
      "rank": "WR1",
      "date": "2026-12-07",
      "next_proj": 20.28,
@@ -223,7 +223,7 @@
       }
      },
      "proj": 14.08,
-     "rank": "WR9",
+     "rank": "WR8",
      "date": "2026-12-06",
      "next_proj": 14.82,
      "in_best": true
@@ -339,7 +339,7 @@
        "rec_td": 3
       }
      },
-     "proj": 12.96,
+     "proj": 12.95,
      "rank": "RB13",
      "date": "2026-12-07",
      "bye_next": true,
@@ -420,7 +420,7 @@
       }
      },
      "proj": 8.31,
-     "rank": "TE8",
+     "rank": "TE7",
      "date": "2026-12-06",
      "next_proj": 8.77
     },
@@ -457,7 +457,7 @@
        "pass_int": 6
       }
      },
-     "proj": 17.34,
+     "proj": 17.29,
      "rank": "QB10",
      "date": "2026-12-06",
      "next_proj": 21.37
@@ -570,7 +570,7 @@
        "rec_td": 1
       }
      },
-     "proj": 13.27,
+     "proj": 13.21,
      "rank": "RB12",
      "date": "2026-12-06",
      "next_proj": 13.06,
@@ -578,7 +578,7 @@
     }
    ],
    "points_final": 0,
-   "best": 156.5,
+   "best": 156.6,
    "best_next": 148.2,
    "locked": 0,
    "locked_proj": 0,
@@ -588,7 +588,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 145.87,
+   "proj": 145.7,
    "scores": [
     132.74,
     120.2,
@@ -609,7 +609,6 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "status": "Q",
      "yahoo_actual": 0.0,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
@@ -639,8 +638,8 @@
        "rush_td": 4
       }
      },
-     "proj": 20.0,
-     "rank": "QB4",
+     "proj": 19.57,
+     "rank": "QB5",
      "date": "2026-12-06",
      "next_proj": 20.42,
      "in_best": true
@@ -678,7 +677,7 @@
        "rec_yd": 192
       }
      },
-     "proj": 16.68,
+     "proj": 16.54,
      "rank": "RB6",
      "date": "2026-12-06",
      "next_proj": 12.58,
@@ -834,7 +833,7 @@
        "rec_td": 4
       }
      },
-     "proj": 12.15,
+     "proj": 12.21,
      "rank": "WR13",
      "date": "2026-12-06",
      "next_proj": 13.87,
@@ -911,7 +910,7 @@
        "rec_yd": 27
       }
      },
-     "proj": 15.44,
+     "proj": 15.42,
      "rank": "RB8",
      "date": "2026-12-07",
      "next_proj": 13.13,
@@ -949,7 +948,7 @@
        "rush_yd": 98
       }
      },
-     "proj": 19.08,
+     "proj": 19.1,
      "rank": "QB7",
      "date": "2026-12-07",
      "next_proj": 16.48,
@@ -1026,7 +1025,7 @@
        "rec_td": 4
       }
      },
-     "proj": 13.01,
+     "proj": 12.93,
      "rank": "WR10",
      "date": "2026-12-06",
      "next_proj": 12.52,
@@ -1066,7 +1065,7 @@
        "rec_yd": 86
       }
      },
-     "proj": 11.58,
+     "proj": 11.52,
      "rank": "RB19",
      "date": "2026-12-06",
      "next_proj": 10.02
@@ -1155,7 +1154,7 @@
     }
    ],
    "points_final": 0,
-   "best": 150.0,
+   "best": 149.4,
    "best_next": 154.1,
    "locked": 0,
    "locked_proj": 0,
@@ -1165,7 +1164,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 145.77,
+   "proj": 145.6,
    "scores": [
     95.18,
     94.64,
@@ -1217,7 +1216,7 @@
       }
      },
      "proj": 19.84,
-     "rank": "QB5",
+     "rank": "QB4",
      "date": "2026-12-06",
      "next_proj": 21.92
     },
@@ -1333,11 +1332,10 @@
        "rec_td": 7
       }
      },
-     "proj": 14.4,
-     "rank": "WR7",
+     "proj": 13.94,
+     "rank": "WR9",
      "date": "2026-12-06",
-     "next_proj": 14.77,
-     "in_best": true
+     "next_proj": 14.77
     },
     {
      "slot": "WR",
@@ -1373,8 +1371,8 @@
        "fum_lost": 1
       }
      },
-     "proj": 14.19,
-     "rank": "WR8",
+     "proj": 14.22,
+     "rank": "WR7",
      "date": "2026-12-07",
      "bye_next": true,
      "next_proj": 0.0
@@ -1451,7 +1449,7 @@
        "rush_yd": 4
       }
      },
-     "proj": 12.42,
+     "proj": 12.33,
      "rank": "TE1",
      "date": "2026-12-06",
      "bye_next": true,
@@ -1613,14 +1611,14 @@
      "proj": 14.4,
      "rank": "WR6",
      "date": "2026-12-06",
-     "next_proj": 12.65
+     "next_proj": 12.65,
+     "in_best": true
     },
     {
      "slot": "BN",
      "name": "Mike Evans",
      "nfl": "SF",
      "pos": "WR",
-     "status": "Q",
      "yahoo_actual": 0.0,
      "game": "Sun 1:00 pm",
      "opp": "@ NYG",
@@ -1729,7 +1727,7 @@
        "rec_td": 6
       }
      },
-     "proj": 12.39,
+     "proj": 12.38,
      "rank": "WR11",
      "date": "2026-12-06",
      "next_proj": 13.38
@@ -2961,7 +2959,7 @@
     "name": "Jaxon Smith-Njigba",
     "pos": "WR",
     "nfl": "SEA",
-    "proj": 22.93,
+    "proj": 23.04,
     "rank": "WR1",
     "next_proj": 20.28,
     "avg": 22.5,
@@ -3031,8 +3029,8 @@
     "name": "Ja'Marr Chase",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 14.4,
-    "rank": "WR7",
+    "proj": 13.94,
+    "rank": "WR9",
     "next_proj": 14.77,
     "avg": 15.4,
     "g": 11,
@@ -3059,7 +3057,7 @@
     "name": "Tee Higgins",
     "pos": "WR",
     "nfl": "CIN",
-    "proj": 12.04,
+    "proj": 12.03,
     "rank": "WR14",
     "next_proj": 13.26,
     "avg": 15.6,
@@ -3084,7 +3082,7 @@
     "name": "Chase Brown",
     "pos": "RB",
     "nfl": "CIN",
-    "proj": 10.13,
+    "proj": 10.37,
     "rank": "RB23",
     "next_proj": 8.8,
     "avg": 10.5,
@@ -3095,7 +3093,7 @@
     "name": "Chris Rodriguez Jr.",
     "pos": "RB",
     "nfl": "JAX",
-    "proj": 12.07,
+    "proj": 12.06,
     "rank": "RB16",
     "next_proj": 5.34,
     "avg": 7.2,
@@ -3116,8 +3114,8 @@
     "name": "CeeDee Lamb",
     "pos": "WR",
     "nfl": "DAL",
-    "proj": 14.19,
-    "rank": "WR8",
+    "proj": 14.22,
+    "rank": "WR7",
     "next_proj": 0.0,
     "avg": 18.8,
     "g": 12,
@@ -3141,7 +3139,7 @@
     "pos": "RB",
     "nfl": "KC",
     "proj": 6.64,
-    "rank": "RB35",
+    "rank": "RB36",
     "next_proj": 6.59,
     "avg": 11.4,
     "g": 11,
@@ -3155,7 +3153,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T16:07:27Z",
+  "updated": "2026-12-06T16:37:18Z",
   "players": 3046,
   "unmatched": []
  }
