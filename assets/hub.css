@@ -79,6 +79,8 @@ table.t th.on{color:var(--ink)}
 .bar i b{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:3px}
 .pos{color:var(--up)} .neg{color:var(--down)}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* on a phone, a wide table keeps its first column (the team or player) pinned while the rest swipes under it */
+@media (max-width:640px){.scroll>table.t th:first-child,.scroll>table.t td:first-child{position:sticky;left:0;z-index:1;background:var(--card)}}
 
 /* team page */
 .thead{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:16px 0 10px}
