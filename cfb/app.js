@@ -747,7 +747,14 @@ function openPlayer(id) {
 // QB on each roster is 0, so a backup shows as the drop-off.
 const SM_KEY = "cfb.spreads.v1", QB_K = 20, QB_REG = 150, QB_PRIOR = { Fr: -0.15, RS: -0.15, So: -0.12, Jr: -0.08, Sr: -0.05, Gr: -0.05 };
 let smPick = null, smAll = false;
-function smState() { const s = read(SM_KEY, null) || {}; for (const k of ["r", "qb", "adj", "hh"]) s[k] = s[k] || {}; return s; }
+function smState() { const s = read(SM_KEY, null) || {}; for (const k of ["r", "qb", "adj", "hh", "out"]) s[k] = s[k] || {}; return s; }
+// NFL prospects (on the site's Big Board), the players bowl games lose to opt-outs: what each is worth to a line, by
+// where he's ranked. Books move a point or two when a first-rounder sits; quarterbacks are handled above.
+const PRO_V = r => r <= 10 ? 2 : r <= 32 ? 1.5 : r <= 64 ? 1 : r <= 100 ? 0.7 : 0.4;
+function smPros(tid) {
+  if (!P || !P.players) return [];
+  return P.players.filter(p => p.teamId === tid && p.nfl && p.pos !== "QB" && p.nfl.rank).sort((a, b) => a.nfl.rank - b.nfl.rank).slice(0, 6).map(p => ({ p, rank: p.nfl.rank, v: PRO_V(p.nfl.rank) }));
+}
 function smQbs(tid) {
   if (!P || !P.players) return [];
   const qs = P.players.filter(p => p.teamId === tid && p.pos === "QB").map(p => {
@@ -763,14 +770,19 @@ function smQbs(tid) {
 function smLine(tid, st) {
   const r = R(tid) || { power: 0 }, qs = smQbs(tid), starter = qs[0], sel = qs.find(q => q.p.id === st.qb[tid]) || starter;
   const rating = st.r[tid] != null ? st.r[tid] : r.power, sv = starter ? starter.v : 0, qbAdj = sel ? sel.v - sv : 0, adj = st.adj[tid] || 0;
-  return { tid, r, qs, starter, sel, rating, mine: st.r[tid] != null, model: r.power, qbAdj, adj, total: rating + qbAdj + adj };
+  const pros = smPros(tid), outs = pros.filter(x => st.out[tid] && st.out[tid][x.p.id]), oth = -outs.reduce((t, x) => t + x.v, 0);
+  return { tid, r, qs, starter, sel, rating, mine: st.r[tid] != null, model: r.power, qbAdj, adj, pros, outs, oth, total: rating + qbAdj + oth + adj };
 }
 const smHome = (tid, st) => st.hh[tid] != null ? st.hh[tid] : (X.hfa ?? 2.5);
 const smSD = () => X.sd || 15;
-function smBook(aa, ha, m) {
+// the total sets how wide results run around the line: 15 points at an average FBS total, growing with its square root
+const TOT_AVG = () => X.totAvg || 55;
+const smSd = tot => smSD() * Math.sqrt(tot / TOT_AVG());
+const smP = (m, sd) => M.prob(m * smSD() / sd, X);
+function smBook(aa, ha, m, sd) {
   const fav = m >= 0 ? ha : aa, fm = Math.abs(m), hf = Math.round(fm * 2) / 2;
   if (hf === 0) return { txt: "Pick'em", odds: "-110" };
-  const pr = M.prob(fm - hf, X), imp = Math.min(0.9, Math.max(0.1, pr + 0.0238));
+  const pr = smP(fm - hf, sd || smSD()), imp = Math.min(0.9, Math.max(0.1, pr + 0.0238));
   let o = imp >= 0.5 ? -100 * imp / (1 - imp) : 100 * (1 - imp) / imp; o = Math.round(o / 5) * 5;
   return { txt: fav + " −" + hf.toFixed(1).replace(/\.0$/, ""), odds: (o > 0 ? "+" : "") + o };
 }
@@ -783,17 +795,20 @@ function lines(q) {
   const a = byId[q.get("a")] ? q.get("a") : g0 ? g0.away : D.teams[1].id, h = byId[q.get("h")] ? q.get("h") : g0 ? g0.home : D.teams[0].id;
   const real = slate.find(g => g.home === h && g.away === a), neutral = q.get("n") != null ? q.get("n") === "1" : !!(real && real.neutral);
   const A = smLine(a, st), Hh = smLine(h, st), home = neutral ? 0 : smHome(h, st), m = Hh.total - A.total + home;
-  const ta = team(a), th = team(h), bk = smBook(ta.abbr, th.abbr, m), ph = M.prob(m, X);
+  const mTot = real && real.market && fin(real.market.total) ? +real.market.total : null, hubL = M.line(h, a, neutral, X);
+  const tot = Math.min(90, Math.max(30, +q.get("t") || mTot || (hubL ? hubL.total : TOT_AVG()))), sd = smSd(tot);
+  const ta = team(a), th = team(h), bk = smBook(ta.abbr, th.abbr, m, sd), ph = smP(m, sd);
   const mk = real && real.market && fin(real.market.spread) ? real.market.spread : null;
   let html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game. Tap a team to change it.' + (P ? "" : " Loading rosters…") + "</p>";
   const tside = (t, k, L) => '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + esc(t.id) + '" style="--tc:' + esc(t.color || "#33415c") + '">' + logo(t, "logo sm-lg") + '<span class="sm-wm" aria-hidden="true">' + logo(t, "logo") + "</span>" +
-    '<span class="sm-tn"><small>' + (k === "a" ? "Away" : neutral ? "Neutral" : "Home") + " · " + rec(t) + (pollRank(t) ? " · No. " + pollRank(t) : "") + "</small><b>" + esc(t.short) + "</b><i>" + (L.sel ? "QB " + esc(L.sel.p.name) : "") + '</i></span><span class="sm-chg">Change ▾</span></button>';
+    '<span class="sm-tn"><small>' + (k === "a" ? "Away" : neutral ? "Neutral" : "Home") + " · " + rec(t) + (pollRank(t) ? " · No. " + pollRank(t) : "") + "</small><b>" + esc(t.short) + "</b><i>" + (L.sel ? "QB " + esc(L.sel.p.name) : "") + (L.outs.length ? '<span class="sm-outs">' + L.outs.slice(0, 3).map(x => '<span class="sm-out">' + esc(x.p.name.split(" ").slice(1).join(" ") || x.p.name) + " <b>−" + x.v.toFixed(1) + "</b></span>").join("") + "</span>" : "") + '</i></span><span class="sm-chg">Change ▾</span></button>';
   html += '<div class="sm-hero">' + tside(ta, "a", A) +
     '<div class="sm-res"><small>Your line</small><b>' + esc(smExact(ta.abbr, th.abbr, m)) + '</b><span class="sm-book">Book line ' + esc(bk.txt) + " (" + esc(bk.odds) + ")</span>" +
     '<div class="sm-wp"><span style="width:' + ((1 - ph) * 100).toFixed(1) + "%;background:" + esc(ta.color || "#555") + '"></span><span style="width:' + (ph * 100).toFixed(1) + "%;background:" + esc(th.color || "#999") + '"></span></div>' +
     '<div class="sm-wpl"><span>' + esc(ta.abbr) + " " + pct(1 - ph) + "</span><span>" + esc(th.abbr) + " " + pct(ph) + "</span></div>" +
     (mk != null ? '<div class="sm-mk">Market <b>' + esc(smMkt(ta.abbr, th.abbr, mk)) + "</b>" + (Math.abs(m - mk) >= 0.5 ? " · you're " + Math.abs(m - mk).toFixed(1) + " on " + esc(m > mk ? th.abbr : ta.abbr) : "") + "</div>" : "") +
     (home ? '<div class="sm-he"><span class="sm-hc base">Home field, ' + esc(th.abbr) + " +" + home.toFixed(1) + "</span></div>" : "") +
+    (() => { const ln = t => { const o = new URLSearchParams(q); if (t == null) o.delete("t"); else o.set("t", t); return "#/lines?" + o; }; return '<div class="sm-tot"><span>Total</span><a class="sm-tb" href="' + ln(Math.max(30, tot - 0.5)) + '" aria-label="Lower the total">−</a><b>' + tot.toFixed(1) + '</b><a class="sm-tb" href="' + ln(Math.min(90, tot + 0.5)) + '" aria-label="Raise the total">+</a><small>' + (q.get("t") ? 'yours · <a href="' + ln(null) + '">reset</a>' : mTot ? "market" : "hub") + " · results run ±" + sd.toFixed(1) + "</small></div>"; })() +
     '<div class="sm-ctl"><span class="sm-site"><a href="#/lines?a=' + esc(a) + "&h=" + esc(h) + '&n=0"' + (!neutral ? ' aria-current="page"' : "") + '>Home field</a><a href="#/lines?a=' + esc(a) + "&h=" + esc(h) + '&n=1"' + (neutral ? ' aria-current="page"' : "") + '>Neutral</a></span><button type="button" class="sm-swap" data-smswap>⇄ Swap</button></div>' +
     "</div>" + tside(th, "h", Hh) + "</div>";
   if (smPick) {
@@ -805,9 +820,10 @@ function lines(q) {
   const card = (t, L) => {
     const qbs = L.qs.length ? L.qs.map(x => { const on = L.sel && L.sel.p.id === x.p.id; return '<label class="sm-qb sm-pr' + (on ? " on" : "") + '"><input type="radio" name="qb-' + esc(t.id) + '" data-smqb="' + esc(t.id) + "|" + esc(x.p.id) + '"' + (on ? " checked" : "") + '>' + face(x.p, 30) + '<span class="grow"><b class="pl" data-player="' + esc(x.p.id) + '">' + esc(x.p.name) + "</b><small>" + cls(x.p.year) + " · " + x.att + " att" + (x.plays ? " · " + (x.epa >= 0 ? "+" : "") + x.epa.toFixed(2) + " EPA" : "") + (x === L.starter ? " · starter" : "") + '</small></span><span class="sm-qv ' + (x.v <= -0.05 ? "neg" : "") + '">' + (x.v === 0 ? "0.0" : sg(x.v)) + "</span></label>"; }).join("") : '<p class="note">' + (P ? "No quarterbacks on file." : "Loading rosters…") + "</p>";
     return '<section class="sm-card" style="--tc:' + esc(t.color || "#33415c") + '"><header>' + logo(t) + "<b>" + esc(t.short) + '</b><span class="sm-sum">' + sg(L.total) + "</span></header>" +
-      '<div class="sm-chips"><span>Team ' + sg(L.rating) + '</span><span class="' + (L.qbAdj <= -0.05 ? "neg" : "") + '">QB ' + (Math.abs(L.qbAdj) < 0.05 ? "0.0" : sg(L.qbAdj)) + "</span><span>Yours " + (L.adj ? sg(L.adj) : "0.0") + "</span></div>" +
+      '<div class="sm-chips"><span>Team ' + sg(L.rating) + '</span><span class="' + (L.qbAdj <= -0.05 ? "neg" : "") + '">QB ' + (Math.abs(L.qbAdj) < 0.05 ? "0.0" : sg(L.qbAdj)) + '</span><span class="' + (L.oth ? "neg" : "") + '">Opt-outs ' + (L.oth ? sg(L.oth) : "0.0") + "</span><span>Yours " + (L.adj ? sg(L.adj) : "0.0") + "</span></div>" +
       '<div class="sm-body"><label class="sm-in"><span>Rating<small>hub ' + sg(L.model) + " (No. " + (L.r.rank || "—") + ")" + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + esc(t.id) + '">reset</button>' : "") + "</small></span>" + stepper("r", t.id, L.rating) + "</label>" +
       '<div class="sm-lbl">Quarterback</div>' + qbs +
+      (L.pros.length ? '<div class="sm-lbl">NFL prospects<small>uncheck anyone opting out</small></div>' + L.pros.map(x => { const out = !!(st.out[t.id] && st.out[t.id][x.p.id]); return '<label class="sm-qb sm-pr' + (out ? "" : " on") + '"><input type="checkbox" data-smpro="' + esc(t.id) + "|" + esc(x.p.id) + '"' + (out ? "" : " checked") + ">" + face(x.p, 30) + '<span class="grow"><b class="pl" data-player="' + esc(x.p.id) + '">' + esc(x.p.name) + "</b><small>" + esc(x.p.pos) + " · No. " + x.rank + ' on the Big Board</small></span><span class="sm-vbar"><i style="width:' + (x.v / 2 * 100).toFixed(0) + '%"></i></span><span class="sm-qv">' + x.v.toFixed(1) + "</span></label>"; }).join("") : "") +
       '<label class="sm-in"><span>Home field' + (st.hh[t.id] != null ? '<small><button type="button" class="linkbtn" data-smhreset="' + esc(t.id) + '">reset</button></small>' : "") + "</span>" + stepper("h", t.id, smHome(t.id, st)) + "</label>" +
       '<label class="sm-in"><span>Your adjustment</span>' + stepper("a", t.id, L.adj || 0) + "</label></div></section>";
   };
@@ -819,7 +835,7 @@ function lines(q) {
   }).join("") + "</div>" + (lined.length && slate.length > lined.length ? '<p class="tbtns"><button type="button" class="btn" data-small>' + (smAll ? "Only games with a line" : "Show all " + slate.length + " games") + "</button></p>" : "");
   const board = D.teams.map(t => ({ t, L: smLine(t.id, st) })).sort((x, y) => y.L.model - x.L.model);
   html += '<details class="panel sm-board"><summary><h3 style="display:inline">Your board <small>every FBS team by hub power</small></h3></summary><div class="scroll"><table class="t"><thead><tr><th>#</th><th class=l>Team</th><th>Hub power</th><th>QB</th><th>Today</th><th>Home field</th></tr></thead><tbody>' + board.map((x, i) => '<tr><td>' + (i + 1) + '</td><td class="tm">' + logo(x.t) + '<span class="nm">' + esc(x.t.short) + "</span></td><td><b>" + sg(x.L.model) + "</b>" + (x.L.mine ? ' <small class="note">(' + sg(x.L.rating) + ")</small>" : "") + "</td><td>" + (x.L.sel ? esc(x.L.sel.p.name) + (Math.abs(x.L.qbAdj) >= 0.05 ? ' <span class="neg">' + sg(x.L.qbAdj) + "</span>" : "") : "—") + "</td><td>" + sg(x.L.total) + "</td><td>" + smHome(x.t.id, st).toFixed(1) + "</td></tr>").join("") + '</tbody></table></div><p class="tbtns"><button type="button" class="btn" data-smclear>Reset everything to the hub</button></p></details>';
-  html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">Team rating is the hub\'s power number: points better than an average FBS team on a neutral field, the same one behind the hub\'s lines. It already reflects the quarterback who has been playing, so the QB list moves the line only when you pick someone other than the starter (the one with the most attempts). Each QB\'s value is his EPA a play this season from CollegeFootballData, pulled toward a prior for his class over his first ' + QB_REG + " plays, at " + QB_K + " points a play of EPA; the starter is 0 and the others show the drop-off. Home field is " + (X.hfa ?? 2.5) + " points unless you change it; bowls and title games default to neutral. The book line rounds to the nearest half point and prices the leftover with a " + smSD() + "-point spread of outcomes plus a typical hold.</p></details>";
+  html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">Team rating is the hub\'s power number: points better than an average FBS team on a neutral field, the same one behind the hub\'s lines. It already reflects the quarterback who has been playing, so the QB list moves the line only when you pick someone other than the starter (the one with the most attempts). Each QB\'s value is his EPA a play this season from CollegeFootballData, pulled toward a prior for his class over his first ' + QB_REG + " plays, at " + QB_K + " points a play of EPA; the starter is 0 and the others show the drop-off. NFL prospects are each team\'s players on the site\'s Big Board (quarterbacks aside), worth 2 points for a top-10 prospect, 1.5 for a first-rounder, 1 for a second-rounder and less after that; uncheck anyone opting out of a bowl. Home field is " + (X.hfa ?? 2.5) + " points unless you change it; bowls and title games default to neutral. The book line rounds to the nearest half point and prices the leftover with the spread of outcomes plus a typical hold. Results run about " + smSD() + " points either side of the line at an average total, wider for higher totals; the total starts at the market\'s, or the hub\'s when there isn\'t one.</p></details>";
   return html;
 }
 view.addEventListener("click", e => {
@@ -834,6 +850,7 @@ view.addEventListener("change", e => {
   if (t.dataset.smr) { const v = num(t.value); if (v == null) delete st.r[t.dataset.smr]; else st.r[t.dataset.smr] = v; }
   else if (t.dataset.smadj) { const v = num(t.value); if (!v) delete st.adj[t.dataset.smadj]; else st.adj[t.dataset.smadj] = v; }
   else if (t.dataset.smhh) { const v = num(t.value); if (v == null) delete st.hh[t.dataset.smhh]; else st.hh[t.dataset.smhh] = v; }
+  else if (t.dataset.smpro) { const [tid, pid] = t.dataset.smpro.split("|"); st.out[tid] = st.out[tid] || {}; if (t.checked) delete st.out[tid][pid]; else st.out[tid][pid] = 1; }
   else if (t.dataset.smqb) { const [tid, pid] = t.dataset.smqb.split("|"); const L = smLine(tid, st); if (L.starter && L.starter.p.id === pid) delete st.qb[tid]; else st.qb[tid] = pid; }
   else return;
   e.stopPropagation(); save(SM_KEY, st); render();
