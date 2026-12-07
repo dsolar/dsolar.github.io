@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-07T02:52:16Z",
+ "updated": "2026-12-07T03:52:25Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -69,7 +69,7 @@
      "date": "2026-12-06",
      "actual": 0.4,
      "final": true,
-     "next_proj": 19.66,
+     "next_proj": 18.07,
      "in_best": true
     },
     {
@@ -113,7 +113,7 @@
      "date": "2026-12-06",
      "actual": 19.3,
      "final": true,
-     "next_proj": 15.17,
+     "next_proj": 15.09,
      "in_best": true
     },
     {
@@ -156,7 +156,7 @@
      "date": "2026-12-06",
      "actual": 12.2,
      "final": true,
-     "next_proj": 17.16,
+     "next_proj": 16.93,
      "in_best": true
     },
     {
@@ -239,7 +239,7 @@
      "date": "2026-12-06",
      "actual": 34.4,
      "final": true,
-     "next_proj": 14.83,
+     "next_proj": 14.79,
      "in_best": true
     },
     {
@@ -281,7 +281,7 @@
      "date": "2026-12-06",
      "actual": 18.8,
      "final": true,
-     "next_proj": 11.24,
+     "next_proj": 11.13,
      "in_best": true
     },
     {
@@ -490,7 +490,7 @@
      "date": "2026-12-06",
      "actual": 8.8,
      "final": true,
-     "next_proj": 8.77
+     "next_proj": 8.74
     },
     {
      "slot": "BN",
@@ -615,7 +615,7 @@
    ],
    "points_final": 121.08,
    "best": 156.8,
-   "best_next": 146.4,
+   "best_next": 146.1,
    "locked": 121.08,
    "locked_proj": 120.51,
    "games_final": 7
@@ -682,7 +682,7 @@
      "date": "2026-12-06",
      "actual": 15.32,
      "final": true,
-     "next_proj": 20.84
+     "next_proj": 20.45
     },
     {
      "slot": "RB",
@@ -1222,12 +1222,12 @@
      "proj": 12.32,
      "rank": "WR11",
      "date": "2026-12-06",
-     "next_proj": 13.45
+     "next_proj": 13.51
     }
    ],
    "points_final": 144.84,
    "best": 151.0,
-   "best_next": 137.0,
+   "best_next": 136.7,
    "locked": 144.84,
    "locked_proj": 133.64,
    "games_final": 8
@@ -1380,7 +1380,7 @@
      "date": "2026-12-06",
      "actual": 21.0,
      "final": true,
-     "next_proj": 27.02,
+     "next_proj": 27.42,
      "in_best": true
     },
     {
@@ -1422,7 +1422,7 @@
      "date": "2026-12-06",
      "actual": 9.1,
      "final": true,
-     "next_proj": 18.47,
+     "next_proj": 18.12,
      "in_best": true
     },
     {
@@ -1546,7 +1546,7 @@
      "date": "2026-12-06",
      "actual": 3.8,
      "final": true,
-     "next_proj": 11.19,
+     "next_proj": 10.97,
      "in_best": true
     },
     {
@@ -1704,7 +1704,7 @@
      "date": "2026-12-06",
      "actual": 14.0,
      "final": true,
-     "next_proj": 12.61,
+     "next_proj": 12.72,
      "in_best": true
     },
     {
@@ -3196,7 +3196,7 @@
     "pos": "RB",
     "nfl": "IND",
     "proj": 0.0,
-    "next_proj": 14.96,
+    "next_proj": 14.76,
     "avg": 15.7,
     "g": 12,
     "last": 31.4
@@ -3220,7 +3220,7 @@
     "pos": "RB",
     "nfl": "BAL",
     "proj": 0.0,
-    "next_proj": 13.43,
+    "next_proj": 13.59,
     "avg": 14.9,
     "g": 12,
     "last": 9.1
@@ -3254,7 +3254,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-07T02:52:18Z",
+  "updated": "2026-12-07T03:52:29Z",
   "players": 3046,
   "unmatched": []
  }
