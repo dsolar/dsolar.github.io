@@ -620,6 +620,34 @@
       return { net: Mo.netOf(s.raw, H.fullMean()), lu: s.lu };
     });
     H.seasonOut = p => !!injured[p.id];
+    // Line maker pieces shared by the page (nba/app.js) and the nightly line log (tools/nba_lines_log.mjs), so both
+    // set the same line. A player's worth to a line is half impact (his rating over a replacement-level fill-in at -2,
+    // times his share of 48 minutes) and half production (points, assists and rebounds over a role player's baseline).
+    H.LM = { SCALE: 0.8, REPL: -2, HCA: 2, HCA_TEAM: { DEN: 3, UTA: 2.5 }, B2B: 1.2, THREE: 0.5, SD: 12 };
+    H.lmNoGames = p => !p.line || !p.line.gp;
+    H.lmDefaultOut = p => { const j = H.injuryTag(p); return !!(j && !j.season && (j.code === "O" || j.code === "D")) || H.lmNoGames(p); };
+    H.lmValue = (p, r, min) => {
+      const imp = Math.max(0, ((r || 0) - H.LM.REPL) * (min || 0) / 48), l = p.line && p.line.gp ? p.line : null;
+      const pts = l ? l.pts : p.ppg, reb = l ? l.reb : p.rpg, ast = l ? l.ast : p.apg;
+      if (pts == null) return imp;
+      return 1.04 * (0.5 * imp + 0.5 * Math.max(0, pts + 1.5 * (ast || 0) + 0.7 * (reb || 0) - 15) * 0.18);
+    };
+    // a team's rotation at full strength, most valuable first: [{ p, min, v }]
+    H.lmRotation = code => cache("lmrot" + code, () => {
+      const lu = H.spreadNet(code, []).lu, mins = lu.mins, rs = {};
+      H.rosterAt(code, 0).forEach(e => { rs[e.p.id] = e.r || 0; });
+      return H.rosterAt(code, 0).map(e => e.p).filter(p => !H.seasonOut(p) && (mins[p.id] || 0) > 0)
+        .map(p => ({ p, min: mins[p.id], v: H.lmValue(p, rs[p.id], mins[p.id]) })).sort((a, b) => b.v - a.v || b.min - a.min);
+    });
+    H.lmFull = code => H.LM.SCALE * H.spreadNet(code, []).net;
+    // tonight's cost of absences; isOut(p) says who sits (the injury report by default). Two count in full, each one
+    // past that 85%, since the fill-ins get better minutes
+    H.lmInjuries = (code, isOut) => {
+      const outs = [], rot = H.lmRotation(code); let inj = 0;
+      rot.forEach(x => { if ((isOut || H.lmDefaultOut)(x.p)) { outs.push(x.p.id); inj -= x.v; } });
+      if (outs.length > 2) inj *= (2 + 0.85 * (outs.length - 2)) / outs.length;
+      return { inj, outs };
+    };
 
     // ---------- Monte Carlo: the rest of this season, the play-in, the playoffs and the lottery ----------
     function bracket(rng, nets, wins) {
