@@ -171,7 +171,17 @@
   // Baseball bets on the moneyline and the run line. Each team's strength is its projected run differential a game
   // (the standings' runs scored and allowed, from projected WAR), the starting pitcher moves it by how far he is from
   // his rotation's average, and home field sits on top; the price comes from a normal curve about four runs wide.
-  var SM_KEY = "spreads.v1", SM_SD = 4.0, SM_PER_START = 10 / 32, smPick = null;
+  var SM_KEY = "spreads.v1", SM_SD = 4.0, SM_PER_START = 10 / 32, SM_TOT = 8.8, smPick = null;
+  // runs to a win chance: Pythagenpat, the run-scoring version of the Pythagorean record. Each side's expected runs come
+  // from the margin and the game total, and the exponent grows with the total (about 1.87 at a normal 8.8 runs), so a
+  // one-run edge is worth more in a low-scoring game than at Coors. At a normal total a run a game is about 60/40.
+  function smWin(m, T) { var rh = Math.max(0.5, (T + m) / 2), ra = Math.max(0.5, (T - m) / 2), x = Math.pow(T, 0.287); return 1 / (1 + Math.pow(ra / rh, x)); }
+  function smImp(p) { return (Math.round(p * 1000) / 10).toFixed(1) + "%"; }
+  // the chance a price implies, read off the rounded odds the way a bettor sees them
+  function smImpOdds(p) { var o = +smOdds(p); return smImp(o < 0 ? -o / (-o + 100) : 100 / (o + 100)); }
+  // the average starter across the league (each rotation's five), for "vs. an average MLB starter"
+  var SM_LGSP = null;
+  function smLgSp() { if (SM_LGSP == null) { var t = 0, n = 0; Object.keys(H.byAbbr).forEach(function (c) { (H.team(c, H.season).rot || []).forEach(function (e) { t += e.rate; n++; }); }); SM_LGSP = n ? t / n : 2; } return SM_LGSP; }
   var HFA_DEF = 0.3, HFA_TEAM = { COL: 0.6 };
   function smState() { var s = load(SM_KEY, null) || {}; s.r = s.r || {}; s.sp = s.sp || {}; s.adj = s.adj || {}; s.hh = s.hh || {}; return s; }
   function smSave(s) { save(SM_KEY, s); }
@@ -184,7 +194,8 @@
   function smRot(code) {
     var tm = H.team(code, H.season), rot = tm.rot || [];
     var avg = rot.length ? rot.reduce(function (t, e) { return t + e.rate; }, 0) / rot.length : 0;
-    return { rot: rot.map(function (e) { return { p: e.p, rate: e.rate, d: (e.rate - avg) * SM_PER_START }; }), avg: avg };
+    var lg = smLgSp();
+    return { rot: rot.map(function (e) { return { p: e.p, rate: e.rate, d: (e.rate - avg) * SM_PER_START, dl: (e.rate - lg) * SM_PER_START }; }), avg: avg };
   }
   function smLine(code, st, rows) {
     var r = rows[code], R = smRot(code), sid = st.sp[code], sel = R.rot.filter(function (x) { return String(x.p.id) === String(sid); })[0];
@@ -196,8 +207,9 @@
   function linesPage() {
     var st = smState(), rows = smRows(), codes = Object.keys(H.byAbbr).sort(function (x, y) { return (team(x).name || x).localeCompare(team(y).name || y); }), q = state.q;
     var a = H.byAbbr[q.a] ? q.a : "NYY", h = H.byAbbr[q.h] ? q.h : "BOS", neutral = q.n === "1";
-    var A = smLine(a, st, rows), Hh = smLine(h, st, rows), home = neutral ? 0 : smHome(h, st), m = Hh.total - A.total + home, ph = smPhi(m / SM_SD);
-    var fav = ph >= 0.5 ? h : a, pf = Math.max(ph, 1 - ph), hold = 0.0225, rl = smPhi((Math.abs(m) - 1.5) / SM_SD);
+    var dTot = SM_TOT + (!neutral && h === "COL" ? 2 : 0), T = Math.min(14, Math.max(5, +q.t || dTot)), sd = SM_SD * Math.sqrt(T / SM_TOT);
+    var A = smLine(a, st, rows), Hh = smLine(h, st, rows), home = neutral ? 0 : smHome(h, st), m = Hh.total - A.total + home, ph = smWin(m, T);
+    var fav = ph >= 0.5 ? h : a, dog = fav === h ? a : h, pf = Math.max(ph, 1 - ph), hold = 0.0225, rl = smPhi((Math.abs(m) - 1.5) / sd);
     var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any matchup: each team\'s projected run differential, who starts on the mound and anything else you want to add, priced as a moneyline and run line. No games until spring, so pick any two teams. Tap a team to change it.</p>';
     var tside = function (code, k, L) {
       var t = team(code);
@@ -205,10 +217,11 @@
         '<span class="sm-tn"><small>' + (k === "a" ? "Away" : neutral ? "Neutral" : "Home") + " · " + Math.round(L.r.wins) + " proj. wins</small><b>" + esc(t.short || t.name) + "</b><i>" + (L.sel ? "SP " + esc(L.sel.p.n) : "Rotation average") + '</i></span><span class="sm-chg">Change ▾</span></button>';
     };
     html += '<div class="sm-hero">' + tside(a, "a", A) +
-      '<div class="sm-res"><small>Your line</small><b>' + esc(fav) + " " + smOdds(pf) + '</b><span class="sm-book">Book ' + esc(fav) + " " + smOdds(pf + hold) + " / " + esc(fav === h ? a : h) + " " + smOdds(1 - pf + hold) + "</span>" +
+      '<div class="sm-res"><small>Your line</small><b>' + esc(fav) + " " + smOdds(pf) + '</b><span class="sm-book" title="Fair price, no hold: the win chance as American odds">Fair ' + esc(fav) + " " + smOdds(pf) + " / " + esc(dog) + " " + smOdds(1 - pf) + '</span><span class="sm-book" title="With a typical hold of about 4.5%, split across both sides: the two implied chances add up to more than 100%">Book ' + esc(fav) + " " + smOdds(pf + hold) + " (" + smImpOdds(pf + hold) + ") / " + esc(dog) + " " + smOdds(1 - pf + hold) + " (" + smImpOdds(1 - pf + hold) + ")</span>" +
       '<div class="sm-wp"><span style="width:' + ((1 - ph) * 100).toFixed(1) + "%;background:" + esc(team(a).color || "#555") + '"></span><span style="width:' + (ph * 100).toFixed(1) + "%;background:" + esc(team(h).color || "#999") + '"></span></div>' +
       '<div class="sm-wpl"><span>' + esc(a) + " " + pct(1 - ph, 0) + "</span><span>" + esc(h) + " " + pct(ph, 0) + "</span></div>" +
-      '<div class="sm-mk">Run line <b>' + esc(fav) + " −1.5 " + smOdds(rl + hold) + "</b></div>" +
+      '<div class="sm-mk">Run line <b>' + esc(fav) + " −1.5 " + smOdds(rl + hold) + "</b> · " + esc(dog) + " +1.5 " + smOdds(1 - rl + hold) + "</div>" +
+      '<div class="sm-tot"><span>Total</span><a class="sm-tb" href="' + href("lines", Object.assign({}, q, { t: Math.max(5, T - 0.5) })) + '" aria-label="Lower the total">−</a><b>' + T.toFixed(1) + '</b><a class="sm-tb" href="' + href("lines", Object.assign({}, q, { t: Math.min(14, T + 0.5) })) + '" aria-label="Raise the total">+</a><small>' + (q.t ? 'yours · <a href="' + href("lines", Object.assign({}, q, { t: null })) + '">reset</a>' : h === "COL" && !neutral ? "league average plus Coors" : "league average") + " · a run is worth " + smImp(smWin(1, T) - 0.5).replace("%", "") + " pts of win chance here</small></div>" +
       (home ? '<div class="sm-he"><span class="sm-hc base">Home field, ' + esc(h) + " " + smR(home) + " runs</span></div>" : "") +
       '<div class="sm-ctl"><span class="sm-site"><a href="' + href("lines", { a: a, h: h }) + '"' + (!neutral ? ' aria-current="page"' : "") + '>Home field</a><a href="' + href("lines", { a: a, h: h, n: 1 }) + '"' + (neutral ? ' aria-current="page"' : "") + '>Neutral</a></span><button type="button" class="sm-swap" data-smswap>⇄ Swap</button></div>' +
       "</div>" + tside(h, "h", Hh) + "</div>";
@@ -220,12 +233,12 @@
     var stepper = function (kind, code, val) { var at = { r: "smstep", a: "smastep", h: "smhstep" }[kind], inp = { r: "smr", a: "smadj", h: "smhh" }[kind]; return '<span class="sm-step"><button type="button" data-' + at + '="' + code + '|-0.05" aria-label="Lower">−</button><input type="number" step="0.05" value="' + (Math.round(val * 100) / 100).toFixed(2) + '" data-' + inp + '="' + code + '"><button type="button" data-' + at + '="' + code + '|0.05" aria-label="Raise">+</button></span>'; };
     var card = function (code, L) {
       var opts = '<label class="sm-qb' + (!L.sel ? " on" : "") + '"><input type="radio" name="sp-' + code + '" data-smsp="' + code + '|"' + (!L.sel ? " checked" : "") + '><span class="grow"><b>Rotation average</b><small>no starter picked yet</small></span><span class="sm-qv">0.00</span></label>' +
-        L.R.rot.map(function (x) { var on = L.sel && String(L.sel.p.id) === String(x.p.id); return '<label class="sm-qb' + (on ? " on" : "") + '"><input type="radio" name="sp-' + code + '" data-smsp="' + code + "|" + x.p.id + '"' + (on ? " checked" : "") + '><span class="grow"><b>' + esc(x.p.n) + "</b><small>" + x.rate.toFixed(1) + ' WAR a full season</small></span><span class="sm-qv ' + (x.d >= 0.05 ? "pos" : x.d <= -0.05 ? "neg" : "") + '">' + smR(x.d) + "</span></label>"; }).join("");
+        L.R.rot.map(function (x) { var on = L.sel && String(L.sel.p.id) === String(x.p.id); return '<label class="sm-qb' + (on ? " on" : "") + '"><input type="radio" name="sp-' + code + '" data-smsp="' + code + "|" + x.p.id + '"' + (on ? " checked" : "") + '><span class="grow"><b class="pl" data-p="' + x.p.id + '" title="Open his card">' + esc(x.p.n) + "</b><small>" + x.rate.toFixed(1) + " WAR a full season · " + (x.d >= 0 ? "+" : "−") + Math.abs((smWin(x.d, T) - 0.5) * 100).toFixed(1) + " pts of win chance · vs. an average MLB starter " + smR(x.dl) + ' runs</small></span><span class="sm-qv ' + (x.d >= 0.05 ? "pos" : x.d <= -0.05 ? "neg" : "") + '">' + smR(x.d) + "</span></label>"; }).join("");
       var t = team(code);
       return '<section class="sm-card" style="--tc:' + esc(t.color || "#33415c") + '"><header>' + logo(code, 34) + "<b>" + esc(t.name) + '</b><span class="sm-sum">' + smR(L.total) + "</span></header>" +
         '<div class="sm-chips"><span>Team ' + smR(L.rating) + '</span><span class="' + (L.sp >= 0.05 ? "pos" : L.sp <= -0.05 ? "neg" : "") + '">Starter ' + smR(L.sp) + "</span><span>Yours " + smR(L.adj) + "</span></div>" +
         '<div class="sm-body"><label class="sm-in"><span>Team rating<small>runs a game · hub ' + smR(L.model) + " (" + Math.round(L.r.wins) + " wins)" + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + "</small></span>" + stepper("r", code, L.rating) + "</label>" +
-        '<div class="sm-lbl">Starting pitcher<small>runs against his rotation\'s average; an ace is worth most of a run</small></div>' + opts +
+        '<div class="sm-lbl">Starting pitcher<small>runs a game against his own rotation\'s average, which the team rating already counts. Tap a name for his card</small></div>' + opts +
         '<label class="sm-in"><span>Home field<small>runs when the ' + esc(t.short || t.name) + " host" + (st.hh[code] != null ? ' · <button type="button" class="linkbtn" data-smhreset="' + code + '">reset</button>' : "") + "</small></span>" + stepper("h", code, smHome(code, st)) + "</label>" +
         '<label class="sm-in"><span>Your adjustment<small>lineup, bullpen, weather, a hunch (runs)</small></span>' + stepper("a", code, L.adj || 0) + "</label></div></section>";
     };
@@ -235,9 +248,15 @@
       var ace = L.R.rot[0];
       return "<tr><td>" + (i + 1) + '</td><td class="tm">' + logo(L.code, 18) + '<span class="nm">' + esc(team(L.code).short || team(L.code).name) + "</span></td><td><b>" + smR(L.model) + "</b>" + (L.mine ? ' <small class="note">(' + smR(L.rating) + ")</small>" : "") + "</td><td>" + Math.round(L.r.wins) + "</td><td>" + (ace ? esc(ace.p.n) + ' <span class="pos">' + smR(ace.d) + "</span>" : "—") + "</td><td>" + smR(smHome(L.code, st)) + "</td></tr>";
     }).join("") + '</tbody></table></div><p class="tbtns"><button type="button" class="btn" data-smclear>Reset everything to the hub</button></p></details>';
-    html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">The hub rating is each team\'s projected run differential a game, from the standings\' runs scored and allowed (projected hitting and pitching WAR, about 10 runs a win). It already includes the whole rotation, so picking a starter moves the line by how far he is from his rotation\'s average: his full-season WAR rate spread over about 32 starts, at 10 runs a win. Home field is 0.3 runs (about a 53% edge between even teams); Coors Field gets 0.6, since a study of betting lines across the major leagues found Denver teams have the biggest home edge in baseball. The price comes from a normal curve about four runs wide, so a team a run a game better wins about 60% of the time; the book price adds a typical hold, and the run line is the favorite\'s chance to win by two or more.</p></details>';
+    html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">The hub rating is each team\'s projected run differential a game, from the standings\' runs scored and allowed (projected hitting and pitching WAR, about 10 runs a win). It already includes the whole rotation, so picking a starter moves the line by how far he is from his rotation\'s average: his full-season WAR rate spread over about 32 starts, at 10 runs a win. Home field is 0.3 runs (about a 53% edge between even teams); Coors Field gets 0.6, since a study of betting lines across the major leagues found Denver teams have the biggest home edge in baseball. Runs become a win chance with Pythagenpat, the per-game version of the Pythagorean record: each side\'s expected runs come from the margin and the game total, and the exponent grows with the total, so a run is worth more in a 7-run game than in an 11-run one (about 60/40 for a run a game at a normal 8.8). That checks out against research on aces: FiveThirtyEight\'s model gave the 2019 Rays 61% against an average team with Blake Snell on the mound, and a starter about 3 WAR better than average over 32 starts comes out near the same 9 or 10 points here. The fair price is that win chance as American odds; the book price adds about a 4.5% hold split across both sides, so the two implied chances add up to more than 100%. The run line is the favorite\'s chance to win by two or more, from a normal curve about four runs wide that widens with the total.</p></details>';
     view.innerHTML = html;
   }
+  view.addEventListener("click", function (e) {
+    if (state.route !== "lines") return;
+    var pl = e.target.closest(".sm-qb [data-p]");
+    if (!pl) return;
+    e.preventDefault(); e.stopPropagation(); openCard(pl.dataset.p);
+  }, true);
   view.addEventListener("change", function (e) {
     if (state.route !== "lines") return;
     var t = e.target, st = smState();
