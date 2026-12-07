@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-07T22:07:19Z",
+ "updated": "2026-12-07T22:37:20Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -193,7 +193,7 @@
        "rush_yd": 29
       }
      },
-     "proj": 22.92,
+     "proj": 22.94,
      "rank": "WR1",
      "date": "2026-12-07",
      "next_proj": 19.97,
@@ -614,7 +614,7 @@
     }
    ],
    "points_final": 121.08,
-   "best": 156.6,
+   "best": 156.7,
    "best_next": 146.9,
    "locked": 121.08,
    "locked_proj": 120.51,
@@ -624,7 +624,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 147.19,
+   "proj": 147.2,
    "points": 144.84,
    "scores": [
     95.18,
@@ -845,7 +845,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 14.28,
+     "proj": 14.29,
      "rank": "WR8",
      "date": "2026-12-07",
      "bye_next": true,
@@ -1239,7 +1239,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 145.36,
+   "proj": 145.35,
    "points": 68.34,
    "scores": [
     132.74,
@@ -1584,7 +1584,7 @@
        "rec_yd": 27
       }
      },
-     "proj": 15.31,
+     "proj": 15.3,
      "rank": "RB8",
      "date": "2026-12-07",
      "next_proj": 13.13,
@@ -1622,7 +1622,7 @@
        "rush_yd": 98
       }
      },
-     "proj": 18.93,
+     "proj": 18.94,
      "rank": "QB7",
      "date": "2026-12-07",
      "next_proj": 16.17,
@@ -3064,7 +3064,7 @@
     "name": "Jaxon Smith-Njigba",
     "pos": "WR",
     "nfl": "SEA",
-    "proj": 22.92,
+    "proj": 22.94,
     "rank": "WR1",
     "next_proj": 19.97,
     "avg": 22.5,
@@ -3208,7 +3208,7 @@
     "name": "CeeDee Lamb",
     "pos": "WR",
     "nfl": "DAL",
-    "proj": 14.28,
+    "proj": 14.29,
     "rank": "WR8",
     "next_proj": 0.0,
     "avg": 18.8,
@@ -3257,7 +3257,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-07T22:07:22Z",
+  "updated": "2026-12-07T22:37:22Z",
   "players": 3046,
   "unmatched": []
  }
