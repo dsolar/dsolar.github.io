@@ -794,13 +794,32 @@
   // ---- track record: the hub's line for every game this season as it would have stood before kickoff (ratings fit
   // only to earlier weeks, no quarterback or injury tweaks), graded against the closing line and the final score
   var TRACK = null;
+  // the quarterback part of a past week's line, the same way the line maker builds it: that game's starter (most of the
+  // team's passes and runs) against the recency-weighted mix of quarterbacks behind the ratings up to then. Values use
+  // this season's full stats, so this part carries some hindsight.
+  var QBW = {};
+  function qbWeeks(code) {
+    if (QBW[code]) return QBW[code];
+    var V = qbValues(), ci = {}, by = {};
+    if (WEEKS && WEEKS.cols.length) {
+      WEEKS.cols.forEach(function (c, i) { ci[c] = i; });
+      teamQbs(code).list.forEach(function (p) { (WEEKS.p[p.id] || []).forEach(function (r) { var n = (r[ci.attempts] || 0) + (r[ci.carries] || 0); if (n) (by[r[0]] = by[r[0]] || []).push([V[p.id].v, n]); }); });
+    }
+    return (QBW[code] = by);
+  }
+  function qbAt(code, k, dw) {
+    var by = qbWeeks(code), now = by[k]; if (!now) return 0;
+    var top = now.slice().sort(function (a, b) { return b[1] - a[1]; })[0][0], num = 0, den = 0;
+    Object.keys(by).forEach(function (w) { w = +w; if (w >= k) return; var rows = by[w], tot = rows.reduce(function (t, x) { return t + x[1]; }, 0); num += dw(w) * rows.reduce(function (t, x) { return t + x[1] / tot * x[0]; }, 0); den += dw(w); });
+    return den ? top - num / den : 0;
+  }
   function trackRows() {
     if (TRACK) return TRACK;
     var teams = Object.keys(SIM.teams), played = regGames().filter(function (g) { return g[5] != null && g[6] != null && g[7] != null; });
     var top = played.reduce(function (m, g) { return Math.max(m, g[1]); }, 0), rows = [];
     for (var k = 4; k <= top; k++) {
-      var past = W.games.filter(function (g) { return g[0] === "REG" && g[1] < k; }), r = S.ratings(past, teams, S.RATE_OPTS);
-      played.forEach(function (g) { if (g[1] !== k) return; rows.push({ g: g, wk: k, hub: (r[g[4]] - r[g[3]]) * S.RATE_STRETCH + (g[8] ? 0 : HFA_DEF), mk: g[7], res: g[6] - g[5] }); });
+      var past = W.games.filter(function (g) { return g[0] === "REG" && g[1] < k; }), r = S.ratings(past, teams, S.RATE_OPTS), dw = S.decay(past, 4);
+      played.forEach(function (g) { if (g[1] !== k) return; rows.push({ g: g, wk: k, hub: (r[g[4]] - r[g[3]]) * S.RATE_STRETCH + (g[8] ? 0 : HFA_DEF) + qbAt(g[4], k, dw) - qbAt(g[3], k, dw), mk: g[7], res: g[6] - g[5] }); });
     }
     return (TRACK = rows);
   }
@@ -850,7 +869,7 @@
     if (mg) h += '<p class="tr-h">Your lines</p><div class="tr-tiles">' + tile(mg.n, "games you made a line for") + tile(mg.gap.toFixed(1), "points from the closing line") + tile(mg.miss.toFixed(1) + ' <i>vs ' + mg.mkMiss.toFixed(1) + "</i>", "average miss on the final: you vs. the close", mg.miss <= mg.mkMiss) + tile(mg.w + "-" + mg.l + (mg.p ? "-" + mg.p : ""), "against the spread when you were a point or more off (" + pc(mg.w, mg.l) + ")", mg.w + mg.l ? mg.w / (mg.w + mg.l) >= 0.524 : null) + "</div>";
     else h += '<p class="note">Your lines: open any upcoming game here and the line you make is saved in this browser and graded once it\'s played.</p>';
     h += '<div class="scroll"><table class="t sm-bt"><thead><tr><th class="l">Week</th><th class="r">Games</th><th class="r">From close</th><th class="r">Hub miss</th><th class="r">Close miss</th><th class="r">ATS</th></tr></thead><tbody>' + wk + "</tbody></table></div>";
-    h += '<p class="note">Each week\'s lines use ratings fit only to the weeks before it, the way they\'d have stood at kickoff, without quarterback or injury changes. The closing line is the sharpest number there is, so landing near it is the goal; beating 52.4% against the spread is what it takes to profit at -110.</p></details>';
+    h += '<p class="note">Each week\'s lines use ratings fit only to the weeks before it, the way they\'d have stood at kickoff, with each game\'s actual starting quarterback (his value uses this season\'s full stats, so that part has some hindsight) and no other injuries. The closing line is the sharpest number there is, so landing near it is the goal; beating 52.4% against the spread is what it takes to profit at -110.</p></details>';
     return h;
   }
   var QBV = null;
@@ -914,8 +933,8 @@
   // weighed the same way, week by week: each quarterback's share of his team's passes and runs that week (weeks.json),
   // and whoever starts now for weeks not played yet (those lines are in the fit too)
   var SPR_R = null, SPR_BASE = {};
-  // times 1.1: the fit still ran about three quarters of a point short of the market on favorites; stretching it 10%
-  // cut that to a third of a point and still missed next week's lines by less (1.93) than the season-long rating (2.07)
+  // S.RATE_STRETCH is 1 now: a 10% stretch once made up for favorites running short of the market, but with each game's
+  // starting quarterback counted, no stretch lands closest to the close (1.6 points on average, weeks 4-13)
   function sprRatings() { if (!SPR_R) { SPR_R = S.ratings(W.games, Object.keys(SIM.teams), S.RATE_OPTS); Object.keys(SPR_R).forEach(function (c) { SPR_R[c] *= S.RATE_STRETCH; }); } return SPR_R; }
   function qbBase(code, T) {
     if (code in SPR_BASE) return SPR_BASE[code];

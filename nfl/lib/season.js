@@ -90,7 +90,7 @@
 
   S.simulate = (games, teams, opts) => {
     opts = opts || {};
-    // recency-weighted ratings (each week back counts about 22% less, a light pull toward average, stretched 10%): on
+    // recency-weighted ratings (each week back counts about 22% less, a light pull toward average): on
     // weeks 6 through 14 they missed the next week's market lines by 1.9 points, against 2.1 for weighing every week the same
     const sims = opts.sims || 10000, r = rng(opts.seed || 2026), rat = S.ratings(games, teams, S.RATE_OPTS), base = S.records(games, teams);
     teams.forEach(t => { rat[t] *= S.RATE_STRETCH; });
@@ -205,7 +205,7 @@
 
   // A short fingerprint of the games list, so a simulation saved ahead of time (tools/nfl_sim.js) is only used
   // when it was run on exactly these games
-  S.RATE_OPTS = { tau: 4, pull: 0.15 }; S.RATE_STRETCH = 1.1; S.MODEL = "r2";
+  S.RATE_OPTS = { tau: 4, pull: 0.15 }; S.RATE_STRETCH = 1.0; S.MODEL = "r3";
   S.gamesKey = games => { const s = JSON.stringify(games || []); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + "." + s.length + "." + S.MODEL; };
   // Turn a saved simulation back into what S.simulate returns: the remaining games and their win chances point at
   // this page's own game rows again
