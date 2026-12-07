@@ -8754,7 +8754,7 @@
       "nfl": "SEA",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 8,
-      "next_proj": 20.23
+      "next_proj": 20.22
      },
      {
       "n": "Ja'Marr Chase",
@@ -8786,7 +8786,7 @@
       "nfl": "SF",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 19.5
+      "next_proj": 19.49
      },
      {
       "n": "Christian Watson",
@@ -8810,7 +8810,7 @@
       "nfl": "KC",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 21.13
+      "next_proj": 21.12
      },
      {
       "n": "Patrick Mahomes",
@@ -8824,7 +8824,7 @@
       "n": "Chase Brown",
       "pos": "RB",
       "nfl": "CIN",
-      "next_proj": 8.76
+      "next_proj": 8.75
      },
      {
       "n": "Chris Rodriguez Jr.",
@@ -8854,7 +8854,7 @@
       "n": "Tee Higgins",
       "pos": "WR",
       "nfl": "CIN",
-      "next_proj": 13.27
+      "next_proj": 13.28
      }
     ]
    },

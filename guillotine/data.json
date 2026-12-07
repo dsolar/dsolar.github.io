@@ -4,14 +4,14 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-07T07:52:14Z",
+ "updated": "2026-12-07T09:47:16Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 156.87,
+   "proj": 156.93,
    "points": 121.08,
    "scores": [
     111.28,
@@ -156,7 +156,7 @@
      "date": "2026-12-06",
      "final": true,
      "actual": 12.2,
-     "next_proj": 16.94,
+     "next_proj": 17.22,
      "in_best": true
     },
     {
@@ -196,7 +196,7 @@
      "proj": 23.0,
      "rank": "WR1",
      "date": "2026-12-07",
-     "next_proj": 20.23,
+     "next_proj": 20.22,
      "in_best": true
     },
     {
@@ -239,7 +239,7 @@
      "date": "2026-12-06",
      "final": true,
      "actual": 34.4,
-     "next_proj": 14.81,
+     "next_proj": 14.82,
      "in_best": true
     },
     {
@@ -281,7 +281,7 @@
      "date": "2026-12-06",
      "final": true,
      "actual": 18.8,
-     "next_proj": 11.12,
+     "next_proj": 10.86,
      "in_best": true
     },
     {
@@ -615,7 +615,7 @@
    ],
    "points_final": 121.08,
    "best": 156.7,
-   "best_next": 146.8,
+   "best_next": 147.1,
    "locked": 121.08,
    "locked_proj": 120.51,
    "games_final": 7
@@ -624,7 +624,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 147.71,
+   "proj": 147.27,
    "points": 144.84,
    "scores": [
     95.18,
@@ -1016,7 +1016,7 @@
      "date": "2026-12-06",
      "final": true,
      "actual": 29.32,
-     "next_proj": 19.5,
+     "next_proj": 19.49,
      "in_best": true
     },
     {
@@ -1183,7 +1183,7 @@
      "date": "2026-12-03",
      "final": true,
      "actual": 17.5,
-     "next_proj": 21.13,
+     "next_proj": 21.12,
      "in_best": true
     },
     {
@@ -1239,7 +1239,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 146.18,
+   "proj": 146.24,
    "points": 68.34,
    "scores": [
     132.74,
@@ -1296,7 +1296,7 @@
      "date": "2026-12-06",
      "final": true,
      "actual": 11.24,
-     "next_proj": 20.18,
+     "next_proj": 20.23,
      "in_best": true
     },
     {
@@ -1507,7 +1507,7 @@
      "date": "2026-12-06",
      "final": true,
      "actual": 6.0,
-     "next_proj": 14.02,
+     "next_proj": 14.03,
      "in_best": true
     },
     {
@@ -1587,7 +1587,7 @@
      "proj": 15.34,
      "rank": "RB8",
      "date": "2026-12-07",
-     "next_proj": 13.12,
+     "next_proj": 13.13,
      "in_best": true
     },
     {
@@ -1625,7 +1625,7 @@
      "proj": 19.08,
      "rank": "QB7",
      "date": "2026-12-07",
-     "next_proj": 16.38,
+     "next_proj": 16.34,
      "in_best": true
     },
     {
@@ -1840,7 +1840,7 @@
    ],
    "points_final": 68.34,
    "best": 149.4,
-   "best_next": 152.0,
+   "best_next": 152.1,
    "locked": 68.34,
    "locked_proj": 113.86,
    "games_final": 7
@@ -3066,7 +3066,7 @@
     "nfl": "SEA",
     "proj": 23.0,
     "rank": "WR1",
-    "next_proj": 20.23,
+    "next_proj": 20.22,
     "avg": 22.5,
     "g": 11,
     "last": 23.3,
@@ -3094,7 +3094,7 @@
     "nfl": "SF",
     "proj": 20.42,
     "rank": "QB3",
-    "next_proj": 19.5,
+    "next_proj": 19.49,
     "avg": 23.0,
     "g": 10,
     "last": 0,
@@ -3122,7 +3122,7 @@
     "nfl": "KC",
     "proj": 15.69,
     "rank": "RB7",
-    "next_proj": 21.13,
+    "next_proj": 21.12,
     "avg": 22.9,
     "g": 8,
     "last": 0,
@@ -3178,7 +3178,7 @@
     "nfl": "CIN",
     "proj": 10.46,
     "rank": "RB23",
-    "next_proj": 8.76,
+    "next_proj": 8.75,
     "avg": 10.5,
     "g": 11,
     "last": 3.5
@@ -3233,7 +3233,7 @@
     "pos": "WR",
     "nfl": "CIN",
     "proj": 0.0,
-    "next_proj": 13.27,
+    "next_proj": 13.28,
     "avg": 15.6,
     "g": 10,
     "last": 0
@@ -3257,7 +3257,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-07T07:52:16Z",
+  "updated": "2026-12-07T09:47:17Z",
   "players": 3046,
   "unmatched": []
  }
