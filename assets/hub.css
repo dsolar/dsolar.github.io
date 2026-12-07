@@ -681,3 +681,10 @@ article.wg .wgt img,article.wg .wgt .lg,article.gm .gt img{flex:none}
 .tr-t.bad{border-color:color-mix(in srgb,#c0392b 35%,var(--rule-2))} .tr-t.bad b{color:#a1281c}
 .sm-track .scroll{margin-top:12px}
 @media (max-width:720px){ .tr-tiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* sortable columns (assets/tsort.js) */
+th.ts{cursor:pointer;user-select:none;white-space:nowrap}
+th.ts:hover{color:var(--ink)}
+th.ts::after{content:"";display:inline-block;width:0;height:0;margin-left:4px;vertical-align:middle;border:4px solid transparent;opacity:0}
+th.ts:hover::after{opacity:.35;border-top-color:currentColor;margin-top:4px}
+th.ts[aria-sort=descending]::after{opacity:1;border-top-color:currentColor;margin-top:4px}
+th.ts[aria-sort=ascending]::after{opacity:1;border-bottom-color:currentColor;margin-top:-4px}
