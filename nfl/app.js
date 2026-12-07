@@ -913,6 +913,18 @@
   }
   function sprMargin(a, h, neutral, st, g) { return teamLine(h, st).total - teamLine(a, st).total + homeEdge(a, h, neutral, st, g === undefined ? gameOf(a, h) : g).total; }
   function half(x) { return Math.round(x * 2) / 2; }
+  // the book line: the nearest half point, priced so the side laying it costs a little more when the fair line sits
+  // past it (win chances from a normal curve; -110 both ways at an even split, the usual 4.5% hold)
+  function bookLine(a, h, m, sd) {
+    var fav = m >= 0 ? h : a, fm = Math.abs(m), half = Math.round(fm * 2) / 2;
+    if (half === 0) return { txt: "Pick'em", odds: "-110" };
+    var z = (fm - half) / sd, p = 0.5 * (1 + (z >= 0 ? 1 : -1) * Math.sqrt(1 - Math.exp(-2 * z * z / Math.PI)));
+    var imp = Math.min(0.9, Math.max(0.1, p + 0.0238)), odds = imp >= 0.5 ? -100 * imp / (1 - imp) : 100 * (1 - imp) / imp;
+    odds = Math.round(odds / 5) * 5;
+    return { txt: fav + " −" + half.toFixed(1).replace(/\.0$/, ""), odds: (odds > 0 ? "+" : "") + odds };
+  }
+  function exactTxt(a, h, m) { var r = Math.round(m * 10) / 10; return r === 0 ? "Pick'em" : (r > 0 ? h : a) + " −" + Math.abs(r).toFixed(1); }
+
   function lineTxt(a, h, m) { var r = half(m); return r === 0 ? "Pick'em" : (r > 0 ? h : a) + " −" + Math.abs(r).toFixed(1).replace(/\.0$/, ""); }
   function signedPts(x) { var r = Math.round(x * 10) / 10; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1); }
   var smPick = null;
@@ -937,10 +949,10 @@
     };
     var col = function (c) { return team(c).color; };
     html += '<div class="sm-hero">' + tside(a, "a", A) +
-      '<div class="sm-res"><small>Your line</small><b>' + esc(lineTxt(a, h, m)) + '</b>' +
+      '<div class="sm-res"><small>Your line</small><b>' + esc(exactTxt(a, h, m)) + '</b>' + (function () { var bl = bookLine(a, h, m, 13.5); return '<span class="sm-book" title="The nearest half point and the price a book would put on it, given your exact line">Book line ' + esc(bl.txt) + " (" + bl.odds + ")</span>"; })() +
       '<div class="sm-wp" title="Win chances"><span style="width:' + ((1 - wp) * 100).toFixed(1) + "%;background:" + esc(col(a)) + '"></span><span style="width:' + (wp * 100).toFixed(1) + "%;background:" + esc(col(h)) + '"></span></div>' +
       '<div class="sm-wpl"><span>' + esc(a) + " " + pctTxt(1 - wp) + "</span><span>" + esc(h) + " " + pctTxt(wp) + "</span></div>" +
-      (mkt != null ? '<div class="sm-mk">Market <b>' + esc(lineTxt(a, h, mkt)) + "</b>" + (Math.abs(half(m) - mkt) >= 0.5 ? ' <span class="sm-gap' + (Math.abs(m - mkt) >= 2 ? " hot" : "") + '">' + Math.abs(half(m) - mkt).toFixed(1).replace(/\.0$/, "") + (Math.abs(half(m) - mkt) === 1 ? " pt " : " pts ") + (m > mkt ? "more on " + esc(h) : "more on " + esc(a)) + "</span>" : ' <span class="sm-gap">same</span>') + "</div>" : '<div class="sm-mk">' + (sched ? "No market line yet" : "Not on the schedule") + "</div>") +
+      (mkt != null ? '<div class="sm-mk">Market <b>' + esc(lineTxt(a, h, mkt)) + "</b>" + (Math.abs(m - mkt) >= 0.1 ? ' <span class="sm-gap' + (Math.abs(m - mkt) >= 2 ? " hot" : "") + '">' + Math.abs(m - mkt).toFixed(1) + " pts more on " + esc(m > mkt ? h : a) + "</span>" : ' <span class="sm-gap">same</span>') + "</div>" : '<div class="sm-mk">' + (sched ? "No market line yet" : "Not on the schedule") + "</div>") +
       (HE.parts.length ? '<div class="sm-he">' + HE.parts.map(function (x) { return x.key === "home" ? '<span class="sm-hc base" title="This team\'s home field; change it on its card">' + esc(x.label) + " " + signedPts(x.v) + "</span>" : '<button type="button" class="sm-hc' + (x.on ? "" : " off") + '" data-smsit="' + x.key + '" title="' + esc(SIT[x.key].why + ". Tap to turn this off everywhere" + (x.on ? "" : " (it\'s off)")) + '">' + esc(x.label) + " " + signedPts(x.v) + "</button>"; }).join("") + "</div>" : "") +
       '<div class="sm-ctl"><span class="sm-site"><a href="' + href("spreads", { a: a, h: h }) + '"' + (!neutral ? ' aria-current="page"' : "") + '>Home field</a><a href="' + href("spreads", { a: a, h: h, n: 1 }) + '"' + (neutral ? ' aria-current="page"' : "") + '>Neutral</a></span><button type="button" class="sm-swap" data-smswap title="Swap home and away">⇄ Swap</button></div>' +
       "</div>" + tside(h, "h", Hh) + "</div>";
@@ -948,7 +960,7 @@
       var other = smPick === "a" ? h : a, cur = smPick === "a" ? a : h;
       return '<button type="button" class="sm-pt' + (c === cur ? " on" : "") + '"' + (c === other ? " disabled" : "") + ' data-smset="' + smPick + ":" + c + '" title="' + esc(team(c).name) + '">' + logo(c, 30) + "<span>" + esc(c) + "</span></button>";
     }).join("") + "</div></div>";
-    html += '<p class="sm-math">' + esc(h) + " " + signedPts(Hh.total) + " vs " + esc(a) + " " + signedPts(A.total) + (neutral ? ", neutral field" : "") + (HE.total ? ", home and situation " + signedPts(HE.total) : "") + ' = <b class="nw">' + esc(lineTxt(a, h, m)) + "</b></p>";
+    html += '<p class="sm-math">' + esc(h) + " " + signedPts(Hh.total) + " vs " + esc(a) + " " + signedPts(A.total) + (neutral ? ", neutral field" : "") + (HE.total ? ", home and situation " + signedPts(HE.total) : "") + ' = <b class="nw">' + esc(exactTxt(a, h, m)) + "</b></p>";
     // ---- the two team cards
     var card = function (code, L) {
       var qbs = L.T.list.slice(0, 4).map(function (p) {
@@ -966,9 +978,9 @@
     // ---- upcoming games
     if (slate.length) {
       html += '<h3 class="sm-h3">Upcoming games <small>your line against the market · tap one to open it</small></h3><div class="sm-games">' + slate.map(function (g) {
-        var ga = g[3], gh = g[4], mm = sprMargin(ga, gh, g[8], st, g), mk = g[7], d = mk != null ? half(mm) - mk : null, on = ga === a && gh === h;
+        var ga = g[3], gh = g[4], mm = sprMargin(ga, gh, g[8], st, g), mk = g[7], d = mk != null ? Math.round((mm - mk) * 10) / 10 : null, on = ga === a && gh === h;
         var qbn = [ga, gh].map(function (c) { var L = teamLine(c, st); var qn = W.byId[L.qid]; return Math.abs(L.qbAdj) >= 1 && qn ? esc(c) + ": " + esc(qn.n.split(" ").slice(1).join(" ") || qn.n) + " at QB " + signedPts(L.qbAdj) : ""; }).filter(Boolean).join(" · ");
-        return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 2 ? " hot" : "") + '" data-smgo="' + ga + "|" + gh + '"><span class="sm-gk">Week ' + g[1] + " · " + esc(kickTxt(g)) + '</span><span class="sm-gt">' + logo(ga, 22) + "<b>" + esc(ga) + "</b><i>" + (g[8] ? "vs" : "at") + "</i>" + logo(gh, 22) + "<b>" + esc(gh) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (mk != null ? esc(lineTxt(ga, gh, mk)) : "—") + "</span><span><small>Yours</small><b>" + esc(lineTxt(ga, gh, mm)) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : (d > 0 ? gh : ga) + " +" + Math.abs(d).toFixed(1).replace(/\.0$/, "")) + "</span></span>" + (qbn ? '<span class="sm-gq">' + qbn + "</span>" : "") + "</button>";
+        return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 2 ? " hot" : "") + '" data-smgo="' + ga + "|" + gh + '"><span class="sm-gk">Week ' + g[1] + " · " + esc(kickTxt(g)) + '</span><span class="sm-gt">' + logo(ga, 22) + "<b>" + esc(ga) + "</b><i>" + (g[8] ? "vs" : "at") + "</i>" + logo(gh, 22) + "<b>" + esc(gh) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (mk != null ? esc(lineTxt(ga, gh, mk)) : "—") + "</span><span><small>Yours</small><b>" + esc(exactTxt(ga, gh, mm)) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : (d > 0 ? gh : ga) + " +" + Math.abs(d).toFixed(1)) + "</span></span>" + (qbn ? '<span class="sm-gq">' + qbn + "</span>" : "") + "</button>";
       }).join("") + '</div><p class="note">Diff: the team you\'d give more points to than the market, and by how much. Two points or more is highlighted.</p>';
     }
     // ---- the board

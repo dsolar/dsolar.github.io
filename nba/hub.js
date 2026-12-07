@@ -587,6 +587,15 @@
       return { nets: netsFrom(raws), rots };
     });
 
+    // Spread maker: a team's net rating at full strength (everyone not out for the season) or with players held out,
+    // its rotation rebuilt around who's left, measured against the whole league at full strength
+    H.fullMean = () => cache("fullMean", () => { let t = 0; for (const c of codes) t += strengthOf(H.rosterAt(c, 0).filter(e => !injured[e.p.id]), 0, c).raw; return t / codes.length; });
+    H.spreadNet = (code, out) => cache("sn" + code + "|" + (out || []).slice().sort().join(","), () => {
+      const o = new Set(out || []), s = strengthOf(H.rosterAt(code, 0).filter(e => !injured[e.p.id] && !o.has(e.p.id)), 0, code);
+      return { net: Mo.netOf(s.raw, H.fullMean()), lu: s.lu };
+    });
+    H.seasonOut = p => !!injured[p.id];
+
     // ---------- Monte Carlo: the rest of this season, the play-in, the playoffs and the lottery ----------
     function bracket(rng, nets, wins) {
       const out = { seeds: {}, playin: {}, champ: null, conf: {}, order: {} };

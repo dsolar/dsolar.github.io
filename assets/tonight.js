@@ -167,5 +167,5 @@
       what: (home ? "vs " : "at ") + '<a href="' + cfg.href(cfg.preview + "/" + g.id, {}) + '">' + esc(ot.name || o.n) + "</a>",
       sub: [g.line ? g.line : "", g.ou ? "O/U " + g.ou : "", win != null ? "Kalshi odds" : ""].filter(Boolean).join(", "), right: win != null ? Math.round(win * 100) + "%" : "" };
   }
-  window.Tonight = { load: load, list: list, preview: preview, next: next, ready: function () { return !!T.data; }, openTxt: openTxt, probRow: probRow };
+  window.Tonight = { load: load, list: list, preview: preview, next: next, ready: function () { return !!T.data; }, raw: function () { return { data: T.data, bets: T.bets }; }, openTxt: openTxt, probRow: probRow };
 })();
