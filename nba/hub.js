@@ -39,10 +39,14 @@
     blend: 2500,         // minutes of this season's BPM it takes to move a rating halfway
     growth: 0.5,         // share of a young player's projected improvement that counts in his value
     lean: 1,             // how strongly a team's situation tilts values (age, picks, this season for rebuilders); 0 = no tilt
-    salW: 0.75,          // what a dollar of salary costs a team in value. Teams must spend to the salary floor and unused
+    salW: 0.5,           // what a dollar of salary costs a team in value. Teams must spend to the salary floor and unused
                          // cap room disappears, so salary isn't a dollar-for-dollar cost. On the 2025-26 deadline and 2026
-                         // summer trades (players only; the picks aren't in the data) 50% and 75% fit about equally well,
-                         // and the missing picks bias that test low, so 75%. 1.0 is face value.
+                         // summer trades (players only; the picks aren't in the data) 50% and 75% fit about equally well.
+                         // It was 75% until Dec. 2026. At 75% a fairly paid star was worth about nothing (Derrick White
+                         // $1M, Markkanen and Jaylen Brown under zero, a third of the Ringer's top 70 negative), which
+                         // isn't how teams trade. The one deal with every pick in the ledger settles it: Philadelphia paid
+                         // $48M of picks for Jaylen Brown over Paul George; that gap is $33M at 75% and $49M at 50%.
+                         // 1.0 is face value.
     convex: 1.5,         // production = minutes x (impact above replacement) ^ convex
     posAdj: 0.5,         // share of each position's average impact gap to the league taken out of value (bigs rate high)
     vblend: "bal",       // what a player's value rating counts (VBLEND): impact only, or impact blended with his box score
@@ -152,6 +156,13 @@
         p.form = +shift.toFixed(2); p.bpm = v[1]; p.vorp = v[0];
       }
       if (a) p.line = { gp: a[0], min: a[1], pts: a[7], reb: a[8], ast: a[10] };
+      // The market view prices points and minutes. Those came only from last season's line, so a player whose role
+      // changed (34 minutes now, 26 then) was priced on the old one all year. From 10 games in, this season's line
+      // counts, with last season's as 20 games of evidence beside it.
+      if (a && a[0] >= 10 && a[1] > 0) {
+        const k = p.ppg != null && p.mpg != null ? 20 : 0, mix = (now, last) => (a[0] * now + k * (last || 0)) / (a[0] + k);
+        p.live = { gp: a[0], ppg: +mix(a[7], p.ppg).toFixed(1), mpg: +mix(a[1], p.mpg).toFixed(1) };
+      }
       const inj = stats.inj && stats.inj[p.id];
       if (inj) {
         p.inj = inj[0];
@@ -262,6 +273,20 @@
       const re = /(?:unprotected in|rolls to)\s+([\d, and]+)/gi;
       while ((m = re.exec(notes))) for (const y of m[1].match(/\d{4}/g) || []) yrs.push(+y);
       for (const y of yrs) { const own = W.picks.find(x => x.r === 1 && x.from === pk.from && x.y === y); if (own) own.atRisk = pk.id; }
+    }
+    // What a protected first turns into when it lands in its protected range. A pick that didn't convey isn't worth
+    // nothing: it rolls to a later year, becomes a second-rounder, or (the Clippers' 2028 first, owed to Boston) turns
+    // into a swap. The ledger can spell it out (the row's last field); otherwise the terms are read from the notes:
+    // "rolls to 2028, 2029" keeps the same protection in those years, "unprotected in 2028" drops it, "extinguished"
+    // means nothing comes back, and anything else is the usual second-round pick.
+    for (const pk of W.picks) {
+      if (!pk.prot || pk.fb) continue;
+      if (pk.r !== 1 || pk.prot.back !== pk.from) { pk.fb = { kind: "none" }; continue; }
+      const notes = [pk.note, ruleNotes[pk.id], ruleNotes[pk.id.replace(/PHO$/, "PHX").replace(/BRK$/, "BKN").replace(/CHO$/, "CHA")]].filter(Boolean).join(" ");
+      const years = []; let m;
+      const re = /(unprotected in|rolls to)\s+([\d, and]+)/gi;
+      while ((m = re.exec(notes))) for (const y of m[2].match(/\d{4}/g) || []) if (+y > pk.y && !years.some(x => x.y === +y)) years.push(/^un/i.test(m[1]) ? { y: +y } : { y: +y, lo: pk.prot.lo, hi: pk.prot.hi });
+      pk.fb = years.length ? { kind: "roll", years: years.sort((a, b) => a.y - b.y) } : /extinguish/i.test(notes) ? { kind: "none" } : { kind: "second" };
     }
     // second-apron penalty: a team's first seven years out is frozen for finishing a season over the second apron
     if (inp.frozen && inp.frozen.frozen) for (const [y, list] of Object.entries(inp.frozen.frozen))
@@ -699,12 +724,23 @@
     H.rookies = i => cache("rook" + i, () => {
       if (i < 1) return [];
       const year = 2026 + i, slots = H.draftSlots(year), out = [];
+      // a protected pick that turns into a swap (the Clippers' 2028 first): where the picks project, the team owed it
+      // trades its own first for the best pick it can swap into
+      const swapped = {};
+      for (const pk of W.picks) {
+        if (pk.y !== year || pk.r !== 1 || !pk.prot || !pk.fb || pk.fb.kind !== "swap" || !W.T[pk.owner]) continue;
+        const s = slots[pk.from]; if (!(s >= pk.prot.lo && s <= pk.prot.hi)) continue;
+        const own = pk.fb.own ? fix(pk.fb.own) : pk.owner; let best = pk.from;
+        for (const g of pk.fb.get || []) { const c = fix(g.from); if (slots[c] >= (g.lo || 1) && slots[c] <= (g.hi || 30) && slots[c] < slots[best]) best = c; }
+        if (slots[best] < slots[own]) { swapped[best] = pk.owner; swapped[own] = pk.prot.back; }
+      }
       for (const c of codes) {
         const slot = slots[c];
         const pk = W.picks.find(x => x.y === year && x.r === 1 && x.from === c);
         let owner = pk ? (pk.prot && slot >= pk.prot.lo && slot <= pk.prot.hi ? pk.prot.back : pk.owner) : c;
         const g = pk && H.groupOf(pk);
         if (g) owner = assignGroup(g, Object.fromEntries(g.picks.map(id => [id, slots[id.split("-")[2]]])))[pk.id];
+        if (swapped[c]) owner = swapped[c];
         if (!owner || owner === "OUT" || !W.T[owner]) continue;
         const x = (H.prospectsBy[year] || [])[slot - 1] || null;
         const deal = CBA.rookieDeal(slot, i);
@@ -906,6 +942,61 @@
       return v * yearAdj(sw.y - 2027, mode);
     });
     H.swapsOf = code => W.swaps.filter(s => s.holder === code);
+    // A protected pick's fallback: how often it applies and what it's worth in each view (see the notes scan above).
+    // - second: the same team's second-rounder that year
+    // - roll: the pick tries again in each later year listed (with that year's protection), then ends as a second
+    // - swap: the team owed the pick may trade the first it holds that year (its own, after any swap already owed on
+    //   it) for this one, or for another listed pick that lands in its range, whichever is best. Worth the step up,
+    //   only when there is one; played out many times, since it depends on where three or four picks land together.
+    H.fallback = pk => cache("fb" + (pk ? pk.id : "") + cfg.disc, () => {
+      const fb = pk && !pk.newProt && pk.prot && pk.fb, out = { kind: fb ? fb.kind : "none", p: 0, prod: 0, market: 0 };
+      if (!fb || fb.kind === "none") return out;
+      const MODES = ["prod", "market"], dist = H.slotDist(pk.from, pk.y, pk.r), inR = s => s >= pk.prot.lo && s <= pk.prot.hi;
+      out.p = sum(dist.filter(([s]) => inR(s)).map(x => x[1]));
+      if (fb.kind === "second") {
+        for (const m of MODES) out[m] = sum(dist.filter(([s]) => inR(s)).map(([s, p]) => p * slotVal(s, 2, m))) * yearAdj(pk.y - 2027, m);
+      } else if (fb.kind === "roll") {
+        let left = out.p; out.steps = [];
+        for (const st of fb.years) {
+          const d = H.slotDist(pk.from, st.y, 1), keep = s => st.hi != null && s >= st.lo && s <= st.hi;
+          const conv = sum(d.filter(([s]) => !keep(s)).map(x => x[1]));
+          for (const m of MODES) out[m] += left * sum(d.filter(([s]) => !keep(s)).map(([s, p]) => p * slotVal(s, 1, m))) * yearAdj(st.y - 2027, m);
+          out.steps.push({ y: st.y, p: left * conv, prot: st.hi != null ? st.hi : 0 });
+          left *= 1 - conv;
+        }
+        const last = fb.years[fb.years.length - 1].y;
+        for (const m of MODES) out[m] += left * slotVal(15, 2, m) * yearAdj(last - 2027, m);
+      } else if (fb.kind === "swap") {
+        const own = fb.own ? fix(fb.own) : pk.owner, sThis = sampler(dist), sOwn = sampler(H.slotDist(own, pk.y, pk.r));
+        const owed = W.swaps.filter(x => x.from === own && x.y === pk.y && x.r === pk.r).map(x => ({ no1: x.no1, s: sampler(H.slotDist(x.holder, x.y, x.r)) }));
+        const gets = (fb.get || []).map(g => ({ lo: g.lo || 1, hi: g.hi || 30, s: sampler(H.slotDist(fix(g.from), pk.y, pk.r)) }));
+        const rng = Mo.rng(pk.id.length * 131 + pk.y), N = 6000;
+        let n = 0, got = 0, gave = 0;
+        for (let k = 0; k < N; k++) {
+          const a = sThis(rng()); if (!inR(a)) continue;
+          let held = sOwn(rng());
+          for (const h of owed) { const b = h.s(rng()); if (b > held && !(h.no1 && held === 1)) held = b; }
+          let best = a;
+          for (const g of gets) { const b = g.s(rng()); if (b >= g.lo && b <= g.hi && b < best) best = b; }
+          if (best >= held) continue;
+          n++; got += best; gave += held;
+          for (const m of MODES) out[m] += (slotVal(best, pk.r, m) - slotVal(held, pk.r, m)) / N;
+        }
+        for (const m of MODES) out[m] *= yearAdj(pk.y - 2027, m);
+        out.pSwap = n / N; out.own = own; out.slot = n ? got / n : null; out.gives = n ? gave / n : null;
+      }
+      return out;
+    });
+    // The pick's odds in a few words, for every list that shows one
+    H.pickTerms = pk => {
+      if (!pk || !pk.prot) return "";
+      const info = H.pickInfo(pk), f = H.fallback(pk), pc = x => (x > 0 && x < 0.005 ? "<1" : x > 0.995 && x < 1 ? ">99" : Math.round(x * 100)) + "%";
+      if (pk.newProt) return "conveys " + pc(info.conveys) + ", else a 2nd";
+      if (f.kind === "swap") return pc(info.conveys) + " an extra pick, " + pc(f.pSwap) + " a swap up" + (f.slot ? " to about No. " + Math.round(f.slot) : "");
+      if (f.kind === "second") return "conveys " + pc(info.conveys) + ", else a 2nd";
+      if (f.kind === "roll") return "conveys " + pc(info.conveys) + " in " + pk.y + ", else rolls to " + f.steps.map(x => x.y).join(", ");
+      return "conveys " + pc(info.conveys);
+    };
     H.pickValue = (pk, mode) => {
       mode = mode || cfg.mode;
       if (pk && pk.newProt) return cache("pvp" + pk.id + mode + cfg.disc, () => {
@@ -920,7 +1011,7 @@
       }
       const sw = W.swaps.find(x => x.from === pk.from && x.y === pk.y && x.r === pk.r);
       if (sw) return Math.max(0, H.pickValue0(pk, mode) - H.swapValue(sw, mode));
-      return H.pickValue0(pk, mode);
+      return H.pickValue0(pk, mode) + (pk.prot ? H.fallback(pk)[mode] || 0 : 0);
     };
     H.pickValue0 = (pk, mode) => {
       mode = mode || cfg.mode;
@@ -951,6 +1042,7 @@
       const from = teamInfo[pk.from] ? teamInfo[pk.from].short : pk.from;
       let s = pk.y + " " + (pk.r === 1 ? "1st" : "2nd") + (pk.owner !== pk.from ? " (" + from + ")" : "");
       if (pk.newProt) return s + ", top-" + pk.newProt + " protected (else a 2nd)";
+      if (pk.prot && pk.fb && pk.fb.kind === "swap" && pk.prot.lo === 1) return s + ", a swap if top " + pk.prot.hi;
       if (pk.prot) s += pk.r === 2 ? ", protected " + (pk.prot.lo + (pk.prot.hi <= 30 ? 30 : 0)) + "-" + (pk.prot.hi + (pk.prot.hi <= 30 ? 30 : 0)) : pk.prot.lo === 1 ? ", top-" + pk.prot.hi + " protected" : ", protected " + pk.prot.lo + "-" + pk.prot.hi;
       return s;
     };
@@ -1722,11 +1814,12 @@
         const p = pk(`2027-1-${fix(x.orig)}`); if (!p) continue;
         p.owner = fix(x.to);
         if (x.keep) p.prot = { lo: x.keep[0], hi: x.keep[1], back: p.from };
+        if (x.keep && x.fb && x.fb.kind) p.fb = x.fb;
         if (x.note && x.note !== "Unprotected") p.note = x.note;
       } else if (x.type === "split") {
         const p = pk(`2027-1-${fix(x.orig)}`); if (!p) continue;
         const [a, b] = x.ranges;
-        p.owner = fix(b[2]); p.prot = { lo: a[0], hi: a[1], back: fix(a[2]) }; p.note = x.note; p.locked = true;
+        p.owner = fix(b[2]); p.prot = { lo: a[0], hi: a[1], back: fix(a[2]) }; p.note = x.note; p.locked = true; p.fb = { kind: "none" };
       } else if (x.type === "swap") {
         const p = pk(`2027-1-${fix(x.with)}`); if (p) { p.note = x.note; p.locked = true; }
       } else if (x.type === "favorable") {
@@ -1738,14 +1831,14 @@
       }
     }
     for (const row of ((board.future || {}).owed || [])) {
-      const [from0, y, r, to0, kind, rnote, back0] = row;   // rnote: RealGM's terms for tangled picks; back0: who keeps a protected pick
+      const [from0, y, r, to0, kind, rnote, back0, fb0] = row;   // rnote: RealGM's terms for tangled picks; back0: who keeps a protected pick; fb0: what the pick turns into there
       const p = pk(`${y}-${r}-${fix(from0)}`);
       if (!p) continue;
       const tos = String(to0).split("/").map(fix);
       if (kind === "forfeit") { p.owner = "OUT"; p.note = "Forfeited by the league"; continue; }
       if (kind === "swap") {
         p.note = (p.note ? p.note + "; " : "") + (rnote && rnote.length > 60 ? rnote : tos.join(" or ") + " can swap" + (rnote ? " (" + rnote.charAt(0).toLowerCase() + rnote.slice(1) + ")" : ""));
-        if (W.T[tos[0]]) { p.swapBy = tos[0]; W.swaps.push({ id: `swap-${y}-${r}-${p.from}-${tos[0]}`, y, r, from: p.from, holder: tos[0], note: tos.length > 1 ? "Swap rights shared with " + tos.slice(1).join(", ") : "" }); }
+        if (W.T[tos[0]]) { p.swapBy = tos[0]; W.swaps.push({ id: `swap-${y}-${r}-${p.from}-${tos[0]}`, y, r, from: p.from, holder: tos[0], no1: /no\.? ?1\b/i.test(rnote || ""), note: tos.length > 1 ? "Swap rights shared with " + tos.slice(1).join(", ") : "" }); }
         continue;
       }
       if (kind === "fav" && W.T[tos[0]]) {
@@ -1764,6 +1857,7 @@
         const lo = +m[1] - (r === 2 ? 30 : 0), hi = +m[2] - (r === 2 ? 30 : 0);
         const back = back0 && W.T[fix(back0)] ? fix(back0) : p.from;
         p.prot = { lo: Math.max(1, lo), hi: Math.min(30, hi), back };
+        if (fb0 && fb0.kind) { p.fb = fb0; if (fb0.kind === "swap" && rnote) p.note = rnote; }   // the row's note already says who gets what
         p.note = p.note || ((r === 1 ? (+m[1] === 1 ? "Top-" + m[2] + " protected" : "Protected " + m[1] + "-" + m[2]) : "Protected " + m[1] + "-" + m[2]) + (back !== p.from ? " (" + back + " gets it there)" : "") + (rnote ? ". " + rnote : ""));
       }
     }

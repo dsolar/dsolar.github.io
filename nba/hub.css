@@ -987,3 +987,31 @@ table.tfeed tr.stale td{color:var(--red)}
 
 .tb-note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tb-row .grow{min-width:0}
+
+/* trade card: salary and value on every piece, and what each team gives up */
+.tsal .tval{display:block;margin-top:5px;font:700 15px/1 var(--cond);font-style:normal}
+.tsal .tval.pos{color:var(--up)} .tsal .tval.neg{color:var(--down)}
+.tsal .tval small{display:inline;margin-left:4px;font:600 10.5px/1 var(--body);color:var(--faint)}
+.tile.pk .tsal .tval{margin-top:0;font-size:20px}
+.tile.pk .tsal .tval small{display:block;margin:2px 0 0}
+.tgive{padding:0 16px 10px}
+.tgive h5{margin:2px 0 6px;font:700 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.tgive ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.tgive li{display:flex;align-items:baseline;gap:7px;max-width:100%;padding:5px 9px;border:1px solid var(--rule-2);border-radius:9px;font-size:12.5px;color:var(--muted)}
+.tgive li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgive li b{font:700 13px/1 var(--cond);color:var(--ink);white-space:nowrap}
+.tgive li b.pos{color:var(--up)}
+.asset b.sal small{display:block;margin-top:3px;font:700 11px/1 var(--cond);color:var(--faint);text-align:right}
+.asset b.sal small.pos{color:var(--up)} .asset b.sal small.neg{color:var(--down)}
+.asset b.sal.pkv{color:var(--up)}
+/* three or more teams: the columns are narrow, so the contract's last year moves under the name */
+.tb-cols:not(.n2) .tb-rh:not(.pk){grid-template-columns:1fr 62px 62px 22px} .tb-cols:not(.n2) .tb-rh:not(.pk) span:nth-child(4){display:none}
+.tb-cols:not(.n2) .tb-row:not(.pk){grid-template-columns:24px 1fr 62px 62px 22px} .tb-cols:not(.n2) .tb-row:not(.pk) .thru{display:none} .tb-cols:not(.n2) .tb-thm{display:inline}
+@media (max-width:760px){
+  /* the score bar sits over the page on a phone: one line when the trade works */
+  .tb-bar.ok .tb-st small{display:none}
+  /* a name wraps between words before it's cut short */
+  .tile .tl b{white-space:normal;overflow:visible}
+  li.asset .pl.static .nm{white-space:normal;overflow:visible}
+  .tsal .tval{font-size:14px}
+}

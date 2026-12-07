@@ -370,3 +370,39 @@ test('trade finder: a star nobody can pay for gets the closest offers instead of
   const con = H.codes.find(c => H.teamCtx(c).tier === 'contend');
   assert.equal(H.findDeals({ team: con, mode: 'win', closest: true }).length, H.findDeals({ team: con, mode: 'win' }).length);
 });
+
+test('protected picks: a pick that stays home still counts for what it turns into', () => {
+  const blend = pk => (H.pickValue(pk, 'prod') + H.pickValue(pk, 'market')) / 2;
+  for (const pk of H.W.picks.filter(x => x.prot)) {
+    const f = H.fallback(pk), info = H.pickInfo(pk);
+    assert.ok(['swap', 'roll', 'second', 'none'].includes(f.kind), pk.id + ' has a fallback kind');
+    assert.ok(f.prod >= 0 && f.market >= 0, pk.id + ' fallback is never negative');
+    // never worth more than the same pick with no protection at all, plus a late first's worth of slack for a roll
+    const open = (H.pickValue0(Object.assign({}, pk, { id: pk.id + '#open', prot: null, fb: null }), 'market'));
+    if (f.kind === 'second' || f.kind === 'none') assert.ok(H.pickValue(pk, 'market') <= open + 3e6, pk.id + ' protected is worth no more than unprotected');
+    assert.ok(H.pickTerms(pk).length > 0);
+    if (f.kind === 'swap') assert.ok(f.pSwap <= f.p + 1e-9 && info.conveys + f.pSwap <= 1 + 1e-9, pk.id + ' swap odds fit inside the protected range');
+  }
+  // The Clippers' 2028 first, owed to Boston: outright at 17-30, a swap for Boston's own first at 1-16. It was valued
+  // at the 17-30 slice alone ($0.7M with the pick projected ninth), less than a second-rounder.
+  const lac = H.W.picks.find(x => x.id === '2028-1-LAC');
+  if (lac && lac.owner === 'BOS' && lac.fb && lac.fb.kind === 'swap') {
+    const own = H.W.picks.find(x => x.id === '2028-1-BOS'), f = H.fallback(lac);
+    assert.ok(f.pSwap > 0, 'the swap comes up');
+    if (H.pickInfo(lac).avg < H.pickInfo(own).avg - 3) {
+      assert.ok(blend(lac) > 5e6, 'a swap up into a better slot is worth real money: ' + blend(lac));
+      assert.ok(blend(lac) > H.pickValue(H.W.picks.find(x => x.id === '2033-2-BOS'), 'market') * 2, 'worth more than a second');
+    }
+    assert.ok(/swap/.test(H.pickName(lac)) && /swap/.test(H.pickTerms(lac)));
+  }
+  const roll = H.W.picks.find(x => x.fb && x.fb.kind === 'roll');
+  if (roll) { const f = H.fallback(roll); assert.ok(f.steps.length >= 1 && f.steps.every(s => s.y > roll.y)); assert.equal(new Set(f.steps.map(s => s.y)).size, f.steps.length); }
+});
+
+test('market view uses this season: a player 10 games in is priced on his current minutes and points too', () => {
+  const p = Object.values(H.W.P).find(x => x.line && x.line.gp >= 10 && x.ppg != null);
+  if (!p) return;
+  assert.ok(p.live && p.live.gp === p.line.gp);
+  const lo = Math.min(p.line.pts, p.ppg) - 0.06, hi = Math.max(p.line.pts, p.ppg) + 0.06;
+  assert.ok(p.live.ppg >= lo && p.live.ppg <= hi, 'the blend sits between this season and last');
+});

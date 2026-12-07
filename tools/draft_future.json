@@ -473,8 +473,19 @@
 1,
 "BOS",
 "1-16",
-"If protected: Boston will instead have the right to swap the less favorable of its 2028 1st round pick and San Antonio's 2028 1st round pick for the more favorable of the L.A. Clippers' pick and Philadelphia's 2028 1st round pick protected for selections 9-30; if the Philadelphia pick also falls within its protected range and is therefore not conveyable, then Boston will instead have the right to swap the less favorable of the Boston pick and the San Antonio pick for the L.A. Clippers' pick",
-"PHI"
+"From the Jaylen Brown trade. Lands 17-30: Boston gets it and keeps its own first. Lands 1-16: Boston can swap the first it holds (the worse of its own and San Antonio's) for the Clippers' pick, or for Philadelphia's if that lands 1-8 and is better",
+"PHI",
+{
+"kind": "swap",
+"own": "BOS",
+"get": [
+{
+"from": "PHI",
+"lo": 1,
+"hi": 8
+}
+]
+}
 ],
 [
 "LAC",

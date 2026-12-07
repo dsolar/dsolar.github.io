@@ -1,5 +1,5 @@
 {
- "_about": "Hand-modeled NBA picks the RealGM parser (tools/nba_picks_parse.py) can't read or RealGM doesn't list. Each row replaces the parsed row for that pick: [original team, year, round, goes to, kind, note, team that keeps it if protected]. 'seen' is RealGM's text for the pick when the row was written; when RealGM's text changes, the build prints a warning so the row gets another look.",
+ "_about": "Hand-modeled NBA picks the RealGM parser (tools/nba_picks_parse.py) can't read or RealGM doesn't list. Each row replaces the parsed row for that pick: [original team, year, round, goes to, kind, note, team that keeps it if protected, what it turns into there]. The last field is optional: {\"kind\": \"swap\", \"own\": team whose first is given up, \"get\": [{\"from\", \"lo\", \"hi\"}] other picks it can swap into when they land in that range}, {\"kind\": \"roll\", \"years\": [{\"y\", \"lo\", \"hi\"}]}, {\"kind\": \"second\"} or {\"kind\": \"none\"}; the NBA Hub values the pick with it. 'seen' is RealGM's text for the pick when the row was written; when RealGM's text changes, the build prints a warning so the row gets another look.",
  "rows": [
   {
    "row": [
@@ -76,6 +76,29 @@
     "BKN",
     "1-8",
     "If protected: Philadelphia sends its 2028 2nd to Brooklyn instead. Brooklyn's four-pick group with Phoenix and New York decides who ends up with it, and Boston can swap into it if the Clippers' pick lands 1-16"
+   ],
+   "seen": "L.A. Clippers' 2028 1st round pick to Boston protected for selections 1-16; if this pick falls within its protected range, then Boston will instead have the right to swap the less favorable of its 2028 1st round pick and San Antonio's 2028 1st round pick for the more favorable of the L.A. Clippers' pick and Philadelphia's 2028 1st round pick protected for selections 9-30; if the Philadelphia pick also falls within its protected range and is therefore not conveyable, then Boston will instead have the right to swap the less favorable of the Boston pick and the San Antonio pick for the L.A. Clippers' pick"
+  },
+  {
+   "row": [
+    "LAC",
+    2028,
+    1,
+    "BOS",
+    "1-16",
+    "From the Jaylen Brown trade. Lands 17-30: Boston gets it and keeps its own first. Lands 1-16: Boston can swap the first it holds (the worse of its own and San Antonio's) for the Clippers' pick, or for Philadelphia's if that lands 1-8 and is better",
+    "PHI",
+    {
+     "kind": "swap",
+     "own": "BOS",
+     "get": [
+      {
+       "from": "PHI",
+       "lo": 1,
+       "hi": 8
+      }
+     ]
+    }
    ],
    "seen": "L.A. Clippers' 2028 1st round pick to Boston protected for selections 1-16; if this pick falls within its protected range, then Boston will instead have the right to swap the less favorable of its 2028 1st round pick and San Antonio's 2028 1st round pick for the more favorable of the L.A. Clippers' pick and Philadelphia's 2028 1st round pick protected for selections 9-30; if the Philadelphia pick also falls within its protected range and is therefore not conveyable, then Boston will instead have the right to swap the less favorable of the Boston pick and the San Antonio pick for the L.A. Clippers' pick"
   }
