@@ -236,6 +236,7 @@
     setPicks(W, board, codes);
     tangles(W);
     W.roleStays = true;        // market view: a veteran's role holds (see M.statLine)
+    W.starRamp = true;         // market view: almost-stars are priced part of the way to the max (see M.market)
     // Denver owes Oklahoma City two firsts that hang together: the 2027 pick (top-5 protected, rolling to 2028 and 2029)
     // and a second one two years after the first conveys (2029 if the 2027 pick goes, 2030 if it rolls to 2028)
     { const a = W.picks.find(x => x.id === "2027-1-DEN"), b = W.picks.find(x => x.id === "2029-1-DEN");
@@ -458,7 +459,9 @@
     // trade value (SGA's market view had him worth $35M over four years against $303M by production).
     const marketVal = (p, i) => {
       const m = marketAt(p, i);
-      return m >= 0.95 * CBA.maxSal((p.yos ?? 3) + i, i) ? Math.max(m, prodAt(p, i)) : m;
+      // (eased in as his price climbs from 75% to 95% of the max, so a player just short of it isn't on another rule)
+      const mx = CBA.maxSal((p.yos ?? 3) + i, i), u = clamp((m / mx - 0.75) / 0.2, 0, 1);
+      return m + u * Math.max(0, prodAt(p, i) - m);
     };
     H.marketVal = marketVal;
     // A new deal for a player whose contract ends: what the market pays, for as long as the market would go
@@ -1556,14 +1559,17 @@
     };
     // The letter grade. Two readings, and the deal gets whichever is further from even:
     // - absolute: dollars won, bands set against Kevin Pelton's grades of the 2025-26 deadline deals (at half these widths
-    //   the hub ran almost two letter steps from his grades on average, at these widths about 1.3; he rarely goes below C)
+    //   the hub ran almost two letter steps from his grades on average, at these widths about 1.3; he rarely goes below C).
+    //   The losing side steps down faster than the winning side steps up (Dec. 2026): the old cuts ran to -$200M
+    //   before an F, so giving away $100M, about ten median firsts, still read as a C. Now that's a D, and F starts at
+    //   -$130M.
     // - relative: the edge as a share of everything changing hands (players, picks, wins and tax, both ways), with a
     //   $15M floor, so a small deal that's clearly lopsided (a first for a second) reads as the win it is
     const LETTERS = ["F", "D", "C", "C+", "B-", "B", "B+", "A-", "A", "A+"];
     // B is 5; each positive cut cleared steps up toward A+, each negative cut passed steps down toward F
     const bandIdx = (x, up, down) => { let i = 5; if (x >= 0) { for (const k of up) if (x >= k) i++; } else { for (const k of down) if (x < -k) i--; } return i; };
     H.gradeLetter = (total, gross) => {
-      const abs = bandIdx(total / 1e6, [16, 40, 70, 120], [16, 40, 70, 120, 200]);
+      const abs = bandIdx(total / 1e6, [16, 40, 70, 120], [16, 35, 60, 90, 130]);
       const r = total / Math.max(gross || 0, 15e6);
       const rel = bandIdx(r, [0.15, 0.3, 0.45, 0.65], [0.15, 0.3, 0.45, 0.65, 0.85]);
       // the relative reading tops out at A and bottoms out at C: a small deal can be a clear win, but not a disaster
@@ -1638,6 +1644,14 @@
         // like the trade check: a team that sends a first can't be left with back-to-back years missing one, in any way its picks could convey
         if (!ks.some(m => m.from === c && W.picks.find(x => x.id === m.id).r === 1)) return true;
         return L.stepienAll(W, c, ks.filter(m => m.from === c).map(m => m.id), ks.filter(m => m.to === c).map(m => m.id)).ok;
+      };
+      // Win-win deals are ranked by what the side that gains less gains, which put end-of-bench swaps on top: two
+      // minimum players for two others clears both floors easily. A deal that moves a real rotation player or a first
+      // counts in full; one that only shuffles the bench counts half, with the steps between by its biggest piece.
+      const dealWeight = moves => {
+        let head = 0, firsts = 0;
+        for (const m of moves) { if (m.kind === "p") head = Math.max(head, contrib(W.P[m.id])); else if (m.kind === "k" && (H.pickById(m.id) || {}).r === 1) firsts++; }
+        return 0.5 + 0.5 * Math.min(1, (head + 0.5 * firsts) / 1.5);
       };
       const cands = [];
       const coreA = core(A);
@@ -1734,13 +1748,13 @@
           if (mode === "sell" && uB.dw < 0) continue;
           dbg.floors++;
           if (mode === "buy" && uA.dw < 0.5) continue;
-          const score = closest ? uA.u : mode === "buy" ? uA.dw * 10e6 + uA.u : mode === "sell" ? uA.value : Math.min(uA.u, uB.u);
+          const score = closest ? uA.u : mode === "buy" ? uA.dw * 10e6 + uA.u : mode === "sell" ? uA.value : Math.min(uA.u, uB.u) * dealWeight(moves);
           best.push({ team: B, moves, uA, uB, score });
         }
         best.sort((x, y) => y.score - x.score);
         let kept = 0;
         for (const c of best) {
-          if (kept >= (closest ? 1 : 2)) break;
+          if (kept >= (closest ? 1 : 3)) break;      // three a team: some fall out later on the full rules
           if (cands.some(o => o.team === B && o.moves.filter(m => m.kind === "p").map(m => m.id).sort().join() === c.moves.filter(m => m.kind === "p").map(m => m.id).sort().join())) continue;
           cands.push(c); kept++;
         }
@@ -1759,7 +1773,7 @@
         if (mode === "win" && ((!closest && ctxA.tier === "contend" && uA.dw < -0.3) || (tierB === "contend" && uB.dw < -0.3))) continue;
         if (mode === "sell" && uB.dw < 0) continue;
         if (mode === "buy" && uA.dw < 0.5) continue;
-        rescored.push(Object.assign({}, c, { uA, uB, score: closest ? uA.u : mode === "buy" ? uA.dw * 10e6 + uA.u : mode === "sell" ? uA.value : Math.min(uA.u, uB.u) }, closest ? { short: Math.max(0, fl.A - uA.u) } : {}));
+        rescored.push(Object.assign({}, c, { uA, uB, score: closest ? uA.u : mode === "buy" ? uA.dw * 10e6 + uA.u : mode === "sell" ? uA.value : Math.min(uA.u, uB.u) * dealWeight(c.moves) }, closest ? { short: Math.max(0, fl.A - uA.u) } : {}));
       }
       rescored.sort((x, y) => y.score - x.score);
       const out = [];

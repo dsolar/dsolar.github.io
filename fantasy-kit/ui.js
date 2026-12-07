@@ -933,6 +933,7 @@
         ((T && T.games) || []).forEach((g) => {
           const at = Date.parse(g.at);
           if (g.st !== "pre" || !(at > now - 36e5) || !g.a || !g.h) return;
+          if (g.a.ab === "TBD" || g.h.ab === "TBD") return;      // a bracket game nobody's in yet (the NBA Cup's knockout rounds)
           const line = g.line ? String(g.line).replace(/^\S+/, (ab) => code(ab)) : "";
           const o = { at, when: new Date(at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), a: code(g.a.ab), h: code(g.h.ab), line, ou: g.ou, href: `/${k}/#/game/${g.id}` };
           put(o.a, o); put(o.h, o);

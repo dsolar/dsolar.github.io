@@ -75,10 +75,14 @@ test('next season: worst team picks first, keepers already on the board, rules c
   assert.equal(D2.season.faab, 200);
   assert.deepEqual(D2.teams.map((t) => t.name), L.teams.map((t) => t.name));
   assert.deepEqual(D2.teams.map((t) => t.color), L.teams.map((t) => t.color));
-  // round one runs worst to first
+  // round one runs worst to first by where each team finished: the playoffs decide the top places (the champion
+  // picks last, whatever his record), the standings the rest
   const first = D2.teams.length;
   const r1 = D2.order.slice(0, first);
-  assert.deepEqual(r1, st.map((r) => r.team).reverse());
+  const placed = Z.summary(L).standings.slice().sort((a, b) => (b.place || 0) - (a.place || 0)).map((r) => r.team);
+  assert.deepEqual(r1, placed);
+  assert.equal(r1[0], st[st.length - 1].team, 'the worst record picks first');
+  assert.equal(Z.summary(L).standings.find((r) => r.team === r1[first - 1]).place, 1, 'the champion picks last');
   // team 0's two keepers sit on its own picks
   const mine = D2.board.map((pk, k) => [pk, k]).filter(([pk]) => pk && pk.keeper);
   for (const pid of pick) {

@@ -6,6 +6,11 @@ const src = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const EXTRAS = JSON.parse(src("cfb/data/extras.json")), HUB = JSON.parse(src("cfb/data/hub.json"));
 const SEEDS = EXTRAS.season_sim.projected.seeds;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+// The hub's file gains season_sim.official once the committee names the field (Dec. 6, 2026), and the page then shows
+// that field instead of the projected one. The practice checks below run on a copy without it, so they hold on either
+// side of that date; the official note has its own check.
+const PRACTICE = JSON.parse(JSON.stringify(EXTRAS)); delete PRACTICE.season_sim.official;
+const OFFICIAL = JSON.parse(JSON.stringify(PRACTICE)); OFFICIAL.season_sim.official = JSON.parse(JSON.stringify(PRACTICE.season_sim.projected));
 const LOCK = "2026-12-19T01:00:00Z";
 const pgames = () => [
   { id: "g1", round: 1, kickoff: LOCK, a: SEEDS[8], b: SEEDS[7] }, { id: "g2", round: 1, kickoff: "2026-12-19T17:00:00Z", a: SEEDS[11], b: SEEDS[4] },
@@ -18,7 +23,7 @@ async function boot(now, opts = {}) {
   const w = dom.window, RealDate = w.Date, off = now - RealDate.now();
   w.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + off); } static now() { return RealDate.now() + off; } };
   w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = function () {}; w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-  w.fetch = async (u) => ({ ok: true, json: async () => (/extras\.json/.test(String(u)) ? EXTRAS : /cfb\/data\/hub\.json/.test(String(u)) ? HUB : /teams\.json/.test(String(u)) ? { teams: {} } : {}) });
+  w.fetch = async (u) => ({ ok: true, json: async () => (/extras\.json/.test(String(u)) ? (opts.extras || PRACTICE) : /cfb\/data\/hub\.json/.test(String(u)) ? HUB : /teams\.json/.test(String(u)) ? { teams: {} } : {}) });
   const errs = []; w.addEventListener("error", (e) => errs.push(e.message));
   const B = { ok: true, lock: LOCK, pool: { id: "CFP26", name: "Playoff Pals", kind: "cfpo", season: 2026, owner: true, extra: {} },
     games: opts.games || pgames(), members: [{ id: "me", name: "David", me: true }, { id: "u2", name: "Mike" }], picks: opts.picks || [] };
@@ -62,6 +67,13 @@ test("picking: a practice note, the byes wait on first-round winners, picks flow
     assert.equal(saved[0].p_tb, 51);
     assert.deepEqual(errs, []);
   } finally { w.close(); }
+  // once the committee's field is in the hub's file, the note says so
+  const real = await boot(Date.parse("2026-12-08T15:00:00Z"), { extras: OFFICIAL });
+  try {
+    if (!real.app.querySelector(".pl-kconf")) await tab(real.app, "Picks");
+    assert.match(real.app.textContent, /The field is set\./);
+    assert.doesNotMatch(real.app.textContent, /Practice bracket\./);
+  } finally { real.w.close(); }
 });
 
 test("after the lock: everyone's champion shows in the standings and the games view lists the first round, not the bowls", async () => {

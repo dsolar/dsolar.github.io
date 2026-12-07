@@ -252,13 +252,15 @@ function homeMine(session, fixtures, before) {
   return { w, $: (id) => w.document.getElementById(id), settle: () => new Promise((r) => setTimeout(r, 60)) };
 }
 
-test("home page: someone signed in gets their leagues and up to four pools above the hero", async () => {
+test("home page: someone signed in gets their leagues and up to three pools above the hero", async () => {
   const many = [1, 2, 3, 4, 5, 6].map((i) => ({ id: "P" + i, kind: "bowls", name: "Pool " + i, members: i }));
   const h = homeMine(true, { leagues: true, mm_pools_mine: many, pk_groups_mine: [], wn_mine: [] });
   assert.ok(h.$("mine").hidden, "nothing shows until there is something to show");
   await h.settle();
   assert.ok(!h.$("mine").hidden && !h.$("mine-leagues").hidden && !h.$("mine-pools").hidden);
-  assert.equal(h.$("mine-pools").querySelectorAll("a.mt-pool").length, 4);
+  // the block is kept slim so it doesn't crowd the page: index.html asks for three (Mine.mount's max)
+  assert.match(read("index.html"), /Mine\.mount\(\{[^}]*max: 3\b/);
+  assert.equal(h.$("mine-pools").querySelectorAll("a.mt-pool").length, 3);
   assert.match(h.$("mine-pools").querySelector(".sec-h a").textContent, /All 6 pools/);
   assert.ok(read("index.html").indexOf('<section class="mine"') < read("index.html").indexOf('<section class="hero"'), "it sits above the hero");
   // the next visit paints the same block at once, without the scores or the to-do line (those are worked out fresh)

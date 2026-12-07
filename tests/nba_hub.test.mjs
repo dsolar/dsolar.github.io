@@ -465,3 +465,17 @@ test('Bird rights: a re-signed season counts salary at the trade weight, so an e
   const old = Object.values(H.W.P).find(x => x.age >= 36 && H.lastYear(x) === 0 && H.salary(x, 0) > 5e6);
   if (old) assert.ok(H.birdValue(old, null, true) < H.birdValue(star, null, true));
 });
+
+test('market view: no cliff at the star line, and a deal that only shuffles the bench ranks below one that moves a starter', () => {
+  const base = H.players().find(x => x.age >= 25 && x.age <= 28 && (x.yos ?? 0) >= 4 && !x.live);
+  const base2 = base || H.players().find(x => x.age >= 25 && x.age <= 28 && (x.yos ?? 0) >= 4);
+  const at = (r, ppg) => Mo.market(Object.assign({}, base2, { o: r, d: 0, ppg, mpg: 33, live: null, darko: null }), 0, H.W);
+  const below = at(2.49, 18.9), above = at(2.5, 19);
+  assert.ok(above / below < 1.1, 'a hair under star numbers is priced a hair under: ' + below + ' vs ' + above);
+  assert.ok(at(1.4, 13) < at(2.0, 17) && at(2.0, 17) < above, 'and the price climbs on the way there');
+  // the losing side of the grade scale: giving away about ten median firsts is a D, not a C
+  assert.equal(H.gradeLetter(-100e6, 400e6), 'D');
+  assert.equal(H.gradeLetter(-140e6, 600e6), 'F');
+  assert.equal(H.gradeLetter(-20e6, 400e6), 'B-');
+  assert.equal(H.gradeLetter(20e6, 400e6), 'B+');
+});

@@ -85,7 +85,17 @@
     let share = Math.exp(b[0] + b[1] * Math.max(s.r, -3) + b[2] * s.ppg + b[3] * s.mpg + b[4] * Math.max(0, age - 30) + b[5] * Math.max(0, 25 - age));
     let v = share * CBA.cap(i);
     if (age >= 34) v *= Math.pow(0.85, age - 33);                       // the market fades old players fast
-    if (s.r >= 3.2 || (s.r >= 2.5 && s.ppg >= 19)) v = Math.max(v, 0.95 * CBA.maxSal(yos, i));   // stars get the max
+    const star = s.r >= 3.2 || (s.r >= 2.5 && s.ppg >= 19), top = 0.95 * CBA.maxSal(yos, i);
+    if (star) v = Math.max(v, top);                                       // stars get the max
+    // W.starRamp (the NBA Hub sets it): the line above is a cliff. A 2.6 rating with 20 points was priced at the max
+    // and a 2.4 with 18 at 58% of it (Jalen Duren and Evan Mobley, both on max deals), and a player drifting from 19.0
+    // points to 18.9 lost half his price. Short of the line a player now gets part of the way to the max: by impact
+    // and scoring together (rating 1.5 to 2.5, 14 to 19 points), or impact alone with real minutes (2.7 to 3.2).
+    // Prime-age players only: the ramp fades out from 31 to 34, where the market stops paying for almost-stars.
+    else if (W.starRamp && top > v) {
+      const tA = clamp((s.r - 2.7) / 0.5, 0, 1) * clamp((s.mpg - 18) / 12, 0, 1), tB = clamp(s.r - 1.5, 0, 1) * clamp((s.ppg - 14) / 5, 0, 1);
+      v += Math.max(tA, tB) * clamp((34 - age) / 3, 0, 1) * (top - v);
+    }
     return clamp(v, CBA.minSal(yos, i), CBA.maxSal(yos, i));
   };
   // What a player believes he's worth: the market, with a name premium for players who've been paid like stars
