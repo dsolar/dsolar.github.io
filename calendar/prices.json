@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T07:48:36Z",
+ "updated": "2026-12-07T08:40:18Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -320,6 +320,10 @@
     [
      "2026-12-06",
      56
+    ],
+    [
+     "2026-12-07",
+     56
     ]
    ],
    "sg": null,
@@ -548,6 +552,10 @@
     [
      "2026-12-06",
      22
+    ],
+    [
+     "2026-12-07",
+     22
     ]
    ],
    "sg": null,
@@ -558,26 +566,6 @@
    "src": "Ticketmaster",
    "low": 22,
    "first": 22
-  },
-  "tm-vv1k7Z_o3KG7I1tp": {
-   "history": [],
-   "sg": 18523496,
-   "title": "Brett Goldstein: Sex, Death & Small Talk",
-   "date": "2026-12-06",
-   "venue": "Boch Center Wang Theatre",
-   "url": "https://www.ticketmaster.com/brett-goldstein-sex-death-small-talk-boston-massachusetts-12-06-2026/event/0100651493A0AA56",
-   "src": null,
-   "low": null
-  },
-  "tm-vvG17Z_2rGgjua": {
-   "history": [],
-   "sg": 18408686,
-   "title": "Jim James (Solo Acoustic) - Wowed Out Tour",
-   "date": "2026-12-06",
-   "venue": "The Wilbur",
-   "url": "https://www.ticketmaster.com/jim-james-solo-acoustic-wowed-out-boston-massachusetts-12-06-2026/event/010064F78CD5C349",
-   "src": null,
-   "low": null
   },
   "sg-18609158": {
    "history": [],
@@ -762,6 +750,10 @@
     [
      "2026-12-06",
      44
+    ],
+    [
+     "2026-12-07",
+     44
     ]
    ],
    "sg": null,
@@ -865,6 +857,10 @@
     ],
     [
      "2026-12-06",
+     44
+    ],
+    [
+     "2026-12-07",
      44
     ]
    ],
@@ -1046,6 +1042,10 @@
     [
      "2026-12-06",
      34
+    ],
+    [
+     "2026-12-07",
+     34
     ]
    ],
    "sg": null,
@@ -1074,16 +1074,6 @@
    "date": "2027-04-16",
    "venue": "Chevalier Theatre",
    "url": "https://www.ticketmaster.com/eric-andre-subtle-medford-massachusetts-04-16-2027/event/0100654FBEA3088F",
-   "src": null,
-   "low": null
-  },
-  "espn-401873105": {
-   "history": [],
-   "sg": 18013956,
-   "title": "Patriots vs Bills",
-   "date": "2026-12-06",
-   "venue": "Gillette Stadium",
-   "url": "https://www.espn.com/nfl/game/_/gameId/401873105/bills-patriots",
    "src": null,
    "low": null
   },
@@ -1192,6 +1182,10 @@
     [
      "2026-12-06",
      28
+    ],
+    [
+     "2026-12-07",
+     28
     ]
    ],
    "sg": null,
@@ -1227,6 +1221,10 @@
     ],
     [
      "2026-12-06",
+     43
+    ],
+    [
+     "2026-12-07",
      43
     ]
    ],
@@ -1318,6 +1316,10 @@
     [
      "2026-12-06",
      44
+    ],
+    [
+     "2026-12-07",
+     44
     ]
    ],
    "sg": null,
@@ -1337,6 +1339,10 @@
     ],
     [
      "2026-12-06",
+     44
+    ],
+    [
+     "2026-12-07",
      44
     ]
    ],
@@ -1373,7 +1379,6 @@
  "misses": {
   "tm-rZ7HnEZ1AfuNZ7": "2026-12-05",
   "tm-rZ7HnEZ1AfuYF0": "2026-12-05",
-  "tm-rZ7HnEZ1Af83jV": "2026-12-05",
   "tm-rZ7HnEZ1Af83j7": "2026-12-05",
   "tm-rZ7HnEZ1Af83Qf": "2026-12-05",
   "tm-rZ7HnEZ1Af83j0": "2026-12-05",
