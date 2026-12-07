@@ -785,7 +785,7 @@ function lines(q) {
   const A = smLine(a, st), Hh = smLine(h, st), home = neutral ? 0 : smHome(h, st), m = Hh.total - A.total + home;
   const ta = team(a), th = team(h), bk = smBook(ta.abbr, th.abbr, m), ph = M.prob(m, X);
   const mk = real && real.market && fin(real.market.spread) ? real.market.spread : null;
-  let html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game: each team\'s hub power, the quarterback you start, home field and anything else you want to add. Tap a team to change it, or open a game below.' + (P ? "" : " Loading rosters…") + "</p>";
+  let html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game. Tap a team to change it.' + (P ? "" : " Loading rosters…") + "</p>";
   const tside = (t, k, L) => '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + esc(t.id) + '" style="--tc:' + esc(t.color || "#33415c") + '">' + logo(t, "logo sm-lg") + '<span class="sm-wm" aria-hidden="true">' + logo(t, "logo") + "</span>" +
     '<span class="sm-tn"><small>' + (k === "a" ? "Away" : neutral ? "Neutral" : "Home") + " · " + rec(t) + (pollRank(t) ? " · No. " + pollRank(t) : "") + "</small><b>" + esc(t.short) + "</b><i>" + (L.sel ? "QB " + esc(L.sel.p.name) : "") + '</i></span><span class="sm-chg">Change ▾</span></button>';
   html += '<div class="sm-hero">' + tside(ta, "a", A) +
@@ -803,17 +803,17 @@ function lines(q) {
   html += '<p class="sm-math">' + esc(th.abbr) + " " + sg(Hh.total) + " vs " + esc(ta.abbr) + " " + sg(A.total) + (neutral ? ", neutral site" : ", plus " + home.toFixed(1) + " for home field") + ' = <b class="nw">' + esc(smExact(ta.abbr, th.abbr, m)) + "</b></p>";
   const stepper = (kind, id, val) => { const at = { r: "smstep", a: "smastep", h: "smhstep" }[kind], inp = { r: "smr", a: "smadj", h: "smhh" }[kind]; return '<span class="sm-step"><button type="button" data-' + at + '="' + esc(id) + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + (Math.round(val * 10) / 10).toFixed(1) + '" data-' + inp + '="' + esc(id) + '"><button type="button" data-' + at + '="' + esc(id) + '|0.5" aria-label="Raise">+</button></span>'; };
   const card = (t, L) => {
-    const qbs = L.qs.length ? L.qs.map(x => { const on = L.sel && L.sel.p.id === x.p.id; return '<label class="sm-qb' + (on ? " on" : "") + '"><input type="radio" name="qb-' + esc(t.id) + '" data-smqb="' + esc(t.id) + "|" + esc(x.p.id) + '"' + (on ? " checked" : "") + '><span class="grow"><b>' + esc(x.p.name) + "</b><small>" + cls(x.p.year) + " · " + x.att + " att" + (x.plays ? " · " + (x.epa >= 0 ? "+" : "") + x.epa.toFixed(2) + " EPA/play" : "") + (x === L.starter ? " · starter" : "") + '</small></span><span class="sm-qv ' + (x.v <= -0.05 ? "neg" : "") + '">' + (x.v === 0 ? "0.0" : sg(x.v)) + "</span></label>"; }).join("") : '<p class="note">' + (P ? "No quarterbacks on file." : "Loading rosters…") + "</p>";
+    const qbs = L.qs.length ? L.qs.map(x => { const on = L.sel && L.sel.p.id === x.p.id; return '<label class="sm-qb sm-pr' + (on ? " on" : "") + '"><input type="radio" name="qb-' + esc(t.id) + '" data-smqb="' + esc(t.id) + "|" + esc(x.p.id) + '"' + (on ? " checked" : "") + '>' + face(x.p, 30) + '<span class="grow"><b class="pl" data-player="' + esc(x.p.id) + '">' + esc(x.p.name) + "</b><small>" + cls(x.p.year) + " · " + x.att + " att" + (x.plays ? " · " + (x.epa >= 0 ? "+" : "") + x.epa.toFixed(2) + " EPA" : "") + (x === L.starter ? " · starter" : "") + '</small></span><span class="sm-qv ' + (x.v <= -0.05 ? "neg" : "") + '">' + (x.v === 0 ? "0.0" : sg(x.v)) + "</span></label>"; }).join("") : '<p class="note">' + (P ? "No quarterbacks on file." : "Loading rosters…") + "</p>";
     return '<section class="sm-card" style="--tc:' + esc(t.color || "#33415c") + '"><header>' + logo(t) + "<b>" + esc(t.short) + '</b><span class="sm-sum">' + sg(L.total) + "</span></header>" +
       '<div class="sm-chips"><span>Team ' + sg(L.rating) + '</span><span class="' + (L.qbAdj <= -0.05 ? "neg" : "") + '">QB ' + (Math.abs(L.qbAdj) < 0.05 ? "0.0" : sg(L.qbAdj)) + "</span><span>Yours " + (L.adj ? sg(L.adj) : "0.0") + "</span></div>" +
-      '<div class="sm-body"><label class="sm-in"><span>Team rating<small>points vs. an average FBS team · hub ' + sg(L.model) + " (No. " + (L.r.rank || "—") + ")" + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + esc(t.id) + '">reset</button>' : "") + "</small></span>" + stepper("r", t.id, L.rating) + "</label>" +
-      '<div class="sm-lbl">Quarterback<small>points against the starter, who the rating already counts</small></div>' + qbs +
-      '<label class="sm-in"><span>Home field<small>points when ' + esc(t.short) + " hosts" + (st.hh[t.id] != null ? ' · <button type="button" class="linkbtn" data-smhreset="' + esc(t.id) + '">reset</button>' : "") + "</small></span>" + stepper("h", t.id, smHome(t.id, st)) + "</label>" +
-      '<label class="sm-in"><span>Your adjustment<small>injuries, opt-outs, motivation, a hunch (points)</small></span>' + stepper("a", t.id, L.adj || 0) + "</label></div></section>";
+      '<div class="sm-body"><label class="sm-in"><span>Rating<small>hub ' + sg(L.model) + " (No. " + (L.r.rank || "—") + ")" + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + esc(t.id) + '">reset</button>' : "") + "</small></span>" + stepper("r", t.id, L.rating) + "</label>" +
+      '<div class="sm-lbl">Quarterback</div>' + qbs +
+      '<label class="sm-in"><span>Home field' + (st.hh[t.id] != null ? '<small><button type="button" class="linkbtn" data-smhreset="' + esc(t.id) + '">reset</button></small>' : "") + "</span>" + stepper("h", t.id, smHome(t.id, st)) + "</label>" +
+      '<label class="sm-in"><span>Your adjustment</span>' + stepper("a", t.id, L.adj || 0) + "</label></div></section>";
   };
   html += '<div class="sm-cards">' + card(ta, A) + card(th, Hh) + "</div>";
   const lined = slate.filter(g => g.market), list = smAll || !lined.length ? slate : lined;
-  if (list.length) html += '<h3 class="sm-h3">Upcoming games <small>your line against the market · tap one to open it</small></h3><div class="sm-games">' + list.map(g => {
+  if (list.length) html += '<h3 class="sm-h3">Upcoming games</h3><div class="sm-games">' + list.map(g => {
     const ga = team(g.away), gh = team(g.home), mm = smMargin(g.away, g.home, g.neutral, st), mk2 = g.market && fin(g.market.spread) ? g.market.spread : null, d = mk2 != null ? Math.round((mm - mk2) * 10) / 10 : null, on = g.away === a && g.home === h;
     return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 3 ? " hot" : "") + '" data-smgo="' + esc(g.away) + "|" + esc(g.home) + '"><span class="sm-gk">' + esc(g.note || (g.post ? "Bowl" : "Week " + g.week)) + " · " + esc(kick(g)) + '</span><span class="sm-gt">' + logo(ga) + "<b>" + esc(ga.abbr) + "</b><i>" + (g.neutral ? "vs" : "at") + "</i>" + logo(gh) + "<b>" + esc(gh.abbr) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (mk2 != null ? esc(smMkt(ga.abbr, gh.abbr, mk2)) : "—") + "</span><span><small>Yours</small><b>" + esc(smExact(ga.abbr, gh.abbr, mm)) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : esc(d > 0 ? gh.abbr : ga.abbr) + " +" + Math.abs(d).toFixed(1)) + "</span></span></button>";
   }).join("") + "</div>" + (lined.length && slate.length > lined.length ? '<p class="tbtns"><button type="button" class="btn" data-small>' + (smAll ? "Only games with a line" : "Show all " + slate.length + " games") + "</button></p>" : "");
@@ -822,6 +822,12 @@ function lines(q) {
   html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">Team rating is the hub\'s power number: points better than an average FBS team on a neutral field, the same one behind the hub\'s lines. It already reflects the quarterback who has been playing, so the QB list moves the line only when you pick someone other than the starter (the one with the most attempts). Each QB\'s value is his EPA a play this season from CollegeFootballData, pulled toward a prior for his class over his first ' + QB_REG + " plays, at " + QB_K + " points a play of EPA; the starter is 0 and the others show the drop-off. Home field is " + (X.hfa ?? 2.5) + " points unless you change it; bowls and title games default to neutral. The book line rounds to the nearest half point and prices the leftover with a " + smSD() + "-point spread of outcomes plus a typical hold.</p></details>";
   return html;
 }
+view.addEventListener("click", e => {
+  if (route().page !== "lines") return;
+  const pl = e.target.closest(".sm-qb [data-player]");
+  if (!pl) return;
+  e.preventDefault(); e.stopPropagation(); openPlayer(pl.dataset.player);
+}, true);
 view.addEventListener("change", e => {
   if (route().page !== "lines") return;
   const t = e.target, st = smState(), num = v => { const x = parseFloat(v); return isNaN(x) ? null : x; };

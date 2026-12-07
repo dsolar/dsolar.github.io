@@ -203,7 +203,7 @@
     var a = TEAMS[q.a] ? q.a : first ? first.a : "BOS", h = TEAMS[q.h] ? q.h : first ? first.h : "TOR";
     var g0 = upcoming.find(function (g) { return g.a === a && g.h === h; }) || null, neutral = q.n != null ? q.n === "1" : !!(g0 && g0.neutral);
     var A = smLine(a, st), Hh = smLine(h, st), HE = smEdge(a, h, neutral, st, g0, all), m = Hh.total - A.total + HE.total, pr = smPrice(a, h, m);
-    var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game: each team\'s strength, who\'s in goal and anything else you want to add, priced as a moneyline. Tap a team to change it.</p>';
+    var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game. Tap a team to change it.</p>';
     var tside = function (code, k, L) {
       var t = TEAMS[code];
       return '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + code + '" style="--tc:' + esc(NHL_COLOR[code] || "#33415c") + '">' + logo(t, 96) + '<span class="sm-wm" aria-hidden="true">' + logo(t, 240) + "</span>" +
@@ -228,24 +228,24 @@
     var card = function (code, L) {
       var gl = L.G.list.slice(0, 4).map(function (p) {
         var d = (p.gaa60 || 0) - L.bv, out = !!L.G.inj[p.name.toLowerCase()], sh = L.G.share[p.id] || 0;
-        return '<label class="sm-qb' + (String(p.id) === String(L.gid) ? " on" : "") + '"><input type="radio" name="g-' + code + '" data-smg="' + code + "|" + p.id + '"' + (String(p.id) === String(L.gid) ? " checked" : "") + '><span class="grow"><b>' + esc(p.name) + "</b>" + (out ? ' <span class="pill warn">Out</span>' : "") + "<small>" + Math.round(sh * 100) + "% of starts · " + (p.gaa60 >= 0 ? "+" : "") + (p.gaa60 || 0).toFixed(2) + ' goals saved a game</small></span><span class="sm-qv ' + (d <= -0.02 ? "neg" : "") + '">' + smG(d) + "</span></label>";
+        return '<label class="sm-qb sm-pr' + (String(p.id) === String(L.gid) ? " on" : "") + '"><input type="radio" name="g-' + code + '" data-smg="' + code + "|" + p.id + '"' + (String(p.id) === String(L.gid) ? " checked" : "") + '>' + hs(p, 30) + '<span class="grow"><b class="pl" data-p="' + p.id + '">' + esc(p.name) + "</b>" + (out ? ' <span class="pill warn">Out</span>' : "") + "<small>" + Math.round(sh * 100) + "% of starts · " + (p.gaa60 >= 0 ? "+" : "") + (p.gaa60 || 0).toFixed(2) + ' GSAx/60</small></span><span class="sm-qv ' + (d <= -0.02 ? "neg" : "") + '">' + smG(d) + "</span></label>";
       }).join("");
       return '<section class="sm-card" style="--tc:' + esc(NHL_COLOR[code] || "#33415c") + '"><header>' + logo(L.t, 34) + "<b>" + esc(L.t.name) + '</b><span class="sm-sum">' + smG(L.total) + "</span></header>" +
         '<div class="sm-chips"><span>Full strength ' + smG(L.rating) + '</span><span class="' + (L.gk <= -0.02 ? "neg" : "") + '">Goalie ' + smG(L.gk) + "</span><span>Yours " + smG(L.adj) + "</span></div>" +
         '<div class="sm-body"><label class="sm-in"><span>Full-strength rating<small>goals a game · hub ' + smG(L.model) + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + "</small></span>" + stepper("r", code, L.rating) + "</label>" +
-        '<div class="sm-lbl">Starting goalie<small>goals a game against ' + (L.G.best ? esc(L.G.best.name) : "the best one") + ", the No. 1</small></div>" + (gl || '<p class="note">No goalie numbers.</p>') +
-        '<label class="sm-in"><span>Home ice<small>goals a game when ' + esc(L.t.common) + " host" + (st.hh[code] != null ? ' · <button type="button" class="linkbtn" data-smhreset="' + code + '">reset</button>' : "") + "</small></span>" + stepper("h", code, smHome(code, st)) + "</label>" +
-        '<label class="sm-in"><span>Your adjustment<small>injuries up front, travel, a hunch (goals)</small></span>' + stepper("a", code, L.adj || 0) + "</label></div></section>";
+        '<div class="sm-lbl">Goalie</div>' + (gl || '<p class="note">No goalie numbers.</p>') +
+        '<label class="sm-in"><span>Home ice' + (st.hh[code] != null ? '<small><button type="button" class="linkbtn" data-smhreset="' + code + '">reset</button></small>' : "") + "</span>" + stepper("h", code, smHome(code, st)) + "</label>" +
+        '<label class="sm-in"><span>Your adjustment</span>' + stepper("a", code, L.adj || 0) + "</label></div></section>";
     };
     html += '<div class="sm-cards">' + card(a, A) + card(h, Hh) + "</div>";
     if (slate.length) {
-      html += '<h3 class="sm-h3">Upcoming games <small>your moneyline against the market · tap one to open it</small></h3><div class="sm-games">' + slate.map(function (g) {
+      html += '<h3 class="sm-h3">Upcoming games</h3><div class="sm-games">' + slate.map(function (g) {
         var LA = smLine(g.a, st), LH = smLine(g.h, st), mm = LH.total - LA.total + smEdge(g.a, g.h, g.neutral, st, g, all).total, p2 = smPrice(g.a, g.h, mm), on = g.a === a && g.h === h;
         var mph = null; if (g.mlH != null) { var ih = smImp(g.mlH), ia = smImp(g.mlA); mph = ih / (ih + ia); }
         var d = mph == null ? null : Math.round((p2.ph - mph) * 100);
         var gn = [LA, LH].map(function (L) { return L.gk <= -0.05 && L.sel ? esc(L.code) + ": " + esc(L.sel.name.split(" ").slice(1).join(" ")) + " in goal " + smG(L.gk) : ""; }).filter(Boolean).join(" · ");
         return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 5 ? " hot" : "") + '" data-smgo="' + g.a + "|" + g.h + '"><span class="sm-gk">' + esc(smKick(g)) + '</span><span class="sm-gt">' + logo(TEAMS[g.a], 22) + "<b>" + esc(g.a) + "</b><i>at</i>" + logo(TEAMS[g.h], 22) + "<b>" + esc(g.h) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (g.mlH != null ? esc(g.h) + " " + (g.mlH > 0 ? "+" : "") + g.mlH : "—") + "</span><span><small>Yours</small><b>" + esc(g.h) + " " + smOdds(p2.ph) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : (d > 0 ? g.h : g.a) + " +" + Math.abs(d) + "%") + "</span></span>" + (gn ? '<span class="sm-gq">' + gn + "</span>" : "") + "</button>";
-      }).join("") + '</div><p class="note">Diff: how many points of win chance more you give the team named than the market does (its two prices with the hold taken out). Five or more is highlighted.</p>';
+      }).join("") + '</div>';
     }
     var board = codes.map(function (c) { return smLine(c, st); }).sort(function (x, y) { return y.total - x.total; });
     html += '<details class="panel sm-board"' + (Object.keys(st.r).length ? " open" : "") + '><summary><h3 style="display:inline">Your board <small>all 32 teams, goals a game; change any rating</small></h3></summary><div class="scroll"><table class="t"><thead><tr><th>#</th><th>Team</th><th>Full strength</th><th>Yours</th><th>Goalie</th><th>Adj.</th><th>Tonight</th><th>Home ice</th></tr></thead><tbody>' + board.map(function (L, i) {
@@ -256,6 +256,12 @@
   }
   function smCurPair() { var t = view.querySelectorAll(".sm-team"); return { a: state.q.a || (t[0] && t[0].dataset.code), h: state.q.h || (t[1] && t[1].dataset.code) }; }
   function smHash(q) { var k = Object.keys(q).filter(function (x) { return q[x] != null && q[x] !== ""; }); return "#/lines" + (k.length ? "?" + k.map(function (x) { return x + "=" + encodeURIComponent(q[x]); }).join("&") : ""); }
+  view.addEventListener("click", function (e) {
+    if (state.route !== "lines") return;
+    var pl = e.target.closest(".sm-qb [data-p]");
+    if (!pl) return;
+    e.preventDefault(); e.stopPropagation(); openCard(+pl.dataset.p);
+  }, true);
   view.addEventListener("change", function (e) {
     if (state.route !== "lines") return;
     var t = e.target, st = smState();

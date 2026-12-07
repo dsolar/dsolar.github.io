@@ -661,3 +661,12 @@ article.wg .wgt img,article.wg .wgt .lg,article.gm .gt img{flex:none}
 .sm-gq.sm-outs{margin-top:6px}
 .sm-tn .sm-out b{font:800 12px/1.3 var(--body);margin:0;white-space:nowrap;overflow:visible}
 .sm-tn i{white-space:normal}
+/* Line maker player rows: headshot, name, a bar for what he's worth, the number */
+.sm-pr{gap:10px}
+.sm-pr>.ds-face,.sm-pr>img.hs{flex:none}
+.sm-vbar{flex:none;width:64px;height:6px;border-radius:3px;background:var(--paper-2);overflow:hidden}
+.sm-vbar i{display:block;height:100%;background:var(--tc);border-radius:3px}
+.sm-qb:has(input[type=checkbox]:not(:checked)) .sm-vbar i{background:var(--muted)}
+.sm-pr .sm-qv{min-width:34px;text-align:right}
+.sm-pr .grow small{margin-top:1px}
+@media (max-width:620px){ .sm-vbar{width:36px} }

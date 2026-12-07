@@ -151,9 +151,12 @@
   var SM_KEY = "spreads.v1", SM_SCALE = 0.8, SM_SD = 12, smPick = null;
   var HCA_DEF = 2.0, HCA_TEAM = { DEN: 3.0, UTA: 2.5 };
   var SM_SIT = { b2b: { why: "Second night of a back-to-back: worth a bit over a point in today's market" }, three: { why: "Third game in four nights, on top of any back-to-back" } };
-  // what a player is worth to a line: his rating (points per 100 possessions against an average player) over a
-  // replacement-level fill-in at -2, times his share of the game's 48 minutes. That lands where books move: Jokic about
-  // 8, Gilgeous-Alexander and Wembanyama 6 to 7, a typical All-Star 3 to 5.
+  // what a player is worth to a line, half from impact and half from production. Impact: his rating (points per 100
+  // possessions against an average player) over a replacement-level fill-in at -2, times his share of 48 minutes.
+  // Production: points, assists and rebounds a game over a role player's baseline. Books lean on stars' scoring more than
+  // impact models do, so the blend lands closer to how lines move (it missed a hand-made market list by 0.57 points a
+  // player, against 0.73 for impact alone): Jokic and Doncic near 7, Tatum 5, Brunson and Curry near 4, a starting
+  // center who doesn't score 1.5 to 2.
   var SM_REPL = -2, SM_NOTE = 1;
   function smState() { var s = load(SM_KEY, null) || {}; s.r = s.r || {}; s.out = s.out || {}; s.adj = s.adj || {}; s.hh = s.hh || {}; s.sit = s.sit || {}; return s; }
   function smSave(s) { save(SM_KEY, s); }
@@ -186,7 +189,13 @@
   function smOuts(code, st) { return smRotation(code).filter(function (x) { return smIsOut(code, x.p, st); }).map(function (x) { return x.p.id; }); }
   var SMR = {};
   function smR(code, id) { if (!SMR[code]) { SMR[code] = {}; H.rosterAt(code, 0).forEach(function (e) { SMR[code][e.p.id] = e.r || 0; }); } return SMR[code][id] || 0; }
-  function smValOf(code, p, min) { return Math.max(0, (smR(code, p.id) - SM_REPL) * (min || 0) / 48); }
+  function smValOf(code, p, min) {
+    var imp = Math.max(0, (smR(code, p.id) - SM_REPL) * (min || 0) / 48), l = p.line && p.line.gp ? p.line : null;
+    var pts = l ? l.pts : p.ppg, reb = l ? l.reb : p.rpg, ast = l ? l.ast : p.apg;
+    if (pts == null) return imp;
+    var box = Math.max(0, pts + 1.5 * (ast || 0) + 0.7 * (reb || 0) - 15) * 0.18;
+    return 1.04 * (0.5 * imp + 0.5 * box);
+  }
   function smVal(code, id) { var r = smRotation(code).filter(function (x) { return String(x.p.id) === String(id); })[0]; return r ? r.v : 0; }
   function smLine(code, st) {
     var full = SM_SCALE * H.spreadNet(code, []).net, rot = smRotation(code), outs = [], inj = 0;
@@ -238,7 +247,7 @@
     var a = H.teams[q.a] ? q.a : first ? first.a : "BOS", h = H.teams[q.h] ? q.h : first ? first.h : "NYK";
     var g0 = upcoming.find(function (g) { return g.a === a && g.h === h; }) || null, neutral = q.n != null ? q.n === "1" : !!(g0 && g0.neutral);
     var A = smLine(a, st), Hh = smLine(h, st), HE = smEdge(a, h, neutral, st, g0, all), m = Hh.total - A.total + HE.total, wp = Mo.phi(m / SM_SD), mkt = g0 ? g0.mkt : null;
-    var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game: each team\'s rating, who sits tonight and anything else you want to add. Tap a team to change it.</p>';
+    var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game. Tap a team to change it.</p>';
     var tside = function (code, k) {
       var T = H.teams[code] || {}, rec = (T.w != null ? T.w + "-" + T.l : (H.W.T[code] ? H.W.T[code].w + "-" + H.W.T[code].l : "")), L = k === "a" ? A : Hh;
       return '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + code + '" style="--tc:' + esc(team(code).color) + '">' + logo(code, 96) + '<span class="sm-wm" aria-hidden="true">' + logo(code, 240) + "</span>" +
@@ -259,24 +268,25 @@
     html += '<p class="sm-math">' + esc(h) + " " + smPts(Hh.total) + " vs " + esc(a) + " " + smPts(A.total) + (neutral ? ", neutral floor" : "") + (HE.total ? ", home court and rest " + smPts(HE.total) : "") + ' = <b class="nw">' + esc(exactTxt(a, h, m)) + "</b></p>";
     var stepper = function (attr, code, val, label) { return '<span class="sm-step"><button type="button" data-' + attr + '="' + code + '|-0.5" aria-label="Lower ' + label + '">−</button><input type="number" step="0.5" value="' + Number(val).toFixed(1) + '" data-' + (attr === "smstep" ? "smr" : attr === "smastep" ? "smadj" : "smhh") + '="' + code + '"><button type="button" data-' + attr + '="' + code + '|0.5" aria-label="Raise ' + label + '">+</button></span>'; };
     var card = function (code, L) {
-      var rot = smRotation(code).slice(0, 10).map(function (x) {
+      var rows0 = smRotation(code).slice(0, 10), vmax = Math.max.apply(null, rows0.map(function (x) { return x.v; }).concat([1]));
+      var rot = rows0.map(function (x) {
         var p = x.p, out = smIsOut(code, p, st), v = x.v, ng = smNoGames(p);
-        return '<label class="sm-qb' + (out ? "" : " on") + '"><input type="checkbox" data-smout="' + code + "|" + p.id + '"' + (out ? "" : " checked") + '><span class="grow"><b class="pl" data-p="' + p.id + '" title="Open his card">' + esc(p.n) + "</b>" + (ng ? ' <span class="pill warn">No games yet</span>' : injTag(p)) + "<small>" + Math.round(x.min) + " min · " + esc(posOf(p)) + '</small></span><span class="sm-qv' + (v >= 3 ? " big" : "") + '" title="What he\'s worth to the line; uncheck him and it comes off">' + v.toFixed(1) + "</span></label>";
+        return '<label class="sm-qb sm-pr' + (out ? "" : " on") + '"><input type="checkbox" data-smout="' + code + "|" + p.id + '"' + (out ? "" : " checked") + '>' + face(p, 30) + '<span class="grow"><b class="pl" data-p="' + p.id + '" title="Open his card">' + esc(p.n) + "</b>" + (ng ? ' <span class="pill warn">No games</span>' : injTag(p)) + "<small>" + esc(posOf(p)) + " · " + Math.round(x.min) + ' min</small></span><span class="sm-vbar"><i style="width:' + (v / vmax * 100).toFixed(0) + '%"></i></span><span class="sm-qv' + (v >= 3 ? " big" : "") + '">' + v.toFixed(1) + "</span></label>";
       }).join("");
       return '<section class="sm-card" style="--tc:' + esc(team(code).color) + '"><header>' + logo(code, 34) + "<b>" + esc(team(code).name) + '</b><span class="sm-sum">' + smPts(L.total) + "</span></header>" +
         '<div class="sm-chips"><span>Full strength ' + smPts(L.rating) + '</span><span class="' + (L.inj <= -0.5 ? "neg" : "") + '">Injuries ' + smPts(L.inj) + "</span><span>Yours " + smPts(L.adj) + "</span></div>" +
-        '<div class="sm-body"><label class="sm-in"><span>Full-strength rating<small>Hub ' + smPts(L.model) + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + "</small></span>" + stepper("smstep", code, smHalf(L.rating), "rating") + "</label>" +
-        '<div class="sm-lbl">Who plays<small>best first; the number is what he\'s worth to the line. Uncheck anyone sitting. Tap a name for his card</small></div>' + rot +
-        '<label class="sm-in"><span>Home court<small>when ' + esc(team(code).short) + " host" + (st.hh[code] != null ? ' · <button type="button" class="linkbtn" data-smhreset="' + code + '">reset</button>' : "") + "</small></span>" + stepper("smhstep", code, smHca(code, st), "home court") + "</label>" +
-        '<label class="sm-in"><span>Your adjustment<small>travel, motivation, a hunch</small></span>' + stepper("smastep", code, L.adj || 0, "adjustment") + "</label></div></section>";
+        '<div class="sm-body"><label class="sm-in"><span>Rating<small>hub ' + smPts(L.model) + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + "</small></span>" + stepper("smstep", code, smHalf(L.rating), "rating") + "</label>" +
+        '<div class="sm-lbl">Who plays</div>' + rot +
+        '<label class="sm-in"><span>Home court' + (st.hh[code] != null ? '<small><button type="button" class="linkbtn" data-smhreset="' + code + '">reset</button></small>' : "") + "</span>" + stepper("smhstep", code, smHca(code, st), "home court") + "</label>" +
+        '<label class="sm-in"><span>Your adjustment</span>' + stepper("smastep", code, L.adj || 0, "adjustment") + "</label></div></section>";
     };
     html += '<div class="sm-cards">' + card(a, A) + card(h, Hh) + "</div>";
     if (slate.length) {
-      html += '<h3 class="sm-h3">Upcoming games <small>your line against the market · tap one to open it</small></h3><div class="sm-games">' + slate.map(function (g) {
+      html += '<h3 class="sm-h3">Upcoming games</h3><div class="sm-games">' + slate.map(function (g) {
         var mm = smMargin(g.a, g.h, g.neutral, st, g, all), d = g.mkt != null ? Math.round((mm - g.mkt) * 10) / 10 : null, on = g.a === a && g.h === h;
         var outs = [g.a, g.h].map(function (c) { var L = smLine(c, st); return L.notable.slice(0, 3).map(function (x) { return '<span class="sm-out">' + logo(c, 14) + esc(lastN(x.p.n)) + " <b>−" + x.v.toFixed(1) + "</b></span>"; }).join(""); }).join("");
         return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 3 ? " hot" : "") + '" data-smgo="' + g.a + "|" + g.h + '"><span class="sm-gk">' + esc(smKick(g)) + '</span><span class="sm-gt">' + logo(g.a, 22) + "<b>" + esc(g.a) + "</b><i>" + (g.neutral ? "vs" : "at") + "</i>" + logo(g.h, 22) + "<b>" + esc(g.h) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (g.mkt != null ? esc(smLineTxt(g.a, g.h, g.mkt)) : "—") + "</span><span><small>Yours</small><b>" + esc(exactTxt(g.a, g.h, mm)) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : (d > 0 ? g.h : g.a) + " +" + Math.abs(d).toFixed(1)) + "</span></span>" + (outs ? '<span class="sm-gq sm-outs">' + outs + "</span>" : "") + "</button>";
-      }).join("") + '</div><p class="note">Diff: the team you\'d give more points to than the market, and by how much. Three points or more is highlighted.</p>';
+      }).join("") + '</div>';
     }
     var board = codes.map(function (c) { return smLine(c, st); }).sort(function (x, y) { return y.model - x.model; });
     var bmax = Math.max.apply(null, board.map(function (L) { return Math.abs(L.model); })) || 1;
@@ -287,7 +297,7 @@
         '<td class="l">' + (L.notable.length ? '<span class="sm-outs">' + L.notable.slice(0, 3).map(function (x) { return '<span class="sm-out">' + esc(lastN(x.p.n)) + " <b>−" + x.v.toFixed(1) + "</b></span>"; }).join("") + "</span>" : '<span class="note">—</span>') + "</td>" +
         '<td class="r' + (L.inj <= -0.5 ? " neg" : "") + '">' + (L.inj ? smPts(L.inj) : "—") + '</td><td class="r"><b>' + smPts(L.total) + '</b></td><td class="r">' + smPts(smHca(L.code, st)) + "</td></tr>";
     }).join("") + '</tbody></table></div><p class="tbtns"><button type="button" class="btn" data-smclear>Reset everything to the hub</button></p></details>';
-    html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">The hub rating is each team\'s net rating from its players (the same ratings and depth charts the standings use) with everyone healthy except players out for the season, scaled down 20%: on the games with a market line so far, the model\'s gaps ran about a quarter wider than the spreads. Tonight\'s absences come from the injury report: out or doubtful players start unchecked, and so does anyone who hasn\'t played yet this season. A player\'s number is what he\'s worth to the line: his rating (points per 100 possessions against an average player) over a replacement-level fill-in at -2, times his share of 48 minutes, which puts Jokic near 8 and a typical All-Star at 3 to 5. Two players out count in full; each one past that counts 85%, since the fill-ins get better minutes. Only absences worth a point or more are called out on the matchup and the games list. Home court starts at 2 points for every team, about the going rate in today\'s market, with Denver at 3 and Utah at 2.5 for altitude (a study of betting lines across the major leagues found Denver-based teams have the biggest home edge in the NBA, and the Jazz the next biggest). A team on the second night of a back-to-back gives up 1.2 points, and a third game in four nights another half point; tap either to turn it off everywhere. Win chances assume results land about 12 points either side of the line.</p></details>';
+    html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">The hub rating is each team\'s net rating from its players (the same ratings and depth charts the standings use) with everyone healthy except players out for the season, scaled down 20%: on the games with a market line so far, the model\'s gaps ran about a quarter wider than the spreads. Tonight\'s absences come from the injury report: out or doubtful players start unchecked, and so does anyone who hasn\'t played yet this season. A player\'s number is what he\'s worth to the line, half impact (his rating over a replacement-level fill-in, times his share of 48 minutes) and half production (points, assists and rebounds over a role player\'s baseline), since books lean on stars\' scoring more than impact models do. That puts Jokic and Doncic near 7, Tatum near 5 and a starting center who doesn\'t score at 1.5 to 2. Two players out count in full; each one past that counts 85%, since the fill-ins get better minutes. Only absences worth a point or more are called out on the matchup and the games list. Home court starts at 2 points for every team, about the going rate in today\'s market, with Denver at 3 and Utah at 2.5 for altitude (a study of betting lines across the major leagues found Denver-based teams have the biggest home edge in the NBA, and the Jazz the next biggest). A team on the second night of a back-to-back gives up 1.2 points, and a third game in four nights another half point; tap either to turn it off everywhere. Win chances assume results land about 12 points either side of the line.</p></details>';
     view.innerHTML = html;
   }
   view.addEventListener("click", function (e) {

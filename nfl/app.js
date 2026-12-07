@@ -988,7 +988,7 @@
     var tot = Math.min(65, Math.max(30, +q.t || mTot || TOT_AVG)), sd = totSd(tot);
     var HE = homeEdge(a, h, neutral, st, sched || null), m = sprMargin(a, h, neutral, st, sched || null), wp = S.winProb(m * 13.5 / sd), mkt = sched && sched[7] != null ? sched[7] : null;
     var A = teamLine(a, st), Hh = teamLine(h, st), V = qbValues();
-    var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game: each team\'s rating, who starts at quarterback and anything else you want to add. Tap a team to change it.</p>';
+    var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game. Tap a team to change it.</p>';
     // ---- the matchup header
     var tside = function (code, k, L) {
       var rec = SIM.teams[code].rec, qb = W.byId[L.qid];
@@ -1014,26 +1014,26 @@
     var card = function (code, L) {
       var qbs = L.T.list.slice(0, 4).map(function (p) {
         var v = V[p.id], j = p.inj ? p.inj[0] : p.st === "RES" ? "IR" : "", d = L.T && L.T.starter && p.id === L.T.starter.id ? 0 : Math.min(-1, v.v - L.sv);
-        return '<label class="sm-qb' + (p.id === L.qid ? " on" : "") + '"><input type="radio" name="qb-' + code + '" data-smqb="' + code + "|" + p.id + '"' + (p.id === L.qid ? " checked" : "") + '><span class="grow"><b>' + esc(p.n) + "</b>" + (j ? ' <span class="pill ' + (qbOut(p) ? "warn" : "") + '">' + esc(j) + "</span>" : "") + "<small>" + v.plays + " plays · " + (v.epa >= 0 ? "+" : "") + v.epa.toFixed(2) + ' EPA/play</small></span><span class="sm-qv ' + (d >= 0.5 ? "pos" : d <= -0.5 ? "neg" : "") + '">' + signedPts(d) + "</span></label>";
+        return '<label class="sm-qb sm-pr' + (p.id === L.qid ? " on" : "") + '"><input type="radio" name="qb-' + code + '" data-smqb="' + code + "|" + p.id + '"' + (p.id === L.qid ? " checked" : "") + '>' + face(p, 30) + '<span class="grow"><b class="pl" data-p="' + esc(p.id) + '">' + esc(p.n) + "</b>" + (j ? ' <span class="pill ' + (qbOut(p) ? "warn" : "") + '">' + esc(j) + "</span>" : "") + "<small>" + (d === 0 && L.T.starter && p.id === L.T.starter.id ? "Starter · " : "") + v.plays + " plays · " + (v.epa >= 0 ? "+" : "") + v.epa.toFixed(2) + ' EPA</small></span><span class="sm-qv ' + (d <= -0.5 ? "neg" : "") + '">' + (d === 0 ? "0.0" : signedPts(d)) + "</span></label>";
       }).join("");
       return '<section class="sm-card" style="--tc:' + esc(team(code).color) + '"><header>' + logo(code, 34) + "<b>" + esc(team(code).name) + '</b><span class="sm-sum">' + signedPts(L.total) + "</span></header>" +
         '<div class="sm-chips"><span>Full strength ' + signedPts(L.rating) + '</span><span class="' + (L.qbAdj >= 0.5 ? "pos" : L.qbAdj <= -0.5 ? "neg" : "") + '">QB ' + signedPts(L.qbAdj) + "</span><span>Yours " + signedPts(L.adj) + "</span></div>" +
-        '<div class="sm-body"><label class="sm-in"><span>Full-strength rating<small>Hub ' + signedPts(L.model) + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + '</small></span><span class="sm-step"><button type="button" data-smstep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + (Math.round(L.rating * 2) / 2).toFixed(1) + '" data-smr="' + code + '"><button type="button" data-smstep="' + code + '|0.5" aria-label="Raise">+</button></span></label>' +
-        '<div class="sm-lbl">Starting quarterback<small>points against ' + (L.T.starter ? esc(L.T.starter.n) : "the starter") + ', the starter</small></div>' + (qbs || '<p class="note">No quarterback stats.</p>') +
-        (function () { var kp = keyPlayers(code); if (!kp.length) return ""; return '<div class="sm-lbl">Other key players<small>small on purpose: other positions rarely move an NFL line more than a point. Injured-reserve stars start out; check anyone back, uncheck anyone sitting</small></div>' + kp.map(function (x) { var out = keyOut(code, x.p, st), j = x.p.inj && x.p.inj[0]; return '<label class="sm-qb sm-kp' + (out ? "" : " on") + '"><input type="checkbox" data-smkey="' + code + "|" + x.p.id + '"' + (out ? "" : " checked") + '><span class="grow"><b>' + esc(x.p.n) + "</b>" + (x.ir ? ' <span class="pill warn">IR</span>' : j ? ' <span class="pill ' + (j === "Out" || j === "Doubtful" ? "warn" : "") + '">' + esc(j) + "</span>" : "") + "<small>" + esc(x.g) + (x.ir && x.missed ? " · out " + x.missed + " game" + (x.missed === 1 ? "" : "s") + "; the rating already carries " + Math.round(x.mw * 100) + "% of it" : "") + '</small></span><span class="sm-qv ' + (out ? "neg" : "") + '">−' + x.v.toFixed(1) + "</span></label>"; }).join(""); })() +
-        '<label class="sm-in"><span>Home field<small>when ' + esc(team(code).short) + " host" + (team(code).short.slice(-1) === "s" ? "" : "s") + " · market this season " + signedPts(marketHfa().t[code]) + (st.hh[code] != null ? ' · <button type="button" class="linkbtn" data-smhreset="' + code + '">reset</button>' : "") + '</small></span><span class="sm-step"><button type="button" data-smhstep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + Number(hfaOf(code, st)).toFixed(1) + '" data-smhh="' + code + '"><button type="button" data-smhstep="' + code + '|0.5" aria-label="Raise">+</button></span></label>' +
-        '<label class="sm-in"><span>Your adjustment<small>injuries elsewhere, weather, a hunch</small></span><span class="sm-step"><button type="button" data-smastep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + Number(L.adj || 0).toFixed(1) + '" data-smadj="' + code + '"><button type="button" data-smastep="' + code + '|0.5" aria-label="Raise">+</button></span></label></div></section>';
+        '<div class="sm-body"><label class="sm-in"><span>Rating<small>hub ' + signedPts(L.model) + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + '</small></span><span class="sm-step"><button type="button" data-smstep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + (Math.round(L.rating * 2) / 2).toFixed(1) + '" data-smr="' + code + '"><button type="button" data-smstep="' + code + '|0.5" aria-label="Raise">+</button></span></label>' +
+        '<div class="sm-lbl">Quarterback</div>' + (qbs || '<p class="note">No quarterback stats.</p>') +
+        (function () { var kp = keyPlayers(code); if (!kp.length) return ""; return '<div class="sm-lbl">Key players</div>' + kp.map(function (x) { var out = keyOut(code, x.p, st), j = x.p.inj && x.p.inj[0]; return '<label class="sm-qb sm-kp sm-pr' + (out ? "" : " on") + '"><input type="checkbox" data-smkey="' + code + "|" + x.p.id + '"' + (out ? "" : " checked") + '>' + face(x.p, 30) + '<span class="grow"><b class="pl" data-p="' + esc(x.p.id) + '">' + esc(x.p.n) + "</b>" + (x.ir ? ' <span class="pill warn">IR</span>' : j ? ' <span class="pill ' + (j === "Out" || j === "Doubtful" ? "warn" : "") + '">' + esc(j) + "</span>" : "") + "<small>" + esc(x.g) + (x.ir && x.missed ? " · out " + x.missed + " games" : "") + '</small></span><span class="sm-vbar"><i style="width:' + Math.min(100, x.v / 1 * 100).toFixed(0) + '%"></i></span><span class="sm-qv">' + x.v.toFixed(1) + "</span></label>"; }).join(""); })() +
+        '<label class="sm-in"><span>Home field<small>market ' + signedPts(marketHfa().t[code]) + (st.hh[code] != null ? ' · <button type="button" class="linkbtn" data-smhreset="' + code + '">reset</button>' : "") + '</small></span><span class="sm-step"><button type="button" data-smhstep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + Number(hfaOf(code, st)).toFixed(1) + '" data-smhh="' + code + '"><button type="button" data-smhstep="' + code + '|0.5" aria-label="Raise">+</button></span></label>' +
+        '<label class="sm-in"><span>Your adjustment</span><span class="sm-step"><button type="button" data-smastep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + Number(L.adj || 0).toFixed(1) + '" data-smadj="' + code + '"><button type="button" data-smastep="' + code + '|0.5" aria-label="Raise">+</button></span></label></div></section>';
     };
     html += '<div class="sm-cards">' + card(a, A) + card(h, Hh) + "</div>";
     // ---- upcoming games
     var lined = slate.filter(function (g) { return g[7] != null; }), hidden = slate.length - lined.length;
     if (!smAllGames && lined.length) slate = lined;
     if (slate.length) {
-      html += '<h3 class="sm-h3">Upcoming games <small>your line against the market · tap one to open it</small></h3><div class="sm-games">' + slate.map(function (g) {
+      html += '<h3 class="sm-h3">Upcoming games</h3><div class="sm-games">' + slate.map(function (g) {
         var ga = g[3], gh = g[4], mm = sprMargin(ga, gh, g[8], st, g), mk = g[7], d = mk != null ? Math.round((mm - mk) * 10) / 10 : null, on = ga === a && gh === h;
         var qbn = [ga, gh].map(function (c) { var L = teamLine(c, st); var qn = W.byId[L.qid]; return Math.abs(L.qbAdj) >= 1 && qn ? esc(c) + ": " + esc(qn.n.split(" ").slice(1).join(" ") || qn.n) + " at QB " + signedPts(L.qbAdj) : ""; }).filter(Boolean).join(" · ");
         return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 2 ? " hot" : "") + '" data-smgo="' + ga + "|" + gh + '"><span class="sm-gk">Week ' + g[1] + " · " + esc(kickTxt(g)) + '</span><span class="sm-gt">' + logo(ga, 22) + "<b>" + esc(ga) + "</b><i>" + (g[8] ? "vs" : "at") + "</i>" + logo(gh, 22) + "<b>" + esc(gh) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (mk != null ? esc(lineTxt(ga, gh, mk)) : "—") + "</span><span><small>Yours</small><b>" + esc(exactTxt(ga, gh, mm)) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : (d > 0 ? gh : ga) + " +" + Math.abs(d).toFixed(1)) + "</span></span>" + (qbn ? '<span class="sm-gq">' + qbn + "</span>" : "") + "</button>";
-      }).join("") + '</div>' + (hidden > 0 || smAllGames ? '<p class="tbtns"><button type="button" class="btn" data-small>' + (smAllGames ? "Show only games with a line" : "Show the full slate (" + hidden + " more without a line yet)") + "</button></p>" : "") + '<p class="note">Diff: the team you\'d give more points to than the market, and by how much. Two points or more is highlighted.</p>';
+      }).join("") + '</div>' + (hidden > 0 || smAllGames ? '<p class="tbtns"><button type="button" class="btn" data-small>' + (smAllGames ? "Show only games with a line" : "Show the full slate (" + hidden + " more without a line yet)") + "</button></p>" : "") ;
     }
     // ---- the board
     if (!PWR) loadPower().then(function () { if (state.route === "lines") render(); });
@@ -1051,6 +1051,12 @@
     view.innerHTML = html;
   }
   // inputs: ratings, adjustments, home field; radios: the starting quarterback; selects: teams
+  view.addEventListener("click", function (e) {
+    if (state.route !== "lines") return;
+    var pl = e.target.closest(".sm-qb [data-p]");
+    if (!pl) return;
+    e.preventDefault(); e.stopPropagation(); openCard(pl.dataset.p);
+  }, true);
   view.addEventListener("change", function (e) {
     if (state.route !== "lines") return;
     var t = e.target, st = sprState();
