@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-06T23:52:20Z",
+ "updated": "2026-12-07T00:07:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 157.18,
-   "points": 111.18,
+   "points": 115.78,
    "scores": [
     111.28,
     66.9,
@@ -204,7 +204,7 @@
      "name": "Justin Jefferson",
      "nfl": "MIN",
      "pos": "WR",
-     "yahoo_actual": 29.1,
+     "yahoo_actual": 32.1,
      "game": "Sun 4:25 pm",
      "opp": "vs CAR",
      "season": {
@@ -367,7 +367,7 @@
      "name": "Josh Allen",
      "nfl": "BUF",
      "pos": "QB",
-     "yahoo_actual": 18.08,
+     "yahoo_actual": 19.68,
      "game": "Sun 4:25 pm",
      "opp": "@ NE",
      "season": {
@@ -488,7 +488,7 @@
      "name": "Tetairoa McMillan",
      "nfl": "CAR",
      "pos": "WR",
-     "yahoo_actual": 14.2,
+     "yahoo_actual": 19.0,
      "game": "Sun 4:25 pm",
      "opp": "@ MIN",
      "season": {
@@ -613,7 +613,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.86,
-   "points": 132.24,
+   "points": 140.94,
    "scores": [
     95.18,
     94.64,
@@ -721,7 +721,7 @@
      "name": "James Cook III",
      "nfl": "BUF",
      "pos": "RB",
-     "yahoo_actual": 4.9,
+     "yahoo_actual": 12.0,
      "game": "Sun 4:25 pm",
      "opp": "@ NE",
      "season": {
@@ -922,7 +922,7 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 7.0,
+     "yahoo_actual": 8.6,
      "game": "Sun 4:25 pm",
      "opp": "@ MIN",
      "season": {
@@ -1198,8 +1198,8 @@
        "rec_td": 6
       }
      },
-     "proj": 12.32,
-     "rank": "WR11",
+     "proj": 12.23,
+     "rank": "WR12",
      "date": "2026-12-06",
      "next_proj": 13.39
     }
@@ -1283,6 +1283,7 @@
      "yahoo_actual": 15.8,
      "game": "Sun 4:05 pm",
      "opp": "vs MIA",
+     "yfinal": true,
      "season": {
       "g": 7,
       "wk": [
@@ -1311,6 +1312,8 @@
      "proj": 16.6,
      "rank": "RB6",
      "date": "2026-12-06",
+     "actual": 15.8,
+     "final": true,
      "next_proj": 12.45,
      "in_best": true
     },
@@ -1808,12 +1811,12 @@
      "next_proj": 20.23
     }
    ],
-   "points_final": 52.54,
+   "points_final": 68.34,
    "best": 149.5,
    "best_next": 148.9,
-   "locked": 52.54,
-   "locked_proj": 97.26,
-   "games_final": 6
+   "locked": 68.34,
+   "locked_proj": 113.86,
+   "games_final": 7
   },
   {
    "name": "Love a Kittle Lamb & WhiteRice",
@@ -3227,7 +3230,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-06T23:52:23Z",
+  "updated": "2026-12-07T00:07:18Z",
   "players": 3046,
   "unmatched": []
  }

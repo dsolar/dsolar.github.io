@@ -8778,7 +8778,7 @@
       "nfl": "DAL",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "Brock Purdy",
@@ -9129,7 +9129,7 @@
       "pos": "WR",
       "nfl": "HOU",
       "slot": "BN",
-      "proj": 12.32,
+      "proj": 12.23,
       "pts": null
      }
     ],
@@ -9148,7 +9148,7 @@
       "nfl": "DEN",
       "slot": "RB",
       "proj": 16.6,
-      "pts": null
+      "pts": 15.8
      },
      {
       "n": "Jahmyr Gibbs",
