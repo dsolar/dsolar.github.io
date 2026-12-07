@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-07T02:22:20Z",
+ "updated": "2026-12-07T02:37:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -1191,7 +1191,7 @@
      "name": "Nico Collins",
      "nfl": "HOU",
      "pos": "WR",
-     "yahoo_actual": 2.2,
+     "yahoo_actual": 3.0,
      "game": "Sun 8:20 pm",
      "opp": "@ PIT",
      "season": {
@@ -3254,7 +3254,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-07T02:22:23Z",
+  "updated": "2026-12-07T02:37:20Z",
   "players": 3046,
   "unmatched": []
  }
