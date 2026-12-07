@@ -4,15 +4,15 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-07T00:07:17Z",
+ "updated": "2026-12-07T00:22:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 157.18,
-   "points": 115.78,
+   "proj": 157.19,
+   "points": 121.18,
    "scores": [
     111.28,
     66.9,
@@ -204,7 +204,7 @@
      "name": "Justin Jefferson",
      "nfl": "MIN",
      "pos": "WR",
-     "yahoo_actual": 32.1,
+     "yahoo_actual": 34.5,
      "game": "Sun 4:25 pm",
      "opp": "vs CAR",
      "season": {
@@ -367,7 +367,7 @@
      "name": "Josh Allen",
      "nfl": "BUF",
      "pos": "QB",
-     "yahoo_actual": 19.68,
+     "yahoo_actual": 22.68,
      "game": "Sun 4:25 pm",
      "opp": "@ NE",
      "season": {
@@ -488,7 +488,7 @@
      "name": "Tetairoa McMillan",
      "nfl": "CAR",
      "pos": "WR",
-     "yahoo_actual": 19.0,
+     "yahoo_actual": 19.9,
      "game": "Sun 4:25 pm",
      "opp": "@ MIN",
      "season": {
@@ -613,7 +613,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.86,
-   "points": 140.94,
+   "points": 142.24,
    "scores": [
     95.18,
     94.64,
@@ -721,7 +721,7 @@
      "name": "James Cook III",
      "nfl": "BUF",
      "pos": "RB",
-     "yahoo_actual": 12.0,
+     "yahoo_actual": 13.3,
      "game": "Sun 4:25 pm",
      "opp": "@ NE",
      "season": {
@@ -885,6 +885,7 @@
      "yahoo_actual": 11.9,
      "game": "Sun 4:05 pm",
      "opp": "vs PHI",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -913,6 +914,8 @@
      "proj": 12.35,
      "rank": "TE1",
      "date": "2026-12-06",
+     "actual": 11.9,
+     "final": true,
      "bye_next": true,
      "next_proj": 0.0,
      "in_best": true
@@ -1204,12 +1207,12 @@
      "next_proj": 13.39
     }
    ],
-   "points_final": 108.44,
+   "points_final": 120.34,
    "best": 151.0,
    "best_next": 135.2,
-   "locked": 108.44,
-   "locked_proj": 89.41,
-   "games_final": 5
+   "locked": 120.34,
+   "locked_proj": 101.76,
+   "games_final": 6
   },
   {
    "name": "A Warren Boston",
@@ -1654,6 +1657,7 @@
      "yahoo_actual": 14.0,
      "game": "Sun 4:05 pm",
      "opp": "@ ARI",
+     "yfinal": true,
      "season": {
       "g": 6,
       "wk": [
@@ -1680,6 +1684,8 @@
      "proj": 13.01,
      "rank": "WR10",
      "date": "2026-12-06",
+     "actual": 14.0,
+     "final": true,
      "next_proj": 12.6,
      "in_best": true
     },
@@ -3230,7 +3236,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-07T00:07:18Z",
+  "updated": "2026-12-07T00:22:24Z",
   "players": 3046,
   "unmatched": []
  }
