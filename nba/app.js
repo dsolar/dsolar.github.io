@@ -1562,7 +1562,7 @@
       label = '<span class="pl static">' + logo(pk.from, 26) + '<span class="nm">' + esc(H.pickName(pk)) + "</span></span>";
       sub = "Projected slot " + f1(H.pickInfo(pk).avg) + (pk.note ? " · " + esc(pk.note) : "");
       if (outgoing && base && base.r === 1 && !base.prot) protSel = '<select class="protsel" data-prot="' + esc(baseId(a.id)) + '" aria-label="Protection" title="Protect the pick: if it lands in the range, it stays and turns into a second-rounder. The 3-2-1 lottery bars new top-12 to top-15 protections."><option value="">Unprotected</option>' + H.PROTECT.map(function (n) { return '<option value="' + n + '"' + (pk.newProt === n ? " selected" : "") + ">Top " + n + "</option>"; }).join("") + "</select>";
-      right = '<b class="sal pick">Pick</b>';
+      right = '<b class="sal" title="Trade value">' + money((H.pickValue(pk, "prod") + H.pickValue(pk, "market")) / 2) + "</b>";
     } else if (a.kind === "s") {
       var sw = swapFor(tr, a);
       label = '<span class="pl static">' + logo(sw.from, 26) + '<span class="nm">' + esc(sw.y + " " + (sw.r === 1 ? "1st" : "2nd") + "-round swap") + "</span></span>";
@@ -1594,7 +1594,7 @@
     }
     if (a.kind === "k") {
       var pk = pickOf(a.id), info = H.pickInfo(pk);
-      return '<div class="tile pk"><span class="tpk">' + logo(pk.from, 34) + '</span><div class="tl"><b>' + esc(H.pickName(pk)) + "</b><small>Projected slot " + f1(info.avg) + (pk.note ? ", " + esc(pk.note) : "") + "</small>" + from + '</div><div class="tsal">Pick</div>' + rm + "</div>";
+      return '<div class="tile pk"><span class="tpk">' + logo(pk.from, 34) + '</span><div class="tl"><b>' + esc(H.pickName(pk)) + "</b><small title=\"" + esc(pk.note || "") + "\">Projected slot " + f1(info.avg) + (pk.note ? ", " + esc(pk.note.length > 70 ? pk.note.slice(0, 67) + "…" : pk.note) : "") + "</small>" + from + '</div><div class="tsal">' + money((H.pickValue(pk, "prod") + H.pickValue(pk, "market")) / 2) + "<small>value</small></div>" + rm + "</div>";
     }
     if (a.kind === "s") {
       var sw = swapFor(tr, a), mine = H.slotDist(sw.holder, sw.y, sw.r), theirs = H.slotDist(sw.from, sw.y, sw.r);
@@ -1637,13 +1637,13 @@
     }
     return '<div class="capd">' + strip + '<p class="capw">' + w.join("; ") + "." + (taxLine ? " " + taxLine + "." : "") + "</p>" + (lines.length ? '<ul class="caph">' + lines.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : "") + "</div>";
   }
+  function gchip(lbl, v, tip) { return '<span class="' + (v >= 0 ? "pos" : "neg") + '" title="' + esc(tip) + '">' + lbl + " " + signed(v) + "</span>"; }
   function tradeCard(tr, chk, sum, moves) {
     var n = tr.sides.length, fails = tr.sides.filter(function (c) { return !chk.teams[c].ok; });
     var after = tr.sides.map(function (c) { return chk.teams[c].after; }).filter(Boolean).sort().pop();
     var trm = { teams: tr.sides, moves: moves };
     var cls = !chk.ok ? "bad" : after ? "wait" : "ok";
-    var html = '<div class="tcard"><div class="tcard-top ' + cls + '"><span class="tmark">' + (cls === "bad" ? "✕" : cls === "wait" ? "◷" : "✓") + "</span><div><b>" + (cls === "bad" ? "Trade doesn't work" : cls === "wait" ? "Trade works starting " + fmtShort(after) : "Trade works") + "</b><span>" +
-      (cls === "bad" ? fails.map(function (c) { return esc(team(c).short); }).join(" and ") + (fails.length === 1 ? " fails" : " fail") + " the cap rules." : cls === "wait" ? "Someone in it can't be traded until then; every cap rule passes." : "Every team passes the cap rules.") + '</span></div><button class="btn" data-snap>Save image</button><button class="btn" data-copy>Copy link</button></div><div class="tcard-cols n' + n + '">';
+    var html = '<div class="tcard tb-card" id="tb-card"><div class="tb-cardh"><b>Who gets what</b><span>' + (cls === "bad" ? fails.map(function (c) { return esc(team(c).short); }).join(" and ") + (fails.length === 1 ? " fails" : " fail") + " the cap rules" : cls === "wait" ? "Works starting " + fmtShort(after) : "Every team passes the cap rules") + '</span></div><div class="tcard-cols n' + n + '">';
     tr.sides.forEach(function (c, k) {
       var t = team(c), r = chk.teams[c], s = sum[c], gd = H.tradeGrade(c, trm, sum), g = grade(gd.total, gd.gross), inc = tr.assets.filter(function (a) { return destOf(tr, a) === k && a.from !== k; });
       var tierName = { contend: "Contender", middle: "In the middle", rebuild: "Rebuilding" }[gd.tier];
@@ -1651,12 +1651,12 @@
       var billSum = (sum[c].dTax || []).reduce(function (a, x) { return a + x; }, 0);
       if (gd.tax && billSum > 0 && billSum - gd.tax >= 1e6) why += " (the real bills drop " + money(billSum) + ", but savings count only up to what getting under another way would cost)";
       html += '<section class="tside" style="--tc:' + esc(t.color) + '"><header><span class="twater" aria-hidden="true">' + logo(c, 150) + '</span><span class="tlogo">' + logo(c, 52) + '</span><div class="tname"><small>' + esc(t.city || "") + "</small><b>" + esc(t.short) + "</b><em>" + tierName + "</em>" + (H.teamNeeds(c).top.length ? '<span class="tneeds">Needs ' + H.teamNeeds(c).top.map(function (x) { return H.FIT_NAME[x]; }).join(", ") + "</span>" : "") + '</div><span class="grade g' + g.charAt(0) + '" title="' + esc(why) + '">' + g + "</span></header>" +
-        '<div class="tget"><h5>Receives</h5>' + (inc.length ? inc.map(function (a) { return tile(a, tr, k); }).join("") : '<p class="note">Nothing yet.</p>') + "</div>" +
+        '<div class="tb-gchips">' + gchip("Value", gd.value, "What the players and picks are worth to this team, by its age lean, fit and cap room") + (Math.abs(gd.dw) >= 0.05 ? '<span class="' + (!gd.wins ? "nil" : gd.wins >= 0 ? "pos" : "neg") + '" title="' + (gd.wins ? "Worth " + money(H.teamCtx(c).winW) + " a win to this team" : "Rebuilding, so this season's wins don't move its grade") + '">' + (gd.dw >= 0 ? "+" : "") + f1(gd.dw) + " wins" + (gd.wins ? " (" + signed(gd.wins) + ")" : "") + "</span>" : "") + (Math.abs(gd.tax) >= 0.5e6 ? gchip("Tax", gd.tax, "Luxury tax saved or added, every season the contracts run") : "") + '<span class="tb-gt ' + (gd.total >= 0 ? "pos" : "neg") + '">= ' + signed(gd.total) + "</span></div>" +
+        '<div class="tget"><h5>Gets</h5>' + (inc.length ? inc.map(function (a) { return tile(a, tr, k); }).join("") : '<p class="note">Nothing yet.</p>') + "</div>" +
         '<footer><p class="tverdict ' + (r.ok ? (r.after ? "wait" : "ok") : "bad") + '">' + (r.ok ? (r.after ? "◷ Works for " + esc(t.short) + " starting " + fmtShort(r.after) : "✓ Works for " + esc(t.short)) : (r.msgs.length ? "✕ " + esc(r.msgs[0]) + (r.msgs.length > 1 ? '<details class="moremsg"><summary>' + (r.msgs.length - 1) + " more reason" + (r.msgs.length > 2 ? "s" : "") + "</summary>" + r.msgs.slice(1).map(function (m) { return "✕ " + esc(m); }).join("<br>") + "</details>" : "") : "✕ Fails the cap rules")) + "</p>" +
         (r.notes && r.notes.length ? '<ul class="tnotes">' + r.notes.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
         '<dl class="tnums"><div><dt>Payroll</dt><dd>' + money(r.P) + " → <b>" + money(r.P2) + '</b></dd></div><div><dt>Wins this season</dt><dd>' + f1(s.winsBefore) + " → <b>" + f1(s.winsAfter) + '</b> <span class="' + (gd.dw >= 0 ? "pos" : "neg") + '">' + (gd.dw >= 0 ? "+" : "") + f1(gd.dw) + "</span></dd></div>" +
-        '<div class="span2"><dt>Grade</dt><dd class="' + (gd.total >= 0 ? "pos" : "neg") + '"><b>' + signed(gd.total) + '</b><small class="vsplit">' + esc(why) + "</small></dd></div></dl>" +
-        capDetail(c, r, s) + gauge(r) + "</footer></section>";
+        "</dl>" + gauge(r) + '<details class="tb-capx"><summary>How it works under the cap</summary>' + capDetail(c, r, s) + "</details></footer></section>";
     });
     return html + "</div></div>";
   }
@@ -1828,52 +1828,80 @@
       return '<button type="button" class="tg' + (used ? " used" : "") + '"' + (used ? " disabled" : "") + ' data-setteam="' + k + ":" + c + '" title="' + esc(team(c).name) + '">' + logo(c, 30) + "<span>" + esc(c) + "</span></button>";
     }).join("") + "</div>";
   }
+  var tradeTab = {}, tradeMob = 0;
+  // The team picker: a player search (loads his team with him in the deal) over a compact logo grid
+  function teamPick(k, taken) {
+    return '<div class="tb-pick"><label class="tb-find"><span>Start from a player</span><input list="tbplayers" data-tpfind="' + k + '" placeholder="Type a name"></label><p class="tb-or">or pick a team</p>' +
+      '<div class="tb-tgrid">' + H.codes.slice().sort(function (a, b) { return team(a).name.localeCompare(team(b).name); }).map(function (c) {
+        var used = taken.indexOf(c) >= 0;
+        return '<button type="button" class="tb-tg' + (used ? " used" : "") + '"' + (used ? " disabled" : "") + ' data-setteam="' + k + ":" + c + '" title="' + esc(team(c).name) + '">' + logo(c, 26) + "<span>" + esc(c) + "</span></button>";
+      }).join("") + "</div></div>";
+  }
+  // The verdict bar: stays in view while you build. Each team's grade, whether it works, and its salary matching
+  function verdictBar(tr, chk, sum, moves) {
+    var after = tr.sides.map(function (c) { return chk.teams[c].after; }).filter(Boolean).sort().pop();
+    var cls = !chk.ok ? "bad" : after ? "wait" : "ok", trm = { teams: tr.sides, moves: moves };
+    var fails = tr.sides.filter(function (c) { return !chk.teams[c].ok; });
+    var head = cls === "bad" ? "Doesn't work" : cls === "wait" ? "Works " + fmtShort(after) : "Trade works";
+    var why = cls === "bad" ? fails.map(function (c) { var r = chk.teams[c]; return esc(team(c).short) + ": " + esc(r.msgs[0] || "fails the cap rules"); }).join(" · ") : cls === "wait" ? "Someone in it can't be traded until then" : "Every team passes the cap rules";
+    var chips = tr.sides.map(function (c) {
+      var r = chk.teams[c], gd = H.tradeGrade(c, trm, sum), g = grade(gd.total, gd.gross);
+      var room = r.P2 <= CBA.cap(0), max = room ? null : r.outSal > 0 ? H.matchMax(r.outSal, r.post) : 0;
+      var top = Math.max(r.inSal, max || 0, 1), okm = room || r.inSal <= (max || 0) + 1;
+      var meter = r.inSal || r.outSal ? '<span class="tb-m ' + (okm ? "ok" : "bad") + '" title="' + esc(room ? "Takes back " + money(r.inSal) + " into cap room" : "Takes back " + money(r.inSal) + " of " + money(max) + " allowed") + '"><b style="width:' + Math.min(100, r.inSal / top * 100).toFixed(0) + '%"></b></span>' : "";
+      return '<span class="tb-chip ' + (r.ok ? (r.after ? "wait" : "ok") : "bad") + '" style="--tc:' + esc(team(c).color) + '">' + logo(c, 22) + '<span class="tb-cn"><b>' + esc(c) + "</b><small>" + (r.ok ? (r.after ? "◷ " + fmtShort(r.after) : "✓ works") : "✕ fails") + "</small>" + meter + '</span><span class="grade sm g' + g.charAt(0) + '" title="' + esc(team(c).short + ": " + signed(gd.total) + " by its own situation") + '">' + g + "</span></span>";
+    }).join("");
+    return '<div class="tb-bar ' + cls + '"><div class="tb-st"><b>' + head + "</b><small>" + why + '</small></div><div class="tb-chips">' + chips + '</div><div class="tb-act"><a class="btn" href="#tb-card" data-tbjump>Details</a><button class="btn" data-copy>Copy link</button><button class="btn" data-snap>Image</button></div></div>';
+  }
   function tradePage() {
     var tr = tradeState(), n = tr.sides.length, ready = tr.sides.every(Boolean);
-    var opts = function (cur, taken) {
-      return '<option value="">Pick a team</option>' + H.codes.slice().sort(function (a, b) { return team(a).name.localeCompare(team(b).name); }).filter(function (c) { return c === cur || taken.indexOf(c) < 0; }).map(function (c) { return '<option value="' + c + '"' + (c === cur ? " selected" : "") + ">" + esc(team(c).name) + "</option>"; }).join("");
-    };
+    if (tradeMob >= n) tradeMob = 0;
     var moves = ready ? tr.assets.map(function (a) { return { kind: a.kind, id: a.id, amt: a.kind === "c" ? +a.id : 0, from: tr.sides[a.from], to: tr.sides[destOf(tr, a)] }; }) : [];
     var chk = ready && moves.length ? H.checkTrade({ teams: tr.sides, moves: moves }) : null;
     var sum = chk ? H.tradeSummary({ teams: tr.sides, moves: moves }) : null;
-    var html = '<h2 class="sec">Trade Builder</h2><p class="lede">Up to five teams. Every deal is checked against the CBA\'s trade rules as they stand in ' + sname(0) + ".</p>";
+    var html = '<div class="tb"><h2 class="sec">Trade Builder</h2><p class="lede">Up to five teams. Every deal is checked against the CBA\'s trade rules as they stand in ' + sname(0) + ". Add pieces from each team; the bar keeps score as you go.</p>";
     html += finderPanel();
+    html += '<datalist id="tbplayers">' + H.players().slice().sort(function (a, b) { return a.n.localeCompare(b.n); }).map(function (p) { return '<option value="' + esc(p.n) + '">' + esc(team(p.t).short) + "</option>"; }).join("") + "</datalist>";
+    if (chk) html += verdictBar(tr, chk, sum, moves);
     var warns = ready && moves.length ? H.tradeWarnings({ teams: tr.sides, moves: moves }) : [];
     if (warns.length) html += '<div class="tbanner warnb"><b>Heads up</b><span>' + warns.map(esc).join("<br>") + "</span></div>";
-    if (chk) html += tradeCard(tr, chk, sum, moves);
-    else if (ready) html += '<div class="tcard empty"><p>Add players, picks or cash from each team below. The trade card fills in as you go.</p></div>';
     if (chk && !chk.ok) html += fixes(tr, chk);
-    html += '<div class="tcols n' + n + '">';
+    // phones: one team at a time, switched with tabs
+    if (n > 1) html += '<div class="tb-mtabs" role="tablist">' + tr.sides.map(function (c, k) {
+      var cnt = tr.assets.filter(function (a) { return a.from === k; }).length;
+      return '<button type="button" role="tab" aria-selected="' + (k === tradeMob) + '" data-mobside="' + k + '" style="--tc:' + esc(c ? team(c).color : "var(--ink)") + '">' + (c ? logo(c, 20) + "<b>" + esc(c) + "</b>" : "<b>Team " + (k + 1) + "</b>") + (cnt ? "<i>" + cnt + "</i>" : "") + "</button>";
+    }).join("") + (n < 5 ? '<button type="button" class="tb-madd" data-addteam aria-label="Add a team">+</button>' : "") + "</div>";
+    html += '<div class="tb-cols n' + n + '">';
     tr.sides.forEach(function (code, k) {
       var mine = tr.assets.filter(function (a) { return a.from === k; });
       var inc = tr.assets.filter(function (a) { return destOf(tr, a) === k && a.from !== k; });
-      var r = chk && code ? chk.teams[code] : null;
       var picking = !code || tradePicking === k;
-      var head = code ? '<div class="tc-h filled" style="--tc:' + esc(team(code).color) + '"><span class="tlogo sm">' + logo(code, 35) + '</span><b class="tc-name">' + esc(team(code).name) + '</b><button type="button" class="tc-chg" data-chteam="' + k + '">' + (tradePicking === k ? "Cancel" : "Change") + "</button>" + (n > 2 ? '<button class="xbtn light" data-dropteam="' + k + '" aria-label="Remove team">×</button>' : "") + "</div>"
-        : '<div class="tc-h"><b class="tc-name">' + (k === 0 ? "Pick the first team" : "Pick team " + (k + 1)) + "</b>" + (n > 2 ? '<button class="xbtn" data-dropteam="' + k + '" aria-label="Remove team">×</button>' : "") + "</div>";
-      if (picking) head += teamGrid(k, tr.sides);
-      var money0 = "";
+      var head;
       if (code) {
-        var pay0 = H.payroll(code, 0), st0 = CBA.status(pay0, 0);
-        money0 = '<p class="tc-line">' + money(pay0) + " payroll, " + esc({ room: "under the cap", over: "over the cap", tax: "in the tax", a1: "over the 1st apron", a2: "over the 2nd apron" }[st0]) + ", " + (CBA.tax(0) - pay0 >= 0 ? money(CBA.tax(0) - pay0) + " under the tax" : money(pay0 - CBA.tax(0)) + " over the tax") + "</p>";
-      }
+        var pay0 = H.payroll(code, 0), st0 = CBA.status(pay0, 0), ctx = H.teamCtx(code);
+        head = '<header class="tb-h" style="--tc:' + esc(team(code).color) + '"><span class="tlogo sm">' + logo(code, 34) + '</span><div class="tb-hn"><b>' + esc(team(code).name) + "</b><small>" + TIER[ctx.tier] + " · " + money(pay0) + ", " + esc({ room: "under the cap", over: "over the cap", tax: "in the tax", a1: "over the 1st apron", a2: "over the 2nd apron" }[st0]) + '</small></div><button type="button" class="tc-chg" data-chteam="' + k + '">' + (tradePicking === k ? "Cancel" : "Change") + "</button>" + (n > 2 ? '<button class="xbtn light" data-dropteam="' + k + '" aria-label="Remove team">×</button>' : "") + "</header>";
+      } else head = '<header class="tb-h empty"><div class="tb-hn"><b>' + (k === 0 ? "Pick the first team" : "Pick team " + (k + 1)) + "</b></div>" + (n > 2 ? '<button class="xbtn" data-dropteam="' + k + '" aria-label="Remove team">×</button>' : "") + "</header>";
       var outSal = mine.reduce(function (a, x) { return a + (x.kind === "p" ? H.salary(H.W.P[x.id], 0) : 0); }, 0);
       var inSal = inc.reduce(function (a, x) { return a + (x.kind === "p" ? H.salary(H.W.P[x.id], 0) + H.kicker(H.W.P[x.id]) : 0); }, 0);
-      html += '<div class="tc" data-dropside="' + k + '">' + head + (picking && code ? "" : money0) +
-        '<div class="tc-sec"><h4>Sends <span>' + money(outSal) + (inSal ? ' <i class="note">gets ' + money(inSal) + "</i>" : "") + '</span></h4><ul class="assets">' + (mine.length ? mine.map(function (a) { return assetLine(a, tr, k, true); }).join("") : '<li class="note">Nothing yet. Add from the roster below.</li>') + "</ul></div>" +
-        (code && !picking ? assetPicker(code, k, tr) : "") + "</div>";
+      html += '<section class="tb-col' + (k === tradeMob ? " mobon" : "") + '" data-dropside="' + k + '">' + head + (picking ? teamPick(k, tr.sides) : "");
+      if (code && !picking) {
+        html += '<div class="tb-send"><h4>Sends <span>' + money(outSal) + (inSal || outSal ? '<i>gets back ' + money(inSal) + "</i>" : "") + '</span></h4><ul class="assets">' + (mine.length ? mine.map(function (a) { return assetLine(a, tr, k, true); }).join("") : '<li class="tb-hint">Tap a player or pick below to add it.</li>') + "</ul></div>" + assetPicker(code, k, tr);
+      }
+      html += "</section>";
     });
     html += "</div>";
-    html += '<p class="tbtns">' + (n < 5 ? '<button class="btn" data-addteam>+ Add a ' + (n === 2 ? "third" : n === 3 ? "fourth" : "fifth") + " team</button> " : "") + '<button class="btn" data-clear>Clear the trade</button>' + (n > 2 ? '<span class="note"> Each piece goes where its logo chips point.</span>' : '<span class="note"> Deals can have up to five teams.</span>') + "</p>";
+    html += '<p class="tbtns">' + (n < 5 ? '<button class="btn" data-addteam>+ Add a ' + (n === 2 ? "third" : n === 3 ? "fourth" : "fifth") + " team</button> " : "") + '<button class="btn" data-clear>Clear the trade</button>' + (n > 2 ? '<span class="note"> Each piece goes where its logo chips point.</span>' : "") + "</p>";
+    if (chk) html += tradeCard(tr, chk, sum, moves);
+    else if (ready) html += '<div class="tcard empty"><p>Add players, picks or cash from each team. The grades and the cap check fill in as you go.</p></div>';
     if (chk) html += '<details class="panel capdet"><summary><h3 style="display:inline">Cap details <small>salary matching, exceptions and value by team</small></h3></summary>' + matchTable(tr, chk) + valueTable(tr, sum) + "</details>";
-    view.innerHTML = html;
+    view.innerHTML = html + "</div>";
     fillDeals();
   }
   view.addEventListener("input", function (e) {
     var f = e.target.closest("[data-rfilter]");
     if (!f) return;
     var v = f.value.trim().toLowerCase();
-    f.closest("details").querySelectorAll(".org-row[data-name]").forEach(function (b) { b.hidden = v && b.dataset.name.indexOf(v) < 0; });
+    f.closest(".tb-pane,details").querySelectorAll(".org-row[data-name]").forEach(function (b) { b.hidden = v && b.dataset.name.indexOf(v) < 0; });
   });
   // Trade finder: start from a team (win-win, buyer or seller) or from one player, get legal deals from around the league
   var dealCache = {};
@@ -1984,7 +2012,8 @@
       return '<tr><td class="tm">' + logo(c) + '<span class="nm">' + esc(team(c).short) + '</span></td><td class="' + (s.prod >= 0 ? "pos" : "neg") + '"><b>' + signed(s.prod) + '</b></td><td class="' + (s.market >= 0 ? "pos" : "neg") + '">' + signed(s.market) + "</td><td>" + f1(s.winsBefore) + " → <b>" + f1(s.winsAfter) + "</b></td></tr>";
     }).join(""), "Positive: takes in more value than it gives up");
   }
-  // A team's roster (by salary), its tradable picks and cash
+  // A team's roster (by salary) with each player's trade value, its tradable picks with their value, swaps and cash,
+  // as tabs: one tap adds a piece to the deal
   function assetPicker(code, k, tr) {
     var on = {};
     tr.assets.forEach(function (a) { on[a.kind + ":" + baseId(a.id)] = 1; });
@@ -1994,24 +2023,62 @@
     var frozen = H.picksOf(code).filter(function (pk) { return pk.frozen; });
     var tpes = H.W.T[code].tpes;
     var dec15 = H.asOf < "2026-12-15";
-    return '<details class="org" open><summary>Roster</summary><input class="rfilter" type="search" placeholder="Filter by name" data-rfilter="' + k + '"><div class="rhead"><span>Player</span><span>' + sname(0) + "</span><span>Thru</span></div>" + ps.map(function (p) {
+    var yrs = [];
+    for (var y = 2027; y <= 2032; y++) { var own = H.W.picks.find(function (x) { return x.id === y + "-1-" + code; }); if (own && own.owner === code && !own.prot && !own.group && !own.locked && !own.frozen && !on["s:" + y + "-1-" + code] && !H.W.swaps.some(function (x) { return x.y === y && x.r === 1 && (x.from === code || x.holder === code); })) yrs.push(y); }
+    var tab = tradeTab[k] || "p";
+    var pv = function (pk) { return (H.pickValue(pk, "prod") + H.pickValue(pk, "market")) / 2; };
+    var tv = function (v) { return '<b class="tb-v ' + (v >= 0 ? "pos" : "neg") + '">' + signed(v) + "</b>"; };
+    var plus = '<span class="tb-add" aria-hidden="true">+</span>';
+    var tabs = [["p", "Players", ps.length], ["k", "Picks", pks.length], ["s", "Swaps", yrs.length], ["c", "Cash", ""]].filter(function (t) { return t[0] !== "s" || yrs.length; });
+    var html = '<div class="tb-tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (tab === t[0]) + '" data-ptab="' + k + ":" + t[0] + '">' + t[1] + (t[2] !== "" ? " <i>" + t[2] + "</i>" : "") + "</button>"; }).join("") + "</div>";
+    var pane = function (id, body) { return '<div class="tb-pane"' + (tab === id ? "" : " hidden") + ' data-pane="' + id + '">' + body + "</div>"; };
+    html += pane("p", '<input class="rfilter" type="search" placeholder="Filter by name" data-rfilter="' + k + '"><div class="tb-rh"><span>Player</span><span>' + sname(0) + '</span><span title="What he\'s worth in a deal (Contracts tab)">Value</span><span>Thru</span><span></span></div>' + ps.map(function (p) {
       var locked = dec15 && p.c && p.c.signed === 0 && !(p.c.rk && p.c.rk[1] > 0);
-      return '<button type="button" draggable="true" class="org-row' + (locked ? " locked" : "") + '" data-pick="p:' + esc(p.id) + '" data-side="' + k + '" data-name="' + esc(p.n.toLowerCase()) + '"' + (locked ? ' title="Signed this offseason: can\'t be traded until Dec. 15"' : "") + ">" + face(p, 22) + '<span class="grow">' + esc(p.n) + ' <span class="note">' + esc(posOf(p)) + "</span>" + injTag(p) + (locked ? ' <span class="pill warn">Dec 15</span>' : "") + '</span><b class="sal">' + money(H.salary(p, 0)) + '</b><span class="thru">' + sname(H.lastYear(p)).slice(2) + "</span></button>";
-    }).join("") + "</details>" +
-      '<div class="orgx">' + '<details class="org"><summary>Draft picks</summary>' + pks.map(function (pk) {
-        return '<button type="button" draggable="true" class="org-row" data-pick="k:' + esc(pk.id) + '" data-side="' + k + '">' + logo(pk.from, 18) + '<span class="grow">' + esc(H.pickName(pk)) + '</span><span class="note">slot ' + f1(H.pickInfo(pk).avg) + "</span></button>";
-      }).join("") + frozen.map(function (pk) { return '<div class="org-row locked" title="Frozen: the team finished a season over the second apron">' + logo(pk.from, 18) + '<span class="grow">' + esc(H.pickName(pk)) + ' <span class="pill warn">Frozen</span></span></div>'; }).join("") + "</details>" +
-      (function () {
-        // pick swaps this team can offer: years it still owns its own first, with nothing already attached
-        var yrs = [];
-        for (var y = 2027; y <= 2032; y++) { var own = H.W.picks.find(function (x) { return x.id === y + "-1-" + code; }); if (own && own.owner === code && !own.prot && !own.group && !own.locked && !own.frozen && !on["s:" + y + "-1-" + code] && !H.W.swaps.some(function (x) { return x.y === y && x.r === 1 && (x.from === code || x.holder === code); })) yrs.push(y); }
-        return yrs.length ? '<details class="org"><summary>Pick swaps</summary><p class="note">Give a team the right to take your first instead of its own that year, if yours lands higher. It has to own its own pick that year too.</p>' + yrs.map(function (y) {
-          return '<button type="button" draggable="true" class="org-row" data-pick="s:' + y + "-1-" + code + '" data-side="' + k + '">' + logo(code, 18) + '<span class="grow">' + y + ' 1st-round swap</span><span class="note">slot ' + f1(H.pickInfo(H.W.picks.find(function (x) { return x.id === y + "-1-" + code; })).avg) + "</span></button>";
-        }).join("") + "</details>" : "";
-      })() +
-      '<details class="org"><summary>Cash and exceptions</summary><div class="cashrow"><input type="number" min="0.1" max="' + (CBA.cashLimit(0) / 1e6).toFixed(1) + '" step="0.5" placeholder="$M" data-cashamt="' + k + '"><button class="btn" data-addcash="' + k + '">Add cash</button></div>' +
-      (tpes.length ? '<p class="note">Trade exceptions (used automatically when they help):</p><ul class="tpes">' + tpes.map(function (x) { return "<li>" + money(x.amt) + " · " + esc(x.from) + ' <span class="note">expires ' + esc(x.exp) + "</span></li>"; }).join("") + "</ul>" : '<p class="note">No trade exceptions.</p>') + "</details></div>";
+      return '<button type="button" draggable="true" class="org-row tb-row' + (locked ? " locked" : "") + '" data-pick="p:' + esc(p.id) + '" data-side="' + k + '" data-name="' + esc(p.n.toLowerCase()) + '"' + (locked ? ' title="Signed this offseason: can\'t be traded until Dec. 15"' : "") + ">" + face(p, 24) + '<span class="grow"><b class="tb-pn">' + esc(p.n) + "</b>" + injTag(p) + (locked ? ' <span class="pill warn">Dec 15</span>' : "") + '<small>' + esc(posOf(p)) + ", " + p.age + '<span class="tb-thm"> · thru ' + sname(H.lastYear(p)).slice(2) + "</span></small></span>" + '<b class="sal">' + money(H.salary(p, 0)) + "</b>" + tv(H.tradeValue(p)) + '<span class="thru">' + sname(H.lastYear(p)).slice(2) + "</span>" + plus + "</button>";
+    }).join(""));
+    html += pane("k", '<div class="tb-rh pk"><span>Pick</span><span>Slot</span><span>Value</span><span></span></div>' + (pks.length ? pks.map(function (pk) {
+      return '<button type="button" draggable="true" class="org-row tb-row pk" data-pick="k:' + esc(pk.id) + '" data-side="' + k + '">' + logo(pk.from, 22) + '<span class="grow"><b class="tb-pn">' + esc(H.pickName(pk)) + "</b>" + (pk.note ? '<small class="tb-note" title="' + esc(pk.note) + '">' + esc(pk.note) + "</small>" : "") + '</span><span class="thru">' + f1(H.pickInfo(pk).avg) + "</span>" + tv(pv(pk)) + plus + "</button>";
+    }).join("") : '<p class="note">No tradable picks left.</p>') + frozen.map(function (pk) { return '<div class="org-row tb-row pk locked" title="Frozen: the team finished a season over the second apron">' + logo(pk.from, 22) + '<span class="grow">' + esc(H.pickName(pk)) + ' <span class="pill warn">Frozen</span></span></div>'; }).join("") + '<p class="note tb-pnote">A median first is worth about ' + money(H.medianFirst()) + ". Protect a first after adding it.</p>");
+    if (yrs.length) html += pane("s", '<p class="note">Give a team the right to take your first instead of its own that year, if yours lands higher. It has to own its own pick that year too.</p>' + yrs.map(function (y) {
+      return '<button type="button" draggable="true" class="org-row tb-row pk" data-pick="s:' + y + "-1-" + code + '" data-side="' + k + '">' + logo(code, 22) + '<span class="grow"><b class="tb-pn">' + y + ' 1st-round swap</b></span><span class="thru">slot ' + f1(H.pickInfo(H.W.picks.find(function (x) { return x.id === y + "-1-" + code; })).avg) + "</span>" + plus + "</button>";
+    }).join(""));
+    html += pane("c", '<div class="cashrow"><input type="number" min="0.1" max="' + (CBA.cashLimit(0) / 1e6).toFixed(1) + '" step="0.5" placeholder="$M" data-cashamt="' + k + '"><button class="btn" data-addcash="' + k + '">Add cash</button></div><p class="note">Up to ' + money(CBA.cashLimit(0)) + " a season, sent and received.</p>" +
+      (tpes.length ? '<p class="note">Trade exceptions (used automatically when they help):</p><ul class="tpes">' + tpes.map(function (x) { return "<li>" + money(x.amt) + " · " + esc(x.from) + ' <span class="note">expires ' + esc(x.exp) + "</span></li>"; }).join("") + "</ul>" : '<p class="note">No trade exceptions.</p>'));
+    return '<div class="tb-org">' + html + "</div>";
   }
+  // builder tabs (players, picks, swaps, cash) and the phone team tabs switch in place, no re-render
+  view.addEventListener("click", function (e) {
+    var pt = e.target.closest("[data-ptab]"), ms = e.target.closest("[data-mobside]"), jump = e.target.closest("[data-tbjump]");
+    if (!pt && !ms && !jump) return;
+    e.preventDefault(); e.stopPropagation();
+    if (jump) { var card = document.getElementById("tb-card"); if (card) card.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (pt) {
+      var sp = pt.dataset.ptab.split(":"), k = +sp[0], id = sp[1], org = pt.closest(".tb-org");
+      tradeTab[k] = id;
+      org.querySelectorAll("[data-ptab]").forEach(function (b) { b.setAttribute("aria-selected", String(b === pt)); });
+      org.querySelectorAll(".tb-pane").forEach(function (x) { x.hidden = x.dataset.pane !== id; });
+      return;
+    }
+    tradeMob = +ms.dataset.mobside;
+    view.querySelectorAll("[data-mobside]").forEach(function (b) { b.setAttribute("aria-selected", String(b === ms)); });
+    view.querySelectorAll(".tb-col").forEach(function (c) { c.classList.toggle("mobon", +c.dataset.dropside === tradeMob); });
+  }, true);
+  // start from a player: his team fills that slot (or the slot it's already in) and he goes into the deal
+  view.addEventListener("change", function (e) {
+    var f = e.target.closest("[data-tpfind]");
+    if (!f) return;
+    var name = f.value.trim().toLowerCase(), p = H.players().find(function (q) { return q.n.toLowerCase() === name; });
+    if (!p) return;
+    var tr = tradeState(), k = +f.dataset.tpfind, at = tr.sides.indexOf(p.t);
+    if (at >= 0) k = at;
+    else { if (tr.sides[k] && tr.sides[k] !== p.t) tr.assets = tr.assets.filter(function (a) { return a.from !== k; }); tr.sides[k] = p.t; }
+    tradePicking = -1;
+    tr.assets = tr.assets.filter(function (a) { return !(a.kind === "p" && a.id === p.id); });
+    tr.assets.push({ kind: "p", id: p.id, from: k, to: -1 });
+    var empty = tr.sides.indexOf(null);
+    tradeMob = empty >= 0 ? empty : k;
+    location.hash = tradeHash(tr);
+  });
   view.addEventListener("change", function (e) {
     var ps = e.target.closest("select[data-prot]");
     if (!ps) return;
@@ -2072,6 +2139,7 @@
       var sp = setT.dataset.setteam.split(":"), sk = +sp[0];
       if (tr.sides[sk] !== sp[1]) tr.assets = tr.assets.filter(function (a) { return a.from !== sk; });
       tr.sides[sk] = sp[1]; tradePicking = -1;
+      var nx = tr.sides.indexOf(null); tradeMob = nx >= 0 ? nx : sk;
     }
     if (dto) {
       var dp = dto.dataset.destto.split("|"), da = tr.assets.find(function (x) { return x.kind + ":" + x.id === dp[0]; });
@@ -2088,12 +2156,12 @@
     try { e.dataTransfer.setData("text/plain", "trade"); e.dataTransfer.effectAllowed = "move"; } catch (x) { /* old browser */ }
     view.classList.add("dragging");
   });
-  view.addEventListener("dragend", function () { dragging = null; view.classList.remove("dragging"); view.querySelectorAll(".tc.over").forEach(function (x) { x.classList.remove("over"); }); });
+  view.addEventListener("dragend", function () { dragging = null; view.classList.remove("dragging"); view.querySelectorAll(".tc.over,.tb-col.over").forEach(function (x) { x.classList.remove("over"); }); });
   view.addEventListener("dragover", function (e) {
     var col = e.target.closest("[data-dropside]");
     if (!dragging || !col) return;
     e.preventDefault();
-    view.querySelectorAll(".tc.over").forEach(function (x) { if (x !== col) x.classList.remove("over"); });
+    view.querySelectorAll(".tc.over,.tb-col.over").forEach(function (x) { if (x !== col) x.classList.remove("over"); });
     col.classList.add("over");
   });
   view.addEventListener("drop", function (e) {
