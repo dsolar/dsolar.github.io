@@ -71,13 +71,7 @@
   // ---------- one game ----------
   function pois(l, k) { var f = 1; for (var i = 2; i <= k; i++) f *= i; return Math.exp(-l) * Math.pow(l, k) / f; }
   // home margin in goals -> chance the home team wins (in regulation, or in overtime and the shootout)
-  function homeWin(margin) {
-    var P = H.params, lh = Math.max(0.4, P.regGoals + margin / 2), la = Math.max(0.4, P.regGoals - margin / 2);
-    var ph = [], pa = [], i, j, w = 0, t = 0;
-    for (i = 0; i < 15; i++) { ph.push(pois(lh, i)); pa.push(pois(la, i)); }
-    for (i = 0; i < 15; i++) { t += ph[i] * pa[i]; for (j = 0; j < i; j++) w += ph[i] * pa[j]; }
-    return w + t / (1 + Math.exp(-margin * 0.55));
-  }
+  function homeWin(margin) { return window.NHLLines.homeWin(H.params, margin); }
   function winVs(team, opp, home) { var m = team.rating - opp.rating + (home ? 1 : -1) * H.params.homeEdge; return homeWin(m); }
 
   // ---------- routing ----------
@@ -146,37 +140,65 @@
   function smG(x) { var r = Math.round(x * 100) / 100; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2); }
   function smOdds(p) { p = Math.min(0.995, Math.max(0.005, p)); var o = p >= 0.5 ? -100 * p / (1 - p) : 100 * (1 - p) / p; o = Math.round(o / 5) * 5; return (o > 0 ? "+" : "") + o; }
   function smImp(o) { return o < 0 ? -o / (-o + 100) : 100 / (o + 100); }
-  function smInjOut(t) { var raw = window.Tonight && Tonight.raw ? Tonight.raw() : null, rows = raw && raw.data && raw.data.inj && raw.data.inj[t.name] ? raw.data.inj[t.name].rows : [], out = {}; rows.forEach(function (r) { if (/^out|injured reserve/i.test(r.st)) out[String(r.n).toLowerCase()] = true; }); return out; }
+  function smInjOut(t) { var raw = window.Tonight && Tonight.raw ? Tonight.raw() : null; return window.NHLLines.injOut(raw && raw.data, t.name); }
   // a team's goalies, best first; the goalie mix behind its rating (share of starts); who starts by default
-  function smGoalies(t) {
-    var inj = smInjOut(t), share = {};
-    (t.goalies || []).forEach(function (x) { share[x[0]] = x[1]; });
-    var list = H.players.filter(function (p) { return p.team === t.abbr && p.grp === "G"; }).sort(function (a, b) { return (b.gaa60 || 0) - (a.gaa60 || 0); });
-    var mix = list.reduce(function (m, p) { return m + (share[p.id] || 0) * (p.gaa60 || 0); }, 0);
-    var healthy = list.filter(function (p) { return !inj[p.name.toLowerCase()]; });
-    // hockey teams split the net, so full strength is the healthy No. 1 (most of the starts): he counts 0, his backup
-    // costs the gap (a backup who's played less doesn't take over as "best" on a hot few weeks)
-    var byShare = function (a, b) { return (share[b.id] || 0) - (share[a.id] || 0); };
-    var best = list.slice().sort(byShare)[0], starter = healthy.slice().sort(byShare)[0] || best;
-    return { list: list, share: share, mix: mix, best: best, dflt: starter, inj: inj };
-  }
+  function smGoalies(t) { return window.NHLLines.goalies(H, t, smInjOut(t)); }
   // key skaters: what each is worth a game in goals, from his goals above replacement over the team's games so far, at a
   // bit under half (the fill-in is better than replacement level, and lines spread the minutes). McDavid comes out near
   // a third of a goal, about the 30 to 40 cents books move when a superstar sits; a solid top-six player 0.1 to 0.15.
   var SK_K = 0.45, SK_NOTE = 0.12;
-  function smSkaters(t) {
-    var tg = Math.max(10, (t.rec && t.rec.gamesPlayed) || 10);
-    return H.players.filter(function (p) { return p.team === t.abbr && p.grp !== "G" && p.gar > 0; })
-      .map(function (p) { return { p: p, v: SK_K * p.gar / tg }; }).filter(function (x) { return x.v >= 0.06; })
-      .sort(function (a, b) { return b.v - a.v; }).slice(0, 6);
-  }
+  function smSkaters(t) { return window.NHLLines.skaters(H, t); }
   function smSkOut(code, G, p, st) { var o = st.k[code]; return o && p.id in o ? !!o[p.id] : !!G.inj[p.name.toLowerCase()]; }
   function smLine(code, st) {
     var t = TEAMS[code], G = smGoalies(t), gid = st.g[code] && G.list.some(function (p) { return String(p.id) === String(st.g[code]); }) ? st.g[code] : G.dflt && G.dflt.id;
     var sel = G.list.filter(function (p) { return String(p.id) === String(gid); })[0], bv = G.best ? G.best.gaa60 || 0 : 0;
-    var model = t.rating - G.mix + bv, rating = st.r[code] != null ? st.r[code] : model, gk = sel && G.best && String(sel.id) !== String(G.best.id) ? Math.min(0, (sel.gaa60 || 0) - bv) : 0, adj = st.adj[code] || 0;
+    var model = t.rating - G.mix + bv, rating = st.r[code] != null ? st.r[code] : model, gk = window.NHLLines.goalieCost(G, sel), adj = st.adj[code] || 0;
     var sk = smSkaters(t), skOut = sk.filter(function (x) { return smSkOut(code, G, x.p, st); }), oth = -skOut.reduce(function (s2, x) { return s2 + x.v; }, 0);
     return { code: code, t: t, G: G, gid: gid, sel: sel, bv: bv, model: model, rating: rating, mine: st.r[code] != null, gk: gk, sk: sk, skOut: skOut, oth: oth, adj: adj, total: rating + gk + oth + adj };
+  }
+  // ---- track record: the hub's price before each game (tools/nhl_lines_log.js, the same math as this page with the
+  // injury report as it stood), graded against the market's moneyline (hold taken out) and the result; plus your own
+  // prices, saved in this browser when you open a game
+  var LMT = null, lmtWait = null, LM_MYLOG = "nhl.lines.log";
+  function lmLoadTrack() { if (!lmtWait) lmtWait = fetch("data/lines_log.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { LMT = j || {}; }); return lmtWait; }
+  function lmMyLog() { var v = null; try { v = JSON.parse(localStorage.getItem(LM_MYLOG) || "null"); } catch (e) { v = null; } return v || {}; }
+  function lmLogMine(g, ph) { if (!g || g.st !== "pre") return; var L = lmMyLog(), cur = L[g.id]; if (cur && Math.abs(cur.ph - ph) < 0.002) return; L[g.id] = { ph: Math.round(ph * 1000) / 1000, at: Date.now() }; try { localStorage.setItem(LM_MYLOG, JSON.stringify(L)); } catch (e) { /* private mode */ } }
+  // grade win chances: average gap to the market, Brier score (lower is better) against the market's, the record and
+  // profit (in units at the market's price) when the price differed from the market by `edge` or more, winners picked
+  function lmGrade(rows, key, edge) {
+    var n = rows.length, gap = 0, br = 0, mbr = 0, w = 0, l = 0, u = 0, su = 0;
+    rows.forEach(function (x) {
+      var p = x[key], y = x.win ? 1 : 0, d = p - x.mp; gap += Math.abs(d); br += (p - y) * (p - y); mbr += (x.mp - y) * (x.mp - y);
+      if ((p >= 0.5) === (y === 1)) su++;
+      if (Math.abs(d) >= edge) { var home = d > 0, o = home ? x.ml[0] : x.ml[1], won = home ? y === 1 : y === 0; if (won) { w++; u += o > 0 ? o / 100 : 100 / -o; } else { l++; u -= 1; } }
+    });
+    return { n: n, gap: n ? gap / n : 0, br: n ? br / n : 0, mbr: n ? mbr / n : 0, w: w, l: l, u: u, su: su };
+  }
+  function lmTrackPanel() {
+    if (!LMT) { lmLoadTrack().then(function () { if (state.route === "lines") render(); }); return ""; }
+    var imp = function (o) { return o < 0 ? -o / (-o + 100) : 100 / (o + 100); }, mine = lmMyLog(), hub = [], my = [];
+    Object.keys(LMT).forEach(function (id) {
+      var e = LMT[id]; if (e.hs == null || !e.ml) return;
+      var ih = imp(e.ml[0]), ia = imp(e.ml[1]), row = { d: e.d, hub: e.ph, mp: ih / (ih + ia), ml: e.ml, win: e.hs > e.as };
+      hub.push(row); if (mine[id]) my.push(Object.assign({ mine: mine[id].ph }, row));
+    });
+    var tile = function (v, l, good) { return '<div class="tr-t' + (good === true ? " good" : good === false ? " bad" : "") + '"><b>' + v + "</b><small>" + l + "</small></div>"; };
+    var un = function (u) { return (u >= 0 ? "+" : "−") + Math.abs(u).toFixed(1) + "u"; };
+    var h = '<details class="panel sm-track"><summary><h3 style="display:inline">Track record <small>' + hub.length + " games graded</small></h3></summary>";
+    if (!hub.length) h += '<p class="note">The hub started logging its price before every game on Dec. 7, 2026, so the first grades land after tonight\'s games finish.</p>';
+    else {
+      var A = lmGrade(hub, "hub", 0), E = lmGrade(hub, "hub", 0.05);
+      h += '<p class="tr-h">The hub\'s price, before puck drop</p><div class="tr-tiles">' + tile((A.gap * 100).toFixed(1), "points of win chance from the market, on average") +
+        tile(A.br.toFixed(3) + " <i>vs " + A.mbr.toFixed(3) + "</i>", "Brier score, hub vs. the market (lower is better)", A.br <= A.mbr) +
+        tile(E.w + "-" + E.l + " · " + un(E.u), "betting the hub\'s side when it was 5+ points off the market, at the market\'s price", E.w + E.l ? E.u >= 0 : null) +
+        tile(Math.round(A.su / A.n * 100) + "%", "picked the winner") + "</div>";
+      var days = {}; hub.forEach(function (x) { (days[x.d] = days[x.d] || []).push(x); });
+      h += '<div class="scroll"><table class="t sm-bt"><thead><tr><th class="l">Day</th><th class="r">Games</th><th class="r">From market</th><th class="r">Hub Brier</th><th class="r">Market Brier</th><th class="r">Picked</th></tr></thead><tbody>' + Object.keys(days).sort().reverse().slice(0, 14).map(function (d) { var G = lmGrade(days[d], "hub", 0); return '<tr><td class="l">' + new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + '</td><td class="r">' + G.n + '</td><td class="r">' + (G.gap * 100).toFixed(1) + '</td><td class="r' + (G.br < G.mbr ? " pos" : "") + '">' + G.br.toFixed(3) + '</td><td class="r">' + G.mbr.toFixed(3) + '</td><td class="r">' + G.su + "/" + G.n + "</td></tr>"; }).join("") + "</tbody></table></div>";
+    }
+    if (my.length) { var M = lmGrade(my, "mine", 0.05); h += '<p class="tr-h">Your prices</p><div class="tr-tiles">' + tile(M.n, "games you priced") + tile((M.gap * 100).toFixed(1), "points from the market") + tile(M.br.toFixed(3) + " <i>vs " + M.mbr.toFixed(3) + "</i>", "Brier score, you vs. the market", M.br <= M.mbr) + tile(M.w + "-" + M.l + " · " + un(M.u), "betting your side when 5+ points off the market", M.w + M.l ? M.u >= 0 : null) + "</div>"; }
+    else h += '<p class="note">Your prices: open any upcoming game here and the line you make is saved in this browser and graded once it\'s played.</p>';
+    h += '<p class="note">The market\'s chance is its moneyline with the hold taken out. A Brier score is the average squared miss on the win chance; matching the market\'s is hard, beating it is rare.</p></details>';
+    return h;
   }
   function smHome(c, st) { return st.hh[c] != null ? st.hh[c] : H.params.homeEdge; }
   function smGames() {
@@ -215,6 +237,7 @@
     var a = TEAMS[q.a] ? q.a : first ? first.a : "BOS", h = TEAMS[q.h] ? q.h : first ? first.h : "TOR";
     var g0 = upcoming.find(function (g) { return g.a === a && g.h === h; }) || null, neutral = q.n != null ? q.n === "1" : !!(g0 && g0.neutral);
     var A = smLine(a, st), Hh = smLine(h, st), HE = smEdge(a, h, neutral, st, g0, all), m = Hh.total - A.total + HE.total, pr = smPrice(a, h, m);
+    if (g0) lmLogMine(g0, pr.ph);
     var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game. Tap a team to change it.</p>';
     var tside = function (code, k, L) {
       var t = TEAMS[code];
@@ -260,6 +283,7 @@
         return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 5 ? " hot" : "") + '" data-smgo="' + g.a + "|" + g.h + '"><span class="sm-gk">' + esc(smKick(g)) + '</span><span class="sm-gt">' + logo(TEAMS[g.a], 22) + "<b>" + esc(g.a) + "</b><i>at</i>" + logo(TEAMS[g.h], 22) + "<b>" + esc(g.h) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (g.mlH != null ? esc(g.h) + " " + (g.mlH > 0 ? "+" : "") + g.mlH : "—") + "</span><span><small>Yours</small><b>" + esc(g.h) + " " + smOdds(p2.ph) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : (d > 0 ? g.h : g.a) + " +" + Math.abs(d) + "%") + "</span></span>" + (gn ? '<span class="sm-gq sm-outs">' + gn + "</span>" : "") + "</button>";
       }).join("") + '</div>';
     }
+    html += lmTrackPanel();
     var board = codes.map(function (c) { return smLine(c, st); }).sort(function (x, y) { return y.model - x.model; });
     var bmax = Math.max.apply(null, board.map(function (L) { return Math.abs(L.model); })) || 1;
     html += '<details class="panel sm-board"><summary><h3 style="display:inline">Your board <small>all 32 teams by hub rating, goals a game</small></h3></summary><div class="scroll"><table class="t sm-bt"><thead><tr><th class="r">#</th><th class="l">Team</th><th class="l">Hub rating</th><th class="l">Goalie tonight</th><th class="l">Notable out</th><th class="r">Tonight</th><th class="r">Home</th></tr></thead><tbody>' + board.map(function (L, i) {

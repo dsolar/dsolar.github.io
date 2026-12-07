@@ -12,6 +12,8 @@ on:
     paths:
       - tools/tonight_pull.py
       - tools/nba_lines_log.mjs
+      - tools/nhl_lines_log.js
+      - nhl/lines.js
       - .github/workflows/tonight.yml
   workflow_dispatch:
 
@@ -40,9 +42,11 @@ jobs:
         run: python3 tools/tonight_pull.py
       - name: Log the NBA Line maker's line before each game, and finals after
         run: node tools/nba_lines_log.mjs || echo "line log skipped"
+      - name: Log the NHL Line maker's price before each game, and finals after
+        run: node tools/nhl_lines_log.js || echo "nhl line log skipped"
       - name: Commit it
         run: |
-          git add nba/data/tonight.json nhl/data/tonight.json nba/data/lines_log.json 2>/dev/null || true
+          git add nba/data/tonight.json nhl/data/tonight.json nba/data/lines_log.json nhl/data/lines_log.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git commit -m "Update tonight's NBA and NHL games"
           for i in 1 2 3 4 5; do (git pull --rebase -X theirs -q || { git rebase --abort; false; }) && git push && break; [ $i = 5 ] && exit 1; sleep $((i * 8)); done

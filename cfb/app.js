@@ -789,6 +789,39 @@ function smBook(aa, ha, m, sd) {
 const smExact = (aa, ha, m) => { const r = Math.round(m * 10) / 10; return r === 0 ? "Pick'em" : (r > 0 ? ha : aa) + " −" + Math.abs(r).toFixed(1); };
 const smMkt = (aa, ha, m) => { const r = Math.round(m * 2) / 2; return r === 0 ? "Pick'em" : (r > 0 ? ha : aa) + " −" + Math.abs(r).toFixed(1).replace(/\.0$/, ""); };
 function smMargin(a, h, neutral, st) { return smLine(h, st).total - smLine(a, st).total + (neutral ? 0 : smHome(h, st)); }
+// ---- track record: the hub logs its line before every game (tools/cfb_extras.py, data/extras.json lines), graded
+// here against the closing line and the final; plus your own lines, saved in this browser when you open a game
+const LM_MYLOG = "cfb.lines.log";
+const lmMyLog = () => read(LM_MYLOG, {}) || {};
+function lmLogMine(g, m) { if (!g || g.state !== "pre") return; const L = lmMyLog(), cur = L[g.id]; if (cur && Math.abs(cur.m - m) < 0.05) return; L[g.id] = { m: Math.round(m * 10) / 10, at: Date.now() }; save(LM_MYLOG, L); }
+function lmGrade(rows, key, edge) {
+  let n = rows.length, gap = 0, miss = 0, mk = 0, w = 0, l = 0, p = 0, su = 0, suN = 0;
+  rows.forEach(x => { const v = x[key], d = v - x.mk, cov = x.res - x.mk; gap += Math.abs(d); miss += Math.abs(v - x.res); mk += Math.abs(x.mk - x.res);
+    if (Math.abs(d) >= edge && d !== 0) { if (cov === 0) p++; else if ((cov > 0) === (d > 0)) w++; else l++; }
+    if (x.res && v) { suN++; if ((v > 0) === (x.res > 0)) su++; } });
+  return { n, gap: n ? gap / n : 0, miss: n ? miss / n : 0, mkMiss: n ? mk / n : 0, w, l, p, su, suN };
+}
+function lmTrackPanel() {
+  const G = X && X.lines && X.lines.games ? X.lines.games : {}, mine = lmMyLog(), hub = [], my = [];
+  Object.keys(G).forEach(id => { const e = G[id]; if (!e.final || e.close == null || !fin(e.spread)) return;
+    const row = { d: e.day, hub: e.spread, mk: e.close, res: e.final[0] - e.final[1] }; hub.push(row);
+    if (mine[id]) my.push(Object.assign({ mine: mine[id].m }, row)); });
+  if (!hub.length) return "";
+  const pc = (w, l) => w + l ? Math.round(w / (w + l) * 100) + "%" : "—";
+  const tile = (v, l, good) => '<div class="tr-t' + (good === true ? " good" : good === false ? " bad" : "") + '"><b>' + v + "</b><small>" + l + "</small></div>";
+  const A = lmGrade(hub, "hub", 0), E = lmGrade(hub, "hub", 3);
+  let h = '<details class="panel sm-track"><summary><h3 style="display:inline">Track record <small>' + hub.length + " games graded</small></h3></summary>";
+  h += '<p class="tr-h">The hub\'s line, logged before kickoff</p><div class="tr-tiles">' + tile(A.gap.toFixed(1), "points from the closing line, on average") +
+    tile(A.miss.toFixed(1) + " <i>vs " + A.mkMiss.toFixed(1) + "</i>", "average miss on the final margin: hub vs. the close", A.miss <= A.mkMiss) +
+    tile(E.w + "-" + E.l + (E.p ? "-" + E.p : ""), "against the closing spread when the hub was 3+ points off it (" + pc(E.w, E.l) + ")", E.w + E.l ? E.w / (E.w + E.l) >= 0.524 : null) +
+    tile(pc(A.su, A.suN - A.su), "picked the winner straight up") + "</div>";
+  const wk = {}; hub.forEach(x => { const d = new Date(x.d + "T12:00:00Z"), k = new Date(d.getTime() - ((d.getUTCDay() + 5) % 7) * 864e5).toISOString().slice(0, 10); (wk[k] = wk[k] || []).push(x); });
+  h += '<div class="scroll"><table class="t sm-bt"><thead><tr><th class="l">Week of</th><th class="r">Games</th><th class="r">From close</th><th class="r">Hub miss</th><th class="r">Close miss</th><th class="r">ATS</th></tr></thead><tbody>' + Object.keys(wk).sort().reverse().map(k => { const g = lmGrade(wk[k], "hub", 0); return '<tr><td class="l">' + dLabel(k) + '</td><td class="r">' + g.n + '</td><td class="r">' + g.gap.toFixed(1) + '</td><td class="r' + (g.miss < g.mkMiss ? " pos" : "") + '">' + g.miss.toFixed(1) + '</td><td class="r">' + g.mkMiss.toFixed(1) + '</td><td class="r">' + g.w + "-" + g.l + (g.p ? "-" + g.p : "") + "</td></tr>"; }).join("") + "</tbody></table></div>";
+  if (my.length) { const M = lmGrade(my, "mine", 1.5); h += '<p class="tr-h">Your lines</p><div class="tr-tiles">' + tile(M.n, "games you made a line for") + tile(M.gap.toFixed(1), "points from the closing line") + tile(M.miss.toFixed(1) + " <i>vs " + M.mkMiss.toFixed(1) + "</i>", "average miss: you vs. the close", M.miss <= M.mkMiss) + tile(M.w + "-" + M.l + (M.p ? "-" + M.p : ""), "against the spread when 1.5+ off (" + pc(M.w, M.l) + ")", M.w + M.l ? M.w / (M.w + M.l) >= 0.524 : null) + "</div>"; }
+  else h += '<p class="note">Your lines: open any upcoming game here and the line you make is saved in this browser and graded once it\'s played.</p>';
+  h += '<p class="note">These are the hub\'s own lines, logged before kickoff since ' + esc(X.record && X.record.since ? dLabel(X.record.since) : "mid-November") + ', without your quarterback or opt-out changes. Beating 52.4% against the spread is what it takes to profit at -110.</p></details>';
+  return h;
+}
 function lines(q) {
   const st = smState(), slate = D.games.filter(g => g.state === "pre" && byId[g.home] && byId[g.away]).sort((x, y) => (x.at || x.day).localeCompare(y.at || y.day));
   const g0 = slate.find(g => g.market) || slate[0];
@@ -798,6 +831,7 @@ function lines(q) {
   const mTot = real && real.market && fin(real.market.total) ? +real.market.total : null, hubL = M.line(h, a, neutral, X);
   const tot = Math.min(90, Math.max(30, +q.get("t") || mTot || (hubL ? hubL.total : TOT_AVG()))), sd = smSd(tot);
   const ta = team(a), th = team(h), bk = smBook(ta.abbr, th.abbr, m, sd), ph = smP(m, sd);
+  if (real) lmLogMine(real, m);
   const mk = real && real.market && fin(real.market.spread) ? real.market.spread : null;
   let html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game. Tap a team to change it.' + (P ? "" : " Loading rosters…") + "</p>";
   const tside = (t, k, L) => '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + esc(t.id) + '" style="--tc:' + esc(t.color || "#33415c") + '">' + logo(t, "logo sm-lg") + '<span class="sm-wm" aria-hidden="true">' + logo(t, "logo") + "</span>" +
@@ -833,6 +867,7 @@ function lines(q) {
     const ga = team(g.away), gh = team(g.home), mm = smMargin(g.away, g.home, g.neutral, st), mk2 = g.market && fin(g.market.spread) ? g.market.spread : null, d = mk2 != null ? Math.round((mm - mk2) * 10) / 10 : null, on = g.away === a && g.home === h;
     return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 3 ? " hot" : "") + '" data-smgo="' + esc(g.away) + "|" + esc(g.home) + '"><span class="sm-gk">' + esc(g.note || (g.post ? "Bowl" : "Week " + g.week)) + " · " + esc(kick(g)) + '</span><span class="sm-gt">' + logo(ga) + "<b>" + esc(ga.abbr) + "</b><i>" + (g.neutral ? "vs" : "at") + "</i>" + logo(gh) + "<b>" + esc(gh.abbr) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (mk2 != null ? esc(smMkt(ga.abbr, gh.abbr, mk2)) : "—") + "</span><span><small>Yours</small><b>" + esc(smExact(ga.abbr, gh.abbr, mm)) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : esc(d > 0 ? gh.abbr : ga.abbr) + " +" + Math.abs(d).toFixed(1)) + "</span></span></button>";
   }).join("") + "</div>" + (lined.length && slate.length > lined.length ? '<p class="tbtns"><button type="button" class="btn" data-small>' + (smAll ? "Only games with a line" : "Show all " + slate.length + " games") + "</button></p>" : "");
+  html += lmTrackPanel();
   const board = D.teams.map(t => ({ t, L: smLine(t.id, st) })).sort((x, y) => y.L.model - x.L.model);
   html += '<details class="panel sm-board"><summary><h3 style="display:inline">Your board <small>every FBS team by hub power</small></h3></summary><div class="scroll"><table class="t"><thead><tr><th>#</th><th class=l>Team</th><th>Hub power</th><th>QB</th><th>Today</th><th>Home field</th></tr></thead><tbody>' + board.map((x, i) => '<tr><td>' + (i + 1) + '</td><td class="tm">' + logo(x.t) + '<span class="nm">' + esc(x.t.short) + "</span></td><td><b>" + sg(x.L.model) + "</b>" + (x.L.mine ? ' <small class="note">(' + sg(x.L.rating) + ")</small>" : "") + "</td><td>" + (x.L.sel ? esc(x.L.sel.p.name) + (Math.abs(x.L.qbAdj) >= 0.05 ? ' <span class="neg">' + sg(x.L.qbAdj) + "</span>" : "") : "—") + "</td><td>" + sg(x.L.total) + "</td><td>" + smHome(x.t.id, st).toFixed(1) + "</td></tr>").join("") + '</tbody></table></div><p class="tbtns"><button type="button" class="btn" data-smclear>Reset everything to the hub</button></p></details>';
   html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">Team rating is the hub\'s power number: points better than an average FBS team on a neutral field, the same one behind the hub\'s lines. It already reflects the quarterback who has been playing, so the QB list moves the line only when you pick someone other than the starter (the one with the most attempts). Each QB\'s value is his EPA a play this season from CollegeFootballData, pulled toward a prior for his class over his first ' + QB_REG + " plays, at " + QB_K + " points a play of EPA; the starter is 0 and the others show the drop-off. NFL prospects are each team\'s players on the site\'s Big Board (quarterbacks aside), worth 2 points for a top-10 prospect, 1.5 for a first-rounder, 1 for a second-rounder and less after that; uncheck anyone opting out of a bowl. Home field is " + (X.hfa ?? 2.5) + " points unless you change it; bowls and title games default to neutral. The book line rounds to the nearest half point and prices the leftover with the spread of outcomes plus a typical hold. Results run about " + smSD() + " points either side of the line at an average total, wider for higher totals; the total starts at the market\'s, or the hub\'s when there isn\'t one.</p></details>";
