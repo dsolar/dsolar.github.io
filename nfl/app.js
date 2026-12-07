@@ -96,7 +96,7 @@
   // Four sections, as in the NBA Hub; grouped pages get a sub-tab row, and a section tab returns to the page last used in it
   var GROUP = { week: "games", game: "games", spreads: "games", standings: "standings", power: "standings", teams: "teams", team: "teams", offseason: "teams", cap: "teams", league: "teams", players: "players", ngs: "players", adv: "players", contracts: "players", fa: "fa", trade: "trades" };
   var SUBS = {
-    games: [["week", "This week"], ["spreads", "Spread maker"]],
+    games: [["week", "This week"], ["spreads", "Line maker"]],
     standings: [["standings", "Standings"], ["power", "Power rankings"]],
     teams: [["teams", "Teams"], ["offseason", "Offseason"], ["cap", "League cap"]],
     players: [["players", "Players"], ["ngs", "Next Gen Stats"], ["adv", "Advanced"], ["contracts", "Contracts"]],
@@ -780,7 +780,7 @@
   function scoreTxt(z) { var v = Math.max(1, Math.min(99, Math.round(50 + 15 * z))); return '<span class="rscore ' + chipCls(v) + '" title="Projected rookie-season rating">' + v + "</span>"; }
 
 
-  // ---------- spread maker: make your own line for any game ----------
+  // ---------- line maker: make your own line for any game ----------
   // Each team's strength in points against an average team on a neutral field (the hub's market rating), plus home
   // field, plus the quarterback who starts. The rating is fit to every spread this season, so it already carries the
   // quarterbacks who played, in the share of snaps each one took; swapping who starts moves the line by the gap
@@ -824,7 +824,7 @@
     var starter = (healthy.length ? healthy : list)[0];
     return { list: list, base: base, dflt: dflt, starter: starter };
   }
-  // the spread maker's ratings count recent weeks more (S.ratings with tau 4), so the quarterback mix behind them is
+  // the line maker's ratings count recent weeks more (S.ratings with tau 4), so the quarterback mix behind them is
   // weighed the same way, week by week: each quarterback's share of his team's passes and runs that week (weeks.json),
   // and whoever starts now for weeks not played yet (those lines are in the fit too)
   var SPR_R = null, SPR_BASE = {};
@@ -947,7 +947,7 @@
   var smPick = null, smAllGames = false;
   function curPair() { var t = view.querySelectorAll(".sm-team"); return { a: state.q.a || (t[0] && t[0].dataset.code), h: state.q.h || (t[1] && t[1].dataset.code) }; }
   function spreadsPage() {
-    if (!WEEKS) { view.innerHTML = '<p class="loading">Loading the spread maker…</p>'; fetch("data/weeks.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { WEEKS = j || { cols: [], p: {} }; SPR_BASE = {}; if (state.route === "spreads") render(); }); return; }
+    if (!WEEKS) { view.innerHTML = '<p class="loading">Loading the line maker…</p>'; fetch("data/weeks.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { WEEKS = j || { cols: [], p: {} }; SPR_BASE = {}; if (state.route === "spreads") render(); }); return; }
     var st = sprState(), codes = Object.keys(SIM.teams).sort(function (x, y) { return team(x).name.localeCompare(team(y).name); });
     // upcoming games only: a game already played is in the ratings (its line and its score), so it can't be a fair test
     var upcoming = regGames().filter(function (g) { return g[5] == null; }).sort(function (x, y) { return x[1] - y[1] || (x[2] < y[2] ? -1 : 1); });
@@ -957,7 +957,7 @@
     var sched = upcoming.find(function (g) { return g[3] === a && g[4] === h; }), neutral = q.n != null ? q.n === "1" : !!(sched && sched[8]);
     var HE = homeEdge(a, h, neutral, st, sched || null), m = sprMargin(a, h, neutral, st, sched || null), wp = S.winProb(m), mkt = sched && sched[7] != null ? sched[7] : null;
     var A = teamLine(a, st), Hh = teamLine(h, st), V = qbValues();
-    var html = '<h2 class="sec">Spread maker</h2><p class="lede">Your own line for any game: each team\'s rating, who starts at quarterback and anything else you want to add. Tap a team to change it.</p>';
+    var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game: each team\'s rating, who starts at quarterback and anything else you want to add. Tap a team to change it.</p>';
     // ---- the matchup header
     var tside = function (code, k, L) {
       var rec = SIM.teams[code].rec, qb = W.byId[L.qid];
@@ -986,11 +986,11 @@
       }).join("");
       return '<section class="sm-card" style="--tc:' + esc(team(code).color) + '"><header>' + logo(code, 26) + "<b>" + esc(team(code).name) + '</b><span class="sm-sum">' + signedPts(L.total) + "</span></header>" +
         '<div class="sm-chips"><span>Full strength ' + signedPts(L.rating) + '</span><span class="' + (L.qbAdj >= 0.5 ? "pos" : L.qbAdj <= -0.5 ? "neg" : "") + '">QB ' + signedPts(L.qbAdj) + "</span><span>Yours " + signedPts(L.adj) + "</span></div>" +
-        '<div class="sm-body"><label class="sm-in"><span>Full-strength rating<small>Hub ' + signedPts(L.model) + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + '</small></span><span class="sm-step"><button type="button" data-smstep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + (Math.round(L.rating * 2) / 2) + '" data-smr="' + code + '"><button type="button" data-smstep="' + code + '|0.5" aria-label="Raise">+</button></span></label>' +
+        '<div class="sm-body"><label class="sm-in"><span>Full-strength rating<small>Hub ' + signedPts(L.model) + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + '</small></span><span class="sm-step"><button type="button" data-smstep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + (Math.round(L.rating * 2) / 2).toFixed(1) + '" data-smr="' + code + '"><button type="button" data-smstep="' + code + '|0.5" aria-label="Raise">+</button></span></label>' +
         '<div class="sm-lbl">Starting quarterback<small>points against ' + (L.T.starter ? esc(L.T.starter.n) : "the starter") + ', the best one healthy</small></div>' + (qbs || '<p class="note">No quarterback stats.</p>') +
         (function () { var kp = keyPlayers(code); if (!kp.length) return ""; return '<div class="sm-lbl">Other key players<small>small on purpose: other positions rarely move an NFL line more than a point; uncheck anyone out</small></div>' + kp.map(function (x) { var out = keyOut(code, x.p, st), j = x.p.inj && x.p.inj[0]; return '<label class="sm-qb sm-kp' + (out ? "" : " on") + '"><input type="checkbox" data-smkey="' + code + "|" + x.p.id + '"' + (out ? "" : " checked") + '><span class="grow"><b>' + esc(x.p.n) + "</b>" + (j ? ' <span class="pill ' + (j === "Out" || j === "Doubtful" ? "warn" : "") + '">' + esc(j) + "</span>" : "") + "<small>" + esc(x.g) + '</small></span><span class="sm-qv ' + (out ? "neg" : "") + '">−' + x.v.toFixed(1) + "</span></label>"; }).join(""); })() +
-        '<label class="sm-in"><span>Home field<small>when ' + esc(team(code).short) + " host" + (team(code).short.slice(-1) === "s" ? "" : "s") + " · market this season " + signedPts(marketHfa().t[code]) + (st.hh[code] != null ? ' · <button type="button" class="linkbtn" data-smhreset="' + code + '">reset</button>' : "") + '</small></span><span class="sm-step"><button type="button" data-smhstep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + hfaOf(code, st) + '" data-smhh="' + code + '"><button type="button" data-smhstep="' + code + '|0.5" aria-label="Raise">+</button></span></label>' +
-        '<label class="sm-in"><span>Your adjustment<small>injuries elsewhere, weather, a hunch</small></span><span class="sm-step"><button type="button" data-smastep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + (L.adj || 0) + '" data-smadj="' + code + '"><button type="button" data-smastep="' + code + '|0.5" aria-label="Raise">+</button></span></label></div></section>';
+        '<label class="sm-in"><span>Home field<small>when ' + esc(team(code).short) + " host" + (team(code).short.slice(-1) === "s" ? "" : "s") + " · market this season " + signedPts(marketHfa().t[code]) + (st.hh[code] != null ? ' · <button type="button" class="linkbtn" data-smhreset="' + code + '">reset</button>' : "") + '</small></span><span class="sm-step"><button type="button" data-smhstep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + Number(hfaOf(code, st)).toFixed(1) + '" data-smhh="' + code + '"><button type="button" data-smhstep="' + code + '|0.5" aria-label="Raise">+</button></span></label>' +
+        '<label class="sm-in"><span>Your adjustment<small>injuries elsewhere, weather, a hunch</small></span><span class="sm-step"><button type="button" data-smastep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + Number(L.adj || 0).toFixed(1) + '" data-smadj="' + code + '"><button type="button" data-smastep="' + code + '|0.5" aria-label="Raise">+</button></span></label></div></section>';
     };
     html += '<div class="sm-cards">' + card(a, A) + card(h, Hh) + "</div>";
     // ---- upcoming games

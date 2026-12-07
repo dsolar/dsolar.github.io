@@ -65,5 +65,5 @@ td.trd{white-space:nowrap} td.trd .spark{vertical-align:middle;margin-right:6px}
 @media (max-width:640px){ td.trd .spark{display:none} .rlist b.cfn{min-width:92px;font-size:13px} }
 .panel>p.note{margin:8px 12px 12px}
 
-/* spread maker hero logos */
+/* line maker hero logos */
 .sm-team .sm-lg{width:64px;height:64px;object-fit:contain}

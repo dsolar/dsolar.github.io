@@ -103,7 +103,7 @@
   var subtabs = $("#subtabs");
   var GROUP = { tonight: "tonight", game: "tonight", spreads: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", value: "players", fa: "fa", draft: "draft", picks: "draft" };
   var SUBS = {
-    tonight: [["tonight", "Tonight"], ["spreads", "Spread maker"]],
+    tonight: [["tonight", "Tonight"], ["spreads", "Line maker"]],
     players: [["ratings", "Ratings"], ["rank", "Rankings"], ["track", "Tracking"], ["value", "Contracts"], ["lineups", "Lineups"]],
     draft: [["draft", "Lottery odds", "", "Lottery"], ["picks", "Traded picks", "", "Picks"], ["", "Big Board", "../draft/#nba"], ["", "Mock draft", "../draft/#nba/mock", "Mock"], ["", "More", "../draft/#nba/challenge"]]
   };
@@ -140,7 +140,7 @@
     yoursSlot();
   }
 
-  // ---------- spread maker: your own line for any game ----------
+  // ---------- line maker: your own line for any game ----------
   // Each team's net rating from the hub's player model at full strength (everyone not out for the season), scaled to
   // the market (the model's gaps ran about 25% wide of real spreads), then tonight's absences: take a player out and
   // the rotation is rebuilt around who's left, so his cost counts who takes his minutes. Home court and back-to-backs
@@ -204,7 +204,7 @@
   function smKick(g) { var d = new Date(g.at); return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " · " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); }
   function smCurPair() { var t = view.querySelectorAll(".sm-team"); return { a: state.q.a || (t[0] && t[0].dataset.code), h: state.q.h || (t[1] && t[1].dataset.code) }; }
   function spreadsPage() {
-    if (!window.Tonight || !Tonight.ready()) { view.innerHTML = '<p class="loading">Loading the spread maker…</p>'; if (window.Tonight) Tonight.load().then(function () { if (state.route === "spreads") render(); }); return; }
+    if (!window.Tonight || !Tonight.ready()) { view.innerHTML = '<p class="loading">Loading the line maker…</p>'; if (window.Tonight) Tonight.load().then(function () { if (state.route === "spreads") render(); }); return; }
     var st = smState(), codes = H.codes.slice().sort(function (x, y) { return team(x).name.localeCompare(team(y).name); });
     var all = smGames(), upcoming = all.filter(function (g) { return g.st === "pre"; }).sort(function (x, y) { return x.at < y.at ? -1 : 1; });
     var days = []; upcoming.forEach(function (g) { if (days.indexOf(g.day) < 0) days.push(g.day); });
@@ -212,7 +212,7 @@
     var a = H.teams[q.a] ? q.a : first ? first.a : "BOS", h = H.teams[q.h] ? q.h : first ? first.h : "NYK";
     var g0 = upcoming.find(function (g) { return g.a === a && g.h === h; }) || null, neutral = q.n != null ? q.n === "1" : !!(g0 && g0.neutral);
     var A = smLine(a, st), Hh = smLine(h, st), HE = smEdge(a, h, neutral, st, g0, all), m = Hh.total - A.total + HE.total, wp = Mo.phi(m / SM_SD), mkt = g0 ? g0.mkt : null;
-    var html = '<h2 class="sec">Spread maker</h2><p class="lede">Your own line for any game: each team\'s rating, who sits tonight and anything else you want to add. Tap a team to change it.</p>';
+    var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game: each team\'s rating, who sits tonight and anything else you want to add. Tap a team to change it.</p>';
     var tside = function (code, k) {
       var T = H.teams[code] || {}, rec = (T.w != null ? T.w + "-" + T.l : (H.W.T[code] ? H.W.T[code].w + "-" + H.W.T[code].l : "")), L = k === "a" ? A : Hh;
       return '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + code + '" style="--tc:' + esc(team(code).color) + '">' + logo(code, 64) +
@@ -231,7 +231,7 @@
       return '<button type="button" class="sm-pt' + (c === cur ? " on" : "") + '"' + (c === other ? " disabled" : "") + ' data-smset="' + smPick + ":" + c + '" title="' + esc(team(c).name) + '">' + logo(c, 30) + "<span>" + esc(c) + "</span></button>";
     }).join("") + "</div></div>";
     html += '<p class="sm-math">' + esc(h) + " " + smPts(Hh.total) + " vs " + esc(a) + " " + smPts(A.total) + (neutral ? ", neutral floor" : "") + (HE.total ? ", home court and rest " + smPts(HE.total) : "") + ' = <b class="nw">' + esc(exactTxt(a, h, m)) + "</b></p>";
-    var stepper = function (attr, code, val, label) { return '<span class="sm-step"><button type="button" data-' + attr + '="' + code + '|-0.5" aria-label="Lower ' + label + '">−</button><input type="number" step="0.5" value="' + val + '" data-' + (attr === "smstep" ? "smr" : attr === "smastep" ? "smadj" : "smhh") + '="' + code + '"><button type="button" data-' + attr + '="' + code + '|0.5" aria-label="Raise ' + label + '">+</button></span>'; };
+    var stepper = function (attr, code, val, label) { return '<span class="sm-step"><button type="button" data-' + attr + '="' + code + '|-0.5" aria-label="Lower ' + label + '">−</button><input type="number" step="0.5" value="' + Number(val).toFixed(1) + '" data-' + (attr === "smstep" ? "smr" : attr === "smastep" ? "smadj" : "smhh") + '="' + code + '"><button type="button" data-' + attr + '="' + code + '|0.5" aria-label="Raise ' + label + '">+</button></span>'; };
     var card = function (code, L) {
       var rot = smRotation(code).slice(0, 10).map(function (x) {
         var p = x.p, out = smIsOut(code, p, st), v = smVal(code, p.id);

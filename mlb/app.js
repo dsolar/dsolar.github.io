@@ -144,7 +144,7 @@
     parse();
     var money = state.route === "team" && state.q.view === "money", group = GROUP[state.route] || "standings";
     var moneyHref = href("team/" + (state.route === "team" && state.arg ? state.arg.toUpperCase() : load("team", "BOS")), { view: "money" });
-    var SUBS = { standings: [["standings", "Standings", href("standings", {})], ["spreads", "Spread maker", href("spreads", {})]], teams: [["teams", "Teams", href("teams", {})], ["money", "Contracts", moneyHref]], players: [["statcast", "Statcast", href("statcast", {})], ["luck", "Expected vs. actual", href("luck", {})], ["arsenal", "Pitch arsenals", href("arsenal", {})]], trades: [["value", "Trade value", href("value", {})], ["trade", "Builder", href("trade", {})]] };
+    var SUBS = { standings: [["standings", "Standings", href("standings", {})], ["spreads", "Line maker", href("spreads", {})]], teams: [["teams", "Teams", href("teams", {})], ["money", "Contracts", moneyHref]], players: [["statcast", "Statcast", href("statcast", {})], ["luck", "Expected vs. actual", href("luck", {})], ["arsenal", "Pitch arsenals", href("arsenal", {})]], trades: [["value", "Trade value", href("value", {})], ["trade", "Builder", href("trade", {})]] };
     var cur = money ? "money" : state.route === "team" ? "teams" : state.route, subs = SUBS[group];
     if (subs && (state.route === "value" || state.route === "trade")) save("sub.trades", state.route);
     if (group === "players") save("sub.players", state.route);
@@ -164,7 +164,7 @@
     yoursSlot();
   }
 
-  // ---------- spread maker: your own line for any game ----------
+  // ---------- line maker: your own line for any game ----------
   // Baseball bets on the moneyline and the run line. Each team's strength is its projected run differential a game
   // (the standings' runs scored and allowed, from projected WAR), the starting pitcher moves it by how far he is from
   // his rotation's average, and home field sits on top; the price comes from a normal curve about four runs wide.
@@ -195,7 +195,7 @@
     var a = H.byAbbr[q.a] ? q.a : "NYY", h = H.byAbbr[q.h] ? q.h : "BOS", neutral = q.n === "1";
     var A = smLine(a, st, rows), Hh = smLine(h, st, rows), home = neutral ? 0 : smHome(h, st), m = Hh.total - A.total + home, ph = smPhi(m / SM_SD);
     var fav = ph >= 0.5 ? h : a, pf = Math.max(ph, 1 - ph), hold = 0.0225, rl = smPhi((Math.abs(m) - 1.5) / SM_SD);
-    var html = '<h2 class="sec">Spread maker</h2><p class="lede">Your own line for any matchup: each team\'s projected run differential, who starts on the mound and anything else you want to add, priced as a moneyline and run line. No games until spring, so pick any two teams. Tap a team to change it.</p>';
+    var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any matchup: each team\'s projected run differential, who starts on the mound and anything else you want to add, priced as a moneyline and run line. No games until spring, so pick any two teams. Tap a team to change it.</p>';
     var tside = function (code, k, L) {
       var t = team(code);
       return '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + code + '" style="--tc:' + esc(t.color || "#33415c") + '">' + logo(code, 64) +

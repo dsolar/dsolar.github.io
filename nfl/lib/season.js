@@ -27,7 +27,7 @@
   S.winProb = (spreadHome) => Phi(spreadHome / SD);
 
   // games: [type, week, date, away, home, awayScore, homeScore, spread (home favored +), neutral, divGame]
-  // opts.tau: count recent weeks more, each week back weighing exp(-1/tau) as much (the spread maker uses 4 with a
+  // opts.tau: count recent weeks more, each week back weighing exp(-1/tau) as much (the line maker uses 4 with a
   // lighter pull toward average, 0.15: tested on weeks 6-14, that missed the next week's market lines by 1.90 points on
   // average, against 2.07 for equal weights and the full pull)
   S.decay = (games, tau) => {

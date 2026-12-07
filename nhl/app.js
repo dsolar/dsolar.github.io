@@ -104,7 +104,7 @@
     parse();
     // Three sections, as in the NBA Hub; grouped pages get a sub-tab row, and a section tab returns to the page last used in it
     var r = state.route, GROUP = { tonight: "tonight", game: "tonight", spreads: "tonight", standings: "standings", teams: "teams", team: "teams", contracts: "teams", fa: "teams", draft: "teams", players: "players", stats: "players", edge: "players" };
-    var SUBS = { tonight: [["tonight", "Tonight"], ["spreads", "Spread maker"]], teams: [["teams", "Teams"], ["contracts", "Contracts"], ["fa", "Free agents"], ["draft", "Draft lottery"]], players: [["players", "Player ratings"], ["stats", "Stats"], ["edge", "Edge tracking"], ["", "Fantasy NHL ↗", "../fantasy/nhl/"]] };
+    var SUBS = { tonight: [["tonight", "Tonight"], ["spreads", "Line maker"]], teams: [["teams", "Teams"], ["contracts", "Contracts"], ["fa", "Free agents"], ["draft", "Draft lottery"]], players: [["players", "Player ratings"], ["stats", "Stats"], ["edge", "Edge tracking"], ["", "Fantasy NHL ↗", "../fantasy/nhl/"]] };
     var group = GROUP[r] || "standings", cur = r === "team" ? "teams" : r, subs = SUBS[group];
     if (subs && subs.some(function (x) { return x[0] === cur; })) { try { localStorage.setItem("nhl.sub." + group, cur); } catch (e) { /* private mode */ } }
     document.querySelectorAll(".tabs a").forEach(function (a) {
@@ -127,13 +127,13 @@
     else if (r === "draft") view.innerHTML = draftView();
     else if (r === "method") view.innerHTML = methodView();
     else view.innerHTML = standingsView();
-    var k = { tonight: "Tonight", game: "Game preview", spreads: "Spread maker", standings: "Standings", teams: "Teams", team: TEAMS[state.arg] ? TEAMS[state.arg].name : "Teams", players: "Player Ratings", stats: "Stats", edge: "Edge tracking", contracts: "Contracts", fa: "Free agents", draft: "Draft lottery", method: "How it works" }[r] || "Standings";
+    var k = { tonight: "Tonight", game: "Game preview", spreads: "Line maker", standings: "Standings", teams: "Teams", team: TEAMS[state.arg] ? TEAMS[state.arg].name : "Teams", players: "Player Ratings", stats: "Stats", edge: "Edge tracking", contracts: "Contracts", fa: "Free agents", draft: "Draft lottery", method: "How it works" }[r] || "Standings";
     document.title = k + " · NHL Hub | David Solar";
     yoursSlot();
   }
 
 
-  // ---------- spread maker: your own line for any game ----------
+  // ---------- line maker: your own line for any game ----------
   // Hockey bets on the moneyline, so the line here is a price: each team's strength (goals a game better than an
   // average team, the standings' rating), the goalie who starts, home ice and rest, through the same goal model the
   // standings use (each side's goals as a Poisson count, overtime leaning a little to the better team).
@@ -192,7 +192,7 @@
     return { ph: ph, fav: fav, fairF: smOdds(pf), fairD: smOdds(1 - pf), bookF: smOdds(pf + hold), bookD: smOdds(1 - pf + hold), pl: pl, plOdds: smOdds(pl + hold) };
   }
   function spreadsView() {
-    if (!window.Tonight || !Tonight.ready()) { if (window.Tonight) Tonight.load().then(function () { if (state.route === "spreads") render(); }); return '<p class="loading">Loading the spread maker…</p>'; }
+    if (!window.Tonight || !Tonight.ready()) { if (window.Tonight) Tonight.load().then(function () { if (state.route === "spreads") render(); }); return '<p class="loading">Loading the line maker…</p>'; }
     var st = smState(), codes = H.teams.map(function (t) { return t.abbr; }).sort(function (x, y) { return TEAMS[x].name.localeCompare(TEAMS[y].name); });
     var all = smGames(), upcoming = all.filter(function (g) { return g.st === "pre"; }).sort(function (x, y) { return x.at < y.at ? -1 : 1; });
     var days = []; upcoming.forEach(function (g) { if (days.indexOf(g.day) < 0) days.push(g.day); });
@@ -200,7 +200,7 @@
     var a = TEAMS[q.a] ? q.a : first ? first.a : "BOS", h = TEAMS[q.h] ? q.h : first ? first.h : "TOR";
     var g0 = upcoming.find(function (g) { return g.a === a && g.h === h; }) || null, neutral = q.n != null ? q.n === "1" : !!(g0 && g0.neutral);
     var A = smLine(a, st), Hh = smLine(h, st), HE = smEdge(a, h, neutral, st, g0, all), m = Hh.total - A.total + HE.total, pr = smPrice(a, h, m);
-    var html = '<h2 class="sec">Spread maker</h2><p class="lede">Your own line for any game: each team\'s strength, who\'s in goal and anything else you want to add, priced as a moneyline. Tap a team to change it.</p>';
+    var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game: each team\'s strength, who\'s in goal and anything else you want to add, priced as a moneyline. Tap a team to change it.</p>';
     var tside = function (code, k, L) {
       var t = TEAMS[code];
       return '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + code + '" style="--tc:' + esc(NHL_COLOR[code] || "#33415c") + '">' + logo(t, 64) +

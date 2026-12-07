@@ -738,7 +738,7 @@ function openPlayer(id) {
   const dlg = $("#card"); if (!dlg.open) dlg.showModal();
 }
 
-/* ---------- spread maker: your own line for any game, with a QB toggle ---------- */
+/* ---------- line maker: your own line for any game, with a QB toggle ---------- */
 // Same idea as the NFL tab: each team's hub power, the quarterback you pick against the team's best healthy one, home
 // field and your own adjustment. QB value is EPA a play (CollegeFootballData), regressed toward a class prior; the best
 // QB on each roster is 0, so a backup shows as the drop-off.
@@ -781,11 +781,11 @@ function spreads(q) {
   const A = smLine(a, st), Hh = smLine(h, st), home = neutral ? 0 : smHome(h, st), m = Hh.total - A.total + home;
   const ta = team(a), th = team(h), bk = smBook(ta.abbr, th.abbr, m), ph = M.prob(m, X);
   const mk = real && real.market && fin(real.market.spread) ? real.market.spread : null;
-  let html = '<h2 class="sec">Spread maker</h2><p class="lede">Your own line for any game: each team\'s hub power, the quarterback you start, home field and anything else you want to add. Tap a team to change it, or open a game below.' + (P ? "" : " Loading rosters…") + "</p>";
+  let html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game: each team\'s hub power, the quarterback you start, home field and anything else you want to add. Tap a team to change it, or open a game below.' + (P ? "" : " Loading rosters…") + "</p>";
   const tside = (t, k, L) => '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + esc(t.id) + '" style="--tc:' + esc(t.color || "#33415c") + '">' + logo(t, "logo sm-lg") +
     '<span class="sm-tn"><small>' + (k === "a" ? "Away" : neutral ? "Neutral" : "Home") + " · " + rec(t) + (pollRank(t) ? " · No. " + pollRank(t) : "") + "</small><b>" + esc(t.short) + "</b><i>" + (L.sel ? "QB " + esc(L.sel.p.name) : "") + '</i></span><span class="sm-chg">Change ▾</span></button>';
   html += '<div class="sm-hero">' + tside(ta, "a", A) +
-    '<div class="sm-res"><small>Your line</small><b>' + esc(smExact(ta.abbr, th.abbr, m)) + '</b><span class="sm-book">Book line ' + esc(bk.txt) + " " + esc(bk.odds) + "</span>" +
+    '<div class="sm-res"><small>Your line</small><b>' + esc(smExact(ta.abbr, th.abbr, m)) + '</b><span class="sm-book">Book line ' + esc(bk.txt) + " (" + esc(bk.odds) + ")</span>" +
     '<div class="sm-wp"><span style="width:' + ((1 - ph) * 100).toFixed(1) + "%;background:" + esc(ta.color || "#555") + '"></span><span style="width:' + (ph * 100).toFixed(1) + "%;background:" + esc(th.color || "#999") + '"></span></div>' +
     '<div class="sm-wpl"><span>' + esc(ta.abbr) + " " + pct(1 - ph) + "</span><span>" + esc(th.abbr) + " " + pct(ph) + "</span></div>" +
     (mk != null ? '<div class="sm-mk">Market <b>' + esc(smMkt(ta.abbr, th.abbr, mk)) + "</b>" + (Math.abs(m - mk) >= 0.5 ? " · you're " + Math.abs(m - mk).toFixed(1) + " on " + esc(m > mk ? th.abbr : ta.abbr) : "") + "</div>" : "") +
@@ -858,7 +858,7 @@ const PAGES = { week, spreads, playoff, ratings, matchup, conferences, teams, te
 // used in it
 const GROUP = { week: "week", spreads: "week", playoff: "playoff", ratings: "teams", teams: "teams", team: "teams", conferences: "teams", matchup: "teams", players: "players", heisman: "players", prospects: "players" };
 const SUBS = {
-  week: [["week", "This week"], ["spreads", "Spread maker"]],
+  week: [["week", "This week"], ["spreads", "Line maker"]],
   teams: [["teams", "Standings"], ["ratings", "Ratings"], ["conferences", "Conferences"], ["matchup", "Matchup"]],
   players: [["players", "Players"], ["heisman", "Heisman"], ["prospects", "Prospects"]],
 };

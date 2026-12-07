@@ -587,7 +587,7 @@
       return { nets: netsFrom(raws), rots };
     });
 
-    // Spread maker: a team's net rating at full strength (everyone not out for the season) or with players held out,
+    // Line maker: a team's net rating at full strength (everyone not out for the season) or with players held out,
     // its rotation rebuilt around who's left, measured against the whole league at full strength
     H.fullMean = () => cache("fullMean", () => { let t = 0; for (const c of codes) t += strengthOf(H.rosterAt(c, 0).filter(e => !injured[e.p.id]), 0, c).raw; return t / codes.length; });
     H.spreadNet = (code, out) => cache("sn" + code + "|" + (out || []).slice().sort().join(","), () => {

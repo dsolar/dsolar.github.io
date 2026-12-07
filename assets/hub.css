@@ -466,7 +466,7 @@ article.wg .wgt img,article.wg .wgt .lg,article.gm .gt img{flex:none}
 .tdest button{font:700 11px/1 var(--body);letter-spacing:.03em;padding:5px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--muted);cursor:pointer}
 .tdest button.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
 
-/* ---------- spread maker (every hub's Spreads tab) ---------- */
+/* ---------- line maker (every hub's Spreads tab) ---------- */
 .sm-match{margin:12px 0 16px}
 .sm-sides{display:grid;grid-template-columns:minmax(0,1fr) 230px minmax(0,1fr);gap:12px;align-items:start}
 .sm-side{background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden;border-top:6px solid var(--tc)}
@@ -516,7 +516,7 @@ article.wg .wgt img,article.wg .wgt .lg,article.gm .gt img{flex:none}
 .sm-site a{padding:6px 12px;font:700 12.5px/1 var(--body);color:var(--muted);text-decoration:none}
 .sm-site a[aria-current]{background:var(--ink);color:var(--card)}
 
-/* spread maker, Dec 2026 redesign */
+/* line maker, Dec 2026 redesign */
 .sm-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px) minmax(0,1fr);gap:0;margin:14px 0 6px;background:var(--card);border:1px solid var(--rule);border-radius:18px;overflow:hidden;box-shadow:0 4px 18px rgba(0,34,68,.08)}
 .sm-team{display:flex;align-items:center;gap:14px;padding:18px 20px;border:0;background:linear-gradient(135deg,var(--tc) 0%,color-mix(in srgb,var(--tc) 78%,#000) 100%);color:#fff;text-align:left;cursor:pointer;position:relative;min-width:0}
 .sm-team:last-child{flex-direction:row-reverse;text-align:right}
@@ -600,3 +600,9 @@ article.wg .wgt img,article.wg .wgt .lg,article.gm .gt img{flex:none}
 
 .sm-body .linkbtn,.sm-mid .linkbtn{border:0;background:none;padding:0;color:var(--red,#c8102e);text-decoration:underline;font:inherit;cursor:pointer}
 .sm-book{font:700 12.5px/1 var(--body);color:var(--muted);margin:-2px 0 2px}
+
+/* Line maker: who-plays checklists read as a lineup, not a stack of selected boxes; anyone ruled out fades */
+.sm-qb:has(input[type=checkbox]){padding:5px 8px;margin-bottom:3px;border-color:transparent;border-bottom-color:var(--rule-2);border-radius:6px;box-shadow:none;background:none}
+.sm-qb:has(input[type=checkbox]:not(:checked)){opacity:.55}
+.sm-qb:has(input[type=checkbox]:not(:checked)) b{text-decoration:line-through}
+.sm-qb:has(input[type=checkbox]):hover{background:var(--paper-2)}
