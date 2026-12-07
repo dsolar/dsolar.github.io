@@ -71,8 +71,13 @@
     const r = M.rAhead(p, i - W.season), k = Math.pow(0.7, Math.max(0, i - (p.statSeason ?? 0)));
     const lv = p.live && p.live.gp >= 10 ? p.live : null;
     const ppg0 = lv ? lv.ppg : p.ppg, mpg0 = lv ? lv.mpg : p.mpg;
-    const ppg = ppg0 != null ? ppgFor(r) + (ppg0 - ppgFor(M.r(p))) * k : ppgFor(r);
-    const mpg = mpg0 != null ? M.roleMin(r) + (mpg0 - M.roleMin(M.r(p))) * k : M.roleMin(r);
+    // W.roleStays (the NBA Hub sets it): a veteran (25 and up) who scores or plays less than his rating implies keeps
+    // that gap in later seasons. It's his role, not noise, the same way the hub treats a veteran's minutes. Without it
+    // a low-usage center's market price drifted up toward a 17-point scorer's by the end of his deal.
+    const vet = W.roleStays && (p.age || 0) >= 25;
+    const kp = vet && ppg0 != null && ppg0 < ppgFor(M.r(p)) ? 1 : k, km = vet && mpg0 != null && mpg0 < M.roleMin(M.r(p)) ? 1 : k;
+    const ppg = ppg0 != null ? ppgFor(r) + (ppg0 - ppgFor(M.r(p))) * kp : ppgFor(r);
+    const mpg = mpg0 != null ? M.roleMin(r) + (mpg0 - M.roleMin(M.r(p))) * km : M.roleMin(r);
     return { r, ppg: Math.max(0, ppg), mpg: clamp(mpg, 0, 38) };
   };
   M.market = (p, i, W) => {

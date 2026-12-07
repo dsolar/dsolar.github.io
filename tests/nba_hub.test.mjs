@@ -406,3 +406,43 @@ test('market view uses this season: a player 10 games in is priced on his curren
   const lo = Math.min(p.line.pts, p.ppg) - 0.06, hi = Math.max(p.line.pts, p.ppg) + 0.06;
   assert.ok(p.live.ppg >= lo && p.live.ppg <= hi, 'the blend sits between this season and last');
 });
+
+test('tangled firsts: each rule hands every pick to exactly one real team, and nobody gets more than the terms allow', () => {
+  const groups = H.W.pickGroups.filter(g => g.fn);
+  assert.ok(groups.length >= 1, 'at least one tangle applies to today\'s ledger');
+  const r = Mo.rng(11);
+  for (const g of groups) {
+    const teams = g.picks.map(id => id.split('-')[2]);
+    for (let n = 0; n < 400; n++) {
+      // every team a different slot, as in a real draft
+      const order = Array.from({ length: 30 }, (_, k) => k + 1).sort(() => r() - 0.5), s = {};
+      teams.forEach((c, k) => { s[c] = order[k]; });
+      const out = g.fn(s);
+      for (const c of teams) assert.ok(H.W.T[out[c]], g.id + ': ' + c + '\'s pick goes to a real team (' + out[c] + ') at ' + JSON.stringify(s));
+      const count = {}; for (const c of teams) count[out[c]] = (count[out[c]] || 0) + 1;
+      if (g.id === 't2028-BRK-PHI-PHO-NYK-WAS-POR-MIL') {
+        assert.ok(count.BRK === (s.PHI >= 9 ? 2 : 1), 'Brooklyn gets two of four, or one of three: ' + JSON.stringify([s, out]));
+        for (const c of ['NYK', 'PHO', 'WAS', 'POR', 'MIL']) assert.equal(count[c], 1, c + ' ends up with one first');
+        const mine = teams.filter(c => out[c] === 'BRK').map(c => s[c]), pool = ['BRK', 'PHO', 'NYK'].concat(s.PHI >= 9 ? ['PHI'] : []).map(c => s[c]);
+        assert.ok(mine.includes(Math.min(...pool)), 'Brooklyn always gets the best of the pool');
+      }
+      if (g.id === 't2029-POR-BOS-MIL') { const o = teams.slice().sort((a, b) => s[a] - s[b]); assert.deepEqual([out[o[0]], out[o[1]], out[o[2]]], ['POR', 'WAS', 'POR']); }
+      if (g.id === 't2029-HOU-DAL-PHO') { assert.equal(count.HOU, 2); assert.equal(count.BRK, 1); }
+      if (g.id === 't2028-UTA-CLE-LAL-ATL') { for (const c of teams) assert.equal(count[c], 1); assert.equal(s[teams.find(c => out[c] === 'UTA')], Math.min(s.UTA, s.CLE, s.LAL)); }
+    }
+    // the group's value is all handed out: what its picks are worth in total, whoever holds them
+    const got = H.groupValues(g, 'market'), total = Object.values(got).reduce((a, b) => a + b, 0);
+    assert.ok(total > 0 && Object.keys(got).every(c => H.W.T[c]));
+  }
+});
+
+test('a first that moves takes its rookie-scale salary with it', () => {
+  const pk = H.W.picks.find(x => x.r === 1 && x.y === 2027 && x.owner === x.from && !x.prot && !x.group && !x.locked && !x.frozen);
+  const to = H.codes.find(c => c !== pk.owner);
+  const m = { kind: 'k', id: pk.id, from: pk.owner, to };
+  const sal = [1, 2, 3, 4].map(j => H.pickSalary(m, j));
+  assert.ok(sal[0] > 1e6 && sal[1] > sal[0], 'the pick is paid from 2027-28 on: ' + sal);
+  assert.equal(H.pickSalary(m, 0), 0, 'nothing this season');
+  const s = H.tradeSummary({ teams: [pk.owner, to], moves: [m, { kind: 'k', id: '2033-2-' + to, from: to, to: pk.owner }] });
+  assert.ok(Math.abs(s[pk.owner].dPay[1] + sal[0]) < 1 && Math.abs(s[to].dPay[1] - sal[0]) < 1, 'payroll moves both ways');
+});

@@ -44,8 +44,8 @@
                          // summer trades (players only; the picks aren't in the data) 50% and 75% fit about equally well.
                          // It was 75% until Dec. 2026. At 75% a fairly paid star was worth about nothing (Derrick White
                          // $1M, Markkanen and Jaylen Brown under zero, a third of the Ringer's top 70 negative), which
-                         // isn't how teams trade. The one deal with every pick in the ledger settles it: Philadelphia paid
-                         // $48M of picks for Jaylen Brown over Paul George; that gap is $33M at 75% and $49M at 50%.
+                         // isn't how teams trade. The one deal with every pick in the ledger points the same way: Philadelphia
+                         // paid $49M of picks for Jaylen Brown over Paul George; that gap is $26M at 75% and $42M at 50%.
                          // 1.0 is face value.
     convex: 1.5,         // production = minutes x (impact above replacement) ^ convex
     posAdj: 0.5,         // share of each position's average impact gap to the league taken out of value (bigs rate high)
@@ -234,6 +234,8 @@
     }
     // Pick ledger: 2027 from the current draft order (who owns each team's pick), 2028-33 from every future pick owed
     setPicks(W, board, codes);
+    tangles(W);
+    W.roleStays = true;        // market view: a veteran's role holds (see M.statLine)
     // Denver owes Oklahoma City two firsts that hang together: the 2027 pick (top-5 protected, rolling to 2028 and 2029)
     // and a second one two years after the first conveys (2029 if the 2027 pick goes, 2030 if it rolls to 2028)
     { const a = W.picks.find(x => x.id === "2027-1-DEN"), b = W.picks.find(x => x.id === "2029-1-DEN");
@@ -1281,6 +1283,17 @@
       }
       return { v, rows };
     };
+    // A first-round pick that changes hands takes its rookie-scale salary with it. The season after its draft the pick
+    // is a player on the projected payroll of whoever holds it today (H.rookies), so a team sending it out sheds that
+    // salary and the team getting it adds it. Without this a traded lottery pick stayed on the sender's future
+    // payroll and tax bill, and never reached the receiver's.
+    H.pickSalary = (m, j) => {
+      if (m.kind !== "k" || j < 1) return 0;
+      const pk = H.pickById(m.id); if (!pk || pk.r !== 1) return 0;
+      const i = pk.y - 2026; if (i < 1 || i > j || i >= YEARS) return 0;
+      const rk = H.rookies(i).find(x => x.from === pk.from);
+      return rk && rk.t === m.from ? rk.c.sal[j] || 0 : 0;
+    };
     H.tradeSummary = tr => {
       const out = {};
       for (const c of tr.teams) out[c] = { prod: 0, market: 0, salIn: 0, salOut: 0, inn: [], out: [] };
@@ -1309,7 +1322,7 @@
         // luxury tax: this season's bill before and after (the tax is figured on salaries at season's end), and next
         // season's at half weight since a team has a summer to adjust
         const rep = H.tools(c, 0).rep;
-        const payJ = j => { let pay = H.payroll(c, j); for (const m of tr.moves) if (m.kind === "p") { const q = W.P[m.id], sj = H.salary(q, j) + (j === 0 && m.to === c ? H.kicker(q) : 0); if (m.to === c) pay += sj; if (m.from === c) pay -= sj; } return pay; };
+        const payJ = j => { let pay = H.payroll(c, j); for (const m of tr.moves) { if (m.kind === "p") { const q = W.P[m.id], sj = H.salary(q, j) + (j === 0 && m.to === c ? H.kicker(q) : 0); if (m.to === c) pay += sj; if (m.from === c) pay -= sj; } else if (m.kind === "k") { const sj = H.pickSalary(m, j); if (m.to === c) pay += sj; if (m.from === c) pay -= sj; } } return pay; };
         // every season the contracts run: salary change and tax, later seasons counting less (more can change)
         const dPay = [], dTax = [];
         for (let j = 0; j < YEARS; j++) {
@@ -1332,7 +1345,8 @@
         const slots = {};
         for (const id of g.picks) { const p = W.picks.find(x => x.id === id); slots[id] = H.pickInfo(Object.assign({}, p, { prot: null })).avg; }
         const a = assignGroup(g, slots);
-        for (const id of g.picks) { const p = W.picks.find(x => x.id === id); p.owner = a[id]; p.locked = a[id] !== g.to[0]; }
+        // a tangle's pick can move when its own team still holds it, or when a team the terms hand picks to does
+        for (const id of g.picks) { const p = W.picks.find(x => x.id === id); p.owner = a[id]; p.locked = g.fn ? !(a[id] === p.from || g.to.includes(a[id])) : a[id] !== g.to[0]; }
       }
       if (!built) memo.clear();                             // projections made mid-build may predate the rest of it
     };
@@ -1554,7 +1568,7 @@
       const dw = winsFor(c, moves);
       // luxury tax saved (a dump) or added, every season the contracts run, valued as on the trade card
       const d = [];
-      for (let j = 0; j < YEARS; j++) { d.push(0); for (const m of moves) if (m.kind === "p") { const q = W.P[m.id], sj = H.salary(q, j) + (j === 0 && m.to === c ? H.kicker(q) : 0); if (m.to === c) d[j] += sj; if (m.from === c) d[j] -= sj; } }
+      for (let j = 0; j < YEARS; j++) { d.push(0); for (const m of moves) { if (m.kind === "p") { const q = W.P[m.id], sj = H.salary(q, j) + (j === 0 && m.to === c ? H.kicker(q) : 0); if (m.to === c) d[j] += sj; if (m.from === c) d[j] -= sj; } else if (m.kind === "k") { const sj = H.pickSalary(m, j); if (m.to === c) d[j] += sj; if (m.from === c) d[j] -= sj; } } }
       const tax = H.taxValue(c, d).v;
       return { u: u + H.teamCtx(c).winW * dw + tax, dw, value: u, tax, ag, gross: ag + Math.abs(H.teamCtx(c).winW * dw) + Math.abs(tax) };
     };
@@ -1849,19 +1863,20 @@
         const [a, b] = x.ranges;
         p.owner = fix(b[2]); p.prot = { lo: a[0], hi: a[1], back: fix(a[2]) }; p.note = x.note; p.locked = true; p.fb = { kind: "none" };
       } else if (x.type === "swap") {
-        const p = pk(`2027-1-${fix(x.with)}`); if (p) { p.note = x.note; p.locked = true; }
+        const p = pk(`2027-1-${fix(x.with)}`); if (p) { p.note = x.note; p.locked = true; p.terms = "swap2027:" + fix(x.holder); }
       } else if (x.type === "favorable") {
         const ids = x.picks.map(o => `2027-1-${fix(o)}`).filter(pk);
         for (const id of ids) { const p = pk(id); p.note = x.note; p.group = "g2027-" + ids.join("-"); }
         W.pickGroups.push({ id: "g2027-" + ids.join("-"), picks: ids, to: x.to.map(fix), bar: Object.fromEntries(Object.entries(x.bar || {}).map(([k, v]) => [fix(k), v])), lastKeep: x.lastKeep || null, fallback: x.fallback ? fix(x.fallback) : null, alt: {}, note: x.note });
       } else if (x.type === "okc") {
-        for (const o of ["OKC", "DEN", "LAC", "TOR"]) { const p = pk(`2027-1-${o}`); if (p) { p.note = x.note; p.locked = true; } }
+        for (const o of ["OKC", "DEN", "LAC", "TOR"]) { const p = pk(`2027-1-${o}`); if (p) { p.note = x.note; p.locked = true; p.terms = "okc2027"; } }
       }
     }
     for (const row of ((board.future || {}).owed || [])) {
       const [from0, y, r, to0, kind, rnote, back0, fb0] = row;   // rnote: RealGM's terms for tangled picks; back0: who keeps a protected pick; fb0: what the pick turns into there
       const p = pk(`${y}-${r}-${fix(from0)}`);
       if (!p) continue;
+      if (rnote) p.terms = rnote;
       const tos = String(to0).split("/").map(fix);
       if (kind === "forfeit") { p.owner = "OUT"; p.note = "Forfeited by the league"; continue; }
       if (kind === "swap") {
@@ -1901,8 +1916,96 @@
       W.pickGroups.push({ id, picks: g.picks.map(x => x.id), to: [g.best], bar: {}, lastKeep: null, fallback: null, alt, note });
     }
   }
+  // ---------- Tangled firsts ----------
+  // Some firsts change hands by a chain of conditions across three to seven teams ("Portland gets the most and least
+  // favorable of three, Washington the middle one"). The ledger can only say "goes to A or B", and these were valued
+  // as if the first team named got every pick outright: Brooklyn was credited four 2028 firsts when the terms leave
+  // it two, and the Knicks and Suns none when each ends up with one. Each tangle below is its terms written out as a
+  // rule: given where every pick lands, who holds which. The values, the picks lists and the future rosters all play
+  // it out from there, the same way the better-of groups work. A rule only applies while RealGM's wording for the
+  // pick still matches (when), so a new trade drops the pick back to the plain reading until its rule is rewritten.
+  // s: team code -> slot (lower is better). Returns original team -> who holds that pick.
+  const byBest = (s, list) => list.slice().sort((a, b) => s[a] - s[b]);
+  const TANGLES = [
+    { y: 2028, picks: ["UTA", "CLE", "LAL", "ATL"], to: ["UTA"], note: "Utah gets the best of its own, Cleveland's and the Lakers' firsts; the Lakers, Atlanta and Cleveland get one each from what's left", on: "CLE", when: /Utah will receive the most favorable of its 2028 1st round pick, Cleveland's 2028 1st round pick and the L\.A\. Lakers' 2028 1st round pick/,
+      // Utah takes the best of its own, Cleveland's and the Lakers'; the Lakers the worse of their own and the better
+      // of the other two; Atlanta the better of its own and what's left; Cleveland the last one
+      fn: s => { const r = {}, top = byBest(s, ["UTA", "CLE", "LAL"])[0], uc = byBest(s, ["UTA", "CLE"]);
+        r[top] = "UTA"; if (top === "LAL") r[uc[0]] = "LAL"; else r.LAL = "LAL";
+        const [a, b] = byBest(s, ["ATL", uc[1]]); r[a] = "ATL"; r[b] = "CLE"; return r; } },
+    { y: 2028, picks: ["BRK", "PHI", "PHO", "NYK", "WAS", "POR", "MIL"], to: ["BRK", "POR"], note: "Brooklyn gets the best two of its own, Philadelphia's (if it lands 9-30), Phoenix's and New York's firsts; New York, Phoenix, Washington, Portland and Milwaukee get one each from the rest", on: "NYK", when: /Brooklyn will receive the most \/ two most favorable of these/, on2: "MIL", when2: /Portland will receive the more favorable of its 2028 1st round pick and Milwaukee's 2028 1st round pick; Washington will receive/,
+      // Brooklyn holds its own first and Philadelphia's (if it lands 9-30) and can swap into Phoenix's and New York's:
+      // it takes the best two of the four (the best one of three if Philadelphia keeps its pick). New York ends up
+      // with the worst of the Brooklyn, Phoenix and New York picks (the middle one when only three are in play and
+      // its own isn't the worst). Washington takes the better of its own and the pick left over, Phoenix the other.
+      // Portland takes the better of its own and Milwaukee's; Washington can then trade up into the other, and
+      // Milwaukee gets whichever of those two Washington doesn't take.
+      fn: (s, keep) => { const r = {}, T = ["BRK", "PHO", "NYK"]; let X;
+        if (s.PHI > keep.PHI) {
+          const four = byBest(s, T.concat("PHI")), odd = four[2] === "PHI" && four.indexOf("NYK") <= 1, bk = odd ? [four[0], four[2]] : [four[0], four[1]];
+          for (const c of bk) r[c] = "BRK";
+          const rest = byBest(s, T.filter(c => !bk.includes(c))), ny = rest[rest.length - 1]; r[ny] = "NYK";
+          X = four.find(c => !bk.includes(c) && c !== ny);
+        } else { r.PHI = "PHI"; const t = byBest(s, T); r[t[0]] = "BRK"; if (t[2] === "NYK") { r.NYK = "NYK"; X = t[1]; } else { r[t[1]] = "NYK"; X = t[2]; } }
+        const [w1, w2] = byBest(s, ["WAS", X]); r[w2] = "PHO";
+        const [p1, y] = byBest(s, ["POR", "MIL"]); r[p1] = "POR";
+        const [a, b] = byBest(s, [w1, y]); r[a] = "WAS"; r[b] = "MIL"; return r; } },
+    { y: 2029, picks: ["POR", "BOS", "MIL"], to: ["POR"], note: "Portland gets the best and the worst of its own, Boston's and Milwaukee's firsts; Washington gets the middle one", on: "BOS", when: /Portland will receive the most and least favorable of its 2029 1st round pick, Boston's 2029 1st round pick and Milwaukee's 2029 1st round pick/,
+      fn: s => { const o = byBest(s, ["POR", "BOS", "MIL"]); return { [o[0]]: "POR", [o[1]]: "WAS", [o[2]]: "POR" }; } },
+    { y: 2029, picks: ["UTA", "CLE", "MIN", "CHO"], to: ["UTA"], note: "Utah gets the best two of its own, Cleveland's and Minnesota's (if it lands 6-30) firsts and Charlotte the other; if Minnesota's lands 1-5, Charlotte can swap into it", keep: { MIN: 5 }, on: "CLE", when: /Utah will receive the most \/ two most favorable of its 2029 1st round pick, Cleveland's 2029 1st round pick and Minnesota's 2029 1st round pick/,
+      // Minnesota's pick is in at 6-30: Utah the best two of three, Charlotte the last. At 1-5 it stays out, Utah
+      // gets the better of the other two, and Charlotte can swap the worse first it holds for Minnesota's
+      fn: (s, keep) => { const r = { CHO: "CHO" };
+        if (s.MIN > keep.MIN) { const o = byBest(s, ["UTA", "CLE", "MIN"]); r[o[0]] = "UTA"; r[o[1]] = "UTA"; r[o[2]] = "CHO"; return r; }
+        const o = byBest(s, ["UTA", "CLE"]); r[o[0]] = "UTA"; r[o[1]] = "CHO"; r.MIN = "MIN";
+        const w = byBest(s, ["CHO", o[1]])[1]; if (s.MIN < s[w]) { r.MIN = "CHO"; r[w] = "MIN"; } return r; } },
+    { y: 2029, picks: ["HOU", "DAL", "PHO"], to: ["HOU"], note: "Houston gets the best two of its own, Dallas' and Phoenix's firsts; Brooklyn gets the other", on: "DAL", when: /Houston will receive the two most favorable of its 2029 1st round pick, Dallas' 2029 1st round pick and Phoenix's 2029 1st round pick and Brooklyn will receive the least favorable/,
+      fn: s => { const o = byBest(s, ["HOU", "DAL", "PHO"]); return { [o[0]]: "HOU", [o[1]]: "HOU", [o[2]]: "BRK" }; } },
+    { y: 2030, picks: ["SAS", "DAL", "MIN", "CHO"], to: ["SAS"], note: "San Antonio gets the best of its own, Dallas' and Minnesota's firsts; Charlotte can then swap its own for the one Minnesota holds", on: "DAL", when: /San Antonio will receive the most \/ more favorable of its 2030 1st round pick, Dallas' 2030 1st round pick and Minnesota's 2030 1st round pick protected for selection 1/, dropSwaps: [["MIN", "CHO"]],
+      // San Antonio takes the best of the three (Minnesota's only if it isn't No. 1); Minnesota the worse of its own
+      // and the better of the other two; Dallas the worse of its own and San Antonio's. Charlotte can then swap its
+      // own first for the one Minnesota holds
+      fn: s => { const r = { CHO: "CHO" }, pool = s.MIN >= 2 ? ["SAS", "DAL", "MIN"] : ["SAS", "DAL"], top = byBest(s, pool)[0], sd = byBest(s, ["SAS", "DAL"]);
+        r[top] = "SAS"; r[sd[1]] = "DAL"; let m = "MIN"; if (top === "MIN") { r[sd[0]] = "MIN"; m = sd[0]; } else r.MIN = "MIN";
+        if (s.CHO > s[m]) { r[m] = "CHO"; r.CHO = "MIN"; } return r; } },
+    { y: 2030, picks: ["WAS", "PHO", "MEM"], to: ["WAS"], note: "Washington gets the better of its own and Phoenix's firsts; Memphis can swap its own for the other, and Phoenix gets the one left", on: "PHO", when: /Washington will receive the more favorable of its 2030 1st round pick and Phoenix's 2030 1st round pick; Memphis will receive the more favorable of/,
+      fn: s => { const [a, rest] = byBest(s, ["WAS", "PHO"]), [x, y] = byBest(s, ["MEM", rest]); return { [a]: "WAS", [x]: "MEM", [y]: "PHO" }; } },
+    // 2027, from the draft board's rule list: Oklahoma City swaps the worse of its pick and Denver's (if that conveys)
+    // for the Clippers' if that's better, then the Clippers swap what they hold for Toronto's if that's better
+    { y: 2027, picks: ["OKC", "DEN", "LAC", "TOR"], to: ["OKC"], on: "LAC", when: /^okc2027$/,
+      fn: (s, keep) => { const den = s.DEN > (keep.DEN || 0), r = { OKC: "OKC", DEN: den ? "OKC" : "DEN", LAC: "LAC", TOR: "TOR" };
+        const held = den ? byBest(s, ["OKC", "DEN"]) : ["OKC"], w = held[held.length - 1]; let lac = "LAC";
+        if (s.LAC < s[w]) { r.LAC = "OKC"; r[w] = "LAC"; lac = w; }
+        if (s.TOR < s[lac]) { r.TOR = "LAC"; r[lac] = "TOR"; } return r; } },
+  ];
+  function tangles(W) {
+    const pk = id => W.picks.find(p => p.id === id);
+    const list = TANGLES.slice();
+    // a plain 2027 swap from the rule list: the holder takes the better of the two picks
+    for (const p of W.picks) { const m = /^swap2027:([A-Z]{3})$/.exec(p.terms || ""); if (m && W.T[m[1]]) { const h = m[1], o = p.from; list.push({ y: 2027, picks: [h, o], to: [h], on: o, when: /^swap2027:/, fn: s => { const [a, b] = byBest(s, [h, o]); return { [a]: h, [b]: o }; } }); } }
+    W.tangled = [];
+    for (const t of list) {
+      const ids = t.picks.map(c => `${t.y}-1-${c}`), ps = ids.map(pk);
+      if (ps.some(p => !p || p.owner === "OUT")) continue;
+      const says = (c, re) => { const p = pk(`${t.y}-1-${c}`); return !!p && re.test(p.terms || ""); };
+      if (!says(t.on, t.when) || (t.when2 && !says(t.on2, t.when2))) continue;
+      const id = `t${t.y}-${t.picks.join("-")}`, keep = Object.assign({}, t.keep);
+      for (const p of ps) if (p.prot && p.prot.lo === 1) keep[p.from] = p.prot.hi;      // top-N protections the rule reads
+      W.pickGroups = W.pickGroups.filter(g => !g.picks.some(x => ids.includes(x)));     // the plain better-of reading it replaces
+      for (const [a, b] of t.dropSwaps || []) { W.swaps = W.swaps.filter(x => !(x.y === t.y && x.r === 1 && x.from === a && x.holder === b)); const p = pk(`${t.y}-1-${a}`); if (p) delete p.swapBy; }
+      for (const p of ps) { p.group = id; p.tangle = true; if (t.note) p.note = t.note; }
+      W.pickGroups.push({ id, picks: ids, to: t.to, fn: s => t.fn(s, keep), alt: {}, bar: {}, lastKeep: null, fallback: null, note: ps.map(p => p.note).find(Boolean) || "" });
+      W.tangled.push(id);
+    }
+  }
   // Who gets each pick in a group, given where every pick in it lands (slots: pick id -> slot)
   function assignGroup(g, slots) {
+    if (g.fn) {                                    // a tangle: its own rule, by team code
+      const s = {}; for (const id of g.picks) s[id.split("-")[2]] = slots[id];
+      const r = g.fn(s), out = {};
+      for (const id of g.picks) out[id] = r[id.split("-")[2]] || id.split("-")[2];
+      return out;
+    }
     const res = {};
     let pool = g.picks.slice(), rec = g.to.slice();
     for (const [from, [lo, hi]] of Object.entries(g.bar || {})) {
