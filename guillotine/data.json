@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-07T04:07:22Z",
+ "updated": "2026-12-07T04:22:16Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -1194,6 +1194,7 @@
      "yahoo_actual": 3.0,
      "game": "Sun 8:20 pm",
      "opp": "@ PIT",
+     "yfinal": true,
      "season": {
       "g": 9,
       "wk": [
@@ -1222,6 +1223,8 @@
      "proj": 12.32,
      "rank": "WR11",
      "date": "2026-12-06",
+     "actual": 3.0,
+     "final": true,
      "next_proj": 13.51
     }
    ],
@@ -3254,7 +3257,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-07T04:07:27Z",
+  "updated": "2026-12-07T04:22:17Z",
   "players": 3046,
   "unmatched": []
  }

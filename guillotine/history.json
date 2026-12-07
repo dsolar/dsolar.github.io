@@ -8778,7 +8778,7 @@
       "nfl": "DAL",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "Brock Purdy",
@@ -9130,7 +9130,7 @@
       "nfl": "HOU",
       "slot": "BN",
       "proj": 12.32,
-      "pts": null
+      "pts": 3
      }
     ],
     "A Warren Boston": [
