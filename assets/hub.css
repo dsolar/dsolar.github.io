@@ -688,3 +688,5 @@ th.ts::after{content:"";display:inline-block;width:0;height:0;margin-left:4px;ve
 th.ts:hover::after{opacity:.35;border-top-color:currentColor;margin-top:4px}
 th.ts[aria-sort=descending]::after{opacity:1;border-top-color:currentColor;margin-top:4px}
 th.ts[aria-sort=ascending]::after{opacity:1;border-bottom-color:currentColor;margin-top:-4px}
+/* phones: the logo sits above the name so long names (Buccaneers, Commanders) fit */
+@media (max-width:480px){ .sm-team{flex-direction:column;align-items:flex-start;gap:6px} .sm-team:last-child{flex-direction:column;align-items:flex-end} .sm-tn b{font-size:clamp(17px,5.4vw,21px)} }
