@@ -1,5 +1,5 @@
 {
- "built": "2026-12-06",
+ "built": "2026-12-07",
  "sports": {
   "mlb": {
    "registry": 12345,
@@ -189,9 +189,9 @@
    "fixed": 1
   },
   "nfl": {
-   "registry": 7378,
-   "shown": 1146,
-   "found": 1057,
+   "registry": 7383,
+   "shown": 1147,
+   "found": 1058,
    "missing": [
     "Derek M. Smith",
     "Maceo Beard"
@@ -373,7 +373,7 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović"
+    "Stefan Joksimovic"
    ],
    "noPhoto": [
     "A.J. Williams",
@@ -414,7 +414,6 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
     "Tony Bryant"
    ]
   },
