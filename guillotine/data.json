@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-07T00:52:20Z",
+ "updated": "2026-12-07T01:37:20Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -1219,8 +1219,8 @@
        "rec_td": 6
       }
      },
-     "proj": 12.23,
-     "rank": "WR12",
+     "proj": 12.32,
+     "rank": "WR11",
      "date": "2026-12-06",
      "next_proj": 13.45
     }
@@ -3254,7 +3254,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-07T00:52:23Z",
+  "updated": "2026-12-07T01:37:24Z",
   "players": 3046,
   "unmatched": []
  }
