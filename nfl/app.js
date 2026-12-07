@@ -786,7 +786,7 @@
   // quarterbacks who played, in the share of snaps each one took; swapping who starts moves the line by the gap
   // between him and that season mix. Your own ratings, quarterback calls and adjustments stay in this browser.
   var SPR_KEY = "spreads.v1";
-  function sprState() { var s = load(SPR_KEY, null) || {}; s.r = s.r || {}; s.qb = s.qb || {}; s.adj = s.adj || {}; if (s.hfa == null) s.hfa = S.HFA; return s; }
+  function sprState() { var s = load(SPR_KEY, null) || {}; s.r = s.r || {}; s.qb = s.qb || {}; s.adj = s.adj || {}; s.hh = s.hh || {}; s.sit = s.sit || {}; return s; }
   function sprSave(s) { save(SPR_KEY, s); }
   var QBV = null;
   // A quarterback's value in points a game: EPA per play (passes, sacks and his runs), this season plus last at half
@@ -861,7 +861,56 @@
     return { code: code, model: model, rating: rating, mine: st.r[code] != null, qid: qid, qbAdj: qb, adj: adj, total: rating + qb + adj, T: T, sv: sv };
   }
   // home margin: positive means the home team is favored
-  function sprMargin(a, h, neutral, st) { return teamLine(h, st).total - teamLine(a, st).total + (neutral ? 0 : st.hfa); }
+  // ---- home field: each team's own number (1.5 by default, the market's going rate; Denver 2.5 for altitude, the one
+  // team with solid evidence of a bigger edge), adjusted for the situation
+  var GRASS = { ARI: 1, BAL: 1, BUF: 1, CHI: 1, CLE: 1, DEN: 1, GB: 1, JAX: 1, KC: 1, LV: 1, MIA: 1, PHI: 1, PIT: 1, SF: 1, TB: 1, WAS: 1 };
+  var PACIFIC = { SEA: 1, SF: 1, LAR: 1, LAC: 1, LV: 1 };
+  var EASTERN = { NE: 1, NYJ: 1, NYG: 1, BUF: 1, MIA: 1, PHI: 1, PIT: 1, BAL: 1, WAS: 1, CAR: 1, ATL: 1, TB: 1, JAX: 1, CLE: 1, CIN: 1, DET: 1, IND: 1 };
+  var HFA_DEF = 1.5, HFA_TEAM = { DEN: 2.5 };
+  var SIT = {
+    div: { label: "Division game", why: "Familiar opponents: home field counts about half (nfelo)" },
+    tz: { label: "West Coast team at 1 p.m. ET", why: "Pacific teams traveling East have played about 2 points worse in 1 p.m. games than later ones (nfelo, 1999-2020)" },
+    surf: { label: "Surface change", why: "Away teams off their usual surface (grass vs. turf) played about a point worse (nfelo, 2000-2020); counted at half" },
+    bye: { label: "Off a bye", why: "About half a point since the 2011 labor deal cut practice time; before it, byes were worth about 2 points" }
+  };
+  function hfaOf(c, st) { return st.hh[c] != null ? st.hh[c] : HFA_TEAM[c] != null ? HFA_TEAM[c] : HFA_DEF; }
+  function gameOf(a, h) { return regGames().find(function (g) { return g[5] == null && g[3] === a && g[4] === h; }) || null; }
+  function offBye(c, wk) { if (!wk || wk <= 2) return false; var pl = function (w) { return regGames().some(function (g) { return g[1] === w && (g[3] === c || g[4] === c); }); }; return !pl(wk - 1) && pl(wk - 2); }
+  function homeEdge(a, h, neutral, st, g) {
+    var parts = [], on = function (k) { return st.sit[k] !== false; };
+    if (!neutral) {
+      var base = hfaOf(h, st);
+      parts.push({ key: "home", label: "Home field, " + h, v: base, on: true });
+      if (S.divOf[a] === S.divOf[h]) parts.push({ key: "div", label: SIT.div.label, v: -base / 2, on: on("div") });
+      if (g && PACIFIC[a] && EASTERN[h] && g[10] && +g[10].split(":")[0] < 14) parts.push({ key: "tz", label: SIT.tz.label, v: 1.5, on: on("tz") });
+      if (!GRASS[a] !== !GRASS[h]) parts.push({ key: "surf", label: SIT.surf.label + " for " + a + " (" + (GRASS[h] ? "grass" : "turf") + ")", v: 0.5, on: on("surf") });
+    }
+    if (g && offBye(h, g[1])) parts.push({ key: "bye", label: h + " off a bye", v: 0.5, on: on("bye") });
+    if (g && offBye(a, g[1])) parts.push({ key: "bye", label: a + " off a bye", v: -0.5, on: on("bye") });
+    return { parts: parts, total: parts.reduce(function (t, x) { return t + (x.on ? x.v : 0); }, 0) };
+  }
+  // what the market has priced each team's home field at this season, for reference: lines fit with every team's own
+  // home edge, pulled hard toward the league's (a handful of home games says little)
+  var MKT_HFA = null;
+  function marketHfa() {
+    if (MKT_HFA) return MKT_HFA;
+    var T = Object.keys(SIM.teams), n = T.length, k = 2 * n + 1, ix = {}, A = [], b = new Array(k).fill(0);
+    T.forEach(function (t, i) { ix[t] = i; });
+    for (var i = 0; i < k; i++) A.push(new Array(k).fill(0));
+    regGames().forEach(function (g) {
+      if (g[7] == null) return;
+      var x = {}; x[ix[g[4]]] = 1; x[ix[g[3]]] = -1; if (!g[8]) { x[n] = 1; x[n + 1 + ix[g[4]]] = 1; }
+      Object.keys(x).forEach(function (p) { b[p] += x[p] * g[7]; Object.keys(x).forEach(function (q) { A[p][q] += x[p] * x[q]; }); });
+    });
+    for (i = 0; i < n; i++) A[i][i] += 1e-3;
+    for (i = n + 1; i < k; i++) A[i][i] += 8;
+    var M = A.map(function (r, i) { return r.concat([b[i]]); });
+    for (var c = 0; c < k; c++) { var pv = c; for (var r = c + 1; r < k; r++) if (Math.abs(M[r][c]) > Math.abs(M[pv][c])) pv = r; var tmp = M[c]; M[c] = M[pv]; M[pv] = tmp; if (!M[c][c]) continue; for (r = 0; r < k; r++) if (r !== c) { var f = M[r][c] / M[c][c]; for (var q = c; q <= k; q++) M[r][q] -= f * M[c][q]; } }
+    var base = M[n][k] / M[n][n]; MKT_HFA = { base: base, t: {} };
+    T.forEach(function (t) { var j = n + 1 + ix[t]; MKT_HFA.t[t] = base + M[j][k] / M[j][j]; });
+    return MKT_HFA;
+  }
+  function sprMargin(a, h, neutral, st, g) { return teamLine(h, st).total - teamLine(a, st).total + homeEdge(a, h, neutral, st, g === undefined ? gameOf(a, h) : g).total; }
   function half(x) { return Math.round(x * 2) / 2; }
   function lineTxt(a, h, m) { var r = half(m); return r === 0 ? "Pick'em" : (r > 0 ? h : a) + " −" + Math.abs(r).toFixed(1).replace(/\.0$/, ""); }
   function signedPts(x) { var r = Math.round(x * 10) / 10; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1); }
@@ -876,7 +925,7 @@
     var q = state.q, first = slate[0];
     var a = SIM.teams[q.a] ? q.a : first ? first[3] : "BUF", h = SIM.teams[q.h] ? q.h : first ? first[4] : "NE";
     var sched = upcoming.find(function (g) { return g[3] === a && g[4] === h; }), neutral = q.n != null ? q.n === "1" : !!(sched && sched[8]);
-    var m = sprMargin(a, h, neutral, st), wp = S.winProb(m), mkt = sched && sched[7] != null ? sched[7] : null;
+    var HE = homeEdge(a, h, neutral, st, sched || null), m = sprMargin(a, h, neutral, st, sched || null), wp = S.winProb(m), mkt = sched && sched[7] != null ? sched[7] : null;
     var A = teamLine(a, st), Hh = teamLine(h, st), V = qbValues();
     var html = '<h2 class="sec">Spread maker</h2><p class="lede">Your own line for any game: each team\'s rating, who starts at quarterback and anything else you want to add. Tap a team to change it.</p>';
     // ---- the matchup header
@@ -890,14 +939,15 @@
       '<div class="sm-res"><small>Your line</small><b>' + esc(lineTxt(a, h, m)) + '</b>' +
       '<div class="sm-wp" title="Win chances"><span style="width:' + ((1 - wp) * 100).toFixed(1) + "%;background:" + esc(col(a)) + '"></span><span style="width:' + (wp * 100).toFixed(1) + "%;background:" + esc(col(h)) + '"></span></div>' +
       '<div class="sm-wpl"><span>' + esc(a) + " " + pctTxt(1 - wp) + "</span><span>" + esc(h) + " " + pctTxt(wp) + "</span></div>" +
-      (mkt != null ? '<div class="sm-mk">Market <b>' + esc(lineTxt(a, h, mkt)) + "</b>" + (Math.abs(half(m) - mkt) >= 0.5 ? ' <span class="sm-gap' + (Math.abs(m - mkt) >= 2 ? " hot" : "") + '">' + Math.abs(half(m) - mkt).toFixed(1).replace(/\.0$/, "") + " pts " + (m > mkt ? "more on " + esc(h) : "more on " + esc(a)) + "</span>" : ' <span class="sm-gap">same</span>') + "</div>" : '<div class="sm-mk">' + (sched ? "No market line yet" : "Not on the schedule") + "</div>") +
+      (mkt != null ? '<div class="sm-mk">Market <b>' + esc(lineTxt(a, h, mkt)) + "</b>" + (Math.abs(half(m) - mkt) >= 0.5 ? ' <span class="sm-gap' + (Math.abs(m - mkt) >= 2 ? " hot" : "") + '">' + Math.abs(half(m) - mkt).toFixed(1).replace(/\.0$/, "") + (Math.abs(half(m) - mkt) === 1 ? " pt " : " pts ") + (m > mkt ? "more on " + esc(h) : "more on " + esc(a)) + "</span>" : ' <span class="sm-gap">same</span>') + "</div>" : '<div class="sm-mk">' + (sched ? "No market line yet" : "Not on the schedule") + "</div>") +
+      (HE.parts.length ? '<div class="sm-he">' + HE.parts.map(function (x) { return x.key === "home" ? '<span class="sm-hc base" title="This team\'s home field; change it on its card">' + esc(x.label) + " " + signedPts(x.v) + "</span>" : '<button type="button" class="sm-hc' + (x.on ? "" : " off") + '" data-smsit="' + x.key + '" title="' + esc(SIT[x.key].why + ". Tap to turn this off everywhere" + (x.on ? "" : " (it\'s off)")) + '">' + esc(x.label) + " " + signedPts(x.v) + "</button>"; }).join("") + "</div>" : "") +
       '<div class="sm-ctl"><span class="sm-site"><a href="' + href("spreads", { a: a, h: h }) + '"' + (!neutral ? ' aria-current="page"' : "") + '>Home field</a><a href="' + href("spreads", { a: a, h: h, n: 1 }) + '"' + (neutral ? ' aria-current="page"' : "") + '>Neutral</a></span><button type="button" class="sm-swap" data-smswap title="Swap home and away">⇄ Swap</button></div>' +
       "</div>" + tside(h, "h", Hh) + "</div>";
     if (smPick) html += '<div class="sm-picker"><p>Pick the ' + (smPick === "a" ? "away" : "home") + ' team</p><div class="sm-pgrid">' + codes.map(function (c) {
       var other = smPick === "a" ? h : a, cur = smPick === "a" ? a : h;
       return '<button type="button" class="sm-pt' + (c === cur ? " on" : "") + '"' + (c === other ? " disabled" : "") + ' data-smset="' + smPick + ":" + c + '" title="' + esc(team(c).name) + '">' + logo(c, 30) + "<span>" + esc(c) + "</span></button>";
     }).join("") + "</div></div>";
-    html += '<p class="sm-math">' + esc(h) + " " + signedPts(Hh.total) + " vs " + esc(a) + " " + signedPts(A.total) + (neutral ? ", neutral field" : ", plus " + '<input class="sm-hfa" type="number" step="0.1" min="0" max="4" value="' + st.hfa.toFixed(1) + '" data-smhfa aria-label="Home field"> for home field') + " = " + esc(lineTxt(a, h, m)) + "</p>";
+    html += '<p class="sm-math">' + esc(h) + " " + signedPts(Hh.total) + " vs " + esc(a) + " " + signedPts(A.total) + (neutral ? ", neutral field" : "") + (HE.total ? ", home and situation " + signedPts(HE.total) : "") + ' = <b class="nw">' + esc(lineTxt(a, h, m)) + "</b></p>";
     // ---- the two team cards
     var card = function (code, L) {
       var qbs = L.T.list.slice(0, 4).map(function (p) {
@@ -908,23 +958,24 @@
         '<div class="sm-chips"><span>Full strength ' + signedPts(L.rating) + '</span><span class="' + (L.qbAdj >= 0.5 ? "pos" : L.qbAdj <= -0.5 ? "neg" : "") + '">QB ' + signedPts(L.qbAdj) + "</span><span>Yours " + signedPts(L.adj) + "</span></div>" +
         '<div class="sm-body"><label class="sm-in"><span>Full-strength rating<small>Hub ' + signedPts(L.model) + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + '</small></span><span class="sm-step"><button type="button" data-smstep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + (Math.round(L.rating * 2) / 2) + '" data-smr="' + code + '"><button type="button" data-smstep="' + code + '|0.5" aria-label="Raise">+</button></span></label>' +
         '<div class="sm-lbl">Starting quarterback<small>points against ' + (L.T.starter ? esc(L.T.starter.n) : "the starter") + ', the healthy starter</small></div>' + (qbs || '<p class="note">No quarterback stats.</p>') +
+        '<label class="sm-in"><span>Home field<small>when ' + esc(team(code).short) + " host" + (team(code).short.slice(-1) === "s" ? "" : "s") + " · market this season " + signedPts(marketHfa().t[code]) + (st.hh[code] != null ? ' · <button type="button" class="linkbtn" data-smhreset="' + code + '">reset</button>' : "") + '</small></span><span class="sm-step"><button type="button" data-smhstep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + hfaOf(code, st) + '" data-smhh="' + code + '"><button type="button" data-smhstep="' + code + '|0.5" aria-label="Raise">+</button></span></label>' +
         '<label class="sm-in"><span>Your adjustment<small>injuries elsewhere, weather, a hunch</small></span><span class="sm-step"><button type="button" data-smastep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + (L.adj || 0) + '" data-smadj="' + code + '"><button type="button" data-smastep="' + code + '|0.5" aria-label="Raise">+</button></span></label></div></section>';
     };
     html += '<div class="sm-cards">' + card(a, A) + card(h, Hh) + "</div>";
     // ---- upcoming games
     if (slate.length) {
       html += '<h3 class="sm-h3">Upcoming games <small>your line against the market · tap one to open it</small></h3><div class="sm-games">' + slate.map(function (g) {
-        var ga = g[3], gh = g[4], mm = sprMargin(ga, gh, g[8], st), mk = g[7], d = mk != null ? half(mm) - mk : null, on = ga === a && gh === h;
+        var ga = g[3], gh = g[4], mm = sprMargin(ga, gh, g[8], st, g), mk = g[7], d = mk != null ? half(mm) - mk : null, on = ga === a && gh === h;
         var qbn = [ga, gh].map(function (c) { var L = teamLine(c, st); var qn = W.byId[L.qid]; return Math.abs(L.qbAdj) >= 1 && qn ? esc(c) + ": " + esc(qn.n.split(" ").slice(1).join(" ") || qn.n) + " at QB " + signedPts(L.qbAdj) : ""; }).filter(Boolean).join(" · ");
         return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 2 ? " hot" : "") + '" data-smgo="' + ga + "|" + gh + '"><span class="sm-gk">Week ' + g[1] + " · " + esc(kickTxt(g)) + '</span><span class="sm-gt">' + logo(ga, 22) + "<b>" + esc(ga) + "</b><i>" + (g[8] ? "vs" : "at") + "</i>" + logo(gh, 22) + "<b>" + esc(gh) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (mk != null ? esc(lineTxt(ga, gh, mk)) : "—") + "</span><span><small>Yours</small><b>" + esc(lineTxt(ga, gh, mm)) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : (d > 0 ? gh : ga) + " +" + Math.abs(d).toFixed(1).replace(/\.0$/, "")) + "</span></span>" + (qbn ? '<span class="sm-gq">' + qbn + "</span>" : "") + "</button>";
       }).join("") + '</div><p class="note">Diff: the team you\'d give more points to than the market, and by how much. Two points or more is highlighted.</p>';
     }
     // ---- the board
     var board = codes.map(function (c) { return teamLine(c, st); }).sort(function (x, y) { return y.total - x.total; });
-    html += '<details class="panel sm-board"' + (Object.keys(st.r).length ? " open" : "") + '><summary><h3 style="display:inline">Your board <small>all 32 teams; change any rating</small></h3></summary><div class="scroll"><table class="t"><thead><tr><th>#</th><th>Team</th><th>Full strength</th><th>Yours</th><th>QB</th><th>Adj.</th><th>Today</th></tr></thead><tbody>' + board.map(function (L, i) {
-      return "<tr><td>" + (i + 1) + '</td><td class="tm">' + logo(L.code, 18) + '<span class="nm">' + esc(team(L.code).short) + "</span></td><td>" + signedPts(L.model) + '</td><td><input class="sm-bin" type="number" step="0.5" value="' + (Math.round(L.rating * 2) / 2) + '" data-smr="' + L.code + '"></td><td class="' + (L.qbAdj <= -0.5 ? "neg" : L.qbAdj >= 0.5 ? "pos" : "") + '" title="' + esc((W.byId[L.qid] || {}).n || "") + '">' + signedPts(L.qbAdj) + "</td><td>" + (L.adj ? signedPts(L.adj) : "—") + "</td><td><b>" + signedPts(L.total) + "</b></td></tr>";
+    html += '<details class="panel sm-board"' + (Object.keys(st.r).length ? " open" : "") + '><summary><h3 style="display:inline">Your board <small>all 32 teams; change any rating</small></h3></summary><div class="scroll"><table class="t"><thead><tr><th>#</th><th>Team</th><th>Full strength</th><th>Yours</th><th>QB</th><th>Adj.</th><th>Today</th><th>Home field</th><th title="What this season\'s lines have priced it at, pulled toward the league average">Market</th></tr></thead><tbody>' + board.map(function (L, i) {
+      return "<tr><td>" + (i + 1) + '</td><td class="tm">' + logo(L.code, 18) + '<span class="nm">' + esc(team(L.code).short) + "</span></td><td>" + signedPts(L.model) + '</td><td><input class="sm-bin" type="number" step="0.5" value="' + (Math.round(L.rating * 2) / 2) + '" data-smr="' + L.code + '"></td><td class="' + (L.qbAdj <= -0.5 ? "neg" : L.qbAdj >= 0.5 ? "pos" : "") + '" title="' + esc((W.byId[L.qid] || {}).n || "") + '">' + signedPts(L.qbAdj) + "</td><td>" + (L.adj ? signedPts(L.adj) : "—") + "</td><td><b>" + signedPts(L.total) + '</b></td><td><input class="sm-bin" type="number" step="0.5" value="' + hfaOf(L.code, st) + '" data-smhh="' + L.code + '"></td><td class="note">' + signedPts(marketHfa().t[L.code]) + "</td></tr>";
     }).join("") + '</tbody></table></div><p class="tbtns"><button type="button" class="btn" data-smclear>Reset everything to the hub</button></p></details>';
-    html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">The hub rating is each team\'s strength in points against an average team on a neutral field, fit to every point spread this season and, at about a third the weight, the actual margins, with each week back counting about 22% less than the one after it, a lighter pull toward average, and stretched 10% so favorites aren\'t shortchanged. Tested on weeks 6 through 14, that missed the next week\'s market lines by 1.9 points on average, against 2.1 for counting every week the same; on this week\'s unplayed games it\'s about 1.2 points off. Because it\'s fit to those games, it already includes the quarterbacks who played them, weighed the same way week by week; the full-strength rating swaps that mix for the team\'s healthy starter (the most snaps this season, not on injured reserve), and the QB number is what whoever starts costs against him. A quarterback\'s value is his EPA per play (passes, sacks and his runs; last season at half weight), pulled toward what quarterbacks with his experience do until he has a few hundred plays (last season at half weight, the one before at a quarter), against a replacement-level quarterback over about 38 plays a game. Players who are out or doubtful, or on injured reserve, don\'t start by default. Other positions don\'t move NFL lines much, so they\'re left to your adjustment. Win chances assume results land about 13.5 points either side of the line. Your ratings, quarterback picks and adjustments stay in this browser.</p></details>';
+    html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">The hub rating is each team\'s strength in points against an average team on a neutral field, fit to every point spread this season and, at about a third the weight, the actual margins, with each week back counting about 22% less than the one after it, a lighter pull toward average, and stretched 10% so favorites aren\'t shortchanged. Tested on weeks 6 through 14, that missed the next week\'s market lines by 1.9 points on average, against 2.1 for counting every week the same; on this week\'s unplayed games it\'s about 1.2 points off. Because it\'s fit to those games, it already includes the quarterbacks who played them, weighed the same way week by week; the full-strength rating swaps that mix for the team\'s healthy starter (the most snaps this season, not on injured reserve), and the QB number is what whoever starts costs against him. A quarterback\'s value is his EPA per play (passes, sacks and his runs; last season at half weight), pulled toward what quarterbacks with his experience do until he has a few hundred plays (last season at half weight, the one before at a quarter), against a replacement-level quarterback over about 38 plays a game. Players who are out or doubtful, or on injured reserve, don\'t start by default. Other positions don\'t move NFL lines much, so they\'re left to your adjustment. Home field: every team starts at 1.5 points, about what the market gives a home team now (this season\'s lines price it at 1.4), except Denver at 2.5, the one team with solid research behind a bigger edge (altitude). Change any team\'s number on its card or the board, where this season\'s market-implied number sits beside it for reference. Then the situation: a division game counts home field at half, a West Coast team in a 1 p.m. Eastern game gives the home team 1.5, a visitor off its usual surface (grass or turf) gives the home team 0.5, and a team off a bye gets 0.5. Tap any of those on the matchup to turn it off everywhere. Win chances assume results land about 13.5 points either side of the line. Your ratings, quarterback picks and adjustments stay in this browser.</p></details>';
     view.innerHTML = html;
   }
   // inputs: ratings, adjustments, home field; radios: the starting quarterback; selects: teams
@@ -934,7 +985,7 @@
     if (t.dataset.smr) { var v = parseFloat(t.value); if (isNaN(v)) delete st.r[t.dataset.smr]; else st.r[t.dataset.smr] = v; }
     else if (t.dataset.smadj) { var a = parseFloat(t.value); if (isNaN(a) || !a) delete st.adj[t.dataset.smadj]; else st.adj[t.dataset.smadj] = a; }
     else if (t.dataset.smqb) { var sp = t.dataset.smqb.split("|"); st.qb[sp[0]] = sp[1]; }
-    else if (t.hasAttribute("data-smhfa")) { var hv = parseFloat(t.value); st.hfa = isNaN(hv) ? S.HFA : Math.max(0, Math.min(4, hv)); }
+    else if (t.dataset.smhh) { var hv = parseFloat(t.value); if (isNaN(hv)) delete st.hh[t.dataset.smhh]; else st.hh[t.dataset.smhh] = Math.max(-2, Math.min(6, hv)); }
     else if (t.dataset.smteam) { var q = Object.assign({}, state.q); q[t.dataset.smteam] = t.value; delete q.n; location.hash = href("spreads", q); return; }
     else return;
     sprSave(st); render();
@@ -942,9 +993,15 @@
   view.addEventListener("click", function (e) {
     if (state.route !== "spreads") return;
     var go = e.target.closest("[data-smgo]"), rs = e.target.closest("[data-smreset]"), sw = e.target.closest("[data-smswap]"), clr = e.target.closest("[data-smclear]"),
-      pk = e.target.closest("[data-smpick]"), set = e.target.closest("[data-smset]"), stp = e.target.closest("[data-smstep],[data-smastep]");
-    if (!go && !rs && !sw && !clr && !pk && !set && !stp) return;
+      pk = e.target.closest("[data-smpick]"), set = e.target.closest("[data-smset]"), stp = e.target.closest("[data-smstep],[data-smastep]"),
+      hst = e.target.closest("[data-smhstep]"), hrs = e.target.closest("[data-smhreset]"), sit = e.target.closest("[data-smsit]");
+    if (!go && !rs && !sw && !clr && !pk && !set && !stp && !hst && !hrs && !sit) return;
     e.preventDefault();
+    if (hst || hrs || sit) { var sH = sprState();
+      if (hst) { var hp = hst.dataset.smhstep.split("|"); sH.hh[hp[0]] = Math.round((hfaOf(hp[0], sH) + +hp[1]) * 2) / 2; }
+      if (hrs) delete sH.hh[hrs.dataset.smhreset];
+      if (sit) { var sk = sit.dataset.smsit; if (sH.sit[sk] === false) delete sH.sit[sk]; else sH.sit[sk] = false; }
+      sprSave(sH); render(); return; }
     if (pk) { smPick = smPick === pk.dataset.smpick ? null : pk.dataset.smpick; render(); return; }
     if (set) { var sp2 = set.dataset.smset.split(":"), o2 = {}; o2[sp2[0]] = sp2[1]; smPick = null; location.hash = href("spreads", Object.assign({}, curPair(), state.q, o2, { n: null })); return; }
     if (stp) { var st0 = sprState(), isA = stp.hasAttribute("data-smastep"), sp3 = (isA ? stp.dataset.smastep : stp.dataset.smstep).split("|"), c3 = sp3[0], dlt = +sp3[1];
