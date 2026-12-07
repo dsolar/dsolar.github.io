@@ -90,7 +90,10 @@
 
   S.simulate = (games, teams, opts) => {
     opts = opts || {};
-    const sims = opts.sims || 10000, r = rng(opts.seed || 2026), rat = S.ratings(games, teams), base = S.records(games, teams);
+    // recency-weighted ratings (each week back counts about 22% less, a light pull toward average, stretched 10%): on
+    // weeks 6 through 14 they missed the next week's market lines by 1.9 points, against 2.1 for weighing every week the same
+    const sims = opts.sims || 10000, r = rng(opts.seed || 2026), rat = S.ratings(games, teams, S.RATE_OPTS), base = S.records(games, teams);
+    teams.forEach(t => { rat[t] *= S.RATE_STRETCH; });
     const left = games.filter(g => g[0] === "REG" && g[5] == null);
     const out = {}; teams.forEach(t => { out[t] = { wins: 0, losses: 0, div: 0, playoffs: 0, bye: 0, conf: 0, sb: 0, seeds: new Array(8).fill(0), winDist: new Array(18).fill(0), pick: 0, pickDist: new Array(33).fill(0) }; });
     const winP = new Map();                                               // each remaining game's average home win chance
@@ -202,7 +205,8 @@
 
   // A short fingerprint of the games list, so a simulation saved ahead of time (tools/nfl_sim.js) is only used
   // when it was run on exactly these games
-  S.gamesKey = games => { const s = JSON.stringify(games || []); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + "." + s.length; };
+  S.RATE_OPTS = { tau: 4, pull: 0.15 }; S.RATE_STRETCH = 1.1; S.MODEL = "r2";
+  S.gamesKey = games => { const s = JSON.stringify(games || []); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + "." + s.length + "." + S.MODEL; };
   // Turn a saved simulation back into what S.simulate returns: the remaining games and their win chances point at
   // this page's own game rows again
   S.hydrate = (saved, games) => {

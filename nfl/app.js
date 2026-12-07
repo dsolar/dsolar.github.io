@@ -791,6 +791,68 @@
   var SPR_KEY = "spreads.v1";
   function sprState() { var s = load(SPR_KEY, null) || {}; s.r = s.r || {}; s.qb = s.qb || {}; s.adj = s.adj || {}; s.hh = s.hh || {}; s.sit = s.sit || {}; s.key = s.key || {}; return s; }
   function sprSave(s) { save(SPR_KEY, s); }
+  // ---- track record: the hub's line for every game this season as it would have stood before kickoff (ratings fit
+  // only to earlier weeks, no quarterback or injury tweaks), graded against the closing line and the final score
+  var TRACK = null;
+  function trackRows() {
+    if (TRACK) return TRACK;
+    var teams = Object.keys(SIM.teams), played = regGames().filter(function (g) { return g[5] != null && g[6] != null && g[7] != null; });
+    var top = played.reduce(function (m, g) { return Math.max(m, g[1]); }, 0), rows = [];
+    for (var k = 4; k <= top; k++) {
+      var past = W.games.filter(function (g) { return g[0] === "REG" && g[1] < k; }), r = S.ratings(past, teams, S.RATE_OPTS);
+      played.forEach(function (g) { if (g[1] !== k) return; rows.push({ g: g, wk: k, hub: (r[g[4]] - r[g[3]]) * S.RATE_STRETCH + (g[8] ? 0 : HFA_DEF), mk: g[7], res: g[6] - g[5] }); });
+    }
+    return (TRACK = rows);
+  }
+  // grade a list of {mine, mk, res}: average gap to the close, average miss against the final, against the spread when
+  // the line disagrees with the close by `edge` or more, and straight up
+  function grade(rows, key, edge) {
+    var n = rows.length, gap = 0, miss = 0, mkMiss = 0, w = 0, l = 0, p = 0, su = 0, suN = 0;
+    rows.forEach(function (x) {
+      var v = x[key], d = v - x.mk, cov = x.res - x.mk;
+      gap += Math.abs(d); miss += Math.abs(v - x.res); mkMiss += Math.abs(x.mk - x.res);
+      if (Math.abs(d) >= edge && d !== 0) { if (cov === 0) p++; else if ((cov > 0) === (d > 0)) w++; else l++; }
+      if (x.res !== 0 && v !== 0) { suN++; if ((v > 0) === (x.res > 0)) su++; }
+    });
+    return { n: n, gap: n ? gap / n : 0, miss: n ? miss / n : 0, mkMiss: n ? mkMiss / n : 0, w: w, l: l, p: p, su: su, suN: suN };
+  }
+  // your lines: the last line you made for each scheduled game before kickoff, kept in this browser
+  var LOG_KEY = "lines.log";
+  function lineLog() { return load(LOG_KEY, {}) || {}; }
+  function logLine(g, mine, hub) {
+    if (!g || g[5] != null) return;
+    var L = lineLog(), k = gkey(g), cur = L[k];
+    if (cur && Math.abs(cur.m - mine) < 0.05) return;
+    L[k] = { m: Math.round(mine * 10) / 10, hub: Math.round(hub * 10) / 10, at: Date.now() };
+    save(LOG_KEY, L);
+  }
+  function myRows() {
+    var L = lineLog(), out = [];
+    regGames().forEach(function (g) { var e = L[gkey(g)]; if (e && g[5] != null && g[6] != null && g[7] != null) out.push({ g: g, wk: g[1], mine: e.m, hub: e.hub, mk: g[7], res: g[6] - g[5] }); });
+    return out;
+  }
+  function trackPanel() {
+    var rows = trackRows(); if (!rows.length) return "";
+    var all = grade(rows, "hub", 0), e2 = grade(rows, "hub", 2), mine = myRows(), mg = mine.length ? grade(mine, "mine", 1) : null;
+    var pc = function (w, l) { return w + l ? Math.round(w / (w + l) * 100) + "%" : "—"; };
+    var tile = function (v, l, good) { return '<div class="tr-t' + (good === true ? " good" : good === false ? " bad" : "") + '"><b>' + v + "</b><small>" + l + "</small></div>"; };
+    var weeks = {}; rows.forEach(function (x) { (weeks[x.wk] = weeks[x.wk] || []).push(x); });
+    var wk = Object.keys(weeks).map(Number).sort(function (a, b) { return b - a; }).map(function (k) {
+      var G = grade(weeks[k], "hub", 0);
+      return '<tr><td class="l">Week ' + k + '</td><td class="r">' + G.n + '</td><td class="r">' + G.gap.toFixed(1) + '</td><td class="r' + (G.miss < G.mkMiss ? " pos" : "") + '">' + G.miss.toFixed(1) + '</td><td class="r">' + G.mkMiss.toFixed(1) + '</td><td class="r">' + G.w + "-" + G.l + (G.p ? "-" + G.p : "") + "</td></tr>";
+    }).join("");
+    var h = '<details class="panel sm-track"><summary><h3 style="display:inline">Track record <small>' + all.n + " games graded</small></h3></summary>";
+    h += '<p class="tr-h">The hub\'s line, before kickoff</p><div class="tr-tiles">' +
+      tile(all.gap.toFixed(1), "points from the closing line, on average") +
+      tile(all.miss.toFixed(1) + ' <i>vs ' + all.mkMiss.toFixed(1) + "</i>", "average miss on the final margin: hub vs. the close", all.miss <= all.mkMiss) +
+      tile(e2.w + "-" + e2.l + (e2.p ? "-" + e2.p : ""), "against the spread when the hub was 2+ points off the close (" + pc(e2.w, e2.l) + ")", e2.w + e2.l ? e2.w / (e2.w + e2.l) >= 0.524 : null) +
+      tile(pc(all.su, all.suN - all.su), "picked the winner straight up") + "</div>";
+    if (mg) h += '<p class="tr-h">Your lines</p><div class="tr-tiles">' + tile(mg.n, "games you made a line for") + tile(mg.gap.toFixed(1), "points from the closing line") + tile(mg.miss.toFixed(1) + ' <i>vs ' + mg.mkMiss.toFixed(1) + "</i>", "average miss on the final: you vs. the close", mg.miss <= mg.mkMiss) + tile(mg.w + "-" + mg.l + (mg.p ? "-" + mg.p : ""), "against the spread when you were a point or more off (" + pc(mg.w, mg.l) + ")", mg.w + mg.l ? mg.w / (mg.w + mg.l) >= 0.524 : null) + "</div>";
+    else h += '<p class="note">Your lines: open any upcoming game here and the line you make is saved in this browser and graded once it\'s played.</p>';
+    h += '<div class="scroll"><table class="t sm-bt"><thead><tr><th class="l">Week</th><th class="r">Games</th><th class="r">From close</th><th class="r">Hub miss</th><th class="r">Close miss</th><th class="r">ATS</th></tr></thead><tbody>' + wk + "</tbody></table></div>";
+    h += '<p class="note">Each week\'s lines use ratings fit only to the weeks before it, the way they\'d have stood at kickoff, without quarterback or injury changes. The closing line is the sharpest number there is, so landing near it is the goal; beating 52.4% against the spread is what it takes to profit at -110.</p></details>';
+    return h;
+  }
   var QBV = null;
   // A quarterback's value in points a game: EPA per play (passes, sacks and his runs), this season plus last at half
   // weight, the one before at a quarter), pulled by 250 plays toward what players with his experience do, then measured against
@@ -840,7 +902,7 @@
   var SPR_R = null, SPR_BASE = {};
   // times 1.1: the fit still ran about three quarters of a point short of the market on favorites; stretching it 10%
   // cut that to a third of a point and still missed next week's lines by less (1.93) than the season-long rating (2.07)
-  function sprRatings() { if (!SPR_R) { SPR_R = S.ratings(W.games, Object.keys(SIM.teams), { tau: 4, pull: 0.15 }); Object.keys(SPR_R).forEach(function (c) { SPR_R[c] *= 1.1; }); } return SPR_R; }
+  function sprRatings() { if (!SPR_R) { SPR_R = S.ratings(W.games, Object.keys(SIM.teams), S.RATE_OPTS); Object.keys(SPR_R).forEach(function (c) { SPR_R[c] *= S.RATE_STRETCH; }); } return SPR_R; }
   function qbBase(code, T) {
     if (code in SPR_BASE) return SPR_BASE[code];
     var V = qbValues(), dw = S.decay(W.games, 4), up = upcomingWeek(), ci = {}, num = 0, den = 0;
@@ -988,6 +1050,7 @@
     var tot = Math.min(65, Math.max(30, +q.t || mTot || TOT_AVG)), sd = totSd(tot);
     var HE = homeEdge(a, h, neutral, st, sched || null), m = sprMargin(a, h, neutral, st, sched || null), wp = S.winProb(m * 13.5 / sd), mkt = sched && sched[7] != null ? sched[7] : null;
     var A = teamLine(a, st), Hh = teamLine(h, st), V = qbValues();
+    if (sched && sched[5] == null) logLine(sched, m, sprMargin(a, h, neutral, { r: {}, qb: {}, adj: {}, hh: {}, sit: {}, key: {} }, sched));
     var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game. Tap a team to change it.</p>';
     // ---- the matchup header
     var tside = function (code, k, L) {
@@ -1035,6 +1098,7 @@
         return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 2 ? " hot" : "") + '" data-smgo="' + ga + "|" + gh + '"><span class="sm-gk">Week ' + g[1] + " · " + esc(kickTxt(g)) + '</span><span class="sm-gt">' + logo(ga, 22) + "<b>" + esc(ga) + "</b><i>" + (g[8] ? "vs" : "at") + "</i>" + logo(gh, 22) + "<b>" + esc(gh) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (mk != null ? esc(lineTxt(ga, gh, mk)) : "—") + "</span><span><small>Yours</small><b>" + esc(exactTxt(ga, gh, mm)) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : (d > 0 ? gh : ga) + " +" + Math.abs(d).toFixed(1)) + "</span></span>" + (qbn ? '<span class="sm-gq">' + qbn + "</span>" : "") + "</button>";
       }).join("") + '</div>' + (hidden > 0 || smAllGames ? '<p class="tbtns"><button type="button" class="btn" data-small>' + (smAllGames ? "Show only games with a line" : "Show the full slate (" + hidden + " more without a line yet)") + "</button></p>" : "") ;
     }
+    html += trackPanel();
     // ---- the board
     if (!PWR) loadPower().then(function () { if (state.route === "lines") render(); });
     var board = codes.map(function (c) { return teamLine(c, st); }).sort(function (x, y) { return y.model - x.model; });
@@ -1118,7 +1182,7 @@
     if (!PWR) { loadPower().then(function () { if (state.route === "power") render(); }); }
     var y = +state.q.y || W.season, now = y === W.season, pw = P.power(W, ratings(), y), base = now ? null : P.power(W, ratings(), W.season), r0 = {};
     if (base) base.forEach(function (x) { r0[x.code] = x.rank; });
-    var html = '<h2 class="sec">Power rankings</h2><p class="lede">' + (now ? "This season: every team's strength in points against an average team, from the betting market's spreads and this season's scoring margins." :
+    var html = '<h2 class="sec">Power rankings</h2><p class="lede">' + (now ? "This season: every team's strength in points against an average team, from the betting market's spreads and this season's scoring margins, recent weeks counting most." :
       y + " projected: this season's strength carries forward only partly (NFL teams regress hard), and the rest comes from what each team has under contract that year, its draft classes and the cap space it has to add players. A team over the cap is docked only for the part it can't restructure away.") + "</p>";
     if (now && PWR) { var rk0 = {}; pw.forEach(function (x) { rk0[x.code] = x.rank; }); html += disagreements(rk0); }
     html += '<div class="subtabs">' + [W.season, W.season + 1, W.season + 2].map(function (k) { return '<a href="' + href("power", { y: k === W.season ? null : k }) + '"' + (k === y ? ' aria-current="page"' : "") + ">" + (k === W.season ? "This season" : k) + "</a>"; }).join("") + "</div>";
@@ -1801,7 +1865,7 @@
     var sec = function (t, body) { return "<h3>" + t + "</h3>" + body; }, P_ = function (t) { return "<p>" + t + "</p>"; };
     view.innerHTML = '<div class="method"><h2 class="sec">How it works</h2>' +
       P_("Everything here comes from public data and one set of models that feed each other: a team strength rating for the standings, a player rating for every player, a value and a market price for every contract, and the cap rules to move them around. Each section below covers one piece.") +
-      sec("Standings and playoff odds", P_("Each team gets a strength rating in points against an average team, fit to the betting market's point spread for every game that had one (the market already prices injuries and quarterback changes) and the actual scoring margins (counted about a third as much), pulled toward average so a few games can't make a juggernaut. Home field is worth 1.6 points. The rest of the season is played " + SIM.sims.toLocaleString() + " times, using the posted spread where there is one and the rating gap otherwise, with results landing about 13.5 points either side of the line; each run also nudges every team's rating a little, since nobody knows them exactly. Then the playoffs: four division winners and three wild cards per conference, a bye for the top seed. Ties break on division record for division titles and conference record for wild cards, then a coin flip, a simpler version of the NFL's tiebreakers. Each run also sets the next draft order.")) +
+      sec("Standings and playoff odds", P_("Each team gets a strength rating in points against an average team, fit to the betting market's point spread for every game that had one (the market already prices injuries and quarterback changes) and the actual scoring margins (counted about a third as much), with each week back counting about 22% less than the one after it (so a team's last month matters most), lightly pulled toward average and stretched 10% so favorites aren't shortchanged. Tested on weeks 6 through 14, that missed the next week's market lines by 1.9 points on average, against 2.1 for counting every week the same; the Line maker's track record grades it game by game. Home field is worth 1.6 points. The rest of the season is played " + SIM.sims.toLocaleString() + " times, using the posted spread where there is one and the rating gap otherwise, with results landing about 13.5 points either side of the line; each run also nudges every team's rating a little, since nobody knows them exactly. Then the playoffs: four division winners and three wild cards per conference, a bye for the top seed. Ties break on division record for division titles and conference record for wild cards, then a coin flip, a simpler version of the NFL's tiebreakers. Each run also sets the next draft order.")) +
       sec("Power rankings", P_("This season: each team's strength rating. The next two seasons: this season's rating carries 45% of the way into next year and 25% into the year after (NFL teams regress hard), and the rest comes from each team's resources that year: the value of everyone under contract (aging included), its draft classes, and half the face value of its cap space, since free agents rarely return full value. Resources become points on the same scale that links this season's ratings to this season's rosters.")) +
       sec("The player rating", P_("Two parts, each measured against the average player at his position. <b>On the field:</b> football's version of basketball's RAPM. Every run and pass from the last two seasons (2025 fully, 2024 at half, garbage time left out) is explained by the 22 players on the field, using nflverse's participation data and each play's EPA (expected points added), so every player gets a number for how much better his side does with him out there, separated from his teammates and opponents. A ridge penalty pulls everyone toward average, hardest for players with few snaps. This season's participation file isn't published until the season ends, so this season comes in through the second part.") +
         P_("<b>Production:</b> the box score over the last three seasons (this one fully, last season at 70%, the one before at 40%, each against its own season's averages, so an injured star or a slow start doesn't erase a track record), per game: EPA per play for quarterbacks; yards, touchdowns and EPA against the average play for backs and receivers; sacks, hits and tackles for loss for pass rushers; tackles, plays on the ball and turnovers for linebackers and defensive backs. It's trusted more as the games add up.") +
