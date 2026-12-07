@@ -141,7 +141,7 @@
   // average team, the standings' rating), the goalie who starts, home ice and rest, through the same goal model the
   // standings use (each side's goals as a Poisson count, overtime leaning a little to the better team).
   var SM_KEY = "nhl.spreads.v1", smPick = null, B2B = 0.12;
-  function smState() { var s = null; try { s = JSON.parse(localStorage.getItem(SM_KEY) || "null"); } catch (e) { s = null; } s = s || {}; s.r = s.r || {}; s.g = s.g || {}; s.adj = s.adj || {}; s.hh = s.hh || {}; s.sit = s.sit || {}; return s; }
+  function smState() { var s = null; try { s = JSON.parse(localStorage.getItem(SM_KEY) || "null"); } catch (e) { s = null; } s = s || {}; s.r = s.r || {}; s.g = s.g || {}; s.adj = s.adj || {}; s.hh = s.hh || {}; s.sit = s.sit || {}; s.k = s.k || {}; return s; }
   function smSave(s) { try { localStorage.setItem(SM_KEY, JSON.stringify(s)); } catch (e) { /* private mode */ } }
   function smG(x) { var r = Math.round(x * 100) / 100; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2); }
   function smOdds(p) { p = Math.min(0.995, Math.max(0.005, p)); var o = p >= 0.5 ? -100 * p / (1 - p) : 100 * (1 - p) / p; o = Math.round(o / 5) * 5; return (o > 0 ? "+" : "") + o; }
@@ -160,11 +160,23 @@
     var best = list.slice().sort(byShare)[0], starter = healthy.slice().sort(byShare)[0] || best;
     return { list: list, share: share, mix: mix, best: best, dflt: starter, inj: inj };
   }
+  // key skaters: what each is worth a game in goals, from his goals above replacement over the team's games so far, at a
+  // bit under half (the fill-in is better than replacement level, and lines spread the minutes). McDavid comes out near
+  // a third of a goal, about the 30 to 40 cents books move when a superstar sits; a solid top-six player 0.1 to 0.15.
+  var SK_K = 0.45, SK_NOTE = 0.12;
+  function smSkaters(t) {
+    var tg = Math.max(10, (t.rec && t.rec.gamesPlayed) || 10);
+    return H.players.filter(function (p) { return p.team === t.abbr && p.grp !== "G" && p.gar > 0; })
+      .map(function (p) { return { p: p, v: SK_K * p.gar / tg }; }).filter(function (x) { return x.v >= 0.06; })
+      .sort(function (a, b) { return b.v - a.v; }).slice(0, 6);
+  }
+  function smSkOut(code, G, p, st) { var o = st.k[code]; return o && p.id in o ? !!o[p.id] : !!G.inj[p.name.toLowerCase()]; }
   function smLine(code, st) {
     var t = TEAMS[code], G = smGoalies(t), gid = st.g[code] && G.list.some(function (p) { return String(p.id) === String(st.g[code]); }) ? st.g[code] : G.dflt && G.dflt.id;
     var sel = G.list.filter(function (p) { return String(p.id) === String(gid); })[0], bv = G.best ? G.best.gaa60 || 0 : 0;
-    var model = t.rating - G.mix + bv, rating = st.r[code] != null ? st.r[code] : model, gk = sel ? (sel.gaa60 || 0) - bv : 0, adj = st.adj[code] || 0;
-    return { code: code, t: t, G: G, gid: gid, sel: sel, bv: bv, model: model, rating: rating, mine: st.r[code] != null, gk: gk, adj: adj, total: rating + gk + adj };
+    var model = t.rating - G.mix + bv, rating = st.r[code] != null ? st.r[code] : model, gk = sel && G.best && String(sel.id) !== String(G.best.id) ? Math.min(0, (sel.gaa60 || 0) - bv) : 0, adj = st.adj[code] || 0;
+    var sk = smSkaters(t), skOut = sk.filter(function (x) { return smSkOut(code, G, x.p, st); }), oth = -skOut.reduce(function (s2, x) { return s2 + x.v; }, 0);
+    return { code: code, t: t, G: G, gid: gid, sel: sel, bv: bv, model: model, rating: rating, mine: st.r[code] != null, gk: gk, sk: sk, skOut: skOut, oth: oth, adj: adj, total: rating + gk + oth + adj };
   }
   function smHome(c, st) { return st.hh[c] != null ? st.hh[c] : H.params.homeEdge; }
   function smGames() {
@@ -207,7 +219,7 @@
     var tside = function (code, k, L) {
       var t = TEAMS[code];
       return '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + code + '" style="--tc:' + esc(NHL_COLOR[code] || "#33415c") + '">' + logo(t, 96) + '<span class="sm-wm" aria-hidden="true">' + logo(t, 240) + "</span>" +
-        '<span class="sm-tn"><small>' + (k === "a" ? "Away" : neutral ? "Neutral" : "Home") + " · " + esc(rec(t)) + "</small><b>" + esc(t.common) + "</b><i>" + (L.sel ? "G " + esc(L.sel.name) : "") + '</i></span><span class="sm-chg">Change ▾</span></button>';
+        '<span class="sm-tn"><small>' + (k === "a" ? "Away" : neutral ? "Neutral" : "Home") + " · " + esc(rec(t)) + "</small><b>" + esc(t.common) + "</b><i>" + (L.sel ? "G " + esc(L.sel.name) : "") + (function () { var n = L.skOut.filter(function (x) { return x.v >= SK_NOTE; }); return n.length ? '<span class="sm-outs">' + n.slice(0, 3).map(function (x) { return '<span class="sm-out">' + esc(x.p.name.split(" ").slice(1).join(" ")) + " <b>−" + x.v.toFixed(2) + "</b></span>"; }).join("") + "</span>" : ""; })() + '</i></span><span class="sm-chg">Change ▾</span></button>';
     };
     var mk = g0 && g0.mlH != null ? (function () { var ih = smImp(g0.mlH), ia = smImp(g0.mlA); return { ph: ih / (ih + ia), txt: h + " " + (g0.mlH > 0 ? "+" : "") + g0.mlH + " / " + a + " " + (g0.mlA > 0 ? "+" : "") + g0.mlA }; })() : null;
     html += '<div class="sm-hero">' + tside(a, "a", A) +
@@ -227,13 +239,14 @@
     var stepper = function (kind, code, val) { var at = { r: "smstep", a: "smastep", h: "smhstep" }[kind], inp = { r: "smr", a: "smadj", h: "smhh" }[kind]; return '<span class="sm-step"><button type="button" data-' + at + '="' + code + '|-0.05" aria-label="Lower">−</button><input type="number" step="0.05" value="' + (Math.round(val * 100) / 100).toFixed(2) + '" data-' + inp + '="' + code + '"><button type="button" data-' + at + '="' + code + '|0.05" aria-label="Raise">+</button></span>'; };
     var card = function (code, L) {
       var gl = L.G.list.slice(0, 4).map(function (p) {
-        var d = (p.gaa60 || 0) - L.bv, out = !!L.G.inj[p.name.toLowerCase()], sh = L.G.share[p.id] || 0;
+        var d = L.G.best && String(p.id) === String(L.G.best.id) ? 0 : Math.min(0, (p.gaa60 || 0) - L.bv), out = !!L.G.inj[p.name.toLowerCase()], sh = L.G.share[p.id] || 0;
         return '<label class="sm-qb sm-pr' + (String(p.id) === String(L.gid) ? " on" : "") + '"><input type="radio" name="g-' + code + '" data-smg="' + code + "|" + p.id + '"' + (String(p.id) === String(L.gid) ? " checked" : "") + '>' + hs(p, 30) + '<span class="grow"><b class="pl" data-p="' + p.id + '">' + esc(p.name) + "</b>" + (out ? ' <span class="pill warn">Out</span>' : "") + "<small>" + Math.round(sh * 100) + "% of starts · " + (p.gaa60 >= 0 ? "+" : "") + (p.gaa60 || 0).toFixed(2) + ' GSAx/60</small></span><span class="sm-qv ' + (d <= -0.02 ? "neg" : "") + '">' + smG(d) + "</span></label>";
       }).join("");
       return '<section class="sm-card" style="--tc:' + esc(NHL_COLOR[code] || "#33415c") + '"><header>' + logo(L.t, 34) + "<b>" + esc(L.t.name) + '</b><span class="sm-sum">' + smG(L.total) + "</span></header>" +
-        '<div class="sm-chips"><span>Full strength ' + smG(L.rating) + '</span><span class="' + (L.gk <= -0.02 ? "neg" : "") + '">Goalie ' + smG(L.gk) + "</span><span>Yours " + smG(L.adj) + "</span></div>" +
-        '<div class="sm-body"><label class="sm-in"><span>Full-strength rating<small>goals a game · hub ' + smG(L.model) + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + "</small></span>" + stepper("r", code, L.rating) + "</label>" +
+        '<div class="sm-chips"><span>Full strength ' + smG(L.rating) + '</span><span class="' + (L.gk <= -0.02 ? "neg" : "") + '">Goalie ' + smG(L.gk) + '</span><span class="' + (L.oth <= -0.05 ? "neg" : "") + '">Skaters ' + smG(L.oth) + "</span><span>Yours " + smG(L.adj) + "</span></div>" +
+        '<div class="sm-body"><label class="sm-in"><span>Rating<small>hub ' + smG(L.model) + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + "</small></span>" + stepper("r", code, L.rating) + "</label>" +
         '<div class="sm-lbl">Goalie</div>' + (gl || '<p class="note">No goalie numbers.</p>') +
+        (L.sk.length ? '<div class="sm-lbl">Key skaters</div>' + L.sk.map(function (x) { var out = smSkOut(code, L.G, x.p, st); return '<label class="sm-qb sm-pr' + (out ? "" : " on") + '"><input type="checkbox" data-smk="' + code + "|" + x.p.id + '"' + (out ? "" : " checked") + ">" + hs(x.p, 30) + '<span class="grow"><b class="pl" data-p="' + x.p.id + '">' + esc(x.p.name) + "</b>" + (L.G.inj[x.p.name.toLowerCase()] ? ' <span class="pill warn">Out</span>' : "") + "<small>" + esc(x.p.pos) + " · " + x.p.gar.toFixed(1) + ' GAR</small></span><span class="sm-vbar"><i style="width:' + Math.min(100, x.v / 0.4 * 100).toFixed(0) + '%"></i></span><span class="sm-qv">' + x.v.toFixed(2) + "</span></label>"; }).join("") : "") +
         '<label class="sm-in"><span>Home ice' + (st.hh[code] != null ? '<small><button type="button" class="linkbtn" data-smhreset="' + code + '">reset</button></small>' : "") + "</span>" + stepper("h", code, smHome(code, st)) + "</label>" +
         '<label class="sm-in"><span>Your adjustment</span>' + stepper("a", code, L.adj || 0) + "</label></div></section>";
     };
@@ -243,15 +256,21 @@
         var LA = smLine(g.a, st), LH = smLine(g.h, st), mm = LH.total - LA.total + smEdge(g.a, g.h, g.neutral, st, g, all).total, p2 = smPrice(g.a, g.h, mm), on = g.a === a && g.h === h;
         var mph = null; if (g.mlH != null) { var ih = smImp(g.mlH), ia = smImp(g.mlA); mph = ih / (ih + ia); }
         var d = mph == null ? null : Math.round((p2.ph - mph) * 100);
-        var gn = [LA, LH].map(function (L) { return L.gk <= -0.05 && L.sel ? esc(L.code) + ": " + esc(L.sel.name.split(" ").slice(1).join(" ")) + " in goal " + smG(L.gk) : ""; }).filter(Boolean).join(" · ");
-        return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 5 ? " hot" : "") + '" data-smgo="' + g.a + "|" + g.h + '"><span class="sm-gk">' + esc(smKick(g)) + '</span><span class="sm-gt">' + logo(TEAMS[g.a], 22) + "<b>" + esc(g.a) + "</b><i>at</i>" + logo(TEAMS[g.h], 22) + "<b>" + esc(g.h) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (g.mlH != null ? esc(g.h) + " " + (g.mlH > 0 ? "+" : "") + g.mlH : "—") + "</span><span><small>Yours</small><b>" + esc(g.h) + " " + smOdds(p2.ph) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : (d > 0 ? g.h : g.a) + " +" + Math.abs(d) + "%") + "</span></span>" + (gn ? '<span class="sm-gq">' + gn + "</span>" : "") + "</button>";
+        var gn = [LA, LH].map(function (L) { var c = []; if (L.gk <= -0.05 && L.sel) c.push('<span class="sm-out">' + logo(L.t, 14) + "G " + esc(L.sel.name.split(" ").slice(1).join(" ")) + " <b>" + smG(L.gk) + "</b></span>"); L.skOut.filter(function (x) { return x.v >= SK_NOTE; }).slice(0, 2).forEach(function (x) { c.push('<span class="sm-out">' + logo(L.t, 14) + esc(x.p.name.split(" ").slice(1).join(" ")) + " <b>−" + x.v.toFixed(2) + "</b></span>"); }); return c.join(""); }).join("");
+        return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 5 ? " hot" : "") + '" data-smgo="' + g.a + "|" + g.h + '"><span class="sm-gk">' + esc(smKick(g)) + '</span><span class="sm-gt">' + logo(TEAMS[g.a], 22) + "<b>" + esc(g.a) + "</b><i>at</i>" + logo(TEAMS[g.h], 22) + "<b>" + esc(g.h) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (g.mlH != null ? esc(g.h) + " " + (g.mlH > 0 ? "+" : "") + g.mlH : "—") + "</span><span><small>Yours</small><b>" + esc(g.h) + " " + smOdds(p2.ph) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : (d > 0 ? g.h : g.a) + " +" + Math.abs(d) + "%") + "</span></span>" + (gn ? '<span class="sm-gq sm-outs">' + gn + "</span>" : "") + "</button>";
       }).join("") + '</div>';
     }
-    var board = codes.map(function (c) { return smLine(c, st); }).sort(function (x, y) { return y.total - x.total; });
-    html += '<details class="panel sm-board"' + (Object.keys(st.r).length ? " open" : "") + '><summary><h3 style="display:inline">Your board <small>all 32 teams, goals a game; change any rating</small></h3></summary><div class="scroll"><table class="t"><thead><tr><th>#</th><th>Team</th><th>Full strength</th><th>Yours</th><th>Goalie</th><th>Adj.</th><th>Tonight</th><th>Home ice</th></tr></thead><tbody>' + board.map(function (L, i) {
-      return "<tr><td>" + (i + 1) + '</td><td class="tm">' + logo(L.t, 18) + '<span class="nm">' + esc(L.t.common) + "</span></td><td>" + smG(L.model) + '</td><td><input class="sm-bin" type="number" step="0.05" value="' + L.rating.toFixed(2) + '" data-smr="' + L.code + '"></td><td class="' + (L.gk <= -0.02 ? "neg" : "") + '" title="' + esc(L.sel ? L.sel.name : "") + '">' + smG(L.gk) + "</td><td>" + (L.adj ? smG(L.adj) : "—") + "</td><td><b>" + smG(L.total) + '</b></td><td><input class="sm-bin" type="number" step="0.05" value="' + smHome(L.code, st).toFixed(2) + '" data-smhh="' + L.code + '"></td></tr>';
+    var board = codes.map(function (c) { return smLine(c, st); }).sort(function (x, y) { return y.model - x.model; });
+    var bmax = Math.max.apply(null, board.map(function (L) { return Math.abs(L.model); })) || 1;
+    html += '<details class="panel sm-board"><summary><h3 style="display:inline">Your board <small>all 32 teams by hub rating, goals a game</small></h3></summary><div class="scroll"><table class="t sm-bt"><thead><tr><th class="r">#</th><th class="l">Team</th><th class="l">Hub rating</th><th class="l">Goalie tonight</th><th class="l">Notable out</th><th class="r">Tonight</th><th class="r">Home</th></tr></thead><tbody>' + board.map(function (L, i) {
+      var w = Math.abs(L.model) / bmax * 50, n = L.skOut.filter(function (x) { return x.v >= SK_NOTE; });
+      return '<tr><td class="r rk">' + (i + 1) + '</td><td class="l"><span class="sm-bteam">' + logo(L.t, 22) + "<b>" + esc(L.t.common) + "</b></span></td>" +
+        '<td class="l"><span class="sm-bbar"><span class="sm-bb"><i class="' + (L.model >= 0 ? "up" : "dn") + '" style="width:' + w.toFixed(1) + '%"></i></span><b>' + smG(L.model) + "</b>" + (L.mine ? ' <small class="note">yours ' + smG(L.rating) + "</small>" : "") + "</span></td>" +
+        '<td class="l">' + (L.sel ? esc(L.sel.name.split(" ").slice(1).join(" ")) : "—") + (L.gk <= -0.02 ? ' <span class="neg">' + smG(L.gk) + "</span>" : "") + "</td>" +
+        '<td class="l">' + (n.length ? '<span class="sm-outs">' + n.slice(0, 3).map(function (x) { return '<span class="sm-out">' + esc(x.p.name.split(" ").slice(1).join(" ")) + " <b>−" + x.v.toFixed(2) + "</b></span>"; }).join("") + "</span>" : '<span class="note">—</span>') + "</td>" +
+        '<td class="r"><b>' + smG(L.total) + '</b></td><td class="r">' + smG(smHome(L.code, st)) + "</td></tr>";
     }).join("") + '</tbody></table></div><p class="tbtns"><button type="button" class="btn" data-smclear>Reset everything to the hub</button></p></details>';
-    html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">The hub rating is each team\'s strength in goals a game against an average team on neutral ice, the same one the standings use: this season\'s expected goal and goal differentials blended with what its roster projects to. Both already carry the goalies who\'ve played, in their share of starts, so the full-strength rating swaps that mix for the team\'s No. 1 (most of the starts, hurt or not), who counts 0; any other goalie costs or adds the gap in goals saved above average a game, from MoneyPuck\'s expected goals. The listed starter is whoever has the most starts and isn\'t out; change him once the confirmed starters are in. Home ice is ' + H.params.homeEdge.toFixed(2) + ' goals, the hub\'s league number; a team on the second night of a back-to-back gives up about an eighth of a goal. The price comes from the same goal model the standings use: each side\'s goals as a Poisson count around about ' + H.params.regGoals.toFixed(2) + " a team, overtime leaning a little to the better team. The book price adds a typical hold; the puck line is the favorite's chance to win by two or more in regulation, so it runs a little long (empty-net goals push real margins out).</p></details>";
+    html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">The hub rating is each team\'s strength in goals a game against an average team on neutral ice, the same one the standings use: this season\'s expected goal and goal differentials blended with what its roster projects to. Both already carry the goalies who\'ve played, in their share of starts, so the full-strength rating swaps that mix for the team\'s No. 1 (most of the starts, hurt or not), who counts 0; any other goalie costs or adds the gap in goals saved above average a game, from MoneyPuck\'s expected goals. The listed starter is whoever has the most starts and isn\'t out; change him once the confirmed starters are in. Key skaters are each team\'s six most valuable by goals above replacement, worth a little under half that rate a game, since the fill-in is better than replacement level and lines spread the minutes: about a third of a goal for McDavid, 0.1 to 0.15 for a solid top-six forward. Anyone on the injury report as out starts unchecked. Home ice is ' + H.params.homeEdge.toFixed(2) + ' goals, the hub\'s league number; a team on the second night of a back-to-back gives up about an eighth of a goal. The price comes from the same goal model the standings use: each side\'s goals as a Poisson count around about ' + H.params.regGoals.toFixed(2) + " a team, overtime leaning a little to the better team. The book price adds a typical hold; the puck line is the favorite's chance to win by two or more in regulation, so it runs a little long (empty-net goals push real margins out).</p></details>";
     return html;
   }
   function smCurPair() { var t = view.querySelectorAll(".sm-team"); return { a: state.q.a || (t[0] && t[0].dataset.code), h: state.q.h || (t[1] && t[1].dataset.code) }; }
@@ -269,6 +288,7 @@
     else if (t.dataset.smadj) { var a2 = parseFloat(t.value); if (isNaN(a2) || !a2) delete st.adj[t.dataset.smadj]; else st.adj[t.dataset.smadj] = a2; }
     else if (t.dataset.smhh) { var hv = parseFloat(t.value); if (isNaN(hv)) delete st.hh[t.dataset.smhh]; else st.hh[t.dataset.smhh] = hv; }
     else if (t.dataset.smg) { var sp = t.dataset.smg.split("|"); st.g[sp[0]] = sp[1]; }
+    else if (t.dataset.smk) { var sk = t.dataset.smk.split("|"), T0 = TEAMS[sk[0]], G0 = smGoalies(T0), P0 = H.players.filter(function (x) { return String(x.id) === sk[1]; })[0]; st.k[sk[0]] = st.k[sk[0]] || {}; var o0 = !t.checked; if (P0 && o0 === !!G0.inj[P0.name.toLowerCase()]) delete st.k[sk[0]][sk[1]]; else st.k[sk[0]][sk[1]] = o0; }
     else return;
     smSave(st); render();
   });
