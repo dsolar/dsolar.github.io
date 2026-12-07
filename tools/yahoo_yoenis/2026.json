@@ -21,7 +21,7 @@
   "num_keepers": null,
   "keeper_deadline_date": null
  },
- "pulled": "2026-12-01T04:46:11Z",
+ "pulled": "2026-12-07T14:23:23Z",
  "teams": {
   "469.l.30639.t.12": {
    "name": "Newton South Loins",
@@ -348,7 +348,7 @@
    "player": "469.p.11735",
    "name": "Jarren Duran",
    "pos": "OF",
-   "mlb": "BOS"
+   "mlb": "SD"
   },
   {
    "pick": 30,
@@ -1248,7 +1248,7 @@
    "player": "469.p.8758",
    "name": "Kenley Jansen",
    "pos": "RP",
-   "mlb": "DET"
+   "mlb": "SF"
   },
   {
    "pick": 130,
@@ -1473,7 +1473,7 @@
    "player": "469.p.11597",
    "name": "Pete Fairbanks",
    "pos": "RP",
-   "mlb": "MIA"
+   "mlb": "STL"
   },
   {
    "pick": 155,
@@ -1482,7 +1482,7 @@
    "player": "469.p.10274",
    "name": "Carlos Estévez",
    "pos": "RP",
-   "mlb": "KC"
+   "mlb": "SF"
   },
   {
    "pick": 156,
@@ -1725,7 +1725,7 @@
    "player": "469.p.10683",
    "name": "Nick Pivetta",
    "pos": "SP",
-   "mlb": "SD"
+   "mlb": "WSH"
   },
   {
    "pick": 183,
@@ -1806,7 +1806,7 @@
    "player": "469.p.11290",
    "name": "TJ Friedl",
    "pos": "OF",
-   "mlb": "CIN"
+   "mlb": "SD"
   },
   {
    "pick": 192,
@@ -2922,7 +2922,7 @@
    "player": "469.p.11124",
    "name": "Ramón Laureano",
    "pos": "OF",
-   "mlb": "SD"
+   "mlb": "PHI"
   },
   {
    "pick": 316,
@@ -5614,7 +5614,7 @@
     "key": "469.p.10423",
     "name": "Michael Soroka",
     "pos": "SP,RP",
-    "mlb": "AZ",
+    "mlb": "MIL",
     "yk": {
      "status": "",
      "cost": "",
@@ -6750,7 +6750,7 @@
     "key": "469.p.11735",
     "name": "Jarren Duran",
     "pos": "OF",
-    "mlb": "BOS",
+    "mlb": "SD",
     "yk": {
      "status": "",
      "cost": "",
@@ -7690,7 +7690,7 @@
     "key": "469.p.11597",
     "name": "Pete Fairbanks",
     "pos": "RP",
-    "mlb": "MIA",
+    "mlb": "STL",
     "yk": {
      "status": "",
      "cost": "",
@@ -7848,7 +7848,7 @@
     "key": "469.p.11290",
     "name": "TJ Friedl",
     "pos": "OF",
-    "mlb": "CIN",
+    "mlb": "SD",
     "yk": {
      "status": "",
      "cost": "",
@@ -8270,7 +8270,7 @@
     "key": "469.p.8758",
     "name": "Kenley Jansen",
     "pos": "RP",
-    "mlb": "DET",
+    "mlb": "SF",
     "yk": {
      "status": "",
      "cost": "",
@@ -8680,7 +8680,7 @@
     "key": "469.p.10683",
     "name": "Nick Pivetta",
     "pos": "SP",
-    "mlb": "SD",
+    "mlb": "WSH",
     "yk": {
      "status": "1",
      "cost": "",
