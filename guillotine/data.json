@@ -4,14 +4,14 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-07T04:22:16Z",
+ "updated": "2026-12-07T04:37:16Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 156.85,
+   "proj": 156.87,
    "points": 121.08,
    "scores": [
     111.28,
@@ -193,7 +193,7 @@
        "rush_yd": 29
       }
      },
-     "proj": 23.06,
+     "proj": 23.0,
      "rank": "WR1",
      "date": "2026-12-07",
      "next_proj": 20.11,
@@ -359,7 +359,7 @@
        "rec_td": 3
       }
      },
-     "proj": 12.94,
+     "proj": 13.02,
      "rank": "RB13",
      "date": "2026-12-07",
      "bye_next": true,
@@ -614,7 +614,7 @@
     }
    ],
    "points_final": 121.08,
-   "best": 156.8,
+   "best": 156.7,
    "best_next": 146.1,
    "locked": 121.08,
    "locked_proj": 120.51,
@@ -624,7 +624,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 147.7,
+   "proj": 147.71,
    "points": 144.84,
    "scores": [
     95.18,
@@ -845,7 +845,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 14.23,
+     "proj": 14.3,
      "rank": "WR8",
      "date": "2026-12-07",
      "bye_next": true,
@@ -1239,7 +1239,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 146.22,
+   "proj": 146.18,
    "points": 68.34,
    "scores": [
     132.74,
@@ -1584,7 +1584,7 @@
        "rec_yd": 27
       }
      },
-     "proj": 15.36,
+     "proj": 15.34,
      "rank": "RB8",
      "date": "2026-12-07",
      "next_proj": 13.15,
@@ -1622,7 +1622,7 @@
        "rush_yd": 98
       }
      },
-     "proj": 19.15,
+     "proj": 19.08,
      "rank": "QB7",
      "date": "2026-12-07",
      "next_proj": 16.32,
@@ -1839,7 +1839,7 @@
     }
    ],
    "points_final": 68.34,
-   "best": 149.5,
+   "best": 149.4,
    "best_next": 150.3,
    "locked": 68.34,
    "locked_proj": 113.86,
@@ -3064,7 +3064,7 @@
     "name": "Jaxon Smith-Njigba",
     "pos": "WR",
     "nfl": "SEA",
-    "proj": 23.06,
+    "proj": 23.0,
     "rank": "WR1",
     "next_proj": 20.11,
     "avg": 22.5,
@@ -3208,7 +3208,7 @@
     "name": "CeeDee Lamb",
     "pos": "WR",
     "nfl": "DAL",
-    "proj": 14.23,
+    "proj": 14.3,
     "rank": "WR8",
     "next_proj": 0.0,
     "avg": 18.8,
@@ -3257,7 +3257,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-07T04:22:17Z",
+  "updated": "2026-12-07T04:37:18Z",
   "players": 3046,
   "unmatched": []
  }
