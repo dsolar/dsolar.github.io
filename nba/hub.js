@@ -425,6 +425,15 @@
     Object.defineProperty(H, "K", { get: Kfor });
     const prodAt = (p, i) => Math.max(CBA.minSal((p.yos ?? 3) + i, i), Kfor() * rawProd(p, i));
     H.prodAt = prodAt; H.marketAt = marketAt;
+    // The market view as a value (not a salary): contracts stop at the max, so for a player the market would pay the
+    // max, what he'd fetch above it is invisible in contracts. There the market can't price him, and his production
+    // stands in. Without this, every max player's market surplus sat near zero and averaging it in halved stars'
+    // trade value (SGA's market view had him worth $35M over four years against $303M by production).
+    const marketVal = (p, i) => {
+      const m = marketAt(p, i);
+      return m >= 0.95 * CBA.maxSal((p.yos ?? 3) + i, i) ? Math.max(m, prodAt(p, i)) : m;
+    };
+    H.marketVal = marketVal;
     // A new deal for a player whose contract ends: what the market pays, for as long as the market would go
     H.newDeal = (p, start) => {
       const age = Mo.ageIn(p, start, W), r = Mo.rAhead(p, start);
@@ -778,7 +787,7 @@
           const sal = H.salary(p, j);
           if (!sal) continue;
           const part = j === 0 ? frac0 : 1;
-          const v = (mode === "market" ? marketAt(p, j) : prodAt(p, j)) * (j === 0 ? 1 - H.outShare(p) : 1);   // games he'll miss hurt now
+          const v = (mode === "market" ? marketVal(p, j) : prodAt(p, j)) * (j === 0 ? 1 - H.outShare(p) : 1);   // games he'll miss hurt now
           const opt = p.c.opt && p.c.opt[j] ? p.c.opt[j] : "";
           // a salary dollar counts at the salary weight this season and next, then 10 points more each season after:
           // money further out eats flexibility a team would otherwise have (cap room, the aprons, extensions)
@@ -794,7 +803,7 @@
         let rights = 0;
         if (rk && rk[1] >= 1 && rk[1] <= 30 && e >= 0 && H.faKind(p) === "RFA") {
           for (let j = e + 1; j <= Math.min(5, 7 - (p.yos || 0)); j++) {
-            const v = mode === "market" ? marketAt(p, j) : prodAt(p, j);
+            const v = mode === "market" ? marketVal(p, j) : prodAt(p, j);
             const pay = Math.min(0.25 * CBA.cap(j), Math.max(CBA.minSal((p.yos ?? 3) + j, j), marketAt(p, j)));
             const cost = pay * Math.min(1, (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1));
             rights += 0.75 * Math.max(0, v - cost) * discAt(j);
