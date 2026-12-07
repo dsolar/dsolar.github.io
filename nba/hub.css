@@ -1015,3 +1015,23 @@ table.tfeed tr.stale td{color:var(--red)}
   li.asset .pl.static .nm{white-space:normal;overflow:visible}
   .tsal .tval{font-size:14px}
 }
+
+/* player card: one player through 29 teams' eyes */
+.vrange{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--rule-2);border-radius:12px}
+.vr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.vr-h b{font:800 15px/1.1 var(--display)}
+.vr-h span{font:700 13px/1 var(--cond);color:var(--muted)}
+.vr-bar{position:relative;height:18px;margin:10px 5px 4px;border-bottom:2px solid var(--rule)}
+.vr-bar .d{position:absolute;bottom:-5px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--muted);opacity:.75}
+.vr-bar .d.contend{background:var(--up)} .vr-bar .d.rebuild{background:#C98A00}
+.vr-bar .z{position:absolute;bottom:-2px;top:0;width:0;border-left:1px dashed var(--faint)}
+.vr-ends{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}
+.vr-ends span{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px 4px}
+.vr-ends span:last-child{justify-content:flex-end;text-align:right}
+.vr-tiers{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;padding-top:8px;border-top:1px solid var(--rule-2)}
+.vr-tiers div{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--muted)}
+.vr-tiers span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--up)}
+.vr-tiers div:nth-child(2) span::before{background:var(--muted)} .vr-tiers div:nth-child(3) span::before{background:#C98A00}
+.vr-tiers b{font:700 13.5px/1 var(--cond)} .vr-tiers b.pos{color:var(--up)} .vr-tiers b.neg{color:var(--down)}
+.t.tval .vrc{white-space:nowrap;color:var(--muted);font-size:12.5px}
+@media (max-width:760px){ .t.tval .vrc{display:none} }

@@ -1503,13 +1503,17 @@
       else pv += H.birdValue(p, c) * mul;                 // (a rookie's draft-slot value already counts his second deal)
       return pv;
     });
-    // Bird rights: when his deal ends, the team holding him can re-sign him over the cap. Worth the gap between what he
-    // produces and what the market charges (half of it, averaging in the market view, where a fair deal is worth
-    // nothing extra), plus a premium for a team over the cap, which couldn't replace him in free agency (15% of his
-    // production a season; 5% with room). Three seasons of a new deal, discounted, times the chance he re-signs
-    // (60% for an unrestricted free agent, 85% restricted).
+    // Bird rights: when his deal ends, the team holding him can re-sign him over the cap. A season he re-signs for is
+    // worth what a season under contract is: the two views of his value averaged, minus his new salary (what the
+    // market would pay him) at the salary weight for that season. Three seasons of the new deal, discounted, times
+    // the chance he re-signs (60% for an unrestricted free agent, 85% restricted). A team with cap room could sign a
+    // player like him anyway, so it counts only the part above his price plus a third of the rest.
+    // Until Dec. 2026 this was half the gap between production and price plus 15% of production. That predated the
+    // salary weight: a star's contract season counted his salary at half and his re-signed season counted it in
+    // full, so a star near the end of his deal was priced like a rental (Giannis at $50M against the $120M of players
+    // and picks Miami sent for him; $77M this way).
     // (overCap = true: the typical trading partner, a team over the cap, whatever its real payroll)
-    H.birdValue = (p, c, overCap) => cache("bird" + p.id + (overCap ? "*" : c || p.t) + cfg.disc, () => {
+    H.birdValue = (p, c, overCap) => cache("bird" + p.id + (overCap ? "*" : c || p.t) + cfg.disc + cfg.salW, () => {
       c = c || p.t;
       const e = H.lastYear(p);
       if (e < 0 || e >= YEARS - 1) return 0;
@@ -1518,10 +1522,20 @@
       for (let j = e + 1; j <= Math.min(e + 3, YEARS - 1); j++) {
         const pr = prodAt(p, j), mk = marketAt(p, j);
         if (pr <= CBA.minSal((p.yos ?? 3) + j, j) * 1.5) continue;
-        const over = overCap || H.payroll(c, j) > CBA.cap(j), prem = over ? 0.15 : 0.05;
-        v += (0.5 * Math.max(0, pr - mk) + prem * (pr + mk) / 2) * discAt(j);
+        const over = overCap || H.payroll(c, j) > CBA.cap(j);
+        const val = (pr + marketVal(p, j)) / 2, w = Math.min(1, (cfg.salW ?? 0.5) + 0.1 * Math.max(0, j - 1));
+        const gap = Math.max(0, val - mk), full = Math.max(0, val - w * mk);
+        v += (over ? full : gap + (full - gap) / 3) * discAt(j);
       }
       return v * keep;
+    });
+    // One number hides how much a player's worth depends on who's buying: an expensive near-star swings by tens of
+    // millions between a contender with room and a rebuilding team, a cheap role player barely moves. The other 29
+    // teams' own valuations (H.teamPV), best first, with the middle team of each kind.
+    H.valueRange = p => cache("vrange" + p.id + cfg.disc + cfg.growth + cfg.salW + "|" + cfg.lean, () => {
+      const rows = codes.filter(c => c !== p.t).map(c => ({ c, v: H.teamPV(p, c), tier: H.teamCtx(c).tier })).sort((a, b) => b.v - a.v);
+      const med = t => { const l = rows.filter(r => r.tier === t).map(r => r.v).sort((x, y) => x - y); return l.length ? l[l.length >> 1] : null; };
+      return { rows, hi: rows[0], lo: rows[rows.length - 1], top: rows.slice(0, 3), contend: med("contend"), middle: med("middle"), rebuild: med("rebuild") };
     });
     H.dealValue = (c, m) => {                      // what one piece is worth to team c
       const ctx = H.teamCtx(c);

@@ -446,3 +446,22 @@ test('a first that moves takes its rookie-scale salary with it', () => {
   const s = H.tradeSummary({ teams: [pk.owner, to], moves: [m, { kind: 'k', id: '2033-2-' + to, from: to, to: pk.owner }] });
   assert.ok(Math.abs(s[pk.owner].dPay[1] + sal[0]) < 1 && Math.abs(s[to].dPay[1] - sal[0]) < 1, 'payroll moves both ways');
 });
+
+test('value range: the other 29 teams, best first; an expensive near-star swings more than a cheap role player', () => {
+  const p = H.players().find(x => H.salary(x, 0) >= 40e6 && H.lastYear(x) >= 2);
+  const vr = H.valueRange(p);
+  assert.equal(vr.rows.length, 29);
+  assert.ok(!vr.rows.some(r => r.c === p.t) && vr.hi.v >= vr.lo.v && vr.top.length === 3);
+  for (let k = 1; k < vr.rows.length; k++) assert.ok(vr.rows[k - 1].v >= vr.rows[k].v);
+  const cheap = H.players().find(x => H.salary(x, 0) <= 4e6 && H.lastYear(x) >= 2 && H.tradeValue(x) > 20e6);
+  if (cheap) { const c = H.valueRange(cheap); assert.ok(vr.hi.v - vr.lo.v > c.hi.v - c.lo.v, 'the big salary moves more by team'); }
+});
+
+test('Bird rights: a re-signed season counts salary at the trade weight, so an expiring star is more than a rental', () => {
+  const star = H.players().filter(x => H.lastYear(x) === 0 && H.faKind(x) === 'UFA' && H.valRating(x, 0) >= 3).sort((a, b) => H.valRating(b, 0) - H.valRating(a, 0))[0];
+  if (!star) return;
+  const tp = H.tradeParts(star);
+  assert.ok(tp.bird > 0.5 * Math.max(0, tp.contract), 'his rights are worth a real share of this season: ' + tp.bird + ' vs ' + tp.contract);
+  const old = Object.values(H.W.P).find(x => x.age >= 36 && H.lastYear(x) === 0 && H.salary(x, 0) > 5e6);
+  if (old) assert.ok(H.birdValue(old, null, true) < H.birdValue(star, null, true));
+});
