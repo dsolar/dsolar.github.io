@@ -875,10 +875,10 @@
       var exp = p.exp || 0, starterLoad = a[1] >= 150 || b[1] >= 300;
       var prior = starterLoad ? (exp >= 4 ? -0.02 : exp >= 2 ? -0.05 : -0.09) : (exp >= 4 ? -0.11 : exp >= 2 ? -0.13 : -0.15);
       var epa = (E + 150 * prior) / (N + 150);
-      // points over a replacement-level quarterback (-0.12 EPA a play), rising a little faster at the top: books move
-      // more for an elite starter than a straight line would give. Fit to typical market moves for a starter-to-backup
-      // switch (Allen to his backup about 7, Mahomes or Burrow 6 to 7, an average starter to a rookie about 3.5)
-      QBV[p.id] = { v: 44.3 * Math.pow(Math.max(0, epa + 0.12), 1.3), epa: epa, plays: Math.round(a[1]), prevPlays: Math.round(b[1]), share: p.snaps ? p.snaps[0] : 0 };
+      // points over a replacement-level quarterback (-0.14 EPA a play), rising slightly faster at the top: books move a
+      // bit more for an elite starter than a straight line gives, but an average starter is still worth 3 to 4 points
+      // over replacement, so capable backups (Brissett, Mac Jones) cost about 5 against a star, not 6 or 7
+      QBV[p.id] = { v: 33 * Math.pow(Math.max(0, epa + 0.14), 1.1), epa: epa, plays: Math.round(a[1]), prevPlays: Math.round(b[1]), share: p.snaps ? p.snaps[0] : 0 };
     });
     return QBV;
   }
