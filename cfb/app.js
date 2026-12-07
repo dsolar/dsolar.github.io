@@ -4,6 +4,9 @@
    data/extras.json (hub ratings, logged lines and record, the season simulation, Heisman ladder), refreshed by GitHub Actions. */
 (function () {
 "use strict";
+  // the Line maker was the Spread maker: old links still land on it
+  if (/^#\/spreads\b/.test(location.hash)) history.replaceState(null, "", location.hash.replace("#/spreads", "#/lines"));
+  window.addEventListener("hashchange", function () { if (/^#\/spreads\b/.test(location.hash)) history.replaceState(null, "", location.hash.replace("#/spreads", "#/lines")); });
 const M = window.CFB, $ = s => document.querySelector(s), view = $("#view");
 const esc = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // a class as box scores write it: Fr, So, Jr, Sr (ESPN's "Junior" and "Senior" aren't Ju and Se)
@@ -752,8 +755,9 @@ function smQbs(tid) {
     const epa = ((e ? e.perPlay * n : 0) + prior * QB_REG) / (n + QB_REG);
     return { p, att: (p.s && p.s.att) || 0, plays: Math.round(n), epa, raw: Math.max(0, QB_K * (epa + 0.25)) };
   }).sort((a, b) => b.att - a.att || b.raw - a.raw).slice(0, 4);
-  const best = qs.reduce((m, q) => Math.max(m, q.raw), 0);
-  qs.forEach(q => { q.v = Math.round((q.raw - best) * 10) / 10; });
+  // the starter (most attempts) is 0; anyone else costs at least a point and a half against him
+  const base = qs.length ? qs[0].raw : 0;
+  qs.forEach((q, i) => { q.v = i === 0 ? 0 : Math.min(-1.5, Math.round((q.raw - base) * 10) / 10); });
   return qs;
 }
 function smLine(tid, st) {
@@ -773,7 +777,7 @@ function smBook(aa, ha, m) {
 const smExact = (aa, ha, m) => { const r = Math.round(m * 10) / 10; return r === 0 ? "Pick'em" : (r > 0 ? ha : aa) + " −" + Math.abs(r).toFixed(1); };
 const smMkt = (aa, ha, m) => { const r = Math.round(m * 2) / 2; return r === 0 ? "Pick'em" : (r > 0 ? ha : aa) + " −" + Math.abs(r).toFixed(1).replace(/\.0$/, ""); };
 function smMargin(a, h, neutral, st) { return smLine(h, st).total - smLine(a, st).total + (neutral ? 0 : smHome(h, st)); }
-function spreads(q) {
+function lines(q) {
   const st = smState(), slate = D.games.filter(g => g.state === "pre" && byId[g.home] && byId[g.away]).sort((x, y) => (x.at || x.day).localeCompare(y.at || y.day));
   const g0 = slate.find(g => g.market) || slate[0];
   const a = byId[q.get("a")] ? q.get("a") : g0 ? g0.away : D.teams[1].id, h = byId[q.get("h")] ? q.get("h") : g0 ? g0.home : D.teams[0].id;
@@ -782,7 +786,7 @@ function spreads(q) {
   const ta = team(a), th = team(h), bk = smBook(ta.abbr, th.abbr, m), ph = M.prob(m, X);
   const mk = real && real.market && fin(real.market.spread) ? real.market.spread : null;
   let html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game: each team\'s hub power, the quarterback you start, home field and anything else you want to add. Tap a team to change it, or open a game below.' + (P ? "" : " Loading rosters…") + "</p>";
-  const tside = (t, k, L) => '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + esc(t.id) + '" style="--tc:' + esc(t.color || "#33415c") + '">' + logo(t, "logo sm-lg") +
+  const tside = (t, k, L) => '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + esc(t.id) + '" style="--tc:' + esc(t.color || "#33415c") + '">' + logo(t, "logo sm-lg") + '<span class="sm-wm" aria-hidden="true">' + logo(t, "logo") + "</span>" +
     '<span class="sm-tn"><small>' + (k === "a" ? "Away" : neutral ? "Neutral" : "Home") + " · " + rec(t) + (pollRank(t) ? " · No. " + pollRank(t) : "") + "</small><b>" + esc(t.short) + "</b><i>" + (L.sel ? "QB " + esc(L.sel.p.name) : "") + '</i></span><span class="sm-chg">Change ▾</span></button>';
   html += '<div class="sm-hero">' + tside(ta, "a", A) +
     '<div class="sm-res"><small>Your line</small><b>' + esc(smExact(ta.abbr, th.abbr, m)) + '</b><span class="sm-book">Book line ' + esc(bk.txt) + " (" + esc(bk.odds) + ")</span>" +
@@ -790,7 +794,7 @@ function spreads(q) {
     '<div class="sm-wpl"><span>' + esc(ta.abbr) + " " + pct(1 - ph) + "</span><span>" + esc(th.abbr) + " " + pct(ph) + "</span></div>" +
     (mk != null ? '<div class="sm-mk">Market <b>' + esc(smMkt(ta.abbr, th.abbr, mk)) + "</b>" + (Math.abs(m - mk) >= 0.5 ? " · you're " + Math.abs(m - mk).toFixed(1) + " on " + esc(m > mk ? th.abbr : ta.abbr) : "") + "</div>" : "") +
     (home ? '<div class="sm-he"><span class="sm-hc base">Home field, ' + esc(th.abbr) + " +" + home.toFixed(1) + "</span></div>" : "") +
-    '<div class="sm-ctl"><span class="sm-site"><a href="#/spreads?a=' + esc(a) + "&h=" + esc(h) + '&n=0"' + (!neutral ? ' aria-current="page"' : "") + '>Home field</a><a href="#/spreads?a=' + esc(a) + "&h=" + esc(h) + '&n=1"' + (neutral ? ' aria-current="page"' : "") + '>Neutral</a></span><button type="button" class="sm-swap" data-smswap>⇄ Swap</button></div>' +
+    '<div class="sm-ctl"><span class="sm-site"><a href="#/lines?a=' + esc(a) + "&h=" + esc(h) + '&n=0"' + (!neutral ? ' aria-current="page"' : "") + '>Home field</a><a href="#/lines?a=' + esc(a) + "&h=" + esc(h) + '&n=1"' + (neutral ? ' aria-current="page"' : "") + '>Neutral</a></span><button type="button" class="sm-swap" data-smswap>⇄ Swap</button></div>' +
     "</div>" + tside(th, "h", Hh) + "</div>";
   if (smPick) {
     const other = smPick === "a" ? h : a, cur = smPick === "a" ? a : h, ts = D.teams.slice().sort((x, y) => x.short.localeCompare(y.short));
@@ -803,7 +807,7 @@ function spreads(q) {
     return '<section class="sm-card" style="--tc:' + esc(t.color || "#33415c") + '"><header>' + logo(t) + "<b>" + esc(t.short) + '</b><span class="sm-sum">' + sg(L.total) + "</span></header>" +
       '<div class="sm-chips"><span>Team ' + sg(L.rating) + '</span><span class="' + (L.qbAdj <= -0.05 ? "neg" : "") + '">QB ' + (Math.abs(L.qbAdj) < 0.05 ? "0.0" : sg(L.qbAdj)) + "</span><span>Yours " + (L.adj ? sg(L.adj) : "0.0") + "</span></div>" +
       '<div class="sm-body"><label class="sm-in"><span>Team rating<small>points vs. an average FBS team · hub ' + sg(L.model) + " (No. " + (L.r.rank || "—") + ")" + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + esc(t.id) + '">reset</button>' : "") + "</small></span>" + stepper("r", t.id, L.rating) + "</label>" +
-      '<div class="sm-lbl">Quarterback<small>points against the best QB on the roster; the rating already counts the starter</small></div>' + qbs +
+      '<div class="sm-lbl">Quarterback<small>points against the starter, who the rating already counts</small></div>' + qbs +
       '<label class="sm-in"><span>Home field<small>points when ' + esc(t.short) + " hosts" + (st.hh[t.id] != null ? ' · <button type="button" class="linkbtn" data-smhreset="' + esc(t.id) + '">reset</button>' : "") + "</small></span>" + stepper("h", t.id, smHome(t.id, st)) + "</label>" +
       '<label class="sm-in"><span>Your adjustment<small>injuries, opt-outs, motivation, a hunch (points)</small></span>' + stepper("a", t.id, L.adj || 0) + "</label></div></section>";
   };
@@ -815,11 +819,11 @@ function spreads(q) {
   }).join("") + "</div>" + (lined.length && slate.length > lined.length ? '<p class="tbtns"><button type="button" class="btn" data-small>' + (smAll ? "Only games with a line" : "Show all " + slate.length + " games") + "</button></p>" : "");
   const board = D.teams.map(t => ({ t, L: smLine(t.id, st) })).sort((x, y) => y.L.model - x.L.model);
   html += '<details class="panel sm-board"><summary><h3 style="display:inline">Your board <small>every FBS team by hub power</small></h3></summary><div class="scroll"><table class="t"><thead><tr><th>#</th><th class=l>Team</th><th>Hub power</th><th>QB</th><th>Today</th><th>Home field</th></tr></thead><tbody>' + board.map((x, i) => '<tr><td>' + (i + 1) + '</td><td class="tm">' + logo(x.t) + '<span class="nm">' + esc(x.t.short) + "</span></td><td><b>" + sg(x.L.model) + "</b>" + (x.L.mine ? ' <small class="note">(' + sg(x.L.rating) + ")</small>" : "") + "</td><td>" + (x.L.sel ? esc(x.L.sel.p.name) + (Math.abs(x.L.qbAdj) >= 0.05 ? ' <span class="neg">' + sg(x.L.qbAdj) + "</span>" : "") : "—") + "</td><td>" + sg(x.L.total) + "</td><td>" + smHome(x.t.id, st).toFixed(1) + "</td></tr>").join("") + '</tbody></table></div><p class="tbtns"><button type="button" class="btn" data-smclear>Reset everything to the hub</button></p></details>';
-  html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">Team rating is the hub\'s power number: points better than an average FBS team on a neutral field, the same one behind the hub\'s lines. It already reflects the quarterback who has been playing, so the QB list moves the line only when you pick someone other than the starter (the one with the most attempts). Each QB\'s value is his EPA a play this season from CollegeFootballData, pulled toward a prior for his class over his first ' + QB_REG + " plays, at " + QB_K + " points a play of EPA; the best QB on the roster is 0 and the others show the drop-off. Home field is " + (X.hfa ?? 2.5) + " points unless you change it; bowls and title games default to neutral. The book line rounds to the nearest half point and prices the leftover with a " + smSD() + "-point spread of outcomes plus a typical hold.</p></details>";
+  html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">Team rating is the hub\'s power number: points better than an average FBS team on a neutral field, the same one behind the hub\'s lines. It already reflects the quarterback who has been playing, so the QB list moves the line only when you pick someone other than the starter (the one with the most attempts). Each QB\'s value is his EPA a play this season from CollegeFootballData, pulled toward a prior for his class over his first ' + QB_REG + " plays, at " + QB_K + " points a play of EPA; the starter is 0 and the others show the drop-off. Home field is " + (X.hfa ?? 2.5) + " points unless you change it; bowls and title games default to neutral. The book line rounds to the nearest half point and prices the leftover with a " + smSD() + "-point spread of outcomes plus a typical hold.</p></details>";
   return html;
 }
 view.addEventListener("change", e => {
-  if (route().page !== "spreads") return;
+  if (route().page !== "lines") return;
   const t = e.target, st = smState(), num = v => { const x = parseFloat(v); return isNaN(x) ? null : x; };
   if (t.dataset.smr) { const v = num(t.value); if (v == null) delete st.r[t.dataset.smr]; else st.r[t.dataset.smr] = v; }
   else if (t.dataset.smadj) { const v = num(t.value); if (!v) delete st.adj[t.dataset.smadj]; else st.adj[t.dataset.smadj] = v; }
@@ -829,15 +833,15 @@ view.addEventListener("change", e => {
   e.stopPropagation(); save(SM_KEY, st); render();
 }, true);
 view.addEventListener("click", e => {
-  if (route().page !== "spreads") return;
+  if (route().page !== "lines") return;
   const el = e.target.closest("[data-smpick],[data-smset],[data-smswap],[data-smgo],[data-small],[data-smclear],[data-smreset],[data-smhreset],[data-smstep],[data-smastep],[data-smhstep]");
   if (!el) return;
   e.preventDefault(); e.stopPropagation();
   const q = route().q, cur = { a: q.get("a") || view.querySelector('.sm-team[data-smpick="a"]').dataset.code, h: q.get("h") || view.querySelector('.sm-team[data-smpick="h"]').dataset.code };
   if (el.dataset.smpick) { smPick = smPick === el.dataset.smpick ? null : el.dataset.smpick; render(); return; }
-  if (el.dataset.smset) { const [k, id] = el.dataset.smset.split(":"); cur[k] = id; smPick = null; go("spreads", { a: cur.a, h: cur.h }); return; }
-  if (el.hasAttribute("data-smswap")) { go("spreads", { a: cur.h, h: cur.a, n: q.get("n") }); return; }
-  if (el.dataset.smgo) { const [ga, gh] = el.dataset.smgo.split("|"); go("spreads", { a: ga, h: gh }); window.scrollTo({ top: view.offsetTop - 70, behavior: "smooth" }); return; }
+  if (el.dataset.smset) { const [k, id] = el.dataset.smset.split(":"); cur[k] = id; smPick = null; go("lines", { a: cur.a, h: cur.h }); return; }
+  if (el.hasAttribute("data-smswap")) { go("lines", { a: cur.h, h: cur.a, n: q.get("n") }); return; }
+  if (el.dataset.smgo) { const [ga, gh] = el.dataset.smgo.split("|"); go("lines", { a: ga, h: gh }); window.scrollTo({ top: view.offsetTop - 70, behavior: "smooth" }); return; }
   if (el.hasAttribute("data-small")) { smAll = !smAll; render(); return; }
   let st = smState();
   if (el.hasAttribute("data-smclear")) st = {};
@@ -853,12 +857,12 @@ view.addEventListener("click", e => {
 }, true);
 
 /* ---------- render + data ---------- */
-const PAGES = { week, spreads, playoff, ratings, matchup, conferences, teams, team: teamPage, players, heisman, prospects, method };
+const PAGES = { week, lines, playoff, ratings, matchup, conferences, teams, team: teamPage, players, heisman, prospects, method };
 // Four sections, as in the NBA and CBB hubs; grouped pages get a sub-tab row, and a section tab returns to the page last
 // used in it
-const GROUP = { week: "week", spreads: "week", playoff: "playoff", ratings: "teams", teams: "teams", team: "teams", conferences: "teams", matchup: "teams", players: "players", heisman: "players", prospects: "players" };
+const GROUP = { week: "week", lines: "week", playoff: "playoff", ratings: "teams", teams: "teams", team: "teams", conferences: "teams", matchup: "teams", players: "players", heisman: "players", prospects: "players" };
 const SUBS = {
-  week: [["week", "This week"], ["spreads", "Line maker"]],
+  week: [["week", "This week"], ["lines", "Line maker"]],
   teams: [["teams", "Standings"], ["ratings", "Ratings"], ["conferences", "Conferences"], ["matchup", "Matchup"]],
   players: [["players", "Players"], ["heisman", "Heisman"], ["prospects", "Prospects"]],
 };

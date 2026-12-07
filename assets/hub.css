@@ -606,3 +606,39 @@ article.wg .wgt img,article.wg .wgt .lg,article.gm .gt img{flex:none}
 .sm-qb:has(input[type=checkbox]:not(:checked)){opacity:.55}
 .sm-qb:has(input[type=checkbox]:not(:checked)) b{text-decoration:line-through}
 .sm-qb:has(input[type=checkbox]):hover{background:var(--paper-2)}
+
+/* Line maker hero: a bigger crest, and a large faint one behind the name */
+.sm-team{overflow:hidden;isolation:isolate}
+.sm-team>.logo{position:relative;z-index:1;width:96px!important;height:96px!important;padding:10px;box-sizing:border-box}
+.sm-card header .logo{width:34px!important;height:34px!important}
+.sm-tn{position:relative;z-index:1}
+.sm-chg{z-index:2}
+.sm-wm{position:absolute;right:-50px;bottom:-60px;z-index:0;opacity:.13;pointer-events:none;line-height:0}
+.sm-team:last-child .sm-wm{right:auto;left:-50px}
+.sm-wm .logo{width:240px!important;height:240px!important;background:none!important;box-shadow:none!important;padding:0!important;filter:grayscale(1) brightness(3)}
+@media (min-width:861px){ .sm-tn b{font-size:clamp(28px,2.8vw,36px)} }
+@media (max-width:620px){ .sm-team>.logo{width:52px!important;height:52px!important} .sm-wm .logo{width:150px!important;height:150px!important} .sm-wm{right:-30px;bottom:-40px} .sm-team:last-child .sm-wm{left:-30px} }
+
+/* Line maker board */
+.sm-bt th,.sm-bt td{white-space:nowrap;vertical-align:middle}
+.sm-bt th.l,.sm-bt td.l{text-align:left} .sm-bt th.r,.sm-bt td.r{text-align:right}
+.sm-bt td.rk{color:var(--muted);font:700 13px/1 var(--cond);width:28px}
+.sm-bteam{display:inline-flex;align-items:center;gap:8px} .sm-bteam .logo{flex:none} .sm-bteam b{font-weight:700}
+.sm-bbar{display:inline-flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.sm-bb{position:relative;display:inline-block;width:120px;height:10px;background:var(--paper-2);border-radius:3px}
+.sm-bb::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--rule)}
+.sm-bb i{position:absolute;top:1px;bottom:1px;background:var(--ink)}
+.sm-bb i.up{left:50%;border-radius:0 3px 3px 0} .sm-bb i.dn{right:50%;border-radius:3px 0 0 3px;opacity:.45}
+.sm-bbar b{min-width:40px;text-align:right}
+.sm-xr{display:inline-block;min-width:26px;padding:3px 6px;border-radius:999px;text-align:center;font:700 13px/1 var(--cond);font-variant-numeric:tabular-nums}
+.sm-xr.hi,.pr-x .hi{background:color-mix(in srgb,#1a7f37 18%,transparent);color:#146c2e} .sm-xr.lo,.pr-x .lo{background:color-mix(in srgb,#c0392b 18%,transparent);color:#a1281c}
+@media (max-width:620px){ .sm-bb{width:56px} }
+/* where the hub and the experts split */
+.xd{display:grid;gap:6px;margin:10px 0 12px}
+.xd p{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0}
+.xd-h{font:700 11px/1 var(--body);text-transform:uppercase;letter-spacing:.06em;min-width:118px}
+.xd-t{display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 5px;border:1px solid var(--rule-2);border-radius:999px;background:var(--card);font-size:12.5px;color:var(--muted)}
+.xd-t b{color:var(--ink)}
+.sm-bt{width:auto;min-width:min(100%,860px)} .sm-bt th,.sm-bt td{padding-left:12px;padding-right:12px}
+.sm-bteam .logo{display:block} .sm-bteam b{line-height:22px}
+@media (max-width:620px){ .xd-h{flex-basis:100%;min-width:0} .xd p{gap:5px} }

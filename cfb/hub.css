@@ -66,4 +66,5 @@ td.trd{white-space:nowrap} td.trd .spark{vertical-align:middle;margin-right:6px}
 .panel>p.note{margin:8px 12px 12px}
 
 /* line maker hero logos */
-.sm-team .sm-lg{width:64px;height:64px;object-fit:contain}
+.sm-team .sm-lg{width:96px;height:96px;object-fit:contain}
+.sm-card header .logo{width:34px;height:34px}

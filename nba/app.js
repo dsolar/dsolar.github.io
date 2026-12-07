@@ -3,6 +3,9 @@
      #/standings?y=2   #/team/BOS?y=1   #/teams   #/value?k=picks   #/trade?ta=BOS&tb=LAL&a=..&b=..   #/fa   #/method */
 (function () {
   "use strict";
+  // the Line maker was the Spread maker: old links still land on it
+  if (/^#\/spreads\b/.test(location.hash)) history.replaceState(null, "", location.hash.replace("#/spreads", "#/lines"));
+  window.addEventListener("hashchange", function () { if (/^#\/spreads\b/.test(location.hash)) history.replaceState(null, "", location.hash.replace("#/spreads", "#/lines")); });
   var Hub = window.NBAHub, H = null, CBA = window.CBA, Mo = window.Model;
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var view = $("#view"), years = $("#years"), yearbar = $("#yearbar"), fillBox = $("#fill"), card = $("#card"), cardBody = $("#cardBody");
@@ -101,9 +104,9 @@
   }
   new MutationObserver(function () { scrollA11y(view); }).observe(view, { childList: true, subtree: true });
   var subtabs = $("#subtabs");
-  var GROUP = { tonight: "tonight", game: "tonight", spreads: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", value: "players", fa: "fa", draft: "draft", picks: "draft" };
+  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", value: "players", fa: "fa", draft: "draft", picks: "draft" };
   var SUBS = {
-    tonight: [["tonight", "Tonight"], ["spreads", "Line maker"]],
+    tonight: [["tonight", "Tonight"], ["lines", "Line maker"]],
     players: [["ratings", "Ratings"], ["rank", "Rankings"], ["track", "Tracking"], ["value", "Contracts"], ["lineups", "Lineups"]],
     draft: [["draft", "Lottery odds", "", "Lottery"], ["picks", "Traded picks", "", "Picks"], ["", "Big Board", "../draft/#nba"], ["", "Mock draft", "../draft/#nba/mock", "Mock"], ["", "More", "../draft/#nba/challenge"]]
   };
@@ -135,7 +138,7 @@
     yearbar.hidden = !withYears;
     if (withYears) drawYears();
     if ((state.route === "team" || state.route === "style") && state.arg) save("team", state.arg.toUpperCase());
-    var fn = { tonight: tonightPage, game: gamePage, spreads: spreadsPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, trade: tradePage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, lineups: lineupsPage, style: stylePage, method: methodPage }[state.route] || standings;
+    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, trade: tradePage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, lineups: lineupsPage, style: stylePage, method: methodPage }[state.route] || standings;
     fn();
     yoursSlot();
   }
@@ -203,8 +206,8 @@
   function smMargin(a, h, neutral, st, g, all) { return smLine(h, st).total - smLine(a, st).total + smEdge(a, h, neutral, st, g, all).total; }
   function smKick(g) { var d = new Date(g.at); return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " · " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); }
   function smCurPair() { var t = view.querySelectorAll(".sm-team"); return { a: state.q.a || (t[0] && t[0].dataset.code), h: state.q.h || (t[1] && t[1].dataset.code) }; }
-  function spreadsPage() {
-    if (!window.Tonight || !Tonight.ready()) { view.innerHTML = '<p class="loading">Loading the line maker…</p>'; if (window.Tonight) Tonight.load().then(function () { if (state.route === "spreads") render(); }); return; }
+  function linesPage() {
+    if (!window.Tonight || !Tonight.ready()) { view.innerHTML = '<p class="loading">Loading the line maker…</p>'; if (window.Tonight) Tonight.load().then(function () { if (state.route === "lines") render(); }); return; }
     var st = smState(), codes = H.codes.slice().sort(function (x, y) { return team(x).name.localeCompare(team(y).name); });
     var all = smGames(), upcoming = all.filter(function (g) { return g.st === "pre"; }).sort(function (x, y) { return x.at < y.at ? -1 : 1; });
     var days = []; upcoming.forEach(function (g) { if (days.indexOf(g.day) < 0) days.push(g.day); });
@@ -215,7 +218,7 @@
     var html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game: each team\'s rating, who sits tonight and anything else you want to add. Tap a team to change it.</p>';
     var tside = function (code, k) {
       var T = H.teams[code] || {}, rec = (T.w != null ? T.w + "-" + T.l : (H.W.T[code] ? H.W.T[code].w + "-" + H.W.T[code].l : "")), L = k === "a" ? A : Hh;
-      return '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + code + '" style="--tc:' + esc(team(code).color) + '">' + logo(code, 64) +
+      return '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + code + '" style="--tc:' + esc(team(code).color) + '">' + logo(code, 96) + '<span class="sm-wm" aria-hidden="true">' + logo(code, 240) + "</span>" +
         '<span class="sm-tn"><small>' + (k === "a" ? "Away" : neutral ? "Neutral" : "Home") + " · " + esc(rec) + "</small><b>" + esc(team(code).short) + "</b><i>" + (L.outs.length ? L.outs.length + " out tonight" : "Full strength") + '</i></span><span class="sm-chg">Change ▾</span></button>';
     };
     html += '<div class="sm-hero">' + tside(a, "a") +
@@ -224,7 +227,7 @@
       '<div class="sm-wpl"><span>' + esc(a) + " " + pct(1 - wp) + "</span><span>" + esc(h) + " " + pct(wp) + "</span></div>" +
       (mkt != null ? '<div class="sm-mk">Market <b>' + esc(smLineTxt(a, h, mkt)) + "</b>" + (Math.abs(m - mkt) >= 0.1 ? ' <span class="sm-gap' + (Math.abs(m - mkt) >= 3 ? " hot" : "") + '">' + Math.abs(m - mkt).toFixed(1) + " pts more on " + esc(m > mkt ? h : a) + "</span>" : ' <span class="sm-gap">same</span>') + "</div>" : '<div class="sm-mk">' + (g0 ? "No market line yet" : "Not on the schedule") + "</div>") +
       (HE.parts.length ? '<div class="sm-he">' + HE.parts.map(function (x) { return x.key === "home" ? '<span class="sm-hc base">' + esc(x.label) + " " + smPts(x.v) + "</span>" : '<button type="button" class="sm-hc' + (x.on ? "" : " off") + '" data-smsit="' + x.key + '" title="' + esc(SM_SIT[x.key].why + ". Tap to turn this off everywhere") + '">' + esc(x.label) + " " + smPts(x.v) + "</button>"; }).join("") + "</div>" : "") +
-      '<div class="sm-ctl"><span class="sm-site"><a href="' + href("spreads", { a: a, h: h }) + '"' + (!neutral ? ' aria-current="page"' : "") + '>Home court</a><a href="' + href("spreads", { a: a, h: h, n: 1 }) + '"' + (neutral ? ' aria-current="page"' : "") + '>Neutral</a></span><button type="button" class="sm-swap" data-smswap>⇄ Swap</button></div>' +
+      '<div class="sm-ctl"><span class="sm-site"><a href="' + href("lines", { a: a, h: h }) + '"' + (!neutral ? ' aria-current="page"' : "") + '>Home court</a><a href="' + href("lines", { a: a, h: h, n: 1 }) + '"' + (neutral ? ' aria-current="page"' : "") + '>Neutral</a></span><button type="button" class="sm-swap" data-smswap>⇄ Swap</button></div>' +
       "</div>" + tside(h, "h") + "</div>";
     if (smPick) html += '<div class="sm-picker"><p>Pick the ' + (smPick === "a" ? "away" : "home") + ' team</p><div class="sm-pgrid">' + codes.map(function (c) {
       var other = smPick === "a" ? h : a, cur = smPick === "a" ? a : h;
@@ -237,7 +240,7 @@
         var p = x.p, out = smIsOut(code, p, st), v = smVal(code, p.id);
         return '<label class="sm-qb' + (out ? "" : " on") + '"><input type="checkbox" data-smout="' + code + "|" + p.id + '"' + (out ? "" : " checked") + '><span class="grow"><b>' + esc(p.n) + "</b>" + injTag(p) + "<small>" + Math.round(x.min) + " min · " + esc(posOf(p)) + '</small></span><span class="sm-qv ' + (out ? "neg" : "") + '" title="What the line moves if he sits">' + (v >= 0.05 ? "−" + v.toFixed(1) : "0.0") + "</span></label>";
       }).join("");
-      return '<section class="sm-card" style="--tc:' + esc(team(code).color) + '"><header>' + logo(code, 26) + "<b>" + esc(team(code).name) + '</b><span class="sm-sum">' + smPts(L.total) + "</span></header>" +
+      return '<section class="sm-card" style="--tc:' + esc(team(code).color) + '"><header>' + logo(code, 34) + "<b>" + esc(team(code).name) + '</b><span class="sm-sum">' + smPts(L.total) + "</span></header>" +
         '<div class="sm-chips"><span>Full strength ' + smPts(L.rating) + '</span><span class="' + (L.inj <= -0.5 ? "neg" : "") + '">Injuries ' + smPts(L.inj) + "</span><span>Yours " + smPts(L.adj) + "</span></div>" +
         '<div class="sm-body"><label class="sm-in"><span>Full-strength rating<small>Hub ' + smPts(L.model) + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + "</small></span>" + stepper("smstep", code, smHalf(L.rating), "rating") + "</label>" +
         '<div class="sm-lbl">Who plays<small>uncheck anyone sitting; the number is what the line moves without him, his minutes going to who\'s left</small></div>' + rot +
@@ -260,7 +263,7 @@
     view.innerHTML = html;
   }
   view.addEventListener("change", function (e) {
-    if (state.route !== "spreads") return;
+    if (state.route !== "lines") return;
     var t = e.target, st = smState();
     if (t.dataset.smr) { var v = parseFloat(t.value); if (isNaN(v)) delete st.r[t.dataset.smr]; else st.r[t.dataset.smr] = v; }
     else if (t.dataset.smadj) { var a2 = parseFloat(t.value); if (isNaN(a2) || !a2) delete st.adj[t.dataset.smadj]; else st.adj[t.dataset.smadj] = a2; }
@@ -270,16 +273,16 @@
     smSave(st); render();
   });
   view.addEventListener("click", function (e) {
-    if (state.route !== "spreads") return;
+    if (state.route !== "lines") return;
     var go = e.target.closest("[data-smgo]"), rs = e.target.closest("[data-smreset]"), sw = e.target.closest("[data-smswap]"), clr = e.target.closest("[data-smclear]"),
       pk = e.target.closest("[data-smpick]"), set = e.target.closest("[data-smset]"), stp = e.target.closest("[data-smstep],[data-smastep],[data-smhstep]"),
       hrs = e.target.closest("[data-smhreset]"), sit = e.target.closest("[data-smsit]");
     if (!go && !rs && !sw && !clr && !pk && !set && !stp && !hrs && !sit) return;
     e.preventDefault();
-    if (go) { var g = go.dataset.smgo.split("|"); location.hash = href("spreads", { a: g[0], h: g[1] }); window.scrollTo(0, 0); return; }
+    if (go) { var g = go.dataset.smgo.split("|"); location.hash = href("lines", { a: g[0], h: g[1] }); window.scrollTo(0, 0); return; }
     if (pk) { smPick = smPick === pk.dataset.smpick ? null : pk.dataset.smpick; render(); return; }
-    if (set) { var sp2 = set.dataset.smset.split(":"), o2 = {}; o2[sp2[0]] = sp2[1]; smPick = null; location.hash = href("spreads", Object.assign({}, smCurPair(), state.q, o2, { n: null })); return; }
-    if (sw) { var cp = smCurPair(); location.hash = href("spreads", Object.assign({}, state.q, { a: cp.h, h: cp.a })); return; }
+    if (set) { var sp2 = set.dataset.smset.split(":"), o2 = {}; o2[sp2[0]] = sp2[1]; smPick = null; location.hash = href("lines", Object.assign({}, smCurPair(), state.q, o2, { n: null })); return; }
+    if (sw) { var cp = smCurPair(); location.hash = href("lines", Object.assign({}, state.q, { a: cp.h, h: cp.a })); return; }
     var st = smState();
     if (clr) st = {};
     if (rs) delete st.r[rs.dataset.smreset];
@@ -1014,7 +1017,7 @@
   // a five-man unit as a card: team color, five faces with names, net rating up top
   function unitCard(x) {
     var t = team(x.c);
-    return '<article class="ucard" style="--tc:' + esc(t.color) + '"><header>' + logo(x.c, 22) + "<span>" + esc(t.short) + '</span><b class="unet ' + netCls(x.net) + '">' + signedNet(x.net) + "</b></header>" +
+    return '<article class="ucard" style="--tc:' + esc(t.color) + '"><header>' + logo(x.c, 34) + "<span>" + esc(t.short) + '</span><b class="unet ' + netCls(x.net) + '">' + signedNet(x.net) + "</b></header>" +
       '<div class="ufive">' + x.ids.map(function (nid) {
         var p = luP(nid);
         return '<span class="uman"' + (p ? ' data-p="' + esc(p.id) + '"' : "") + ">" + luFace(nid, 46) + "<small>" + esc(luLast(nid)) + "</small></span>";

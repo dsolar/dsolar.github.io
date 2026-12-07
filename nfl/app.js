@@ -4,6 +4,9 @@
    A team's planned moves live in this browser and in the link (m=cut:ID:2027,...), so a plan can be shared. */
 (function () {
   "use strict";
+  // the Line maker was the Spread maker: old links still land on it
+  if (/^#\/spreads\b/.test(location.hash)) history.replaceState(null, "", location.hash.replace("#/spreads", "#/lines"));
+  window.addEventListener("hashchange", function () { if (/^#\/spreads\b/.test(location.hash)) history.replaceState(null, "", location.hash.replace("#/spreads", "#/lines")); });
   var C = window.NFLCap, P = window.NFLPlan, S = window.NFLSeason, W = null, TEAMS = null, SIM = null, WEEKS = null;
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var view = $("#view"), card = $("#card"), cardBody = $("#cardBody");
@@ -94,9 +97,9 @@
     state.route = parts[0] || "week"; state.arg = parts[1] ? parts[1].toUpperCase() : null; state.q = q;
   }
   // Four sections, as in the NBA Hub; grouped pages get a sub-tab row, and a section tab returns to the page last used in it
-  var GROUP = { week: "games", game: "games", spreads: "games", standings: "standings", power: "standings", teams: "teams", team: "teams", offseason: "teams", cap: "teams", league: "teams", players: "players", ngs: "players", adv: "players", contracts: "players", fa: "fa", trade: "trades" };
+  var GROUP = { week: "games", game: "games", lines: "games", standings: "standings", power: "standings", teams: "teams", team: "teams", offseason: "teams", cap: "teams", league: "teams", players: "players", ngs: "players", adv: "players", contracts: "players", fa: "fa", trade: "trades" };
   var SUBS = {
-    games: [["week", "This week"], ["spreads", "Line maker"]],
+    games: [["week", "This week"], ["lines", "Line maker"]],
     standings: [["standings", "Standings"], ["power", "Power rankings"]],
     teams: [["teams", "Teams"], ["offseason", "Offseason"], ["cap", "League cap"]],
     players: [["players", "Players"], ["ngs", "Next Gen Stats"], ["adv", "Advanced"], ["contracts", "Contracts"]],
@@ -125,7 +128,7 @@
     var st = $("#subtabs");
     st.hidden = subs.length < 2; // a section with one page needs no sub-tab row
     st.innerHTML = subs.map(function (x) { return '<a href="' + href(x[0], {}) + '"' + (x[0] === cur ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("");
-    ({ week: weekPage, game: gamePage, spreads: spreadsPage, standings: standingsPage, power: powerPage, fa: faPage, teams: teamsPage, team: teamPage, players: playersPage, ngs: ngsPage, adv: advPage, contracts: contractsPage, trade: tradePage, offseason: offseasonPage, cap: leaguePage, league: leaguePage, method: methodPage }[state.route] || standingsPage)();
+    ({ week: weekPage, game: gamePage, lines: linesPage, standings: standingsPage, power: powerPage, fa: faPage, teams: teamsPage, team: teamPage, players: playersPage, ngs: ngsPage, adv: advPage, contracts: contractsPage, trade: tradePage, offseason: offseasonPage, cap: leaguePage, league: leaguePage, method: methodPage }[state.route] || standingsPage)();
     yoursSlot();
   }
   window.addEventListener("hashchange", function () { if (card && card.open) card.close(); render(); });
@@ -806,7 +809,7 @@
       // play, a third-year player lower, a rookie or first-year lower still
       var prior = (p.exp || 0) >= 4 ? -0.02 : (p.exp || 0) >= 2 ? -0.05 : -0.09;
       var epa = (E + 250 * prior) / (N + 250);
-      QBV[p.id] = { v: Math.max(0, 38 * (epa + 0.15)), epa: epa, plays: Math.round(a[1]), share: p.snaps ? p.snaps[0] : 0 };
+      QBV[p.id] = { v: Math.max(0, 38 * (epa + 0.15)), epa: epa, plays: Math.round(a[1]), prevPlays: Math.round(b[1]), share: p.snaps ? p.snaps[0] : 0 };
     });
     return QBV;
   }
@@ -818,10 +821,17 @@
     var tot = list.reduce(function (t, p) { return t + V[p.id].share; }, 0) || 1;
     var base = list.reduce(function (t, p) { return t + V[p.id].share / tot * V[p.id].v; }, 0);
     var dflt = list.filter(function (p) { return !qbOut(p); })[0] || list[0];
-    // full strength: the best quarterback not on injured reserve (a short injury doesn't change who that is); he counts
-    // 0, and whoever else starts can only cost the team points against him
-    var healthy = list.filter(function (p) { return p.st !== "RES"; });
-    var starter = (healthy.length ? healthy : list)[0];
+    // full strength: the team's real starter, hurt or not (Lamar Jackson for Baltimore, Drake Maye for New England): the
+    // best quarterback with a starter's workload, at least 150 plays this season or 300 last, injured reserve included.
+    // He counts 0, and whoever else starts can only cost the team points against him; a veteran backup with an old,
+    // better EPA but no recent starts doesn't outrank the man the team plays. Without one, the depth chart decides.
+    var depth = function (p) { try { return P.depthRank(W, p); } catch (e) { return 4; } };
+    var real = list.filter(function (p) { return V[p.id].plays >= 150 || V[p.id].prevPlays >= 300; });
+    var pool = list.slice().sort(function (a, b) { return depth(a) - depth(b) || V[b.id].share - V[a.id].share || V[b.id].v - V[a.id].v; });
+    var starter = real.length ? real[0] : pool[0];
+    // who starts today: the starter if he's available, otherwise the first healthy one on the depth chart
+    dflt = !qbOut(starter) ? starter : pool.filter(function (p) { return !qbOut(p); })[0] || starter;
+    list = [starter].concat(list.filter(function (p) { return p !== starter; }));
     return { list: list, base: base, dflt: dflt, starter: starter };
   }
   // the line maker's ratings count recent weeks more (S.ratings with tau 4), so the quarterback mix behind them is
@@ -853,29 +863,44 @@
     return (SPR_BASE[code] = den ? num / den : T.base);
   }
   // Other positions: small on purpose. Only clear standouts count (well above average on the hub's player rating), at
-  // the positions the market moves on most, capped at 1.5 points; injured-reserve players are left out, since the
-  // rating already reflects the games he's missed. A handful per team at most.
-  var KEY_W = { OT: 1, EDGE: 1, WR: 0.8, CB: 0.8, IDL: 0.6, IOL: 0.5, TE: 0.5, S: 0.5, LB: 0.4, RB: 0.4 };
+  // the positions the market moves on most, up to about a point for a star. Injured-reserve stars are listed and start out: full
+  // strength adds back the part of their absence the recency-weighted rating already carries. A handful per team at most.
+  // what an elite player at each position is worth to a line, in points: the market moves a point or so for a true star
+  // skill player or tackle and much less elsewhere. Value climbs with his rating and flattens near the top, so the gap
+  // between very good and great stays small; a rookie without a season of NFL tape is rated mostly on his draft slot and
+  // gets a heavy discount, since books don't move for him yet.
+  var KEY_W = { RB: 0.9, WR: 0.9, OT: 0.8, EDGE: 0.6, CB: 0.6, TE: 0.6, IDL: 0.5, S: 0.4, IOL: 0.4, LB: 0.3 };
   var KEYP = null;
   function keyPlayers(code) {
     KEYP = KEYP || {};
     if (KEYP[code]) return KEYP[code];
-    var list = W.players.filter(function (p) { return p.t === code && p.pos !== "QB" && p.st !== "RES"; }).map(function (p) {
-      var g = P.group(p), w = KEY_W[g] || 0, z = 0, sh = 0;
-      try { z = P.ratingZ(W, p, W.season); sh = P.share(W, p); } catch (e) { z = 0; }
-      return { p: p, g: g, v: Math.min(1.5, w * Math.max(0, z - 0.5) * 0.5) * Math.min(1, sh / 0.6) };
+    // games the team has played, for how much of an injured-reserve player's absence the rating has already absorbed
+    var o = SIM && SIM.teams && SIM.teams[code], tg = o && o.rec ? o.rec.w + o.rec.l + (o.rec.t || 0) : Math.max(0, (W.week || 1) - 1);
+    var dw = function (n) { var t = 0; for (var i = 0; i < n; i++) t += Math.exp(-i / 4); return t; };
+    var list = W.players.filter(function (p) { return p.t === code && p.pos !== "QB"; }).map(function (p) {
+      var g = P.group(p), w = KEY_W[g] || 0, z = 0, sh = 0, q = W.quality && W.quality[p.id], ir = p.st === "RES";
+      // a player on injured reserve is priced at his healthy role, not the snaps he's managed this season
+      try { z = P.ratingZ(W, p, W.season); sh = ir ? P.role(W, p) : P.share(W, p); } catch (e) { z = 0; }
+      if (q && q.zon == null) z *= 0.5;
+      var v = w * (1 - Math.exp(-Math.max(0, z - 1) / 1.5)) * Math.min(1, sh / 0.6);
+      // the line maker's rating counts recent weeks most, so the games he's missed lately are mostly in it already:
+      // mw is that share (his missed games taken as the most recent ones), added back for full strength
+      var gp = p.snaps ? p.snaps[3] || 0 : 0, missed = ir ? Math.max(0, tg - gp) : 0, mw = missed && tg ? dw(missed) / dw(tg) : 0;
+      return { p: p, g: g, v: Math.round(v * 10) / 10, ir: ir, mw: mw, missed: missed };
     }).filter(function (x) { return x.v >= 0.3; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
     return (KEYP[code] = list);
   }
-  function keyOut(code, p, st) { var o = st.key && st.key[code]; return o && p.id in o ? !!o[p.id] : (function () { var j = p.inj && p.inj[0]; return j === "Out" || j === "Doubtful"; })(); }
+  function keyOut(code, p, st) { var o = st.key && st.key[code]; return o && p.id in o ? !!o[p.id] : p.st === "RES" || (function () { var j = p.inj && p.inj[0]; return j === "Out" || j === "Doubtful"; })(); }
   function teamLine(code, st) {
     var T = teamQbs(code), V = qbValues(), qid = st.qb[code] && V[st.qb[code]] ? st.qb[code] : T.dflt && T.dflt.id;
     T.base = qbBase(code, T);
     // full strength: the hub rating with its quarterback mix swapped for the healthy starter; the QB number is then what
     // whoever starts costs against him (0 for the starter himself)
-    var sv = T.starter ? V[T.starter.id].v : 0;
-    var model = sprRatings()[code] - T.base + sv, rating = st.r[code] != null ? st.r[code] : model, qb = qid ? V[qid].v - sv : 0, adj = st.adj[code] || 0;
-    var oth = keyPlayers(code).reduce(function (t, x) { return t - (keyOut(code, x.p, st) ? x.v : 0); }, 0);
+    var sv = T.starter ? V[T.starter.id].v : 0, kp = keyPlayers(code);
+    // and with injured-reserve stars back: the part of their absence the rating already carries is added back
+    var back = kp.reduce(function (t, x) { return t + (x.ir ? x.v * x.mw : 0); }, 0);
+    var model = sprRatings()[code] - T.base + sv + back, rating = st.r[code] != null ? st.r[code] : model, qb = qid && T.starter && qid !== T.starter.id ? Math.min(-1, V[qid].v - sv) : 0, adj = st.adj[code] || 0;
+    var oth = kp.reduce(function (t, x) { return t - (keyOut(code, x.p, st) ? x.v : 0); }, 0);
     return { code: code, model: model, rating: rating, mine: st.r[code] != null, qid: qid, qbAdj: qb, oth: oth, adj: adj, total: rating + qb + oth + adj, T: T, sv: sv };
   }
   // home margin: positive means the home team is favored
@@ -946,8 +971,8 @@
   function signedPts(x) { var r = Math.round(x * 10) / 10; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1); }
   var smPick = null, smAllGames = false;
   function curPair() { var t = view.querySelectorAll(".sm-team"); return { a: state.q.a || (t[0] && t[0].dataset.code), h: state.q.h || (t[1] && t[1].dataset.code) }; }
-  function spreadsPage() {
-    if (!WEEKS) { view.innerHTML = '<p class="loading">Loading the line maker…</p>'; fetch("data/weeks.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { WEEKS = j || { cols: [], p: {} }; SPR_BASE = {}; if (state.route === "spreads") render(); }); return; }
+  function linesPage() {
+    if (!WEEKS) { view.innerHTML = '<p class="loading">Loading the line maker…</p>'; fetch("data/weeks.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { WEEKS = j || { cols: [], p: {} }; SPR_BASE = {}; if (state.route === "lines") render(); }); return; }
     var st = sprState(), codes = Object.keys(SIM.teams).sort(function (x, y) { return team(x).name.localeCompare(team(y).name); });
     // upcoming games only: a game already played is in the ratings (its line and its score), so it can't be a fair test
     var upcoming = regGames().filter(function (g) { return g[5] == null; }).sort(function (x, y) { return x[1] - y[1] || (x[2] < y[2] ? -1 : 1); });
@@ -961,7 +986,7 @@
     // ---- the matchup header
     var tside = function (code, k, L) {
       var rec = SIM.teams[code].rec, qb = W.byId[L.qid];
-      return '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + code + '" style="--tc:' + esc(team(code).color) + '" aria-label="Change the ' + (k === "a" ? "away" : "home") + ' team">' + logo(code, 64) +
+      return '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + code + '" style="--tc:' + esc(team(code).color) + '" aria-label="Change the ' + (k === "a" ? "away" : "home") + ' team">' + logo(code, 96) + '<span class="sm-wm" aria-hidden="true">' + logo(code, 240) + "</span>" +
         '<span class="sm-tn"><small>' + (k === "a" ? "Away" : neutral ? "Neutral" : "Home") + " · " + (rec ? rec.w + "-" + rec.l + (rec.t ? "-" + rec.t : "") : "") + "</small><b>" + esc(team(code).short) + "</b><i>" + (qb ? "QB " + esc(qb.n) : "") + '</i></span><span class="sm-chg">Change ▾</span></button>';
     };
     var col = function (c) { return team(c).color; };
@@ -971,7 +996,7 @@
       '<div class="sm-wpl"><span>' + esc(a) + " " + pctTxt(1 - wp) + "</span><span>" + esc(h) + " " + pctTxt(wp) + "</span></div>" +
       (mkt != null ? '<div class="sm-mk">Market <b>' + esc(lineTxt(a, h, mkt)) + "</b>" + (Math.abs(m - mkt) >= 0.1 ? ' <span class="sm-gap' + (Math.abs(m - mkt) >= 2 ? " hot" : "") + '">' + Math.abs(m - mkt).toFixed(1) + " pts more on " + esc(m > mkt ? h : a) + "</span>" : ' <span class="sm-gap">same</span>') + "</div>" : '<div class="sm-mk">' + (sched ? "No market line yet" : "Not on the schedule") + "</div>") +
       (HE.parts.length ? '<div class="sm-he">' + HE.parts.map(function (x) { return x.key === "home" ? '<span class="sm-hc base" title="This team\'s home field; change it on its card">' + esc(x.label) + " " + signedPts(x.v) + "</span>" : '<button type="button" class="sm-hc' + (x.on ? "" : " off") + '" data-smsit="' + x.key + '" title="' + esc(SIT[x.key].why + ". Tap to turn this off everywhere" + (x.on ? "" : " (it\'s off)")) + '">' + esc(x.label) + " " + signedPts(x.v) + "</button>"; }).join("") + "</div>" : "") +
-      '<div class="sm-ctl"><span class="sm-site"><a href="' + href("spreads", { a: a, h: h }) + '"' + (!neutral ? ' aria-current="page"' : "") + '>Home field</a><a href="' + href("spreads", { a: a, h: h, n: 1 }) + '"' + (neutral ? ' aria-current="page"' : "") + '>Neutral</a></span><button type="button" class="sm-swap" data-smswap title="Swap home and away">⇄ Swap</button></div>' +
+      '<div class="sm-ctl"><span class="sm-site"><a href="' + href("lines", { a: a, h: h }) + '"' + (!neutral ? ' aria-current="page"' : "") + '>Home field</a><a href="' + href("lines", { a: a, h: h, n: 1 }) + '"' + (neutral ? ' aria-current="page"' : "") + '>Neutral</a></span><button type="button" class="sm-swap" data-smswap title="Swap home and away">⇄ Swap</button></div>' +
       "</div>" + tside(h, "h", Hh) + "</div>";
     if (smPick) html += '<div class="sm-picker"><p>Pick the ' + (smPick === "a" ? "away" : "home") + ' team</p><div class="sm-pgrid">' + codes.map(function (c) {
       var other = smPick === "a" ? h : a, cur = smPick === "a" ? a : h;
@@ -981,14 +1006,14 @@
     // ---- the two team cards
     var card = function (code, L) {
       var qbs = L.T.list.slice(0, 4).map(function (p) {
-        var v = V[p.id], j = p.inj ? p.inj[0] : p.st === "RES" ? "IR" : "", d = v.v - L.sv;
+        var v = V[p.id], j = p.inj ? p.inj[0] : p.st === "RES" ? "IR" : "", d = L.T && L.T.starter && p.id === L.T.starter.id ? 0 : Math.min(-1, v.v - L.sv);
         return '<label class="sm-qb' + (p.id === L.qid ? " on" : "") + '"><input type="radio" name="qb-' + code + '" data-smqb="' + code + "|" + p.id + '"' + (p.id === L.qid ? " checked" : "") + '><span class="grow"><b>' + esc(p.n) + "</b>" + (j ? ' <span class="pill ' + (qbOut(p) ? "warn" : "") + '">' + esc(j) + "</span>" : "") + "<small>" + v.plays + " plays · " + (v.epa >= 0 ? "+" : "") + v.epa.toFixed(2) + ' EPA/play</small></span><span class="sm-qv ' + (d >= 0.5 ? "pos" : d <= -0.5 ? "neg" : "") + '">' + signedPts(d) + "</span></label>";
       }).join("");
-      return '<section class="sm-card" style="--tc:' + esc(team(code).color) + '"><header>' + logo(code, 26) + "<b>" + esc(team(code).name) + '</b><span class="sm-sum">' + signedPts(L.total) + "</span></header>" +
+      return '<section class="sm-card" style="--tc:' + esc(team(code).color) + '"><header>' + logo(code, 34) + "<b>" + esc(team(code).name) + '</b><span class="sm-sum">' + signedPts(L.total) + "</span></header>" +
         '<div class="sm-chips"><span>Full strength ' + signedPts(L.rating) + '</span><span class="' + (L.qbAdj >= 0.5 ? "pos" : L.qbAdj <= -0.5 ? "neg" : "") + '">QB ' + signedPts(L.qbAdj) + "</span><span>Yours " + signedPts(L.adj) + "</span></div>" +
         '<div class="sm-body"><label class="sm-in"><span>Full-strength rating<small>Hub ' + signedPts(L.model) + (L.mine ? ' · <button type="button" class="linkbtn" data-smreset="' + code + '">reset</button>' : "") + '</small></span><span class="sm-step"><button type="button" data-smstep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + (Math.round(L.rating * 2) / 2).toFixed(1) + '" data-smr="' + code + '"><button type="button" data-smstep="' + code + '|0.5" aria-label="Raise">+</button></span></label>' +
-        '<div class="sm-lbl">Starting quarterback<small>points against ' + (L.T.starter ? esc(L.T.starter.n) : "the starter") + ', the best one healthy</small></div>' + (qbs || '<p class="note">No quarterback stats.</p>') +
-        (function () { var kp = keyPlayers(code); if (!kp.length) return ""; return '<div class="sm-lbl">Other key players<small>small on purpose: other positions rarely move an NFL line more than a point; uncheck anyone out</small></div>' + kp.map(function (x) { var out = keyOut(code, x.p, st), j = x.p.inj && x.p.inj[0]; return '<label class="sm-qb sm-kp' + (out ? "" : " on") + '"><input type="checkbox" data-smkey="' + code + "|" + x.p.id + '"' + (out ? "" : " checked") + '><span class="grow"><b>' + esc(x.p.n) + "</b>" + (j ? ' <span class="pill ' + (j === "Out" || j === "Doubtful" ? "warn" : "") + '">' + esc(j) + "</span>" : "") + "<small>" + esc(x.g) + '</small></span><span class="sm-qv ' + (out ? "neg" : "") + '">−' + x.v.toFixed(1) + "</span></label>"; }).join(""); })() +
+        '<div class="sm-lbl">Starting quarterback<small>points against ' + (L.T.starter ? esc(L.T.starter.n) : "the starter") + ', the starter</small></div>' + (qbs || '<p class="note">No quarterback stats.</p>') +
+        (function () { var kp = keyPlayers(code); if (!kp.length) return ""; return '<div class="sm-lbl">Other key players<small>small on purpose: other positions rarely move an NFL line more than a point. Injured-reserve stars start out; check anyone back, uncheck anyone sitting</small></div>' + kp.map(function (x) { var out = keyOut(code, x.p, st), j = x.p.inj && x.p.inj[0]; return '<label class="sm-qb sm-kp' + (out ? "" : " on") + '"><input type="checkbox" data-smkey="' + code + "|" + x.p.id + '"' + (out ? "" : " checked") + '><span class="grow"><b>' + esc(x.p.n) + "</b>" + (x.ir ? ' <span class="pill warn">IR</span>' : j ? ' <span class="pill ' + (j === "Out" || j === "Doubtful" ? "warn" : "") + '">' + esc(j) + "</span>" : "") + "<small>" + esc(x.g) + (x.ir && x.missed ? " · out " + x.missed + " game" + (x.missed === 1 ? "" : "s") + "; the rating already carries " + Math.round(x.mw * 100) + "% of it" : "") + '</small></span><span class="sm-qv ' + (out ? "neg" : "") + '">−' + x.v.toFixed(1) + "</span></label>"; }).join(""); })() +
         '<label class="sm-in"><span>Home field<small>when ' + esc(team(code).short) + " host" + (team(code).short.slice(-1) === "s" ? "" : "s") + " · market this season " + signedPts(marketHfa().t[code]) + (st.hh[code] != null ? ' · <button type="button" class="linkbtn" data-smhreset="' + code + '">reset</button>' : "") + '</small></span><span class="sm-step"><button type="button" data-smhstep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + Number(hfaOf(code, st)).toFixed(1) + '" data-smhh="' + code + '"><button type="button" data-smhstep="' + code + '|0.5" aria-label="Raise">+</button></span></label>' +
         '<label class="sm-in"><span>Your adjustment<small>injuries elsewhere, weather, a hunch</small></span><span class="sm-step"><button type="button" data-smastep="' + code + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + Number(L.adj || 0).toFixed(1) + '" data-smadj="' + code + '"><button type="button" data-smastep="' + code + '|0.5" aria-label="Raise">+</button></span></label></div></section>';
     };
@@ -1004,28 +1029,35 @@
       }).join("") + '</div>' + (hidden > 0 || smAllGames ? '<p class="tbtns"><button type="button" class="btn" data-small>' + (smAllGames ? "Show only games with a line" : "Show the full slate (" + hidden + " more without a line yet)") + "</button></p>" : "") + '<p class="note">Diff: the team you\'d give more points to than the market, and by how much. Two points or more is highlighted.</p>';
     }
     // ---- the board
+    if (!PWR) loadPower().then(function () { if (state.route === "lines") render(); });
     var board = codes.map(function (c) { return teamLine(c, st); }).sort(function (x, y) { return y.model - x.model; });
-    html += '<details class="panel sm-board"><summary><h3 style="display:inline">Your board <small>all 32 teams by hub rating; change a team\'s numbers on its card</small></h3></summary><div class="scroll"><table class="t"><thead><tr><th>#</th><th>Team</th><th title="The hub\'s full-strength rating">Full strength</th><th>QB</th><th>Others</th><th>Adj.</th><th>Today</th><th>Home field</th></tr></thead><tbody>' + board.map(function (L, i) {
-      return "<tr><td>" + (i + 1) + '</td><td class="tm">' + logo(L.code, 18) + '<span class="nm">' + esc(team(L.code).short) + "</span></td><td><b>" + signedPts(L.model) + "</b>" + (L.mine ? ' <small class="note" title="Your rating">(' + signedPts(L.rating) + ")</small>" : "") + '</td><td class="' + (L.qbAdj <= -0.5 ? "neg" : "") + '" title="' + esc((W.byId[L.qid] || {}).n || "") + '">' + signedPts(L.qbAdj) + '</td><td class="' + (L.oth <= -0.3 ? "neg" : "") + '">' + (L.oth ? signedPts(L.oth) : "—") + "</td><td>" + (L.adj ? signedPts(L.adj) : "—") + "</td><td>" + signedPts(L.total) + "</td><td>" + signedPts(hfaOf(L.code, st)) + "</td></tr>";
-    }).join("") + '</tbody></table></div><p class="tbtns"><button type="button" class="btn" data-smclear>Reset everything to the hub</button></p></details>';
-    html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">The hub rating is each team\'s strength in points against an average team on a neutral field, fit to every point spread this season and, at about a third the weight, the actual margins, with each week back counting about 22% less than the one after it, a lighter pull toward average, and stretched 10% so favorites aren\'t shortchanged. Tested on weeks 6 through 14, that missed the next week\'s market lines by 1.9 points on average, against 2.1 for counting every week the same; on this week\'s unplayed games it\'s about 1.2 points off. Because it\'s fit to those games, it already includes the quarterbacks who played them, weighed the same way week by week; the full-strength rating swaps that mix for the team\'s best quarterback not on injured reserve, who counts 0, and the QB number is what whoever starts costs against him. A quarterback\'s value is his EPA per play (passes, sacks and his runs; last season at half weight), pulled toward what quarterbacks with his experience do until he has a few hundred plays (last season at half weight, the one before at a quarter), against a replacement-level quarterback over about 38 plays a game. Players who are out or doubtful, or on injured reserve, don\'t start by default. Other positions don\'t move NFL lines much, so only clear standouts get a number: well above average on the hub\'s player rating, at the positions the market moves on most (tackles and edge rushers first, then receivers and corners), never more than 1.5 points, scaled down for part-time roles; players on injured reserve are left out, since the rating already reflects the games they\'ve missed. Home field: every team starts at 1.5 points, about what the market gives a home team now (this season\'s lines price it at 1.4), except Denver at 2.5, the one team with solid research behind a bigger edge (altitude). Change any team\'s number on its card or the board, where this season\'s market-implied number sits beside it for reference. Then the situation: a division game counts home field at half, a West Coast team in a 1 p.m. Eastern game gives the home team 1.5, a visitor off its usual surface (grass or turf) gives the home team 0.5, and a team off a bye gets 0.5. Tap any of those on the matchup to turn it off everywhere. Win chances assume results land about 13.5 points either side of the line. Your ratings, quarterback picks and adjustments stay in this browser.</p></details>';
+    var bmax = Math.max.apply(null, board.map(function (L) { return Math.abs(L.model); })) || 1, hasX = PWR && PWR.week;
+    html += '<details class="panel sm-board"' + (state.q.board ? " open" : "") + '><summary><h3 style="display:inline">Your board <small>all 32 teams by hub rating' + (hasX ? ", beside ESPN's and NFL.com's Week " + PWR.week + " power rankings" : "") + '</small></h3></summary><div class="scroll"><table class="t sm-bt"><thead><tr><th class="r">#</th><th class="l">Team</th><th class="l">Hub rating</th><th class="l">QB today</th><th class="r" title="Other key players out">Others</th><th class="r" title="Rating with today\'s QB, players out and your adjustment">Today</th><th class="r">Home</th>' + (hasX ? '<th class="r">ESPN</th><th class="r">NFL.com</th>' : "") + "</tr></thead><tbody>" + board.map(function (L, i) {
+      var q = W.byId[L.qid], w = Math.abs(L.model) / bmax * 50, xs = hasX ? expertRanks(L.code) : [];
+      var xc = function (src) { var e = xs.filter(function (z) { return z.k === src; })[0]; if (!e) return '<td class="r">—</td>'; var d = e.rank - (i + 1); return '<td class="r"><span class="sm-xr' + (d >= 6 ? " hi" : d <= -6 ? " lo" : "") + '">' + e.rank + "</span></td>"; };
+      return '<tr><td class="r rk">' + (i + 1) + '</td><td class="l"><span class="sm-bteam">' + logo(L.code, 22) + "<b>" + esc(team(L.code).short) + "</b></span></td>" +
+        '<td class="l"><span class="sm-bbar"><span class="sm-bb"><i class="' + (L.model >= 0 ? "up" : "dn") + '" style="width:' + w.toFixed(1) + '%"></i></span><b>' + signedPts(L.model) + "</b>" + (L.mine ? ' <small class="note" title="Your rating">yours ' + signedPts(L.rating) + "</small>" : "") + "</span></td>" +
+        '<td class="l">' + (q ? esc(lastName(q.n)) : "—") + (L.qbAdj <= -0.05 ? ' <span class="neg">' + signedPts(L.qbAdj) + "</span>" : "") + "</td>" +
+        '<td class="r' + (L.oth <= -0.3 ? " neg" : "") + '">' + (L.oth ? signedPts(L.oth) : "—") + '</td><td class="r"><b>' + signedPts(L.total) + '</b></td><td class="r">' + signedPts(hfaOf(L.code, st)) + "</td>" + (hasX ? xc("espn") + xc("nflcom") : "") + "</tr>";
+    }).join("") + "</tbody></table></div>" + (hasX ? '<p class="note">Green: the experts rank a team at least six spots lower than the hub does. Red: six or more spots higher. ' + esc(PWR.note || "") + ".</p>" + disagreements((function () { var o = {}; board.forEach(function (L, k) { o[L.code] = k + 1; }); return o; })()) : "") + '<p class="tbtns"><button type="button" class="btn" data-smclear>Reset everything to the hub</button></p></details>';
+    html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">The hub rating is each team\'s strength in points against an average team on a neutral field, fit to every point spread this season and, at about a third the weight, the actual margins, with each week back counting about 22% less than the one after it, a lighter pull toward average, and stretched 10% so favorites aren\'t shortchanged. Tested on weeks 6 through 14, that missed the next week\'s market lines by 1.9 points on average, against 2.1 for counting every week the same; on this week\'s unplayed games it\'s about 1.2 points off. Because it\'s fit to those games, it already includes the quarterbacks who played them, weighed the same way week by week; the full-strength rating swaps that mix for the team\'s real starter, hurt or not (the best quarterback with a starter\'s workload, 150 plays this season or 300 last), who counts 0, and the QB number is what whoever starts costs against him. A backup always costs at least a point, and never rates above the starter, even with a better EPA from seasons ago. A quarterback\'s value is his EPA per play (passes, sacks and his runs; last season at half weight), pulled toward what quarterbacks with his experience do until he has a few hundred plays (last season at half weight, the one before at a quarter), against a replacement-level quarterback over about 38 plays a game. Players who are out or doubtful, or on injured reserve, don\'t start by default. Other positions don\'t move NFL lines much, so only clear standouts get a number: well above average on the hub\'s player rating, at the positions the market moves on most (tackles and edge rushers first, then receivers and corners), up to about a point for a star, scaled down for part-time roles; players on injured reserve are listed and start out, and full strength adds back the part of their absence the rating already carries (it counts recent weeks most). Home field: every team starts at 1.5 points, about what the market gives a home team now (this season\'s lines price it at 1.4), except Denver at 2.5, the one team with solid research behind a bigger edge (altitude). Change any team\'s number on its card or the board, where this season\'s market-implied number sits beside it for reference. Then the situation: a division game counts home field at half, a West Coast team in a 1 p.m. Eastern game gives the home team 1.5, a visitor off its usual surface (grass or turf) gives the home team 0.5, and a team off a bye gets 0.5. Tap any of those on the matchup to turn it off everywhere. Win chances assume results land about 13.5 points either side of the line. Your ratings, quarterback picks and adjustments stay in this browser.</p></details>';
     view.innerHTML = html;
   }
   // inputs: ratings, adjustments, home field; radios: the starting quarterback; selects: teams
   view.addEventListener("change", function (e) {
-    if (state.route !== "spreads") return;
+    if (state.route !== "lines") return;
     var t = e.target, st = sprState();
     if (t.dataset.smr) { var v = parseFloat(t.value); if (isNaN(v)) delete st.r[t.dataset.smr]; else st.r[t.dataset.smr] = v; }
     else if (t.dataset.smadj) { var a = parseFloat(t.value); if (isNaN(a) || !a) delete st.adj[t.dataset.smadj]; else st.adj[t.dataset.smadj] = a; }
     else if (t.dataset.smqb) { var sp = t.dataset.smqb.split("|"); st.qb[sp[0]] = sp[1]; }
     else if (t.dataset.smkey) { var kq = t.dataset.smkey.split("|"), kc = kq[0], kid = kq[1], kpl = W.byId[kid]; st.key[kc] = st.key[kc] || {}; var outNow = !t.checked, dflt = kpl && kpl.inj && (kpl.inj[0] === "Out" || kpl.inj[0] === "Doubtful"); if (outNow === !!dflt) delete st.key[kc][kid]; else st.key[kc][kid] = outNow; }
     else if (t.dataset.smhh) { var hv = parseFloat(t.value); if (isNaN(hv)) delete st.hh[t.dataset.smhh]; else st.hh[t.dataset.smhh] = Math.max(-2, Math.min(6, hv)); }
-    else if (t.dataset.smteam) { var q = Object.assign({}, state.q); q[t.dataset.smteam] = t.value; delete q.n; location.hash = href("spreads", q); return; }
+    else if (t.dataset.smteam) { var q = Object.assign({}, state.q); q[t.dataset.smteam] = t.value; delete q.n; location.hash = href("lines", q); return; }
     else return;
     sprSave(st); render();
   });
   view.addEventListener("click", function (e) {
-    if (state.route !== "spreads") return;
+    if (state.route !== "lines") return;
     var go = e.target.closest("[data-smgo]"), rs = e.target.closest("[data-smreset]"), sw = e.target.closest("[data-smswap]"), clr = e.target.closest("[data-smclear]"),
       pk = e.target.closest("[data-smpick]"), set = e.target.closest("[data-smset]"), stp = e.target.closest("[data-smstep],[data-smastep]"),
       hst = e.target.closest("[data-smhstep]"), hrs = e.target.closest("[data-smhreset]"), sit = e.target.closest("[data-smsit]"), sall = e.target.closest("[data-small]");
@@ -1038,16 +1070,16 @@
       if (sit) { var sk = sit.dataset.smsit; if (sH.sit[sk] === false) delete sH.sit[sk]; else sH.sit[sk] = false; }
       sprSave(sH); render(); return; }
     if (pk) { smPick = smPick === pk.dataset.smpick ? null : pk.dataset.smpick; render(); return; }
-    if (set) { var sp2 = set.dataset.smset.split(":"), o2 = {}; o2[sp2[0]] = sp2[1]; smPick = null; location.hash = href("spreads", Object.assign({}, curPair(), state.q, o2, { n: null })); return; }
+    if (set) { var sp2 = set.dataset.smset.split(":"), o2 = {}; o2[sp2[0]] = sp2[1]; smPick = null; location.hash = href("lines", Object.assign({}, curPair(), state.q, o2, { n: null })); return; }
     if (stp) { var st0 = sprState(), isA = stp.hasAttribute("data-smastep"), sp3 = (isA ? stp.dataset.smastep : stp.dataset.smstep).split("|"), c3 = sp3[0], dlt = +sp3[1];
       if (isA) { var nv = Math.round(((st0.adj[c3] || 0) + dlt) * 2) / 2; if (nv) st0.adj[c3] = nv; else delete st0.adj[c3]; }
       else { var base3 = st0.r[c3] != null ? st0.r[c3] : Math.round(sprRatings()[c3] * 2) / 2; st0.r[c3] = Math.round((base3 + dlt) * 2) / 2; }
       sprSave(st0); render(); return; }
-    if (go) { var g = go.dataset.smgo.split("|"); location.hash = href("spreads", { a: g[0], h: g[1] }); window.scrollTo(0, 0); return; }
+    if (go) { var g = go.dataset.smgo.split("|"); location.hash = href("lines", { a: g[0], h: g[1] }); window.scrollTo(0, 0); return; }
     var st = sprState();
     if (rs) { delete st.r[rs.dataset.smreset]; sprSave(st); render(); return; }
     if (clr) { sprSave({}); render(); return; }
-    if (sw) { var cp = curPair(); location.hash = href("spreads", Object.assign({}, state.q, { a: cp.h, h: cp.a })); }
+    if (sw) { var cp = curPair(); location.hash = href("lines", Object.assign({}, state.q, { a: cp.h, h: cp.a })); }
   });
   // ---------- power rankings ----------
   var RATINGS = null;
@@ -1055,12 +1087,27 @@
   // ESPN's FPI beside the hub's rating (data/fpi.json, tools/nfl_fpi.py)
   var FPI = null, fpiWait = null;
   function loadFpi() { if (!fpiWait) fpiWait = fetch("data/fpi.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { FPI = j && j.teams ? j : { teams: {} }; return FPI; }); return fpiWait; }
+  // the week's expert power rankings (ESPN's panel and NFL.com), beside the hub's: data/power.json
+  var PWR = null, pwrWait = null;
+  function loadPower() { if (!pwrWait) pwrWait = fetch("data/power.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { PWR = j && j.sources ? j : { sources: {} }; return PWR; }); return pwrWait; }
+  function expertRanks(c) { var out = []; if (!PWR || !PWR.sources) return out; Object.keys(PWR.sources).forEach(function (k) { var s = PWR.sources[k]; if (s.rank && s.rank[c]) out.push({ k: k, name: s.name, rank: s.rank[c] }); }); return out; }
+  function expertAvg(c) { var e = expertRanks(c); return e.length ? e.reduce(function (t, x) { return t + x.rank; }, 0) / e.length : null; }
+  // where the hub and the experts split by six spots or more, both ways
+  function disagreements(rankOf) {
+    var rows = Object.keys(rankOf).map(function (c) { var a = expertAvg(c); return a == null ? null : { c: c, hub: rankOf[c], ex: a, d: a - rankOf[c] }; }).filter(Boolean);
+    var up = rows.filter(function (r) { return r.d >= 6; }).sort(function (a, b) { return b.d - a.d; }).slice(0, 4), dn = rows.filter(function (r) { return r.d <= -6; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 4);
+    if (!up.length && !dn.length) return "";
+    var item = function (r) { return '<span class="xd-t">' + logo(r.c, 18) + "<b>" + esc(r.c) + "</b> hub " + r.hub + " · experts " + Math.round(r.ex) + "</span>"; };
+    return '<div class="xd">' + (up.length ? '<p><span class="xd-h pos">Hub likes more</span>' + up.map(item).join("") + "</p>" : "") + (dn.length ? '<p><span class="xd-h neg">Experts like more</span>' + dn.map(item).join("") + "</p>" : "") + "</div>";
+  }
   function powerPage() {
     if (!FPI) { loadFpi().then(function () { if (state.route === "power") render(); }); }
+    if (!PWR) { loadPower().then(function () { if (state.route === "power") render(); }); }
     var y = +state.q.y || W.season, now = y === W.season, pw = P.power(W, ratings(), y), base = now ? null : P.power(W, ratings(), W.season), r0 = {};
     if (base) base.forEach(function (x) { r0[x.code] = x.rank; });
     var html = '<h2 class="sec">Power rankings</h2><p class="lede">' + (now ? "This season: every team's strength in points against an average team, from the betting market's spreads and this season's scoring margins." :
       y + " projected: this season's strength carries forward only partly (NFL teams regress hard), and the rest comes from what each team has under contract that year, its draft classes and the cap space it has to add players. A team over the cap is docked only for the part it can't restructure away.") + "</p>";
+    if (now && PWR) { var rk0 = {}; pw.forEach(function (x) { rk0[x.code] = x.rank; }); html += disagreements(rk0); }
     html += '<div class="subtabs">' + [W.season, W.season + 1, W.season + 2].map(function (k) { return '<a href="' + href("power", { y: k === W.season ? null : k }) + '"' + (k === y ? ' aria-current="page"' : "") + ">" + (k === W.season ? "This season" : k) + "</a>"; }).join("") + "</div>";
     var max = Math.max.apply(null, pw.map(function (x) { return Math.abs(x.rating); })) || 1;
     var tick = Math.max(1, Math.round(max / 2));
@@ -1069,11 +1116,11 @@
       var fp = now && FPI && FPI.teams[c];
       var side = now ? '<span class="pr-meta">' + rec(o.rec) + " · proj. " + o.wins.toFixed(1) + " wins · " + pctTxt(o.playoffs) + " playoffs · " + pctTxt(o.sb) + " title" + (fp ? ' · <span title="ESPN Football Power Index: points better than an average team">ESPN FPI ' + (fp.fpi >= 0 ? "+" : "") + fp.fpi.toFixed(1) + " (" + ngOrd(fp.rank) + ")" + (fp.projW != null ? ", projects " + fp.projW.toFixed(1) + "-" + (fp.projL != null ? fp.projL.toFixed(1) : "") : "") + (fp.sos ? ", " + ngOrd(fp.sos) + " toughest schedule" : "") + "</span>" : "") + "</span>"
         : '<span class="pr-meta">' + m(res.roster, 0) + " under contract · " + (res.qb ? "QB " + esc(lastName(res.qb.p.n)) : '<span class="neg">no QB under contract</span>') + " · " + m(res.cap, 0) + " cap space" + (res.space < 0 ? ' <span class="neg" title="Over the cap by more than its restructure candidates can cover: the rest has to come out of the roster, and counts against the ranking">(' + m(-res.space, 0) + " it can't restructure away)</span>" : "") + " · " + m(res.draft, 0) + " draft value</span>";
-      return '<li><a href="' + href("team/" + c) + '" style="--tc:' + team(c).color + '"><span class="pr-rank">' + x.rank + "</span>" + logo(c, 30) + '<span class="pr-name"><b>' + esc(team(c).name) + "</b>" + side + "</span>" +
+      return '<li><a href="' + href("team/" + c) + '" style="--tc:' + team(c).color + '"><span class="pr-rank">' + x.rank + "</span>" + logo(c, 30) + '<span class="pr-name"><b>' + esc(team(c).name) + "</b>" + side + "</span>" + ('<span class="pr-x">' + (!now || !PWR ? "" : expertRanks(c).map(function (e) { var d = e.rank - x.rank; return '<span class="' + (d >= 6 ? "hi" : d <= -6 ? "lo" : "") + '" title="' + esc(e.name) + " power rankings, Week " + PWR.week + '"><small>' + esc(e.name) + "</small>" + e.rank + "</span>"; }).join("")) + "</span>") +
         '<span class="pr-move ' + (mv > 0 ? "pos" : mv < 0 ? "neg" : "") + '">' + (!base ? "" : mv > 0 ? "▲" + mv : mv < 0 ? "▼" + (-mv) : "–") + "</span>" +
         '<span class="pr-bar"><i class="' + (x.rating >= 0 ? "up" : "dn") + '" style="width:' + (Math.abs(x.rating) / max * 50).toFixed(1) + '%"></i></span><span class="pr-r">' + (x.rating >= 0 ? "+" : "") + x.rating.toFixed(1) + "</span></a></li>";
     }).join("") + "</ol></div>";
-    html += '<p class="note">' + (now ? "Points against an average team on a neutral field." + (FPI && FPI.updated ? " ESPN FPI is ESPN's own Football Power Index on the same scale, for comparison (updated " + esc(String(FPI.updated).slice(0, 10)) + ")." : "") : "Projected points against an average team. The arrows compare with this season's ranking. Value under contract is each player's value that year, aging included.") + "</p>";
+    html += '<p class="note">' + (now ? "Points against an average team on a neutral field." + (PWR && PWR.week ? ' ESPN and NFL.com are those outlets\' Week ' + PWR.week + ' power rankings (<a href="' + esc(PWR.sources.espn.url) + '">ESPN</a>, <a href="' + esc(PWR.sources.nflcom.url) + '">NFL.com</a>); green means the experts rank a team at least six spots lower than the hub, red six or more higher.' : "") + (FPI && FPI.updated ? " ESPN FPI is ESPN's own Football Power Index on the same scale, for comparison (updated " + esc(String(FPI.updated).slice(0, 10)) + ")." : "") : "Projected points against an average team. The arrows compare with this season's ranking. Value under contract is each player's value that year, aging included.") + "</p>";
     view.innerHTML = html;
   }
 
