@@ -648,3 +648,16 @@ article.wg .wgt img,article.wg .wgt .lg,article.gm .gt img{flex:none}
 .sm-tot .sm-tb{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid var(--rule);border-radius:50%;text-decoration:none;color:var(--ink);font-weight:700}
 .sm-tot .sm-tb:hover{background:var(--paper-2)}
 .sm-tot small{flex-basis:100%;text-align:center;font-weight:400;font-size:11px}
+
+/* Line maker: notable absences as chips, a player's worth, names that open his card */
+.sm-outs{display:inline-flex;flex-wrap:wrap;gap:4px}
+.sm-out{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,#c0392b 14%,var(--card));color:var(--ink);font:600 12px/1.3 var(--body);white-space:nowrap}
+.sm-out b{color:#a1281c;font-weight:800}
+.sm-team .sm-out{background:rgba(255,255,255,.2);color:#fff} .sm-team .sm-out b{color:#fff}
+.sm-tn i .sm-outs{margin-top:3px}
+.sm-qv.big{font-weight:800;color:var(--ink)}
+.sm-qb [data-p]{cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:2px}
+.sm-qb [data-p]:hover{text-decoration-color:currentColor}
+.sm-gq.sm-outs{margin-top:6px}
+.sm-tn .sm-out b{font:800 12px/1.3 var(--body);margin:0;white-space:nowrap;overflow:visible}
+.sm-tn i{white-space:normal}
