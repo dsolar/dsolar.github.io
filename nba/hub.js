@@ -765,7 +765,9 @@
 
     // ---------- Surplus: what a contract is worth against what it pays ----------
     const discAt = j => Math.pow(1 + cfg.disc, -j);
-    const MARKET_PICK = (slot, round) => round === 1 ? 110e6 * Math.exp(-(Math.max(1, slot) - 1) / 5.5) + 5e6 : 2.5e6;
+    // a first at any slot carries a guaranteed rookie deal and four years of control: even a late one goes for three or
+    // four seconds when teams trade up, so the market curve floors firsts at $8M against a flat $2.5M for a second
+    const MARKET_PICK = (slot, round) => round === 1 ? 110e6 * Math.exp(-(Math.max(1, slot) - 1) / 5.5) + 8e6 : 2.5e6;
     const pickCurve = s => curve[clamp(Math.round(s), 1, 60) - 1] || 0;
     H.surplus = (p, mode) => {
       mode = mode || cfg.mode;
@@ -1369,10 +1371,26 @@
     // contender), and the luxury tax it saves or adds
     H.tradeGrade = (c, tr, sum) => {
       const ctx = H.teamCtx(c);
-      let value = 0;
-      for (const m of tr.moves) { if (m.to === c) value += H.dealValue(c, m); if (m.from === c) value -= H.dealValue(c, m); }
+      let value = 0, ag = 0;
+      for (const m of tr.moves) { if (m.to === c) { const v = H.dealValue(c, m); value += v; ag += Math.abs(v); } if (m.from === c) { const v = H.dealValue(c, m); value -= v; ag += Math.abs(v); } }
       const s = sum[c], dw = s.winsAfter - s.winsBefore, wins = ctx.winW * dw, tax = s.taxSave || 0;
-      return { total: value + wins + tax, value, wins, dw, tax, tier: ctx.tier };
+      return { total: value + wins + tax, value, wins, dw, tax, tier: ctx.tier, gross: ag + Math.abs(wins) + Math.abs(tax) };
+    };
+    // The letter grade. Two readings, and the deal gets whichever is further from even:
+    // - absolute: dollars won, bands set against Kevin Pelton's grades of the 2025-26 deadline deals (at half these widths
+    //   the hub ran almost two letter steps from his grades on average, at these widths about 1.3; he rarely goes below C)
+    // - relative: the edge as a share of everything changing hands (players, picks, wins and tax, both ways), with a
+    //   $15M floor, so a small deal that's clearly lopsided (a first for a second) reads as the win it is
+    const LETTERS = ["F", "D", "C", "C+", "B-", "B", "B+", "A-", "A", "A+"];
+    // B is 5; each positive cut cleared steps up toward A+, each negative cut passed steps down toward F
+    const bandIdx = (x, up, down) => { let i = 5; if (x >= 0) { for (const k of up) if (x >= k) i++; } else { for (const k of down) if (x < -k) i--; } return i; };
+    H.gradeLetter = (total, gross) => {
+      const abs = bandIdx(total / 1e6, [16, 40, 70, 120], [16, 40, 70, 120, 200]);
+      const r = total / Math.max(gross || 0, 15e6);
+      const rel = bandIdx(r, [0.15, 0.3, 0.45, 0.65], [0.15, 0.3, 0.45, 0.65, 0.85]);
+      // the relative reading tops out at A and bottoms out at C: a small deal can be a clear win, but not a disaster
+      const relC = Math.max(2, Math.min(8, rel));
+      return LETTERS[Math.abs(relC - 5) > Math.abs(abs - 5) ? relC : abs];
     };
     const winsFor = (c, moves) => {               // quick estimate of this season's wins added (full sim for the shortlist)
       let d = 0;
@@ -1381,14 +1399,14 @@
     };
     H.dealUtility = (c, moves, dv) => {
       dv = dv || H.dealValue;
-      let u = 0;
-      for (const m of moves) { if (m.to === c) u += dv(c, m); if (m.from === c) u -= dv(c, m); }
+      let u = 0, ag = 0;
+      for (const m of moves) { if (m.to === c) { const v = dv(c, m); u += v; ag += Math.abs(v); } if (m.from === c) { const v = dv(c, m); u -= v; ag += Math.abs(v); } }
       const dw = winsFor(c, moves);
       // luxury tax saved (a dump) or added, every season the contracts run, valued as on the trade card
       const d = [];
       for (let j = 0; j < YEARS; j++) { d.push(0); for (const m of moves) if (m.kind === "p") { const q = W.P[m.id], sj = H.salary(q, j) + (j === 0 && m.to === c ? H.kicker(q) : 0); if (m.to === c) d[j] += sj; if (m.from === c) d[j] -= sj; } }
       const tax = H.taxValue(c, d).v;
-      return { u: u + H.teamCtx(c).winW * dw + tax, dw, value: u, tax };
+      return { u: u + H.teamCtx(c).winW * dw + tax, dw, value: u, tax, ag, gross: ag + Math.abs(H.teamCtx(c).winW * dw) + Math.abs(tax) };
     };
     // opts: { team, mode: "win" | "buy" | "sell", player (optional: a player on team who must go out) }
     H.findDeals = (opts, async) => {
@@ -1557,7 +1575,7 @@
       const rescored = [];
       for (const c of cands.slice(0, 40)) {
         const sm = H.tradeSummary({ teams: [A, c.team], moves: c.moves });
-        const re = (team, u) => { const dw = sm[team].winsAfter - sm[team].winsBefore; return Object.assign({}, u, { dw, u: u.value + H.teamCtx(team).winW * dw + u.tax }); };
+        const re = (team, u) => { const dw = sm[team].winsAfter - sm[team].winsBefore; return Object.assign({}, u, { dw, u: u.value + H.teamCtx(team).winW * dw + u.tax, gross: (u.ag || 0) + Math.abs(H.teamCtx(team).winW * dw) + Math.abs(u.tax) }); };
         const uA = re(A, c.uA), uB = re(c.team, c.uB), tierB = H.teamCtx(c.team).tier;
         if ((!closest && uA.u < fl.A) || uB.u < fl.B) continue;
         if (mode === "win" && ((!closest && ctxA.tier === "contend" && uA.dw < -0.3) || (tierB === "contend" && uB.dw < -0.3))) continue;
