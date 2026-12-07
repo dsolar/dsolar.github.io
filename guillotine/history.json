@@ -8836,7 +8836,7 @@
       "n": "Derrick Henry",
       "pos": "RB",
       "nfl": "BAL",
-      "next_proj": 13.6
+      "next_proj": 13.41
      },
      {
       "n": "Emmett Johnson",
@@ -8935,7 +8935,7 @@
       "pos": "WR",
       "nfl": "SEA",
       "slot": "WR",
-      "proj": 22.98,
+      "proj": 23,
       "pts": null
      },
      {
@@ -9203,7 +9203,7 @@
       "pos": "QB",
       "nfl": "SEA",
       "slot": "Q/W/R/T",
-      "proj": 19.07,
+      "proj": 19.08,
       "pts": null
      },
      {
