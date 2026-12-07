@@ -644,7 +644,12 @@
       return H.rosterAt(code, 0).map(e => e.p).filter(p => !H.seasonOut(p) && (mins[p.id] || 0) > 0)
         .map(p => ({ p, min: mins[p.id], v: H.lmValue(p, rs[p.id], mins[p.id]) })).sort((a, b) => b.v - a.v || b.min - a.min);
     });
-    H.lmFull = code => H.LM.SCALE * H.spreadNet(code, []).net;
+    // full strength: the player model (0.7) blended with ESPN's BPI (0.36), a team-level rating built on results. Fit to
+    // 61 closing lines (Nov. 24 to Dec. 6): the blend missed them by 2.3 points on average, the player model alone by 2.6,
+    // BPI alone by 2.6. Without BPI loaded, the player model alone.
+    H.LM.BPI = null;
+    H.lmSetBpi = teams => { H.LM.BPI = teams && Object.keys(teams).length ? teams : null; };
+    H.lmFull = code => { const m = H.LM.SCALE * H.spreadNet(code, []).net, b = H.LM.BPI && H.LM.BPI[code]; return b && b.bpi != null ? 0.7 * m + 0.36 * b.bpi : m; };
     // tonight's cost of absences; isOut(p) says who sits (the injury report by default). Two count in full, each one
     // past that 85%, since the fill-ins get better minutes
     H.lmInjuries = (code, isOut) => {

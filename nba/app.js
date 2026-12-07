@@ -268,6 +268,8 @@
   function smCurPair() { var t = view.querySelectorAll(".sm-team"); return { a: state.q.a || (t[0] && t[0].dataset.code), h: state.q.h || (t[1] && t[1].dataset.code) }; }
   function linesPage() {
     if (!window.Tonight || !Tonight.ready()) { view.innerHTML = '<p class="loading">Loading the line maker…</p>'; if (window.Tonight) Tonight.load().then(function () { if (state.route === "lines") render(); }); return; }
+    if (!BPI) { view.innerHTML = '<p class="loading">Loading the line maker…</p>'; loadBpi().then(function (b) { H.lmSetBpi(b.teams); if (state.route === "lines") render(); }); return; }
+    H.lmSetBpi(BPI.teams);
     var st = smState(), codes = H.codes.slice().sort(function (x, y) { return team(x).name.localeCompare(team(y).name); });
     var all = smGames(), upcoming = all.filter(function (g) { return g.st === "pre"; }).sort(function (x, y) { return x.at < y.at ? -1 : 1; });
     var days = []; upcoming.forEach(function (g) { if (days.indexOf(g.day) < 0) days.push(g.day); });

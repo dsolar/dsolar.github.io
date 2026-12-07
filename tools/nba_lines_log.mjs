@@ -20,6 +20,7 @@ const inputs = {
   moves: opt('nba/data/moves.json'), trades: opt('nba/data/trades.json'),
 };
 const H = Hub.build(inputs, {});
+H.lmSetBpi((opt('nba/data/bpi.json') || {}).teams);
 const T = opt('nba/data/tonight.json') || { games: [] };
 const LOG_PATH = new URL('nba/data/lines_log.json', root);
 const log = opt('nba/data/lines_log.json') || {};
