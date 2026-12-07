@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-07T00:22:21Z",
+ "updated": "2026-12-07T00:37:20Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 157.19,
-   "points": 121.18,
+   "points": 121.08,
    "scores": [
     111.28,
     66.9,
@@ -204,9 +204,10 @@
      "name": "Justin Jefferson",
      "nfl": "MIN",
      "pos": "WR",
-     "yahoo_actual": 34.5,
+     "yahoo_actual": 34.4,
      "game": "Sun 4:25 pm",
      "opp": "vs CAR",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -236,6 +237,8 @@
      "proj": 14.15,
      "rank": "WR9",
      "date": "2026-12-06",
+     "actual": 34.4,
+     "final": true,
      "next_proj": 14.68,
      "in_best": true
     },
@@ -370,6 +373,7 @@
      "yahoo_actual": 22.68,
      "game": "Sun 4:25 pm",
      "opp": "@ NE",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -402,6 +406,8 @@
      "proj": 21.5,
      "rank": "QB1",
      "date": "2026-12-06",
+     "actual": 22.68,
+     "final": true,
      "next_proj": 19.71,
      "in_best": true
     },
@@ -455,6 +461,7 @@
      "yahoo_actual": 8.8,
      "game": "Sun 4:25 pm",
      "opp": "vs CAR",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -481,6 +488,8 @@
      "proj": 8.32,
      "rank": "TE7",
      "date": "2026-12-06",
+     "actual": 8.8,
+     "final": true,
      "next_proj": 8.71
     },
     {
@@ -491,6 +500,7 @@
      "yahoo_actual": 19.9,
      "game": "Sun 4:25 pm",
      "opp": "@ MIN",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -518,6 +528,8 @@
      "proj": 10.98,
      "rank": "WR19",
      "date": "2026-12-06",
+     "actual": 19.9,
+     "final": true,
      "next_proj": 12.52
     },
     {
@@ -601,19 +613,19 @@
      "in_best": true
     }
    ],
-   "points_final": 64.0,
+   "points_final": 121.08,
    "best": 156.8,
    "best_next": 147.8,
-   "locked": 64.0,
-   "locked_proj": 84.86,
-   "games_final": 5
+   "locked": 121.08,
+   "locked_proj": 120.51,
+   "games_final": 7
   },
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
    "proj": 147.86,
-   "points": 142.24,
+   "points": 144.84,
    "scores": [
     95.18,
     94.64,
@@ -724,6 +736,7 @@
      "yahoo_actual": 13.3,
      "game": "Sun 4:25 pm",
      "opp": "@ NE",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -753,6 +766,8 @@
      "proj": 17.9,
      "rank": "RB5",
      "date": "2026-12-06",
+     "actual": 13.3,
+     "final": true,
      "next_proj": 15.54,
      "in_best": true
     },
@@ -925,9 +940,10 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 8.6,
+     "yahoo_actual": 11.2,
      "game": "Sun 4:25 pm",
      "opp": "@ MIN",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -957,6 +973,8 @@
      "proj": 13.98,
      "rank": "RB9",
      "date": "2026-12-06",
+     "actual": 11.2,
+     "final": true,
      "next_proj": 17.32
     },
     {
@@ -1207,12 +1225,12 @@
      "next_proj": 13.39
     }
    ],
-   "points_final": 120.34,
+   "points_final": 144.84,
    "best": 151.0,
    "best_next": 135.2,
-   "locked": 120.34,
-   "locked_proj": 101.76,
-   "games_final": 6
+   "locked": 144.84,
+   "locked_proj": 133.64,
+   "games_final": 8
   },
   {
    "name": "A Warren Boston",
@@ -3236,7 +3254,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-07T00:22:24Z",
+  "updated": "2026-12-07T00:37:22Z",
   "players": 3046,
   "unmatched": []
  }
