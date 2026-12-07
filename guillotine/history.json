@@ -8754,7 +8754,7 @@
       "nfl": "SEA",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 8,
-      "next_proj": 20.02
+      "next_proj": 19.97
      },
      {
       "n": "Ja'Marr Chase",
@@ -8762,7 +8762,7 @@
       "nfl": "CIN",
       "claimed_by": "Drake Mayezini",
       "bid": 5,
-      "next_proj": 14.71
+      "next_proj": 14.49
      },
      {
       "n": "Josh Allen",
@@ -8770,7 +8770,7 @@
       "nfl": "BUF",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 4,
-      "next_proj": 20.44
+      "next_proj": 20.37
      },
      {
       "n": "CeeDee Lamb",
@@ -8786,7 +8786,7 @@
       "nfl": "SF",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 19.49
+      "next_proj": 19.47
      },
      {
       "n": "Christian Watson",
@@ -8794,7 +8794,7 @@
       "nfl": "GB",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 14.06
+      "next_proj": 13.95
      },
      {
       "n": "George Kittle",
@@ -8802,7 +8802,7 @@
       "nfl": "SF",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 0,
-      "next_proj": 11.36
+      "next_proj": 11.29
      },
      {
       "n": "Kenneth Walker III",
@@ -8810,7 +8810,7 @@
       "nfl": "KC",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 21.15
+      "next_proj": 21.19
      },
      {
       "n": "Patrick Mahomes",
@@ -8818,43 +8818,43 @@
       "nfl": "KC",
       "claimed_by": "A Warren Boston",
       "bid": 0,
-      "next_proj": 20.19
+      "next_proj": 20.11
      },
      {
       "n": "Chase Brown",
       "pos": "RB",
       "nfl": "CIN",
-      "next_proj": 8.76
+      "next_proj": 8.62
      },
      {
       "n": "Chris Rodriguez Jr.",
       "pos": "RB",
       "nfl": "JAX",
-      "next_proj": 5.22
+      "next_proj": 5.16
      },
      {
       "n": "Derrick Henry",
       "pos": "RB",
       "nfl": "BAL",
-      "next_proj": 13.41
+      "next_proj": 13.59
      },
      {
       "n": "Emmett Johnson",
       "pos": "RB",
       "nfl": "KC",
-      "next_proj": 6.6
+      "next_proj": 6.59
      },
      {
       "n": "Jonathan Taylor",
       "pos": "RB",
       "nfl": "IND",
-      "next_proj": 14.87
+      "next_proj": 14.84
      },
      {
       "n": "Tee Higgins",
       "pos": "WR",
       "nfl": "CIN",
-      "next_proj": 13.19
+      "next_proj": 13.03
      }
     ]
    },
@@ -8935,7 +8935,7 @@
       "pos": "WR",
       "nfl": "SEA",
       "slot": "WR",
-      "proj": 23,
+      "proj": 22.92,
       "pts": null
      },
      {
@@ -8967,7 +8967,7 @@
       "pos": "RB",
       "nfl": "DAL",
       "slot": "W/R/T",
-      "proj": 13.02,
+      "proj": 13.04,
       "pts": null
      },
      {
@@ -9057,7 +9057,7 @@
       "pos": "WR",
       "nfl": "DAL",
       "slot": "WR",
-      "proj": 14.29,
+      "proj": 14.28,
       "pts": null
      },
      {
@@ -9195,7 +9195,7 @@
       "pos": "RB",
       "nfl": "SEA",
       "slot": "W/R/T",
-      "proj": 15.35,
+      "proj": 15.31,
       "pts": null
      },
      {
@@ -9203,7 +9203,7 @@
       "pos": "QB",
       "nfl": "SEA",
       "slot": "Q/W/R/T",
-      "proj": 19.08,
+      "proj": 18.93,
       "pts": null
      },
      {
