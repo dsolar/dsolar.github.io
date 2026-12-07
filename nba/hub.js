@@ -958,7 +958,18 @@
     // Trade value: the production and market views averaged, the same as the trade finder and grades use. Production is
     // what he should produce (impact, box score, the Ringer); market is what teams pay for his minutes and scoring
     // (fit to 317 veteran contracts). Teams trade on both, and on last season's deals the average fits real trades best.
-    H.tradeValue = p => cache("tv" + p.id + cfg.disc + cfg.growth + cfg.salW + cfg.vblend + cfg.posAdj + adjKey(), () => (H.surplus(p, "prod").pv + H.surplus(p, "market").pv) / 2);
+    // Plus his Bird rights, valued for a typical trading partner (over the cap), the same piece the trade grades and the
+    // finder add for the team getting him, so the list and the trade card agree. A rookie's draft-slot value already
+    // counts his second deal, so his rights aren't added on top.
+    H.tradeParts = p => cache("tvp" + p.id + cfg.disc + cfg.growth + cfg.salW + cfg.vblend + cfg.posAdj + adjKey(), () => {
+      const sp = H.surplus(p, "prod"), sm = H.surplus(p, "market");
+      const contract = (sum(sp.rows.map(r => r.pv)) + sum(sm.rows.map(r => r.pv))) / 2, rfa = ((sp.rights || 0) + (sm.rights || 0)) / 2;
+      const slot = sp.prior && sm.prior ? { w: (sp.prior.w + sm.prior.w) / 2, value: (sp.prior.value + sm.prior.value) / 2, pick: sp.prior.slot } : null;
+      const bird = slot ? 0 : H.birdValue(p, null, true);
+      const total = (sp.pv + sm.pv) / 2 + bird;
+      return { contract, rfa, slot, bird, total };
+    });
+    H.tradeValue = p => H.tradeParts(p).total;
     H.valueBoard = mode => cache("vb" + (mode || cfg.mode) + cfg.disc + cfg.growth + cfg.salW, () =>
       H.players().map(p => ({ p, s: H.surplus(p, mode), tv: H.tradeValue(p) })).sort((a, b) => b.tv - a.tv));
     // This summer's class: everyone whose deal ends after this season (options as the model expects them to go)
@@ -1354,7 +1365,8 @@
     // nothing extra), plus a premium for a team over the cap, which couldn't replace him in free agency (15% of his
     // production a season; 5% with room). Three seasons of a new deal, discounted, times the chance he re-signs
     // (60% for an unrestricted free agent, 85% restricted).
-    H.birdValue = (p, c) => cache("bird" + p.id + (c || p.t) + cfg.disc, () => {
+    // (overCap = true: the typical trading partner, a team over the cap, whatever its real payroll)
+    H.birdValue = (p, c, overCap) => cache("bird" + p.id + (overCap ? "*" : c || p.t) + cfg.disc, () => {
       c = c || p.t;
       const e = H.lastYear(p);
       if (e < 0 || e >= YEARS - 1) return 0;
@@ -1363,7 +1375,7 @@
       for (let j = e + 1; j <= Math.min(e + 3, YEARS - 1); j++) {
         const pr = prodAt(p, j), mk = marketAt(p, j);
         if (pr <= CBA.minSal((p.yos ?? 3) + j, j) * 1.5) continue;
-        const over = H.payroll(c, j) > CBA.cap(j), prem = over ? 0.15 : 0.05;
+        const over = overCap || H.payroll(c, j) > CBA.cap(j), prem = over ? 0.15 : 0.05;
         v += (0.5 * Math.max(0, pr - mk) + prem * (pr + mk) / 2) * discAt(j);
       }
       return v * keep;

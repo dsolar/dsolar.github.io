@@ -271,6 +271,8 @@ details.org[open]{max-height:360px;overflow:auto}
 .vcs b{display:block;font:700 20px/1.15 var(--cond);margin-top:3px}
 .vcs small{display:block;font-size:11px;opacity:.7}
 .vcs i{font-style:normal;font-weight:700;color:var(--faint)}
+.vcs.flex{display:flex;flex-wrap:wrap}.vcs.flex>div{flex:1 1 92px}.vcs.flex>i{align-self:center}
+.tval .pill.slot{font-size:10px;padding:1px 5px;vertical-align:1px}
 table.t tr.tot td{font-weight:700;border-top:2px solid var(--rule)}
 /* ballpark */
 .park{margin:0 0 6px;text-align:center;font-size:12.5px;color:var(--muted)}
