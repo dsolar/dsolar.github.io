@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-07T23:07:20Z",
+ "updated": "2026-12-07T23:52:16Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -69,7 +69,7 @@
      "date": "2026-12-06",
      "final": true,
      "actual": 0.4,
-     "next_proj": 17.71,
+     "next_proj": 17.8,
      "in_best": true
     },
     {
@@ -567,7 +567,7 @@
       }
      },
      "proj": 0.0,
-     "next_proj": 16.62
+     "next_proj": 16.54
     },
     {
      "slot": "BN",
@@ -1225,7 +1225,7 @@
      "date": "2026-12-06",
      "final": true,
      "actual": 3.0,
-     "next_proj": 13.36
+     "next_proj": 13.37
     }
    ],
    "points_final": 144.84,
@@ -1750,7 +1750,7 @@
      "date": "2026-12-06",
      "final": true,
      "actual": 4.9,
-     "next_proj": 10.16
+     "next_proj": 11.35
     },
     {
      "slot": "BN",
@@ -3257,7 +3257,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-07T23:07:23Z",
+  "updated": "2026-12-07T23:52:19Z",
   "players": 3046,
   "unmatched": []
  }
