@@ -854,9 +854,9 @@
     return h;
   }
   var QBV = null;
-  // A quarterback's value in points a game: EPA per play (passes, sacks and his runs), this season plus last at half
-  // weight, the one before at a quarter), pulled by 250 plays toward what players with his experience do, then measured against
-  // a replacement-level quarterback over about 38 plays a game. Drake Maye vs. Tommy DeVito comes out about 6 points.
+  // A quarterback's value in points a game: EPA per play (passes, sacks and his runs) over this season and the two
+  // before, pulled by 450 plays toward what players in his role and with his experience do, then turned into points over
+  // a replacement-level quarterback on a curve that climbs faster at the top.
   function qbValues() {
     if (QBV) return QBV;
     QBV = {};
@@ -868,7 +868,10 @@
       if (p.pos !== "QB") return;
       // this season in full, last season in full and the one before at three quarters: a quarterback's level is
       // stable, and a hurt star's short year shouldn't erase him
-      var a = part(W.stats.p[p.id]), b = part(prev[p.id]), b2 = part(prev2[p.id]), E = a[0] + b[0] + 0.75 * b2[0], N = a[1] + b[1] + 0.75 * b2[1];
+      // an earlier season counts in full only if he played a real share of it (200 plays or more): a backup's few relief
+      // drives are noise, and they had Malik Willis rated well above his starts
+      var a = part(W.stats.p[p.id]), b = part(prev[p.id]), b2 = part(prev2[p.id]), fb = Math.min(1, b[1] / 200), fc = 0.75 * Math.min(1, b2[1] / 200);
+      var E = a[0] + fb * b[0] + fc * b2[0], N = a[1] + fb * b[1] + fc * b2[1];
       // with little to go on, a quarterback starts from what players in his role do, pulled hard (600 plays' worth):
       // a starter (first on the depth chart, or hurt after a starter's workload) about -0.02 EPA a play as a
       // veteran and lower when younger; a backup (healthy and behind someone on the depth chart) lower still, so a
@@ -876,12 +879,13 @@
       var exp = p.exp || 0, dr = 4; try { dr = P.depthRank(W, p); } catch (e) { dr = 4; }
       var hurt = p.st === "RES" || p.st === "INA" || qbOut(p), role = dr === 1 || (hurt && (a[1] >= 150 || b[1] >= 300));
       var prior = role ? (exp >= 4 ? -0.02 : exp >= 2 ? -0.05 : -0.09) : (exp >= 4 ? -0.11 : exp >= 2 ? -0.13 : -0.15);
-      var epa = (E + 600 * prior) / (N + 600);
-      // points over a replacement-level quarterback (-0.17 EPA a play), fit to two market reads at once: oddsmakers'
-      // starter-over-backup values (Yahoo Sports' poll of 11 oddsmakers, September 2026: Allen 7.2, Mahomes 6.3,
-      // Stafford 6.2, Maye 5.9, Lamar 5.9, Burrow 4.9, Stroud 4.1) and how this season's closing lines moved when a
-      // starter sat (three or more games each). It misses both by about a point on average
-      QBV[p.id] = { v: 29.4 * Math.max(0, epa + 0.17), epa: epa, plays: Math.round(a[1]), prevPlays: Math.round(b[1]), share: p.snaps ? p.snaps[0] : 0 };
+      var epa = (E + 450 * prior) / (N + 450);
+      // points over a replacement-level quarterback (-0.17 EPA a play), on a curve that climbs faster at the top: the
+      // market pays more for each step from good to elite than from bad to fine (Lamar over Brissett is a bigger drop
+      // than Willis over a rookie). Fit to oddsmakers' starter-over-backup values (Yahoo Sports' poll of 11 oddsmakers,
+      // September 2026: Allen 7.2, Mahomes 6.3, Stafford 6.2, Maye 5.9, Lamar 5.9, Burrow 4.9, Stroud 4.1, Willis 3.1),
+      // which it misses by 0.8 a pair on average (a straight line missed by 1.0)
+      QBV[p.id] = { v: 51.4 * Math.pow(Math.max(0, epa + 0.17), 1.5), epa: epa, plays: Math.round(a[1]), prevPlays: Math.round(b[1]), share: p.snaps ? p.snaps[0] : 0 };
     });
     return QBV;
   }
