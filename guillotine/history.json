@@ -8754,7 +8754,7 @@
       "nfl": "SEA",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 8,
-      "next_proj": 20.0
+      "next_proj": 20
      },
      {
       "n": "Ja'Marr Chase",
@@ -8778,7 +8778,7 @@
       "nfl": "DAL",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "Brock Purdy",
@@ -8935,7 +8935,7 @@
       "pos": "WR",
       "nfl": "SEA",
       "slot": "WR",
-      "proj": 22.94,
+      "proj": 22.78,
       "pts": null
      },
      {
@@ -8967,7 +8967,7 @@
       "pos": "RB",
       "nfl": "DAL",
       "slot": "W/R/T",
-      "proj": 13.04,
+      "proj": 12.98,
       "pts": null
      },
      {
@@ -9057,7 +9057,7 @@
       "pos": "WR",
       "nfl": "DAL",
       "slot": "WR",
-      "proj": 14.29,
+      "proj": 14.21,
       "pts": null
      },
      {
@@ -9195,7 +9195,7 @@
       "pos": "RB",
       "nfl": "SEA",
       "slot": "W/R/T",
-      "proj": 15.3,
+      "proj": 15.25,
       "pts": null
      },
      {
@@ -9203,7 +9203,7 @@
       "pos": "QB",
       "nfl": "SEA",
       "slot": "Q/W/R/T",
-      "proj": 18.94,
+      "proj": 18.84,
       "pts": null
      },
      {
