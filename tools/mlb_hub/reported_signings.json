@@ -539,9 +539,9 @@
       "n": "Steven Okert",
       "to": "MIN",
       "yrs": 1,
-      "tot": 7000000,
+      "tot": 5000000,
       "ctype": "Free Agent",
-      "source": "https://www.mlbtraderumors.com/2026/11/twins-steven-okert-nearing-deal.html"
+      "source": "https://www.mlbtraderumors.com/2026/12/twins-steven-okert-nearing-deal.html"
     },
     {
       "fg": "18325",
@@ -727,6 +727,54 @@
       "to": "ARI",
       "ctype": "MiLB",
       "source": "https://www.mlbtraderumors.com/2026/12/diamondbacks-sign-anthony-banda-to-minor-league-deal.html"
+    },
+    {
+      "fg": "13932",
+      "id": 608650,
+      "n": "Dietrich Enns",
+      "to": "NYM",
+      "ctype": "MiLB",
+      "source": "https://www.mlbtraderumors.com/2026/12/mets-sign-dietrich-enns-matt-canterino-to-minor-league-deals.html"
+    },
+    {
+      "fg": "19858",
+      "id": 650859,
+      "n": "Luis Rengifo",
+      "to": "SD",
+      "ctype": "MiLB",
+      "source": "https://www.mlbtraderumors.com/2026/12/padres-sign-luis-rengifo-tj-friedl-sauryn-lao-to-minor-league-deals.html"
+    },
+    {
+      "fg": "13185",
+      "id": 606115,
+      "n": "Orlando Arcia",
+      "to": "CIN",
+      "ctype": "MiLB",
+      "source": "https://mlbtraderumors.com/2026/12/reds-sign-orlando-arcia-pj-higgins-cj-van-eyk.html"
+    },
+    {
+      "fg": "14542",
+      "id": 608032,
+      "n": "Carlos Estévez",
+      "to": "SF",
+      "ctype": "MiLB",
+      "source": "https://www.mlbtraderumors.com/2026/12/giants-sign-carlos-estevez-nick-mears-several-others-minor-league-deals.html"
+    },
+    {
+      "fg": "25376",
+      "id": 683232,
+      "n": "Nick Mears",
+      "to": "SF",
+      "ctype": "MiLB",
+      "source": "https://www.mlbtraderumors.com/2026/12/giants-sign-carlos-estevez-nick-mears-several-others-minor-league-deals.html"
+    },
+    {
+      "fg": "5097",
+      "id": 543238,
+      "n": "Anthony Gose",
+      "to": "SF",
+      "ctype": "MiLB",
+      "source": "https://www.mlbtraderumors.com/2026/12/giants-sign-carlos-estevez-nick-mears-several-others-minor-league-deals.html"
     }
   ]
 }
