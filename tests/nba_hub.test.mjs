@@ -540,3 +540,17 @@ test('market view: a veteran scorer keeps his role, and a new contract counts as
   if (cheap) assert.ok(Math.abs(H.marketVal(cheap, 0) - H.marketAt(cheap, 0)) < 1);
   for (const x of ps) assert.ok(H.marketVal(x, 0) <= Math.max(H.CBA.maxSal(x.yos ?? 3, 0), H.prodAt(x, 0)) + 1, x.n + ' is priced past the max');
 });
+
+test('old stars: the market fade reaches a star, and Bird rights stop where a career does', () => {
+  // a 37-year-old still putting up star numbers is not priced at the max (the hub's flag); Banner 19 is unchanged
+  const old = { id: 'x-oldstar', age: 37, yos: 16, o: 3.6, d: 0.2, ppg: 25, mpg: 33, h: 0.8, c: { sal: [50e6] } };
+  const cba = H.CBA, top = 0.95 * cba.maxSal(16, H.W.season);
+  const hub = Mo.market(old, H.W.season, H.W), plain = Mo.market(old, H.W.season, Object.assign({}, H.W, { oldStars: false }));
+  assert.ok(Math.abs(plain - top) < 1, 'without the flag a star is priced at the max at any age');
+  assert.ok(Math.abs(hub - top * Math.pow(0.85, 4)) < 1e5, 'at 37 the fade is four seasons deep: ' + hub + ' vs ' + top);
+  // a 30-year-old star is untouched
+  const prime = Object.assign({}, old, { id: 'x-primestar', age: 30, yos: 9 });
+  assert.equal(Mo.market(prime, H.W.season, H.W), Mo.market(prime, H.W.season, Object.assign({}, H.W, { oldStars: false })));
+  // nobody's Bird rights are worth anything if every season they cover comes at 39 or older
+  for (const p of H.players()) if (p.age + H.lastYear(p) + 1 >= 39) assert.ok(H.birdValue(p) < 1, p.n + ' (' + p.age + ') has Bird rights worth ' + H.birdValue(p));
+});

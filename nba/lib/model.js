@@ -99,7 +99,10 @@
     let v = share * CBA.cap(i);
     if (age >= 34) v *= Math.pow(0.85, age - 33);                       // the market fades old players fast
     const star = s.r >= 3.2 || (s.r >= 2.5 && s.ppg >= 19), top = 0.95 * CBA.maxSal(yos, i);
-    if (star) v = Math.max(v, top);                                       // stars get the max
+    // stars get the max. W.oldStars (the NBA Hub sets it): the fade above applies to a star's price too. Without it a
+    // star was priced at the max at any age: Kawhi Leonard at $63M at 37, and worth eight firsts at 35, three
+    // months after Toronto got him for Brandon Ingram, Gradey Dick and a first.
+    if (star) v = Math.max(v, top * (W.oldStars && age >= 34 ? Math.pow(0.85, age - 33) : 1));
     // W.starRamp (the NBA Hub sets it): the line above is a cliff. A 2.6 rating with 20 points was priced at the max
     // and a 2.4 with 18 at 58% of it (Jalen Duren and Evan Mobley, both on max deals), and a player drifting from 19.0
     // points to 18.9 lost half his price. Short of the line a player now gets part of the way to the max: by impact

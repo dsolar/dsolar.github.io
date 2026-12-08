@@ -243,6 +243,7 @@
     tangles(W);
     W.roleStays = true;        // market view: a veteran's role holds (see M.statLine)
     W.starRamp = true;         // market view: almost-stars are priced part of the way to the max (see M.market)
+    if (cfg.oldStars !== false) W.oldStars = true;   // market view: the old-age fade reaches stars too (see M.market)
     if (cfg.gapFade != null) W.gapFade = cfg.gapFade;   // market view: a veteran's scoring above his rating fades slowly (see M.statLine)
     // Denver owes Oklahoma City two firsts that hang together: the 2027 pick (top-5 protected, rolling to 2028 and 2029)
     // and a second one two years after the first conveys (2029 if the 2027 pick goes, 2030 if it rolls to 2028)
@@ -1581,7 +1582,10 @@
         const over = overCap || H.payroll(c, j) > CBA.cap(j);
         const val = (pr + marketVal(p, j)) / 2, w = Math.min(1, (cfg.salW ?? 0.5) + 0.1 * Math.max(0, j - 1));
         const gap = Math.max(0, val - mk), full = Math.max(0, val - w * mk);
-        v += traded(over ? full : gap + (full - gap) / 3, p) * discAt(j);
+        // (the odds he's still playing: the right to re-sign a 38-year-old isn't worth three seasons of him. In full
+        // through 35, nothing from 39. It had Kawhi Leonard's rights at $11M for his seasons at 38, 39 and 40.)
+        const plays = clamp((39 - ((p.age || 27) + j)) / 4, 0, 1);
+        v += traded(over ? full : gap + (full - gap) / 3, p) * plays * discAt(j);
       }
       return v * keep;
     });
