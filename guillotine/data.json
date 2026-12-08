@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-08T02:22:27Z",
+ "updated": "2026-12-08T02:37:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 156.85,
-   "points": 125.08,
+   "points": 125.18,
    "scores": [
     111.28,
     66.9,
@@ -330,7 +330,7 @@
      "name": "Javonte Williams",
      "nfl": "DAL",
      "pos": "RB",
-     "yahoo_actual": 2.7,
+     "yahoo_actual": 2.8,
      "game": "Mon 8:15 pm",
      "opp": "@ SEA",
      "season": {
@@ -1240,7 +1240,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 145.3,
-   "points": 91.48,
+   "points": 94.88,
    "scores": [
     132.74,
     120.2,
@@ -1557,7 +1557,7 @@
      "name": "Zach Charbonnet",
      "nfl": "SEA",
      "pos": "RB",
-     "yahoo_actual": 19.1,
+     "yahoo_actual": 22.5,
      "game": "Mon 8:15 pm",
      "opp": "vs DAL",
      "season": {
@@ -3257,7 +3257,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-08T02:22:30Z",
+  "updated": "2026-12-08T02:37:18Z",
   "players": 3046,
   "unmatched": []
  }
