@@ -690,3 +690,10 @@ th.ts[aria-sort=descending]::after{opacity:1;border-top-color:currentColor;margi
 th.ts[aria-sort=ascending]::after{opacity:1;border-bottom-color:currentColor;margin-top:-4px}
 /* phones: the logo sits above the name so long names (Buccaneers, Commanders) fit */
 @media (max-width:480px){ .sm-team{flex-direction:column;align-items:flex-start;gap:6px} .sm-team:last-child{flex-direction:column;align-items:flex-end} .sm-tn b{font-size:clamp(17px,5.4vw,21px)} }
+/* track record week table: a short bar for distance from the close (full bar = 4 points), table kept compact */
+.sm-track .sm-bt{max-width:760px}
+.tr-gap{white-space:nowrap}
+.tr-gap span{display:inline-block;vertical-align:middle;height:6px;margin-right:8px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);min-width:2px}
+/* board: a non-default home edge shows as a small tag beside the team name instead of a column */
+.sm-bteam .sm-hca{font:600 10.5px/1 var(--body);color:var(--muted);padding:2px 6px;border:1px solid var(--rule-2);border-radius:999px}
+.sm-board .sm-bt td{vertical-align:middle}
