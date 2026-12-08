@@ -680,12 +680,13 @@
     // decided(p): true once you've checked or unchecked him; until then a questionable player who's in counts at a 25%
     // chance of sitting (about what the market prices in), shown apart as q
     H.LM.QSIT = 0.25;
+    H.lmOutCost = x => x.v * (H.LM.BPI && H.lmNoGames(x.p) ? 0.7 : 1);
     H.lmInjuries = (code, isOut, decided) => {
       const outs = [], qs = [], rot = H.lmRotation(code); let inj = 0, q = 0;
       rot.forEach(x => {
         // a player who hasn't played all season is already missing from BPI's results, so only the player model's
         // share of full strength (0.7) loses him; counting his whole value would take him out twice
-        if ((isOut || H.lmDefaultOut)(x.p)) { outs.push(x.p.id); inj -= x.v * (H.LM.BPI && H.lmNoGames(x.p) ? 0.7 : 1); return; }
+        if ((isOut || H.lmDefaultOut)(x.p)) { outs.push(x.p.id); inj -= H.lmOutCost(x); return; }
         const j = H.injuryTag(x.p);
         if (j && j.code === "Q" && !(decided && decided(x.p))) { qs.push({ p: x.p, v: H.LM.QSIT * x.v }); q -= H.LM.QSIT * x.v; }
       });
