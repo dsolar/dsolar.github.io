@@ -11,7 +11,7 @@
     if (list.length === 2 && !cards.previousElementSibling?.classList.contains("sm-ctabs")) {
       var tabs = document.createElement("div"); tabs.className = "sm-ctabs"; tabs.setAttribute("role", "tablist");
       list.forEach(function (c, i) {
-        var name = c.querySelector("header b"), sum = c.querySelector("header .sm-sum"), btn = document.createElement("button");
+        var hero = document.querySelectorAll(".sm-team .sm-tn b")[i], name = hero || c.querySelector("header b"), sum = c.querySelector("header .sm-sum"), btn = document.createElement("button");
         btn.type = "button"; btn.setAttribute("role", "tab"); btn.dataset.side = i; btn.style.setProperty("--tc", c.style.getPropertyValue("--tc"));
         btn.innerHTML = "<span>" + (name ? name.textContent : i ? "Home" : "Away") + "</span>" + (sum ? "<b>" + sum.textContent + "</b>" : "");
         tabs.appendChild(btn);
