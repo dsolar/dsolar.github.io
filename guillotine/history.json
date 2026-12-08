@@ -9351,26 +9351,26 @@
   "14": {
    "teams": {
     "Tai Streetz Lata?": {
-     "chop": 0.3734,
-     "win": 0.6267,
+     "chop": 0.3751,
+     "win": 0.6249,
      "expected": 148.5,
      "surv": [
-      0.6267
+      0.6249
      ],
      "faab": 3
     },
     "Drake Mayezini": {
-     "chop": 0.6267,
-     "win": 0.3734,
+     "chop": 0.6249,
+     "win": 0.3751,
      "expected": 137.1,
      "surv": [
-      0.3734
+      0.3751
      ],
      "faab": 0
     }
    },
-   "cut_line": 128.8,
-   "taken": "2026-12-08T09:47:19Z",
+   "cut_line": 128.9,
+   "taken": "2026-12-08T10:32:04Z",
    "lineups": {
     "Tai Streetz Lata?": [
      {
