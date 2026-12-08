@@ -511,3 +511,26 @@ test('Denver\'s second first to Oklahoma City: top-5 protected in 2029, rolls to
   assert.ok(fb.p > 0 && fb.p < 0.5 && fb.prod > 0 && fb.market > 0);
   assert.equal((H.W.picks.find(x => x.id === '2030-1-DEN') || {}).atRisk, '2029-1-DEN', 'Denver can\'t count on its 2030 first until this one conveys');
 });
+
+test('market view: a veteran scorer keeps his role, and a new contract counts as evidence of what teams pay', () => {
+  // a prime-age veteran who scores more than his rating implies is still a scorer two seasons out (the hub's flag)
+  const vet = { id: 'x-vet', age: 28, yos: 7, o: 1.2, d: 0, ppg: 20, mpg: 34, h: 0.9, c: { sal: [30e6, 32e6, 34e6] } };
+  const now = Mo.statLine(vet, H.W.season, H.W), later = Mo.statLine(vet, H.W.season + 2, H.W);
+  assert.ok(now.ppg - later.ppg < 1.5 && now.mpg - later.mpg < 2, 'two seasons on: ' + later.ppg + ' points, ' + later.mpg + ' minutes');
+  // Banner 19 doesn't set the flag and keeps its own fade
+  const plain = Object.assign({}, H.W, { gapFade: undefined, roleStays: false });
+  assert.ok(now.ppg - Mo.statLine(vet, H.W.season + 2, plain).ppg > 3, 'without the flag the old fade still runs');
+  // role minutes off a smooth curve: no five-minute step at a rating of 1.0
+  assert.ok(Math.abs(Mo.roleMinS(1.0) - Mo.roleMinS(0.99)) < 0.1 && Mo.roleMinS(1) === Mo.roleMin(1));
+  // the contract as evidence: a long deal above the fitted price lifts the market view toward the salary, never past it
+  const ps = H.players().filter(x => !x.rook);
+  const long = ps.filter(x => H.lastYear(x) >= 3 && H.salary(x, 0) > 1.4 * H.marketAt(x, 0) && H.marketAt(x, 0) < 0.6 * H.CBA.maxSal(x.yos ?? 3, 0)).sort((a, b) => H.salary(b, 0) - H.salary(a, 0))[0];
+  assert.ok(long, 'someone is on a long deal well above the fitted price');
+  assert.ok(H.marketVal(long, 0) > H.marketAt(long, 0) + 1e6 && H.marketVal(long, 0) < H.salary(long, 0), long.n + ': ' + H.marketAt(long, 0) + ' < ' + H.marketVal(long, 0) + ' < ' + H.salary(long, 0));
+  // a deal in its last season, and a salary under the fit, add nothing
+  const last = ps.find(x => H.lastYear(x) === 0 && H.salary(x, 0) > 1.3 * H.marketAt(x, 0) && H.marketAt(x, 0) < 0.6 * H.CBA.maxSal(x.yos ?? 3, 0));
+  if (last) assert.ok(Math.abs(H.marketVal(last, 0) - H.marketAt(last, 0)) < 1);
+  const cheap = ps.find(x => H.lastYear(x) >= 3 && H.salary(x, 0) < 0.7 * H.marketAt(x, 0) && H.marketAt(x, 0) < 0.6 * H.CBA.maxSal(x.yos ?? 3, 0));
+  if (cheap) assert.ok(Math.abs(H.marketVal(cheap, 0) - H.marketAt(cheap, 0)) < 1);
+  for (const x of ps) assert.ok(H.marketVal(x, 0) <= Math.max(H.CBA.maxSal(x.yos ?? 3, 0), H.prodAt(x, 0)) + 1, x.n + ' is priced past the max');
+});

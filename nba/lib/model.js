@@ -66,18 +66,29 @@
   // ---------- The market (what teams actually pay) ----------
   // A log-linear fit on current veteran contracts (data.cba.market): impact, scoring, minutes and age.
   // Points and minutes come from his real numbers, fading toward what his rating implies as seasons pass.
-  const ppgFor = r => clamp(3 + 3.2 * (r + 2), 2, 32) * Math.min(1, M.roleMin(r) / 32);
+  // (the same role minutes without the steps: a rating slipping from 1.0 to 0.99 shouldn't cost five minutes a night)
+  const ROLE = [[-3, 10], [-2, 17], [-0.9, 25], [1, 30], [2, 32], [4, 34]];
+  M.roleMinS = r => { if (r <= ROLE[0][0]) return ROLE[0][1]; for (let k = 1; k < ROLE.length; k++) if (r <= ROLE[k][0]) { const [a, x] = ROLE[k - 1], [b, y] = ROLE[k]; return x + (y - x) * (r - a) / (b - a); } return 34; };
   M.statLine = (p, i, W) => {
-    const r = M.rAhead(p, i - W.season), k = Math.pow(0.7, Math.max(0, i - (p.statSeason ?? 0)));
+    const n = Math.max(0, i - (p.statSeason ?? 0));
+    const r = M.rAhead(p, i - W.season), k = Math.pow(0.7, n);
+    // W.gapFade (the NBA Hub sets it, to 1): a veteran who scores or plays MORE than his rating implies is in a role
+    // too. Fading that gap at 30% a season took Desmond Bane from 19 points and 34 minutes at 28 to 13 and 27 at 30,
+    // and his market price from $26M to $17M while the cap grew. With the flag a veteran keeps W.gapFade of the gap
+    // each season (all of it at 1: aging moves his line through his rating, nothing else does), and role minutes are
+    // read off a smooth curve.
+    const up = W.gapFade != null && (p.age || 0) >= 25 ? Math.pow(W.gapFade, n) : k;
+    const roleMin = W.gapFade != null ? M.roleMinS : M.roleMin;
+    const ppgFor = r => clamp(3 + 3.2 * (r + 2), 2, 32) * Math.min(1, roleMin(r) / 32);
     const lv = p.live && p.live.gp >= 10 ? p.live : null;
     const ppg0 = lv ? lv.ppg : p.ppg, mpg0 = lv ? lv.mpg : p.mpg;
     // W.roleStays (the NBA Hub sets it): a veteran (25 and up) who scores or plays less than his rating implies keeps
     // that gap in later seasons. It's his role, not noise, the same way the hub treats a veteran's minutes. Without it
     // a low-usage center's market price drifted up toward a 17-point scorer's by the end of his deal.
     const vet = W.roleStays && (p.age || 0) >= 25;
-    const kp = vet && ppg0 != null && ppg0 < ppgFor(M.r(p)) ? 1 : k, km = vet && mpg0 != null && mpg0 < M.roleMin(M.r(p)) ? 1 : k;
+    const kp = vet && ppg0 != null && ppg0 < ppgFor(M.r(p)) ? 1 : up, km = vet && mpg0 != null && mpg0 < roleMin(M.r(p)) ? 1 : up;
     const ppg = ppg0 != null ? ppgFor(r) + (ppg0 - ppgFor(M.r(p))) * kp : ppgFor(r);
-    const mpg = mpg0 != null ? M.roleMin(r) + (mpg0 - M.roleMin(M.r(p))) * km : M.roleMin(r);
+    const mpg = mpg0 != null ? roleMin(r) + (mpg0 - roleMin(M.r(p))) * km : roleMin(r);
     return { r, ppg: Math.max(0, ppg), mpg: clamp(mpg, 0, 38) };
   };
   M.market = (p, i, W) => {

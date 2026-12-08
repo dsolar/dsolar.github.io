@@ -45,8 +45,11 @@
                          // It was 75% until Dec. 2026. At 75% a fairly paid star was worth about nothing (Derrick White
                          // $1M, Markkanen and Jaylen Brown under zero, a third of the Ringer's top 70 negative), which
                          // isn't how teams trade. The one deal with every pick in the ledger points the same way: Philadelphia
-                         // paid $49M of picks for Jaylen Brown over Paul George; that gap is $27M at 75% and $47M at 50%.
+                         // paid $49M of picks for Jaylen Brown over Paul George; that gap is $28M at 75% and $52M at 50%.
                          // 1.0 is face value.
+    gapFade: 1,          // market view: what is left each season of a veteran's scoring and minutes above what his rating implies (M.statLine); 1 = his role holds
+    paid: 0.8,           // market view: share of the gap between a player's salary and the fitted price that counts as evidence (see paidUp)
+    ringerOut: true,     // a player with under 10 games this season isn't marked down for missing an in-season Top 100
     roleW: 0.4,          // what a role player's surplus trades for, as a share of full price (see roleG): 1 turns it off
     roleLo: 0.11,        // his value as a share of the cap at or under which he's a role player...
     roleHi: 0.20,        // ...and at or over which his surplus counts in full
@@ -240,6 +243,7 @@
     tangles(W);
     W.roleStays = true;        // market view: a veteran's role holds (see M.statLine)
     W.starRamp = true;         // market view: almost-stars are priced part of the way to the max (see M.market)
+    if (cfg.gapFade != null) W.gapFade = cfg.gapFade;   // market view: a veteran's scoring above his rating fades slowly (see M.statLine)
     // Denver owes Oklahoma City two firsts that hang together: the 2027 pick (top-5 protected, rolling to 2028 and 2029)
     // and a second one two years after the first conveys (2029 if the 2027 pick goes, 2030 if it rolls to 2028)
     { const a = W.picks.find(x => x.id === "2027-1-DEN"), b = W.picks.find(x => x.id === "2029-1-DEN");
@@ -331,6 +335,8 @@
     }
     // The Ringer's Top 100 (nba/data/ringer100.json), joined by name
     H.ringer = inp.ringer && inp.ringer.players ? inp.ringer : null;
+    // an in-season update (three weeks or more past opening night) ranks who's playing
+    H.ringerInSeason = !!(H.ringer && H.ringer.updated && stats.opener && (Date.parse(H.ringer.updated) - Date.parse(stats.opener)) / 864e5 >= 21);
     if (H.ringer) {
       const byKey = {};
       for (const p of Object.values(W.P)) { const k = NC.nameKeys(p.id)[0]; byKey[k] = byKey[k] ? "?" : p; }
@@ -371,7 +377,8 @@
           o.gs = g; o.bR = rankIn(gsv, g) + 1; o.box = at(q * imp.length); const wt = wb * Math.min(1, (p.adv.mp || 0) / 1500); sum += wt * o.box; w += wt;
         }
         if (p.ringer) { o.cR = p.ringer; o.con = at(p.ringer - 1); sum += wc * o.con; w += wc; }
-        else if (H.ringer && p.adv && p.adv.mp >= 400) { o.con = Math.min(ra, OUT100); sum += wc * o.con; w += wc; }
+        // (unless he's barely played this season: the list ranks who's playing, and leaves off the injured)
+        else if (H.ringer && p.adv && p.adv.mp >= 400 && !(cfg.ringerOut && p.line && p.line.gp < 10 && H.ringerInSeason)) { o.con = Math.min(ra, OUT100); sum += wc * o.con; w += wc; }
         o.val = sum / w;
         // your own read (H.adj, set on the player card): added on top, in value only
         const mine = H.adj && H.adj[p.id]; if (mine) { o.adj = mine; o.val += mine; }
@@ -459,10 +466,22 @@
     // max, what he'd fetch above it is invisible in contracts. There the market can't price him, and his production
     // stands in. Without this, every max player's market surplus sat near zero and averaging it in halved stars'
     // trade value (SGA's market view had him worth $35M over four years against $303M by production).
+    // A player's own contract is evidence of what teams pay. The fit above prices points and minutes, and for players
+    // paid $28M or more it comes in at 75% of their salary at the median: it had Jaren Jackson Jr. at $23M the season
+    // after a team gave him $49M and another gave three firsts for him. So a share (cfg.paid) of the gap between
+    // his salary and the fit is added back, weighted by how new the deal is (seasons left: five counts in full, one
+    // not at all, since the contract data has no signing dates), fading 20% a season. Upward only: a salary under the
+    // fit (rookie scale, a minimum, a deal signed before a breakout) says nothing about what he'd get.
+    const paidUp = p => cache("paid" + p.id, () => {
+      if (!(cfg.paid > 0) || p.rook) return 0;
+      const left = H.lastYear(p) + 1, sal = H.salary(p, 0);
+      return cfg.paid * clamp((left - 1) / 4, 0, 1) * Math.max(0, sal - marketAt(p, 0)) / CBA.cap(0);
+    });
     const marketVal = (p, i) => {
-      const m = marketAt(p, i);
+      const yos = (p.yos ?? 3) + i;
+      const m = Math.min(CBA.maxSal(yos, i), marketAt(p, i) + paidUp(p) * CBA.cap(i) * Math.pow(cfg.paidFade ?? 0.8, i));
       // (eased in as his price climbs from 75% to 95% of the max, so a player just short of it isn't on another rule)
-      const mx = CBA.maxSal((p.yos ?? 3) + i, i), u = clamp((m / mx - 0.75) / 0.2, 0, 1);
+      const mx = CBA.maxSal(yos, i), u = clamp((m / mx - 0.75) / 0.2, 0, 1);
       return m + u * Math.max(0, prodAt(p, i) - m);
     };
     H.marketVal = marketVal;
