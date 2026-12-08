@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T10:41:50Z",
+ "updated": "2026-12-08T22:04:35Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -88,11 +88,11 @@
    "id": "tm-vv1AvZkfdGkdq3B7I",
    "date": "2026-12-09",
    "time": "19:00",
-   "title": "Gallant",
+   "title": "An Evening With Gallant",
    "cat": "music",
    "venue": "Brighton Music Hall presented by Citizens",
    "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/gallant-boston-massachusetts-12-09-2026/event/01006503DD4BA128",
+   "url": "https://www.ticketmaster.com/an-evening-with-gallant-boston-massachusetts-12-09-2026/event/01006503DD4BA128",
    "source": "ticketmaster",
    "times": [
     "19:00",
@@ -1367,18 +1367,6 @@
    "score": 1
   },
   {
-   "id": "tm-vv1avZkp6qUZIZeG8",
-   "date": "2026-12-20",
-   "time": "19:00",
-   "title": "Chuckyy, M Row & Pop Kreep at Studio B",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/chuckyy-m-row-pop-kreep-at-boston-massachusetts-12-20-2026/event/01006587776028BF",
-   "source": "ticketmaster",
-   "score": 0
-  },
-  {
    "id": "espn-401910156",
    "date": "2026-12-20",
    "time": "20:00",
@@ -1389,6 +1377,18 @@
    "url": "https://www.espn.com/nba/game/_/gameId/401910156/pistons-celtics",
    "source": "espn",
    "score": 1
+  },
+  {
+   "id": "tm-vv1avZkp6qUZIZeG8",
+   "date": "2026-12-20",
+   "time": "20:00",
+   "title": "Chuckyy, M Row & Pop Kreep at Studio B",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/chuckyy-m-row-pop-kreep-at-boston-massachusetts-12-20-2026/event/01006587776028BF",
+   "source": "ticketmaster",
+   "score": 0
   },
   {
    "id": "sg-18372203",
@@ -2281,7 +2281,7 @@
    "time": "19:30",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-08-7-30-pm/19010886",
    "source": "seatgeek",
@@ -2354,7 +2354,7 @@
    "time": "14:00",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-09-2-pm/19010873",
    "source": "seatgeek",
@@ -2446,7 +2446,7 @@
    "time": "14:00",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-10-2-pm/19010891",
    "source": "seatgeek",
@@ -2602,7 +2602,7 @@
    "time": "19:30",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-15-7-30-pm/19010902",
    "source": "seatgeek",
@@ -2690,7 +2690,7 @@
    "time": "14:00",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-16-2-pm/19010899",
    "source": "seatgeek",
@@ -2834,6 +2834,18 @@
    "score": 0
   },
   {
+   "id": "sg-19028559",
+   "date": "2027-01-16",
+   "time": "21:00",
+   "title": "Pedro Gonzalez",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/pedro-gonzalez-tickets/comedy/2027-01-16-9-pm/19028559",
+   "source": "seatgeek",
+   "score": 1
+  },
+  {
    "id": "tm-vv1AvZkpeGkdZ6QW0",
    "date": "2027-01-17",
    "time": "14:00",
@@ -2851,7 +2863,7 @@
    "time": "14:00",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-17-2-pm/19010895",
    "source": "seatgeek",
@@ -3091,7 +3103,7 @@
    "time": "19:30",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-22-7-30-pm/19010881",
    "source": "seatgeek",
@@ -3161,7 +3173,7 @@
    "time": "14:00",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-23-2-pm/19010893",
    "source": "seatgeek",
@@ -3555,7 +3567,7 @@
    "time": "19:30",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-29-7-30-pm/19010872",
    "source": "seatgeek",
@@ -3644,7 +3656,7 @@
    "time": "14:00",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-30-2-pm/19010889",
    "source": "seatgeek",
@@ -3815,7 +3827,7 @@
    "time": "14:00",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-31-2-pm/19010871",
    "source": "seatgeek",
@@ -4042,7 +4054,7 @@
    "time": "19:30",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-05-7-30-pm/19010879",
    "source": "seatgeek",
@@ -4113,7 +4125,7 @@
    "time": "14:00",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-06-2-pm/19010897",
    "source": "seatgeek",
@@ -4284,7 +4296,7 @@
    "time": "14:00",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-07-2-pm/19010901",
    "source": "seatgeek",
@@ -4300,6 +4312,18 @@
    "city": "Beverly, MA",
    "url": "https://seatgeek.com/symphony-by-the-sea-tickets/beverly-massachusetts-the-cabot-2027-02-07-3-pm/concert/18825240",
    "source": "seatgeek",
+   "score": 0
+  },
+  {
+   "id": "tm-vv1F7Z_bxAGNZdG6A",
+   "date": "2027-02-07",
+   "time": "19:00",
+   "title": "Konpa En Symphony - Arly Larivière & Nu Look",
+   "cat": "music",
+   "venue": "TD Garden",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/konpa-en-symphony-arly-lariviere-nu-boston-massachusetts-02-07-2027/event/0100658885323B64",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -4646,7 +4670,7 @@
    "time": "19:30",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-12-7-30-pm/19010892",
    "source": "seatgeek",
@@ -4747,7 +4771,7 @@
    "time": "14:00",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-13-2-pm/19010876",
    "source": "seatgeek",
@@ -4948,7 +4972,7 @@
    "time": "14:00",
    "title": "Till Death Do Us Part",
    "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
+   "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-14-2-pm/19010877",
    "source": "seatgeek",
@@ -5496,6 +5520,21 @@
    "score": 1
   },
   {
+   "id": "tm-k7vGF_9KF-Spe",
+   "date": "2027-02-25",
+   "time": "20:00",
+   "title": "Guster",
+   "cat": "music",
+   "venue": "The Paramount in concert with Northwell",
+   "city": "Huntington, NY",
+   "url": "https://www.ticketmaster.com/guster-huntington-new-york-02-25-2027/event/00006574C8873582",
+   "source": "ticketmaster",
+   "drive_hours": 3.75,
+   "act": "Guster",
+   "score": 2,
+   "why": "big"
+  },
+  {
    "id": "sg-18813580",
    "date": "2027-02-25",
    "time": "20:00",
@@ -5644,6 +5683,18 @@
    "aka": [
     "sg-18728120"
    ],
+   "score": 0
+  },
+  {
+   "id": "sg-19019974",
+   "date": "2027-02-27",
+   "time": "19:30",
+   "title": "Alistair Ogden",
+   "cat": "comedy",
+   "venue": "City Winery - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/alistair-ogden-tickets/comedy/2027-02-27-7-30-pm/19019974",
+   "source": "seatgeek",
    "score": 0
   },
   {
@@ -7258,6 +7309,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/an-evening-of-alton-brown-boston-massachusetts-03-19-2027/event/0100658197F96D83",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19032234"
+   ],
    "score": 1
   },
   {
@@ -7315,6 +7369,18 @@
    "city": "Lynn, MA",
    "url": "https://seatgeek.com/the-outlaws-tickets/lynn-massachusetts-lynn-memorial-auditorium-2027-03-19-8-pm/concert/18704413",
    "source": "seatgeek",
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkpvGkeSUnC0",
+   "date": "2027-03-20",
+   "time": "16:00",
+   "title": "GORILLA BISCUITS / TERROR",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/gorilla-biscuits-terror-boston-massachusetts-03-20-2027/event/01006581B3DAA3A4",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -7387,6 +7453,9 @@
    "city": "Medford, MA",
    "url": "https://www.ticketmaster.com/ronnie-wood-and-his-ammo-band-medford-massachusetts-03-20-2027/event/01006583A772B9A2",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19033001"
+   ],
    "score": 0
   },
   {
@@ -7414,6 +7483,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/altego-21-boston-massachusetts-03-20-2027/event/01006581785E37FC",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19035708"
+   ],
    "score": 0
   },
   {
@@ -7898,6 +7970,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZkpdGkdbXd2S",
+   "date": "2027-03-31",
+   "time": "19:00",
+   "title": "Molly Santana: Black Punk Tour",
+   "cat": "music",
+   "venue": "Paradise Rock Club presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/molly-santana-black-punk-tour-boston-massachusetts-03-31-2027/event/01006583D8F833F3",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZk4FGkdCWf_Q",
    "date": "2027-03-31",
    "time": "19:30",
@@ -8348,6 +8432,21 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZkpkGke-PpfR",
+   "date": "2027-04-05",
+   "time": "17:15",
+   "title": "STARSET - t h e [r e v e l a t 1 0 n s] t 0 u r",
+   "cat": "music",
+   "venue": "Citizens House of Blues Boston",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/starset-t-h-e-r-e-boston-massachusetts-04-05-2027/event/01006586A195652F",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-19036401"
+   ],
+   "score": 0
+  },
+  {
    "id": "tm-Z7r9jZ1AAv0uA",
    "date": "2027-04-05",
    "time": "19:00",
@@ -8563,7 +8662,8 @@
     "22:30"
    ],
    "aka": [
-    "sg-18773437"
+    "sg-18773437",
+    "sg-18889422"
    ],
    "score": 0
   },
@@ -8813,6 +8913,18 @@
    "score": 1
   },
   {
+   "id": "sg-19028561",
+   "date": "2027-04-11",
+   "time": "18:00",
+   "title": "Marcus Monroe",
+   "cat": "music",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/marcus-monroe-tickets/boston-massachusetts-laugh-boston-2027-04-11-6-pm/concert/19028561",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZkpvGkdS4x7f",
    "date": "2027-04-11",
    "time": "19:00",
@@ -8822,6 +8934,13 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/david-kushner-boston-massachusetts-04-11-2027/event/01006581F3562114",
    "source": "ticketmaster",
+   "times": [
+    "19:00",
+    "20:00"
+   ],
+   "aka": [
+    "sg-19031863"
+   ],
    "score": 0
   },
   {
@@ -8834,6 +8953,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/greyson-chance-presents-love-odyssey-the-boston-massachusetts-04-11-2027/event/010065829F877977",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19032023"
+   ],
    "score": 0
   },
   {
@@ -8940,12 +9062,15 @@
    "id": "tm-vv1A8vPOOGACyfh4",
    "date": "2027-04-13",
    "time": "20:00",
-   "title": "Colbie Caillat: Coco 20th Anniversary",
+   "title": "Colbie Caillat: Coco 20th Anniversary tour",
    "cat": "music",
    "venue": "The Wilbur",
    "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/colbie-caillat-coco-20th-anniversary-boston-massachusetts-04-13-2027/event/010065820EE546D5",
+   "url": "https://www.ticketmaster.com/colbie-caillat-coco-20th-anniversary-tour-boston-massachusetts-04-13-2027/event/010065820EE546D5",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19031639"
+   ],
    "score": 0
   },
   {
@@ -8997,7 +9122,7 @@
    "id": "tm-vv1AvZkpdGkdFI8wr",
    "date": "2027-04-15",
    "time": "19:00",
-   "title": "Absolutely: Paracosm The Tour",
+   "title": "Absolutely: Paracosm the Tour",
    "cat": "music",
    "venue": "Brighton Music Hall presented by Citizens",
    "city": "Boston, MA",
@@ -9033,10 +9158,25 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/the-knocks-boston-massachusetts-04-15-2027/event/0100652A85798E1D",
    "source": "ticketmaster",
-   "aka": [
-    "sg-18734783"
-   ],
    "score": 0
+  },
+  {
+   "id": "tm-k7v17_bCbG7DF73",
+   "date": "2027-04-15",
+   "time": "19:30",
+   "title": "BECK: RIDE LONESOME TOUR",
+   "cat": "music",
+   "venue": "The Palace Theatre Albany",
+   "city": "Albany, NY",
+   "url": "https://www.ticketmaster.com/beck-ride-lonesome-tour-albany-new-york-04-15-2027/event/0000658398EC8112",
+   "source": "ticketmaster",
+   "drive_hours": 3.25,
+   "act": "Beck",
+   "aka": [
+    "sg-19036433"
+   ],
+   "score": 2,
+   "why": "big"
   },
   {
    "id": "sg-18785005",
@@ -9106,6 +9246,24 @@
     "sg-18684009"
    ],
    "score": 0
+  },
+  {
+   "id": "tm-1AYZkpAGkeMBSir",
+   "date": "2027-04-16",
+   "time": "19:30",
+   "title": "BECK: RIDE LONESOME TOUR",
+   "cat": "music",
+   "venue": "Kings Theatre",
+   "city": "Brooklyn, NY",
+   "url": "https://us.atgtickets.com/events/beck/kings-theatre-brooklyn/calendar/",
+   "source": "ticketmaster",
+   "drive_hours": 4.5,
+   "act": "Beck",
+   "aka": [
+    "sg-19036434"
+   ],
+   "score": 2,
+   "why": "big"
   },
   {
    "id": "tm-vvG17Z_5SoWc8g",
@@ -9222,6 +9380,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv1k7Z_bfZG7IflA",
+   "date": "2027-04-17",
+   "time": "20:00",
+   "title": "Toy Factory Project",
+   "cat": "music",
+   "venue": "Boch Center Wang Theatre",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/toy-factory-project-boston-massachusetts-04-17-2027/event/0100658500A14AC5",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "sg-18841850",
    "date": "2027-04-18",
    "time": "11:00",
@@ -9273,6 +9443,24 @@
     "sg-18708217"
    ],
    "score": 0
+  },
+  {
+   "id": "tm-G5vVZ_b5Qs4v1",
+   "date": "2027-04-18",
+   "time": "19:30",
+   "title": "BECK: RIDE LONESOME TOUR",
+   "cat": "music",
+   "venue": "Toyota Oakdale Theatre",
+   "city": "Wallingford, CT",
+   "url": "https://www.ticketmaster.com/beck-ride-lonesome-tour-wallingford-connecticut-04-18-2027/event/1D006582DAC5504A",
+   "source": "ticketmaster",
+   "drive_hours": 2.5,
+   "act": "Beck",
+   "aka": [
+    "sg-19036445"
+   ],
+   "score": 2,
+   "why": "big"
   },
   {
    "id": "sg-18851781",
@@ -9460,6 +9648,24 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/sydnie-christmas-the-artist-tour-boston-massachusetts-04-22-2027/event/01006583B124CD48",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19031641"
+   ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkpeGkdhquIk",
+   "date": "2027-04-23",
+   "time": "18:30",
+   "title": "Flyleaf with Lacey Sturm - 20th Anniv. Tour - The Final U.S. Chapter",
+   "cat": "music",
+   "venue": "Citizens House of Blues Boston",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/flyleaf-with-lacey-sturm-20th-anniv-boston-massachusetts-04-23-2027/event/01006582DB74DA06",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-19036802"
+   ],
    "score": 0
   },
   {
@@ -9980,6 +10186,21 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZk4yGkdZ-_Ut",
+   "date": "2027-05-01",
+   "time": "19:00",
+   "title": "Carpenter Brut - The End Complete Tour + Drab Majesty & Sacred Skin",
+   "cat": "music",
+   "venue": "MGM Music Hall at Fenway",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/carpenter-brut-the-end-complete-tour-boston-massachusetts-05-01-2027/event/01006579C0859DA9",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-19036738"
+   ],
+   "score": 0
+  },
+  {
    "id": "tm-vv177Z_7GkSjYNiw",
    "date": "2027-05-01",
    "time": "19:00",
@@ -10077,7 +10298,6 @@
    "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7zZS",
    "source": "ticketmaster",
    "aka": [
-    "sg-18813605",
     "sg-18663870"
    ],
    "score": 0
@@ -10155,6 +10375,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZkpeGkdwR8JN",
+   "date": "2027-05-04",
+   "time": "18:00",
+   "title": "THE HU x Apocalyptica",
+   "cat": "music",
+   "venue": "Citizens House of Blues Boston",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/the-hu-x-apocalyptica-boston-massachusetts-05-04-2027/event/01006582F2BD09A3",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "tm-vvG17Z_51gHiTD",
    "date": "2027-05-04",
    "time": "18:30",
@@ -10187,6 +10419,30 @@
    "aka": [
     "sg-18748265"
    ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1k7Z_bfxG7UB0q",
+   "date": "2027-05-05",
+   "time": "19:00",
+   "title": "Hippie Sabotage: High Off Revolution Tour 2027 (18+)",
+   "cat": "music",
+   "venue": "Paradise Rock Club presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/hippie-sabotage-high-off-revolution-tour-boston-massachusetts-05-05-2027/event/0100658522DBA91D",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkp7Gken01Y0",
+   "date": "2027-05-05",
+   "time": "19:00",
+   "title": "The Hellp",
+   "cat": "music",
+   "venue": "Citizens House of Blues Boston",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/the-hellp-boston-massachusetts-05-05-2027/event/01006584AA90AC24",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -10247,7 +10503,7 @@
    "id": "sg-19028225",
    "date": "2027-05-06",
    "time": "20:00",
-   "title": "The Toasters",
+   "title": "Toast",
    "cat": "music",
    "venue": "Lynn Memorial Auditorium",
    "city": "Lynn, MA",
@@ -10280,7 +10536,12 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/arynne-wexler-boston-massachusetts-05-07-2027/event/01006524E0F99DB7",
    "source": "ticketmaster",
+   "times": [
+    "19:30",
+    "22:00"
+   ],
    "aka": [
+    "tm-vv1A8vP-oGAut1vs",
     "sg-18589472"
    ],
    "score": 1
@@ -10428,6 +10689,18 @@
    "aka": [
     "sg-18746454"
    ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkp7GkdsxJjp",
+   "date": "2027-05-13",
+   "time": "20:00",
+   "title": "Beth Hart",
+   "cat": "music",
+   "venue": "Chevalier Theatre",
+   "city": "Medford, MA",
+   "url": "https://www.ticketmaster.com/beth-hart-medford-massachusetts-05-13-2027/event/01006584F18A6716",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -10805,6 +11078,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZkp6GkeDba1T",
+   "date": "2027-05-25",
+   "time": "19:00",
+   "title": "Nicole Atkins",
+   "cat": "music",
+   "venue": "Brighton Music Hall presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/nicole-atkins-boston-massachusetts-05-25-2027/event/01006587BB6092BF",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "tm-G5vVZ_pCLHsSB",
    "date": "2027-05-25",
    "time": "19:30",
@@ -11142,7 +11427,7 @@
   "picks": 1,
   "venues": 0,
   "espn": 58,
-  "ticketmaster": 496,
-  "seatgeek": 193
+  "ticketmaster": 512,
+  "seatgeek": 196
  }
 }
