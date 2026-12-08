@@ -183,7 +183,12 @@ test('taxi squads: rookies stash off the roster, promote for good, carry into ne
   const { L, ctx, sport } = s;
   assert.equal(L.settings.taxi, 2);
   assert.deepEqual(L.taxi[0], [], "nobody stashes a manager's rookies for him");
-  assert.ok(L.taxi.slice(1).some((x) => x.length), 'bots stash theirs');
+  // bots stash theirs: no bot is left with an open taxi spot and a rookie on its bench. (Whether any bot drafted a
+  // rookie who isn't starting depends on the day's data; in Week 13 of 2026 the only two drafted were both starters.)
+  for (let i = 1; i < L.teams.length; i++) {
+    const lu = G.lineupFor(L, ctx, i, L.week), bench = L.rosters[i].filter((id) => !lu.includes(id) && !(L.taxi[i] || []).includes(id) && G.taxiEligible(L, ctx, id));
+    assert.ok((L.taxi[i] || []).length >= G.taxiSlots(L) || !bench.length, 'bots stash theirs: team ' + i + ' has room and ' + bench.length + ' on the bench');
+  }
   assert.equal(G.taxiSlots(L), 2);
   // rewind so moves are open, and hand team 0 a rookie it can stash
   const week = L.week; L.week = 2; delete L.openWaivers;
