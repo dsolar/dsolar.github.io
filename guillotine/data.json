@@ -4,14 +4,14 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-07T23:52:16Z",
+ "updated": "2026-12-08T00:07:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 3,
-   "proj": 156.81,
+   "proj": 156.86,
    "points": 121.08,
    "scores": [
     111.28,
@@ -624,7 +624,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 147.18,
+   "proj": 147.32,
    "points": 144.84,
    "scores": [
     95.18,
@@ -1239,7 +1239,7 @@
    "name": "A Warren Boston",
    "manager": "Noah M",
    "faab": 0,
-   "proj": 145.32,
+   "proj": 145.38,
    "points": 68.34,
    "scores": [
     132.74,
@@ -3257,7 +3257,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-07T23:52:19Z",
+  "updated": "2026-12-08T00:07:18Z",
   "players": 3046,
   "unmatched": []
  }
