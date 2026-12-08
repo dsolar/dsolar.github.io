@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-08T03:07:20Z",
+ "updated": "2026-12-08T03:22:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 156.85,
-   "points": 128.08,
+   "points": 128.48,
    "scores": [
     111.28,
     66.9,
@@ -330,7 +330,7 @@
      "name": "Javonte Williams",
      "nfl": "DAL",
      "pos": "RB",
-     "yahoo_actual": 2.8,
+     "yahoo_actual": 3.2,
      "game": "Mon 8:15 pm",
      "opp": "@ SEA",
      "season": {
@@ -625,7 +625,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.3,
-   "points": 162.24,
+   "points": 163.24,
    "scores": [
     95.18,
     94.64,
@@ -816,7 +816,7 @@
      "name": "CeeDee Lamb",
      "nfl": "DAL",
      "pos": "WR",
-     "yahoo_actual": 17.4,
+     "yahoo_actual": 18.4,
      "game": "Mon 8:15 pm",
      "opp": "@ SEA",
      "season": {
@@ -1240,7 +1240,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 145.3,
-   "points": 98.02,
+   "points": 98.82,
    "scores": [
     132.74,
     120.2,
@@ -1595,7 +1595,7 @@
      "name": "Sam Darnold",
      "nfl": "SEA",
      "pos": "QB",
-     "yahoo_actual": 5.48,
+     "yahoo_actual": 6.28,
      "game": "Mon 8:15 pm",
      "opp": "vs DAL",
      "season": {
@@ -3257,7 +3257,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-08T03:07:24Z",
+  "updated": "2026-12-08T03:22:24Z",
   "players": 3046,
   "unmatched": []
  }
