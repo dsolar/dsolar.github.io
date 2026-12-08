@@ -12,23 +12,25 @@
   var onBoard = !here && /\/draft\//.test(location.pathname);
   if (onBoard) here = /^#nfl/.test(location.hash) ? "nfl" : "nba";
   if (!here) return;
-  if (here === "my-teams" || here === "tonight") here = "mine";
+  // Tonight has its own pill now; it used to light up My teams
+  if (here === "my-teams") here = "mine";
 
-  // Each hub's address for a kind of page. Kinds: standings, teams, contracts, value, builder, fa, method
+  // Each hub's address for a kind of page. Kinds: lines, standings, teams, contracts, value, builder, fa, method
   var TO = {
-    mlb: { standings: "#standings", teams: "#teams", contracts: "#team/BOS?view=money", value: "#value", builder: "#trade", fa: "#fa", method: "#method" },
-    nba: { standings: "#/standings", teams: "#/teams", contracts: "#/contracts/BOS", value: "#/value", builder: "#/trade", fa: "#/fa", method: "#/method" },
-    nfl: { standings: "#/standings", teams: "#/teams", contracts: "#/cap", value: "#/trade", builder: "#/trade", fa: "#/fa", method: "#/method" },
+    mlb: { lines: "#lines", standings: "#standings", teams: "#teams", contracts: "#team/BOS?view=money", value: "#value", builder: "#trade", fa: "#fa", method: "#method" },
+    nba: { lines: "#/lines", standings: "#/standings", teams: "#/teams", contracts: "#/contracts/BOS", value: "#/value", builder: "#/trade", fa: "#/fa", method: "#/method" },
+    nfl: { lines: "#/lines", standings: "#/standings", teams: "#/teams", contracts: "#/cap", value: "#/trade", builder: "#/trade", fa: "#/fa", method: "#/method" },
     // its player ratings stand in for the other hubs' value boards
-    nhl: { standings: "#/standings", teams: "#/teams", contracts: "#/contracts", value: "#/players", method: "#/method" },
-    cbb: { standings: "#/ratings", teams: "#/teams", value: "#/players", method: "#/method" },
-    cfb: { standings: "#/ratings", teams: "#/teams", value: "#/players", method: "#/method" },
+    nhl: { lines: "#/lines", standings: "#/standings", teams: "#/teams", contracts: "#/contracts", value: "#/players", method: "#/method" },
+    cbb: { lines: "#/lines", standings: "#/ratings", teams: "#/teams", value: "#/players", method: "#/method" },
+    cfb: { lines: "#/lines", standings: "#/ratings", teams: "#/teams", value: "#/players", method: "#/method" },
     // tennis has no teams or contracts: its Slam odds stand in for standings, its ratings for the value boards
     tennis: { standings: "#/odds", value: "#/players" }
   };
   // The kind of page this hub is showing now, from its address
   function kind() {
     var h = location.hash.replace(/^#\/?/, ""), route = h.split(/[/?]/)[0], q = h.split("?")[1] || "";
+    if (route === "lines" && here !== "mine" && here !== "tonight" && here !== "tennis") return "lines"; // Line maker to Line maker
     if (here === "mlb") {
       if (route === "team") return /view=money/.test(q) ? "contracts" : "teams";
       if (route === "trade") return "builder";
@@ -45,7 +47,7 @@
       if (route === "players") return "value";
       return { standings: 1, teams: 1, contracts: 1, method: 1 }[route] ? route : null;
     }
-    if (here === "mine") return null;
+    if (here === "mine" || here === "tonight") return null;
     if (here === "tennis") return { odds: "standings", draw: "standings", players: "value" }[route] || null;
     if (here === "cfb") return { ratings: "standings", conferences: "standings", playoff: "standings", week: "standings", teams: "teams", team: "teams", players: "value", heisman: "value", prospects: "value", method: "method" }[route] || null;
     if (here === "cbb") return { ratings: "standings", conferences: "standings", bracket: "standings", bubble: "standings", today: "standings", teams: "teams", team: "teams", players: "value", naismith: "value", prospects: "value", method: "method" }[route] || null;
@@ -59,7 +61,7 @@
 
   /* The same sport bar as Draft Lab's (fantasy/hub.css .fbar): a white strip right under the site header, each sport
      with its icon and color (fantasy-kit/sport-art.js), the one you're on filled in its color. */
-  var SC = { mine: "#B88A14", mlb: "#3B6FF0", nba: "#C2410C", nfl: "#10A36B", nhl: "#168AA4", cbb: "#7C4DDB", cfb: "#C8102E", tennis: "#7A9A12" };
+  var SC = { mine: "#B88A14", tonight: "#4C5FD5", mlb: "#3B6FF0", nba: "#C2410C", nfl: "#10A36B", nhl: "#168AA4", cbb: "#7C4DDB", cfb: "#C8102E", tennis: "#7A9A12" };
   var css = ".hubswitch{background:var(--card,#fff);border-bottom:1px solid var(--rule,#e1e5eb);box-shadow:0 1px 2px rgba(16,24,40,.05)}" +
     ".hubswitch .hs-in{display:flex;align-items:center;gap:4px;max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left));min-height:58px;overflow-x:auto;scrollbar-width:none}" +
     ".hubswitch .hs-in::-webkit-scrollbar{display:none}" +
@@ -89,7 +91,8 @@
   document.head.appendChild(st);
   // the sport icons, the same drawings as Draft Lab's (fantasy-kit/sport-art.js), inline so no page's own icons get in the way
   var ICON = {"star": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z\"/></svg>", "mlb": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M6.2 5.2c2.2 1.9 3.2 4.2 3.2 6.8s-1 4.9-3.2 6.8M17.8 5.2c-2.2 1.9-3.2 4.2-3.2 6.8s1 4.9 3.2 6.8\"/><path d=\"M8.2 8l1.5-.6M9 11l1.6-.2M9 14l1.6.3M15.8 8l-1.5-.6M15 11l-1.6-.2M15 14l-1.6.3\" stroke-width=\"1.4\"/></svg>", "nba": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3v18M3 12h18M5.6 5.6c2.4 2.2 3.4 4 3.4 6.4s-1 4.2-3.4 6.4M18.4 5.6c-2.4 2.2-3.4 4-3.4 6.4s1 4.2 3.4 6.4\"/></svg>", "nfl": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.2 19.8C2.6 14 5 8.4 8.7 5.8 11.6 3.7 16 3.3 19.8 4.2c1.6 5.8-.8 11.4-4.5 14-2.9 2.1-7.3 2.5-11.1 1.6z\"/><path d=\"M9 15l6-6M10.5 10.5l1.5 1.5M12 9l1.5 1.5M9 12l1.5 1.5M5 14.5l4.5 4.5M14.5 5l4.5 4.5\"/></svg>", "nhl": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m7 3 4 11 8-3 2 5-10 4a4 4 0 0 1-5-2L2 7\"/><ellipse cx=\"17\" cy=\"5\" rx=\"3.5\" ry=\"1.5\"/><path d=\"M13.5 5v2c0 2 7 2 7 0V5\"/></svg>", "cbb": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"9\" rx=\"1.5\"/><rect x=\"9\" y=\"7\" width=\"6\" height=\"5\"/><path d=\"M7 12h10M8 12l1.5 9M16 12l-1.5 9M9 15h6M9.6 18h4.8M11 12l-.5 9M13 12l.5 9\"/></svg>", "cfb": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3\"/><path d=\"M12 13v8M9 21h6\"/></svg>"};
-  var ART = { mine: "star", mlb: "mlb", nba: "nba", nfl: "nfl", nhl: "nhl", cbb: "cbb", cfb: "cfb", tennis: "tennis" };
+  var ART = { mine: "star", tonight: "moon", mlb: "mlb", nba: "nba", nfl: "nfl", nhl: "nhl", cbb: "cbb", cfb: "cfb", tennis: "tennis" };
+  ICON.moon = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/></svg>";
   ICON.tennis = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M5.2 6.6c3.2 2.4 3.2 8.4 0 10.8M18.8 6.6c-3.2 2.4-3.2 8.4 0 10.8\"/></svg>";
   // The four pro leagues show their league logo, the same one Draft Lab's sport bar shows (fantasy-kit/sports.js
   // leagueLogo); college and My teams keep the drawing, and so does a pro league whose logo won't load.
@@ -116,14 +119,14 @@
   nav.className = "hubswitch";
   nav.setAttribute("aria-label", "Switch sport");
   // My teams first: every team you follow, across the hubs (my-teams/)
-  nav.innerHTML = '<div class="hs-in"><a href="../my-teams/" class="hs-mine"' + (here === "mine" ? ' aria-current="page"' : "") + ' data-hub="mine" style="--sp:' + SC.mine + '">My teams</a><span class="hs-sep" aria-hidden="true"></span>' + HUBS.concat(MORE).map(function (s) {
+  nav.innerHTML = '<div class="hs-in"><a href="../my-teams/" class="hs-mine"' + (here === "mine" ? ' aria-current="page"' : "") + ' data-hub="mine" style="--sp:' + SC.mine + '">My teams</a><a href="../tonight/" class="hs-mine"' + (here === "tonight" ? ' aria-current="page"' : "") + ' data-hub="tonight" style="--sp:' + SC.tonight + '">Tonight</a><span class="hs-sep" aria-hidden="true"></span>' + HUBS.concat(MORE).map(function (s) {
     return '<a href="../' + s + '/"' + (s === here ? ' aria-current="page"' : "") + ' data-hub="' + s + '" style="--sp:' + SC[s] + '">' + ({ cbb: "NCAAB", cfb: "NCAAF", tennis: "Tennis" }[s] || s.toUpperCase()) + "</a>";
   }).join("") + "</div>";
   icons();
   // links follow the page you're on, so they're set when you hover, focus or tap rather than once
   function aim(a) {
     var s = a.dataset.hub;
-    if (s === here || s === "mine") return;
+    if (s === here || s === "mine" || s === "tonight") return;
     var k = kind(), target = k && TO[s][k];
     a.href = "../" + s + "/" + (target || "");
   }

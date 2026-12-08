@@ -97,9 +97,10 @@
     state.route = parts[0] || "week"; state.arg = parts[1] ? parts[1].toUpperCase() : null; state.q = q;
   }
   // Four sections, as in the NBA Hub; grouped pages get a sub-tab row, and a section tab returns to the page last used in it
-  var GROUP = { week: "games", game: "games", lines: "games", standings: "standings", power: "standings", teams: "teams", team: "teams", offseason: "teams", cap: "teams", league: "teams", players: "players", ngs: "players", adv: "players", contracts: "players", fa: "fa", trade: "trades" };
+  var GROUP = { week: "games", game: "games", lines: "lines", standings: "standings", power: "standings", teams: "teams", team: "teams", offseason: "teams", cap: "teams", league: "teams", players: "players", ngs: "players", adv: "players", contracts: "players", fa: "fa", trade: "trades" };
   var SUBS = {
-    games: [["week", "This week"], ["lines", "Line maker"]],
+    games: [["week", "This week"]],
+    lines: [["lines", "Line maker"]],
     standings: [["standings", "Standings"], ["power", "Power rankings"]],
     teams: [["teams", "Teams"], ["offseason", "Offseason"], ["cap", "League cap"]],
     players: [["players", "Players"], ["ngs", "Next Gen Stats"], ["adv", "Advanced"], ["contracts", "Contracts"]],
@@ -123,7 +124,7 @@
     document.querySelectorAll(".tabs a").forEach(function (a) {
       if (a.dataset.tab === group) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
       var last = load("sub." + a.dataset.tab, null);
-      if (last && SUBS[a.dataset.tab]) a.setAttribute("href", href(last, {}));
+      if (last && SUBS[a.dataset.tab] && SUBS[a.dataset.tab].some(function (x) { return x[0] === last; })) a.setAttribute("href", href(last, {}));
     });
     var st = $("#subtabs");
     st.hidden = subs.length < 2; // a section with one page needs no sub-tab row

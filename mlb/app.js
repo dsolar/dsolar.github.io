@@ -134,7 +134,7 @@
     state.year = y && y >= H.season && y < H.season + H.cfg.years ? y : (state.year || H.season);
   }
   // Four sections, as in the NBA Hub; grouped pages get a sub-tab row, and a section tab returns to the page last used in it
-  var GROUP = { standings: "standings", lines: "standings", teams: "teams", team: "teams", statcast: "players", luck: "players", arsenal: "players", value: "trades", trade: "trades", fa: "fa" };
+  var GROUP = { standings: "standings", lines: "lines", teams: "teams", team: "teams", statcast: "players", luck: "players", arsenal: "players", value: "trades", trade: "trades", fa: "fa" };
   // the teams you follow (assets/follow.js), above the main pages; redrawn when you follow or unfollow
   function yoursSlot() {
     var el = document.getElementById("ds-yours-slot");
@@ -147,7 +147,7 @@
     parse();
     var money = state.route === "team" && state.q.view === "money", group = GROUP[state.route] || "standings";
     var moneyHref = href("team/" + (state.route === "team" && state.arg ? state.arg.toUpperCase() : load("team", "BOS")), { view: "money" });
-    var SUBS = { standings: [["standings", "Standings", href("standings", {})], ["lines", "Line maker", href("lines", {})]], teams: [["teams", "Teams", href("teams", {})], ["money", "Contracts", moneyHref]], players: [["statcast", "Statcast", href("statcast", {})], ["luck", "Expected vs. actual", href("luck", {})], ["arsenal", "Pitch arsenals", href("arsenal", {})]], trades: [["value", "Trade value", href("value", {})], ["trade", "Builder", href("trade", {})]] };
+    var SUBS = { teams: [["teams", "Teams", href("teams", {})], ["money", "Contracts", moneyHref]], players: [["statcast", "Statcast", href("statcast", {})], ["luck", "Expected vs. actual", href("luck", {})], ["arsenal", "Pitch arsenals", href("arsenal", {})]], trades: [["value", "Trade value", href("value", {})], ["trade", "Builder", href("trade", {})]] };
     var cur = money ? "money" : state.route === "team" ? "teams" : state.route, subs = SUBS[group];
     if (subs && (state.route === "value" || state.route === "trade")) save("sub.trades", state.route);
     if (group === "players") save("sub.players", state.route);

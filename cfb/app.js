@@ -918,9 +918,8 @@ view.addEventListener("click", e => {
 const PAGES = { week, lines, playoff, ratings, matchup, conferences, teams, team: teamPage, players, heisman, prospects, method };
 // Four sections, as in the NBA and CBB hubs; grouped pages get a sub-tab row, and a section tab returns to the page last
 // used in it
-const GROUP = { week: "week", lines: "week", playoff: "playoff", ratings: "teams", teams: "teams", team: "teams", conferences: "teams", matchup: "teams", players: "players", heisman: "players", prospects: "players" };
+const GROUP = { week: "week", lines: "lines", playoff: "playoff", ratings: "teams", teams: "teams", team: "teams", conferences: "teams", matchup: "teams", players: "players", heisman: "players", prospects: "players" };
 const SUBS = {
-  week: [["week", "This week"], ["lines", "Line maker"]],
   teams: [["teams", "Standings"], ["ratings", "Ratings"], ["conferences", "Conferences"], ["matchup", "Matchup"]],
   players: [["players", "Players"], ["heisman", "Heisman"], ["prospects", "Prospects"]],
 };
@@ -932,8 +931,8 @@ function render() {
   if (subs && subs.some(x => x[0] === cur)) lastSub(group, cur);
   document.querySelectorAll(".tabs a[data-tab]").forEach(a => {
     if (a.dataset.tab === group) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-    const last = SUBS[a.dataset.tab] && lastSub(a.dataset.tab);
-    if (last) a.setAttribute("href", "#/" + last);
+    const last = SUBS[a.dataset.tab] && lastSub(a.dataset.tab), ok = last && SUBS[a.dataset.tab].some(x => x[0] === last);
+    if (ok) a.setAttribute("href", "#/" + last);
   });
   const st = $("#subtabs");
   st.hidden = !subs;

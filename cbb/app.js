@@ -907,9 +907,135 @@ function openPlayer(id) {
 }
 
 /* ---------- render + data ---------- */
-const PAGES = { today, ratings, matchup, conferences, teams, team: teamPage, players, naismith, prospects, bracket, bubble, method };
+/* ---------- line maker: your own line for any game (the same tool as the other hubs' Lines tab) ---------- */
+// The hub's line for the matchup (efficiency and tempo blended with the market's ratings, model.js line) is the
+// starting point; who plays moves it through each team's rotation (model.js teamLoss: the bench that covers for one
+// covers for the next), then your home-court and team adjustments. Who missed each team's last game starts out.
+const SM_KEY = "cbb.spreads.v1", SM_TOT = 142;
+let smPick = null, smAll = false;
+function smState() { const s = read(SM_KEY, null) || {}; for (const k of ["out", "adj", "hh"]) s[k] = s[k] || {}; return s; }
+const smRot = t => (rosters[t.id] || []).filter(p => (stat(p, "gp") || 0) >= 1 && (stat(p, "min") || 0) >= 8).sort((x, y) => (stat(y, "min") || 0) - (stat(x, "min") || 0)).slice(0, 9);
+function smTeam(t, st) {
+  const rot = smRot(t), last = new Set(outLast(t).map(o => String(o.id))), o = st.out[t.id] || {};
+  const isOut = p => String(p.id) in o ? !!o[p.id] : last.has(String(p.id));
+  const outs = rot.filter(isOut), L = M.teamLoss(rosters[t.id] || [], outs.map(p => p.id));
+  const lost = Object.keys(L.per).reduce((s, id) => s + L.per[id] * playedShare(playerById(id)), 0);
+  const val = p => M.pointValue(p, rosters[t.id]) * playedShare(p);
+  return { t, rot, isOut, outs, lost, val, adj: st.adj[t.id] || 0, total: -lost + (st.adj[t.id] || 0) };
+}
+function smLine(a, h, neutral, st) {
+  const A = byId[a], H = byId[h], base = M.line(H, A, neutral, avg);
+  if (!base) return null;
+  const TA = smTeam(A, st), TH = smTeam(H, st), edge = M.homeEdgeFor(H, A), hh = st.hh[h] != null ? st.hh[h] : edge;
+  const m = base.spread + TH.total - TA.total + (neutral ? 0 : hh - edge);
+  return { A, H, TA, TH, base, edge, hh, m, tot: base.total - TA.lost - TH.lost };
+}
+const smSd = tot => M.SPREAD_SD * Math.sqrt(tot / SM_TOT);
+const smP = (m, sd) => M.phi(m / sd);
+function smBook(aa, ha, m, sd) {
+  const fav = m >= 0 ? ha : aa, fm = Math.abs(m), hf = Math.round(fm * 2) / 2;
+  if (hf === 0) return { txt: "Pick'em", odds: "-110" };
+  const imp = Math.min(0.9, Math.max(0.1, smP(fm - hf, sd) + 0.0238));
+  let o = imp >= 0.5 ? -100 * imp / (1 - imp) : 100 * (1 - imp) / imp; o = Math.round(o / 5) * 5;
+  return { txt: fav + " −" + hf.toFixed(1).replace(/\.0$/, ""), odds: (o > 0 ? "+" : "") + o };
+}
+const smExact = (aa, ha, m) => { const r = Math.round(m * 10) / 10; return r === 0 ? "Pick'em" : (r > 0 ? ha : aa) + " −" + Math.abs(r).toFixed(1); };
+const smAb = t => t.abbr || t.short;
+function lmRecord() {
+  const r = X && X.record; if (!r || !r.games) return "";
+  const tile = (v, l) => '<div class="tr-t"><b>' + v + "</b><small>" + l + "</small></div>";
+  return '<details class="panel sm-track"><summary><h3 style="display:inline">Track record <small>' + r.games + ' games graded</small></h3></summary><p class="tr-h">The hub\'s line, logged before tip-off</p><div class="tr-tiles">' +
+    tile(r.right + "-" + (r.games - r.right), "picked the winner straight up (" + Math.round(r.right / r.games * 100) + "%)") + tile(f1(r.avgMiss), "points off the final margin, on average") + tile(f1(r.avgTotalMiss), "points off the final total, on average") +
+    '</div><p class="note">Graded since ' + esc(dLabel(X.lines.since)) + ". The hub's college lines are blended with the market's team ratings, so there's no separate closing line to grade them against.</p></details>";
+}
+function lines(q) {
+  const st = smState(), today0 = dayNY(), slate = D.games.filter(g => g.state === "pre" && g.day >= today0 && byId[g.home] && byId[g.away]).sort((x, y) => (x.at || x.day).localeCompare(y.at || y.day));
+  const top = g => Math.min(byId[g.home].haslamRank || 999, byId[g.away].haslamRank || 999), g0 = slate.slice(0, 40).sort((x, y) => top(x) - top(y))[0];
+  const a = byId[q.get("a")] ? q.get("a") : g0 ? g0.away : M.ranked(D.teams)[1].id, h = byId[q.get("h")] ? q.get("h") : g0 ? g0.home : M.ranked(D.teams)[0].id;
+  const real = slate.find(g => g.home === h && g.away === a), neutral = q.get("n") != null ? q.get("n") === "1" : !!(real && real.neutral);
+  const S_ = smLine(a, h, neutral, st), ta = byId[a], th = byId[h];
+  let html = '<h2 class="sec">Line maker</h2><p class="lede">Your own line for any game. Tap a team to change it; who missed each team\'s last game starts out.</p>';
+  if (!S_) return html + '<p class="callout">One of these teams has no efficiency ratings yet, so the hub can\'t set a line. <a href="#/lines">Start over</a></p>';
+  const m = S_.m, tot = Math.min(200, Math.max(100, +q.get("t") || S_.tot)), sd = smSd(tot), ph = smP(m, sd), bk = smBook(smAb(ta), smAb(th), m, sd);
+  const home = neutral ? 0 : S_.hh, hubM = S_.base.spread;
+  const tside = (t, k, T) => '<button type="button" class="sm-team' + (smPick === k ? " picking" : "") + '" data-smpick="' + k + '" data-code="' + esc(t.id) + '" style="--tc:' + esc(t.color || "#33415c") + '">' + logo(t, "logo sm-lg") + '<span class="sm-wm" aria-hidden="true">' + logo(t, "logo") + "</span>" +
+    '<span class="sm-tn"><small>' + (k === "a" ? "Away" : neutral ? "Neutral" : "Home") + " · " + rec(t) + (fin(t.haslamRank) ? " · No. " + Math.round(t.haslamRank) : "") + "</small><b>" + esc(t.short) + "</b><i>" + (T.outs.length ? '<span class="sm-outs">' + T.outs.filter(p => T.val(p) >= 0.5).slice(0, 3).map(p => '<span class="sm-out">' + esc(String(p.name).split(" ").slice(1).join(" ") || p.name) + " <b>−" + T.val(p).toFixed(1) + "</b></span>").join("") + "</span>" : "") + '</i></span><span class="sm-chg">Change ▾</span></button>';
+  const ln = (t) => { const o = new URLSearchParams(q); o.set("a", a); o.set("h", h); if (t == null) o.delete("t"); else o.set("t", t); return "#/lines?" + o; };
+  html += '<div class="sm-hero">' + tside(ta, "a", S_.TA) +
+    '<div class="sm-res"><small>Your line</small><b>' + esc(smExact(smAb(ta), smAb(th), m)) + '</b><span class="sm-book">Book line ' + esc(bk.txt) + " (" + esc(bk.odds) + ")</span>" +
+    '<div class="sm-wp"><span style="width:' + ((1 - ph) * 100).toFixed(1) + "%;background:" + esc(ta.color || "#555") + '"></span><span style="width:' + (ph * 100).toFixed(1) + "%;background:" + esc(th.color || "#999") + '"></span></div>' +
+    '<div class="sm-wpl"><span>' + esc(smAb(ta)) + " " + pct(1 - ph) + "</span><span>" + esc(smAb(th)) + " " + pct(ph) + "</span></div>" +
+    '<div class="sm-mk">Hub <b>' + esc(smExact(smAb(ta), smAb(th), hubM)) + "</b>" + (Math.abs(m - hubM) >= 0.5 ? " · you're " + Math.abs(m - hubM).toFixed(1) + " on " + esc(m > hubM ? smAb(th) : smAb(ta)) : "") + "</div>" +
+    (home ? '<div class="sm-he"><span class="sm-hc base">Home court, ' + esc(smAb(th)) + " +" + home.toFixed(1) + "</span></div>" : "") +
+    '<div class="sm-tot"><span>Total</span><a class="sm-tb" href="' + ln(Math.max(100, tot - 0.5)) + '" aria-label="Lower the total">−</a><b>' + tot.toFixed(1) + '</b><a class="sm-tb" href="' + ln(Math.min(200, tot + 0.5)) + '" aria-label="Raise the total">+</a><small>' + (q.get("t") ? 'yours · <a href="' + ln(null) + '">reset</a>' : "hub") + " · results run ±" + sd.toFixed(1) + "</small></div>" +
+    '<div class="sm-ctl"><span class="sm-site"><a href="#/lines?a=' + esc(a) + "&h=" + esc(h) + '&n=0"' + (!neutral ? ' aria-current="page"' : "") + '>Home court</a><a href="#/lines?a=' + esc(a) + "&h=" + esc(h) + '&n=1"' + (neutral ? ' aria-current="page"' : "") + '>Neutral</a></span><button type="button" class="sm-swap" data-smswap>⇄ Swap</button></div>' +
+    "</div>" + tside(th, "h", S_.TH) + "</div>";
+  if (smPick) {
+    const other = smPick === "a" ? h : a, cur = smPick === "a" ? a : h, ts = M.ranked(D.teams).slice(0, 120).concat(D.teams.filter(t => t.id === cur));
+    html += '<div class="sm-picker"><p>Pick the ' + (smPick === "a" ? "away" : "home") + ' team <small>(the top 120; search any team on the Matchup page)</small></p><div class="sm-pgrid">' + ts.map(t => '<button type="button" class="sm-pt' + (t.id === cur ? " on" : "") + '"' + (t.id === other ? " disabled" : "") + ' data-smset="' + smPick + ":" + esc(t.id) + '" title="' + esc(t.name) + '">' + logo(t) + "<span>" + esc(smAb(t)) + "</span></button>").join("") + "</div></div>";
+  }
+  html += '<p class="sm-math">Hub ' + esc(smExact(smAb(ta), smAb(th), hubM)) + (S_.TH.total ? ", " + esc(smAb(th)) + " " + sg(S_.TH.total) : "") + (S_.TA.total ? ", " + esc(smAb(ta)) + " " + sg(S_.TA.total) : "") + (!neutral && Math.abs(S_.hh - S_.edge) >= 0.05 ? ", home court " + sg(S_.hh - S_.edge) : "") + ' = <b class="nw">' + esc(smExact(smAb(ta), smAb(th), m)) + "</b></p>";
+  const stepper = (kind, id, val) => { const at = { a: "smastep", h: "smhstep" }[kind], inp = { a: "smadj", h: "smhh" }[kind]; return '<span class="sm-step"><button type="button" data-' + at + '="' + esc(id) + '|-0.5" aria-label="Lower">−</button><input type="number" step="0.5" value="' + (Math.round(val * 10) / 10).toFixed(1) + '" data-' + inp + '="' + esc(id) + '"><button type="button" data-' + at + '="' + esc(id) + '|0.5" aria-label="Raise">+</button></span>'; };
+  const card = (t, T, isHome) => {
+    const vmax = Math.max(1, ...T.rot.map(T.val));
+    const rows = T.rot.length ? T.rot.slice().sort((x, y) => T.val(y) - T.val(x)).map(p => { const out = T.isOut(p), v = T.val(p); return '<label class="sm-qb sm-pr' + (out ? "" : " on") + '"><input type="checkbox" data-smout="' + esc(t.id) + "|" + esc(p.id) + '"' + (out ? "" : " checked") + ">" + face(p, 30) + '<span class="grow"><b class="pl" data-player="' + esc(p.id) + '">' + esc(p.name) + "</b><small>" + esc(p.pos || "") + " · " + f1(stat(p, "min")) + " min · " + f1(stat(p, "pts")) + " pts</small></span>" + '<span class="sm-vbar"><i style="width:' + (v / vmax * 100).toFixed(0) + '%"></i></span><span class="sm-qv">' + v.toFixed(1) + "</span></label>"; }).join("") : '<p class="note">No rotation on file yet.</p>';
+    return '<section class="sm-card" style="--tc:' + esc(t.color || "#33415c") + '"><header>' + logo(t) + "<b>" + esc(t.short) + '</b><span class="sm-sum">' + sg(T.total) + "</span></header>" +
+      '<div class="sm-chips"><span class="' + (T.lost >= 0.05 ? "neg" : "") + '">Out ' + (T.lost >= 0.05 ? sg(-T.lost) : "0.0") + "</span><span>Yours " + (T.adj ? sg(T.adj) : "0.0") + "</span>" + (fin(t.haslamRank) ? "<span>No. " + Math.round(t.haslamRank) + " Haslametrics</span>" : "") + "</div>" +
+      '<div class="sm-body"><div class="sm-lbl">Rotation<small>uncheck anyone who\'s out</small></div>' + rows +
+      (isHome ? '<label class="sm-in"><span>Home court' + (st.hh[t.id] != null ? '<small><button type="button" class="linkbtn" data-smhreset="' + esc(t.id) + '">reset</button></small>' : "") + "</span>" + stepper("h", t.id, S_.hh) + "</label>" : "") +
+      '<label class="sm-in"><span>Your adjustment</span>' + stepper("a", t.id, T.adj) + "</label></div></section>";
+  };
+  html += '<div class="sm-cards">' + card(ta, S_.TA, false) + card(th, S_.TH, true) + "</div>";
+  const ranked25 = g => top(g) <= 50, list = smAll ? slate.slice(0, 80) : slate.filter(ranked25).slice(0, 40);
+  if (list.length) html += '<h3 class="sm-h3">Upcoming games</h3><div class="sm-games">' + list.map(g => {
+    const ga = byId[g.away], gh = byId[g.home], L = smLine(g.away, g.home, !!g.neutral, st); if (!L) return "";
+    const d = Math.round((L.m - L.base.spread) * 10) / 10, on = g.away === a && g.home === h;
+    return '<button type="button" class="sm-g' + (on ? " on" : "") + '" data-smgo="' + esc(g.away) + "|" + esc(g.home) + '"><span class="sm-gk">' + esc(dLabel(g.day)) + " · " + esc(tip(g)) + '</span><span class="sm-gt">' + logo(ga) + "<b>" + esc(smAb(ga)) + "</b><i>" + (g.neutral ? "vs" : "at") + "</i>" + logo(gh) + "<b>" + esc(smAb(gh)) + '</b></span><span class="sm-gl"><span><small>Hub</small>' + esc(smExact(smAb(ga), smAb(gh), L.base.spread)) + "</span><span><small>Yours</small><b>" + esc(smExact(smAb(ga), smAb(gh), L.m)) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d === 0 ? "0" : esc(d > 0 ? smAb(gh) : smAb(ga)) + " +" + Math.abs(d).toFixed(1)) + "</span></span></button>";
+  }).join("") + '</div><p class="tbtns"><button type="button" class="btn" data-small>' + (smAll ? "Only games with a top-50 team" : "Show more games") + "</button></p>";
+  html += lmRecord();
+  html += '<details class="panel"><summary><h3 style="display:inline">How it works</h3></summary><p class="note">The starting point is the hub\'s own line: each team\'s adjusted efficiency and tempo (Haslametrics), blended with ratings fit to the market\'s closing lines, plus home court. Checking or unchecking a player moves the line by what the team loses without him, after the rest of the rotation covers his minutes, so the second player out costs less than the first. Anyone who missed the team\'s last game starts unchecked. Home court and your adjustment change only your line. The book line rounds to the nearest half point and prices the leftover with the spread of outcomes plus a typical hold; results run about ' + M.SPREAD_SD.toFixed(1) + " points either side of the line at an average total, wider in faster games.</p>" + '<p class="tbtns"><button type="button" class="btn" data-smclear>Reset everything to the hub</button></p></details>';
+  return html;
+}
+view.addEventListener("click", e => {
+  if (route().page !== "lines") return;
+  const pl = e.target.closest(".sm-qb [data-player]");
+  if (!pl) return;
+  e.preventDefault(); e.stopPropagation(); openPlayer(pl.dataset.player);
+}, true);
+view.addEventListener("change", e => {
+  if (route().page !== "lines") return;
+  const t = e.target, st = smState(), num = v => { const x = parseFloat(v); return isNaN(x) ? null : x; };
+  if (t.dataset.smadj) { const v = num(t.value); if (!v) delete st.adj[t.dataset.smadj]; else st.adj[t.dataset.smadj] = v; }
+  else if (t.dataset.smhh) { const v = num(t.value); if (v == null) delete st.hh[t.dataset.smhh]; else st.hh[t.dataset.smhh] = v; }
+  else if (t.dataset.smout) { const [tid, pid] = t.dataset.smout.split("|"); st.out[tid] = st.out[tid] || {}; st.out[tid][pid] = t.checked ? 0 : 1; }
+  else return;
+  e.stopPropagation(); save(SM_KEY, st); render();
+}, true);
+view.addEventListener("click", e => {
+  if (route().page !== "lines") return;
+  const el = e.target.closest("[data-smpick],[data-smset],[data-smswap],[data-smgo],[data-small],[data-smclear],[data-smhreset],[data-smastep],[data-smhstep]");
+  if (!el) return;
+  e.preventDefault(); e.stopPropagation();
+  const q = route().q, cur = { a: q.get("a") || view.querySelector('.sm-team[data-smpick="a"]').dataset.code, h: q.get("h") || view.querySelector('.sm-team[data-smpick="h"]').dataset.code };
+  if (el.dataset.smpick) { smPick = smPick === el.dataset.smpick ? null : el.dataset.smpick; render(); return; }
+  if (el.dataset.smset) { const [k, id] = el.dataset.smset.split(":"); cur[k] = id; smPick = null; go("lines", { a: cur.a, h: cur.h }); return; }
+  if (el.hasAttribute("data-smswap")) { go("lines", { a: cur.h, h: cur.a, n: q.get("n") }); return; }
+  if (el.dataset.smgo) { const [ga, gh] = el.dataset.smgo.split("|"); go("lines", { a: ga, h: gh }); window.scrollTo({ top: view.offsetTop - 70, behavior: "smooth" }); return; }
+  if (el.hasAttribute("data-small")) { smAll = !smAll; render(); return; }
+  let st = smState();
+  if (el.hasAttribute("data-smclear")) st = {};
+  else if (el.dataset.smhreset) delete st.hh[el.dataset.smhreset];
+  else {
+    const raw = el.dataset.smastep || el.dataset.smhstep, [tid, dl] = raw.split("|"), r1 = x => Math.round(x * 10) / 10;
+    if (el.dataset.smastep) { const v = r1((st.adj[tid] || 0) + +dl); if (v) st.adj[tid] = v; else delete st.adj[tid]; }
+    else { const Ht = byId[tid], other = byId[q.get("a") || cur.a]; st.hh[tid] = r1((st.hh[tid] != null ? st.hh[tid] : M.homeEdgeFor(Ht, other || Ht)) + +dl); }
+  }
+  save(SM_KEY, st); render();
+}, true);
+
+const PAGES = { today, lines, ratings, matchup, conferences, teams, team: teamPage, players, naismith, prospects, bracket, bubble, method };
 // Four sections, as in the NBA Hub; grouped pages get a sub-tab row, and a section tab returns to the page last used in it
-const GROUP = { today: "today", ratings: "teams", teams: "teams", team: "teams", conferences: "teams", matchup: "teams", players: "players", naismith: "players", prospects: "players", bracket: "march", bubble: "march" };
+const GROUP = { today: "today", lines: "lines", ratings: "teams", teams: "teams", team: "teams", conferences: "teams", matchup: "teams", players: "players", naismith: "players", prospects: "players", bracket: "march", bubble: "march" };
 const SUBS = {
   teams: [["teams", "Standings"], ["ratings", "Ratings"], ["conferences", "Conferences"], ["matchup", "Matchup"]],
   players: [["players", "Players"], ["naismith", "Naismith"], ["prospects", "Prospects"]],
@@ -923,8 +1049,8 @@ function render() {
   if (subs && subs.some(x => x[0] === cur)) lastSub(group, cur);
   document.querySelectorAll(".tabs a[data-tab]").forEach(a => {
     if (a.dataset.tab === group) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-    const last = SUBS[a.dataset.tab] && lastSub(a.dataset.tab);
-    if (last) a.setAttribute("href", "#/" + last);
+    const last = SUBS[a.dataset.tab] && lastSub(a.dataset.tab), ok = last && SUBS[a.dataset.tab].some(x => x[0] === last);
+    if (ok) a.setAttribute("href", "#/" + last);
   });
   const st = $("#subtabs");
   st.hidden = !subs;

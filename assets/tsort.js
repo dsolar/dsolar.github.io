@@ -59,7 +59,7 @@
   }
   // a table wider than its box fades out on the side that has more columns, so a sideways scroll is visible
   function edge(el) { var l = el.scrollLeft > 2, r = el.scrollLeft + el.clientWidth < el.scrollWidth - 2; el.classList.toggle("more-l", l); el.classList.toggle("more-r", r); }
-  function edges() { document.querySelectorAll(".scroll").forEach(function (el) { if (!el._edge) { el._edge = 1; el.addEventListener("scroll", function () { edge(el); }, { passive: true }); } edge(el); }); }
+  function edges() { document.querySelectorAll(".scroll, nav.tabs").forEach(function (el) { if (!el._edge) { el._edge = 1; el.addEventListener("scroll", function () { edge(el); }, { passive: true }); } edge(el); }); }
   window.addEventListener("resize", edges);
   function scan(root) { (root.querySelectorAll ? root : document).querySelectorAll("table").forEach(prep); edges(); }
   var last = { th: null, t: 0 };

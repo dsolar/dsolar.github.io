@@ -51,8 +51,8 @@
    address plus your settings for just these two teams (ratings, who plays, adjustments, home edge). Opening the link
    loads those settings for the two teams, replacing whatever you had for them, then tidies the address. */
 (function () {
-  var KEYS = { nfl: "nflhub.spreads.v1", nba: "nbahub.spreads.v1", nhl: "nhl.spreads.v1", mlb: "mlbhub.spreads.v1", cfb: "cfb.spreads.v1" };
-  var sport = (location.pathname.match(/\/(nfl|nba|nhl|mlb|cfb)\//) || [])[1], KEY = KEYS[sport];
+  var KEYS = { nfl: "nflhub.spreads.v1", nba: "nbahub.spreads.v1", nhl: "nhl.spreads.v1", mlb: "mlbhub.spreads.v1", cfb: "cfb.spreads.v1", cbb: "cbb.spreads.v1" };
+  var sport = (location.pathname.match(/\/(nfl|nba|nhl|mlb|cfb|cbb)\//) || [])[1], KEY = KEYS[sport];
   if (!KEY) return;
   var GLOBAL = { sit: 1 };   // situation toggles aren't per team: they travel whole
   var b64 = function (s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };

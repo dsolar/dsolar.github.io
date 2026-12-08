@@ -779,3 +779,13 @@ th.ts[aria-sort=ascending]::after{opacity:1;border-bottom-color:currentColor;mar
 .side .sends{font:800 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .side .tot{border-top:2px solid var(--tc,var(--ink))}
 .tg-how{margin-top:14px}
+/* a phone's tab row that swipes fades on the side with more tabs (assets/tsort.js) */
+nav.tabs.more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+nav.tabs.more-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent)}
+nav.tabs.more-l.more-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+/* one odds-bar style in every hub's tables: the NFL standings' filled cell (a tinted bar behind the number) replaces
+   the thin dark bars beside the number in the NBA, NHL and MLB tables. Markup stays: number, then <i><b width></b></i>. */
+td>.bar,td>.oddbar{position:relative;display:inline-flex;align-items:center;justify-content:flex-start;width:86px;height:20px;padding:0 6px;gap:0;border-radius:5px;background:var(--paper-2);overflow:hidden;isolation:isolate;font:700 12px/20px var(--cond);font-variant-numeric:tabular-nums;color:var(--ink);vertical-align:middle}
+td>.bar i,td>.oddbar i{position:absolute;inset:0;display:block!important;width:auto;height:auto;border-radius:0;background:transparent;z-index:-1}
+td>.bar i b,td>.oddbar i b{position:absolute;inset:0 auto 0 0;border-radius:0;background:var(--t-strong)}
+@media (max-width:640px){td>.bar,td>.oddbar{width:62px}}

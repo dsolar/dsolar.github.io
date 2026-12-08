@@ -104,9 +104,8 @@
   }
   new MutationObserver(function () { scrollA11y(view); }).observe(view, { childList: true, subtree: true });
   var subtabs = $("#subtabs");
-  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", value: "players", fa: "fa", draft: "draft", picks: "draft" };
+  var GROUP = { tonight: "tonight", game: "tonight", lines: "lines", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", value: "players", fa: "fa", draft: "draft", picks: "draft" };
   var SUBS = {
-    tonight: [["tonight", "Tonight"], ["lines", "Line maker"]],
     players: [["ratings", "Ratings"], ["rank", "Rankings"], ["track", "Tracking"], ["value", "Contracts"], ["lineups", "Lineups"]],
     draft: [["draft", "Lottery odds", "", "Lottery"], ["picks", "Traded picks", "", "Picks"], ["", "Big Board", "../draft/#nba"], ["", "Mock draft", "../draft/#nba/mock", "Mock"], ["", "More", "../draft/#nba/challenge"]]
   };
@@ -126,7 +125,7 @@
       if (a.dataset.tab === group) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
       // a section tab returns to the page last used in it
       var last = load("sub." + a.dataset.tab, null);
-      if (last && SUBS[a.dataset.tab]) a.setAttribute("href", href(last, {}));
+      if (last && SUBS[a.dataset.tab] && SUBS[a.dataset.tab].some(function (x) { return x[0] === last; })) a.setAttribute("href", href(last, {}));
     });
     var subs = SUBS[group];
     subtabs.hidden = !subs;

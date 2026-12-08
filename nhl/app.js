@@ -100,14 +100,14 @@
   function render() {
     parse();
     // Three sections, as in the NBA Hub; grouped pages get a sub-tab row, and a section tab returns to the page last used in it
-    var r = state.route, GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", standings: "standings", teams: "teams", team: "teams", contracts: "teams", fa: "teams", draft: "teams", players: "players", stats: "players", edge: "players" };
-    var SUBS = { tonight: [["tonight", "Tonight"], ["lines", "Line maker"]], teams: [["teams", "Teams"], ["contracts", "Contracts"], ["fa", "Free agents"], ["draft", "Draft lottery"]], players: [["players", "Player ratings"], ["stats", "Stats"], ["edge", "Edge tracking"], ["", "Fantasy NHL ↗", "../fantasy/nhl/"]] };
+    var r = state.route, GROUP = { tonight: "tonight", game: "tonight", lines: "lines", standings: "standings", teams: "teams", team: "teams", contracts: "teams", fa: "teams", draft: "teams", players: "players", stats: "players", edge: "players" };
+    var SUBS = { teams: [["teams", "Teams"], ["contracts", "Contracts"], ["fa", "Free agents"], ["draft", "Draft lottery"]], players: [["players", "Player ratings"], ["stats", "Stats"], ["edge", "Edge tracking"], ["", "Fantasy NHL ↗", "../fantasy/nhl/"]] };
     var group = GROUP[r] || "standings", cur = r === "team" ? "teams" : r, subs = SUBS[group];
     if (subs && subs.some(function (x) { return x[0] === cur; })) { try { localStorage.setItem("nhl.sub." + group, cur); } catch (e) { /* private mode */ } }
     document.querySelectorAll(".tabs a").forEach(function (a) {
       if (a.dataset.tab === group) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
       var last = null; try { last = localStorage.getItem("nhl.sub." + a.dataset.tab); } catch (e) { /* private mode */ }
-      if (last && SUBS[a.dataset.tab]) a.setAttribute("href", "#/" + last);
+      if (last && SUBS[a.dataset.tab] && SUBS[a.dataset.tab].some(function (x) { return x[0] === last; })) a.setAttribute("href", "#/" + last);
     });
     var stb = document.getElementById("subtabs");
     stb.hidden = !subs;
