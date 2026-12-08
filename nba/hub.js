@@ -654,11 +654,18 @@
     H.lmFull = code => { const m = H.LM.SCALE * H.spreadNet(code, []).net, b = H.LM.BPI && H.LM.BPI[code]; return b && b.bpi != null ? 0.7 * m + 0.36 * b.bpi : m; };
     // tonight's cost of absences; isOut(p) says who sits (the injury report by default). Two count in full, each one
     // past that 85%, since the fill-ins get better minutes
-    H.lmInjuries = (code, isOut) => {
-      const outs = [], rot = H.lmRotation(code); let inj = 0;
-      rot.forEach(x => { if ((isOut || H.lmDefaultOut)(x.p)) { outs.push(x.p.id); inj -= x.v; } });
+    // decided(p): true once you've checked or unchecked him; until then a questionable player who's in counts at a 25%
+    // chance of sitting (about what the market prices in), shown apart as q
+    H.LM.QSIT = 0.25;
+    H.lmInjuries = (code, isOut, decided) => {
+      const outs = [], qs = [], rot = H.lmRotation(code); let inj = 0, q = 0;
+      rot.forEach(x => {
+        if ((isOut || H.lmDefaultOut)(x.p)) { outs.push(x.p.id); inj -= x.v; return; }
+        const j = H.injuryTag(x.p);
+        if (j && j.code === "Q" && !(decided && decided(x.p))) { qs.push({ p: x.p, v: H.LM.QSIT * x.v }); q -= H.LM.QSIT * x.v; }
+      });
       if (outs.length > 2) inj *= (2 + 0.85 * (outs.length - 2)) / outs.length;
-      return { inj, outs };
+      return { inj: inj + q, outs, q, qs };
     };
 
     // ---------- Monte Carlo: the rest of this season, the play-in, the playoffs and the lottery ----------
