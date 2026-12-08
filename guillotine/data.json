@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-08T05:37:19Z",
+ "updated": "2026-12-08T07:38:28Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -1722,7 +1722,7 @@
      "date": "2026-12-06",
      "final": true,
      "actual": 14.0,
-     "next_proj": 12.54,
+     "next_proj": 12.62,
      "in_best": true
     },
     {
@@ -1855,7 +1855,7 @@
    ],
    "points_final": 100.12,
    "best": 149.1,
-   "best_next": 150.7,
+   "best_next": 150.8,
    "locked": 100.12,
    "locked_proj": 147.95,
    "games_final": 9
@@ -3214,7 +3214,7 @@
     "pos": "RB",
     "nfl": "IND",
     "proj": 0.0,
-    "next_proj": 14.63,
+    "next_proj": 14.68,
     "avg": 15.7,
     "g": 12,
     "last": 31.4
@@ -3272,7 +3272,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-08T05:37:23Z",
+  "updated": "2026-12-08T07:38:32Z",
   "players": 3046,
   "unmatched": []
  }
