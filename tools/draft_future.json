@@ -271,8 +271,19 @@
 2029,
 1,
 "OKC",
-"cond",
-"Only if and at least two years after Denver conveys a first potential 1st round pick to Oklahoma City, then Denver's next potential 1st round pick to Oklahoma City protected for selections 1-5 in 2029 and 1-5 in 2030; if Denver has not conveyed this next potential 1st round pick to Oklahoma City by 2030, then Denver will instead convey its 2030 2nd round pick to Oklahoma City (if the 1st round pick is conveyed, then Oklahoma City will still receive the 2nd round pick via Charlotte); Oklahoma City may convey the 2nd round pick to Memphis (see Oklahoma City Incoming)"
+"1-5",
+"Denver's second first owed to Oklahoma City, due two years after the first one (2027, top-5 protected) conveys. Top-5 protected in 2029 and 2030; if it still hasn't conveyed, Oklahoma City gets Denver's 2030 2nd instead",
+"DEN",
+{
+"kind": "roll",
+"years": [
+{
+"y": 2030,
+"lo": 1,
+"hi": 5
+}
+]
+}
 ],
 [
 "DEN",

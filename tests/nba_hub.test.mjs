@@ -479,3 +479,35 @@ test('market view: no cliff at the star line, and a deal that only shuffles the 
   assert.equal(H.gradeLetter(-20e6, 400e6), 'B-');
   assert.equal(H.gradeLetter(20e6, 400e6), 'B+');
 });
+
+test('role players: surplus trades at a discount, a star\'s counts in full, and a bad contract costs what it costs', () => {
+  const ps = H.players().filter(x => !(x.c && x.c.rk && (x.yos ?? 9) <= 3));
+  for (const p of ps) { const g = H.roleG(p); assert.ok(g >= H.cfg.roleW - 1e-9 && g <= 1 + 1e-9, p.n + ' ' + g); }
+  const star = ps.filter(x => H.lastYear(x) >= 1).sort((a, b) => H.valRating(b, 0) - H.valRating(a, 0))[0];
+  assert.equal(H.roleG(star), 1, 'the best player in the league is not a role player');
+  // a cheap bench player with seasons left: every season's trade surplus is the full surplus times his share
+  const role = ps.filter(x => H.roleG(x) < 0.45 && H.lastYear(x) >= 1 && H.salary(x, 0) <= 6e6 && H.tradeValue(x) > 5e6).sort((a, b) => H.tradeValue(b) - H.tradeValue(a))[0];
+  assert.ok(role, 'there is a role player on a small deal worth something');
+  const g = H.roleG(role);
+  for (const mode of ['prod', 'market']) for (const r of H.surplus(role, mode).rows) {
+    const full = r.value - r.cost;
+    assert.ok(Math.abs(r.surplus - (full > 0 ? full * g : full)) < 1, role.n + ' ' + r.season + ': ' + r.surplus + ' vs ' + full + ' x ' + g);
+  }
+  // an overpaid season is not marked down
+  const bad = ps.find(x => H.roleG(x) < 0.6 && H.surplus(x, 'prod').rows.some(r => r.value - r.cost < -1e6));
+  if (bad) for (const r of H.surplus(bad, 'prod').rows) if (r.value - r.cost < 0) assert.ok(Math.abs(r.surplus - (r.value - r.cost)) < 1);
+  // nobody on a small deal is worth a star's haul any more: under four median firsts
+  const mf = H.medianFirst();
+  for (const p of ps) if (H.roleG(p) < 0.45) assert.ok(H.tradeValue(p) < 4 * mf, p.n + ' is a role player worth ' + (H.tradeValue(p) / mf).toFixed(1) + ' firsts');
+});
+
+test('Denver\'s second first to Oklahoma City: top-5 protected in 2029, rolls to 2030, then a second', () => {
+  const pk = H.W.picks.find(x => x.id === '2029-1-DEN');
+  if (!pk || pk.owner !== 'OKC') return;
+  assert.deepEqual([pk.prot.lo, pk.prot.hi, pk.prot.back], [1, 5, 'DEN']);
+  const fb = H.fallback(pk);
+  assert.equal(fb.kind, 'roll');
+  assert.equal(fb.steps[0].y, 2030);
+  assert.ok(fb.p > 0 && fb.p < 0.5 && fb.prod > 0 && fb.market > 0);
+  assert.equal((H.W.picks.find(x => x.id === '2030-1-DEN') || {}).atRisk, '2029-1-DEN', 'Denver can\'t count on its 2030 first until this one conveys');
+});

@@ -45,8 +45,11 @@
                          // It was 75% until Dec. 2026. At 75% a fairly paid star was worth about nothing (Derrick White
                          // $1M, Markkanen and Jaylen Brown under zero, a third of the Ringer's top 70 negative), which
                          // isn't how teams trade. The one deal with every pick in the ledger points the same way: Philadelphia
-                         // paid $49M of picks for Jaylen Brown over Paul George; that gap is $26M at 75% and $42M at 50%.
+                         // paid $49M of picks for Jaylen Brown over Paul George; that gap is $27M at 75% and $47M at 50%.
                          // 1.0 is face value.
+    roleW: 0.4,          // what a role player's surplus trades for, as a share of full price (see roleG): 1 turns it off
+    roleLo: 0.11,        // his value as a share of the cap at or under which he's a role player...
+    roleHi: 0.20,        // ...and at or over which his surplus counts in full
     convex: 1.5,         // production = minutes x (impact above replacement) ^ convex
     posAdj: 0.5,         // share of each position's average impact gap to the league taken out of value (bigs rate high)
     vblend: "bal",       // what a player's value rating counts (VBLEND): impact only, or impact blended with his box score
@@ -271,8 +274,7 @@
     for (const pk of W.picks) {
       if (pk.r !== 1 || pk.owner === pk.from) continue;
       const notes = [pk.note, ruleNotes[pk.id], ruleNotes[pk.id.replace(/PHO$/, "PHX").replace(/BRK$/, "BKN").replace(/CHO$/, "CHA")]].filter(Boolean).join(" ");
-      if (!notes) continue;
-      const yrs = []; let m;
+      const yrs = pk.fb && pk.fb.kind === "roll" ? (pk.fb.years || []).map(x => x.y) : []; let m;   // (a roll-over spelled out in the ledger)
       const re = /(?:unprotected in|rolls to)\s+([\d, and]+)/gi;
       while ((m = re.exec(notes))) for (const y of m[1].match(/\d{4}/g) || []) yrs.push(+y);
       for (const y of yrs) { const own = W.picks.find(x => x.r === 1 && x.from === pk.from && x.y === y); if (own) own.atRisk = pk.id; }
@@ -857,6 +859,17 @@
 
     // ---------- Surplus: what a contract is worth against what it pays ----------
     const discAt = j => Math.pow(1 + cfg.disc, -j);
+    // What a season's surplus trades for. A role player's goes at a discount (cfg.roleW): a team can sign that kind
+    // of production any summer with an exception, so nobody pays full price for it in picks. Good bench players on
+    // small deals go for a first or two (Dosunmu, Ellis, Coby White), not the four or five their surplus adds up to,
+    // and at full price the role players Miami sent for Giannis outweighed him by $57M. Who counts: the two views of
+    // his value averaged, as a share of the cap, this season or next (whichever is higher, so a player on the rise
+    // isn't held to his old role). 11% of the cap or less is a role player; a fifth or more is what exceptions can't
+    // buy and counts in full; eased between. Only surplus is marked down: a bad contract costs what it costs.
+    const roleTier = p => cache("tier" + p.id, () => Math.max((prodAt(p, 0) + marketVal(p, 0)) / CBA.cap(0), (prodAt(p, 1) + marketVal(p, 1)) / CBA.cap(1)) / 2);
+    const roleG = p => { const w = cfg.roleW ?? 0.4, lo = cfg.roleLo ?? 0.11, hi = cfg.roleHi ?? 0.20; return w + (1 - w) * clamp((roleTier(p) - lo) / (hi - lo), 0, 1); };
+    const traded = (surplus, p) => surplus > 0 ? surplus * roleG(p) : surplus;
+    H.roleG = roleG; H.roleTier = roleTier;
     // a first at any slot carries a guaranteed rookie deal and four years of control: even a late one goes for three or
     // four seconds when teams trade up, so the market curve floors firsts at $8M against a flat $2.5M for a second
     const MARKET_PICK = (slot, round) => round === 1 ? 110e6 * Math.exp(-(Math.max(1, slot) - 1) / 5.5) + 8e6 : 2.5e6;
@@ -870,12 +883,14 @@
           const sal = H.salary(p, j);
           if (!sal) continue;
           const part = j === 0 ? frac0 : 1;
-          const v = (mode === "market" ? marketVal(p, j) : prodAt(p, j)) * (j === 0 ? 1 - H.outShare(p) : 1);   // games he'll miss hurt now
+          const here = j === 0 ? 1 - H.outShare(p) : 1;                                                      // games he'll miss hurt now
+          const v = (mode === "market" ? marketVal(p, j) : prodAt(p, j)) * here;
           const opt = p.c.opt && p.c.opt[j] ? p.c.opt[j] : "";
           // a salary dollar counts at the salary weight this season and next, then 10 points more each season after:
           // money further out eats flexibility a team would otherwise have (cap room, the aprons, extensions)
           const cost = sal * Math.min(1, (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1));
-          rows.push({ j, season: CBA.seasonName(j), r: H.rating(p, j), value: v * part, sal: sal * part, cost: cost * part, surplus: (v - cost) * part, pv: (v - cost) * part * discAt(j), opt, part });
+          const sur = traded(v - cost, p);
+          rows.push({ j, season: CBA.seasonName(j), r: H.rating(p, j), value: v * part, sal: sal * part, cost: cost * part, surplus: sur * part, pv: sur * part * discAt(j), opt, part });
         }
         let pv = sum(rows.map(r => r.pv));
         // Restricted free agency after a first-round rookie deal: his team can match any offer, and a rookie-scale
@@ -889,7 +904,7 @@
             const v = mode === "market" ? marketVal(p, j) : prodAt(p, j);
             const pay = Math.min(0.25 * CBA.cap(j), Math.max(CBA.minSal((p.yos ?? 3) + j, j), marketAt(p, j)));
             const cost = pay * Math.min(1, (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1));
-            rights += 0.75 * Math.max(0, v - cost) * discAt(j);
+            rights += 0.75 * traded(Math.max(0, v - cost), p) * discAt(j);
           }
           pv += rights;
         }
@@ -1502,7 +1517,7 @@
       let pv = 0;
       sp.rows.forEach((r, k) => {
         const m = sm.rows[k] || r, v = (r.value + m.value) / 2, sw = r.j === 0 && ctx.tier === "rebuild" ? tilt(0.4) : 1;
-        pv += (sw * mul * v - H.salWeight(c, r.j) * r.sal) * discAt(r.j);
+        pv += traded(sw * mul * v - H.salWeight(c, r.j) * r.sal, p) * discAt(r.j);
       });
       if (sp.prior && sm.prior) {
         const w = sp.prior.w, slotV = (sp.prior.value + sm.prior.value) / 2;
@@ -1533,7 +1548,7 @@
         const over = overCap || H.payroll(c, j) > CBA.cap(j);
         const val = (pr + marketVal(p, j)) / 2, w = Math.min(1, (cfg.salW ?? 0.5) + 0.1 * Math.max(0, j - 1));
         const gap = Math.max(0, val - mk), full = Math.max(0, val - w * mk);
-        v += (over ? full : gap + (full - gap) / 3) * discAt(j);
+        v += traded(over ? full : gap + (full - gap) / 3, p) * discAt(j);
       }
       return v * keep;
     });

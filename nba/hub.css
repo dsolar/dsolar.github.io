@@ -1035,3 +1035,28 @@ table.tfeed tr.stale td{color:var(--red)}
 .vr-tiers b{font:700 13.5px/1 var(--cond)} .vr-tiers b.pos{color:var(--up)} .vr-tiers b.neg{color:var(--down)}
 .t.tval .vrc{white-space:nowrap;color:var(--muted);font-size:12.5px}
 @media (max-width:760px){ .t.tval .vrc{display:none} }
+/* Trade card: each team's header, score chips, Gets, Gives up and cap footer line up across the columns, so one
+   team's two-line header or longer list doesn't push its neighbor's rows out of step */
+.tgive.none{padding:0}
+@supports (grid-template-rows:subgrid){
+  @media (min-width:641px){
+    .tcard-cols{grid-template-rows:auto auto 1fr auto auto}
+    .tcard-cols>.tside{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 5}
+  }
+}
+/* three or more teams make narrow columns: a name wraps between words there before it's cut short */
+.tcard-cols:not(.n2) .tile .tl b{white-space:normal;overflow:visible}
+/* the injury mark sits on the name's line, not under it */
+.tile .tl b .injd{display:inline-grid}
+@media (max-width:640px){
+  /* a phone's tile gives the name the room: smaller face, tighter gutters */
+  .tile{gap:8px;padding:8px 2px}
+  .tile>.ds-face{--face-size:42px!important}
+  .tile>.fillface,.tile>.tpk{width:42px!important;height:42px!important}
+  .tile>.tpk img{max-width:28px;max-height:28px}
+  .tget{padding:10px 10px 8px}
+  /* the remove button is always showing on a touch screen: keep the salary clear of it */
+  .tile .tsal{margin-right:30px}
+}
+@media (max-width:760px){ .tb{padding-bottom:112px} }
+
