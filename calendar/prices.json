@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T11:00:21Z",
+ "updated": "2026-12-08T23:37:53Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -1410,6 +1410,36 @@
    "url": "https://www.espn.com/nba/game/_/gameId/401910156/pistons-celtics",
    "src": null,
    "low": null
+  },
+  "tm-k7v17_bCbG7DF73": {
+   "history": [],
+   "sg": 19036433,
+   "title": "BECK: RIDE LONESOME TOUR",
+   "date": "2027-04-15",
+   "venue": "The Palace Theatre Albany",
+   "url": "https://www.ticketmaster.com/beck-ride-lonesome-tour-albany-new-york-04-15-2027/event/0000658398EC8112",
+   "src": null,
+   "low": null
+  },
+  "tm-1AYZkpAGkeMBSir": {
+   "history": [],
+   "sg": 19036434,
+   "title": "BECK: RIDE LONESOME TOUR",
+   "date": "2027-04-16",
+   "venue": "Kings Theatre",
+   "url": "https://us.atgtickets.com/events/beck/kings-theatre-brooklyn/calendar/",
+   "src": null,
+   "low": null
+  },
+  "tm-G5vVZ_b5Qs4v1": {
+   "history": [],
+   "sg": 19036445,
+   "title": "BECK: RIDE LONESOME TOUR",
+   "date": "2027-04-18",
+   "venue": "Toyota Oakdale Theatre",
+   "url": "https://www.ticketmaster.com/beck-ride-lonesome-tour-wallingford-connecticut-04-18-2027/event/1D006582DAC5504A",
+   "src": null,
+   "low": null
   }
  },
  "misses": {
@@ -1432,7 +1462,8 @@
   "tm-rZ7HnEZ1A4vg-d": "2026-12-08",
   "tm-rZ7HnEZ1A4eZvd": "2026-12-08",
   "tm-rZ7HnEZ1Af89G0": "2026-12-08",
-  "tm-rZ7HnEZ1A4e3AK": "2026-12-08"
+  "tm-rZ7HnEZ1A4e3AK": "2026-12-08",
+  "tm-k7vGF_9KF-Spe": "2026-12-08"
  },
  "drops": []
 }
