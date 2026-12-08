@@ -745,3 +745,11 @@ th.ts[aria-sort=ascending]::after{opacity:1;border-bottom-color:currentColor;mar
 .wrap>#subtabs.seg.subtabs a[aria-current="page"],.wrap>#subtabs.seg.subtabs a.on{background:transparent;color:var(--ink);border-bottom-color:var(--red)}
 /* MLB and NHL standings cut off their last columns when squeezed into two columns (the page never gets wider than about 1150px): one column, every stat showing */
 .leagues:not(.stack){grid-template-columns:1fr}
+/* full audit, Dec 8: tables in half-width columns ran 3 to 90px past their panel on a laptop, hiding a column behind a
+   sideways scroll. Tighter cells there; MLB free-agent panels get room for their four columns. */
+.two table.t th,.two table.t td,.grid2 table.t th,.grid2 table.t td,.st-grid table.t th,.st-grid table.t td{padding-left:5px;padding-right:5px}
+.prem{grid-template-columns:repeat(auto-fit,minmax(min(100%,376px),1fr))}
+/* tables that still scroll sideways show it: the edge with more columns fades (assets/tsort.js sets the classes) */
+.scroll.more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}
+.scroll.more-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 48px),transparent)}
+.scroll.more-l.more-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent)}

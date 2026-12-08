@@ -57,7 +57,11 @@
     for (var k = 0; k < cells.length; k++) cells[k].removeAttribute("aria-sort");
     th.setAttribute("aria-sort", dir === 1 ? "ascending" : "descending");
   }
-  function scan(root) { (root.querySelectorAll ? root : document).querySelectorAll("table").forEach(prep); }
+  // a table wider than its box fades out on the side that has more columns, so a sideways scroll is visible
+  function edge(el) { var l = el.scrollLeft > 2, r = el.scrollLeft + el.clientWidth < el.scrollWidth - 2; el.classList.toggle("more-l", l); el.classList.toggle("more-r", r); }
+  function edges() { document.querySelectorAll(".scroll").forEach(function (el) { if (!el._edge) { el._edge = 1; el.addEventListener("scroll", function () { edge(el); }, { passive: true }); } edge(el); }); }
+  window.addEventListener("resize", edges);
+  function scan(root) { (root.querySelectorAll ? root : document).querySelectorAll("table").forEach(prep); edges(); }
   var last = { th: null, t: 0 };
   // one sort per tap (a header with a tooltip can see the same tap twice)
   document.addEventListener("click", function (e) { var th = e.target.closest && e.target.closest("th.ts"); if (!th || e.target.closest("a,button,input,select")) return; var now = Date.now(); if (last.th === th && now - last.t < 150) return; last = { th: th, t: now }; sortBy(th); });
