@@ -1,5 +1,5 @@
 {
- "built": "2026-12-07",
+ "built": "2026-12-08",
  "sports": {
   "mlb": {
    "registry": 12345,
@@ -338,9 +338,9 @@
    "fixed": 3
   },
   "ncaab": {
-   "registry": 172,
-   "shown": 205,
-   "found": 170,
+   "registry": 191,
+   "shown": 225,
+   "found": 189,
    "missing": [
     "Adam Atamna",
     "Adan Diggs",
@@ -357,6 +357,7 @@
     "Hugo Yimga-Moukouri",
     "Jordan Page",
     "Josh Leonard",
+    "Juni Mobley Jr.",
     "Kager Knueppel",
     "Klark Riethauser",
     "Lewis Uvwo",
