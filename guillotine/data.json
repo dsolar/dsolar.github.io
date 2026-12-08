@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-08T01:22:17Z",
+ "updated": "2026-12-08T01:37:19Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 156.85,
-   "points": 121.78,
+   "points": 124.78,
    "scores": [
     111.28,
     66.9,
@@ -164,7 +164,7 @@
      "name": "Jaxon Smith-Njigba",
      "nfl": "SEA",
      "pos": "WR",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 1.3,
      "game": "Mon 8:15 pm",
      "opp": "vs DAL",
      "season": {
@@ -330,7 +330,7 @@
      "name": "Javonte Williams",
      "nfl": "DAL",
      "pos": "RB",
-     "yahoo_actual": 0.7,
+     "yahoo_actual": 2.4,
      "game": "Mon 8:15 pm",
      "opp": "@ SEA",
      "season": {
@@ -625,7 +625,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.3,
-   "points": 158.04,
+   "points": 161.84,
    "scores": [
     95.18,
     94.64,
@@ -816,7 +816,7 @@
      "name": "CeeDee Lamb",
      "nfl": "DAL",
      "pos": "WR",
-     "yahoo_actual": 13.2,
+     "yahoo_actual": 17.0,
      "game": "Mon 8:15 pm",
      "opp": "@ SEA",
      "season": {
@@ -1240,7 +1240,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 145.3,
-   "points": 68.34,
+   "points": 75.68,
    "scores": [
     132.74,
     120.2,
@@ -1557,7 +1557,7 @@
      "name": "Zach Charbonnet",
      "nfl": "SEA",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 6.7,
      "game": "Mon 8:15 pm",
      "opp": "vs DAL",
      "season": {
@@ -1595,7 +1595,7 @@
      "name": "Sam Darnold",
      "nfl": "SEA",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.64,
      "game": "Mon 8:15 pm",
      "opp": "vs DAL",
      "season": {
@@ -3257,7 +3257,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-08T01:22:18Z",
+  "updated": "2026-12-08T01:37:21Z",
   "players": 3046,
   "unmatched": []
  }
