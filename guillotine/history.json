@@ -8754,7 +8754,7 @@
       "nfl": "SEA",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 8,
-      "next_proj": 20
+      "next_proj": 20.0
      },
      {
       "n": "Ja'Marr Chase",
@@ -8770,7 +8770,7 @@
       "nfl": "BUF",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 4,
-      "next_proj": 20.37
+      "next_proj": 20.44
      },
      {
       "n": "CeeDee Lamb",
@@ -8778,7 +8778,7 @@
       "nfl": "DAL",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 0
+      "next_proj": 0.0
      },
      {
       "n": "Brock Purdy",
@@ -8794,7 +8794,7 @@
       "nfl": "GB",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 13.95
+      "next_proj": 14.06
      },
      {
       "n": "George Kittle",
