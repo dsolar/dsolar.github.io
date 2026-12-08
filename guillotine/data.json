@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-08T03:37:16Z",
+ "updated": "2026-12-08T03:52:30Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 156.85,
-   "points": 128.48,
+   "points": 131.38,
    "scores": [
     111.28,
     66.9,
@@ -330,7 +330,7 @@
      "name": "Javonte Williams",
      "nfl": "DAL",
      "pos": "RB",
-     "yahoo_actual": 3.2,
+     "yahoo_actual": 6.1,
      "game": "Mon 8:15 pm",
      "opp": "@ SEA",
      "season": {
@@ -3257,7 +3257,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-08T03:37:18Z",
+  "updated": "2026-12-08T03:52:34Z",
   "players": 3046,
   "unmatched": []
  }
