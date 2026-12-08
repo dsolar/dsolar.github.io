@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-08T03:52:30Z",
+ "updated": "2026-12-08T04:07:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -167,6 +167,7 @@
      "yahoo_actual": 4.2,
      "game": "Mon 8:15 pm",
      "opp": "vs DAL",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -196,6 +197,8 @@
      "proj": 22.78,
      "rank": "WR1",
      "date": "2026-12-07",
+     "actual": 4.2,
+     "final": true,
      "next_proj": 20.1,
      "in_best": true
     },
@@ -333,6 +336,7 @@
      "yahoo_actual": 6.1,
      "game": "Mon 8:15 pm",
      "opp": "@ SEA",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -362,6 +366,8 @@
      "proj": 12.98,
      "rank": "RB13",
      "date": "2026-12-07",
+     "actual": 6.1,
+     "final": true,
      "bye_next": true,
      "next_proj": 0.0
     },
@@ -613,12 +619,12 @@
      "in_best": true
     }
    ],
-   "points_final": 121.08,
+   "points_final": 131.38,
    "best": 156.5,
    "best_next": 148.0,
-   "locked": 121.08,
-   "locked_proj": 120.51,
-   "games_final": 7
+   "locked": 131.38,
+   "locked_proj": 156.27,
+   "games_final": 9
   },
   {
    "name": "Drake Mayezini",
@@ -819,6 +825,7 @@
      "yahoo_actual": 18.4,
      "game": "Mon 8:15 pm",
      "opp": "@ SEA",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -848,6 +855,8 @@
      "proj": 14.21,
      "rank": "WR8",
      "date": "2026-12-07",
+     "actual": 18.4,
+     "final": true,
      "bye_next": true,
      "next_proj": 0.0
     },
@@ -1228,12 +1237,12 @@
      "next_proj": 13.43
     }
    ],
-   "points_final": 144.84,
+   "points_final": 163.24,
    "best": 151.0,
    "best_next": 137.1,
-   "locked": 144.84,
-   "locked_proj": 133.64,
-   "games_final": 8
+   "locked": 163.24,
+   "locked_proj": 147.85,
+   "games_final": 9
   },
   {
    "name": "A Warren Boston",
@@ -1560,6 +1569,7 @@
      "yahoo_actual": 25.5,
      "game": "Mon 8:15 pm",
      "opp": "vs DAL",
+     "yfinal": true,
      "season": {
       "g": 4,
       "wk": [
@@ -1587,6 +1597,8 @@
      "proj": 15.25,
      "rank": "RB8",
      "date": "2026-12-07",
+     "actual": 25.5,
+     "final": true,
      "next_proj": 13.12,
      "in_best": true
     },
@@ -1598,6 +1610,7 @@
      "yahoo_actual": 6.28,
      "game": "Mon 8:15 pm",
      "opp": "vs DAL",
+     "yfinal": true,
      "season": {
       "g": 8,
       "wk": [
@@ -1625,6 +1638,8 @@
      "proj": 18.84,
      "rank": "QB7",
      "date": "2026-12-07",
+     "actual": 6.28,
+     "final": true,
      "next_proj": 16.26,
      "in_best": true
     },
@@ -1838,12 +1853,12 @@
      "next_proj": 20.2
     }
    ],
-   "points_final": 68.34,
+   "points_final": 100.12,
    "best": 149.1,
    "best_next": 150.9,
-   "locked": 68.34,
-   "locked_proj": 113.86,
-   "games_final": 7
+   "locked": 100.12,
+   "locked_proj": 147.95,
+   "games_final": 9
   },
   {
    "name": "Love a Kittle Lamb & WhiteRice",
@@ -3257,7 +3272,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-08T03:52:34Z",
+  "updated": "2026-12-08T04:07:18Z",
   "players": 3046,
   "unmatched": []
  }

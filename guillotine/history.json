@@ -8778,7 +8778,7 @@
       "nfl": "DAL",
       "claimed_by": "Drake Mayezini",
       "bid": 3,
-      "next_proj": 0.0
+      "next_proj": 0
      },
      {
       "n": "Brock Purdy",
@@ -8936,7 +8936,7 @@
       "nfl": "SEA",
       "slot": "WR",
       "proj": 22.78,
-      "pts": null
+      "pts": 4.2
      },
      {
       "n": "Justin Jefferson",
@@ -8968,7 +8968,7 @@
       "nfl": "DAL",
       "slot": "W/R/T",
       "proj": 12.98,
-      "pts": null
+      "pts": 6.1
      },
      {
       "n": "Josh Allen",
@@ -9058,7 +9058,7 @@
       "nfl": "DAL",
       "slot": "WR",
       "proj": 14.21,
-      "pts": null
+      "pts": 18.4
      },
      {
       "n": "Christian Watson",
@@ -9196,7 +9196,7 @@
       "nfl": "SEA",
       "slot": "W/R/T",
       "proj": 15.25,
-      "pts": null
+      "pts": 25.5
      },
      {
       "n": "Sam Darnold",
@@ -9204,7 +9204,7 @@
       "nfl": "SEA",
       "slot": "Q/W/R/T",
       "proj": 18.84,
-      "pts": null
+      "pts": 6.28
      },
      {
       "n": "Cam Ward",
