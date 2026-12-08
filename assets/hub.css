@@ -697,3 +697,27 @@ th.ts[aria-sort=ascending]::after{opacity:1;border-bottom-color:currentColor;mar
 /* board: a non-default home edge shows as a small tag beside the team name instead of a column */
 .sm-bteam .sm-hca{font:600 10.5px/1 var(--body);color:var(--muted);padding:2px 6px;border:1px solid var(--rule-2);border-radius:999px}
 .sm-board .sm-bt td{vertical-align:middle}
+/* Line maker on phones (assets/lmphone.js): team tabs, one card at a time, your line pinned at the bottom */
+.sm-ctabs{display:none}
+@media (max-width:640px){
+  .sm-ctabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px;position:sticky;top:0;z-index:5;background:var(--bg,var(--paper,#fff));padding:6px 0}
+  .sm-ctabs button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:8px 12px;border:1px solid var(--rule-2);border-radius:10px;background:var(--card);font:700 14px/1.1 var(--body);color:inherit;cursor:pointer;border-bottom:3px solid transparent}
+  .sm-ctabs button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sm-ctabs button b{font:800 15px/1 var(--cond);font-variant-numeric:tabular-nums}
+  .sm-ctabs button[aria-selected=true]{border-color:var(--tc);border-bottom-color:var(--tc);box-shadow:0 1px 0 var(--tc) inset}
+  .sm-cards.sm-tabbed{display:block}
+  .sm-cards.sm-tabbed>.sm-card.sm-hide{display:none}
+  .sm-lmbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:baseline;gap:8px;padding:10px 14px;border:0;border-radius:12px;background:var(--navy,#0b2545);color:#fff;font:inherit;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.25);transform:translateY(140%);transition:transform .2s ease;cursor:pointer}
+  .sm-lmbar.on{transform:none}
+  .sm-lmbar small{font:700 10.5px/1 var(--body);text-transform:uppercase;letter-spacing:.06em;opacity:.75}
+  .sm-lmbar b{font:800 19px/1 var(--cond);font-variant-numeric:tabular-nums}
+  .sm-lmbar span{margin-left:auto;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* tighter rows */
+  .sm-qb{padding:5px 7px;margin-bottom:4px;min-height:44px}
+  .sm-qb b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sm-qb small{font-size:11px}
+  .sm-pr{gap:8px}
+  .sm-pr>.ds-face{width:28px!important;height:28px!important;font-size:11px}
+  .sm-pr>img.hs{width:28px!important;height:28px!important}
+  .sm-card header{padding:8px 10px}
+}
