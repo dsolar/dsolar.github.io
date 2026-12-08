@@ -37,7 +37,7 @@ p.note.center{text-align:center}
 /* standings by division */
 .divgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}
 .dcard{background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
-.dcard h4{margin:0;padding:10px 14px;font:800 15px/1 var(--display);border-bottom:1px solid var(--rule-2);background:var(--paper-2)}
+.dcard h4{margin:0;padding:11px 12px;font:700 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--rule-2);background:var(--paper-2)} /* same division head as the other hubs' panels */
 .dhd,.drow3{display:grid;grid-template-columns:minmax(120px,1.4fr) 54px 74px 1fr 1fr 46px;gap:8px;align-items:center;padding:7px 12px}
 .dhd{font:700 10.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding-top:8px;padding-bottom:4px}
 .drow3{border-top:1px solid var(--rule-2);text-decoration:none;color:var(--ink);border-left:4px solid var(--tc);font-variant-numeric:tabular-nums;font-size:14px}

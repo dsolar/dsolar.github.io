@@ -349,13 +349,18 @@
     var by = {};
     rows.forEach(function (r) { by[r.t.abbr] = r; });
     var html = '<h2 class="sec">Teams</h2><p class="lede">Every organization: depth chart, contracts, the farm, and the year slider.</p>';
+    // grouped by division and ordered by projected wins, the way the NHL and NFL team pages are
     ["AL", "NL"].forEach(function (lg) {
-      html += '<div class="teamgrid">';
-      H.teams.filter(function (t) { return t.lg === lg; }).sort(function (a, b) { return a.div.localeCompare(b.div) || a.name.localeCompare(b.name); }).forEach(function (t) {
-        var r = by[t.abbr];
-        html += '<a href="#/team/' + t.abbr + '">' + logo(t.abbr, 34) + "<div><b>" + esc(t.name) + "</b><span>" + lg + " " + t.div + " · " + Math.round(r.wins) + "-" + (162 - Math.round(r.wins)) + "</span></div></a>";
+      ["East", "Central", "West"].forEach(function (dv) {
+        var ts = H.teams.filter(function (t) { return t.lg === lg && t.div === dv; }).sort(function (a, b) { return by[b.abbr].wins - by[a.abbr].wins; });
+        if (!ts.length) return;
+        html += '<h3 class="card-sec">' + lg + " " + dv + '</h3><div class="teamgrid">';
+        ts.forEach(function (t) {
+          var r = by[t.abbr];
+          html += '<a href="#/team/' + t.abbr + '">' + logo(t.abbr, 34) + "<div><b>" + esc(t.name) + "</b><span>" + Math.round(r.wins) + "-" + (162 - Math.round(r.wins)) + " proj. · " + (r.playoff * 100).toFixed(0) + "% playoffs</span></div></a>";
+        });
+        html += "</div>";
       });
-      html += "</div>";
     });
     view.innerHTML = html;
   }

@@ -430,7 +430,7 @@
       ct.forEach(function (t) { (divs[t.div] = divs[t.div] || []).push(t); });
       Object.keys(divs).sort().forEach(function (d) {
         h += '<h3 class="card-sec">' + esc(d) + '</h3><div class="teamgrid">' + divs[d].sort(byPoints).map(function (t) {
-          return '<a href="#/team/' + t.abbr + '">' + logo(t, 34) + "<div><b>" + esc(t.name) + "</b><span>" + rec(t) + " · " + t.rec.points + " pts · playoffs " + pct(t.odds.po) + "</span></div></a>";
+          return '<a href="#/team/' + t.abbr + '">' + logo(t, 34) + "<div><b>" + esc(t.name) + "</b><span title=\"" + t.rec.points + " points\">" + rec(t) + " · " + pct(t.odds.po) + " playoffs</span></div></a>";
         }).join("") + "</div>";
       });
     });
