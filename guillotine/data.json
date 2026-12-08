@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-08T00:52:19Z",
+ "updated": "2026-12-08T01:22:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 3,
    "proj": 156.85,
-   "points": 121.08,
+   "points": 121.78,
    "scores": [
     111.28,
     66.9,
@@ -330,7 +330,7 @@
      "name": "Javonte Williams",
      "nfl": "DAL",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.7,
      "game": "Mon 8:15 pm",
      "opp": "@ SEA",
      "season": {
@@ -624,8 +624,8 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 147.29,
-   "points": 144.84,
+   "proj": 147.3,
+   "points": 158.04,
    "scores": [
     95.18,
     94.64,
@@ -816,7 +816,7 @@
      "name": "CeeDee Lamb",
      "nfl": "DAL",
      "pos": "WR",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 13.2,
      "game": "Mon 8:15 pm",
      "opp": "@ SEA",
      "season": {
@@ -3257,7 +3257,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-08T00:52:22Z",
+  "updated": "2026-12-08T01:22:18Z",
   "players": 3046,
   "unmatched": []
  }
