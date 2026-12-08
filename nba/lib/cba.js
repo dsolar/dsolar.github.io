@@ -185,7 +185,7 @@
     if (post === "a1" || post === "a2") return "100% of outgoing (over the first apron)";
     const low = CBA.line("match_low", i), high = CBA.line("match_high", i);
     if (out <= low) return "200% of outgoing + $250K";
-    if (out <= high) return `outgoing + ${(low / 1e6).toFixed(1)}M + $250K`;
+    if (out <= high) return `outgoing + $${(low / 1e6).toFixed(1)}M + $250K`;
     return "125% of outgoing + $250K";
   };
 

@@ -554,3 +554,16 @@ test('old stars: the market fade reaches a star, and Bird rights stop where a ca
   // nobody's Bird rights are worth anything if every season they cover comes at 39 or older
   for (const p of H.players()) if (p.age + H.lastYear(p) + 1 >= 39) assert.ok(H.birdValue(p) < 1, p.n + ' (' + p.age + ') has Bird rights worth ' + H.birdValue(p));
 });
+
+test('trade finder: one deal per headliner and three per partner at most', () => {
+  for (const A of ['MEM', 'DAL']) {
+    const out = H.findDeals({ team: A });
+    assert.ok(out.length >= 3, A + ' gets a list');
+    const head = c => { const best = dir => c.moves.filter(m => m.kind === 'p' && m[dir] === A).map(m => H.W.P[m.id]).sort((x, y) => H.tradeValue(y) - H.tradeValue(x))[0]; const h = best('to') || best('from'); return c.team + ':' + (h ? h.id : ''); };
+    const heads = out.map(head), per = {};
+    assert.equal(new Set(heads).size, heads.length, A + ': the same headliner from the same team twice: ' + heads.join(', '));
+    for (const c of out) per[c.team] = (per[c.team] || 0) + 1;
+    for (const [t, n] of Object.entries(per)) assert.ok(n <= 3, A + ' lists ' + t + ' ' + n + ' times');
+    for (const c of out) assert.ok(H.checkTrade({ teams: [A, c.team], moves: c.moves }).ok, 'every listed deal is legal');
+  }
+});

@@ -1059,4 +1059,37 @@ table.tfeed tr.stale td{color:var(--red)}
   .tile .tsal{margin-right:30px}
 }
 @media (max-width:760px){ .tb{padding-bottom:112px} }
+/* Audit, Dec. 8 */
+/* the "fills a need" pill took the tile's muted text color, which is pale on its pale green in dark mode: unreadable */
+.fitpill,.tile .tl .fitpill{background:color-mix(in srgb,var(--up) 15%,transparent);color:var(--up)}
+/* four and five teams make columns too narrow for a face, a name and a value side by side: the name was wrapping a
+   word a line and the pill ran under the value. Under 300px of column (a phone's single column is wider) the value drops to its own line. */
+/* (the container is the Gets block, not the team column: containment on the column would switch off its subgrid) */
+.tcard-cols .tget{container-type:inline-size}
+@container (max-width:300px){
+  .tile{flex-wrap:wrap;gap:6px 10px;padding:9px 2px}
+  .tile>.ds-face{--face-size:38px!important}
+  .tile>.fillface,.tile>.tpk{width:38px!important;height:38px!important}
+  .tile .tl{flex:1 1 0}
+  .tile .tsal,.tile.pk .tsal{flex:0 0 100%;display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;text-align:left;margin:0;padding-left:48px;font-size:16px}
+  .tile .tsal small{display:inline;margin-left:4px}
+  .tile .tsal .tval,.tile.pk .tsal .tval{margin-top:0;font-size:15px}
+  .tile.pk .tsal .tval small{display:inline;margin:0 0 0 4px}
+}
+/* four teams sit two by two (three and one left a hole); the score bar gives its chips the room as teams are added */
+@media (min-width:761px){
+  .tb-cols.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tb-bar:has(.tb-chip:nth-child(4)) .tb-st{flex-basis:180px}
+  .tb-bar:has(.tb-chip:nth-child(5)) .tb-st{flex-basis:130px}
+  .tb-bar:has(.tb-chip:nth-child(5)) .tb-chip{padding:4px 5px 4px 6px;gap:5px}
+  .tb-bar:has(.tb-chip:nth-child(5)) .tb-chips{gap:6px}
+  .tb-bar:has(.tb-chip:nth-child(5)) .tb-chip>.logo,.tb-bar:has(.tb-chip:nth-child(5)) .tb-chip>img{display:none}
+  /* five teams: three and two, not four and one */
+  .tcard-cols.n5{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 
+/* four and five teams: three or four destination chips beside a name left it room for "Paul ..." and "J...". The
+   chips drop to their own line under the piece */
+.tb-cols.n4 .asset.out,.tb-cols.n5 .asset.out{grid-template-columns:1fr auto}
+.tb-cols.n4 .asset.out .aact,.tb-cols.n5 .asset.out .aact{grid-column:1/-1;grid-row:3;justify-content:flex-end;margin:3px 0 0}
+.tb-cols.n4 li.asset .pl.static .nm,.tb-cols.n5 li.asset .pl.static .nm{white-space:normal;overflow:visible}

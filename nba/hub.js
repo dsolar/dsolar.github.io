@@ -45,7 +45,7 @@
                          // It was 75% until Dec. 2026. At 75% a fairly paid star was worth about nothing (Derrick White
                          // $1M, Markkanen and Jaylen Brown under zero, a third of the Ringer's top 70 negative), which
                          // isn't how teams trade. The one deal with every pick in the ledger points the same way: Philadelphia
-                         // paid $49M of picks for Jaylen Brown over Paul George; that gap is $30M at 75% and $52M at 50%.
+                         // paid $49M of picks for Jaylen Brown over Paul George; that gap is $31M at 75% and $53M at 50%.
                          // 1.0 is face value.
     gapFade: 1,          // market view: what is left each season of a veteran's scoring and minutes above what his rating implies (M.statLine); 1 = his role holds
     paid: 0.8,           // market view: share of the gap between a player's salary and the fitted price that counts as evidence (see paidUp)
@@ -1421,9 +1421,6 @@
     H.tradeWarnings = tr => {
       const out = [];
       if (asOf > deadline && asOf < L.dates(0).finals) out.push("It's past this season's trade deadline (" + L.fmtDate(deadline) + " in Banner 19's calendar): no trades until after the season.");
-      for (const m of tr.moves) {
-        const p = m.kind === "p" ? W.P[m.id] : null;
-      }
       return out;
     };
     // Trade finder: packages from every other team that make the salaries work for a target player, balanced
@@ -1713,6 +1710,7 @@
       const cands = [];
       const coreA = core(A);
       const dbg = H._dealDbg = { combos: 0, sal: 0, floors: 0 };
+      const headOf = c => { const best = (dir) => c.moves.filter(m => m.kind === "p" && m[dir] === A).map(m => W.P[m.id]).sort((x, y) => H.tradeValue(y) - H.tradeValue(x))[0]; const h = best("to") || best("from"); return c.team + ":" + (h ? h.id : ""); };
       const perTeam = B => {
         if (B === A) return;
         const ctxB = H.teamCtx(B), coreB = core(B), rB = roster(B), rA = roster(A);
@@ -1810,9 +1808,12 @@
         }
         best.sort((x, y) => y.score - x.score);
         let kept = 0;
+        const perHead = {};
         for (const c of best) {
-          if (kept >= (closest ? 1 : 3)) break;      // three a team: some fall out later on the full rules
+          if (kept >= (closest ? 1 : 5)) break;      // five a team, two a headliner: some fall out later on the full rules
+          if (!closest && (perHead[headOf(c)] || 0) >= 2) continue;
           if (cands.some(o => o.team === B && o.moves.filter(m => m.kind === "p").map(m => m.id).sort().join() === c.moves.filter(m => m.kind === "p").map(m => m.id).sort().join())) continue;
+          perHead[headOf(c)] = (perHead[headOf(c)] || 0) + 1;
           cands.push(c); kept++;
         }
       };
@@ -1822,7 +1823,7 @@
       // the floors and the contender rule apply again on those wins
       const fl = { A: mode === "buy" ? -15e6 : 1e6, B: 1e6 };
       const rescored = [];
-      for (const c of cands.slice(0, 40)) {
+      for (const c of cands.slice(0, 48)) {
         const sm = H.tradeSummary({ teams: [A, c.team], moves: c.moves });
         const re = (team, u) => { const dw = sm[team].winsAfter - sm[team].winsBefore; return Object.assign({}, u, { dw, u: u.value + H.teamCtx(team).winW * dw + u.tax, gross: (u.ag || 0) + Math.abs(H.teamCtx(team).winW * dw) + Math.abs(u.tax) }); };
         const uA = re(A, c.uA), uB = re(c.team, c.uB), tierB = H.teamCtx(c.team).tier;
@@ -1834,13 +1835,20 @@
       }
       rescored.sort((x, y) => y.score - x.score);
       const out = [];
+      // One deal per headliner, and three per partner at most: a third of the list used to be the same trade again
+      // with a different minimum contract attached (Boston's top three were all Ty Jerome from Memphis). The
+      // headliner is the best player the team gets, or the best one it sends when it only gets picks back.
+      const heads = new Set(), perPartner = {};
       for (const c of rescored) {
         if (out.length >= (closest ? 6 : 12)) break;
+        const hk = headOf(c);
+        if (!closest && (heads.has(hk) || (perPartner[c.team] || 0) >= 3)) continue;
         // the full rules; the only thing allowed to bend is a date (Dec. 15, the two-month aggregation wait)
         const chk = H.checkTrade({ teams: [A, c.team], moves: c.moves });
         const waive = [A, c.team].some(x => chk.teams[x].waive > 0);
         if (!chk.ok || waive) { (dbg.fails = dbg.fails || []).push([A, c.team].map(x => chk.teams[x].msgs.join("; ")).join(" || ")); continue; }
         const after = [A, c.team].map(x => chk.teams[x].after).filter(Boolean).sort().pop() || null;
+        heads.add(hk); perPartner[c.team] = (perPartner[c.team] || 0) + 1;
         out.push(Object.assign({ tierA: ctxA.tier, tierB: H.teamCtx(c.team).tier, after }, c));
       }
       return out;
