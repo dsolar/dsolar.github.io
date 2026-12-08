@@ -4,7 +4,7 @@
  "week": 13,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-08T02:07:21Z",
+ "updated": "2026-12-08T02:22:27Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -625,7 +625,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 147.3,
-   "points": 161.84,
+   "points": 162.24,
    "scores": [
     95.18,
     94.64,
@@ -816,7 +816,7 @@
      "name": "CeeDee Lamb",
      "nfl": "DAL",
      "pos": "WR",
-     "yahoo_actual": 17.0,
+     "yahoo_actual": 17.4,
      "game": "Mon 8:15 pm",
      "opp": "@ SEA",
      "season": {
@@ -1240,7 +1240,7 @@
    "manager": "Noah M",
    "faab": 0,
    "proj": 145.3,
-   "points": 90.2,
+   "points": 91.48,
    "scores": [
     132.74,
     120.2,
@@ -1557,7 +1557,7 @@
      "name": "Zach Charbonnet",
      "nfl": "SEA",
      "pos": "RB",
-     "yahoo_actual": 18.3,
+     "yahoo_actual": 19.1,
      "game": "Mon 8:15 pm",
      "opp": "vs DAL",
      "season": {
@@ -1595,7 +1595,7 @@
      "name": "Sam Darnold",
      "nfl": "SEA",
      "pos": "QB",
-     "yahoo_actual": 3.56,
+     "yahoo_actual": 4.04,
      "game": "Mon 8:15 pm",
      "opp": "vs DAL",
      "season": {
@@ -3257,7 +3257,7 @@
  ],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-08T02:07:26Z",
+  "updated": "2026-12-08T02:22:30Z",
   "players": 3046,
   "unmatched": []
  }
