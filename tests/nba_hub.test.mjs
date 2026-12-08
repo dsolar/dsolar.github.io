@@ -524,12 +524,18 @@ test('market view: a veteran scorer keeps his role, and a new contract counts as
   assert.ok(Math.abs(Mo.roleMinS(1.0) - Mo.roleMinS(0.99)) < 0.1 && Mo.roleMinS(1) === Mo.roleMin(1));
   // the contract as evidence: a long deal above the fitted price lifts the market view toward the salary, never past it
   const ps = H.players().filter(x => !x.rook);
-  const long = ps.filter(x => H.lastYear(x) >= 3 && H.salary(x, 0) > 1.4 * H.marketAt(x, 0) && H.marketAt(x, 0) < 0.6 * H.CBA.maxSal(x.yos ?? 3, 0)).sort((a, b) => H.salary(b, 0) - H.salary(a, 0))[0];
+  const long = ps.filter(x => x.age <= 28 && H.lastYear(x) >= 3 && H.salary(x, 0) > 1.4 * H.marketAt(x, 0) && H.marketAt(x, 0) < 0.6 * H.CBA.maxSal(x.yos ?? 3, 0)).sort((a, b) => H.salary(b, 0) - H.salary(a, 0))[0];
   assert.ok(long, 'someone is on a long deal well above the fitted price');
   assert.ok(H.marketVal(long, 0) > H.marketAt(long, 0) + 1e6 && H.marketVal(long, 0) < H.salary(long, 0), long.n + ': ' + H.marketAt(long, 0) + ' < ' + H.marketVal(long, 0) + ' < ' + H.salary(long, 0));
   // a deal in its last season, and a salary under the fit, add nothing
-  const last = ps.find(x => H.lastYear(x) === 0 && H.salary(x, 0) > 1.3 * H.marketAt(x, 0) && H.marketAt(x, 0) < 0.6 * H.CBA.maxSal(x.yos ?? 3, 0));
-  if (last) assert.ok(Math.abs(H.marketVal(last, 0) - H.marketAt(last, 0)) < 1);
+  // an older contract (three seasons left or fewer) and a player past his prime (31 and up) get nothing from it:
+  // a bad old deal reads exactly as the fit has it
+  const stale = ps.filter(x => (H.lastYear(x) <= 2 || x.age >= 31) && H.salary(x, 0) > 1.3 * H.marketAt(x, 0) && H.marketAt(x, 0) < 0.6 * H.CBA.maxSal(x.yos ?? 3, 0));
+  assert.ok(stale.length > 5, 'there are old deals above the fitted price');
+  for (const x of stale) assert.ok(Math.abs(H.marketVal(x, 0) - H.marketAt(x, 0)) < 1, x.n + ' (' + x.age + ', ' + (H.lastYear(x) + 1) + ' seasons left) is lifted by an old contract');
+  // and past 30 a veteran's scoring fades the way it always did
+  const old = Object.assign({}, vet, { id: 'x-old', age: 33 });
+  assert.ok(Math.abs(Mo.statLine(old, H.W.season + 2, H.W).ppg - Mo.statLine(old, H.W.season + 2, plain).ppg) < 1.2, 'a 33-year-old is on the old fade');
   const cheap = ps.find(x => H.lastYear(x) >= 3 && H.salary(x, 0) < 0.7 * H.marketAt(x, 0) && H.marketAt(x, 0) < 0.6 * H.CBA.maxSal(x.yos ?? 3, 0));
   if (cheap) assert.ok(Math.abs(H.marketVal(cheap, 0) - H.marketAt(cheap, 0)) < 1);
   for (const x of ps) assert.ok(H.marketVal(x, 0) <= Math.max(H.CBA.maxSal(x.yos ?? 3, 0), H.prodAt(x, 0)) + 1, x.n + ' is priced past the max');

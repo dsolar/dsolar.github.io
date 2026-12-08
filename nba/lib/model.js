@@ -75,9 +75,11 @@
     // W.gapFade (the NBA Hub sets it, to 1): a veteran who scores or plays MORE than his rating implies is in a role
     // too. Fading that gap at 30% a season took Desmond Bane from 19 points and 34 minutes at 28 to 13 and 27 at 30,
     // and his market price from $26M to $17M while the cap grew. With the flag a veteran keeps W.gapFade of the gap
-    // each season (all of it at 1: aging moves his line through his rating, nothing else does), and role minutes are
-    // read off a smooth curve.
-    const up = W.gapFade != null && (p.age || 0) >= 25 ? Math.pow(W.gapFade, n) : k;
+    // each season through age 30 (all of it at 1: aging moves his line through his rating, nothing else does), and
+    // role minutes are read off a smooth curve.
+    // Through 30 only: from 31 a season fades it at the old 30%, so an aging player's contract reads as it did.
+    let up = k;
+    if (W.gapFade != null && (p.age || 0) >= 25) { up = 1; for (let j = 1; j <= n; j++) up *= (p.age || 0) + (i - W.season) - n + j <= 30 ? W.gapFade : 0.7; }
     const roleMin = W.gapFade != null ? M.roleMinS : M.roleMin;
     const ppgFor = r => clamp(3 + 3.2 * (r + 2), 2, 32) * Math.min(1, roleMin(r) / 32);
     const lv = p.live && p.live.gp >= 10 ? p.live : null;

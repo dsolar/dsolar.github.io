@@ -45,7 +45,7 @@
                          // It was 75% until Dec. 2026. At 75% a fairly paid star was worth about nothing (Derrick White
                          // $1M, Markkanen and Jaylen Brown under zero, a third of the Ringer's top 70 negative), which
                          // isn't how teams trade. The one deal with every pick in the ledger points the same way: Philadelphia
-                         // paid $49M of picks for Jaylen Brown over Paul George; that gap is $28M at 75% and $52M at 50%.
+                         // paid $49M of picks for Jaylen Brown over Paul George; that gap is $30M at 75% and $52M at 50%.
                          // 1.0 is face value.
     gapFade: 1,          // market view: what is left each season of a veteran's scoring and minutes above what his rating implies (M.statLine); 1 = his role holds
     paid: 0.8,           // market view: share of the gap between a player's salary and the fitted price that counts as evidence (see paidUp)
@@ -469,13 +469,17 @@
     // A player's own contract is evidence of what teams pay. The fit above prices points and minutes, and for players
     // paid $28M or more it comes in at 75% of their salary at the median: it had Jaren Jackson Jr. at $23M the season
     // after a team gave him $49M and another gave three firsts for him. So a share (cfg.paid) of the gap between
-    // his salary and the fit is added back, weighted by how new the deal is (seasons left: five counts in full, one
-    // not at all, since the contract data has no signing dates), fading 20% a season. Upward only: a salary under the
+    // his salary and the fit is added back, for new deals only (four or more seasons left, which means signed in
+    // the last two summers or so; the contract data has no signing dates) and for players still in their
+    // prime (in full through 28, nothing from 31), fading 20% a season. Upward only: a salary under the
     // fit (rookie scale, a minimum, a deal signed before a breakout) says nothing about what he'd get.
     const paidUp = p => cache("paid" + p.id, () => {
       if (!(cfg.paid > 0) || p.rook) return 0;
       const left = H.lastYear(p) + 1, sal = H.salary(p, 0);
-      return cfg.paid * clamp((left - 1) / 4, 0, 1) * Math.max(0, sal - marketAt(p, 0)) / CBA.cap(0);
+      // New deals for players still in their prime only. An old contract says what he was worth when he signed it,
+      // and a team paying a player past 30 is paying for what he was: neither should make a bad contract look better.
+      const fresh = left >= (cfg.paidFrom ?? 4) ? 1 : 0, prime = clamp(((cfg.paidAge ?? 31) - (p.age || 27)) / 3, 0, 1);
+      return cfg.paid * fresh * prime * Math.max(0, sal - marketAt(p, 0)) / CBA.cap(0);
     });
     const marketVal = (p, i) => {
       const yos = (p.yos ?? 3) + i;
