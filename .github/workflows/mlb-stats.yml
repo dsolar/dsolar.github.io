@@ -47,9 +47,9 @@ jobs:
         # The full pull takes a while; anything pushed meanwhile is picked up here, so the rebuild below starts
         # from it and the commit doesn't collide with it
         run: |
-          git stash -q
-          git pull --rebase -q origin main
-          git stash pop -q
+          # with nothing new from the pull there's nothing to stash, and a bare stash pop would fail the run
+          if git diff --quiet; then git pull --rebase -q origin main
+          else git stash -q && git pull --rebase -q origin main && git stash pop -q; fi
 
       - name: Refresh the player stat cards
         run: python3 tools/yoenis_stat_cards.py
