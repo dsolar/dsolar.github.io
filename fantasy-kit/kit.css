@@ -4005,9 +4005,3 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .pp-link span{color:var(--muted);font-size:13px}
 .pp-link:hover{border-color:var(--line-2)}
 @media (max-width:560px){.pp-hs{display:none}.pp-big b{font-size:26px}}
-
-/* the draft room on a phone: the stat line (season, projected or this week's) under each player's name */
-.fbl-m{display:none}
-@media (max-width:600px){#fk-pool .fbl-m{display:block;margin:3px 0 0;font-size:11px;line-height:1.35;color:var(--ink);white-space:normal;max-width:100%}
-  #fk-pool .fbl-m .fbl{display:block;white-space:normal}
-  #fk-pool .fbl-m .fbl b{font-weight:600;color:var(--muted);font-size:10px;letter-spacing:.02em;margin-right:3px;text-transform:uppercase}}
