@@ -718,6 +718,11 @@ table.t.roster td.nm{min-width:0}
 td.more{text-align:center;padding:12px}
 .catgrid .who b{color:var(--muted);font-size:12px;font-weight:850}
 .pname .sub .tag.inj{margin:0 2px 0 0;font-size:9.5px;padding:0 4px;vertical-align:1px}
+/* an injury tag sits right after the name, the way Yahoo shows it */
+.pname .pnl{display:flex;align-items:center;gap:5px;min-width:0}
+.pname .pnl .pn{min-width:0}
+.pname .pnl .tag.inj{flex:none;margin:0;font-size:9.5px;padding:0 4px;line-height:1.5}
+.pname.b .pnl{flex-direction:row-reverse}
 .fk-nav nav,.fk-subs .wrap,.chips{scroll-behavior:smooth}
 @media (max-width:600px){
   .catgrid{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
