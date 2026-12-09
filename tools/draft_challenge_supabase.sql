@@ -35,11 +35,12 @@ alter table public.bb_drafts enable row level security;
 alter table public.bb_entries enable row level security;
 revoke all on public.bb_drafts, public.bb_entries from anon, authenticated;
 
--- First round of the 2027 NFL draft: Apr 29, 2027, Washington. The NBA hasn't set its 2027 date; late June is
--- the norm, so this locks the evening of June 24 until the league announces it (update the row then).
+-- First round of the 2027 NFL draft: Apr 29, 2027, Washington. The NBA hasn't set its 2027 date; it has been a
+-- Tuesday or Wednesday in the last week of June (Jun 23 in 2026), so this locks the evening of Tue Jun 22, the
+-- earliest likely night, until the league announces it (update the row then; moved from Jun 24 on Dec 9, 2026).
 insert into public.bb_drafts (league, year, lock_at, note) values
   ('nfl', 2027, '2027-04-29 20:00:00-04', 'Round 1, Apr 29, 2027'),
-  ('nba', 2027, '2027-06-24 20:00:00-04', 'Date not announced yet; late June')
+  ('nba', 2027, '2027-06-22 20:00:00-04', 'Date not announced yet; locks Tue Jun 22, the earliest likely night')
 on conflict (league) do nothing;
 
 -- Plain text only: no control characters or markup or spreadsheet formula starters.
