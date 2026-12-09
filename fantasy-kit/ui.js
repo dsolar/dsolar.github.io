@@ -531,7 +531,15 @@
     let v = null; try { v = localStorage.getItem(viewKey(sport)); } catch (e) { /* no storage */ }
     sport.statView = v === "stats" || (v === "proj" && hasProj(sport)) || (v === "prev" && hasPrev(sport)) ? v : sport.key === "mlb" && hasProj(sport) ? "proj" : "stats";
   }
-  function viewSelect(sport, id) {
+  function viewSelect(sport, id, withAdv) {
+    if (withAdv && hasAdv(sport)) {
+      if (!sport.statView) initView(sport);
+      if (statSet(sport) === "adv" && sport.statView !== "stats") sport.statSet = "std";   // advanced columns go with this season's stats only
+      const adv = statSet(sport) === "adv" && sport.statView === "stats";
+      const opts = (hasWeek(sport) ? [["week", `Week ${sport.weekOf} projections`]] : []).concat(hasProj(sport) ? [["proj", projLabel(sport)]] : [], [["stats", statsLabel(sport)]], [["adv", `${sport.data.season} advanced stats`]], hasPrev(sport) ? [["prev", prevLabel(sport)]] : []);
+      const cur = adv ? "adv" : sport.statView;
+      return `<label class="sr" for="${id}">Stats or projections</label><select id="${id}" class="pill-sel">${opts.map(([v, l]) => `<option value="${v}"${cur === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+    }
     if (!hasProj(sport) && !hasPrev(sport) && !hasWeek(sport)) return "";
     if (!sport.statView) initView(sport);
     return `<label class="sr" for="${id}">Stats or projections</label><select id="${id}" class="pill-sel">${(hasWeek(sport) ? [["week", `Week ${sport.weekOf} projections`]] : []).concat(hasProj(sport) ? [["proj", projLabel(sport)]] : []).concat([["stats", statsLabel(sport)]]).concat(hasPrev(sport) ? [["prev", prevLabel(sport)]] : []).map(([v, l]) => `<option value="${v}"${sport.statView === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
@@ -765,7 +773,7 @@
     }
     return best && best.of >= 4 && best.g > 0 && best.g < 0.4 * best.of ? best : null;
   }
-  const sampleTag = (sport, p) => { const s = sampleOf(sport, p); return s ? ` <span class="tag ss" title="Small sample: ${s.g} of ${s.of} games so far">${s.g} G</span>` : ""; };
+  const sampleTag = (sport, p) => { if (sport.statView === "week" && hasWeek(sport)) return ""; const s = sampleOf(sport, p); return s ? ` <span class="tag ss" title="Small sample: ${s.g} of ${s.of} games so far">${s.g} G</span>` : ""; };
   // a football card's stat lines: the columns for his position, in reading order (a receiver's passing and a back's
   // first downs stay out), and the league's own fantasy points rather than every scoring's
   const FB_CARD = (() => {
@@ -2109,7 +2117,7 @@
       // the phone's sort list skips name (tap the header), games played and points per game (total points covers it)
       const sortable = cols.filter((c) => c.sort && c.label && !c.raw && !c.gp && !c.fpg && c.k !== "name");
       const SORT_NAME = { rank: "Overall rank", name: "Name", prank: "Position rank", my: "My rank" };
-      const sortSel = `<div class="psort show-m"><label for="fk-psort">Sort by</label><select id="fk-psort">${sortable.map((c) => `<option value="${esc(c.k)}"${ui.sort.k === c.k ? " selected" : ""} title="${esc(c.title || "")}">Sort: ${esc(SORT_NAME[c.k] || (/^<|\s{2}/.test(c.label) ? c.title : c.label) || c.title)}</option>`).join("")}</select><button type="button" class="btn xs ghost" data-act="sortdir" aria-label="Flip the order">${ui.sort.dir > 0 ? "Low to high" : "High to low"}</button></div>`;
+      const sortSel = `<div class="psort show-m"><label for="fk-psort">Sort by</label><select id="fk-psort">${sortable.map((c) => `<option value="${esc(c.k)}"${ui.sort.k === c.k ? " selected" : ""} title="${esc(c.title || "")}">Sort: ${esc(SORT_NAME[c.k] || (/^<|\s{2}/.test(c.label) ? c.title : c.label) || c.title)}</option>`).join("")}</select></div>`;
       const roomBar = enterAll() && c && !auction() ? `<div class="rl-bar"><span>${F.inRoom(d, c.team) ? `In-person draft: tap Draft next to a player to enter ${esc(team(c.team).name)}'s pick.` : `<b>${esc(team(c.team).name)}</b> is picking remotely${F.isBot(team(c.team)) ? "; its bot will pick" : ", from their own device"}. If they tell you the pick, you can enter it here.`}</span><button type="button" class="btn xs ghost" data-act="shot">${d.shot && d.shot.k === c.index ? "Stop the shot clock" : "Shot clock"}</button>${F.inRoom(d, c.team) ? `<button type="button" class="btn xs${c.softLeft != null && c.softLeft <= 0 ? " go" : " ghost"}" data-act="bestavail" title="Draft the best player available for ${esc(team(c.team).name)}, as autodraft would">Pick best available</button>` : ""}<button type="button" class="btn xs ghost" data-act="room">Who's in the room</button></div>`
         : inPerson() && !enterAll() && c && !auction() ? `<div class="rl-bar"><span>${c.team === mine ? "You're up. Make your pick here, or tell the commissioner." : `In-person draft: the commissioner enters picks for the teams in the room.`}</span></div>` : "";
       return draftCoach() + roomBar + fitBar + capBar + rlBar + sortSel + table({ cols, rows, sort: ui.sort, dense: true, id: "fk-pool", cls: (ui.sort.k && !["rank", "name", "my"].includes(ui.sort.k) ? "srtd" : "") + (myTurn && !d.packs ? " turn" : ""), limit: ui.limit || POOL_ROWS, step: 100, empty: "No one matches.",
@@ -2123,9 +2131,10 @@
     // which numbers the table shows, as dropdowns the way Yahoo and ESPN have them: this season's projections, this
     // season's stats or last season's (the columns and their sorts follow), and standard or advanced stat columns
     function statSeg() {
-      const view = viewSelect(sport, "fk-statv");
-      const set = hasAdv(sport) ? `<label class="sr" for="fk-statset">Stat columns</label><select id="fk-statset" class="pill-sel">${[["std", "Standard stats"], ["adv", "Advanced stats"]].map(([k, l]) => `<option value="${k}"${statSet(sport) === k ? " selected" : ""}>${l}</option>`).join("")}</select>` : "";
-      return view || set ? `<span class="stsel">${view}${set}</span>` : "";
+      // one menu: the week, projections, this season, last season, and (where there are any) advanced stats, which are
+      // this season's numbers with the advanced columns
+      const view = viewSelect(sport, "fk-statv", true);
+      return view ? `<span class="stsel">${view}</span>` : "";
     }
     // big: the TV's board, where each pick is a card with his picture
     function board(big) {
@@ -2556,7 +2565,7 @@
       const xm = (attr) => extraM.some(([v]) => v === attr) ? " x-m" : "";
       const moreM = extraM.length ? `<select class="seg-more show-m" aria-label="More views" onchange="var v=this.value.split('=');var b=this.parentNode.querySelector('['+v[0]+'=&quot;'+v[1]+'&quot;]');if(b)b.click();this.selectedIndex=0"><option value="">More</option>${extraM.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join("")}</select>` : "";
       const seg = `<div class="seg" id="fk-seg" role="group" aria-label="View">${lefts.map(([k, n]) => `<button type="button" class="${xm("data-left=" + k).trim()}" data-left="${k}" aria-pressed="${onL(k)}">${esc(n)}</button>`).join("")}${rights.map(([k, n]) => `<button type="button" class="show-m${xm("data-mright=" + k)}" data-mright="${k}" aria-pressed="${onR(k)}">${esc(n)}</button>`).join("")}${moreM}</div>`;
-      const filters = ui.left === "players" ? `${search(ui.f)}<label class="sr" for="fk-show">Show</label><select id="fk-show" style="width:auto;border-radius:999px;min-height:36px;font-size:13px"><option value="avail"${ui.show === "avail" ? " selected" : ""}>Available</option><option value="healthy"${ui.show === "healthy" ? " selected" : ""}>Available, healthy</option><option value="all"${ui.show === "all" ? " selected" : ""}>All players</option>${d.prospects ? `<option value="pros"${ui.show === "pros" ? " selected" : ""}>Prospects</option>` : ""}</select>${statSeg()}` : "";
+      const filters = ui.left === "players" ? `${search(ui.f)}<span class="dr-sels"><label class="sr" for="fk-show">Show</label><select id="fk-show" style="width:auto;border-radius:999px;min-height:36px;font-size:13px"><option value="avail"${ui.show === "avail" ? " selected" : ""}>Available</option><option value="healthy"${ui.show === "healthy" ? " selected" : ""}>Available, healthy</option><option value="all"${ui.show === "all" ? " selected" : ""}>All players</option>${d.prospects ? `<option value="pros"${ui.show === "pros" ? " selected" : ""}>Prospects</option>` : ""}</select>${statSeg()}</span>` : "";
       const tq = d.phase === "live" && !auction() && me() != null ? F.onClock(d, now()) : null;
       if (tq && tq.trivia && tq.team === me() && !team(me()).auto) {
         const q = tq.trivia;
@@ -3660,7 +3669,7 @@
     el.addEventListener("change", (e) => {
       if (e.target.id === "fk-show") { ui.show = e.target.value; renderLeft(); }
       if (e.target.id === "fk-psort") { const k = e.target.value, c = poolColumns(sport, { scoring: D().scoring, salary: !!D().hardCap, value: opts.value === true }).find((x) => x.k === k); ui.sort = { k, dir: c && c.asc ? 1 : -1 }; render(); return; }
-      if (e.target.id === "fk-statv" || e.target.id === "fk-statv2") { setView(sport, e.target.value); render(); }
+      if (e.target.id === "fk-statv" || e.target.id === "fk-statv2") { const v = e.target.value; if (v === "adv") { setView(sport, "stats"); setStatSet(sport, "adv"); } else { setView(sport, v); if (e.target.id === "fk-statv" && hasAdv(sport)) setStatSet(sport, "std"); } render(); }
       if (e.target.id === "fk-statset") { setStatSet(sport, e.target.value); render(); }
       if (e.target.id === "fk-tvvoice") {
         const v = e.target.value;

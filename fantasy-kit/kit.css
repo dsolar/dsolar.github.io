@@ -4005,3 +4005,9 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .pp-link span{color:var(--muted);font-size:13px}
 .pp-link:hover{border-color:var(--line-2)}
 @media (max-width:560px){.pp-hs{display:none}.pp-big b{font-size:26px}}
+
+/* the draft room's menus (who to show, which numbers) sit side by side; on a phone they share one row under the search */
+.dr-bar .dr-sels{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (max-width:600px){.dr-bar .dr-sels{display:flex;flex:1 1 100%;flex-wrap:nowrap;min-width:0}
+  .dr-bar .dr-sels .stsel{display:contents}
+  .dr-bar .dr-sels select{flex:1 1 0;min-width:0;width:auto!important;font-size:12.5px!important}}
