@@ -3229,6 +3229,8 @@
     t.status = "accepted"; t.done = now;
     log(L, now, { type: "trade", team: t.from, other: t.to, adds: t.get, drops: t.give, trade: t.id, faab: (t.faabGive || t.faabGet) ? [t.faabGive || 0, t.faabGet || 0] : null,
       picks: (t.pickGive || []).length || (t.pickGet || []).length ? [t.pickGet || [], t.pickGive || []] : null });
+    // the players cut to make roster room for the trade show up in the feed like any other drop
+    for (const [team, ids] of [[t.from, t.dropsFrom], [t.to, t.dropsTo]]) for (const id of ids || []) log(L, now, { type: "drop", team, adds: [], drops: [id], trade: t.id });
     refresh(L, ctx);
     return { ok: true };
   }

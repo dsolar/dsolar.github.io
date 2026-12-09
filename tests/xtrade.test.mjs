@@ -51,7 +51,10 @@ test('a full roster needs a drop on the side that takes a player and gives none;
   const t = nba.L.trades.find((x) => x.xs === 7);
   assert.equal(t.status, 'accepted', 'no veto window, even in a league that votes on trades');
   assert.equal(nba.ctx.own[a], nba.to, 'the league as loaded is up to date');
+  const cut = nba.L.tx.find((x) => x.type === 'drop' && x.trade === t.id);
+  assert.ok(cut && cut.team === nba.to && cut.drops[0] === dropA, 'the roster-room cut is in the transaction log');
   assert.equal(X.apply(nfl, legB, T0 + 2000, 7, '').ok, true);
+  assert.ok(nfl.L.tx.some((x) => x.type === 'drop' && x.team === nfl.from && x.drops[0] === dropB), 'on the other side too');
   assert.ok(nfl.L.rosters[nfl.from].includes(b) && !nfl.L.rosters[nfl.from].includes(dropB));
 });
 
