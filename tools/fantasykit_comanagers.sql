@@ -128,7 +128,8 @@ begin
   return jsonb_build_object('ok', true, 'version', l.version + 1);
 end $function$;
 
--- a manager leaving hands the team to his co-manager; the commissioner freeing a team clears every seat on it
+-- a manager leaving hands the team to his co-manager; the commissioner freeing a team clears every seat on it.
+-- The commissioner can give up their own team too (commissioner only: their powers come from fk_leagues.commish).
 CREATE OR REPLACE FUNCTION public.fk_leave(p_id text, p_team integer)
  RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
 AS $function$
@@ -139,7 +140,6 @@ begin
   select * into s from fk_seats where league = p_id and team = p_team and not co;
   if not found then return jsonb_build_object('error', 'Nobody has that team.'); end if;
   if s.user_id <> auth.uid() and l.commish <> auth.uid() then return jsonb_build_object('error', 'Only that manager or the commissioner can do that.'); end if;
-  if s.user_id = l.commish then return jsonb_build_object('error', 'The commissioner keeps a team.'); end if;
   if s.user_id = auth.uid() then delete from fk_seats where league = p_id and user_id = s.user_id;
   else delete from fk_seats where league = p_id and team = p_team; delete from fk_co_invites where league = p_id and team = p_team; end if;
   update fk_leagues set draft = fk_stamp(p_id, draft), league = fk_stamp(p_id, league), version = version + 1, updated_at = now() where id = p_id;

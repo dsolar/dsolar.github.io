@@ -1011,7 +1011,7 @@
   function inviteUrl() { return info.slug ? `${location.origin}/fantasy/${info.slug}/join/${encodeURIComponent(info.invite || "")}` : `${location.origin}/fantasy/leagues/?join=${encodeURIComponent(id)}&code=${encodeURIComponent(info.invite || "")}`; }
   function seatList() {
     const doc = L || D;
-    return `<ul class="seatl" id="lv-seats">${doc.teams.map((t, i) => `<li>${U.teamAv(t, "sm")}<span class="grow"><b>${esc(t.name)}</b><small>${info.seats[i] != null ? esc(info.seats[i]) : L || (D && D.phase !== "setup") ? "Open: a bot runs it until someone joins" : "Open: a bot drafts it if no one joins"}</small></span>${info.commish && info.seats[i] != null && i !== 0 && i !== info.me ? `<button type="button" class="btn sm ghost" data-free="${i}">Free this team</button>` : ""}${info.commish && info.seats[i] == null && !L && D && D.phase === "setup" && doc.teams.length > 2 ? `<button type="button" class="btn sm ghost" data-lv="rmteam" data-team="${i}" title="The league drops to ${doc.teams.length - 1} teams">Remove team</button>` : ""}</li>`).join("")}</ul>`;
+    return `<ul class="seatl" id="lv-seats">${doc.teams.map((t, i) => `<li>${U.teamAv(t, "sm")}<span class="grow"><b>${esc(t.name)}</b><small>${info.seats[i] != null ? esc(info.seats[i]) : L || (D && D.phase !== "setup") ? "Open: a bot runs it until someone joins" : "Open: a bot drafts it if no one joins"}</small></span>${info.commish && info.seats[i] != null && i !== info.me ? `<button type="button" class="btn sm ghost" data-free="${i}">Free this team</button>` : ""}${info.commish && i === info.me && !info.co ? `<button type="button" class="btn sm ghost" data-free="${i}" title="You stay commissioner">Give up my team</button>` : ""}${info.commish && info.seats[i] == null && !L && D && D.phase === "setup" && doc.teams.length > 2 ? `<button type="button" class="btn sm ghost" data-lv="rmteam" data-team="${i}" title="The league drops to ${doc.teams.length - 1} teams">Remove team</button>` : ""}</li>`).join("")}</ul>`;
   }
   const openSeats = () => { const doc = L || D; return doc ? doc.teams.filter((t, i) => info.seats[i] == null).length : 0; };
   const inviteMsg = () => { const n = openSeats(); return `Join ${info.name}, my ${S[info.sport].name.toLowerCase()} league on Draft Lab.${n ? ` ${n} team${n > 1 ? "s" : ""} left.` : ""} ${inviteUrl()}`; };
@@ -1150,9 +1150,9 @@
       else if (b.dataset.free != null) {
         const t = Number(b.dataset.free);
         dlg.close();
-        U.confirm(`Free ${teamName(t)}?`, `${esc(info.seats[t])} ${String(info.seats[t]).includes(" & ") ? "lose" : "loses"} the team, and a bot runs it until someone else claims it with the invite link.`, "Free the team", async () => {
+        (t === info.me ? (q, b, ok, fn) => U.confirm("Give up your team?", `You stay commissioner with every commissioner tool, but ${esc(teamName(t))} opens up for someone else to claim with the invite link${L ? ", and a bot runs it until then" : ", and a bot drafts it if no one does"}.`, "Give up my team", fn) : U.confirm)(`Free ${teamName(t)}?`, `${esc(info.seats[t])} ${String(info.seats[t]).includes(" & ") ? "lose" : "loses"} the team, and a bot runs it until someone else claims it with the invite link.`, "Free the team", async () => {
           const r = await C.rpc("fk_leave", { p_id: id, p_team: t }).catch((err) => ({ error: err.message }));
-          if (r.error) U.toast(r.error, true); else { U.toast("Done. The team is open."); version = -1; pull(); }
+          if (r.error) U.toast(r.error, true); else { U.toast(t === info.me ? "Done. You're commissioner only now, and the team is open." : "Done. The team is open."); version = -1; pull(); }
         });
       }
     };
@@ -1936,9 +1936,9 @@
     const trNote = openTr ? ` ${openTr === 1 ? "One trade is" : `${openTr} trades are`} still open (waiting for an answer or in league review) and will be dropped: let ${openTr === 1 ? "it" : "them"} finish first if ${openTr === 1 ? "it moves" : "they move"} draft picks.` : "";
     if (lv && lv.dataset.live === "new-season") U.confirm(midSeason() ? "Start the redraft?" : "Start next season?", (midSeason() ? "The first half goes into the league's history, and the league opens a new draft room for the second half. You can't undo it." : "This season goes into the league's history, and the league opens a new draft room. You can't undo it.") + trNote, midSeason() ? "Start the redraft" : "Start next season", newSeason);
     const fr = e.target.closest("#app [data-free]");
-    if (fr) { const t = Number(fr.dataset.free); U.confirm(`Free ${teamName(t)}?`, `${esc(info.seats[t])} ${String(info.seats[t]).includes(" & ") ? "lose" : "loses"} the team, and a bot runs it until someone else claims it with the invite link.`, "Free the team", async () => {
+    if (fr) { const t = Number(fr.dataset.free); (t === info.me ? (q, b, ok, fn) => U.confirm("Give up your team?", `You stay commissioner with every commissioner tool, but ${esc(teamName(t))} opens up for someone else to claim with the invite link${L ? ", and a bot runs it until then" : ", and a bot drafts it if no one does"}.`, "Give up my team", fn) : U.confirm)(`Free ${teamName(t)}?`, `${esc(info.seats[t])} ${String(info.seats[t]).includes(" & ") ? "lose" : "loses"} the team, and a bot runs it until someone else claims it with the invite link.`, "Free the team", async () => {
       const r = await C.rpc("fk_leave", { p_id: id, p_team: t }).catch((err) => ({ error: err.message }));
-      if (r.error) U.toast(r.error, true); else { U.toast("Done. The team is open."); version = -1; pull(); }
+      if (r.error) U.toast(r.error, true); else { U.toast(t === info.me ? "Done. You're commissioner only now, and the team is open." : "Done. The team is open."); version = -1; pull(); }
     }); }
   });
 

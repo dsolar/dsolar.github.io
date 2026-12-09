@@ -212,7 +212,6 @@ begin
   select * into s from fk_seats where league = p_id and team = p_team;
   if not found then return jsonb_build_object('error', 'Nobody has that team.'); end if;
   if s.user_id <> auth.uid() and l.commish <> auth.uid() then return jsonb_build_object('error', 'Only that manager or the commissioner can do that.'); end if;
-  if s.user_id = l.commish then return jsonb_build_object('error', 'The commissioner keeps a team.'); end if;
   delete from fk_seats where league = p_id and team = p_team;
   update fk_leagues set draft = fk_stamp(p_id, draft), league = fk_stamp(p_id, league), version = version + 1, updated_at = now() where id = p_id;
   return jsonb_build_object('ok', true, 'version', l.version + 1);
