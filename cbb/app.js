@@ -945,7 +945,14 @@ async function loadPlayers() {
   try {
     const r = await fetch("data/" + (D.playersFile || "players.json"), { cache: "no-store" });
     if (!r.ok) throw Error("players");
-    const body = await r.json();
+    const body = await r.json(), dft = body.defaults || {};
+    // players.json writes the fields nearly every player shares once, under "defaults" (tools/cbb_lite.py): put them back
+    for (const p of body.players || []) {
+      if (p.updated == null) p.updated = body.updated;
+      for (const k of ["source", "statsSource"]) { if (p[k] == null && dft[k]) p[k] = dft[k]; else if (p[k] === "") delete p[k]; }
+      if (p.head == null && dft.head) p.head = dft.head.replace("{id}", p.id);
+      else if (p.head === "") delete p.head;
+    }
     D.players = body.players || []; playersReady = true;
     index();
     if (window.Search) Search.refresh();
