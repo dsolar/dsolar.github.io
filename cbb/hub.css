@@ -80,3 +80,7 @@ table.st .star[aria-pressed="true"]{color:#d4a514}
 .rk-chart .hv rect{fill:transparent}
 .rk-chart .hv line{stroke:var(--faint);stroke-width:1;stroke-dasharray:2 3;opacity:0}
 .rk-chart .hv:hover line{opacity:1}
+/* Scores & Schedule: previous day, the date, next day and Today sit together */
+.daynav{display:flex;gap:6px;align-items:end}
+.daynav .btn{min-width:36px}
+.daynav input[type="date"]{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);text-transform:none;letter-spacing:0}

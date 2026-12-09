@@ -102,7 +102,7 @@ function outLast(t) { const a = AVAIL && AVAIL.teams && AVAIL.teams[t.id]; retur
 // the share of his team's games he has played: the ratings already price in the ones he missed
 function playedShare(p) { if (!p) return 1; const ros = rosters[p.teamId] || [], tg = Math.max(1, ...ros.map((q) => stat(q, "gp") || 0)); return Math.min(1, (stat(p, "gp") || 0) / tg); }
 function availRow(g, h, a) {
-  if (g.state !== "pre") return "";
+  if (g.state !== "pre" || g.far) return "";
   const bits = [h, a].map((t) => { const all = outLast(t), lv = M.teamLoss(rosters[t.id] || [], all.map((x) => x.p.id)).per, o = all.filter((x) => (lv[x.p.id] || 0) * playedShare(x.p) >= 0.5); return o.length ? esc(t.abbr || t.short) + ": " + o.map((x) => esc(x.n.split(" ").slice(-1)[0]) + " <small>−" + f1(lv[x.p.id] * playedShare(x.p)) + "</small>").join(", ") : ""; }).filter(Boolean);
   return bits.length ? '<div class="bets avail" title="Rotation players who missed their team\'s last game (ESPN box score), with each one\'s rough worth in points. The hub\'s line does not assume they sit; set them in the spread machine.">Missed last game · ' + bits.join(" · ") + "</div>" : "";
 }
@@ -156,7 +156,8 @@ function valueBoard() {
 
 function gameCard(g) {
   const h = byId[g.home], a = byId[g.away], l = lineFor(g), logged = loggedLine(g), w = watchIndex(g, l);
-  const shown = g.state === "pre" ? l : (logged || l), live = g.state === "in", fin_ = g.state === "post";
+  // a final shows the line the hub logged before tipoff; one it never logged (before Nov 16) gets none, not a hindsight line
+  const shown = g.state === "pre" ? l : (logged || (g.far && g.state === "post" ? null : l)), live = g.state === "in", fin_ = g.state === "post";
   const side = (t, isHome, score) => {
     const p = shown ? (isHome ? shown.homeProb : 1 - shown.homeProb) : null, fav = shown && (isHome ? shown.spread > 0 : shown.spread < 0);
     const won = fin_ && fin(g.homeScore) && (isHome ? g.homeScore > g.awayScore : g.awayScore > g.homeScore);
@@ -168,7 +169,7 @@ function gameCard(g) {
   if (upsetAlert(l, g)) tag = '<span class="pill warn">Upset alert</span>';
   else if (w >= 70 && g.state !== "post") tag = '<span class="pill new">Must watch</span>';
   if (fin_ && logged && logged.final) tag = logged.correct ? '<span class="pill up">Hub ✓</span>' : logged.upset ? '<span class="pill fill">Upset</span>' : '<span class="pill">Hub ✗</span>';
-  const foot = shown ? "<span><b>" + favLine(shown, h, a) + "</b></span><span>O/U <b>" + half(shown.total) + "</b></span>" : "<span class=\"note\">No line: a team lacks ratings</span>";
+  const foot = shown ? "<span><b>" + favLine(shown, h, a) + "</b></span><span>O/U <b>" + half(shown.total) + "</b></span>" : fin_ && l ? '<span class="note">Before the hub logged lines</span>' : "<span class=\"note\">No line: a team lacks ratings</span>";
   // one tag at most: the hub's call on a final, then an upset alert, a value signal, must watch, then the other signals
   const vp = valuePills(g, l, h, a).match(/<span class="pill[^"]*"[^>]*>.*?<\/span>/g) || [];
   const one = fin_ && tag ? tag : /warn/.test(tag) ? tag : vp.find((x) => / val/.test(x)) || tag || vp[0] || "";
@@ -184,11 +185,27 @@ function tiles4(items) { return tiles(items); }
 // a few numbers read across one line, not a row of boxes
 function tiles(items) { return '<p class="statline">' + items.map(([v, l]) => "<span><b>" + v + "</b> " + l + "</span>").join("") + "</p>"; }
 
+// Scores & Schedule: any date of the season. The snapshot (hub.json) carries about ten days around today in full (TV,
+// live detail); every other date comes from data/schedule.json, the whole season in a slimmer form, loaded on demand.
+const snapDays = () => new Set(D.games.map(g => g.day));
+function gamesOn(day) {
+  if (snapDays().has(day)) return D.games.filter(g => g.day === day);
+  if (!SCHED) { ensureSched(); return null; }
+  return SCHED.games.filter(g => g.day === day).map(g => ({ id: g.id, day: g.day, at: g.at, home: g.home, away: g.away, neutral: !!g.neutral,
+    state: g.state, homeScore: g.hs, awayScore: g.as, detail: g.state === "post" ? "Final" : g.state === "off" ? "Postponed" : "", far: true }));
+}
+function gameDays() { return [...new Set([dayNY(), ...D.games.map(g => g.day), ...(SCHED ? SCHED.games.map(g => g.day) : [])])].sort(); }
 function today(q) {
-  const day = q.get("day") || dayNY(), followOnly = q.get("follow") === "1", sort = q.get("sort") || "watch";
-  const days = [...new Set([dayNY(), ...D.games.map(g => g.day)])].filter(d => d >= dayNY(new Date(Date.now() - 3 * 864e5))).sort().slice(0, 12);
-  let games = D.games.filter(g => g.day === day && byId[g.home] && byId[g.away]);
+  const day = q.get("day") || dayNY(), followOnly = q.get("follow") === "1", sort = q.get("sort") || "watch", conf = q.get("conf") || "";
+  const days = gameDays(), at = days.indexOf(day), prev = at > 0 ? days[at - 1] : days.filter(d => d < day).pop(), next = at >= 0 ? days[at + 1] : days.find(d => d > day);
+  if (!SCHED) ensureSched();
+  const all = gamesOn(day);
+  if (!all) return '<h2 class="sec">Scores &amp; Schedule</h2><p class="loading">Loading the season schedule…</p>';
+  let games = all.filter(g => byId[g.home] && byId[g.away]);
   if (followOnly) games = games.filter(g => faves.has(g.home) || faves.has(g.away));
+  if (conf) games = games.filter(g => byId[g.home].conference === conf || byId[g.away].conference === conf);
+  const confs = [...new Set(D.teams.filter(t => t.conference && !t.fcs).map(t => t.conference))].sort();
+  const near = snapDays().has(day), dayRec = games.map(g => g.state === "post" && loggedLine(g)).filter(l => l && l.final);
   const w = new Map(games.map(g => [g.id, watchIndex(g, lineFor(g))]));
   const order = { in: 0, pre: 1, post: 2, off: 3 };
   games.sort(sort === "time" ? (x, y) => (x.at || "").localeCompare(y.at || "") : sort === "close" ? (x, y) => { const a = lineFor(x), b = lineFor(y); return (a ? Math.abs(a.spread) : 99) - (b ? Math.abs(b.spread) : 99); } : (x, y) => order[x.state] - order[y.state] || w.get(y.id) - w.get(x.id));
@@ -202,12 +219,15 @@ function today(q) {
   const vs = tid => { const g = gameOf(tid); if (!g) return ""; const o = byId[g.home === tid ? g.away : g.home]; return (g.home === tid ? "vs " : "at ") + esc(o.short); };
   return '<h2 class="sec">' + (day === dayNY() ? "Tonight's games" : "Games · " + dLabel(day, { weekday: "short" })) + "</h2>" +
     '<p class="lede">Every Division I game with the hub\'s line, win probability and total from adjusted efficiency and pace. Games are sorted by watchability: team quality, how close the line is, pace, and NBA prospects or Naismith candidates on the floor.</p>' +
-    tiles([[games.length, "Games"], [ranked, "With a top-25 team"], [alerts, "Upset alerts"], [lines.length ? half(lines.reduce((s, l) => s + Math.abs(l.spread), 0) / lines.length) : "—", "Avg spread"], [r && r.games ? r.right + "-" + (r.games - r.right) : "New", "Hub record"]]) +
-    '<div class="controls"><label>Day<select data-param="day">' + days.map(d => '<option value="' + d + '"' + (d === day ? " selected" : "") + ">" + dLabel(d, { weekday: "short" }) + (d === dayNY() ? " · Today" : "") + "</option>").join("") + "</select></label>" +
+    tiles([[games.length, "Games"], [ranked, "With a top-25 team"], [alerts, "Upset alerts"], [lines.length ? half(lines.reduce((s, l) => s + Math.abs(l.spread), 0) / lines.length) : "—", "Avg spread"], dayRec.length ? [dayRec.filter(l => l.correct).length + "-" + dayRec.filter(l => !l.correct).length, "Hub that day"] : [r && r.games ? r.right + "-" + (r.games - r.right) : "New", "Hub record"]]) +
+    '<div class="controls"><div class="daynav">' + (prev ? '<button class="btn" type="button" data-day="' + prev + '" aria-label="Previous day with games">‹</button>' : "") +
+    '<label>Day<input type="date" data-param="day" value="' + day + '" min="' + days[0] + '" max="' + days[days.length - 1] + '"></label>' +
+    (next ? '<button class="btn" type="button" data-day="' + next + '" aria-label="Next day with games">›</button>' : "") + (day !== dayNY() ? '<button class="btn" type="button" data-day="' + dayNY() + '">Today</button>' : "") + "</div>" +
+    '<label>Conference<select data-param="conf"><option value="">All</option>' + confs.map(c => "<option" + (c === conf ? " selected" : "") + ">" + esc(c) + "</option>").join("") + "</select></label>" +
     '<label>Sort<select data-param="sort"><option value="watch"' + (sort === "watch" ? " selected" : "") + '>Watchability</option><option value="time"' + (sort === "time" ? " selected" : "") + '>Tip time</option><option value="close"' + (sort === "close" ? " selected" : "") + ">Closest line</option></select></label>" +
     '<label class="switch"><input type="checkbox" data-param="follow" value="1"' + (followOnly ? " checked" : "") + "> <span>Teams I follow</span></label>" +
-    '<button class="btn" type="button" data-refresh>Refresh scores ↻</button><span class="note" id="stamp">' + (liveStamp ? "Scores checked " + dLabel(liveStamp, { hour: "numeric", minute: "2-digit" }) : "Snapshot " + dLabel(D.sources.games && D.sources.games.updated, { hour: "numeric", minute: "2-digit" })) + "</span></div>" +
-    (games.length ? '<div class="games">' + games.map(gameCard).join("") + "</div>" : '<p class="callout">' + (followOnly ? 'None of the teams you follow play this day. Follow teams with ☆ on the <a href="#/teams">Teams</a> tab.' : "No Division I games in this snapshot for that day.") + "</p>") +
+    (near ? '<button class="btn" type="button" data-refresh>Refresh scores ↻</button><span class="note" id="stamp">' + (liveStamp ? "Scores checked " + dLabel(liveStamp, { hour: "numeric", minute: "2-digit" }) : "Snapshot " + dLabel(D.sources.games && D.sources.games.updated, { hour: "numeric", minute: "2-digit" })) + "</span>" : "") + "</div>" +
+    (games.length ? '<div class="games">' + games.map(gameCard).join("") + "</div>" : '<p class="callout">' + (followOnly ? 'None of the teams you follow play this day. Follow teams with ☆ on the <a href="#/teams">Teams</a> tab.' : conf ? "No " + esc(conf) + " games this day." : "No Division I games this day.") + "</p>") +
     valueBoard() +
     (BET && BET.games ? '<p class="note">Bets: share of bets (tickets) across the books <a href="https://www.actionnetwork.com" target="_blank" rel="noopener">Action Network</a> tracks, with the bet count. Kalshi: the price on each team\'s wins market at <a href="https://kalshi.com" target="_blank" rel="noopener">Kalshi</a>, in cents on the dollar, shown once 500+ contracts have traded. Both freeze at tipoff.</p>' : "") +
     '<div class="two" style="margin-top:16px">' +
@@ -482,7 +502,7 @@ function naismith() {
 let SCHED = null, schedLoading = null;
 function ensureSched() {
   if (SCHED || schedLoading) return;
-  schedLoading = fetch("data/schedule.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(x => { SCHED = x && x.games ? x : { games: [] }; if (["team", "bubble"].includes(route().page)) render(); }).catch(() => { SCHED = { games: [] }; });
+  schedLoading = fetch("data/schedule.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(x => { SCHED = x && x.games ? x : { games: [] }; if (["team", "bubble", "today"].includes(route().page)) render(); }).catch(() => { SCHED = { games: [] }; if (route().page === "today") render(); });
 }
 // last season's per-game lines (tools/cbb_build.py), for the player card's Stats tab: loaded the first time a card opens
 let PREV = null, prevLoading = null;
@@ -981,10 +1001,12 @@ async function refreshLive(manual) {
 /* ---------- events ---------- */
 let typing = null;
 view.addEventListener("input", e => { const el = e.target; if (el.matches('input[type="search"][data-param]')) { clearTimeout(typing); typing = setTimeout(() => { setParams({ [el.dataset.param]: el.value.trim(), all: null, n: null }); const again = view.querySelector('input[data-param="' + el.dataset.param + '"]'); if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); } }, 220); } });
+view.addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) setParams({ day: b.dataset.day === dayNY() ? null : b.dataset.day }); });
 view.addEventListener("change", e => {
   const el = e.target;
   if (el.matches("select[data-param]")) setParams({ [el.dataset.param]: el.value, n: null });
   else if (el.matches('input[type="checkbox"][data-param]')) setParams({ [el.dataset.param]: el.checked ? "1" : null });
+  else if (el.matches('input[type="date"][data-param]') && el.value) setParams({ [el.dataset.param]: el.value === dayNY() ? null : el.value });
   else if (el.matches('input[type="checkbox"][data-out]')) { const ids = [...view.querySelectorAll('input[data-out]:checked')].map((x) => x.dataset.out); setParams({ out: ids.length ? ids.join(",") : "none" }); }
   else if (el.matches("select[data-vs]") && el.value) go("matchup", { a: el.dataset.vs, b: el.value, site: "a" });
 });
