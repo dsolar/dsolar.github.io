@@ -33,7 +33,10 @@ const configs = [
   ["nfl", "auction", { contracts: { max: 3 } }],
   ["nfl", "auction", { contracts: { max: 5 }, keepAuction: { raise: 3, pct: 10 } }],
   ["nba", "auction", { contracts: { max: 4 }, keepAuction: { raise: 2 } }],
+  ["nfl", "snake", { dynasty: { rounds: 3 }, taxi: 2 }],
 ];
+// after season 2, every league adds teams in an expansion draft (EXP=0 to skip)
+const EXP = process.env.EXP !== "0";
 let runs = 0;
 for (const [key, type, rules] of configs) for (let seed = 1; seed <= SEEDS; seed++) {
   const tag = `${key}/${type}/${JSON.stringify(rules)}/s${seed}`;
@@ -55,7 +58,14 @@ for (const [key, type, rules] of configs) for (let seed = 1; seed <= SEEDS; seed
         const lim = prev.L.settings.keepers;
         for (const [tm, c] of Object.entries(per)) if (c > lim) bad.push(`${tag} y${yr}: team ${tm} kept ${c}, limit ${lim}`);
         if (new Set(kept.map((k) => k.pid)).size !== kept.length) bad.push(`${tag} y${yr}: a player kept twice`);
-        for (const k of kept) if (!prev.L.rosters[k.team].includes(k.pid)) bad.push(`${tag} y${yr}: ${k.pid} kept by team ${k.team} that didn't have him`);
+        const xp = prev.exp ? new Map(prev.exp.picks.map((x) => [x.pid, x])) : new Map(), nOld = prev.L.teams.length;
+        for (const k of kept) {
+          if (k.team >= nOld) { const x = xp.get(k.pid); if (!x || nOld + x.team !== k.team) bad.push(`${tag} y${yr}: new team ${k.team} keeps ${k.pid} it never took`); continue; }
+          if (!prev.L.rosters[k.team].includes(k.pid)) bad.push(`${tag} y${yr}: ${k.pid} kept by team ${k.team} that didn't have him`);
+          if (xp.has(k.pid)) bad.push(`${tag} y${yr}: ${k.pid} kept by his old team after the expansion draft took him`);
+        }
+        if (prev.exp && D.teams.length !== nOld + prev.exp.n) bad.push(`${tag} y${yr}: ${D.teams.length} teams after adding ${prev.exp.n} to ${nOld}`);
+        if (D.carry) { const all = D.carry.flat(); if (new Set(all).size !== all.length) bad.push(`${tag} y${yr}: a player on two rosters after the expansion`); for (const x of xp.values()) if (!D.carry[nOld + x.team].includes(x.pid)) bad.push(`${tag} y${yr}: ${x.pid} missing from his new team`); }
         if (type === "auction") {
           D.teams.forEach((tm, i) => { if (tm.budget < 0) bad.push(`${tag} y${yr}: team ${i} starts the auction at $${tm.budget}`); });
           D.teams.forEach((tm, i) => { const spots = D.lineup.length + D.bench - (per[i] || 0); if (spots > 0 && tm.budget < spots * D.auction.minBid) bad.push(`${tag} y${yr}: team ${i} has $${tm.budget} for ${spots} open spots`); });
@@ -85,6 +95,21 @@ for (const [key, type, rules] of configs) for (let seed = 1; seed <= SEEDS; seed
       if (!(L.week > G.totalWeeks(L))) { bad.push(`${tag} y${yr}: season unfinished`); break; }
       t = L.start + (G.totalWeeks(L) + 2) * WEEK;
       prev = { L, ctx: lctx };
+      if (EXP && yr === 2 && L.teams.length <= 16) {
+        const k = 1 + (seed % 2), spots = (L.settings.lineup || []).length + (L.settings.bench || 0), cap = L.settings.dynasty ? 4 : Math.min(2, L.settings.keepers);
+        const r = Z.expansionSetup(L, { teams: Array.from({ length: k }, (_, i) => ({ name: `Expansion ${seed}-${i}` })), take: cap, protect: Math.min(spots - 2, L.settings.dynasty ? 8 : 4), lose: 1 + (seed % 2) });
+        if (!r.ok) bad.push(`${tag} y${yr}: expansion setup failed: ${r.why}`);
+        else {
+          const run = Z.expansionRun(L, lctx, seed * 31, t);
+          if (!run.ok) bad.push(`${tag} y${yr}: expansion run failed: ${run.why}`);
+          else {
+            const lost = {}; for (const x of run.picks) lost[x.from] = (lost[x.from] || 0) + 1;
+            if (Object.values(lost).some((c) => c > L.expansion.lose)) bad.push(`${tag} y${yr}: a team lost more than ${L.expansion.lose}`);
+            for (const tm of L.teams) { const prot = new Set(Z.expansionProtected(L, lctx, tm.id)); if (run.picks.some((x) => prot.has(x.pid))) bad.push(`${tag} y${yr}: a protected player was taken`); }
+            prev.exp = { n: k, picks: run.picks };
+          }
+        }
+      }
       if (yr < SEASONS) D = Z.nextDraft(L, lctx, w.sport, null, { now: t, seed: (seed * 7 + yr) / 100 });
     }
     runs++;

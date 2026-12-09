@@ -456,7 +456,7 @@
         clubLink() + `<a href="/fantasy/leagues/">My leagues<small>Start or join a league</small></a><a href="/fantasy/">Draft Lab<small>Mock drafts and rankings</small></a>`),
       right: () => `${info.invite && openSeats() ? `<button class="btn sm" data-live="invite">Invite</button>` : ""}<button class="btn sm ghost" data-live="league">League</button>`,
       get commishTools() { return info.commish ? commishTools : null; },
-      notice: () => clubNote() + guestNote() + duesNote() + alertNote() + startNote() + keeperNote(),
+      notice: () => clubNote() + guestNote() + duesNote() + alertNote() + startNote() + keeperNote() + expansionNote(),
       get dues() { return info.dues !== undefined && (duesOn() || info.commish) ? duesBody : null; },
       // the commissioner's manager emails (fk_contacts), loaded the first time the Managers page asks
       contacts: () => (info.commish && C.user() ? contactsApi() : null),
@@ -1348,7 +1348,97 @@
     U.toast("Next season's draft rooms are open in both tiers.");
     pull();
   }
-  function nextSeasonCard() {
+  /* ---------- the expansion draft (season.js expansion*): keeper and dynasty leagues add teams between seasons ---------- */
+  const expE = () => (L && L.expansion) || null;
+  const expTeamName = (k) => { const E = expE(); return E && E.teams[k] ? E.teams[k].name : "New team"; };
+  // every manager: protect your players while it's open, then see what you lost
+  function expansionNote() {
+    const E = expE();
+    if (!seasonOver() || !E || info.me == null) return "";
+    if (E.result) {
+      const lost = E.result.picks.filter((x) => x.from === info.me), ctx = lctx();
+      return `<div class="wrap" style="padding-top:12px"><div class="banner"><b>The expansion draft is done.</b> <span class="muted">${lost.length ? `You lost ${lost.map((x) => esc((ctx.byId[x.pid] || {}).n || x.pid)).join(" and ")}.` : "You didn't lose anyone."}</span> <button class="btn sm" data-live="exp-results">See every pick</button></div></div>`;
+    }
+    const mine = E.protects && E.protects[info.me];
+    return `<div class="wrap" style="padding-top:12px"><div class="banner go"><b>The league is adding ${E.teams.length === 1 ? `a team, ${esc(E.teams[0].name)}` : `${E.teams.length} teams`}.</b> <span class="muted">Protect up to ${E.protect} player${E.protect === 1 ? "" : "s"}. Each team can lose up to ${E.lose}.${mine ? ` You've protected ${mine.length}.` : " Until you pick, your most valuable players are protected."}</span> <button class="btn sm go" data-live="exp-protect">${mine ? "Change protections" : "Protect players"}</button></div></div>`;
+  }
+  // the commissioner's card on the Season page
+  function expansionCard() {
+    if (!seasonOver() || !info.commish || midSeason()) return "";
+    const why = Z.expansionWhyNot(L), E = expE();
+    if (!E) return why ? "" : `<div class="card"><div class="mod-h"><h2>Expansion draft</h2></div><div class="bd stack"><p class="small" style="margin:0">Add up to ${Z.EXP_MAX} teams before next season. Every team protects a set number of players, the new teams take theirs from the rest, and they pick first in next season's draft.</p><div><button class="btn" data-live="exp-setup">Add teams</button></div></div></div>`;
+    const names = E.teams.map((t) => `<b>${esc(t.name)}</b>`).join(", ");
+    const rules = `${E.teams.length === 1 ? "The new team takes" : "Each new team takes"} ${E.take}, every team protects up to ${E.protect} and can lose up to ${E.lose}.`;
+    if (E.result) {
+      return `<div class="card"><div class="mod-h"><h2>Expansion draft</h2><span class="grow"></span><button type="button" class="btn sm ghost" data-live="exp-undo">Undo it</button></div><div class="bd stack">
+        <p class="small" style="margin:0">Ran ${esc(U.ago(E.result.at, now()).replace(/^J/, "j"))}: ${names} ${E.teams.length > 1 ? "join" : "joins"} next season and ${E.teams.length > 1 ? "pick" : "picks"} first. ${rules}</p>${expansionResults()}</div></div>`;
+    }
+    const inN = L.teams.filter((t) => E.protects && E.protects[t.id]).length;
+    return `<div class="card"><div class="mod-h"><h2>Expansion draft</h2><span class="grow"></span><button type="button" class="btn sm ghost" data-live="exp-setup">Change</button></div><div class="bd stack">
+      <p class="small" style="margin:0">Adding ${names}. ${rules}</p>
+      <p class="small" style="margin:0"><b>Protections: ${inN} of ${L.teams.length} teams in.</b> A team that hasn't picked protects its most valuable players. You can set any team's.</p>
+      <div class="acts"><select class="exp-who" aria-label="Team to protect for">${L.teams.map((t) => `<option value="${t.id}">${esc(t.name)}${E.protects && E.protects[t.id] ? " (in)" : ""}</option>`).join("")}</select><button type="button" class="btn sm" data-live="exp-protect-for">Set protections</button><span class="grow"></span><button class="btn go" data-live="exp-run">Run the expansion draft</button></div></div></div>`;
+  }
+  function expansionResults() {
+    const E = expE(), ctx = lctx();
+    if (!E || !E.result) return "";
+    return `<div class="g2">${E.result.order.map((k) => `<div><h3 class="small" style="margin:0 0 4px">${esc(E.teams[k].name)}</h3><ol class="small" style="margin:0;padding-left:18px">${E.result.picks.filter((x) => x.team === k).map((x) => { const p = ctx.byId[x.pid] || {}; return `<li><b>${esc(p.n || x.pid)}</b> <span class="ps">${esc(S.positions(p)[0] || "")}, from ${esc(L.teams[x.from].name)}</span></li>`; }).join("")}</ol></div>`).join("")}</div>`;
+  }
+  function expansionSetupDialog() {
+    const E = expE(), spots = (L.settings.lineup || []).length + (L.settings.bench || 0), cap = L.settings.dynasty ? spots : L.settings.keepers;
+    const cur = E || { teams: [{ name: "" }], take: Math.min(cap, L.settings.dynasty ? 5 : cap), protect: Math.min(spots, L.settings.dynasty ? Math.round(spots / 2) : cap * 2), lose: 1 };
+    const opts = (lo, hi, v) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map((x) => `<option value="${x}"${x === v ? " selected" : ""}>${x}</option>`).join("");
+    const maxNew = Math.min(Z.EXP_MAX, 20 - L.teams.length);
+    U.dialog(`<h3>${E ? "Change the expansion draft" : "Add teams"}</h3><form class="stack exp-f">
+      <label class="cm-l"><span>New teams</span><select name="n">${opts(1, maxNew, cur.teams.length)}</select></label>
+      <div class="exp-names stack" style="gap:6px">${Array.from({ length: maxNew }, (_, i) => `<label class="cm-l exp-nm" data-i="${i}"${i < cur.teams.length ? "" : ' style="display:none"'}><span>Team ${i + 1} name</span><input name="t${i}" maxlength="28" value="${esc((cur.teams[i] || {}).name || "")}" placeholder="Expansion team ${i + 1}"></label>`).join("")}</div>
+      <div class="g3"><label class="cm-l"><span>Each new team takes</span><select name="take">${opts(1, cap, cur.take)}</select></label>
+        <label class="cm-l"><span>Every team protects</span><select name="protect">${opts(0, spots, cur.protect)}</select></label>
+        <label class="cm-l"><span>A team can lose</span><select name="lose">${opts(1, Math.max(1, cap * maxNew), cur.lose)}</select></label></div>
+      <p class="small muted" style="margin:0">${L.settings.dynasty ? "Anyone can be taken who isn't protected." : `Only players who could be kept are in play, and each new team keeps what it takes at what he'd have cost his old team. A new team takes up to the keeper limit (${cap}).`} New teams pick first in next season's draft. Invite managers for them once next season's draft room is open; until then they draft as bots.</p>
+      <div class="acts">${E ? `<button type="button" class="btn ghost" data-exp-cancel>Cancel the expansion</button><span class="grow"></span>` : ""}<button type="button" class="btn" data-close>Close</button><button class="btn go">${E ? "Save" : "Add them"}</button></div></form>`, (fd) => {
+      const n = +fd.get("n"), teams = Array.from({ length: n }, (_, i) => ({ name: String(fd.get(`t${i}`) || "").trim() || `Expansion team ${i + 1}` }));
+      const r = Z.expansionSetup(L, { teams, take: +fd.get("take"), protect: +fd.get("protect"), lose: +fd.get("lose") });
+      if (!r.ok) { U.toast(r.why, true); return false; }
+      push(); setTimeout(() => app.refresh(), 0);
+      U.toast(E ? "Saved." : `Every manager can protect up to ${+fd.get("protect")} players now.`);
+    });
+    const f = $(".exp-f"); if (!f) return;
+    const sel = f.querySelector("select[name=n]");
+    sel.addEventListener("change", () => f.querySelectorAll(".exp-nm").forEach((el) => (el.style.display = +el.dataset.i >= +sel.value ? "none" : "")));
+    const cx = f.querySelector("[data-exp-cancel]");
+    if (cx) cx.addEventListener("click", () => { Z.expansionCancel(L); push(); app.refresh(); U.dialogClose && U.dialogClose(); const dl = $("#fk-dlg"); if (dl) dl.close(); U.toast("The expansion is canceled."); });
+  }
+  function expansionProtectDialog(teamId = info.me) {
+    const E = expE(); if (!E || E.result) return;
+    const ctx = lctx(), t = L.teams[teamId], cur = new Set(Z.expansionProtected(L, ctx, teamId)), own = E.protects && E.protects[teamId];
+    const pool = L.rosters[teamId].map((pid) => ctx.byId[pid]).filter(Boolean).sort((a, b) => (a.rank || 9999) - (b.rank || 9999));
+    const ok = new Set(L.rosters[teamId].filter((pid) => L.settings.dynasty || !Z.keeperCost(L, pid).no));
+    U.dialog(`<h3>${teamId === info.me ? "Protect your players" : `Protections for ${esc(t.name)}`}</h3>
+      <p class="muted" style="margin:0 0 10px">Protect up to ${E.protect}. ${t.name === (L.teams[info.me] || {}).name ? "You" : esc(t.name)} can lose up to ${E.lose} of the rest.${own ? "" : " These are the most valuable players, protected until a choice is made."}${L.settings.dynasty ? "" : " Players who can't be kept can't be taken either."}</p>
+      <form class="exp-pf"><ul class="seatl kp">${pool.map((p) => `<li class="kp-r${ok.has(p.id) ? "" : " kp-no"}"><label class="check kp-who"><input type="checkbox" name="p" value="${esc(p.id)}"${cur.has(p.id) ? " checked" : ""}${ok.has(p.id) ? "" : " disabled"}><span class="ell"><b>${esc(p.n)}</b><small>${esc(S.positions(p)[0] || "")} ${esc(p.t || "")}${p.rank ? `, #${p.rank}` : ""}</small></span></label></li>`).join("")}</ul>
+      <p class="kp-why" role="status"></p><div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn go">Save</button></div></form>`, (fd) => {
+      const r = Z.expansionProtect(L, teamId, fd.getAll("p"));
+      if (!r.ok) { U.toast(r.why, true); return false; }
+      push(); setTimeout(() => app.refresh(), 0);
+      U.toast(`${teamId === info.me ? "Protected" : `${t.name}: protected`} ${fd.getAll("p").length}.`);
+    }, { wide: true });
+    const f = $(".exp-pf"); if (!f) return;
+    const draw = () => { const n = f.querySelectorAll("input[name=p]:checked").length; $(".kp-why", f).innerHTML = n > E.protect ? `<b class="loss">That's ${n}. Protect up to ${E.protect}.</b>` : `${n} of ${E.protect} protected.`; const go = f.querySelector(".btn.go"); if (go) go.disabled = n > E.protect; };
+    f.addEventListener("change", draw); draw();
+  }
+  function expansionRun() {
+    const E = expE(); if (!E) return;
+    const missing = L.teams.filter((t) => !(E.protects && E.protects[t.id])).length;
+    U.confirm("Run the expansion draft?", `The new teams take ${E.take * E.teams.length} players in a snake order drawn at random.${missing ? ` ${missing} team${missing > 1 ? "s haven't" : " hasn't"} set protections, so ${missing > 1 ? "their" : "its"} most valuable players are protected.` : ""} You can undo it until next season starts.`, "Run it", () => {
+      const r = Z.expansionRun(L, lctx(), Math.floor(Math.random() * 2 ** 31) || 1, now());
+      if (!r.ok) { U.toast(r.why, true); return; }
+      push(); setTimeout(() => app && app.refresh(), 0);
+      U.toast(`Done. ${E.teams.map((t) => t.name).join(" and ")} ${E.teams.length > 1 ? "have" : "has"} ${E.take} player${E.take > 1 ? "s" : ""}${E.teams.length > 1 ? " each" : ""}.`);
+    });
+  }
+  function nextSeasonCard() { return expansionCard() + nextSeasonCard0(); }
+  function nextSeasonCard0() {
     if (!seasonOver()) return "";
     if (pyrOn()) return pyramidNextCard();
     const k = L.settings.keepers || 0;
@@ -1771,6 +1861,12 @@
       C.push.on().then(() => { pushSt = "on"; U.toast("Alerts are on for this device."); }).catch((er) => { U.toast(er.message, true); return C.push.state().then((s2) => { pushSt = s2; }); }).finally(() => { if (app) app.render(); });
     }
     if (lv && lv.dataset.live === "keepers") keeperDialog();
+    if (lv && lv.dataset.live === "exp-setup" && info.commish) expansionSetupDialog();
+    if (lv && lv.dataset.live === "exp-protect") expansionProtectDialog(info.me);
+    if (lv && lv.dataset.live === "exp-protect-for" && info.commish) { const sel = lv.parentNode.querySelector(".exp-who"); expansionProtectDialog(sel ? +sel.value : 0); }
+    if (lv && lv.dataset.live === "exp-run" && info.commish) expansionRun();
+    if (lv && lv.dataset.live === "exp-results") U.dialog(`<h3>The expansion draft</h3>${expansionResults()}<div class="acts"><button type="button" class="btn" data-close>Close</button></div>`);
+    if (lv && lv.dataset.live === "exp-undo" && info.commish) U.confirm("Undo the expansion draft?", "Every player goes back to his old team, and you can run it again.", "Undo it", () => { delete expE().result; push(); setTimeout(() => app && app.refresh(), 0); U.toast("Undone."); });
     if (lv && lv.dataset.live === "open-keepers" && info.commish) keeperOpenDialog();
     if (lv && lv.dataset.live === "keeper-copy" && info.commish) copyKeepers();
     if (lv && lv.dataset.live === "draft-order" && info.commish) orderDialog();

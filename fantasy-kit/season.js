@@ -610,6 +610,119 @@
     return out;
   }
 
+  /* ---------- the expansion draft: keeper and dynasty leagues, between seasons ----------
+     The commissioner adds 1 to 4 teams (L.expansion). Every team protects up to `protect` of its players, can
+     lose at most `lose`, and each new team takes `take` players from what's left, in a snake order drawn at random.
+     A new team's manager can rank the pool (lists); a team without a list (a bot, or a manager who didn't) takes the
+     best left. In a keeper league only players who could be kept are in play, and each new team keeps the players it
+     took at what they'd have cost their old team (take is capped at the keeper limit); in a dynasty, everyone is, and
+     they join the new team's roster. Next season's draft (nextDraft) has the new teams in it, picking first.
+     L.expansion = { teams: [{ name, abbr }], protect, lose, take, protects: { team: [pid] }, lists: { k: [pid] },
+       result: { picks: [{ team: k, pid, from }], order: [k...], at } } */
+  const EXP_MAX = 4;
+  function expansionWhyNot(L) {
+    const s = L.settings || {};
+    if (!(s.dynasty || s.keepers > 0)) return "Only keeper and dynasty leagues can add teams";
+    if (s.halves || s.pyramid || s.format === "guillotine" || s.rental) return "This league's format can't add teams";
+    if (L.week <= G.totalWeeks(L)) return "Teams join between seasons, once this one is over";
+    if (L.teams.length >= 20) return "A league can have 20 teams at most";
+    return "";
+  }
+  const spotsOf = (L) => (L.settings.lineup || []).length + (L.settings.bench || 0);
+  // the players a team could lose: everyone in a dynasty, anyone keepable in a keeper league
+  function expEligible(L, teamId) {
+    return L.rosters[teamId].filter((pid) => L.settings.dynasty || !baseKeeperCost(L, pid).no);
+  }
+  // how much a team would miss a player: a keeper league goes by value over cost, a dynasty by rank
+  function expValue(L, ctx, teamId) {
+    if (L.settings.dynasty) return (pid) => -(((ctx.byId[pid] || {}).rank) || 9999);
+    const m = new Map(keeperOptions(L, ctx, teamId).map((o) => [o.pid, o.surplus]));
+    return (pid) => (m.has(pid) ? m.get(pid) : -1e6);
+  }
+  function expansionSetup(L, cfg = {}) {
+    const why = expansionWhyNot(L);
+    if (why) return { ok: false, why };
+    const names = (cfg.teams || []).map((t) => ({ name: String((t && t.name) || "").replace(/[\x00-\x1f<>]/g, "").trim().slice(0, 28), abbr: String((t && t.abbr) || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 4).toUpperCase() }));
+    if (names.length < 1 || names.length > EXP_MAX) return { ok: false, why: `Add 1 to ${EXP_MAX} teams` };
+    if (L.teams.length + names.length > 20) return { ok: false, why: `That makes ${L.teams.length + names.length} teams; the most is 20` };
+    if (names.some((t) => !t.name)) return { ok: false, why: "Name each new team" };
+    const taken = new Set(L.teams.map((t) => t.name.toLowerCase()));
+    for (const t of names) { if (taken.has(t.name.toLowerCase())) return { ok: false, why: `There's already a team called ${t.name}` }; taken.add(t.name.toLowerCase()); if (!t.abbr) t.abbr = t.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase(); }
+    const spots = spotsOf(L), cap = L.settings.dynasty ? spots : L.settings.keepers;
+    const take = cfg.take | 0, protect = cfg.protect | 0, lose = cfg.lose | 0;
+    if (take < 1 || take > cap) return { ok: false, why: L.settings.dynasty ? `Each new team takes 1 to ${cap} players` : `Each new team takes 1 to ${cap} players, the keeper limit` };
+    if (protect < 0 || protect > spots) return { ok: false, why: `Protect 0 to ${spots} players` };
+    if (lose < 1 || lose > take * names.length) return { ok: false, why: `A team can lose 1 to ${take * names.length} players` };
+    // enough to go around: each team gives up to `lose` of what it can't protect
+    const avail = L.teams.reduce((sum, t) => sum + Math.min(lose, Math.max(0, expEligible(L, t.id).length - protect)), 0);
+    if (avail < take * names.length) return { ok: false, why: `Those rules leave ${avail} players to take, and the new teams need ${take * names.length}. Protect fewer, let teams lose more, or take fewer` };
+    const old = L.expansion;
+    L.expansion = { teams: names, protect, lose, take, protects: old && old.protect === protect ? old.protects || {} : {}, lists: {}, result: null };
+    return { ok: true };
+  }
+  function expansionCancel(L) {
+    if (!L.expansion) return { ok: false, why: "No teams are being added" };
+    delete L.expansion;
+    return { ok: true };
+  }
+  // a team's protected players: its own list, or (a bot, or nobody chose) the ones it would miss most
+  function expansionProtected(L, ctx, teamId) {
+    const E = L.expansion;
+    if (!E) return [];
+    const ok = new Set(expEligible(L, teamId)), mine = E.protects && E.protects[teamId];
+    if (mine) return mine.filter((pid) => ok.has(pid)).slice(0, E.protect);
+    const v = expValue(L, ctx, teamId);
+    return [...ok].sort((a, b) => v(b) - v(a)).slice(0, E.protect);
+  }
+  function expansionProtect(L, teamId, pids) {
+    const E = L.expansion;
+    if (!E) return { ok: false, why: "No teams are being added" };
+    if (E.result) return { ok: false, why: "The expansion draft already ran" };
+    if (!L.teams[teamId]) return { ok: false, why: "Pick a team" };
+    const ok = new Set(expEligible(L, teamId)), list = [...new Set((pids || []).map(String))];
+    if (list.length > E.protect) return { ok: false, why: `Protect up to ${E.protect}` };
+    if (list.some((pid) => !ok.has(pid))) return { ok: false, why: L.settings.dynasty ? "Protect players on your roster" : "Protect players you could keep" };
+    (E.protects = E.protects || {})[teamId] = list;
+    return { ok: true };
+  }
+  // a new team's ranked wish list (k: its place among the new teams)
+  function expansionList(L, k, pids) {
+    const E = L.expansion;
+    if (!E || !E.teams[k]) return { ok: false, why: "No such new team" };
+    if (E.result) return { ok: false, why: "The expansion draft already ran" };
+    (E.lists = E.lists || {})[k] = [...new Set((pids || []).map(String))].slice(0, 200);
+    return { ok: true };
+  }
+  // what's in play: every team's unprotected players
+  function expansionPool(L, ctx) {
+    const out = [];
+    for (const t of L.teams) {
+      const prot = new Set(expansionProtected(L, ctx, t.id)), v = expValue(L, ctx, t.id);
+      for (const pid of expEligible(L, t.id)) if (!prot.has(pid)) out.push({ pid, from: t.id, value: v(pid) });
+    }
+    return out.sort((a, b) => b.value - a.value);
+  }
+  function expansionRun(L, ctx, seed, now) {
+    const E = L.expansion;
+    if (!E) return { ok: false, why: "No teams are being added" };
+    if (E.result) return { ok: false, why: "The expansion draft already ran" };
+    const pool = expansionPool(L, ctx), lost = {}, gone = new Set(), k = E.teams.length;
+    const r = F.rng(seed || 1), first = E.teams.map((_, i) => i);
+    for (let i = first.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [first[i], first[j]] = [first[j], first[i]]; }
+    const picks = [];
+    for (let round = 0; round < E.take; round++) {
+      for (const nt of round % 2 ? first.slice().reverse() : first) {
+        const open = (x) => !gone.has(x.pid) && (lost[x.from] || 0) < E.lose;
+        const want = ((E.lists || {})[nt] || []).map((pid) => pool.find((x) => x.pid === pid)).find((x) => x && open(x));
+        const x = want || pool.find(open);
+        if (!x) return { ok: false, why: "The pool ran out before every new team had its players" };
+        gone.add(x.pid); lost[x.from] = (lost[x.from] || 0) + 1;
+        picks.push({ team: nt, pid: x.pid, from: x.from, list: !!want });
+      }
+    }
+    E.result = { picks, order: first, at: now || Date.now() };
+    return { ok: true, picks };
+  }
   /* ---------- keepers and the next season ---------- */
   // What keeping a player costs next year. Snake drafts: "round" is the round he went in (a pickup costs the last
   // round), "round1" one round earlier than that, "free" one of the team's last picks. Auctions: "price" is what he
@@ -678,7 +791,13 @@
     }
     return { ok: true, rows };
   }
+  // a player taken in the expansion draft is his new team's keeper now, not his old team's
   function keeperCost(L, pid) {
+    const xr = L.expansion && L.expansion.result;
+    if (xr && xr.picks.some((x) => x.pid === pid)) return { round: null, price: null, no: "expansion", label: "Taken in the expansion draft" };
+    return baseKeeperCost(L, pid);
+  }
+  function baseKeeperCost(L, pid) {
     if (L.settings.keeperRule) return climbCost(L, pid);
     const D = L.draft, how = L.settings.keeperCost || "round";
     // a player who changed hands by trade keeps his draft cost; one who was dropped and picked up is a pickup
@@ -750,13 +869,16 @@
   // Next season's draft: the same teams, rules and scoring, worst-to-first order, keepers already on the board.
   function nextDraft(L, ctx, sport, picks, o = {}) {
     const D0 = L.draft || {}, now = o.now || Date.now(), n = L.teams.length;
+    // an expansion draft that ran: its new teams join, picking first, and its picks leave their old teams
+    const XE = L.expansion && L.expansion.result ? L.expansion : null;
+    const xLost = new Set(XE ? XE.result.picks.map((x) => x.pid) : []), xIds = XE ? XE.teams.map((_, k) => n + k) : [];
     // the commissioner's order (L.nextOrder, round 1 first to last: a lottery, say), or worst to first by where each
     // team finished: the playoffs decide the top places (the champion picks last), the standings the rest
     const want = L.nextOrder || (L.next && L.next.order);
     const set = Array.isArray(want) && want.length === n && new Set(want).size === n ? want.slice() : null;
     const placed = summary(L).standings.slice().sort((a, b) => (b.place || 0) - (a.place || 0)).map((r) => r.team);
-    const order = set || (placed.length === n ? placed : standings(L).map((r) => r.team).reverse());
-    if (L.settings.dynasty) return rookieDraft(L, ctx, sport, order, o);
+    const order = xIds.concat(set || (placed.length === n ? placed : standings(L).map((r) => r.team).reverse()));
+    if (L.settings.dynasty) return rookieDraft(L, ctx, sport, order, o, XE);
     const hcNext = nextHardCap(L, ctx, null);
     // prospect rounds come back each season: taxi prospects carry over in them (each costs one of his team's prospect
     // picks), and the regular keepers stay out of them
@@ -765,7 +887,7 @@
     const keepers = [];
     for (const t of L.teams) {
       const tx = new Set(taxiKeep(t.id));
-      const mine = (picks && picks[t.id] != null ? picks[t.id] : keepersOf(L, ctx, t.id)).filter((id) => L.rosters[t.id].includes(id) && !tx.has(id)).slice(0, L.settings.keepers || 0);
+      const mine = (picks && picks[t.id] != null ? picks[t.id] : keepersOf(L, ctx, t.id)).filter((id) => L.rosters[t.id].includes(id) && !tx.has(id) && !xLost.has(id)).slice(0, L.settings.keepers || 0);
       if (L.settings.keeperRule) {
         const plan = keeperPlan(L, t.id, mine.filter((pid) => !keeperCost(L, pid).no));
         for (const x of plan.ok ? plan.rows : []) keepers.push({ team: t.id, pid: x.pid, round: x.round, years: x.cost.year, base: x.cost.base });
@@ -780,21 +902,29 @@
       for (const pid of mine) { const c = keeperCost(L, pid); if (c.no) continue; if (c.round == null && c.price == null) free.push(pid); else keepers.push({ team: t.id, pid, round: c.round, price: c.price, kept: c.kept, years: c.years }); }
       free.forEach((pid, i) => keepers.push({ team: t.id, pid, round: mainR - i }));
     }
+    // a new team keeps what it took in the expansion draft, at what each would have cost his old team
+    if (XE) for (const x of XE.result.picks) {
+      const c = baseKeeperCost(L, x.pid);
+      if (c.no) continue;
+      if (L.settings.keeperRule) keepers.push({ team: n + x.team, pid: x.pid, round: c.round, years: c.year, base: c.base });
+      else if (c.round == null && c.price == null) keepers.push({ team: n + x.team, pid: x.pid, round: mainR });
+      else keepers.push({ team: n + x.team, pid: x.pid, round: c.round, price: c.price, kept: c.kept, years: c.years });
+    }
     if (pros) for (const k of keepers) if (k.round != null) k.round = Math.min(k.round, mainR);
     // a keeper whose round is taken slides to the team's next open pick, so place the earliest rounds first
     keepers.sort((a, b) => (a.round || 0) - (b.round || 0));
-    const D = F.create({ sport, type: F.formatOf(D0) || "snake", dutch: D0.auction && D0.auction.dutch ? { size: D0.auction.dutch.size, fall: D0.auction.dutch.fall, pace: D0.auction.dutch.pace, window: D0.auction.dutch.window, gap: D0.auction.dutch.gap, mult: D0.auction.dutch.mult } : undefined, teams: L.teams.map((t) => ({ name: t.name, abbr: t.abbr, owner: t.owner })), seed: Math.floor((o.seed != null ? o.seed : Math.random()) * 2 ** 31) || 1,
+    const D = F.create({ sport, type: F.formatOf(D0) || "snake", dutch: D0.auction && D0.auction.dutch ? { size: D0.auction.dutch.size, fall: D0.auction.dutch.fall, pace: D0.auction.dutch.pace, window: D0.auction.dutch.window, gap: D0.auction.dutch.gap, mult: D0.auction.dutch.mult } : undefined, teams: L.teams.map((t) => ({ name: t.name, abbr: t.abbr, owner: t.owner })).concat(XE ? XE.teams.map((t) => ({ name: t.name, abbr: t.abbr, owner: null })) : []), seed: Math.floor((o.seed != null ? o.seed : Math.random()) * 2 ** 31) || 1,
       now, lineup: L.settings.lineup, bench: L.settings.bench, scoring: L.scoring, botDelay: D0.botDelay, clock: D0.clock, bidClock: D0.auction ? D0.auction.bidClock : undefined,
       nomClock: D0.auction ? D0.auction.nomClock : undefined, budget: D0.auction ? D0.auction.budget : undefined, contracts: D0.auction ? D0.auction.contracts : undefined, name: L.name, trades: D0.trading !== false, order, keepers: [],
-      rounds: D0.rounds, curve: D0.type === "mystery" && ctx && ctx.players ? F.pickCurve(ctx.players, n * (D0.rounds || L.settings.lineup.length + L.settings.bench)) : D0.curve, reveal: D0.reveal,
+      rounds: D0.rounds, curve: D0.type === "mystery" && ctx && ctx.players ? F.pickCurve(ctx.players, (n + xIds.length) * (D0.rounds || L.settings.lineup.length + L.settings.bench)) : D0.curve, reveal: D0.reveal,
       prospects: pros ? { rounds: pros.rounds, rule: pros.rule } : undefined });
     // picks traded in the offseason belong to the teams holding them (and remember whose they were), then keepers
     // take their slots
-    if (D.type !== "auction" && L.picks) D.order.forEach((orig, k) => { const r = Math.floor(k / n) + 1, own = G.pickOwner(L, `${r}:${orig}`); if (own !== orig) { D.order[k] = own; D.via[k] = orig; } });
+    if (D.type !== "auction" && L.picks) D.order.forEach((orig, k) => { const r = Math.floor(k / D.teams.length) + 1, own = G.pickOwner(L, `${r}:${orig}`); if (own !== orig) { D.order[k] = own; D.via[k] = orig; } });
     if (hcNext) D.hardCap = Object.assign(hcNext, { held: keepers.map((k) => k.pid).filter((pid) => S.expiring(ctx && ctx.byId[pid])) });
     if (pros && D.type !== "auction") for (const t of L.teams) for (const pid of taxiKeep(t.id)) F.keep(D, t.id, pid, mainR + 1);
     for (const k of keepers) F.keep(D, k.team, k.pid, k.round, k.price, k.kept != null || k.years != null ? { kept: k.kept, years: k.years } : undefined);
-    D.teams.forEach((t, i) => (t.color = L.teams[i].color));
+    D.teams.forEach((t, i) => (t.color = L.teams[i] ? L.teams[i].color : (i * 5) % 12));
     D.season = D0.season; if (D0.scoringSpec) D.scoringSpec = D0.scoringSpec;
     D.rules = JSON.parse(JSON.stringify(L.settings));
     D.year = (D0.year || 1) + 1;
@@ -850,16 +980,20 @@
     });
     return out;
   }
-  function rookieDraft(L, ctx, sport, order, o = {}) {
-    const D0 = L.draft || {}, now = o.now || Date.now(), n = L.teams.length, R = L.settings.dynasty.rounds || 3;
-    const carry = L.teams.map((t) => L.rosters[t.id].slice());
+  function rookieDraft(L, ctx, sport, order, o = {}, XE = null) {
+    const D0 = L.draft || {}, now = o.now || Date.now(), R = L.settings.dynasty.rounds || 3;
+    // an expansion draft: its picks leave their old teams and make up the new teams' rosters
+    const xLost = new Set(XE ? XE.result.picks.map((x) => x.pid) : []);
+    const carry = L.teams.map((t) => L.rosters[t.id].filter((pid) => !xLost.has(pid)));
+    if (XE) XE.teams.forEach((_, k) => carry.push(XE.result.picks.filter((x) => x.team === k).map((x) => x.pid)));
+    const n = carry.length;
     const hcNext = nextHardCap(L, ctx, carry);
-    const D = F.create({ sport, type: "linear", teams: L.teams.map((t) => ({ name: t.name, abbr: t.abbr, owner: t.owner })), seed: Math.floor((o.seed != null ? o.seed : Math.random()) * 2 ** 31) || 1,
+    const D = F.create({ sport, type: "linear", teams: L.teams.map((t) => ({ name: t.name, abbr: t.abbr, owner: t.owner })).concat(XE ? XE.teams.map((t) => ({ name: t.name, abbr: t.abbr, owner: null })) : []), seed: Math.floor((o.seed != null ? o.seed : Math.random()) * 2 ** 31) || 1,
       now, lineup: L.settings.lineup, bench: L.settings.bench, scoring: L.scoring, botDelay: D0.botDelay, clock: D0.type === "auction" ? 60 : D0.clock, name: L.name, trades: D0.trading !== false,
       order, rounds: R, carry, hardCap: hcNext || undefined });
     // a traded pick: its slot belongs to the team that holds it now, and remembers whose it was
     D.order.forEach((orig, k) => { const r = Math.floor(k / n) + 1, own = G.pickOwner(L, `${r}:${orig}`); if (own !== orig) { D.order[k] = own; D.via[k] = orig; } });
-    D.teams.forEach((t, i) => (t.color = L.teams[i].color));
+    D.teams.forEach((t, i) => (t.color = L.teams[i] ? L.teams[i].color : (i * 5) % 12));
     D.season = D0.season; if (D0.scoringSpec) D.scoringSpec = D0.scoringSpec;
     D.rules = JSON.parse(JSON.stringify(L.settings));
     D.year = (D0.year || 1) + 1;
@@ -870,11 +1004,11 @@
     D.futurePicks = {};
     for (const [k, own] of Object.entries(L.picks || {})) if (G.pickYear(k) === 2) { const [r, t] = k.split(":"); if (own !== +t) D.futurePicks[`${r}:${t}`] = own; }
     // taxi squads carry over, and so does who's been promoted off one
-    if (G.taxiSlots(L)) { D.taxi = L.teams.map((t) => G.taxiOf(L, t.id).slice()); D.promoted = Object.assign({}, L.promoted || {}); }
+    if (G.taxiSlots(L)) { D.taxi = L.teams.map((t) => G.taxiOf(L, t.id).filter((pid) => !xLost.has(pid))).concat(XE ? XE.teams.map(() => []) : []); D.promoted = Object.assign({}, L.promoted || {}); }
     return D;
   }
   const summary = (L) => G.summary(L);
   const standings = (L) => G.standings(L);
 
-  return { keeperPlan, keepersOf, keepInfoOf, sealedKind, sealedDue, draftRoster, startAfter, weekOf, realCovers, weeksCap, mergeLive, slateGames, mergeGames, begin, catchUp, driveDraft, events, keeperCost, keeperOptions, autoKeepers, nextDraft, summary };
+  return { expansionWhyNot, expansionSetup, expansionCancel, expansionProtected, expansionProtect, expansionList, expansionPool, expansionRun, EXP_MAX, keeperPlan, keepersOf, keepInfoOf, sealedKind, sealedDue, draftRoster, startAfter, weekOf, realCovers, weeksCap, mergeLive, slateGames, mergeGames, begin, catchUp, driveDraft, events, keeperCost, keeperOptions, autoKeepers, nextDraft, summary };
 });
