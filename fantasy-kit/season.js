@@ -54,6 +54,8 @@
     // a conference-only pool (AL or NL, AFC or NFC, East or West)
     if (({ mlb: ["AL", "NL"], nfl: ["AFC", "NFC"], nba: ["East", "West"], nhl: ["East", "West"] }[D.sport] || []).includes(s.poolOnly)) settings.poolOnly = s.poolOnly;
     // college: a pool kept to chosen conferences (their schools), and where the season stops in March
+    // a player list: only these players, or everyone but them (sports.js listOf)
+    if (s.players && (s.players.mode === "only" || s.players.mode === "out") && Array.isArray(s.players.ids) && s.players.ids.length) settings.players = { mode: s.players.mode, ids: s.players.ids.map(String), label: s.players.label || "", names: Array.isArray(s.players.names) ? s.players.names.slice(0, 80) : [], at: s.players.at || null };
     if ((D.sport === "cbb" || D.sport === "cfb") && Array.isArray(s.pool) && s.pool.length) Object.assign(settings, { pool: s.pool.slice(), confs: (s.confs || []).slice() });
     if ((D.sport === "cbb" ? ["reg", "conf", "ncaa"] : D.sport === "cfb" ? ["reg", "conf", "cfp"] : []).includes(s.collegeEnd)) settings.collegeEnd = s.collegeEnd;
     if (sport.key === "nhl") settings.minGoalieGames = settings.format === "roto" ? 0 : s.minGoalieGames == null ? 3 : s.minGoalieGames;

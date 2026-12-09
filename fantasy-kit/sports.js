@@ -1038,7 +1038,46 @@
     if (!hit || hit.key !== key) { hit = { key, set: new Set(doc.rosters.flat()) }; if (rosteredSets) rosteredSets.set(doc, hit); }
     return hit.set.has(id);
   }
-  const inPool = (doc, p) => { const t = poolOf(doc); return !t || t.includes(p.t) || (!!poolRuleOf(doc) && rostered(doc, p.id)); };
+  /* A player list (settings.players / D.season.players = { mode: "only" | "out", ids, label, at }): the commissioner's own
+     pool, set before the draft. "only" drafts and adds from just those players (a league's free agents, say); "out"
+     leaves those players out (keepers already kept, injured stars, last year's champion's roster). A player already on
+     a roster always stays playable. Works with any sport and any of the team-based pools above. */
+  const listOf = (doc) => { const x = doc && ((doc.settings && doc.settings.players) || (doc.season && doc.season.players)); return x && (x.mode === "only" || x.mode === "out") && Array.isArray(x.ids) && x.ids.length ? x : null; };
+  const listSets = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+  function inList(doc, id) {
+    const x = listOf(doc); if (!x) return true;
+    let set = listSets && listSets.get(x);
+    if (!set) { set = new Set(x.ids.map(String)); if (listSets) listSets.set(x, set); }
+    return x.mode === "only" ? set.has(String(id)) : !set.has(String(id));
+  }
+  const inPool = (doc, p) => { const t = poolOf(doc); const teamOk = !t || t.includes(p.t) || (!!poolRuleOf(doc) && rostered(doc, p.id)); return teamOk && (inList(doc, p.id) || rostered(doc, p.id)); };
+  /* Pasted text to players: one name a line, or a whole players page copied from Yahoo, ESPN or Sleeper (names with
+     "Player Note", team and position, stats and all). A line that is exactly a name matches it; otherwise the longest
+     pool name inside the line does. Two players with one name: the one whose team shows on the line, else both are
+     listed as unsure. Returns { ids, found: [{ id, n, line }], missed: [lines that look like a name], unsure }. */
+  const LIST_NOISE = /(no new player notes|new player note|player note|video forecast|injured reserve)/gi;
+  const listKey = (n) => slugName(String(n || "").replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/gi, ""));
+  function matchNames(players, text) {
+    const by = new Map();
+    for (const p of players || []) { if (!p || !p.n) continue; const k = listKey(p.n); if (!k) continue; (by.get(k) || by.set(k, []).get(k)).push(p); }
+    const keys = [...by.keys()].filter((k) => k.length >= 5).sort((a, b) => b.length - a.length);
+    const seen = new Set(), found = [], missed = [], unsure = [];
+    const take = (p, line) => { if (seen.has(p.id)) return; seen.add(p.id); found.push({ id: p.id, n: p.n, t: p.t, line }); };
+    const lines = String(text || "").split(/\r?\n|;|\t/).map((l) => l.replace(LIST_NOISE, " ").trim()).filter(Boolean);
+    for (const raw of lines) {
+      const line = raw.replace(/,.*$/, (m) => (/^,\s*[A-Z]/.test(m) && raw.indexOf(",") > 3 ? "" : m));
+      const key = listKey(line), padded = `-${listKey(raw)}-`;
+      let hit = by.get(key) ? key : null;
+      if (!hit) for (const k of keys) if (padded.includes(`-${k}-`)) { hit = k; break; }
+      if (!hit) { if (/^[A-Za-z.'\- ]{5,40}$/.test(raw) && !/\s-\s/.test(raw) && raw.split(/\s+/).length >= 2 && raw.split(/\s+/).length <= 4) missed.push(raw); continue; }
+      const c = by.get(hit);
+      if (c.length === 1) { take(c[0], raw); continue; }
+      const team = c.filter((p) => p.t && new RegExp(`\\b${String(p.t).replace(/[^A-Za-z]/g, "")}\\b`, "i").test(raw));
+      if (team.length === 1) take(team[0], raw); else { c.forEach((p) => take(p, raw)); unsure.push(c[0].n); }
+    }
+    return { ids: found.map((f) => f.id), found, missed, unsure };
+  }
+  const listLabel = (doc) => { const x = listOf(doc); return x ? `${x.mode === "only" ? "Only" : "All but"} ${x.ids.length} player${x.ids.length === 1 ? "" : "s"}${x.label ? `: ${x.label}` : ""}` : ""; };
   // a rostered player whose team is outside a conference-only pool: he doesn't score
   const outOfPool = (doc, p) => { const rule = poolRuleOf(doc), t = rule && poolTeams(doc.sport, rule); return !!(t && p && !t.includes(p.t)); };
   /* Baseball position eligibility. The feed works out each player's positions Yahoo's way (ELIG: a hitter qualifies at
@@ -1174,5 +1213,5 @@
   // a short label for a tag next to a player's name
   const confShort = (c) => ({ "Conference USA": "C-USA", "Mountain West": "MWC", American: "AAC" })[c] || c;
 
-  return { HARDCAP, hardCapOk, hardCapOf, addContracts, capPool, expiring, money, suggestLine, IDP_POS, IDP_SLOTS, usesIdp, addIdp, addIdpWeeks, leagueLogo, COLLEGE_ICON, collegeIcon, confLogo, football, CFB_COLS, FOOTBALL_ENDS, collegeEnd, COLLEGE_ENDS, cbb, cfb, DAILY, daily, SEASON_SPORTS, lineVal, ratioVal, catCols, catOk, EXTRA_CATS, CAT_PRESETS, refreshProspects, prospectPlayers, devyPlayers, prospectPool, slugName, withExtras, prospectRule, isProspect, POOL_SETS, POOL_NAMES, poolRuleOf, poolTeams, outOfPool, pointsOf, posMultOf, cleanPos, BONUS_OK, statName, ELIG, ELIG_PRESETS, eligibleAt, applyElig, projOptions, projMap, withProjection, PROJ_SPORTS, conference, confOf, power4, confShort, ALL, nba, nfl, mlb, nhl, poolOf, inPool, dayOf, weekFor, SHOWDOWN, attach, TEAM_COLORS, teamColor, teamLogo, stat, positions, fits, isLate, fmt: { r3, f1, f2, f0, ip: fip, pct1 }, POINT_STATS, POINT_DEFAULTS, catCatalog, customScoring, withScoring, extraPts, bonusLines, inSeason, seasonOn, seasonEnd, seasonStart, prospectClass };
+  return { HARDCAP, hardCapOk, hardCapOf, addContracts, capPool, expiring, money, suggestLine, IDP_POS, IDP_SLOTS, usesIdp, addIdp, addIdpWeeks, leagueLogo, COLLEGE_ICON, collegeIcon, confLogo, football, CFB_COLS, FOOTBALL_ENDS, collegeEnd, COLLEGE_ENDS, cbb, cfb, DAILY, daily, SEASON_SPORTS, lineVal, ratioVal, catCols, catOk, EXTRA_CATS, CAT_PRESETS, refreshProspects, prospectPlayers, devyPlayers, prospectPool, slugName, withExtras, prospectRule, isProspect, POOL_SETS, POOL_NAMES, poolRuleOf, poolTeams, outOfPool, pointsOf, posMultOf, cleanPos, BONUS_OK, statName, ELIG, ELIG_PRESETS, eligibleAt, applyElig, projOptions, projMap, withProjection, PROJ_SPORTS, conference, confOf, power4, confShort, ALL, nba, nfl, mlb, nhl, poolOf, inPool, listOf, inList, matchNames, listLabel, dayOf, weekFor, SHOWDOWN, attach, TEAM_COLORS, teamColor, teamLogo, stat, positions, fits, isLate, fmt: { r3, f1, f2, f0, ip: fip, pct1 }, POINT_STATS, POINT_DEFAULTS, catCatalog, customScoring, withScoring, extraPts, bonusLines, inSeason, seasonOn, seasonEnd, seasonStart, prospectClass };
 });

@@ -329,6 +329,7 @@
     if (sc && S.bonusLines) for (const x of S.bonusLines(sc, sport.key)) out.push(x);
     if (D.steals) out.push(`${D.steals.perTeam} steals a team, frozen after ${D.steals.freeze}${F.taxOf && F.taxOf(D) < 1 ? `; a stolen player scores ${Math.round(F.taxOf(D) * 100)}%` : ""}${F.goldenOf && F.goldenOf(D) > 1 ? `, a make-up pick ${Math.round(F.goldenOf(D) * 100)}%` : ""}`);
     if (s.poolOnly && S.POOL_NAMES) out.push(`${S.POOL_NAMES[s.poolOnly]}: only those players can be drafted`);
+    if (S.listOf && S.listOf(D)) out.push(`${S.listLabel(D)}${s.players.mode === "out" && (s.players.names || []).length ? ` (${s.players.names.join(", ")})` : ""}`);
     if (Array.isArray(s.confs) && s.confs.length) out.push(`Players from ${s.confs.length <= 4 ? s.confs.join(", ") : `${s.confs.length} conferences`} only`);
     if (s.collegeEnd) out.push((D.sport === "cfb" ? { reg: "Ends after rivalry week", conf: "Ends after the conference championships", cfp: "Runs through the bowls and the playoff" }
       : { reg: "Ends before the conference tournaments", conf: "Ends on Selection Sunday: conference tournaments count", ncaa: "Runs through the NCAA tournament" })[s.collegeEnd]);

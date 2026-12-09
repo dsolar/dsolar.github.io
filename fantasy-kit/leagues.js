@@ -83,7 +83,7 @@
     lineup: "", bench: null, playoffs: 4, deadline: null, review: "vote", faab: null, waiverDays: 2, gameLock: null,
     weights: null, cats: null, waivers: "faab", ir: 1, maxAdds: 0, posMax: {}, keepers: 0, keeperCost: "round", kStay: "", kRaise: 0, kPct: 0, kYears: 0, kCon: 0, kConMax: 3, kClimb: 0, kMaxY: 0, kCut: "", legs: "1", cons: "none", median: 0, bestball: 0, divs: 0, rookie: 3, fpicks: 1, taxi: 2, ohold: "clock", tep: 0, ptd: 4, b100r: 0, b100c: 0, b300p: 0, vamp: "off", vlike: 0, vdouble: 0,
     reviewHours: 24, vetoShare: 0.5, waiverOrder: "rolling", minBid: 0, waiverPrice: "first", maxAddsSeason: 0,
-    open: {}, dealOn: 0, dealMax: 2, ladOn: 0, ladReach: 2, splitAfter: 0, halfOn: 0, halfAfter: 0, halfKeep: 2, dWave: 0, dPace: "std", dWindow: 48, pyrOn: 0, pyrTeams: 8, pyrMode: "swap", pyrK: 2, pyrTop: "Premier", pyrBot: "Championship", capBudget: 50000, capBonus: 1, hcOn: 0, hcScale: "auto", confOn: 0, reseed: 0, confs: [], cbbEnd: "conf", cfbEnd: "conf", tvOn: 0, pyoOn: 0, robinOn: 0, robinP: 2, conqOn: 0, conqP: 3, conqLike: 0, crownOn: 0, crownStep: 10, crownKeep: 5, hangOn: 0, tbOn: 0, tbAmt: 25, reveal: "start", kind: "redraft", when: "now", rlOn: 0, rlRound: 0, respins: 1, hzOn: 0, hzShields: 3, hzSteals: 1, hzJinxes: 1, hzClock: 60, keepN: 3, tepOn: 0, tepAmt: 0.5, b100rOn: 0, b100rAmt: 3, b100cOn: 0, b100cAmt: 3, b300pOn: 0, b300pAmt: 3, vampOn: 0, vampWho: "random", rentOn: 0, rentPreset: "softer", rentT: null, rentN: 3, rentRebid: 0, rentScale: 1, rentShrink: 1, rentPlayoffs: "run", poolOnly: "", proRounds: 0, proRule: "strict", proPool: "class", ...window.FK.setup.ELEPHANT_DEF };
+    open: {}, dealOn: 0, dealMax: 2, ladOn: 0, ladReach: 2, splitAfter: 0, halfOn: 0, halfAfter: 0, halfKeep: 2, dWave: 0, dPace: "std", dWindow: 48, pyrOn: 0, pyrTeams: 8, pyrMode: "swap", pyrK: 2, pyrTop: "Premier", pyrBot: "Championship", capBudget: 50000, capBonus: 1, hcOn: 0, hcScale: "auto", confOn: 0, reseed: 0, confs: [], cbbEnd: "conf", cfbEnd: "conf", tvOn: 0, pyoOn: 0, robinOn: 0, robinP: 2, conqOn: 0, conqP: 3, conqLike: 0, crownOn: 0, crownStep: 10, crownKeep: 5, hangOn: 0, tbOn: 0, tbAmt: 25, reveal: "start", kind: "redraft", when: "now", rlOn: 0, rlRound: 0, respins: 1, hzOn: 0, hzShields: 3, hzSteals: 1, hzJinxes: 1, hzClock: 60, keepN: 3, tepOn: 0, tepAmt: 0.5, b100rOn: 0, b100rAmt: 3, b100cOn: 0, b100cAmt: 3, b300pOn: 0, b300pAmt: 3, vampOn: 0, vampWho: "random", rentOn: 0, rentPreset: "softer", rentT: null, rentN: 3, rentRebid: 0, rentScale: 1, rentShrink: 1, rentPlayoffs: "run", poolOnly: "", plMode: "", plText: "", plIds: [], plFound: [], plMissed: [], plLabel: "", proRounds: 0, proRule: "strict", proPool: "class", ...window.FK.setup.ELEPHANT_DEF };
   const FORM_DEFAULTS = JSON.parse(JSON.stringify(form));
   // a rental league (draft.js rentalRules, league.js leaseWeek): the price sets how long a player stays. Head to head,
   // one season, lineups set by hand, FAAB waivers. The deal table's lines are dollars of the budget they're bid from:
@@ -152,7 +152,9 @@
   const noRoom = () => capOn() || sealedOn();
   const draftType = () => (form.type === "cap" || form.type === "sealed" ? "snake" : form.type);
   // with no draft, every team can start the slate's quarterbacks, so it's never a superflex
-  const slateLU = () => { const sl = slateOn() && !heist() ? curSlate() : null; return sl ? SL.lineup(sl.games.length, capOn() ? 2 : form.teams, form.sport) : null; };
+  // a slate of eight or more games can take any lineup: the slate's own is the default until the Roster row changes it
+  const bigSlate = () => { const sl = slateOn() && !heist() && !capOn() ? curSlate() : null; return !!(sl && sl.games.length >= 8); };
+  const slateLU = () => { const sl = slateOn() && !heist() ? curSlate() : null; if (sl && bigSlate() && form.lineup) return null; return sl ? SL.lineup(sl.games.length, capOn() ? 2 : form.teams, form.sport) : null; };
   const lineupOf = (sp) => (heist() ? ONE_WEEK_NFL.slice() : slateLU() ? slateLU().lineup.slice() : form.lineup ? form.lineup.split(" ") : oneWeek() && S.football(sp) ? ONE_WEEK_NFL.slice() : sp.lineup.slice()).filter((x) => sp.slots[x] && x !== "BN");
   const benchOf = (sp) => (heist() || capOn() ? 0 : slateLU() ? slateLU().bench : form.bench != null ? form.bench : oneWeek() && S.football(sp) ? 2 : oneWeek() && sp.oneDayBench != null ? sp.oneDayBench : sp.bench);
   if (S.ALL[params.get("s")]) { form.sport = params.get("s"); view = "new"; }
@@ -644,7 +646,7 @@
       quick ? "" : `<label class="nl-sp nl-all"><input type="radio" name="sport" value="all"${cur === "all" ? " checked" : ""}>${ALL_ICON}<span class="sp-l">All sports</span><span class="sp-a">All</span></label>`}</div>`;
   }
   // a new sport starts from its own lineup, scoring and slate
-  function sportReset() { form.lineup = ""; form.bench = null; form.scoring = ""; form.weights = null; form.cats = null; form.posMax = {}; form.sx = SX.empty(); form.poolOnly = ""; form.confs = []; form.slPeriod = ""; form.slWeek = 0; form.slOne = ""; form.slGames = []; }
+  function sportReset() { form.lineup = ""; form.bench = null; form.scoring = ""; form.weights = null; form.cats = null; form.posMax = {}; form.sx = SX.empty(); form.poolOnly = ""; form.plMode = ""; form.plText = ""; form.plIds = []; form.plFound = []; form.plMissed = []; form.plLabel = ""; form.confs = []; form.slPeriod = ""; form.slWeek = 0; form.slOne = ""; form.slGames = []; }
   function newForm() {
     derive();
     schedulePreview();
@@ -768,6 +770,7 @@
       trades: `${oneWeek() ? "" : dl ? `Deadline week ${dl}, ` : "No deadline, "}${form.review === "vote" ? "league vote" : form.review === "commish" ? "commissioner" : "no review"}`,
       carry: (form.kind === "dynasty" ? `Dynasty, ${form.rookie}-round rookie draft` : form.kind === "keeper" ? keepSummary() : "Redraft") + (form.kind !== "redraft" && form.proRounds > 0 ? `, ${form.proRounds} prospect round${form.proRounds > 1 ? "s" : ""}` : ""),
       pool: sp.college ? confLabel() : form.poolOnly && poolHalves(sp).includes(form.poolOnly) ? S.POOL_NAMES[form.poolOnly] : "Every team",
+      players: !form.plMode ? "Everyone" : !form.plIds.length ? (form.plMode === "only" ? "Only a list (none yet)" : "Leave out a list (none yet)") : `${form.plMode === "only" ? "Only" : "All but"} ${form.plIds.length} player${form.plIds.length === 1 ? "" : "s"}`,
       vampire: form.vampOn ? (form.vampWho === "me" ? "You're the vampire" : "A random team") : "Off",
       rental: rentOn() ? `${RENT_PRESETS[form.rentPreset].label} table, ${form.rentT.length} tier${form.rentT.length === 1 ? "" : "s"}${auction() ? ", one budget" : ""}` : "Off",
     };
@@ -881,8 +884,9 @@
     if (rentOn()) rows.push(["rental", "Rental deals", "What each price buys, and how players come back", V.rental, () => rentalBody()]);
     if (scoringType(sp) !== "cats") rows.push(["scoring", "Scoring details", S.football(sp) && form.scoring !== "cc" ? "Bonuses, TE premium, custom points" : form.scoring === "cp" ? "Points for each stat" : "Categories and custom scoring", V.scoring, () => scoringBody(sp)]);
     if (heist()) rows.push(["heist", "Heist", "Shields, steals, jinxes and its clock", V.heist, () => heistBody()]);
-    if (!slateOn() && !heist()) rows.push(["roster", "Roster", "Starting lineup, bench, IR, position limits", V.roster, () => rosterStep(sp)]);
+    if ((!slateOn() || bigSlate()) && !heist()) rows.push(["roster", "Roster", "Starting lineup, bench, IR, position limits", V.roster, () => rosterStep(sp)]);
     if (!oneWeek()) rows.push(["pool", "Player pool", sp.college ? "Every school, or the conferences you pick" : `Every team, or ${{ mlb: "AL or NL", nfl: "AFC or NFC", nba: "East or West", nhl: "East or West" }[sp.key]} only`, V.pool, () => (sp.college ? confBody(sp) : poolBody(sp))]);
+    rows.push(["players", "Player list", "Draft only from a list, or leave players out", V.players, () => playersBody(sp)]);
     if (!noRoom()) rows.push(["draft", "Draft room", form.type === "mystery" ? "When packages open, trades during the draft" : form.type === "elephant" ? "Steals, the steal tax, the golden pick" : auction() ? "Each team's budget" : "Trades during the draft", V.draft, () => draftBody()]);
     if (!oneWeek()) rows.push(["season", "Season", form.season === "guillotine" ? "Length" : "Length and divisions", V.season, () => seasonBody(sp)]);
     if (h2hLike() && !oneWeek()) rows.push(["playoffs", "Playoffs", "Teams, rounds, consolation", V.playoffs, () => playoffsBody()]);
@@ -1071,6 +1075,24 @@
     const hint = cur ? `Only ${esc(cur)} players can be drafted or added: ${n} teams drafting from half the ${esc(sp.league)} is about as deep as a ${deep}-team league with every team.${deep > 24 ? " <b>Very deep:</b> close to everyone with a regular role gets drafted, and the waiver wire will be thin." : ""} A player traded to the other ${sp.key === "mlb" ? "league" : "conference"} stays on his roster but stops scoring, and anyone traded in joins the free agents.` : "";
     return fld("Players from", seg("poolOnly", [["", "Every team"]].concat(halves.map((h) => [h, S.POOL_NAMES[h]])), cur, "Player pool", { wrap: true }), hint);
   }
+  /* The player list: draft and add from only the players on a list (a league's free agents), or leave some out (players
+     kept elsewhere, a finalist's roster). Names are pasted, one a line or a whole players page copied from Yahoo, ESPN or
+     Sleeper, and matched to this sport's pool with S.matchNames. Saved on the league as settings.players. */
+  const plData = {};
+  async function plPool(k) { if (!plData[k]) plData[k] = await fetch(`data/${k}.json`, { cache: "no-cache" }).then((r) => r.json()); return plData[k].players || []; }
+  function playersBody(sp) {
+    const m = form.plMode, n = form.plIds.length;
+    const modeHtml = fld("Who can be drafted", seg("plMode", [["", "Everyone"], ["only", "Only these players"], ["out", "Leave these out"]], m, "Player list", { wrap: true }),
+      m === "only" ? "Only players on the list can be drafted or picked up all season. Good for drafting from another league's free agents." : m === "out" ? "Players on the list can't be drafted or picked up. Good for keepers held somewhere else or a roster that's off limits." : "Every player in the pool can be drafted.");
+    if (!m) return modeHtml;
+    const found = form.plFound || [], miss = form.plMissed || [];
+    const chips = found.length ? `<div class="pl-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:220px;overflow:auto">${found.map((f) => `<button type="button" class="chip" data-plx="${esc(f.id)}" title="Take ${esc(f.n)} off the list" aria-label="Take ${esc(f.n)} off the list">${esc(f.n)}${f.t ? ` <span class="ps">${esc(f.t)}</span>` : ""} ×</button>`).join("")}</div>` : "";
+    const missHtml = miss.length ? `<p class="fl-h"><b>Not found (${miss.length}):</b> ${esc(miss.slice(0, 12).join(", "))}${miss.length > 12 ? "…" : ""}. Check the spelling, or the player may not be in the ${esc(sp.short || sp.name)} pool.</p>` : "";
+    return modeHtml + fld("Players", `<textarea id="n-pl" rows="6" style="width:100%" placeholder="One name a line, or copy a whole players page from Yahoo, ESPN or Sleeper and paste it here">${esc(form.plText || "")}</textarea>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" data-plmatch>Match names</button>${n ? `<button type="button" class="btn ghost" data-plclear>Clear list</button><span class="ps">${n} player${n === 1 ? "" : "s"} on the list</span>` : ""}</div>${chips}${missHtml}`,
+      "Matching adds to the list, so you can paste more than once. Tap a name to take him off.") +
+      fld("List name", `<input id="n-pll" type="text" maxlength="60" value="${esc(form.plLabel || "")}" placeholder="Optional, like Bastille Day free agents">`, "Shown on the league's rules page.");
+  }
   // college: the conferences a league drafts from (form.confs; none picked is every school). The pool file's teams
   // carry each school's conference. The power conferences first, then the rest A to Z.
   const POWERS = { cbb: ["ACC", "Big Ten", "Big 12", "SEC", "Big East"], cfb: ["SEC", "Big Ten", "Big 12", "ACC"] };
@@ -1218,6 +1240,7 @@
     const v = (q) => { const el = $(q); return el ? el.value : null; };
     if (v("#n-dt")) { const t = new Date(v("#n-dt")).getTime(); if (Number.isFinite(t)) form.dtAt = t; }
     if (v("#n-lk")) { const t = new Date(v("#n-lk")).getTime(); if (Number.isFinite(t)) form.lkAt = t; }
+    if (v("#n-pl") != null) form.plText = v("#n-pl"); if (v("#n-pll") != null) form.plLabel = v("#n-pll");
     if (v("#n-name") != null) form.name = v("#n-name"); if (v("#n-me") != null) form.me = v("#n-me"); if (v("#n-team") != null) form.team = v("#n-team");
     const s = root.querySelector("input[name=sport]:checked"); if (s) form.sport = s.value;
     root.querySelectorAll("[data-f]").forEach((el) => {
@@ -1325,7 +1348,8 @@
       const lineup = slu ? slu.lineup.slice() : lineupOf(sport).filter((s) => sport.slots[s] === "*" || sport.slots[s].some((x) => have.has(x)));
       const bench = capOn() ? 0 : slu ? slu.bench : benchOf(sport);
       const half = !oneWeek() && S.poolTeams ? S.poolTeams(form.sport, form.poolOnly) || confTeams() : null;
-      let players = data.players.filter((p) => (!slate || slate.teams.includes(p.t)) && (!half || half.includes(p.t))).map((p) => Object.assign({}, p));
+      const plList = (form.plMode === "only" || form.plMode === "out") && form.plIds.length ? { settings: { players: { mode: form.plMode, ids: form.plIds } } } : null;
+      let players = data.players.filter((p) => (!slate || slate.teams.includes(p.t)) && (!half || half.includes(p.t)) && (!plList || S.inList(plList, p.id))).map((p) => Object.assign({}, p));
       // Hard Cap: real salaries, and a pool of players on real contracts
       const hcf = hcOn() ? await fetch(`data/contracts-${form.sport}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;
       if (hcOn() && !hcf) throw new Error("Couldn't load the contracts. Try again, or turn Hard Cap off.");
@@ -1436,6 +1460,7 @@
       if (form.sport === "nfl" && form.confOn) D.season.confMax = 2;
       if (!oneWeek() && poolHalves(S[form.sport]).includes(form.poolOnly)) D.season.poolOnly = form.poolOnly;
       if (confTeams()) Object.assign(D.season, { pool: confTeams(), confs: confsOn() });
+      if ((form.plMode === "only" || form.plMode === "out") && form.plIds.length) D.season.players = { mode: form.plMode, ids: form.plIds.slice(), label: String(form.plLabel || "").trim().slice(0, 60), names: form.plIds.length <= 80 ? (form.plFound || []).map((f) => f.n) : [], at: Date.now() };
       if (form.sport === "cbb" && !oneWeek()) D.season.collegeEnd = form.cbbEnd;
       if (form.sport === "cfb" && !oneWeek()) D.season.collegeEnd = form.cfbEnd;
       if (extraPros) D.extraPlayers = extraPros;
@@ -2448,6 +2473,20 @@
       grab(); const q = new URLSearchParams({ rules: E.encode(form) }), url = `${location.origin}/fantasy/leagues/?${q}`;
       (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => U.toast("Setup link copied. It shares rules only."), () => U.dialog(`<h3>Your setup link</h3><textarea rows="5" readonly style="width:100%">${esc(url)}</textarea><div class="acts"><button class="btn" data-close>Close</button></div>`)); return;
     }
+    if (e.target.closest("[data-plmatch]")) {
+      grab(); const k = form.sport;
+      plPool(k).then((pool) => {
+        const r = S.matchNames(pool, form.plText || ""), had = new Set(form.plIds);
+        form.plFound = (form.plFound || []).concat(r.found.filter((f) => !had.has(f.id)).map((f) => ({ id: f.id, n: f.n, t: f.t })));
+        form.plIds = form.plFound.map((f) => f.id); form.plMissed = r.missed; if (r.found.length) form.plText = "";
+        U.toast(r.found.length ? `Matched ${r.found.length} player${r.found.length === 1 ? "" : "s"}${r.missed.length ? `, ${r.missed.length} not found` : ""}.` : "No names matched.");
+        redraw();
+      }).catch(() => U.toast("The player pool didn't load. Try again."));
+      return;
+    }
+    if (e.target.closest("[data-plclear]")) { grab(); Object.assign(form, { plIds: [], plFound: [], plMissed: [] }); redraw(); return; }
+    const plx = e.target.closest("[data-plx]");
+    if (plx) { grab(); form.plFound = (form.plFound || []).filter((f) => f.id !== plx.dataset.plx); form.plIds = form.plFound.map((f) => f.id); redraw(); return; }
     const sxb = e.target.closest("[data-sxa]");
     if (sxb) { grab(); if (SX.act(sxOf(), form.sport, sxb)) redraw(); return; }
     const row = e.target.closest("[data-row]");
