@@ -9282,7 +9282,7 @@
       "nfl": "PHI",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 10.62
+      "next_proj": 10.71
      },
      {
       "n": "Cam Ward",
@@ -9294,7 +9294,7 @@
       "n": "Chris Olave",
       "pos": "WR",
       "nfl": "NO",
-      "next_proj": 11.23
+      "next_proj": 11.15
      },
      {
       "n": "D'Andre Swift",
@@ -9330,7 +9330,7 @@
       "n": "Sam Darnold",
       "pos": "QB",
       "nfl": "SEA",
-      "next_proj": 16.67
+      "next_proj": 16.79
      },
      {
       "n": "Sam LaPorta",
@@ -9342,7 +9342,7 @@
       "n": "Zach Charbonnet",
       "pos": "RB",
       "nfl": "SEA",
-      "next_proj": 12.83
+      "next_proj": 12.72
      }
     ]
    },
@@ -9359,26 +9359,26 @@
   "14": {
    "teams": {
     "Drake Mayezini": {
-     "chop": 0.6918,
-     "win": 0.3082,
-     "expected": 147.7,
+     "chop": 0.6903,
+     "win": 0.3098,
+     "expected": 147.6,
      "surv": [
-      0.3082
+      0.3098
      ],
      "faab": 0
     },
     "Tai Streetz Lata?": {
-     "chop": 0.3082,
-     "win": 0.6918,
-     "expected": 166.4,
+     "chop": 0.3098,
+     "win": 0.6903,
+     "expected": 166.5,
      "surv": [
-      0.6918
+      0.6903
      ],
      "faab": 0
     }
    },
    "cut_line": 140.6,
-   "taken": "2026-12-09T11:47:26Z",
+   "taken": "2026-12-09T14:17:26Z",
    "lineups": {
     "Drake Mayezini": [
      {
@@ -9386,7 +9386,7 @@
       "pos": "QB",
       "nfl": "DET",
       "slot": "QB",
-      "proj": 19.39,
+      "proj": 19.28,
       "pts": null
      },
      {
@@ -9394,7 +9394,7 @@
       "pos": "RB",
       "nfl": "CAR",
       "slot": "RB",
-      "proj": 17.94,
+      "proj": 17.81,
       "pts": null
      },
      {
@@ -9402,7 +9402,7 @@
       "pos": "RB",
       "nfl": "KC",
       "slot": "RB",
-      "proj": 21.3,
+      "proj": 21.15,
       "pts": null
      },
      {
@@ -9410,7 +9410,7 @@
       "pos": "WR",
       "nfl": "CIN",
       "slot": "WR",
-      "proj": 14.48,
+      "proj": 14.45,
       "pts": null
      },
      {
@@ -9482,7 +9482,7 @@
       "pos": "WR",
       "nfl": "TEN",
       "slot": "BN",
-      "proj": 12.4,
+      "proj": 12.52,
       "pts": null
      },
      {
@@ -9524,7 +9524,7 @@
       "pos": "RB",
       "nfl": "ATL",
       "slot": "BN",
-      "proj": 17.52,
+      "proj": 17.74,
       "pts": null
      },
      {
@@ -9548,7 +9548,7 @@
       "pos": "WR",
       "nfl": "CAR",
       "slot": "BN",
-      "proj": 12.39,
+      "proj": 12.51,
       "pts": null
      },
      {
@@ -9564,7 +9564,7 @@
       "pos": "WR",
       "nfl": "ATL",
       "slot": "BN",
-      "proj": 11.73,
+      "proj": 11.87,
       "pts": null
      },
      {
@@ -9580,7 +9580,7 @@
       "pos": "RB",
       "nfl": "DET",
       "slot": "BN",
-      "proj": 24.63,
+      "proj": 24.46,
       "pts": null
      },
      {
@@ -9588,7 +9588,7 @@
       "pos": "QB",
       "nfl": "CIN",
       "slot": "BN",
-      "proj": 19.24,
+      "proj": 19.14,
       "pts": null
      },
      {
@@ -9596,7 +9596,7 @@
       "pos": "WR",
       "nfl": "DET",
       "slot": "BN",
-      "proj": 16.94,
+      "proj": 16.92,
       "pts": null
      },
      {
