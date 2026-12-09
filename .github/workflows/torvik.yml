@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - tools/torvik.py
+      - tests/torvik_hist_test.py
       - tools/stale_check.py
       - .github/workflows/torvik.yml
   workflow_dispatch:
@@ -39,6 +40,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Test the history fill
+        run: python3 -m unittest tests/torvik_hist_test.py
       - name: Publish the latest Torvik drop
         run: python3 tools/torvik.py ${{ github.event_name != 'schedule' && inputs.by != 'cron' && '--force' || '' }}
       - name: Commit it

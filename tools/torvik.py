@@ -15,6 +15,7 @@ import unicodedata
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 RPC = "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/torvik_get"
@@ -61,6 +62,20 @@ def keys(t):
         if len(parts) > k:
             out.add(" ".join(parts[:-k]))
     return {k for k in out if k}
+
+
+def day_from_current(hist, teams, pulled):
+    """Torvik's daily archive ("time machine") answers 410 Gone since early Dec 2026, so each pull's current ratings stand
+    in for the day before it: a midday pull reflects every game through last night, which is what an end-of-day archive
+    file held. An archive file for that day, if one ever comes back, wins."""
+    try:
+        at = datetime.strptime(pulled, "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+    day = (at.astimezone(ZoneInfo("America/New_York")).date() - timedelta(days=1)).strftime("%Y%m%d")
+    if day not in hist and teams:
+        hist[day] = {tid: [o, d, t] for tid, (rank, o, d, t, b) in teams.items()}
+    return day
 
 
 def main():
@@ -111,6 +126,7 @@ def main():
     names = {v: k for k, v in used.items()}
     for day, rows in (body.get("hist") or {}).items():
         hist[day] = {used_id: [o, d, t] for nm, o, d, t in rows for used_id in [match(nm)] if used_id}
+    day_from_current(hist, teams, body.get("pulled"))
     cutoff = (datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)).strftime("%Y%m%d")
     hist = {k: v for k, v in sorted(hist.items()) if k >= cutoff}
     OUT.write_text(json.dumps({"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "pulled": body.get("pulled"),
