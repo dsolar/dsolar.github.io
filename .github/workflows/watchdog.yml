@@ -31,6 +31,12 @@ on:
       - Ticket prices
       - Wipe Yoenis box scores
       - Wipe Yoenis Yahoo pull
+      - Betting splits
+      - Tennis hub
+      - Tennis Slam
+      - What to Watch
+      - Site tests
+      - Page checks
     types: [completed]
 permissions:
   issues: write
@@ -41,7 +47,8 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    if: github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'success'
+    # pull request runs (Site tests, Page checks) are a draft's problem, not a live job's
+    if: (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'success') && github.event.workflow_run.event != 'pull_request'
     steps:
       - name: Open or close the issue for this job
         env:
