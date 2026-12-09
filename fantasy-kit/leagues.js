@@ -823,7 +823,7 @@
     const chip = (g, on, attr) => `<button type="button" class="slg${on ? " on" : ""}" ${attr} aria-pressed="${on}"><b>${esc(g.away)} @ ${esc(g.home)}</b><small>${esc(SL.kick(g.at))}</small></button>`;
     const pickOne = form.slKind === "one" ? `<div class="slg-l">${games.map((g) => chip(g, (form.slOne || games[0].id) === g.id, `data-slone="${esc(g.id)}"`)).join("")}</div>` : "";
     const pickMany = form.slKind === "custom" ? `<div class="slg-l">${games.map((g) => chip(g, (form.slGames || []).includes(g.id), `data-slg="${esc(g.id)}"`)).join("")}</div>` : "";
-    const sl = curSlate(), lu = sl ? (heist() ? null : SL.lineup(sl.games.length, capOn() ? 2 : form.teams, form.sport)) : null, kw = SL.word(form.sport);
+    const sl = curSlate(), lu = sl ? (heist() || (bigSlate() && form.lineup) ? null : SL.lineup(sl.games.length, capOn() ? 2 : form.teams, form.sport)) : null, kw = SL.word(form.sport);
     const lineupNote = lu ? capOn() ? lu.note.replace(/(?:,| and) (?:one|two) bench spots?$/, ", no bench") : lu.note : "";
     const ref = slRef(), later = ref > Date.now() + 6e4;
     const early = sl && sl.first - ref < 36 * 36e5 ? ` The first game ${kw} ${esc(SL.kick(sl.games[0].at))}: ${capOn() ? "submit your lineup" : sealedOn() ? "lock the lists" : "finish the draft"} before then.` : "";
@@ -1344,7 +1344,7 @@
       if (slateOn() && !slate) throw new Error(slData() ? (dayOn() ? "Pick tonight's games." : "Pick the games for this week.") : "The schedule is still loading. Try again in a moment.");
       if (slate && slate.first <= Date.now()) throw new Error(`A game in this slate ${form.sport === "nhl" ? "has started" : dayOn() ? "has tipped off" : "has kicked off"}. Pick the games again.`);
       const sd = slate && slate.games.length === 1 ? sdGame() : null;
-      const slu = slate && !heist() ? SL.lineup(slate.games.length, form.teams, form.sport) : null;
+      const slu = slate && !heist() && !(bigSlate() && form.lineup) ? SL.lineup(slate.games.length, form.teams, form.sport) : null;
       const lineup = slu ? slu.lineup.slice() : lineupOf(sport).filter((s) => sport.slots[s] === "*" || sport.slots[s].some((x) => have.has(x)));
       const bench = capOn() ? 0 : slu ? slu.bench : benchOf(sport);
       const half = !oneWeek() && S.poolTeams ? S.poolTeams(form.sport, form.poolOnly) || confTeams() : null;
