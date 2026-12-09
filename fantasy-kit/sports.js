@@ -845,6 +845,53 @@
       return { id: `bb:${x.id}`, n: x.n, t: "", school: x.school, pos: [...new Set(pos.length ? pos : sportKey === "nba" ? ["SF"] : ["WR"])], age: x.age ? Math.floor(x.age) : undefined, pro: 1, prk: x.fr, l: {}, rank: 5000 + x.fr };
     });
   }
+  /* A devy pool: every college player at a pro fantasy position, not just next year's draft class. college: the
+     college game's players (data/cbb.json for basketball, cfb.json for football) already valued in that game (value.js
+     sets .rank), board: the Big Board (draft/<sport>.json), extra: later classes' boards (draft/nba2028.json). Each gets
+     id bb:<name slug>, the same as his Big Board id, so a board prospect isn't listed twice and the weekly swap
+     (league.js prospectUpkeep) turns him into his pro record by name once he's drafted. Board players come first in
+     board order (prk), then the rest by their college value; his class year and school ride along. */
+  const slugName = (n) => String(n || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  function devyPlayers(sportKey, college, board, extra, limit = 400) {
+    if (sportKey !== "nba" && sportKey !== "nfl") return prospectPlayers(sportKey, board);
+    const boards = [board].concat(extra || []).filter(Boolean);
+    const out = [], seen = new Set();
+    for (const b of boards) for (const p of prospectPlayers(sportKey, b, 1000)) {
+      const k = slugName(p.n);
+      if (seen.has(k)) continue;
+      seen.add(k); out.push(Object.assign(p, { id: `bb:${k}`, cls: b.year }));
+    }
+    const ok = sportKey === "nfl" ? FANTASY_POS.nfl : nba.positions;
+    const rest = (college || []).filter((p) => p && p.n && !seen.has(slugName(p.n))).map((p) => {
+      const pos = (p.pos || []).flatMap((x) => (sportKey === "nba" ? NBA_POS[x] || [x] : [x])).filter((x) => ok.includes(x));
+      return pos.length ? { p, pos: [...new Set(pos)] } : null;
+    }).filter(Boolean).sort((a, b) => (a.p.rank || 9999) - (b.p.rank || 9999));
+    let i = out.length;
+    for (const { p, pos } of rest) {
+      if (out.length >= limit) break;
+      const k = slugName(p.n);
+      if (seen.has(k)) continue;
+      seen.add(k); i++;
+      out.push({ id: `bb:${k}`, n: p.n, t: "", school: p.school || p.t, pos, yr: p.yr || undefined, pro: 1, prk: i, l: {}, rank: 5000 + i, devy: 1 });
+    }
+    return out.slice(0, Math.max(limit, boards.length ? out.filter((x) => !x.devy).length : 0));
+  }
+  // The prospect pool a league's prospect rounds draft from: baseball's FanGraphs board, or the Big Board's next class
+  // ("class"), or every college player ("devy", above, valued in the college game first). get(url) -> JSON or null.
+  async function prospectPool(sportKey, pool, V, get) {
+    if (sportKey === "mlb") return prospectPlayers("mlb", await get("data/prospects-mlb.json"));
+    const board = await get(`../draft/${sportKey}.json`);
+    if (pool !== "devy" || (sportKey !== "nba" && sportKey !== "nfl")) return prospectPlayers(sportKey, board);
+    const ck = sportKey === "nba" ? "cbb" : "cfb";
+    const [cdata, later] = await Promise.all([get(`data/${ck}.json`), sportKey === "nba" ? get("../draft/nba2028.json") : null]);
+    let college = [];
+    if (cdata && Array.isArray(cdata.players)) {
+      const cs = attach(Object.assign({}, ALL[ck]), cdata);
+      college = cdata.players.map((p) => Object.assign({}, p));
+      V.evaluate(cs, college, { teams: 12 });
+    }
+    return devyPlayers(sportKey, college, board, later ? [later] : []);
+  }
   // A league's extra players laid into its pool: new ones added, and a prospect who's already in the player file keeps
   // his lines and picks up his prospect marks (bigs: 1 when he has big-league time, not just a projection)
   function withExtras(players, doc) {
@@ -1127,5 +1174,5 @@
   // a short label for a tag next to a player's name
   const confShort = (c) => ({ "Conference USA": "C-USA", "Mountain West": "MWC", American: "AAC" })[c] || c;
 
-  return { HARDCAP, hardCapOk, hardCapOf, addContracts, capPool, expiring, money, suggestLine, IDP_POS, IDP_SLOTS, usesIdp, addIdp, addIdpWeeks, leagueLogo, COLLEGE_ICON, collegeIcon, confLogo, football, CFB_COLS, FOOTBALL_ENDS, collegeEnd, COLLEGE_ENDS, cbb, cfb, DAILY, daily, SEASON_SPORTS, lineVal, ratioVal, catCols, catOk, EXTRA_CATS, CAT_PRESETS, refreshProspects, prospectPlayers, withExtras, prospectRule, isProspect, POOL_SETS, POOL_NAMES, poolRuleOf, poolTeams, outOfPool, pointsOf, posMultOf, cleanPos, BONUS_OK, statName, ELIG, ELIG_PRESETS, eligibleAt, applyElig, projOptions, projMap, withProjection, PROJ_SPORTS, conference, confOf, power4, confShort, ALL, nba, nfl, mlb, nhl, poolOf, inPool, dayOf, weekFor, SHOWDOWN, attach, TEAM_COLORS, teamColor, teamLogo, stat, positions, fits, isLate, fmt: { r3, f1, f2, f0, ip: fip, pct1 }, POINT_STATS, POINT_DEFAULTS, catCatalog, customScoring, withScoring, extraPts, bonusLines, inSeason, seasonOn, seasonEnd, seasonStart, prospectClass };
+  return { HARDCAP, hardCapOk, hardCapOf, addContracts, capPool, expiring, money, suggestLine, IDP_POS, IDP_SLOTS, usesIdp, addIdp, addIdpWeeks, leagueLogo, COLLEGE_ICON, collegeIcon, confLogo, football, CFB_COLS, FOOTBALL_ENDS, collegeEnd, COLLEGE_ENDS, cbb, cfb, DAILY, daily, SEASON_SPORTS, lineVal, ratioVal, catCols, catOk, EXTRA_CATS, CAT_PRESETS, refreshProspects, prospectPlayers, devyPlayers, prospectPool, slugName, withExtras, prospectRule, isProspect, POOL_SETS, POOL_NAMES, poolRuleOf, poolTeams, outOfPool, pointsOf, posMultOf, cleanPos, BONUS_OK, statName, ELIG, ELIG_PRESETS, eligibleAt, applyElig, projOptions, projMap, withProjection, PROJ_SPORTS, conference, confOf, power4, confShort, ALL, nba, nfl, mlb, nhl, poolOf, inPool, dayOf, weekFor, SHOWDOWN, attach, TEAM_COLORS, teamColor, teamLogo, stat, positions, fits, isLate, fmt: { r3, f1, f2, f0, ip: fip, pct1 }, POINT_STATS, POINT_DEFAULTS, catCatalog, customScoring, withScoring, extraPts, bonusLines, inSeason, seasonOn, seasonEnd, seasonStart, prospectClass };
 });

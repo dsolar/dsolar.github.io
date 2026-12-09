@@ -75,7 +75,7 @@
     const lineup = opts.lineup || sport.lineup;
     const bench = opts.bench == null ? sport.bench : opts.bench;
     // prospect rounds at the end (keeper and dynasty leagues): prospects only, straight to the taxi squad
-    const pros = opts.prospects && +opts.prospects.rounds > 0 ? { rounds: Math.max(1, Math.min(8, +opts.prospects.rounds | 0)), rule: opts.prospects.rule === "loose" ? "loose" : "strict" } : null;
+    const pros = opts.prospects && +opts.prospects.rounds > 0 ? Object.assign({ rounds: Math.max(1, Math.min(8, +opts.prospects.rounds | 0)), rule: opts.prospects.rule === "loose" ? "loose" : "strict" }, opts.prospects.pool === "devy" ? { pool: "devy" } : {}) : null;
     const rounds = opts.rounds || lineup.length + bench + (pros ? pros.rounds : 0);
     const seed = opts.seed == null ? Math.floor(Math.random() * 2 ** 31) : opts.seed;
     const list = Array.isArray(opts.teams) ? opts.teams : Array.from({ length: opts.teams || 10 }, () => ({}));

@@ -93,7 +93,7 @@
     if (s.dynasty && s.taxi) settings.taxi = Math.max(0, Math.min(6, s.taxi | 0));
     // prospect rounds: their picks start on the taxi squad, which has room for at least all of them
     if (D.prospects && !D.carry) {
-      settings.prospects = { rule: D.prospects.rule, rounds: D.prospects.rounds };
+      settings.prospects = Object.assign({ rule: D.prospects.rule, rounds: D.prospects.rounds }, D.prospects.pool ? { pool: D.prospects.pool } : {});
       settings.taxi = Math.max(settings.taxi || 0, D.prospects.rounds);
       D.taxi = D.teams.map((t, i) => [...new Set(((D.taxi && D.taxi[i]) || []).concat(F.prospectPicks(D, t.id)))]);
     }
@@ -917,7 +917,7 @@
       now, lineup: L.settings.lineup, bench: L.settings.bench, scoring: L.scoring, botDelay: D0.botDelay, clock: D0.clock, bidClock: D0.auction ? D0.auction.bidClock : undefined,
       nomClock: D0.auction ? D0.auction.nomClock : undefined, budget: D0.auction ? D0.auction.budget : undefined, contracts: D0.auction ? D0.auction.contracts : undefined, name: L.name, trades: D0.trading !== false, order, keepers: [],
       rounds: D0.rounds, curve: D0.type === "mystery" && ctx && ctx.players ? F.pickCurve(ctx.players, (n + xIds.length) * (D0.rounds || L.settings.lineup.length + L.settings.bench)) : D0.curve, reveal: D0.reveal,
-      prospects: pros ? { rounds: pros.rounds, rule: pros.rule } : undefined });
+      prospects: pros ? { rounds: pros.rounds, rule: pros.rule, pool: pros.pool } : undefined });
     // picks traded in the offseason belong to the teams holding them (and remember whose they were), then keepers
     // take their slots
     if (D.type !== "auction" && L.picks) D.order.forEach((orig, k) => { const r = Math.floor(k / D.teams.length) + 1, own = G.pickOwner(L, `${r}:${orig}`); if (own !== orig) { D.order[k] = own; D.via[k] = orig; } });

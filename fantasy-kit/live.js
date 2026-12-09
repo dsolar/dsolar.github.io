@@ -1587,8 +1587,8 @@
     // a league with a prospect pool gets this year's board, keeping last year's prospects who are still on a roster
     let extra = null;
     if (L.settings.prospects || (L.extraPlayers || []).some((x) => x.pro)) {
-      const src = await fetch(info.sport === "mlb" ? "data/prospects-mlb.json" : `../draft/${info.sport}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      const fresh = src ? S.prospectPlayers(info.sport, src) : [];
+      const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const fresh = await S.prospectPool(info.sport, (L.settings.prospects || {}).pool, V, get).catch(() => []);
       if (fresh.length) extra = S.refreshProspects(fresh, L.extraPlayers || D.extraPlayers || [], new Set(L.rosters.flat()));
     }
     const D2 = Z.nextDraft(L, lctx(), sport, (L.next && L.next.picks) || {}, { now: now(), extraPlayers: extra });

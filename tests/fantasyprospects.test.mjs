@@ -139,3 +139,38 @@ test('prospects: next season refreshes the pool, keeps rostered prospects, and c
     }
   }
 });
+
+test('devy: every college player is in the pool, freshmen up, and a stashed one becomes his pro self when drafted', async () => {
+  const get = async (u) => { try { return json(u.startsWith('../') ? `../${u.slice(3)}` : `../fantasy-kit/${u}`); } catch (e) { return null; } };
+  const cls = await S.prospectPool('nfl', 'class', V, get), devy = await S.prospectPool('nfl', 'devy', V, get);
+  assert.ok(devy.length > cls.length * 3, 'far deeper than next year\'s class');
+  assert.equal(new Set(devy.map((p) => p.id)).size, devy.length, 'nobody twice');
+  assert.deepEqual(devy.slice(0, cls.length).map((p) => p.n), cls.map((p) => p.n), 'the Big Board class comes first, in order');
+  const under = devy.filter((p) => p.devy && ['Fr', 'So'].includes(p.yr));
+  assert.ok(under.length > 50, 'freshmen and sophomores to stash');
+  assert.ok(devy.every((p) => p.id.startsWith('bb:') && p.pro && p.pos.every((x) => ['QB', 'RB', 'WR', 'TE'].includes(x))));
+  const nba = await S.prospectPool('nba', 'devy', V, get);
+  assert.ok(nba.some((p) => p.cls === 2028), 'basketball adds the 2028 board');
+  // a dynasty with devy rounds: a deep college player is drafted and stashed
+  const data = json('../fantasy-kit/data/nfl.json');
+  const sport = S.attach(Object.assign({}, S.nfl), data);
+  const players = S.withExtras(data.players.map((p) => ({ ...p })), { extraPlayers: devy });
+  const have = new Set(players.flatMap((p) => p.pos));
+  const lineup = sport.lineup.filter((s) => sport.slots[s] === '*' || sport.slots[s].some((x) => have.has(x)));
+  V.evaluate(sport, players, { teams: 6, lineup, scoring: 'half' });
+  const D = F.create({ sport, teams: 6, seed: 3, now: T0, lineup, scoring: 'half', botDelay: 0, prospects: { rounds: 3, rule: 'strict', pool: 'devy' } });
+  assert.equal(D.prospects.pool, 'devy');
+  D.season = { format: 'h2h', weeks: 8, playoffTeams: 2, dynasty: { rounds: 2 }, taxi: 3 };
+  D.extraPlayers = devy;
+  F.start(D, T0); F.tick(D, F.context(D, players, sport), T0 + 1, 10000);
+  const L = Z.begin(D, sport, { now: T0 + 2 });
+  assert.equal(L.settings.prospects.pool, 'devy', 'the league remembers its pool');
+  const stash = L.rosters.flat().filter((id) => id.startsWith('bb:'));
+  assert.equal(stash.length, 18, 'three prospect rounds of six teams');
+  const team = L.rosters.findIndex((r) => r.includes(stash[0])), name = players.find((p) => p.id === stash[0]).n;
+  // years later he's drafted: the NFL file has him under his pro id, and the weekly upkeep swaps him
+  const pro = { id: '99001', n: name, t: 'NE', pos: ['WR'], l: {}, rank: 300 };
+  const ctx = G.context(L, players.concat([pro]), sport);
+  G.prospectUpkeep(L, ctx, T0 + 3);
+  assert.ok(L.rosters[team].includes('99001') && !L.rosters[team].includes(stash[0]), 'he is his pro self now');
+});
