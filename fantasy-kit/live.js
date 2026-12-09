@@ -254,6 +254,8 @@
         commish: () => `<div class="head"><h1 class="disp">Commissioner</h1></div><div class="stack" style="max-width:760px">
           ${window.FK.lobby.html(Object.assign(lobbyOpts(true), { part: "commish" }))}
           <section class="lb-card"><div class="lb-h"><b>League settings</b></div><p class="ps" style="margin:4px 0 10px">Teams, scoring, rosters, the draft and the season's rules. Most can still change after the draft.</p><button type="button" class="btn" data-live="league">Edit league settings</button></section>
+          <section class="lb-card"><div class="lb-h"><b>Team names</b></div><p class="ps" style="margin:4px 0 10px">Rename any team before the draft. A manager can also name his team when he joins.</p><button type="button" class="btn" data-cm="dteams">Edit team names</button></section>
+          <section class="lb-card"><div class="lb-h"><b>Player list</b></div><p class="ps" style="margin:4px 0 10px">${S.listOf(D) ? esc(S.listLabel(D)) : "Everyone can be drafted"}. Leave players out, or draft only from a list.</p><button type="button" class="btn" data-cm="plist">Edit the player list</button></section>
           <section class="lb-card"><div class="lb-h"><b>Start the draft</b></div><p class="ps" style="margin:4px 0 10px">The Start button is in the draft room's top bar, so nobody starts it from here by accident.</p><a class="btn" href="#draft">Enter the draft room</a></section></div>`,
       }),
     });
