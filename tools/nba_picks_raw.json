@@ -102,12 +102,12 @@
    ],
    [
     "2032",
-    "No picks incoming.",
+    "2032 second round draft pick swap incoming (pick outgoing)\nUnspecified 2032 2nd round pick swap from New Orleans to Phoenix [New Orleans-Phoenix, 12/3/2026]",
     "2032 second round draft pick to Minnesota (effectively a swap, Houston incoming)\nChicago will receive the more favorable of Houston's 2032 2nd round pick and Phoenix's 2032 2nd round pick and Phoenix will receive the less favorable of the two (via Phoenix to Minnesota) [Atlanta-Brooklyn-Golden State-Houston-L.A. Lakers-Minnesota-Phoenix, 7/6/2025; Chicago-Minnesota, 2/5/2026]"
    ],
    [
     "2033",
-    "No picks incoming.",
+    "2033 second round draft pick from New Orleans\nNew Orleans' 2033 2nd round pick to Phoenix [New Orleans-Phoenix, 12/3/2026]",
     "2033 first round draft pick to Charlotte\nPhoenix's 2033 1st round pick to Charlotte [Charlotte-Phoenix, 7/13/2026]\n\n2033 second round draft pick to New York\nPhoenix's 2033 2nd round pick to New York [Dallas-L.A. Lakers-New York-Phoenix, 6/24/2026]"
    ]
   ],
@@ -954,12 +954,12 @@
    [
     "2032",
     "No picks incoming.",
-    "No picks outgoing."
+    "2032 second round draft pick swap outgoing (pick incoming)\nUnspecified 2032 2nd round pick swap from New Orleans to Phoenix [New Orleans-Phoenix, 12/3/2026]"
    ],
    [
     "2033",
     "No picks incoming.",
-    "No picks outgoing."
+    "2033 second round draft pick to Phoenix\nNew Orleans' 2033 2nd round pick to Phoenix [New Orleans-Phoenix, 12/3/2026]"
    ]
   ],
   "Golden State Warriors": [
@@ -1111,5 +1111,5 @@
    ]
   ]
  },
- "pulled": "2026-11-24T20:26Z"
+ "pulled": "2026-12-09T15:34Z"
 }
