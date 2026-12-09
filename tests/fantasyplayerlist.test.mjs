@@ -43,3 +43,12 @@ test('player list: works with a conference-only pool', () => {
   assert.equal(S.inPool(doc, inAfc), false);
   assert.equal(S.inPool(doc, inNfc), false);
 });
+
+test('player pool: positions with no starting spot (K, DEF here) can\'t be drafted, unless already rostered', () => {
+  const k = data.players.find((p) => (p.pos || []).includes('K')), qb = data.players.find((p) => (p.pos || []).includes('QB'));
+  const lineup = ['QB', 'RB', 'RB', 'WR', 'WR', 'WR', 'TE', 'FLEX', 'SFLEX'];
+  assert.equal(S.inPool({ sport: 'nfl', lineup }, k), false);
+  assert.equal(S.inPool({ sport: 'nfl', lineup }, qb), true);
+  assert.equal(S.inPool({ sport: 'nfl', lineup: lineup.concat('K') }, k), true);
+  assert.equal(S.inPool({ sport: 'nfl', settings: { lineup }, rosters: [[k.id]] }, k), true, 'on a roster');
+});

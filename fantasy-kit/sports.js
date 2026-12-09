@@ -1050,7 +1050,16 @@
     if (!set) { set = new Set(x.ids.map(String)); if (listSets) listSets.set(x, set); }
     return x.mode === "only" ? set.has(String(id)) : !set.has(String(id));
   }
-  const inPool = (doc, p) => { const t = poolOf(doc); const teamOk = !t || t.includes(p.t) || (!!poolRuleOf(doc) && rostered(doc, p.id)); return teamOk && (inList(doc, p.id) || rostered(doc, p.id)); };
+  /* A player who can't fill any starting spot in the league's lineup (a kicker or team defense in a league without
+     K or DEF, a defender in a league with no IDP spots) can't be drafted or added: he could only sit on a bench.
+     The lineup is the league's (settings.lineup) or the draft's (D.lineup). A player already on a roster stays. */
+  const lineupOfDoc = (doc) => (doc && ((doc.settings && Array.isArray(doc.settings.lineup) && doc.settings.lineup) || (Array.isArray(doc.lineup) && doc.lineup))) || null;
+  const startable = (doc, p) => {
+    const lu = lineupOfDoc(doc), sp = doc && (ALL[doc.sport] || null);
+    if (!lu || !lu.length || !sp || !sp.slots || !positions(p).length) return true;
+    return lu.some((sl) => sl !== "BN" && sl !== "IR" && fits(sp, p, sl));
+  };
+  const inPool = (doc, p) => { const t = poolOf(doc); const teamOk = !t || t.includes(p.t) || (!!poolRuleOf(doc) && rostered(doc, p.id)); return teamOk && ((inList(doc, p.id) && startable(doc, p)) || rostered(doc, p.id)); };
   /* Pasted text to players: one name a line, or a whole players page copied from Yahoo, ESPN or Sleeper (names with
      "Player Note", team and position, stats and all). A line that is exactly a name matches it; otherwise the longest
      pool name inside the line does. Two players with one name: the one whose team shows on the line, else both are
@@ -1213,5 +1222,5 @@
   // a short label for a tag next to a player's name
   const confShort = (c) => ({ "Conference USA": "C-USA", "Mountain West": "MWC", American: "AAC" })[c] || c;
 
-  return { HARDCAP, hardCapOk, hardCapOf, addContracts, capPool, expiring, money, suggestLine, IDP_POS, IDP_SLOTS, usesIdp, addIdp, addIdpWeeks, leagueLogo, COLLEGE_ICON, collegeIcon, confLogo, football, CFB_COLS, FOOTBALL_ENDS, collegeEnd, COLLEGE_ENDS, cbb, cfb, DAILY, daily, SEASON_SPORTS, lineVal, ratioVal, catCols, catOk, EXTRA_CATS, CAT_PRESETS, refreshProspects, prospectPlayers, devyPlayers, prospectPool, slugName, withExtras, prospectRule, isProspect, POOL_SETS, POOL_NAMES, poolRuleOf, poolTeams, outOfPool, pointsOf, posMultOf, cleanPos, BONUS_OK, statName, ELIG, ELIG_PRESETS, eligibleAt, applyElig, projOptions, projMap, withProjection, PROJ_SPORTS, conference, confOf, power4, confShort, ALL, nba, nfl, mlb, nhl, poolOf, inPool, listOf, inList, matchNames, listLabel, dayOf, weekFor, SHOWDOWN, attach, TEAM_COLORS, teamColor, teamLogo, stat, positions, fits, isLate, fmt: { r3, f1, f2, f0, ip: fip, pct1 }, POINT_STATS, POINT_DEFAULTS, catCatalog, customScoring, withScoring, extraPts, bonusLines, inSeason, seasonOn, seasonEnd, seasonStart, prospectClass };
+  return { HARDCAP, hardCapOk, hardCapOf, addContracts, capPool, expiring, money, suggestLine, IDP_POS, IDP_SLOTS, usesIdp, addIdp, addIdpWeeks, leagueLogo, COLLEGE_ICON, collegeIcon, confLogo, football, CFB_COLS, FOOTBALL_ENDS, collegeEnd, COLLEGE_ENDS, cbb, cfb, DAILY, daily, SEASON_SPORTS, lineVal, ratioVal, catCols, catOk, EXTRA_CATS, CAT_PRESETS, refreshProspects, prospectPlayers, devyPlayers, prospectPool, slugName, withExtras, prospectRule, isProspect, POOL_SETS, POOL_NAMES, poolRuleOf, poolTeams, outOfPool, pointsOf, posMultOf, cleanPos, BONUS_OK, statName, ELIG, ELIG_PRESETS, eligibleAt, applyElig, projOptions, projMap, withProjection, PROJ_SPORTS, conference, confOf, power4, confShort, ALL, nba, nfl, mlb, nhl, poolOf, inPool, startable, listOf, inList, matchNames, listLabel, dayOf, weekFor, SHOWDOWN, attach, TEAM_COLORS, teamColor, teamLogo, stat, positions, fits, isLate, fmt: { r3, f1, f2, f0, ip: fip, pct1 }, POINT_STATS, POINT_DEFAULTS, catCatalog, customScoring, withScoring, extraPts, bonusLines, inSeason, seasonOn, seasonEnd, seasonStart, prospectClass };
 });

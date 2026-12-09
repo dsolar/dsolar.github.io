@@ -709,7 +709,9 @@
     const groups = sport.groups ? Object.keys(sport.groups).map((k) => ["g:" + k, (sport.groupLabels || {})[k] || ({ bat: "Hitters", pit: "Pitchers" })[k] || k]) : [];
     // rookies get their own chip when the pool flags them (a dynasty's rookie draft starts on it)
     const rk = sport.data && (sport.data.players || []).some((p) => p.rk) ? [["rk", "Rookies"]] : [];
-    const all = [["", "All"]].concat(groups, sport.positions.filter((x) => x !== "UT").map((x) => [x, x]), rk, extra);
+    // a position no starting spot takes (K in a league without kickers) gets no chip: those players can't be drafted
+    const starts = (x) => !Array.isArray(lineup) || !lineup.length || lineup.some((sl) => { const ok = sport.slots[sl]; return sl !== "BN" && (ok === "*" || (Array.isArray(ok) && ok.includes(x))); });
+    const all = [["", "All"]].concat(groups, sport.positions.filter((x) => x !== "UT" && starts(x)).map((x) => [x, x]), rk, extra);
     const nd = (v) => (need && v && need[v] ? need[v] : 0);
     return `<div class="chips" role="group" aria-label="Positions">${all.map(([v, l]) => `<button type="button" data-fpos="${esc(v)}" aria-pressed="${v === (cur || "")}"${nd(v) ? ` class="needed"` : ""}>${esc(l)}${nd(v) ? `<i class="pf-need" aria-hidden="true">${nd(v)}</i><span class="sr">, you need ${nd(v)}</span>` : ""}</button>`).join("")}</div>`;
   }
