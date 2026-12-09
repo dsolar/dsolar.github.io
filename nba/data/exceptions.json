@@ -1,5 +1,5 @@
 {
- "_about": "2026-27 mid-level and bi-annual exception use by team, from Hoops Rumors' 'How Teams Are Using 2026/27 Mid-Level Exceptions' (July 16, 2026, mirrored at https://www.yardbarker.com/nba/articles/how_teams_are_using_202627_mid_level_exceptions/s1_14822_44067750) and 'How Teams Are Using 2026/27 Bi-Annual Exceptions' (July 17, 2026). kind: ntmle (non-taxpayer), tmle (taxpayer), room (used cap room: room exception), none (over the second apron). used: dollars of that exception spent. A team that used its non-taxpayer mid-level is hard-capped at the first apron; the taxpayer mid-level hard-caps at the second. baeUsedLastYear: used the bi-annual in 2025-26, so it can't this season. Later signings added from Salary Swish's mid-level tracker (https://www.salaryswish.com/mid-level-exception/history, checked Dec 9, 2026): De'Anthony Melton (GSW), Klay Thompson (MIA), Jonathan Kuminga (MIN, taxpayer), Bennedict Mathurin (NOP) and Jaden Bradley (TOR); each first-year salary worked out from the deal's total with 5% raises. Edit by hand for any after that.",
+ "_about": "2026-27 mid-level and bi-annual exception use by team, from Hoops Rumors' 'How Teams Are Using 2026/27 Mid-Level Exceptions' (July 16, 2026, mirrored at https://www.yardbarker.com/nba/articles/how_teams_are_using_202627_mid_level_exceptions/s1_14822_44067750) and 'How Teams Are Using 2026/27 Bi-Annual Exceptions' (July 17, 2026). kind: ntmle (non-taxpayer), tmle (taxpayer), room (used cap room: room exception), none (over the second apron). used: dollars of that exception spent. A team that used its non-taxpayer mid-level is hard-capped at the first apron; the taxpayer mid-level hard-caps at the second. baeUsedLastYear: used the bi-annual in 2025-26, so it can't this season. Later signings added from Salary Swish's mid-level tracker (https://www.salaryswish.com/mid-level-exception/history, checked Dec 9, 2026): De'Anthony Melton (GSW), Klay Thompson (MIA), Jonathan Kuminga (MIN, taxpayer), Bennedict Mathurin (NOP) and Jaden Bradley (TOR); each first-year salary worked out from the deal's total with 5% raises. Edit by hand for any after that. baeUsed: this season's bi-annual exception use (dollars and on whom), from Hoops Rumors' 'How Teams Are Using 2026/27 Bi-Annual Exceptions' (https://www.hoopsrumors.com/2026/07/how-teams-are-using-2026-27-bi-annual-exceptions.html), matching jjnba.com's tracker on Dec 9, 2026; using any of it hard-caps the team at the first apron.",
  "updated": "2026-12-09",
  "teams": {
   "ATL": {
@@ -148,5 +148,19 @@
   "LAL",
   "UTA",
   "WAS"
- ]
+ ],
+ "baeUsed": {
+  "DAL": {
+   "used": 5198983,
+   "on": "Marcus Sasser (trade)"
+  },
+  "PHI": {
+   "used": 3400000,
+   "on": "Ariel Hukporti"
+  },
+  "SAC": {
+   "used": 5477000,
+   "on": "Precious Achiuwa"
+  }
+ }
 }

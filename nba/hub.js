@@ -315,6 +315,12 @@
         t.mleNote = e.on ? e.on : "";
       }
       if (((inp.exceptions || {}).baeUsedLastYear || []).includes(c)) t.used[-1] = { bae: 1 };
+      // this season's bi-annual: what's left of it, and any use hard-caps the team at the first apron
+      const bu = ((inp.exceptions || {}).baeUsed || {})[c];
+      if (bu && bu.used > 0) {
+        t.used[0] = Object.assign(t.used[0] || {}, { bae: bu.used, baeOn: bu.on || "" });
+        if (t.hard[0] !== "a1") { t.hard[0] = "a1"; t.hardWhy[0] = "Used the bi-annual exception" + (bu.on ? " (" + bu.on + ")" : ""); }
+      }
       t.dead = (((inp.dead || {}).teams || {})[c] || []).map(d => ({ n: d.n, sal: d.sal.slice(), why: "Dead money" }));
     }
     const dec = L.decider(W);
@@ -1205,7 +1211,8 @@
       else if (status === "a1") out.push({ name: "Taxpayer mid-level", amt: CBA.line("tmle", i), ok: true, why: "Over the first apron. Signing only, hard-caps at the second apron" });
       else out.push({ name: "Non-taxpayer mid-level", amt: Math.max(0, Math.min(nt, head("a1"))), ok: nt > 0 && head("a1") > 0, why: (used.ntmle ? "Used " + money(used.ntmle) + (t.mleNote ? " (" + t.mleNote + ")" : "") + ". " : "") + "Can sign or absorb a player in a trade; hard-caps at the first apron" });
       const baeLast = (t.used[i - 1] || {}).bae;
-      if (!used.room && status !== "a1" && status !== "a2") out.push({ name: "Bi-annual exception", amt: baeLast ? 0 : CBA.line("bae", i), ok: !baeLast && head("a1") > 0, why: baeLast ? "Used last season (every other year)" : "Two years max; hard-caps at the first apron" });
+      const baeLeft = baeLast ? 0 : Math.max(0, CBA.line("bae", i) - (used.bae || 0));
+      if (!used.room && status !== "a1" && status !== "a2") out.push({ name: "Bi-annual exception", amt: baeLeft, ok: baeLeft > 0 && head("a1") > 0, why: baeLast ? "Used last season (every other year)" : (used.bae ? "Used " + money(used.bae) + (used.baeOn ? " (" + used.baeOn + ")" : "") + ". " : "") + "Two years max; hard-caps at the first apron" });
       for (const x of t.tpes) {
         const u = L.tpeUsable(W, t, x, status);
         out.push({ name: "Trade exception: " + x.from, amt: x.amt, ok: u.ok, tpe: true, exp: x.exp, why: u.ok ? "Absorb a player making up to " + money(x.amt + CBA.D().match.plus) + " with nothing back. Expires " + L.fmtDate(x.exp) : u.why });
