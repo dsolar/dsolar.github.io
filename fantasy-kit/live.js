@@ -1377,12 +1377,14 @@
     return `<div class="card"><div class="mod-h"><h2>Expansion draft</h2><span class="grow"></span><button type="button" class="btn sm ghost" data-live="exp-setup">Change</button></div><div class="bd stack">
       <p class="small" style="margin:0">Adding ${names}. ${rules}</p>
       <p class="small" style="margin:0"><b>Protections: ${inN} of ${L.teams.length} teams in.</b> A team that hasn't picked protects its most valuable players. You can set any team's.</p>
+      <div class="stack" style="gap:6px"><p class="small" style="margin:0"><b>Wish lists.</b> Rank the players a new team wants most. At each pick it takes the highest one still there; past its list, or with no list, it takes the best player left.</p>
+        <div class="acts">${E.teams.map((t, k) => { const n = ((E.lists || {})[k] || []).length; return `<button type="button" class="btn sm" data-live="exp-list" data-k="${k}">${esc(t.name)}: ${n ? `${n} ranked` : "no list"}</button>`; }).join("")}</div></div>
       <div class="acts"><select class="exp-who" aria-label="Team to protect for">${L.teams.map((t) => `<option value="${t.id}">${esc(t.name)}${E.protects && E.protects[t.id] ? " (in)" : ""}</option>`).join("")}</select><button type="button" class="btn sm" data-live="exp-protect-for">Set protections</button><span class="grow"></span><button class="btn go" data-live="exp-run">Run the expansion draft</button></div></div></div>`;
   }
   function expansionResults() {
     const E = expE(), ctx = lctx();
     if (!E || !E.result) return "";
-    return `<div class="g2">${E.result.order.map((k) => `<div><h3 class="small" style="margin:0 0 4px">${esc(E.teams[k].name)}</h3><ol class="small" style="margin:0;padding-left:18px">${E.result.picks.filter((x) => x.team === k).map((x) => { const p = ctx.byId[x.pid] || {}; return `<li><b>${esc(p.n || x.pid)}</b> <span class="ps">${esc(S.positions(p)[0] || "")}, from ${esc(L.teams[x.from].name)}</span></li>`; }).join("")}</ol></div>`).join("")}</div>`;
+    return `<div class="g2">${E.result.order.map((k) => `<div><h3 class="small" style="margin:0 0 4px">${esc(E.teams[k].name)}</h3><ol class="small" style="margin:0;padding-left:18px">${E.result.picks.filter((x) => x.team === k).map((x) => { const p = ctx.byId[x.pid] || {}; return `<li><b>${esc(p.n || x.pid)}</b> <span class="ps">${esc(S.positions(p)[0] || "")}, from ${esc(L.teams[x.from].name)}${x.list ? ", off the wish list" : ""}</span></li>`; }).join("")}</ol></div>`).join("")}</div>`;
   }
   function expansionSetupDialog() {
     const E = expE(), spots = (L.settings.lineup || []).length + (L.settings.bench || 0), cap = L.settings.dynasty ? spots : L.settings.keepers;
@@ -1426,6 +1428,47 @@
     const f = $(".exp-pf"); if (!f) return;
     const draw = () => { const n = f.querySelectorAll("input[name=p]:checked").length; $(".kp-why", f).innerHTML = n > E.protect ? `<b class="loss">That's ${n}. Protect up to ${E.protect}.</b>` : `${n} of ${E.protect} protected.`; const go = f.querySelector(".btn.go"); if (go) go.disabled = n > E.protect; };
     f.addEventListener("change", draw); draw();
+  }
+  // a new team's wish list: the pool on the left (tap to add), the ranked list on the right (move up, down, out)
+  function expansionListDialog(k) {
+    const E = expE(); if (!E || E.result || !E.teams[k]) return;
+    const ctx = lctx(), pool = Z.expansionPool(L, ctx), byId = new Map(pool.map((x) => [x.pid, x]));
+    // anyone on the list who's protected now is kept on it (protections can change before the run) but flagged
+    let list = ((E.lists || {})[k] || []).slice(), q = "";
+    const who = (pid) => { const p = ctx.byId[pid] || {}, x = byId.get(pid), own = x ? x.from : L.rosters.findIndex((r) => r.includes(pid)); return { n: p.n || pid, pos: S.positions(p)[0] || "", rank: p.rank, from: own >= 0 ? L.teams[own].name : "", out: !x }; };
+    U.dialog(`<h3>Wish list: ${esc(E.teams[k].name)}</h3>
+      <p class="muted" style="margin:0 0 10px">${E.teams[k].name} takes ${E.take}. At each of its picks it takes the highest player on this list who's still there and whose team can still lose one. Past the list, it takes the best player left.</p>
+      <div class="exp-wl"><div class="exp-wl-c"><label class="sr" for="exp-q">Find a player</label><input id="exp-q" type="search" placeholder="Find a player or team" autocomplete="off"><ul class="seatl exp-pool"></ul></div>
+        <div class="exp-wl-c"><b class="small">Ranked</b><ol class="seatl exp-rank"></ol><p class="ps exp-none">Nobody yet. Tap a player to add him.</p></div></div>
+      <form class="acts exp-lf"><button type="button" class="btn ghost" data-wl-clear>Clear</button><span class="grow"></span><button type="button" class="btn" data-close>Cancel</button><button class="btn go">Save</button></form>`, () => {
+      const r = Z.expansionList(L, k, list);
+      if (!r.ok) { U.toast(r.why, true); return false; }
+      push(); setTimeout(() => app && app.refresh(), 0);
+      U.toast(list.length ? `${E.teams[k].name}: ${list.length} ranked.` : `${E.teams[k].name} takes the best player left.`);
+    }, { wide: true });
+    const box = $(".exp-wl"); if (!box) return;
+    const line = (pid) => { const w = who(pid); return `<span class="ell"><b>${esc(w.n)}</b><small>${esc(w.pos)}${w.rank ? ` #${w.rank}` : ""}${w.from ? `, ${esc(w.from)}` : ""}${w.out ? ` <span class="tag loss">Protected now</span>` : ""}</small></span>`; };
+    const draw = () => {
+      const on = new Set(list), qq = q.toLowerCase();
+      const avail = pool.filter((x) => !on.has(x.pid)).filter((x) => { if (!qq) return true; const w = who(x.pid); return w.n.toLowerCase().includes(qq) || w.from.toLowerCase().includes(qq) || w.pos.toLowerCase() === qq; }).slice(0, 80);
+      $(".exp-pool", box).innerHTML = avail.map((x) => `<li><button type="button" class="btn sm ghost exp-add" data-wl-add="${esc(x.pid)}" aria-label="Add ${esc(who(x.pid).n)}">+</button>${line(x.pid)}</li>`).join("") || `<li class="ps">No players match.</li>`;
+      $(".exp-rank", box).innerHTML = list.map((pid, i) => `<li><span class="num">${i + 1}</span>${line(pid)}<span class="exp-mv"><button type="button" class="btn sm ghost" data-wl-up="${i}" aria-label="Move up"${i ? "" : " disabled"}>&uarr;</button><button type="button" class="btn sm ghost" data-wl-down="${i}" aria-label="Move down"${i < list.length - 1 ? "" : " disabled"}>&darr;</button><button type="button" class="btn sm ghost" data-wl-rm="${i}" aria-label="Remove">&times;</button></span></li>`).join("");
+      $(".exp-none", box).style.display = list.length ? "none" : "";
+    };
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const d = b.dataset;
+      if (d.wlAdd) list.push(d.wlAdd);
+      else if (d.wlUp) { const i = +d.wlUp; [list[i - 1], list[i]] = [list[i], list[i - 1]]; }
+      else if (d.wlDown) { const i = +d.wlDown; [list[i + 1], list[i]] = [list[i], list[i + 1]]; }
+      else if (d.wlRm) list.splice(+d.wlRm, 1);
+      else return;
+      draw();
+    });
+    $("#exp-q", box).addEventListener("input", (e) => { q = e.target.value.trim(); draw(); });
+    const clr = document.querySelector(".exp-lf [data-wl-clear]");
+    if (clr) clr.addEventListener("click", () => { list = []; draw(); });
+    draw();
   }
   function expansionRun() {
     const E = expE(); if (!E) return;
@@ -1865,6 +1908,7 @@
     if (lv && lv.dataset.live === "exp-protect") expansionProtectDialog(info.me);
     if (lv && lv.dataset.live === "exp-protect-for" && info.commish) { const sel = lv.parentNode.querySelector(".exp-who"); expansionProtectDialog(sel ? +sel.value : 0); }
     if (lv && lv.dataset.live === "exp-run" && info.commish) expansionRun();
+    if (lv && lv.dataset.live === "exp-list" && info.commish) expansionListDialog(+lv.dataset.k);
     if (lv && lv.dataset.live === "exp-results") U.dialog(`<h3>The expansion draft</h3>${expansionResults()}<div class="acts"><button type="button" class="btn" data-close>Close</button></div>`);
     if (lv && lv.dataset.live === "exp-undo" && info.commish) U.confirm("Undo the expansion draft?", "Every player goes back to his old team, and you can run it again.", "Undo it", () => { delete expE().result; push(); setTimeout(() => app && app.refresh(), 0); U.toast("Undone."); });
     if (lv && lv.dataset.live === "open-keepers" && info.commish) keeperOpenDialog();
