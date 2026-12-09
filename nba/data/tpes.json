@@ -1,6 +1,6 @@
 {
- "_about": "Traded player exceptions still open as of Nov 9, 2026 (all created at or before the 2026 deadline, so none can be used by a team over the first apron). From Sports Business Classroom's list (updated Feb 8, 2026, https://www.sportsbusinessclassroom.com/listing-the-current-nba-trade-exceptions) checked against Spotrac's trade exception page (https://www.spotrac.com/nba/transactions/trade-exceptions), which added Alvarado (NOP), Garland (CLE) and Exum (DAL). Exceptions that expired before Nov 9, 2026 are left off. One used in a summer trade could still be listed here: edit this file by hand.",
- "updated": "2026-11-09",
+ "_about": "Traded player exceptions still open as of Dec 4, 2026, from Hoops Rumors' list of outstanding trade exceptions (updated Dec 4, 2026, checked by Hoops Rumors against Eric Pincus and Bobby Marks: https://www.hoopsrumors.com/2012/02/outstanding-trade-exceptions.html). Amounts are what's left after partial use. made is a year before expiry. season -1: created before the 2026-27 league year (before July 1, 2026), so a team over either apron can't use it. Edit by hand.",
+ "updated": "2026-12-04",
  "teams": {
   "ATL": [
    {
@@ -18,11 +18,18 @@
     "season": -1
    },
    {
-    "amt": 11000000,
+    "amt": 1971962,
     "exp": "2027-02-05",
     "made": "2026-02-05",
     "from": "Luke Kennard",
     "season": -1
+   },
+   {
+    "amt": 2150917,
+    "exp": "2027-09-22",
+    "made": "2026-09-22",
+    "from": "Ryan Nembhard",
+    "season": 0
    }
   ],
   "BOS": [
@@ -34,10 +41,10 @@
     "season": -1
    },
    {
-    "amt": 2546675,
+    "amt": 2296274,
     "exp": "2027-02-05",
     "made": "2026-02-05",
-    "from": "Xavier Tillman Sr.",
+    "from": "Chris Boucher",
     "season": -1
    },
    {
@@ -48,11 +55,18 @@
     "season": -1
    },
    {
-    "amt": 2296274,
+    "amt": 2546675,
     "exp": "2027-02-05",
     "made": "2026-02-05",
-    "from": "Chris Boucher",
+    "from": "Xavier Tillman Sr.",
     "season": -1
+   },
+   {
+    "amt": 2952348,
+    "exp": "2027-07-06",
+    "made": "2026-07-06",
+    "from": "Jaylen Brown",
+    "season": 0
    }
   ],
   "CHO": [
@@ -71,56 +85,40 @@
     "season": -1
    },
    {
-    "amt": 7000000,
+    "amt": 110680,
     "exp": "2027-02-05",
     "made": "2026-02-05",
     "from": "Tyus Jones",
     "season": -1
-   }
-  ],
-  "CHI": [
-   {
-    "amt": 17991071,
-    "exp": "2027-02-03",
-    "made": "2026-02-03",
-    "from": "Kevin Huerter",
-    "season": -1
    },
    {
-    "amt": 1218007,
-    "exp": "2027-02-04",
-    "made": "2026-02-04",
-    "from": "Coby White",
-    "season": -1
+    "amt": 40770520,
+    "exp": "2027-07-12",
+    "made": "2026-07-12",
+    "from": "LaMelo Ball",
+    "season": 0
    },
    {
-    "amt": 6670882,
-    "exp": "2027-02-05",
-    "made": "2026-02-05",
-    "from": "Ousmane Dieng",
-    "season": -1
+    "amt": 4538438,
+    "exp": "2027-09-22",
+    "made": "2026-09-22",
+    "from": "Dorian Finney-Smith",
+    "season": 0
    },
    {
-    "amt": 2221677,
-    "exp": "2027-02-05",
-    "made": "2026-02-05",
-    "from": "Julian Phillips",
-    "season": -1
+    "amt": 9658536,
+    "exp": "2027-09-27",
+    "made": "2026-09-27",
+    "from": "Buddy Hield",
+    "season": 0
    }
   ],
   "CLE": [
    {
-    "amt": 6897984,
+    "amt": 1439674,
     "exp": "2027-02-01",
     "made": "2026-02-01",
     "from": "De'Andre Hunter",
-    "season": -1
-   },
-   {
-    "amt": 263397,
-    "exp": "2027-02-04",
-    "made": "2026-02-04",
-    "from": "Darius Garland",
     "season": -1
    },
    {
@@ -129,11 +127,18 @@
     "made": "2026-02-05",
     "from": "Lonzo Ball",
     "season": -1
+   },
+   {
+    "amt": 16660836,
+    "exp": "2027-08-20",
+    "made": "2026-08-20",
+    "from": "Max Strus",
+    "season": 0
    }
   ],
   "DAL": [
    {
-    "amt": 20830154,
+    "amt": 7004114,
     "exp": "2027-02-05",
     "made": "2026-02-05",
     "from": "Anthony Davis",
@@ -147,11 +152,11 @@
     "season": -1
    },
    {
-    "amt": 2296274,
-    "exp": "2027-02-05",
-    "made": "2026-02-05",
-    "from": "Dante Exum",
-    "season": -1
+    "amt": 2150917,
+    "exp": "2027-07-19",
+    "made": "2026-07-19",
+    "from": "Ryan Nembhard",
+    "season": 0
    }
   ],
   "DEN": [
@@ -161,6 +166,29 @@
     "made": "2026-02-05",
     "from": "Hunter Tyson",
     "season": -1
+   },
+   {
+    "amt": 10232558,
+    "exp": "2027-08-20",
+    "made": "2026-08-20",
+    "from": "Peyton Watson",
+    "season": 0
+   }
+  ],
+  "DET": [
+   {
+    "amt": 15000000,
+    "exp": "2027-07-08",
+    "made": "2026-07-08",
+    "from": "Isaiah Stewart",
+    "season": 0
+   },
+   {
+    "amt": 5198983,
+    "exp": "2027-07-08",
+    "made": "2026-07-08",
+    "from": "Marcus Sasser",
+    "season": 0
    }
   ],
   "GSW": [
@@ -172,19 +200,37 @@
     "season": -1
    }
   ],
+  "HOU": [
+   {
+    "amt": 13335000,
+    "exp": "2027-07-06",
+    "made": "2026-07-06",
+    "from": "Dorian Finney-Smith",
+    "season": 0
+   }
+  ],
+  "IND": [
+   {
+    "amt": 1075459,
+    "exp": "2027-06-24",
+    "made": "2026-06-24",
+    "from": "Kam Jones",
+    "season": -1
+   }
+  ],
   "LAC": [
    {
-    "amt": 2654274,
-    "exp": "2027-02-05",
-    "made": "2026-02-05",
-    "from": "Kobe Brown",
-    "season": -1
-   },
-   {
-    "amt": 2296274,
+    "amt": 145357,
     "exp": "2027-02-05",
     "made": "2026-02-05",
     "from": "Chris Paul",
+    "season": -1
+   },
+   {
+    "amt": 2654880,
+    "exp": "2027-02-05",
+    "made": "2026-02-05",
+    "from": "Kobe Brown",
     "season": -1
    },
    {
@@ -193,15 +239,20 @@
     "made": "2026-02-05",
     "from": "Ivica Zubac",
     "season": -1
-   }
-  ],
-  "LAL": [
+   },
    {
-    "amt": 500000,
-    "exp": "2027-02-05",
-    "made": "2026-02-05",
-    "from": "Gabe Vincent",
-    "season": -1
+    "amt": 339164,
+    "exp": "2027-07-08",
+    "made": "2026-07-08",
+    "from": "John Collins",
+    "season": 0
+   },
+   {
+    "amt": 3168490,
+    "exp": "2027-09-14",
+    "made": "2026-09-14",
+    "from": "Kawhi Leonard",
+    "season": 0
    }
   ],
   "MEM": [
@@ -211,6 +262,29 @@
     "made": "2026-02-03",
     "from": "Jaren Jackson Jr.",
     "season": -1
+   },
+   {
+    "amt": 2163172,
+    "exp": "2027-06-29",
+    "made": "2026-06-29",
+    "from": "Ja Morant",
+    "season": -1
+   }
+  ],
+  "MIL": [
+   {
+    "amt": 85673,
+    "exp": "2027-07-06",
+    "made": "2026-07-06",
+    "from": "Bobby Portis",
+    "season": 0
+   },
+   {
+    "amt": 25456566,
+    "exp": "2027-07-06",
+    "made": "2026-07-06",
+    "from": "Giannis Antetokounmpo",
+    "season": 0
    }
   ],
   "MIN": [
@@ -227,6 +301,13 @@
     "made": "2026-02-05",
     "from": "Rob Dillingham",
     "season": -1
+   },
+   {
+    "amt": 2498412,
+    "exp": "2027-08-30",
+    "made": "2026-08-30",
+    "from": "Josh Green",
+    "season": 0
    }
   ],
   "NOP": [
@@ -236,21 +317,28 @@
     "made": "2026-02-05",
     "from": "Jose Alvarado",
     "season": -1
+   },
+   {
+    "amt": 7021895,
+    "exp": "2027-09-08",
+    "made": "2026-09-08",
+    "from": "Jordan Hawkins",
+    "season": 0
    }
   ],
   "NYK": [
-   {
-    "amt": 899118,
-    "exp": "2027-02-05",
-    "made": "2026-02-05",
-    "from": "Dalen Terry",
-    "season": -1
-   },
    {
     "amt": 100882,
     "exp": "2027-02-05",
     "made": "2026-02-05",
     "from": "Guerschon Yabusele",
+    "season": -1
+   },
+   {
+    "amt": 899118,
+    "exp": "2027-02-05",
+    "made": "2026-02-05",
+    "from": "Dalen Terry",
     "season": -1
    }
   ],
@@ -261,6 +349,27 @@
     "made": "2026-02-04",
     "from": "Ousmane Dieng",
     "season": -1
+   },
+   {
+    "amt": 5764638,
+    "exp": "2027-07-06",
+    "made": "2026-07-06",
+    "from": "Aaron Wiggins",
+    "season": 0
+   },
+   {
+    "amt": 11323006,
+    "exp": "2027-07-06",
+    "made": "2026-07-06",
+    "from": "Isaiah Joe",
+    "season": 0
+   },
+   {
+    "amt": 17722222,
+    "exp": "2027-07-19",
+    "made": "2026-07-19",
+    "from": "Luguentz Dort",
+    "season": 0
    }
   ],
   "ORL": [
@@ -286,6 +395,13 @@
     "made": "2026-02-05",
     "from": "Eric Gordon",
     "season": -1
+   },
+   {
+    "amt": 2150917,
+    "exp": "2027-07-28",
+    "made": "2026-07-28",
+    "from": "Johni Broome",
+    "season": 0
    }
   ],
   "PHO": [
@@ -302,15 +418,45 @@
     "made": "2026-02-05",
     "from": "Nigel Hayes-Davis",
     "season": -1
+   },
+   {
+    "amt": 3466095,
+    "exp": "2027-12-03",
+    "made": "2026-12-03",
+    "from": "Jalen Green",
+    "season": 0
+   }
+  ],
+  "POR": [
+   {
+    "amt": 3132000,
+    "exp": "2027-06-29",
+    "made": "2026-06-29",
+    "from": "Kris Murray",
+    "season": -1
    }
   ],
   "SAC": [
    {
-    "amt": 5426000,
+    "amt": 5426400,
     "exp": "2027-02-01",
     "made": "2026-02-01",
     "from": "Dario Saric",
     "season": -1
+   },
+   {
+    "amt": 4923720,
+    "exp": "2027-06-30",
+    "made": "2026-06-30",
+    "from": "Devin Carter",
+    "season": -1
+   },
+   {
+    "amt": 3263400,
+    "exp": "2027-11-08",
+    "made": "2026-11-08",
+    "from": "Nique Clifford",
+    "season": 0
    }
   ],
   "TOR": [
@@ -329,6 +475,29 @@
     "made": "2026-02-05",
     "from": "Jock Landale",
     "season": -1
+   },
+   {
+    "amt": 15054411,
+    "exp": "2027-07-08",
+    "made": "2026-07-08",
+    "from": "Walker Kessler",
+    "season": 0
+   }
+  ],
+  "WAS": [
+   {
+    "amt": 6000000,
+    "exp": "2027-07-07",
+    "made": "2026-07-07",
+    "from": "Jaden Hardy",
+    "season": 0
+   },
+   {
+    "amt": 5969250,
+    "exp": "2027-07-08",
+    "made": "2026-07-08",
+    "from": "D'Angelo Russell",
+    "season": 0
    }
   ]
  }
