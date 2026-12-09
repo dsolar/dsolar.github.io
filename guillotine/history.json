@@ -9258,6 +9258,13 @@
       "nfl": "DET",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 1,
+      "bids": [
+       {
+        "team": "Drake Mayezini",
+        "bid": 0
+       }
+      ],
+      "bidders": 2,
       "next_proj": 14.85
      },
      {
@@ -9266,6 +9273,13 @@
       "nfl": "DET",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 1,
+      "bids": [
+       {
+        "team": "Drake Mayezini",
+        "bid": 0
+       }
+      ],
+      "bidders": 2,
       "next_proj": 21.18
      },
      {
@@ -9274,7 +9288,14 @@
       "nfl": "CIN",
       "claimed_by": "Tai Streetz Lata?",
       "bid": 1,
-      "next_proj": 20.82
+      "bids": [
+       {
+        "team": "Drake Mayezini",
+        "bid": 0
+       }
+      ],
+      "bidders": 2,
+      "next_proj": 20.89
      },
      {
       "n": "DeVonta Smith",
@@ -9288,19 +9309,19 @@
       "n": "Cam Ward",
       "pos": "QB",
       "nfl": "TEN",
-      "next_proj": 18.6
+      "next_proj": 18.7
      },
      {
       "n": "Chris Olave",
       "pos": "WR",
       "nfl": "NO",
-      "next_proj": 11.15
+      "next_proj": 11.13
      },
      {
       "n": "D'Andre Swift",
       "pos": "RB",
       "nfl": "CHI",
-      "next_proj": 13.05
+      "next_proj": 13.04
      },
      {
       "n": "Jonah Coleman",
@@ -9312,7 +9333,7 @@
       "n": "Luther Burden III",
       "pos": "WR",
       "nfl": "CHI",
-      "next_proj": 11.33
+      "next_proj": 11.35
      },
      {
       "n": "Omarion Hampton",
@@ -9359,26 +9380,26 @@
   "14": {
    "teams": {
     "Drake Mayezini": {
-     "chop": 0.6903,
-     "win": 0.3098,
-     "expected": 147.6,
+     "chop": 0.6927,
+     "win": 0.3074,
+     "expected": 147.3,
      "surv": [
-      0.3098
+      0.3074
      ],
      "faab": 0
     },
     "Tai Streetz Lata?": {
-     "chop": 0.3098,
-     "win": 0.6903,
-     "expected": 166.5,
+     "chop": 0.3074,
+     "win": 0.6927,
+     "expected": 165.9,
      "surv": [
-      0.6903
+      0.6927
      ],
      "faab": 0
     }
    },
-   "cut_line": 140.6,
-   "taken": "2026-12-09T14:17:26Z",
+   "cut_line": 140.1,
+   "taken": "2026-12-09T18:07:51Z",
    "lineups": {
     "Drake Mayezini": [
      {
@@ -9386,7 +9407,7 @@
       "pos": "QB",
       "nfl": "DET",
       "slot": "QB",
-      "proj": 19.28,
+      "proj": 19.52,
       "pts": null
      },
      {
@@ -9394,7 +9415,7 @@
       "pos": "RB",
       "nfl": "CAR",
       "slot": "RB",
-      "proj": 17.81,
+      "proj": 17.84,
       "pts": null
      },
      {
@@ -9410,7 +9431,7 @@
       "pos": "WR",
       "nfl": "CIN",
       "slot": "WR",
-      "proj": 14.45,
+      "proj": 14.33,
       "pts": null
      },
      {
@@ -9474,7 +9495,7 @@
       "pos": "QB",
       "nfl": "GB",
       "slot": "BN",
-      "proj": 18.12,
+      "proj": 18.13,
       "pts": null
      },
      {
@@ -9482,7 +9503,7 @@
       "pos": "WR",
       "nfl": "TEN",
       "slot": "BN",
-      "proj": 12.52,
+      "proj": 12.39,
       "pts": null
      },
      {
@@ -9500,7 +9521,7 @@
       "pos": "QB",
       "nfl": "CHI",
       "slot": "QB",
-      "proj": 20.49,
+      "proj": 19.41,
       "pts": null
      },
      {
@@ -9524,7 +9545,7 @@
       "pos": "RB",
       "nfl": "ATL",
       "slot": "BN",
-      "proj": 17.74,
+      "proj": 17.59,
       "pts": null
      },
      {
@@ -9532,7 +9553,7 @@
       "pos": "WR",
       "nfl": "SEA",
       "slot": "BN",
-      "proj": 18.76,
+      "proj": 18.77,
       "pts": null
      },
      {
@@ -9548,7 +9569,7 @@
       "pos": "WR",
       "nfl": "CAR",
       "slot": "BN",
-      "proj": 12.51,
+      "proj": 12.46,
       "pts": null
      },
      {
@@ -9556,7 +9577,7 @@
       "pos": "TE",
       "nfl": "LV",
       "slot": "BN",
-      "proj": 15.23,
+      "proj": 15.32,
       "pts": null
      },
      {
@@ -9564,7 +9585,7 @@
       "pos": "WR",
       "nfl": "ATL",
       "slot": "BN",
-      "proj": 11.87,
+      "proj": 11.66,
       "pts": null
      },
      {
@@ -9580,7 +9601,7 @@
       "pos": "RB",
       "nfl": "DET",
       "slot": "BN",
-      "proj": 24.46,
+      "proj": 24.88,
       "pts": null
      },
      {
@@ -9588,7 +9609,7 @@
       "pos": "QB",
       "nfl": "CIN",
       "slot": "BN",
-      "proj": 19.14,
+      "proj": 18.97,
       "pts": null
      },
      {
@@ -9596,7 +9617,7 @@
       "pos": "WR",
       "nfl": "DET",
       "slot": "BN",
-      "proj": 16.92,
+      "proj": 17.07,
       "pts": null
      },
      {
@@ -9604,7 +9625,7 @@
       "pos": "RB",
       "nfl": "LV",
       "slot": "BN",
-      "proj": 13.74,
+      "proj": 13.86,
       "pts": null
      }
     ]

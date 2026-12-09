@@ -4,14 +4,14 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-09T14:17:22Z",
+ "updated": "2026-12-09T18:07:42Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 147.56,
+   "proj": 147.33,
    "scores": [
     95.18,
     94.64,
@@ -64,8 +64,8 @@
        "rec_yd": 3
       }
      },
-     "proj": 19.28,
-     "rank": "QB6",
+     "proj": 19.52,
+     "rank": "QB5",
      "date": "2026-12-13",
      "next_proj": 15.71,
      "in_best": true
@@ -105,10 +105,10 @@
        "rec_td": 2
       }
      },
-     "proj": 17.81,
+     "proj": 17.84,
      "rank": "RB3",
      "date": "2026-12-13",
-     "next_proj": 17.15,
+     "next_proj": 17.04,
      "in_best": true
     },
     {
@@ -184,10 +184,10 @@
        "rec_td": 7
       }
      },
-     "proj": 14.45,
+     "proj": 14.33,
      "rank": "WR4",
      "date": "2026-12-13",
-     "next_proj": 14.59,
+     "next_proj": 14.76,
      "in_best": true
     },
     {
@@ -195,6 +195,7 @@
      "name": "Matthew Golden",
      "nfl": "GB",
      "pos": "WR",
+     "status": "Q",
      "yahoo_actual": 0.0,
      "game": "Sun 8:20 pm",
      "opp": "vs BUF",
@@ -227,7 +228,7 @@
      "proj": 13.31,
      "rank": "WR7",
      "date": "2026-12-13",
-     "next_proj": 16.25
+     "next_proj": 16.26
     },
     {
      "slot": "WR",
@@ -301,7 +302,7 @@
      "proj": 9.78,
      "rank": "TE5",
      "date": "2026-12-13",
-     "next_proj": 11.18,
+     "next_proj": 11.13,
      "in_best": true
     },
     {
@@ -422,7 +423,7 @@
      "proj": 14.04,
      "rank": "WR5",
      "date": "2026-12-13",
-     "next_proj": 16.34,
+     "next_proj": 16.36,
      "in_best": true
     },
     {
@@ -463,7 +464,7 @@
      "proj": 16.23,
      "rank": "RB7",
      "date": "2026-12-13",
-     "next_proj": 17.77
+     "next_proj": 17.75
     },
     {
      "slot": "BN",
@@ -500,10 +501,10 @@
        "rush_td": 2
       }
      },
-     "proj": 18.12,
-     "rank": "QB11",
+     "proj": 18.13,
+     "rank": "QB10",
      "date": "2026-12-13",
-     "next_proj": 23.14
+     "next_proj": 23.18
     },
     {
      "slot": "BN",
@@ -538,10 +539,10 @@
        "rec_td": 3
       }
      },
-     "proj": 12.52,
-     "rank": "WR12",
+     "proj": 12.39,
+     "rank": "WR13",
      "date": "2026-12-13",
-     "next_proj": 13.11
+     "next_proj": 13.21
     },
     {
      "slot": "BN",
@@ -586,8 +587,8 @@
     }
    ],
    "points_final": 0,
-   "best": 147.1,
-   "best_next": 161.2,
+   "best": 147.3,
+   "best_next": 161.4,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -596,7 +597,7 @@
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 0,
-   "proj": 20.18,
+   "proj": 19.78,
    "scores": [
     111.28,
     66.9,
@@ -648,10 +649,10 @@
        "pass_int": 6
       }
      },
-     "proj": 20.49,
-     "rank": "QB1",
+     "proj": 19.41,
+     "rank": "QB6",
      "date": "2026-12-13",
-     "next_proj": 17.85,
+     "next_proj": 17.81,
      "in_best": true
     },
     {
@@ -733,9 +734,9 @@
       }
      },
      "proj": 20.42,
-     "rank": "QB2",
+     "rank": "QB1",
      "date": "2026-12-13",
-     "next_proj": 22.49,
+     "next_proj": 22.5,
      "in_best": true,
      "assumed_slot": "Q/W/R/T"
     },
@@ -778,7 +779,7 @@
      "proj": 17.41,
      "rank": "RB5",
      "date": "2026-12-13",
-     "next_proj": 21.21,
+     "next_proj": 21.23,
      "in_best": true,
      "assumed_slot": "W/R/T"
     },
@@ -817,10 +818,10 @@
        "rush_td": 7
       }
      },
-     "proj": 17.74,
+     "proj": 17.59,
      "rank": "RB4",
      "date": "2026-12-13",
-     "next_proj": 16.16,
+     "next_proj": 16.76,
      "in_best": true,
      "assumed_slot": "RB"
     },
@@ -859,7 +860,7 @@
        "rush_yd": 29
       }
      },
-     "proj": 18.76,
+     "proj": 18.77,
      "rank": "WR1",
      "date": "2026-12-13",
      "next_proj": 21.05,
@@ -941,10 +942,10 @@
        "rec_td": 5
       }
      },
-     "proj": 12.51,
-     "rank": "WR13",
+     "proj": 12.46,
+     "rank": "WR12",
      "date": "2026-12-13",
-     "next_proj": 12.94
+     "next_proj": 13.11
     },
     {
      "slot": "BN",
@@ -982,7 +983,7 @@
        "rush_yd": 2
       }
      },
-     "proj": 15.23,
+     "proj": 15.32,
      "rank": "TE1",
      "date": "2026-12-13",
      "next_proj": 14.4,
@@ -1023,10 +1024,10 @@
        "rec_td": 2
       }
      },
-     "proj": 11.87,
-     "rank": "WR15",
+     "proj": 11.66,
+     "rank": "WR14",
      "date": "2026-12-13",
-     "next_proj": 13.82
+     "next_proj": 14.1
     },
     {
      "slot": "BN",
@@ -1103,7 +1104,7 @@
        "rec_td": 2
       }
      },
-     "proj": 24.46,
+     "proj": 24.88,
      "rank": "RB1",
      "date": "2026-12-13",
      "next_proj": 21.18,
@@ -1145,10 +1146,10 @@
        "rush_td": 4
       }
      },
-     "proj": 19.14,
+     "proj": 18.97,
      "rank": "QB7",
      "date": "2026-12-13",
-     "next_proj": 20.82
+     "next_proj": 20.89
     },
     {
      "slot": "BN",
@@ -1184,7 +1185,7 @@
        "rush_yd": 9
       }
      },
-     "proj": 16.92,
+     "proj": 17.07,
      "rank": "WR2",
      "date": "2026-12-13",
      "next_proj": 14.85,
@@ -1226,16 +1227,16 @@
        "rush_td": 1
       }
      },
-     "proj": 13.74,
-     "rank": "RB13",
+     "proj": 13.86,
+     "rank": "RB11",
      "date": "2026-12-13",
      "next_proj": 11.27
     }
    ],
    "points_final": 0,
-   "best": 166.5,
-   "best_next": 167.4,
-   "fill": 145.98,
+   "best": 165.9,
+   "best_next": 168.1,
+   "fill": 146.5,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -1744,6 +1745,541 @@
  ],
  "league_url": "https://football.fantasysports.yahoo.com/f1/157731",
  "offers": [
+  {
+   "player": "Amon-Ra St. Brown",
+   "pos": "WR",
+   "nfl": "DET",
+   "team": "Tai Streetz Lata?",
+   "bid": 1,
+   "date": "Dec 9, 4:38 am",
+   "run": "2026-12-09",
+   "bids": [
+    {
+     "team": "Drake Mayezini",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Joe Burrow",
+   "pos": "QB",
+   "nfl": "CIN",
+   "team": "Tai Streetz Lata?",
+   "bid": 1,
+   "date": "Dec 9, 4:38 am",
+   "run": "2026-12-09",
+   "bids": [
+    {
+     "team": "Drake Mayezini",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Jahmyr Gibbs",
+   "pos": "RB",
+   "nfl": "DET",
+   "team": "Tai Streetz Lata?",
+   "bid": 1,
+   "date": "Dec 9, 4:38 am",
+   "run": "2026-12-09",
+   "bids": [
+    {
+     "team": "Drake Mayezini",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Brock Purdy",
+   "pos": "QB",
+   "nfl": "SF",
+   "team": "Drake Mayezini",
+   "bid": 0,
+   "date": "Dec 3, 3:48 am",
+   "run": "2026-12-03",
+   "bids": [
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 0,
+     "why": "priority"
+    }
+   ]
+  },
+  {
+   "player": "Jaxon Smith-Njigba",
+   "pos": "WR",
+   "nfl": "SEA",
+   "team": "Tai Streetz Lata?",
+   "bid": 8,
+   "date": "Dec 2, 4:42 am",
+   "run": "2026-12-02",
+   "bids": [
+    {
+     "team": "Drake Mayezini",
+     "bid": 6,
+     "why": "lower"
+    },
+    {
+     "team": "A Warren Boston",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Ja'Marr Chase",
+   "pos": "WR",
+   "nfl": "CIN",
+   "team": "Drake Mayezini",
+   "bid": 5,
+   "date": "Dec 2, 4:42 am",
+   "run": "2026-12-02",
+   "bids": [
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 1,
+     "why": "lower"
+    },
+    {
+     "team": "A Warren Boston",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Josh Allen",
+   "pos": "QB",
+   "nfl": "BUF",
+   "team": "Tai Streetz Lata?",
+   "bid": 4,
+   "date": "Dec 2, 4:42 am",
+   "run": "2026-12-02",
+   "bids": [
+    {
+     "team": "Drake Mayezini",
+     "bid": 3,
+     "why": "lower"
+    },
+    {
+     "team": "A Warren Boston",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "CeeDee Lamb",
+   "pos": "WR",
+   "nfl": "DAL",
+   "team": "Drake Mayezini",
+   "bid": 3,
+   "date": "Dec 2, 4:42 am",
+   "run": "2026-12-02",
+   "bids": [
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "George Kittle",
+   "pos": "TE",
+   "nfl": "SF",
+   "team": "Tai Streetz Lata?",
+   "bid": 0,
+   "date": "Dec 2, 4:42 am",
+   "run": "2026-12-02",
+   "bids": [
+    {
+     "team": "Drake Mayezini",
+     "bid": 0,
+     "why": "priority"
+    }
+   ]
+  },
+  {
+   "player": "Ja'Marr Chase",
+   "pos": "WR",
+   "nfl": "CIN",
+   "team": "Love a Kittle Lamb & WhiteRice",
+   "bid": 57,
+   "date": "Nov 25, 4:33 am",
+   "run": "2026-11-25",
+   "bids": [
+    {
+     "team": "Drake Mayezini",
+     "bid": 40,
+     "why": "lower"
+    },
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 35,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Christian McCaffrey",
+   "pos": "RB",
+   "nfl": "SF",
+   "team": "Drake Mayezini",
+   "bid": 40,
+   "date": "Nov 25, 4:33 am",
+   "run": "2026-11-25",
+   "bids": [
+    {
+     "team": "Love a Kittle Lamb & WhiteRice",
+     "bid": 40,
+     "why": "priority"
+    },
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 17,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "James Cook III",
+   "pos": "RB",
+   "nfl": "BUF",
+   "team": "Drake Mayezini",
+   "bid": 39,
+   "date": "Nov 25, 4:33 am",
+   "run": "2026-11-25",
+   "bids": [
+    {
+     "team": "Love a Kittle Lamb & WhiteRice",
+     "bid": 20,
+     "why": "lower"
+    },
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 2,
+     "why": "lower"
+    },
+    {
+     "team": "A Warren Boston",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Josh Allen",
+   "pos": "QB",
+   "nfl": "BUF",
+   "team": "Love a Kittle Lamb & WhiteRice",
+   "bid": 35,
+   "date": "Nov 25, 4:33 am",
+   "run": "2026-11-25",
+   "bids": [
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 21,
+     "why": "lower"
+    },
+    {
+     "team": "Drake Mayezini",
+     "bid": 8,
+     "why": "lower"
+    },
+    {
+     "team": "A Warren Boston",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Brock Bowers",
+   "pos": "TE",
+   "nfl": "LV",
+   "team": "Tai Streetz Lata?",
+   "bid": 21,
+   "date": "Nov 25, 4:33 am",
+   "run": "2026-11-25",
+   "bids": [
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 21,
+     "why": "invalid"
+    },
+    {
+     "team": "Drake Mayezini",
+     "bid": 3,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Kenneth Walker III",
+   "pos": "RB",
+   "nfl": "KC",
+   "team": "Love a Kittle Lamb & WhiteRice",
+   "bid": 15,
+   "date": "Nov 25, 4:33 am",
+   "run": "2026-11-25",
+   "bids": [
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 1,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Matthew Golden",
+   "pos": "WR",
+   "nfl": "GB",
+   "team": "Drake Mayezini",
+   "bid": 3,
+   "date": "Nov 25, 4:33 am",
+   "run": "2026-11-25",
+   "bids": [
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 1,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "C.J. Stroud",
+   "pos": "QB",
+   "nfl": "HOU",
+   "team": "Drake Mayezini",
+   "bid": 1,
+   "date": "Nov 25, 4:33 am",
+   "run": "2026-11-25",
+   "bids": [
+    {
+     "team": "A Warren Boston",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Christian McCaffrey",
+   "pos": "RB",
+   "nfl": "SF",
+   "team": "Holofernes",
+   "bid": 87,
+   "date": "Nov 18, 4:46 am",
+   "run": "2026-11-18",
+   "bids": [
+    {
+     "team": "Love a Kittle Lamb & WhiteRice",
+     "bid": 83,
+     "why": "lower"
+    },
+    {
+     "team": "Drake Mayezini",
+     "bid": 53,
+     "why": "lower"
+    },
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 41,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Justin Jefferson",
+   "pos": "WR",
+   "nfl": "MIN",
+   "team": "Tai Streetz Lata?",
+   "bid": 44,
+   "date": "Nov 18, 4:46 am",
+   "run": "2026-11-18",
+   "bids": [
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 44,
+     "why": "invalid"
+    },
+    {
+     "team": "Holofernes",
+     "bid": 37,
+     "why": "lower"
+    },
+    {
+     "team": "Drake Mayezini",
+     "bid": 35,
+     "why": "lower"
+    },
+    {
+     "team": "Love a Kittle Lamb & WhiteRice",
+     "bid": 8,
+     "why": "lower"
+    },
+    {
+     "team": "A Warren Boston",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Bucky Irving",
+   "pos": "RB",
+   "nfl": "TB",
+   "team": "Tai Streetz Lata?",
+   "bid": 32,
+   "date": "Nov 18, 4:46 am",
+   "run": "2026-11-18",
+   "bids": [
+    {
+     "team": "Holofernes",
+     "bid": 15,
+     "why": "lower"
+    },
+    {
+     "team": "Love a Kittle Lamb & WhiteRice",
+     "bid": 9,
+     "why": "lower"
+    },
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 8,
+     "why": "lower"
+    },
+    {
+     "team": "Drake Mayezini",
+     "bid": 3,
+     "why": "lower"
+    },
+    {
+     "team": "A Warren Boston",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Brock Purdy",
+   "pos": "QB",
+   "nfl": "SF",
+   "team": "Love a Kittle Lamb & WhiteRice",
+   "bid": 28,
+   "date": "Nov 18, 4:46 am",
+   "run": "2026-11-18",
+   "bids": [
+    {
+     "team": "Holofernes",
+     "bid": 12,
+     "why": "lower"
+    },
+    {
+     "team": "Drake Mayezini",
+     "bid": 4,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Zay Flowers",
+   "pos": "WR",
+   "nfl": "BAL",
+   "team": "Holofernes",
+   "bid": 11,
+   "date": "Nov 18, 4:46 am",
+   "run": "2026-11-18",
+   "bids": [
+    {
+     "team": "Drake Mayezini",
+     "bid": 2,
+     "why": "lower"
+    },
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 1,
+     "why": "lower"
+    },
+    {
+     "team": "Love a Kittle Lamb & WhiteRice",
+     "bid": 1,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Tetairoa McMillan",
+   "pos": "WR",
+   "nfl": "CAR",
+   "team": "Holofernes",
+   "bid": 8,
+   "date": "Nov 18, 4:46 am",
+   "run": "2026-11-18",
+   "bids": [
+    {
+     "team": "Tai Streetz Lata?",
+     "bid": 8,
+     "why": "invalid"
+    },
+    {
+     "team": "Drake Mayezini",
+     "bid": 1,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Chase Brown",
+   "pos": "RB",
+   "nfl": "CIN",
+   "team": "Love a Kittle Lamb & WhiteRice",
+   "bid": 2,
+   "date": "Nov 18, 4:46 am",
+   "run": "2026-11-18",
+   "bids": [
+    {
+     "team": "Drake Mayezini",
+     "bid": 2,
+     "why": "priority"
+    },
+    {
+     "team": "Holofernes",
+     "bid": 1,
+     "why": "lower"
+    },
+    {
+     "team": "A Warren Boston",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
+  {
+   "player": "Saquon Barkley",
+   "pos": "RB",
+   "nfl": "PHI",
+   "team": "Drake Mayezini",
+   "bid": 1,
+   "date": "Nov 18, 4:46 am",
+   "run": "2026-11-18",
+   "bids": [
+    {
+     "team": "A Warren Boston",
+     "bid": 0,
+     "why": "lower"
+    },
+    {
+     "team": "Holofernes",
+     "bid": 0,
+     "why": "lower"
+    }
+   ]
+  },
   {
    "player": "Kenneth Walker III",
    "pos": "RB",
@@ -2393,7 +2929,7 @@
     "name": "Jahmyr Gibbs",
     "pos": "RB",
     "nfl": "DET",
-    "proj": 24.46,
+    "proj": 24.88,
     "rank": "RB1",
     "next_proj": 21.18,
     "avg": 27.1,
@@ -2401,27 +2937,41 @@
     "last": 21,
     "claimed_by": "Tai Streetz Lata?",
     "bid": 1,
+    "bids": [
+     {
+      "team": "Drake Mayezini",
+      "bid": 0
+     }
+    ],
+    "bidders": 2,
     "run": "2026-12-09"
    },
    {
     "name": "Joe Burrow",
     "pos": "QB",
     "nfl": "CIN",
-    "proj": 19.14,
+    "proj": 18.97,
     "rank": "QB7",
-    "next_proj": 20.82,
+    "next_proj": 20.89,
     "avg": 24.1,
     "g": 12,
     "last": 11.24,
     "claimed_by": "Tai Streetz Lata?",
     "bid": 1,
+    "bids": [
+     {
+      "team": "Drake Mayezini",
+      "bid": 0
+     }
+    ],
+    "bidders": 2,
     "run": "2026-12-09"
    },
    {
     "name": "Patrick Mahomes",
     "pos": "QB",
     "nfl": "KC",
-    "proj": 20.09,
+    "proj": 19.91,
     "rank": "QB3",
     "next_proj": 19.83,
     "avg": 19.1,
@@ -2432,9 +2982,9 @@
     "name": "Cam Ward",
     "pos": "QB",
     "nfl": "TEN",
-    "proj": 16.97,
-    "rank": "QB14",
-    "next_proj": 18.6,
+    "proj": 16.67,
+    "rank": "QB15",
+    "next_proj": 18.7,
     "avg": 16.5,
     "g": 12,
     "last": 26.1
@@ -2454,7 +3004,7 @@
     "name": "Amon-Ra St. Brown",
     "pos": "WR",
     "nfl": "DET",
-    "proj": 16.92,
+    "proj": 17.07,
     "rank": "WR2",
     "next_proj": 14.85,
     "avg": 15.9,
@@ -2462,6 +3012,13 @@
     "last": 9.1,
     "claimed_by": "Tai Streetz Lata?",
     "bid": 1,
+    "bids": [
+     {
+      "team": "Drake Mayezini",
+      "bid": 0
+     }
+    ],
+    "bidders": 2,
     "run": "2026-12-09"
    },
    {
@@ -2476,17 +3033,6 @@
     "last": 25.5
    },
    {
-    "name": "D'Andre Swift",
-    "pos": "RB",
-    "nfl": "CHI",
-    "proj": 13.73,
-    "rank": "RB14",
-    "next_proj": 13.05,
-    "avg": 15.2,
-    "g": 12,
-    "last": 3.5
-   },
-   {
     "name": "Jonah Coleman",
     "pos": "RB",
     "nfl": "DEN",
@@ -2498,15 +3044,15 @@
     "last": 15.8
    },
    {
-    "name": "Luther Burden III",
-    "pos": "WR",
+    "name": "D'Andre Swift",
+    "pos": "RB",
     "nfl": "CHI",
-    "proj": 12.07,
-    "rank": "WR14",
-    "next_proj": 11.33,
-    "avg": 10.5,
+    "proj": 13.27,
+    "rank": "RB15",
+    "next_proj": 13.04,
+    "avg": 15.2,
     "g": 12,
-    "last": 6
+    "last": 3.5
    },
    {
     "name": "DeVonta Smith",
@@ -2523,12 +3069,23 @@
     "run": "2026-12-09"
    },
    {
+    "name": "Luther Burden III",
+    "pos": "WR",
+    "nfl": "CHI",
+    "proj": 11.51,
+    "rank": "WR15",
+    "next_proj": 11.35,
+    "avg": 10.5,
+    "g": 12,
+    "last": 6
+   },
+   {
     "name": "Chris Olave",
     "pos": "WR",
     "nfl": "NO",
-    "proj": 10.35,
+    "proj": 10.3,
     "rank": "WR25",
-    "next_proj": 11.15,
+    "next_proj": 11.13,
     "avg": 12.5,
     "g": 12,
     "last": 1.4
@@ -2537,7 +3094,7 @@
     "name": "Omarion Hampton",
     "pos": "RB",
     "nfl": "LAC",
-    "proj": 12.76,
+    "proj": 12.86,
     "rank": "RB17",
     "next_proj": 7.89,
     "avg": 9.4,
@@ -2548,7 +3105,7 @@
     "name": "Sam LaPorta",
     "pos": "TE",
     "nfl": "DET",
-    "proj": 9.8,
+    "proj": 9.91,
     "rank": "TE4",
     "next_proj": 8.54,
     "avg": 8.5,
@@ -2560,7 +3117,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-09T14:17:26Z",
+  "updated": "2026-12-09T18:07:48Z",
   "players": 3046,
   "unmatched": []
  }
