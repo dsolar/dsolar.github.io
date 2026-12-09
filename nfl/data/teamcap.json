@@ -1,6 +1,6 @@
 {
- "src": "Over The Cap, salary cap space page (overthecap.com/salary-cap-space), pulled 2026-12-08",
- "asOf": "2026-12-08",
+ "src": "Over The Cap, salary cap space page (overthecap.com/salary-cap-space), pulled 2026-12-09",
+ "asOf": "2026-12-09",
  "note": "teamCap = base cap plus carryover and adjustments (cap space + active spending + dead money). Dead money is what still counts for players no longer on the team. 2027 uses OTC's projected $327M base cap.",
  "base": {
   "2026": 301200000,
@@ -9,15 +9,15 @@
  "years": {
   "2026": {
    "TEN": {
-    "space": 38501043,
+    "space": 38381599,
     "active": 240288398,
-    "dead": 64148942,
+    "dead": 64268386,
     "teamCap": 342938383
    },
    "IND": {
-    "space": 36261157,
-    "active": 191816785,
-    "dead": 74986080,
+    "space": 36194491,
+    "active": 191525118,
+    "dead": 75344413,
     "teamCap": 303064022
    },
    "DET": {
@@ -80,12 +80,6 @@
     "dead": 120504900,
     "teamCap": 323038428
    },
-   "JAX": {
-    "space": 9650579,
-    "active": 238069767,
-    "dead": 62428122,
-    "teamCap": 310148468
-   },
    "PIT": {
     "space": 8860673,
     "active": 264334817,
@@ -117,10 +111,16 @@
     "teamCap": 352289095
    },
    "NO": {
-    "space": 7248273,
-    "active": 181036414,
-    "dead": 128720779,
+    "space": 7494106,
+    "active": 180593914,
+    "dead": 128917446,
     "teamCap": 317005466
+   },
+   "JAX": {
+    "space": 7250579,
+    "active": 240469767,
+    "dead": 62428122,
+    "teamCap": 310148468
    },
    "HOU": {
     "space": 6863905,
@@ -358,17 +358,17 @@
     "dead": 691783,
     "teamCap": 336815240
    },
-   "JAX": {
-    "space": -12143657,
-    "active": 348352687,
-    "dead": 758898,
-    "teamCap": 336967928
-   },
    "KC": {
     "space": -15973131,
     "active": 345245334,
     "dead": 93339,
     "teamCap": 329365542
+   },
+   "JAX": {
+    "space": -19043657,
+    "active": 355252687,
+    "dead": 758898,
+    "teamCap": 336967928
    },
    "CHI": {
     "space": -22159071,
