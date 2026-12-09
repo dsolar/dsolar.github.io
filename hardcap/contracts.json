@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-02",
+ "updated": "2026-12-09",
  "about": "Contracts the main data file is missing or has out of date. Hard Cap merges these over celtics/data.json everywhere (pages and server clock). add: standard deals; nonCap: on an NBA roster but not on a cap-counting deal (two-way, 10-day), kept out of the pool until they sign one; gone: no longer under contract.",
  "add": {
   "alpha-diallo": {
@@ -304,6 +304,126 @@
    },
    "note": "2027-28 team option exercised; 3-year, $29M extension from 2028-29 (Oct 19)",
    "src": ""
+  },
+  "victor-wembanyama": {
+   "n": "Victor Wembanyama",
+   "t": "SAS",
+   "sal": [
+    16900000,
+    43500000,
+    47000000,
+    50500000,
+    54000000
+   ],
+   "opt": {},
+   "note": "5-year max rookie extension, about $255M projected (Oct 2026); the 2030-31 salary is estimated from the deal's yearly raises",
+   "src": "https://www.hoopsrumors.com/2026/10/2026-nba-rookie-scale-extension-recap.html"
+  },
+  "amen-thompson": {
+   "n": "Amen Thompson",
+   "t": "HOU",
+   "sal": [
+    12300000,
+    35900000,
+    38700000,
+    41600000,
+    44500000
+   ],
+   "opt": {},
+   "note": "5-year, $208M rookie extension (Oct 2026); the 2030-31 salary is estimated from the deal's yearly raises",
+   "src": "https://www.hoopsrumors.com/2026/10/2026-nba-rookie-scale-extension-recap.html"
+  },
+  "keyonte-george": {
+   "n": "Keyonte George",
+   "t": "UTA",
+   "sal": [
+    6600000,
+    28700000,
+    29800000,
+    31000000,
+    32200000
+   ],
+   "opt": {},
+   "note": "5-year, $155M rookie extension (Oct 2026), plus $2.5M in incentives; the 2030-31 salary is estimated from the deal's yearly raises",
+   "src": "https://www.hoopsrumors.com/2026/10/2026-nba-rookie-scale-extension-recap.html"
+  },
+  "ausar-thompson": {
+   "n": "Ausar Thompson",
+   "t": "DET",
+   "sal": [
+    11100000,
+    26700000,
+    28900000,
+    31000000,
+    33100000
+   ],
+   "opt": {},
+   "note": "5-year, $155M rookie extension (Oct 2026); the 2030-31 salary is estimated from the deal's yearly raises",
+   "src": "https://www.hoopsrumors.com/2026/10/2026-nba-rookie-scale-extension-recap.html"
+  },
+  "donovan-mitchell": {
+   "n": "Donovan Mitchell",
+   "t": "CLE",
+   "sal": [
+    50100000,
+    60900000,
+    65800000,
+    70700000,
+    75600000
+   ],
+   "opt": {
+    "4": "PO"
+   },
+   "note": "4-year max extension from 2027-28, about $273M projected, last year a player option; the 2030-31 salary is estimated from the deal's yearly raises",
+   "src": "https://www.yardbarker.com/nba/articles/202627_nba_contract_extension_tracker/s1_14822_44064440"
+  },
+  "stephen-curry": {
+   "n": "Stephen Curry",
+   "t": "GSW",
+   "sal": [
+    62600000,
+    55700000,
+    60200000,
+    0,
+    0
+   ],
+   "opt": {
+    "2": "PO"
+   },
+   "note": "2-year, $116M extension (Sept 2026), player option for 2028-29",
+   "src": "https://www.thescore.com/nba/news/3608831/report-curry-warriors-agree-to-2-year-116-m-extension"
+  },
+  "kawhi-leonard": {
+   "n": "Kawhi Leonard",
+   "t": "TOR",
+   "sal": [
+    50300000,
+    56100000,
+    58900000,
+    0,
+    0
+   ],
+   "opt": {
+    "2": "PO"
+   },
+   "note": "2-year, $115M extension with Toronto (Sept 2026), player option for 2028-29",
+   "src": "https://www.ajc.com/news/2026/09/raptors-kawhi-leonard-agree-on-2-year-115-million-extension-ap-source-says/"
+  },
+  "andrew-wiggins": {
+   "n": "Andrew Wiggins",
+   "t": "MIA",
+   "sal": [
+    30200000,
+    16300000,
+    17700000,
+    0,
+    0
+   ],
+   "opt": {
+    "2": "PO"
+   },
+   "note": "2-year, $33.8M extension from 2027-28, second year a player option",
+   "src": "https://www.yardbarker.com/nba/articles/202627_nba_contract_extension_tracker/s1_14822_44064440"
   }
  },
  "nonCap": {
