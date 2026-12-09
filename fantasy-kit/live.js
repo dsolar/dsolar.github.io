@@ -334,7 +334,7 @@
     if (s.collegeEnd) out.push((D.sport === "cfb" ? { reg: "Ends after rivalry week", conf: "Ends after the conference championships", cfp: "Runs through the bowls and the playoff" }
       : { reg: "Ends before the conference tournaments", conf: "Ends on Selection Sunday: conference tournaments count", ncaa: "Runs through the NCAA tournament" })[s.collegeEnd]);
     if (s.format === "guillotine") out.push("Guillotine: the lowest score each week is cut");
-    else if (s.weeks) out.push(`${s.weeks} weeks${s.playoffTeams ? `, then ${s.playoffTeams}-team playoffs` : ""}`);
+    else if (s.weeks) out.push(`${s.weeks} week${s.weeks === 1 ? "" : "s"}${s.playoffTeams ? `, then ${s.playoffTeams}-team playoffs` : ""}`);
     { const R = F.rentalOf(D); if (R) out.push(`Rental: ${R.tiers.filter((t) => D.type === "auction" || t.round).map((t, i, all) => `${D.type === "auction" ? `$${t.at}+` : `round${(i ? all[i - 1].round + 1 : 1) === t.round ? "" : "s"} ${(i ? all[i - 1].round + 1 : 1) === t.round ? t.round : `${i ? all[i - 1].round + 1 : 1}-${t.round}`}`}: ${F.rentalLabel(t).toLowerCase()}`).join("; ")}; ${D.type === "auction" ? `under $${R.tiers[R.tiers.length - 1].at}` : "later rounds"}: all season${D.type === "auction" ? `. What's left of the $${D.auction.budget} after the draft is your FAAB` : ""}${R.scale !== false ? ". After the draft, prices fall with the season" : ""}${R.shrink ? `${R.scale !== false ? " and" : ". After the draft,"} deals get shorter` : ""}`); }
     if (s.dynasty) out.push(`Dynasty: everyone carries over, ${s.dynasty.rounds}-round rookie draft`);
     else if (s.keepers > 0) out.push(`Keepers: up to ${s.keepers} a team`);
@@ -1646,7 +1646,8 @@
       tile("Dues", duesOn() ? `${paidN()} of ${docTeams().length} paid` : "Not set up", `<button class="btn sm" data-live="dues">${duesOn() ? "Open" : "Set up"}</button>`),
       L ? tile("Rules", "Waivers, trades, playoffs, rosters", `<button class="btn sm" data-cm="rules">Edit</button>`) : "",
       L ? tile("League look", "Colors and banner letters", `<button class="btn sm" data-cm="look">Change</button>`) : "",
-      L ? tile("Teams", "Names, FAAB, waiver order", `<button class="btn sm" data-cm="teams">Edit</button>`) : "",
+      L ? tile("Teams", "Names, FAAB, waiver order", `<button class="btn sm" data-cm="teams">Edit</button>`) : tile("Team names", "Rename any team before the draft", `<button class="btn sm" data-cm="dteams">Edit</button>`),
+      tile("Player list", S.listOf(L || D) ? esc(S.listLabel(L || D)) : "Everyone can be drafted", `<button class="btn sm" data-cm="plist">Edit</button>`),
       L ? tile("Move a player", "To another team or free agency", `<button class="btn sm" data-cm="move">Move</button>`) : "",
       L ? tile("Reverse a trade", trades.length ? `${trades.length} recent` : "None yet", `<a class="btn sm" href="#commish/rosters">Open</a>`) : "",
       L && seasonOver() ? tile(midSeason() ? "The redraft" : "Next season", "Keepers, draft order, the draft", `<a class="btn sm" href="#commish/season">Open</a>`) : "",
@@ -1781,6 +1782,44 @@
     const draw = () => { const own = f.ownOn.checked, b = { color: Number((f.querySelector("input[name=color]:checked") || {}).value || 0), letters: f.letters.value, hex: own ? f.hex.value : null, bg: own ? f.bg.value : null }; $(".lk-prev", f).innerHTML = U.leagueCrest(U.leagueBrand(L.name, b), "lg"); $(".lk-prev", f).style.background = b.bg || ""; };
     f.addEventListener("input", draw);
     f.querySelector("[data-lk-reset]").addEventListener("click", () => { const a = U.leagueBrand(L.name, null); f.letters.value = a.letters; const r = f.querySelector(`input[name=color][value="${a.color}"]`); if (r) r.checked = true; draw(); });
+  }
+  // before the draft: team names (a manager can also name his team when he joins)
+  function draftTeamsDialog() {
+    U.dialog(`<h3>Team names</h3><form class="stack"><div class="cm-teams">${D.teams.map((t, i) => `<div class="cm-team">${U.teamAv(t, "sm")}
+        <label class="cm-l nm"><span>Team name</span><input type="text" name="n${i}" value="${esc(t.name)}" maxlength="28" required></label>
+        <label class="cm-l"><span>Short</span><input type="text" name="a${i}" value="${esc(t.abbr || "")}" maxlength="4" class="ab"></label></div>`).join("")}</div>
+      <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn go">Save names</button></div></form>`, (fd) => {
+      let changed = 0;
+      D.teams.forEach((t, i) => {
+        const nm = String(fd.get(`n${i}`) || "").trim().slice(0, 28), ab = String(fd.get(`a${i}`) || "").trim().toUpperCase().slice(0, 4);
+        if (nm && nm !== t.name) { t.name = nm; changed++; }
+        if (ab && ab !== t.abbr) { t.abbr = ab; changed++; }
+      });
+      if (changed) commishSave({ ok: true }, "Team names saved.");
+    });
+  }
+  /* The player list (sports.js listOf): only these players, or everyone but them. The commissioner can change it any
+     time; before the draft it rides on the draft (D.season.players), after it on the league (L.settings.players).
+     A player already on a roster stays playable. The page reloads after the save so the pool is rebuilt. */
+  function listDialog() {
+    const cur = S.listOf(L || D), full = data.players, byIdAll = new Map(full.map((p) => [String(p.id), p]));
+    const names = cur ? cur.ids.map((x) => byIdAll.get(String(x))).filter(Boolean).map((p) => p.n) : [];
+    U.dialog(`<h3>Player list</h3><form class="stack">
+      <div class="field"><label for="fk-plm">Who can be ${L ? "added" : "drafted"}</label><select id="fk-plm" name="mode">${[["", "Everyone"], ["out", "Everyone but these players"], ["only", "Only these players"]].map(([v, l]) => opt(v, l, cur ? cur.mode : "")).join("")}</select></div>
+      <div class="field"><label for="fk-pln">Players, one a line (or paste a players page from Yahoo, ESPN or Sleeper)</label><textarea id="fk-pln" name="names" rows="10">${esc(names.join("\n"))}</textarea></div>
+      <div class="field"><label for="fk-pll">List name (optional)</label><input id="fk-pll" name="label" type="text" maxlength="60" value="${esc((cur && cur.label) || "")}"></div>
+      <p class="ps" style="margin:0">${L ? "Players already on a roster stay where they are." : "Changes show up in the draft room right away."}</p>
+      <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn go">Save the list</button></div></form>`, (fd) => {
+      const mode = String(fd.get("mode") || ""), label = String(fd.get("label") || "").trim().slice(0, 60);
+      const r = S.matchNames(full, String(fd.get("names") || ""));
+      if (mode && r.missed.length) { U.toast(`Not found: ${r.missed.slice(0, 6).join(", ")}${r.missed.length > 6 ? "…" : ""}. Fix the spelling or take them out.`, true); return false; }
+      const list = mode && r.ids.length ? { mode, ids: r.ids.map(String), label, names: r.ids.length <= 80 ? r.found.map((f) => f.n) : [], at: now() } : null;
+      if (L) { if (list) L.settings.players = list; else delete L.settings.players; }
+      if (D && D.season) { if (list) D.season.players = list; else delete D.season.players; }
+      commishSave({ ok: true }, list ? `Saved: ${S.listLabel({ settings: { players: list } })}.` : "Everyone can be drafted now.");
+      const wait = () => (dirty || inflight ? setTimeout(wait, 300) : location.reload());
+      setTimeout(wait, 600);
+    });
   }
   function teamsDialog() {
     const order = L.teams.slice().sort((a, b) => a.priority - b.priority).map((t) => t.id), n = L.teams.length;
@@ -1928,7 +1967,7 @@
     const kt = e.target.closest("[data-kp-team]");
     if (kt && info.commish) keeperDialog(+kt.dataset.kpTeam);
     const cm = e.target.closest("[data-cm]");
-    if (cm && info.commish) { const k = cm.dataset.cm; if (k === "rules") rulesDialog(); else if (k === "name") nameDialog(); else if (k === "look") lookDialog(); else if (k === "teams") teamsDialog(); else if (k === "move") moveDialog(); else if (k === "delete") deleteDialog(); else if (k === "note") noteDialog(); else if (k === "unnote") { L.notes = []; commishSave({ ok: true }, "The note is down."); } }
+    if (cm && info.commish) { const k = cm.dataset.cm; if (k === "rules") rulesDialog(); else if (k === "name") nameDialog(); else if (k === "look") lookDialog(); else if (k === "teams") teamsDialog(); else if (k === "dteams") draftTeamsDialog(); else if (k === "plist") listDialog(); else if (k === "move") moveDialog(); else if (k === "delete") deleteDialog(); else if (k === "note") noteDialog(); else if (k === "unnote") { L.notes = []; commishSave({ ok: true }, "The note is down."); } }
     const rv = e.target.closest("[data-cm-rev]");
     if (rv && info.commish) { const tid = Number(rv.dataset.cmRev); U.confirm("Reverse this trade?", "Every player, pick and FAAB dollar goes back to the team that sent it.", "Reverse the trade", () => commishSave(G.reverseTrade(L, lctx(), tid, now()), "Trade reversed.")); }
     // open trades (an offer waiting, or one in league review) don't carry into the new draft room: say so first

@@ -1004,7 +1004,7 @@
       const chase = G.chaseOn && G.chaseOn(s) ? `, ending in the chase: the last four race for the highest total over ${plan[plan.length - 1].weeks.length} week${plan[plan.length - 1].weeks.length > 1 ? "s" : ""}, and the totals set first to fourth` : "";
       const legs = chase ? `${s.playoffLegs === "all2" && plan.length > 1 ? ", the rounds before it two weeks each" : ""}${chase}` : s.playoffLegs === "all2" ? ", every round two weeks" : s.playoffLegs === "final2" ? ", a two-week final" : "";
       const extra = s.consolation === "third" ? ", and a third-place game" : s.consolation === "bracket" ? ", and a consolation bracket for the teams that miss" : s.consolation === "places" ? ". Every playoff team plays every week for its final place" : "";
-      return `${s.weeks} weeks, then ${n} teams in the playoffs${byes ? ` (the top ${byes} get a bye)` : ""} over ${plan.reduce((a, rd) => a + rd.weeks.length, 0)} weeks${legs}${s.reseed && n > 2 ? `, reseeded every round so the best seed left plays the worst` : ""}${extra}`;
+      return `${s.weeks} week${s.weeks === 1 ? "" : "s"}, then ${n} teams in the playoffs${byes ? ` (the top ${byes} get a bye)` : ""} over ${plan.reduce((a, rd) => a + rd.weeks.length, 0)} weeks${legs}${s.reseed && n > 2 ? `, reseeded every round so the best seed left plays the worst` : ""}${extra}`;
     }
     // If the season ended today: the seeds, first-round games (and byes) and the rounds after them.
     function bracketPreview() {
