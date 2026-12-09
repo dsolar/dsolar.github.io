@@ -102,7 +102,8 @@ function outLast(t) { const a = AVAIL && AVAIL.teams && AVAIL.teams[t.id]; retur
 // the share of his team's games he has played: the ratings already price in the ones he missed
 function playedShare(p) { if (!p) return 1; const ros = rosters[p.teamId] || [], tg = Math.max(1, ...ros.map((q) => stat(q, "gp") || 0)); return Math.min(1, (stat(p, "gp") || 0) / tg); }
 function availRow(g, h, a) {
-  if (g.state !== "pre" || g.far) return "";
+  // who missed his team's last game only matters for the next few days' games
+  if (g.state !== "pre" || g.far || g.day > dayNY(new Date(Date.now() + 3 * 864e5))) return "";
   const bits = [h, a].map((t) => { const all = outLast(t), lv = M.teamLoss(rosters[t.id] || [], all.map((x) => x.p.id)).per, o = all.filter((x) => (lv[x.p.id] || 0) * playedShare(x.p) >= 0.5); return o.length ? esc(t.abbr || t.short) + ": " + o.map((x) => esc(x.n.split(" ").slice(-1)[0]) + " <small>−" + f1(lv[x.p.id] * playedShare(x.p)) + "</small>").join(", ") : ""; }).filter(Boolean);
   return bits.length ? '<div class="bets avail" title="Rotation players who missed their team\'s last game (ESPN box score), with each one\'s rough worth in points. The hub\'s line does not assume they sit; set them in the spread machine.">Missed last game · ' + bits.join(" · ") + "</div>" : "";
 }
