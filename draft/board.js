@@ -6,7 +6,7 @@
   let D = null;
 
   const liveBoards = () => D.sources.filter((s) => s.kind === "board" && s.w);
-  const mocks = () => D.sources.filter((s) => s.kind === "mock" && s.date);
+  const mocks = () => D.sources.filter((s) => s.kind === "mock" && s.date).sort((x, y) => (y.date > x.date ? 1 : y.date < x.date ? -1 : 0));
   const hasStats = () => D.players.some((p) => p.stats && p.stats.length);
 
   function move(p) {

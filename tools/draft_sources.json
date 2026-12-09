@@ -120,6 +120,28 @@
    "weight": 1,
    "how": "paste",
    "url": "https://www.nbadraft.net/"
+  },
+  {
+   "id": "espn-mock",
+   "name": "ESPN mock",
+   "analyst": "Jeremy Woo",
+   "abbr": "ESPN",
+   "kind": "mock",
+   "weight": 1.25,
+   "how": "paste",
+   "url": "https://www.espn.com/nba/draft/",
+   "note": "Two-round in-season mock (first one Dec 3, 2026); uses ESPN's projected order."
+  },
+  {
+   "id": "bleacher-report-mock",
+   "name": "Bleacher Report mock",
+   "analyst": "Jonathan Wasserman",
+   "abbr": "B/R",
+   "kind": "mock",
+   "weight": 1,
+   "how": "paste",
+   "url": "https://bleacherreport.com/nba",
+   "note": "Two-round mock, updated every few weeks in season."
   }
  ],
  "nfl": [
