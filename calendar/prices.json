@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T23:37:53Z",
+ "updated": "2026-12-09T11:40:36Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -328,6 +328,10 @@
     [
      "2026-12-08",
      56
+    ],
+    [
+     "2026-12-09",
+     56
     ]
    ],
    "sg": null,
@@ -564,6 +568,10 @@
     [
      "2026-12-08",
      22
+    ],
+    [
+     "2026-12-09",
+     22
     ]
    ],
    "sg": null,
@@ -766,6 +774,10 @@
     [
      "2026-12-08",
      44
+    ],
+    [
+     "2026-12-09",
+     44
     ]
    ],
    "sg": null,
@@ -877,6 +889,10 @@
     ],
     [
      "2026-12-08",
+     44
+    ],
+    [
+     "2026-12-09",
      44
     ]
    ],
@@ -1066,6 +1082,10 @@
     [
      "2026-12-08",
      34
+    ],
+    [
+     "2026-12-09",
+     34
     ]
    ],
    "sg": null,
@@ -1210,6 +1230,10 @@
     [
      "2026-12-08",
      28
+    ],
+    [
+     "2026-12-09",
+     28
     ]
    ],
    "sg": null,
@@ -1253,6 +1277,10 @@
     ],
     [
      "2026-12-08",
+     43
+    ],
+    [
+     "2026-12-09",
      43
     ]
    ],
@@ -1352,6 +1380,10 @@
     [
      "2026-12-08",
      44
+    ],
+    [
+     "2026-12-09",
+     44
     ]
    ],
    "sg": null,
@@ -1379,6 +1411,10 @@
     ],
     [
      "2026-12-08",
+     44
+    ],
+    [
+     "2026-12-09",
      44
     ]
    ],
@@ -1438,6 +1474,26 @@
    "date": "2027-04-18",
    "venue": "Toyota Oakdale Theatre",
    "url": "https://www.ticketmaster.com/beck-ride-lonesome-tour-wallingford-connecticut-04-18-2027/event/1D006582DAC5504A",
+   "src": null,
+   "low": null
+  },
+  "espn-401909456": {
+   "history": [],
+   "sg": 18346033,
+   "title": "Celtics vs Spurs",
+   "date": "2026-12-11",
+   "venue": "Hinkle Fieldhouse",
+   "url": "https://www.espn.com/nba/game/_/gameId/401909456/spurs-celtics",
+   "src": null,
+   "low": null
+  },
+  "espn-401910175": {
+   "history": [],
+   "sg": 18495304,
+   "title": "Celtics vs Trail Blazers",
+   "date": "2026-12-23",
+   "venue": "TD Garden",
+   "url": "https://www.espn.com/nba/game/_/gameId/401910175/trail-blazers-celtics",
    "src": null,
    "low": null
   }
