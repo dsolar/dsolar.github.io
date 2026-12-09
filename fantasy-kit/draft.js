@@ -104,7 +104,9 @@
       board: type === "auction" ? [] : Array(m * rounds).fill(null), sales: [], sit: sit.length ? sit : undefined,
       phase: "setup", clockStart: null, paused: false, left: null, log: [],
       auction: type === "auction" ? { budget: opts.budget || 200, minBid: opts.minBid == null ? 1 : opts.minBid, nomClock: opts.nomClock || 30, bidClock: opts.bidClock || 15, nom: 0, lot: null,
-        dutch: dutch ? dutchRules(opts.dutch, n) : undefined } : null,
+        dutch: dutch ? dutchRules(opts.dutch, n) : undefined,
+        // a contract league (season.js auctionKeep): each winner picks how many years, 1 to max
+        contracts: opts.contracts && opts.contracts.max > 0 ? { max: Math.max(1, Math.min(10, opts.contracts.max | 0)) } : undefined } : null,
       bank: type !== "auction" && opts.bank ? { perRound: opts.bank.perRound || 30, floor: opts.bank.floor == null ? 10 : opts.bank.floor } : null,
       trading: type !== "auction" && type !== "elephant" && type !== "pack" && opts.trades !== false,
       steals: type === "elephant" ? { freeze: (opts.steals && opts.steals.freeze) || 2, perTeam: (opts.steals && opts.steals.perTeam) || 3, lastRounds: opts.steals && opts.steals.lastRounds != null ? opts.steals.lastRounds : 2,
@@ -170,9 +172,13 @@
   }
 
   // A keeper takes the team's pick in that round (or, in an auction, its price comes out of the budget).
-  function keep(D, teamId, pid, round, price) {
+  function keep(D, teamId, pid, round, price, hist) {
     if (D.type === "auction") {
-      D.sales.push({ team: teamId, pid, price: price || D.auction.minBid, at: D.created, keeper: true });
+      const sale = { team: teamId, pid, price: price || D.auction.minBid, at: D.created, keeper: true };
+      // a keeper's history (season.js auctionKeep): years kept so far, and years left on a contract
+      if (hist && hist.kept) sale.kept = hist.kept;
+      if (hist && hist.years) sale.years = hist.years;
+      D.sales.push(sale);
       D.teams[teamId].budget -= price || D.auction.minBid;
       return { ok: true };
     }
@@ -1338,9 +1344,36 @@
     sell(D, ctx, now);
     return { ok: true };
   }
+  /* Contract years (D.auction.contracts): a bot signs a bargain for as long as it can, a fair price for about half
+     that, and an overpay for one year. A manager's sale starts at 1 year and is his to change (setYears) until the
+     draft is over; the room asks right after he wins. */
+  function botYears(D, ctx, pid, price) {
+    const max = D.auction.contracts.max, p = ctx && ctx.byId[pid], worth = p ? p.$ || 0 : 0;
+    if (max <= 1) return 1;
+    const ratio = price > 0 ? worth / price : 2;
+    return ratio >= 1.15 ? max : ratio >= 0.85 ? Math.max(1, Math.ceil(max / 2)) : 1;
+  }
+  function signYears(D, ctx, sale) {
+    if (!D.auction || !D.auction.contracts) return;
+    const t = D.teams[sale.team];
+    if (t && isBot(t)) sale.years = botYears(D, ctx, sale.pid, sale.price);
+    else { sale.years = 1; sale.ask = true; }
+  }
+  function setYears(D, teamId, pid, years) {
+    const C = D.auction && D.auction.contracts;
+    if (!C) return { ok: false, why: "This league has no contracts" };
+    const sale = D.sales.find((x) => x.pid === pid && x.team === teamId && !x.keeper);
+    if (!sale) return { ok: false, why: "That's not one of your auction wins" };
+    if (D.phase === "done") return { ok: false, why: "Contracts lock when the draft ends" };
+    const y = years | 0;
+    if (y < 1 || y > C.max) return { ok: false, why: `Pick 1 to ${C.max} years` };
+    sale.years = y; delete sale.ask;
+    return { ok: true };
+  }
   function sell(D, ctx, at) {
     const lot = D.auction.lot;
     D.sales.push({ team: lot.team, pid: lot.pid, price: lot.bid, at, by: lot.by });
+    signYears(D, ctx, D.sales[D.sales.length - 1]);
     D.teams[lot.team].budget -= lot.bid;
     for (const t of D.teams) t.queue = t.queue.filter((x) => x !== lot.pid);
     D.auction.lot = null; D.auction.nom++;
@@ -1488,6 +1521,7 @@
     if (auto) sale.auto = true;
     if (ord) sale.order = true;                           // bought by a manager's standing order, not a click
     D.sales.push(sale);
+    signYears(D, ctx, sale);
     D.teams[teamId].budget -= price;
     for (const t of D.teams) { t.queue = t.queue.filter((x) => x !== lot.pid); if (t.orders) delete t.orders[lot.pid]; }
     // he stays in the wave, marked sold, so the room can show who got him until the wave is over; once the last one
@@ -2236,7 +2270,7 @@
     D.sealed.ran = now;
     return true;
   }
-  return { record, inRoom, payroll, capRoom, triviaAsk, triviaAnswer, triviaUp, TRIVIA_BOT, capPrices, capPrice, capCost, capMoney, capStep, capCheck, capAuto, capReveal, sealedRun, dealPacks, packMoney, packPrice, packFor, packAt, packSlot, packTurnNow, HEIST, heistRules, heistFoe, heistLineup, heistMove, heistCheck, heistDefault, heistTick, heistSealed, heistDue, heistIn, heistUnseal, spinOf, wheelFor, respin, respinsLeft, setOrder, recap, FORMATS, REVEALS, NAMES, rng, hash01, makeOrder, create, keep, made, rosters, context, assign, canAdd, onClock, nextPickOf, isBot,
+  return { setYears, botYears, record, inRoom, payroll, capRoom, triviaAsk, triviaAnswer, triviaUp, TRIVIA_BOT, capPrices, capPrice, capCost, capMoney, capStep, capCheck, capAuto, capReveal, sealedRun, dealPacks, packMoney, packPrice, packFor, packAt, packSlot, packTurnNow, HEIST, heistRules, heistFoe, heistLineup, heistMove, heistCheck, heistDefault, heistTick, heistSealed, heistDue, heistIn, heistUnseal, spinOf, wheelFor, respin, respinsLeft, setOrder, recap, FORMATS, REVEALS, NAMES, rng, hash01, makeOrder, create, keep, made, rosters, context, assign, canAdd, onClock, nextPickOf, isBot,
     start, pause, pick, worth, resize, offerHold, holdLeft, HOLD_MAX, autoChoice, tick, undo, maxBid, spotsLeft, nominator, auctionState, nominate, bid, pass, claim, order, dutchOn, formatOf, dutchPrice, dutchRules, dutchSize, DUTCH_PACES, botMax, standings, sizeOf,
     clockLen, thinkTime, bankShare, slotInfo, fitsRoster, prospectRound, prospectPicks, drawOrder, canSteal, steal, stealsOf, stealsLeft, stealsOpen, botSteal, tags, tagMults, taxOf, goldenOf, pickCurve, dealPackages, fairDeal, seen, pickLabel, picksOf, pickValue, pickId, isPickId, pickIdx, assetValue, sideValue,
     tradeCheck, balance, propose, respond, cancel, botAnswer, botOffer,

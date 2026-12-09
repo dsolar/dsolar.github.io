@@ -1955,8 +1955,11 @@
       function keepCell(p) {
         const Z = window.FK.season; if (!Z) return "";
         const c = Z.keeperCost(L(), p.id), yrs = ((L().keepInfo || {})[p.id] || {}).years || 0;
-        if (c.no) return c.no === "late" ? `<span class="two"><span class="tag inel" title="${esc(c.label || "Added after the keeper cutoff")}">Ineligible</span><small>${esc((c.label || "Added after the cutoff").replace(/, can't be kept$/, ""))}</small></span>` : two(c.no === "done" ? "Can't keep" : "Can't keep", c.no === "done" ? "Kept the limit" : "Not keepable");
-        const kept = yrs ? `${yrs} year${yrs > 1 ? "s" : ""} kept` : "Never kept";
+        if (c.no) return c.no === "late" ? `<span class="two"><span class="tag inel" title="${esc(c.label || "Added after the keeper cutoff")}">Ineligible</span><small>${esc((c.label || "Added after the cutoff").replace(/, can't be kept$/, ""))}</small></span>` : two(c.no === "expired" ? "Deal up" : "Can't keep", c.no === "done" ? "Kept the limit" : c.no === "expired" ? "Back in the auction" : "Not keepable");
+        // an auction keeper's years kept ride on his sale (c.kept is the year keeping him again would be); a contract
+        // shows what's left on his deal
+        const n = c.kept != null ? c.kept - 1 : yrs, kept = n ? `${n} year${n > 1 ? "s" : ""} kept` : "Never kept";
+        if (c.years != null) return two(`$${c.price}`, `${c.years} year${c.years > 1 ? "s" : ""} left`);
         return c.round != null ? two(`Round ${c.round}`, kept) : c.price != null ? two(`$${c.price}`, kept) : "";
       }
       function acqCell(p) {

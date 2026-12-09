@@ -81,7 +81,7 @@
   const kickLabel = (t) => new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }).replace(":00", "");
   const form = { sport: S.inSeason(), teams: 10, type: "snake", clock: 90, season: "h2h", weeks: 14, trades: 1, scoring: "",
     lineup: "", bench: null, playoffs: 4, deadline: null, review: "vote", faab: null, waiverDays: 2, gameLock: null,
-    weights: null, cats: null, waivers: "faab", ir: 1, maxAdds: 0, posMax: {}, keepers: 0, keeperCost: "round", legs: "1", cons: "none", median: 0, bestball: 0, divs: 0, rookie: 3, fpicks: 1, taxi: 2, ohold: "clock", tep: 0, ptd: 4, b100r: 0, b100c: 0, b300p: 0, vamp: "off", vlike: 0, vdouble: 0,
+    weights: null, cats: null, waivers: "faab", ir: 1, maxAdds: 0, posMax: {}, keepers: 0, keeperCost: "round", kStay: "", kRaise: 0, kPct: 0, kYears: 0, kCon: 0, kConMax: 3, kClimb: 0, kMaxY: 0, kCut: "", legs: "1", cons: "none", median: 0, bestball: 0, divs: 0, rookie: 3, fpicks: 1, taxi: 2, ohold: "clock", tep: 0, ptd: 4, b100r: 0, b100c: 0, b300p: 0, vamp: "off", vlike: 0, vdouble: 0,
     reviewHours: 24, vetoShare: 0.5, waiverOrder: "rolling", minBid: 0, waiverPrice: "first", maxAddsSeason: 0,
     open: {}, dealOn: 0, dealMax: 2, ladOn: 0, ladReach: 2, splitAfter: 0, halfOn: 0, halfAfter: 0, halfKeep: 2, dWave: 0, dPace: "std", dWindow: 48, pyrOn: 0, pyrTeams: 8, pyrMode: "swap", pyrK: 2, pyrTop: "Premier", pyrBot: "Championship", capBudget: 50000, capBonus: 1, hcOn: 0, hcScale: "auto", confOn: 0, reseed: 0, confs: [], cbbEnd: "conf", cfbEnd: "conf", tvOn: 0, pyoOn: 0, robinOn: 0, robinP: 2, conqOn: 0, conqP: 3, conqLike: 0, crownOn: 0, crownStep: 10, crownKeep: 5, hangOn: 0, tbOn: 0, tbAmt: 25, reveal: "start", kind: "redraft", when: "now", rlOn: 0, rlRound: 0, respins: 1, hzOn: 0, hzShields: 3, hzSteals: 1, hzJinxes: 1, hzClock: 60, keepN: 3, tepOn: 0, tepAmt: 0.5, b100rOn: 0, b100rAmt: 3, b100cOn: 0, b100cAmt: 3, b300pOn: 0, b300pAmt: 3, vampOn: 0, vampWho: "random", rentOn: 0, rentPreset: "softer", rentT: null, rentN: 3, rentRebid: 0, rentScale: 1, rentShrink: 1, rentPlayoffs: "run", poolOnly: "", proRounds: 0, proRule: "strict", ...window.FK.setup.ELEPHANT_DEF };
   const FORM_DEFAULTS = JSON.parse(JSON.stringify(form));
@@ -491,7 +491,8 @@
   const MODES = [["season", "A season", "Lineups, waivers, trades and playoffs, all season long"], ["week", "Quick game", "Draft, play one real night or week, crown a winner"]];
   // the mode card's name for basketball, where a one-week game is one night
   const modeName = (k) => (k === "week" && oneDay(form.sport) ? ["One day", "Draft tonight's games, crown a winner by midnight"] : null);
-  const KINDS = [["redraft", "Redraft", "A fresh draft every season"], ["keeper", "Keeper", "Keep a few players a year"], ["dynasty", "Dynasty", "Keep everyone, draft rookies"]];
+  // Keeper mode is one card: how many stay (a few up to everyone, which is dynasty) and every cost rule live inside it
+  const KINDS = [["redraft", "Redraft", "A fresh draft every season"], ["keeper", "Keeper", "Keep players year to year, a few or everyone"]];
   // college rosters turn over every year (graduation, the draft, the portal), so a college league is a fresh draft
   // each season: no keepers, no dynasty
   const collegeOnly = () => !!(S[form.sport] && S[form.sport].college);
@@ -665,7 +666,7 @@
     // every league type can be picked: one that a format doesn't allow switches the format instead (below, on click)
     const modes = pickCards("mode", MODES.map((m) => (modeName(m[0]) ? [m[0]].concat(modeName(m[0])) : m)), oneWeek() ? "week" : "season", oneDay(form.sport) ? "A season or one day" : "A season or one week");
     if (collegeOnly() && (form.kind === "keeper" || form.kind === "dynasty")) form.kind = "redraft";
-    const kinds = oneWeek() || collegeOnly() ? "" : pickCards("kind", KINDS, form.kind, "League type");
+    const kinds = oneWeek() || collegeOnly() ? "" : pickCards("kind", KINDS, form.kind === "dynasty" ? "keeper" : form.kind, "League type");
     // a one-week league plays the week that's on, or the next one when too little of this week is left (or for
     // baseball, whose stats can't be split midweek)
     const wc = weekChoices(sp), tooLate = wc.left < 30 * 36e5;
@@ -765,7 +766,7 @@
       playoffs: po ? `${po} teams, ${playoffWeeks(po)} weeks${chaseOn() ? ", the chase" : ""}${reseedOk() && form.reseed ? ", reseeded" : ""}` : "None",
       waivers: rentOn() && auction() ? `One $${aucBudget()} budget for the draft and the season, ${form.waiverDays}-day waivers` : gl ? `$${faab} FAAB` : form.waivers === "faab" ? `$${faab} FAAB, ${form.waiverDays}-day waivers` : `Rolling, ${form.waiverDays}-day waivers`,
       trades: `${oneWeek() ? "" : dl ? `Deadline week ${dl}, ` : "No deadline, "}${form.review === "vote" ? "league vote" : form.review === "commish" ? "commissioner" : "no review"}`,
-      carry: (form.kind === "dynasty" ? `Dynasty, ${form.rookie}-round rookie draft` : form.kind === "keeper" ? `Up to ${form.keepN} keepers` : "Redraft") + (form.kind !== "redraft" && form.proRounds > 0 ? `, ${form.proRounds} prospect round${form.proRounds > 1 ? "s" : ""}` : ""),
+      carry: (form.kind === "dynasty" ? `Dynasty, ${form.rookie}-round rookie draft` : form.kind === "keeper" ? keepSummary() : "Redraft") + (form.kind !== "redraft" && form.proRounds > 0 ? `, ${form.proRounds} prospect round${form.proRounds > 1 ? "s" : ""}` : ""),
       pool: sp.college ? confLabel() : form.poolOnly && poolHalves(sp).includes(form.poolOnly) ? S.POOL_NAMES[form.poolOnly] : "Every team",
       vampire: form.vampOn ? (form.vampWho === "me" ? "You're the vampire" : "A random team") : "Off",
       rental: rentOn() ? `${RENT_PRESETS[form.rentPreset].label} table, ${form.rentT.length} tier${form.rentT.length === 1 ? "" : "s"}${auction() ? ", one budget" : ""}` : "Off",
@@ -875,7 +876,7 @@
   // the fine-tune list: [key, title, what it covers, current value, body]
   function ROWS(sp) {
     const V = values(sp), gl = form.season === "guillotine", rows = [];
-    if (form.kind !== "redraft" && !oneWeek()) rows.push(["carry", form.kind === "dynasty" ? "Dynasty" : "Keepers", form.kind === "dynasty" ? "Rookie draft, taxi squad, future picks" : "How many and what they cost", V.carry, () => carryBody()]);
+    if (form.kind !== "redraft" && !oneWeek()) rows.push(["carry", "Keeper rules", form.kind === "dynasty" ? "Everyone stays: rookie draft, taxi squad, future picks" : conOn() ? "Contracts, raises and how long players stay" : "How many, what they cost, and for how long", V.carry, () => carryBody()]);
     if (vampOk() && form.vampOn) rows.push(["vampire", "Vampire", "Who it is and how it bites", V.vampire, () => vampireBody()]);
     if (rentOn()) rows.push(["rental", "Rental deals", "What each price buys, and how players come back", V.rental, () => rentalBody()]);
     if (scoringType(sp) !== "cats") rows.push(["scoring", "Scoring details", S.football(sp) && form.scoring !== "cc" ? "Bonuses, TE premium, custom points" : form.scoring === "cp" ? "Points for each stat" : "Categories and custom scoring", V.scoring, () => scoringBody(sp)]);
@@ -899,12 +900,50 @@
     return `<div class="g2" style="margin-top:12px">${fld("Prospect rounds", stepper("proRounds", [0, 1, 2, 3, 4, 5, 6], form.proRounds, (x) => (x ? `${x} round${x > 1 ? "s" : ""}` : "None"), "Prospect rounds"), on ? `After the main draft, from ${PRO_SRC[sp.key]}. Every pick goes to the taxi squad, which gets at least ${form.proRounds} spot${form.proRounds > 1 ? "s" : ""}.` : "Add rounds after the main draft for prospects only, straight to the taxi squad.")}
       ${on ? fld("Who counts as a prospect", seg("proRule", [["strict", strict], ["loose", loose]], form.proRule, "Who counts as a prospect", { wrap: true }), "A prospect who graduates (plays his way past the line) has two weeks on the taxi squad, then he's promoted.") : ""}</div>`;
   }
+  // Keeper mode: who stays, then what keeping costs. Snake: a round, climbing each year kept, with a limit on years
+  // and a late-add cutoff (season.js keeperRule). Auction: his price plus a yearly raise, a limit on years, or
+  // contracts the winner picks the length of (season.js auctionKeep).
+  const CUTS = [["", "No cutoff"], ["06-01", "Jun 1"], ["07-01", "Jul 1"], ["08-01", "Aug 1"], ["09-01", "Sep 1"], ["10-01", "Oct 1"], ["11-01", "Nov 1"], ["12-01", "Dec 1"], ["01-01", "Jan 1"], ["02-01", "Feb 1"]];
+  const conOn = () => auction() && form.kind === "keeper" && !!form.kCon && form.season !== "guillotine";
   function carryBody() {
-    if (form.kind === "keeper") return `<div class="g2">${fld("Keepers a team", stepper("keepN", [1, 2, 3, 4, 5, 6, 8, 10, 12, 15], form.keepN, String, "Keepers a team"))}
-        ${fld("A keeper costs", seg("keeperCost", auction() ? [["price", "His price"], ["price5", "His price + $5"]] : [["round", "His round"], ["round1", "A round earlier"], ["free", "A last-round pick"]], kc(), "A keeper costs", { wrap: true }), `Worst team picks first. Players picked up in season cost ${form.type === "auction" ? "$5" : "the last round"}.`)}</div>${prospectFields()}`;
-    return `<div class="g3">${fld("Rookie draft", stepper("rookie", [2, 3, 4, 5], form.rookie, (x) => `${x} rounds`, "Rookie draft rounds"), "Worst team picks first.")}
+    const dyn = form.kind === "dynasty", auc = auction(), con = conOn();
+    const stay = fld("Who stays", seg("kStay", [["some", "Some players"], ["all", "Everyone (dynasty)"]], dyn ? "all" : "some", "Who stays"), dyn ? "Every roster carries over, and a short rookie and free agent draft fills it out each year." : "Each team keeps up to a set number, at a cost. Worst team picks first.");
+    if (dyn) return `<div class="g2">${stay}</div><div class="g3">${fld("Rookie draft", stepper("rookie", [2, 3, 4, 5], form.rookie, (x) => `${x} rounds`, "Rookie draft rounds"), "Worst team picks first.")}
         ${fld("Taxi squad", stepper("taxi", [0, 1, 2, 3, 4, 5], form.taxi, (x) => (x ? `${x} spot${x > 1 ? "s" : ""}` : "None"), "Taxi squad spots"), "Stash rookies off the roster.")}
         ${fld("Future picks", toggle("fpicks", "Tradeable", "Next season's picks", form.fpicks))}</div>${prospectFields()}`;
+    const yrs = (x) => (x ? `${x} year${x > 1 ? "s" : ""}` : "No limit");
+    const count = con ? "" : fld("Keepers a team", stepper("keepN", [1, 2, 3, 4, 5, 6, 8, 10, 12, 15], form.keepN, String, "Keepers a team"));
+    if (auc) {
+      const conT = toggle("kCon", "Contracts", "The winner of each player picks how long he signs for, and he stays until the deal runs out", form.kCon,
+        fld("Longest deal", stepper("kConMax", [2, 3, 4, 5], form.kConMax || 3, (x) => `${x} years`, "Longest deal")));
+      const raise = `<div class="g3">${fld("Raise each year", stepper("kRaise", [0, 1, 2, 3, 5, 10], form.kRaise || 0, (x) => (x ? `+$${x}` : "None"), "Dollar raise each year"), "Added to his price every season he stays.")}
+        ${fld("Or a percent", stepper("kPct", [0, 5, 10, 15, 20, 25, 50], form.kPct || 0, (x) => (x ? `+${x}%` : "None"), "Percent raise each year"), "On top of the dollar raise, rounded up.")}
+        ${con ? "" : fld("Keep one player", stepper("kYears", [0, 1, 2, 3, 4, 5], form.kYears || 0, yrs, "Most years one player can be kept"), "Then he goes back in the auction.")}</div>`;
+      return `<div class="g2">${stay}${count}</div>${conT}${raise}<p class="fl-h">A keeper costs what he went for${(form.kRaise || form.kPct) ? ", plus the raise" : ""}. A player picked up in season costs $5${con ? " on a 1-year deal" : ""}.</p>${prospectFields()}`;
+    }
+    const cost = fld("A keeper costs", seg("keeperCost", [["round", "His round"], ["round1", "A round earlier"], ["free", "A last-round pick"]], kc(), "A keeper costs", { wrap: true }), `Players picked up in season cost the last round.`);
+    const climb = fld("Each year he's kept", stepper("kClimb", [0, 1, 2, 3], form.kClimb || 0, (x) => (x ? `${x} round${x > 1 ? "s" : ""} earlier` : "Same cost"), "Cost change each year kept"), "His cost moves up the draft every season he stays.");
+    const cap = fld("Keep one player", stepper("kMaxY", [0, 1, 2, 3, 4, 5], form.kMaxY || 0, yrs, "Most years one player can be kept"), "Then he goes back in the draft.");
+    const cut = fld("Late pickups", seg("kCut", CUTS, form.kCut || "", "No keeping players added after", { wrap: true }), form.kCut ? "Players a team added after this date can't be kept. Trades don't count." : "Anyone on a roster can be kept.");
+    return `<div class="g2">${stay}${count}</div><div class="g3">${cost}${climb}${cap}</div>${cut}${prospectFields()}`;
+  }
+  // one line for the summary: "Up to 3 keepers, +$5 a year", "Contracts up to 3 years", "Up to 2 keepers, 1 round earlier each year, 3 years max"
+  function keepSummary() {
+    if (conOn()) return `Contracts up to ${form.kConMax || 3} years${form.kRaise ? `, +$${form.kRaise} a year` : ""}${form.kPct ? `, +${form.kPct}% a year` : ""}`;
+    const bits = [`Up to ${form.keepN} keeper${form.keepN > 1 ? "s" : ""}`];
+    if (auction()) { if (form.kRaise) bits.push(`+$${form.kRaise} a year`); if (form.kPct) bits.push(`+${form.kPct}% a year`); if (form.kYears) bits.push(`${form.kYears} year${form.kYears > 1 ? "s" : ""} max`); }
+    else { if (form.kClimb) bits.push(`${form.kClimb} round${form.kClimb > 1 ? "s" : ""} earlier each year`); if (form.kMaxY) bits.push(`${form.kMaxY} year${form.kMaxY > 1 ? "s" : ""} max`); }
+    return bits.join(", ");
+  }
+  // the climbing rule the form builds (season.js keeperRule), or null for a flat cost
+  function keepRule() {
+    const climb = form.kClimb | 0, cap = form.kMaxY | 0, cut = /^\d\d-\d\d$/.test(form.kCut || "") ? form.kCut : "";
+    if (!climb && !cap && !cut) return null;
+    const off = kc() === "round1" ? 1 : 0, n = cap || 12;
+    const r = { steps: Array.from({ length: n }, (_, y) => off + y * climb) };
+    if (kc() === "free") r.base = "free";
+    if (cut) r.cutoff = cut;
+    return r;
   }
   function vampireBody() {
     return `<div class="g2">${fld("The vampire is", seg("vampWho", [["random", "A random team"], ["me", "Me"]], form.vampWho, "The vampire is"))}${fld("Swaps", seg("vlike", [[0, "Any position"], [1, "Same position"]], form.vlike, "The vampire swaps"))}</div>
@@ -1168,9 +1207,9 @@
     if (chaseOn()) { const pre = po <= 4 ? 0 : Math.ceil(Math.log2(po)) - 2; return pre * (form.legs === "all2" ? 2 : 1) + (form.chaseWeeks || 2); }
     const R = Math.ceil(Math.log2(po)); return form.legs === "all2" ? 2 * R : form.legs === "final2" ? R + 1 : R;
   };
-  const kc = () => { const ok = auction() ? ["price", "price5"] : ["round", "round1", "free"]; return ok.includes(form.keeperCost) ? form.keeperCost : ok[0]; };
+  const kc = () => { if (auction()) return "price"; const ok = ["round", "round1", "free"]; return ok.includes(form.keeperCost) ? form.keeperCost : ok[0]; };
   const POS_MAIN = { nhl: ["C", "LW", "RW", "D", "G"], nfl: ["QB", "RB", "WR", "TE", "K", "DEF"], nba: ["PG", "SG", "SF", "PF", "C"], mlb: ["C", "1B", "2B", "3B", "SS", "OF", "SP", "RP"] };
-  const NUMERIC = /^(rentOn|rentN|rentRebid|rentScale|rentShrink|dWave|dWindow|halfOn|halfAfter|halfKeep|hcOn|reseed|aBudget|ladSeed|chaseWeeks|nhlDaily|minGoalieGames|proRounds|elSteals|elFreeze|elTax|elGold|hzOn|hzShields|hzSteals|hzJinxes|hzClock|rlOn|rlRound|respins|teams|clock|weeks|trades|bench|faab|playoffs|deadline|waiverDays|ir|maxAdds|median|bestball|divs|rookie|fpicks|taxi|ptd|vlike|vdouble|reviewHours|vetoShare|minBid|maxAddsSeason|keepN|vampOn|pyoOn|robinOn|robinP|conqOn|conqP|conqLike|crownOn|crownStep|crownKeep|hangOn|tbOn|tbAmt|slWeek|capBudget|capBonus|pyrOn|pyrTeams|pyrK|splitAfter|ladOn|ladReach|dealOn|dealMax|confOn|tvOn|(tep|b100r|b100c|b300p)(On|Amt)|pm_.+)$/;
+  const NUMERIC = /^(rentOn|rentN|rentRebid|rentScale|rentShrink|dWave|dWindow|halfOn|halfAfter|halfKeep|hcOn|reseed|aBudget|ladSeed|chaseWeeks|nhlDaily|minGoalieGames|proRounds|elSteals|elFreeze|elTax|elGold|hzOn|hzShields|hzSteals|hzJinxes|hzClock|rlOn|rlRound|respins|teams|clock|weeks|trades|bench|faab|playoffs|deadline|waiverDays|ir|maxAdds|median|bestball|divs|rookie|fpicks|taxi|ptd|vlike|vdouble|reviewHours|vetoShare|minBid|maxAddsSeason|keepN|kRaise|kPct|kYears|kCon|kConMax|kClimb|kMaxY|vampOn|pyoOn|robinOn|robinP|conqOn|conqP|conqLike|crownOn|crownStep|crownKeep|hangOn|tbOn|tbAmt|slWeek|capBudget|capBonus|pyrOn|pyrTeams|pyrK|splitAfter|ladOn|ladReach|dealOn|dealMax|confOn|tvOn|(tep|b100r|b100c|b300p)(On|Amt)|pm_.+)$/;
   // keep what's typed when a choice redraws the form
   function grab() {
     const root = $(".su"); if (!root) return;
@@ -1202,6 +1241,15 @@
   };
   function derive() {
     if (rematch) form.teams = rematch.n;
+    // Keeper mode's "who stays": some players (keeper) or everyone (dynasty). A kind set elsewhere (a link, an import,
+    // a template) sets the switch; the switch, changed on the form, sets the kind
+    if (form.kind === "keeper" || form.kind === "dynasty") {
+      if (form.kindSeen !== form.kind || !form.kStay) form.kStay = form.kind === "dynasty" ? "all" : "some";
+      else if ((form.kStay === "all") !== (form.kind === "dynasty")) { form.kind = form.kStay === "all" ? "dynasty" : "keeper"; if (form.kind === "dynasty") { form.robinOn = 0; form.conqOn = 0; } }
+    }
+    form.kindSeen = form.kind;
+    // an old "+$5" auction cost is a $5 yearly raise
+    if (form.keeperCost === "price5" && form.kRaise == null) form.kRaise = 5;
     if (slateOn()) loadSlates();
     // one-day basketball defaults to points, as DraftKings scores it
     if (dayOn() && !form.scoring && S[form.sport] && S[form.sport].scorings.points) form.scoring = "points";
@@ -1315,6 +1363,7 @@
         if (line < spots * hcf.min * 1.5) throw new Error(`A ${S.money(line)} line can't fill ${spots} roster spots. Pick a higher line.`);
         copts.hardCap = { line, min: hcf.min, year: hcf.year, cap: hcf.cap };
       }
+      if (conOn()) copts.contracts = { max: form.kConMax || 3 };
       const D = F.create(copts);
       D.teams.forEach((t, i) => (t.color = (i * 5) % 12));
       if (form.type === "pack") F.dealPacks(D, players, sport);
@@ -1350,8 +1399,11 @@
         faab: form.faab == null ? (gl ? 1000 : 100) : form.faab, ir: form.ir, maxAdds: form.maxAdds || 0, maxAddsSeason: form.maxAddsSeason || 0, minBid: form.minBid || 0, waiverPrice: form.waiverPrice === "second" ? "second" : "first",
         posMax: Object.fromEntries(Object.entries(form.posMax).filter(([, v]) => v)) };
       // a keeper takes a pick next season, so a team keeps fewer players than it drafts
-      if (form.keepers > 0 && D.rounds && form.keepers >= D.rounds) throw new Error(`${form.keepers} keepers needs a draft longer than ${D.rounds} rounds. Keep fewer, or add roster spots.`);
-      if (form.keepers > 0) Object.assign(D.season, { keepers: form.keepers, keeperCost: kc() });
+      if (form.keepers > 0 && !conOn() && D.rounds && form.keepers >= D.rounds) throw new Error(`${form.keepers} keepers needs a draft longer than ${D.rounds} rounds. Keep fewer, or add roster spots.`);
+      if (conOn()) Object.assign(D.season, { contracts: { max: form.kConMax || 3 }, keeperCost: "price" });
+      else if (form.keepers > 0) Object.assign(D.season, { keepers: form.keepers, keeperCost: kc() });
+      if (form.keepers > 0 && auction && (form.kRaise || form.kPct || (form.kYears && !conOn()))) D.season.keepAuction = { raise: form.kRaise || 0, pct: form.kPct || 0, years: conOn() ? 0 : form.kYears || 0 };
+      if (form.keepers > 0 && !auction && keepRule()) { D.season.keeperRule = keepRule(); D.keeperRule = D.season.keeperRule; D.keepersN = form.keepers; }
       if (form.keepers === -1 && !gl) { D.season.dynasty = { rounds: form.rookie || 3, picks: form.fpicks !== 0 }; if (form.taxi) D.season.taxi = form.taxi; }
       if (sd) Object.assign(D.season, { showdown: { id: sd.id, teams: [sd.away, sd.home], at: sd.at, week: sd.week, label: `${sd.away} @ ${sd.home}` }, ir: 0, when: "now" });
       else if (slate) Object.assign(D.season, { slate: Object.assign({}, slate, slu && slu.mult ? { mult: slu.mult } : {}), ir: 0, when: slate.day || (slWeeks()[0] && slWeeks()[0].week === slate.week) ? "now" : "next" });
@@ -2360,6 +2412,7 @@
   // a league type, from the cards or the season / one week choice
   function setKind(k) {
     form.kind = k;
+    if (k === "dynasty" || k === "keeper") form.kStay = k === "dynasty" ? "all" : "some";
     if (k === "dynasty") { form.robinOn = 0; form.conqOn = 0; }
     if (!formatFits(formatOf())) { form.vampOn = 0; form.season = oneWeek() ? (form.teams > 2 ? "allplay" : "h2h") : "h2h"; }
     if (!oneWeek() && form.teams === 2) form.teams = 4;
@@ -2409,7 +2462,7 @@
     const sg = e.target.closest("[data-slg]");
     if (sg) { grab(); const id = sg.dataset.slg, cur = new Set(form.slGames || []); if (cur.has(id)) cur.delete(id); else cur.add(id); form.slGames = [...cur]; derive(); redraw(); return; }
     const kd = e.target.closest("[data-kind]");
-    if (kd) { grab(); form.lastKind = kd.dataset.kind; setKind(kd.dataset.kind); redraw(`n-pick-kind-${form.kind}`); return; }
+    if (kd) { grab(); const k = kd.dataset.kind === "keeper" && form.kind === "dynasty" ? "dynasty" : kd.dataset.kind; form.lastKind = k; setKind(k); redraw(`n-pick-kind-${k === "dynasty" ? "keeper" : k}`); return; }
     const fm = e.target.closest("[data-format]");
     if (fm) { grab(); pickFormat(fm.dataset.format); derive(); if (fm.dataset.format === "vampire") form.open = { vampire: 1 }; redraw(`n-pick-format-${fm.dataset.format}`); return; }
     const st = e.target.closest("[data-stp]");

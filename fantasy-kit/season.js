@@ -99,6 +99,14 @@
     }
     // keepers: how many each team carries into next season, and what each one costs
     if (s.keepers) { settings.keepers = s.keepers; settings.keeperCost = s.keeperCost || (D.type === "auction" ? "price" : "round"); }
+    // an auction keeper league's yearly raise and limit on years kept, and contracts (auctionKeep below): a contract
+    // league carries everyone still under contract, so its keeper limit is the roster unless the league set one
+    if (D.type === "auction" && s.keepAuction && (s.keepers > 0 || s.contracts)) settings.keepAuction = { raise: Math.max(0, Math.min(100, +s.keepAuction.raise || 0)), pct: Math.max(0, Math.min(100, +s.keepAuction.pct || 0)), years: Math.max(0, Math.min(20, s.keepAuction.years | 0)) };
+    if (D.type === "auction" && s.contracts && !s.dynasty) {
+      settings.contracts = { max: Math.max(1, Math.min(10, s.contracts.max | 0 || 3)) };
+      settings.keepers = s.keepers > 0 ? s.keepers : (D.lineup || []).length + (D.bench || 0);
+      settings.keeperCost = "price";
+    }
     // a climbing keeper rule comes over from last season (nextDraft) or the form
     // next season's draft picks can be traded (keepers leagues; "offseason": only between seasons)
     if (s.pickTrades) settings.pickTrades = s.pickTrades;
@@ -616,7 +624,9 @@
   function keepInfoOf(L, pid) {
     const r = L.settings.keeperRule || {}, k = (L.keepInfo && L.keepInfo[pid]) || {};
     let base = k.base;
-    if (base == null) { const D = L.draft, i = D ? D.board.findIndex((pk) => pk && pk.pid === pid) : -1; base = i >= 0 ? F.slotInfo(D, i).round : r.fa || 15; }
+    // r.base "free": everyone kept costs the pickup round (r.fa, the draft's last round unless the league set one)
+    const fa = r.fa || (L.draft && L.draft.rounds) || 15;
+    if (base == null) { const D = L.draft, i = D && r.base !== "free" ? D.board.findIndex((pk) => pk && pk.pid === pid) : -1; base = i >= 0 ? F.slotInfo(D, i).round : fa; }
     return { base, years: k.years || 0, late: k.late != null ? !!k.late : lateAdd(L, pid) };
   }
   function lateAdd(L, pid) {
@@ -646,6 +656,12 @@
     const bad = rows.find((x) => x.cost.no);
     if (bad) return { ok: false, why: bad.cost.label, rows };
     if (rows.length > (L.settings.keepers || 0)) return { ok: false, why: `Keep up to ${L.settings.keepers}`, rows };
+    // an auction: the keepers come out of next year's budget, which still has to fill every other spot at the minimum
+    const A = L.draft && L.draft.type === "auction" && L.draft.auction;
+    if (A) {
+      const spent = rows.reduce((sum, x) => sum + (x.cost.price || 0), 0), open = (L.settings.lineup || []).length + (L.settings.bench || 0) - rows.length, min = A.minBid || 1;
+      if (spent + Math.max(0, open) * min > A.budget) return { ok: false, why: `Those keepers cost $${spent} of the $${A.budget} budget, which leaves too little to fill ${open} more spot${open === 1 ? "" : "s"} at $${min}`, rows };
+    }
     const rule = L.settings.keeperRule;
     if (!rule || rule.sameRound !== "up") { rows.forEach((x) => (x.round = x.cost.round)); return { ok: true, rows }; }
     // the picks a team holds in a round: its own unless traded away, plus any it traded for
@@ -669,17 +685,38 @@
     const owner = L.rosters.findIndex((r) => r.includes(pid));
     const traded = (L.tx || []).some((e) => e.type === "trade" && [].concat(e.adds || [], e.drops || []).includes(pid));
     const mine = (team) => owner >= 0 && (team === owner || traded);
-    if (D && D.type === "auction") {
-      const sale = (D.sales || []).find((x) => x.pid === pid && mine(x.team));
-      const base = sale ? sale.price : 5;
-      return { price: how === "price5" ? base + 5 : base, label: `$${how === "price5" ? base + 5 : base}${sale ? "" : ", a pickup"}` };
-    }
+    if (D && D.type === "auction") return auctionKeep(L, pid, (D.sales || []).find((x) => x.pid === pid && mine(x.team)), how);
     const rounds = D ? D.rounds : 15;
     const k = D ? D.board.findIndex((pk) => pk && pk.pid === pid && !pk.gone && mine(pk.team)) : -1;
     const base = k >= 0 ? F.slotInfo(D, k).round : rounds;
     if (how === "free") return { round: null, label: "A last-round pick" };
     const r = Math.max(1, how === "round1" ? base - 1 : base);
     return { round: r, label: `Round ${r}${k < 0 ? ", a pickup" : ""}` };
+  }
+  /* An auction keeper: what he went for (a pickup: $5), plus the league's yearly raise. settings.keepAuction =
+     { raise: dollars, pct: percent, years: most years one player can be kept (0: no limit) }; the old "price5" cost is
+     a $5 raise. settings.contracts = { max }: the winner of each player picked 1 to max years (sale.years, draft.js),
+     and he stays only while his deal runs, a year off it each season; a pickup is a 1-year deal. A kept player's sale
+     in the new draft carries his history: kept (years kept so far) and years (what's left on his deal). */
+  function auctionRule(L) {
+    const r = L.settings.keepAuction || {};
+    return { raise: Math.max(0, r.raise != null ? +r.raise || 0 : L.settings.keeperCost === "price5" ? 5 : 0), pct: Math.max(0, +r.pct || 0), years: Math.max(0, r.years | 0) };
+  }
+  function raised(L, base) {
+    const r = auctionRule(L);
+    return Math.max(1, Math.ceil(base * (1 + r.pct / 100) - 1e-9) + r.raise);
+  }
+  function auctionKeep(L, pid, sale, how) {
+    const r = auctionRule(L), con = L.settings.contracts, base = sale ? sale.price : 5, kept = (sale && sale.kept) || 0;
+    if (con) {
+      const left = (sale && sale.years ? sale.years : 1) - 1;
+      if (left < 1) return { price: null, no: "expired", label: sale ? `His ${sale.years > 1 ? `${sale.years}-year ` : ""}deal is up: back in the auction` : "A pickup's 1-year deal: back in the auction" };
+      const price = raised(L, base);
+      return { price, kept: kept + 1, years: left, label: `$${price}, ${left} year${left > 1 ? "s" : ""} left` };
+    }
+    if (r.years && kept >= r.years) return { price: null, no: "done", label: `Kept ${r.years} year${r.years > 1 ? "s" : ""}, back in the auction` };
+    const price = raised(L, base);
+    return { price, kept: kept + 1, label: `$${price}${sale ? "" : ", a pickup"}${r.years ? `, year ${kept + 1} of ${r.years}` : ""}` };
   }
   // Each player a team could keep, with his cost and how much he's worth over it (higher is a better keep).
   function keeperOptions(L, ctx, teamId) {
@@ -696,6 +733,8 @@
   const NO_KEEP = { K: 1, DEF: 1 };
   function autoKeepers(L, ctx, teamId) {
     const pick = keeperOptions(L, ctx, teamId).filter((o) => !o.no && o.surplus > 0 && !NO_KEEP[o.pos]);
+    // an auction's keepers have to fit next year's budget: take the best values that still do
+    if (L.draft && L.draft.type === "auction") { const out = []; for (const o of pick) { if (out.length >= (L.settings.keepers || 0)) break; if (keeperPlan(L, teamId, out.concat(o.pid)).ok) out.push(o.pid); } return out; }
     if (!L.settings.keeperRule) return pick.slice(0, L.settings.keepers || 0).map((o) => o.pid);
     // a climbing rule: take the best values that still fit (two round-1 keepers need two 1sts)
     const out = [];
@@ -733,7 +772,12 @@
         continue;
       }
       const free = [];
-      for (const pid of mine) { const c = keeperCost(L, pid); if (c.round == null && c.price == null) free.push(pid); else keepers.push({ team: t.id, pid, round: c.round, price: c.price }); }
+      // an auction set that doesn't fit the budget (picked before a trade changed it, say) keeps its best that do
+      if (D0.type === "auction" && !keeperPlan(L, t.id, mine.filter((pid) => !keeperCost(L, pid).no)).ok) {
+        const fit = []; for (const pid of mine) if (!keeperCost(L, pid).no && keeperPlan(L, t.id, fit.concat(pid)).ok) fit.push(pid);
+        mine.length = 0; mine.push(...fit);
+      }
+      for (const pid of mine) { const c = keeperCost(L, pid); if (c.no) continue; if (c.round == null && c.price == null) free.push(pid); else keepers.push({ team: t.id, pid, round: c.round, price: c.price, kept: c.kept, years: c.years }); }
       free.forEach((pid, i) => keepers.push({ team: t.id, pid, round: mainR - i }));
     }
     if (pros) for (const k of keepers) if (k.round != null) k.round = Math.min(k.round, mainR);
@@ -741,7 +785,7 @@
     keepers.sort((a, b) => (a.round || 0) - (b.round || 0));
     const D = F.create({ sport, type: F.formatOf(D0) || "snake", dutch: D0.auction && D0.auction.dutch ? { size: D0.auction.dutch.size, fall: D0.auction.dutch.fall, pace: D0.auction.dutch.pace, window: D0.auction.dutch.window, gap: D0.auction.dutch.gap, mult: D0.auction.dutch.mult } : undefined, teams: L.teams.map((t) => ({ name: t.name, abbr: t.abbr, owner: t.owner })), seed: Math.floor((o.seed != null ? o.seed : Math.random()) * 2 ** 31) || 1,
       now, lineup: L.settings.lineup, bench: L.settings.bench, scoring: L.scoring, botDelay: D0.botDelay, clock: D0.clock, bidClock: D0.auction ? D0.auction.bidClock : undefined,
-      nomClock: D0.auction ? D0.auction.nomClock : undefined, budget: D0.auction ? D0.auction.budget : undefined, name: L.name, trades: D0.trading !== false, order, keepers: [],
+      nomClock: D0.auction ? D0.auction.nomClock : undefined, budget: D0.auction ? D0.auction.budget : undefined, contracts: D0.auction ? D0.auction.contracts : undefined, name: L.name, trades: D0.trading !== false, order, keepers: [],
       rounds: D0.rounds, curve: D0.type === "mystery" && ctx && ctx.players ? F.pickCurve(ctx.players, n * (D0.rounds || L.settings.lineup.length + L.settings.bench)) : D0.curve, reveal: D0.reveal,
       prospects: pros ? { rounds: pros.rounds, rule: pros.rule } : undefined });
     // picks traded in the offseason belong to the teams holding them (and remember whose they were), then keepers
@@ -749,7 +793,7 @@
     if (D.type !== "auction" && L.picks) D.order.forEach((orig, k) => { const r = Math.floor(k / n) + 1, own = G.pickOwner(L, `${r}:${orig}`); if (own !== orig) { D.order[k] = own; D.via[k] = orig; } });
     if (hcNext) D.hardCap = Object.assign(hcNext, { held: keepers.map((k) => k.pid).filter((pid) => S.expiring(ctx && ctx.byId[pid])) });
     if (pros && D.type !== "auction") for (const t of L.teams) for (const pid of taxiKeep(t.id)) F.keep(D, t.id, pid, mainR + 1);
-    for (const k of keepers) F.keep(D, k.team, k.pid, k.round, k.price);
+    for (const k of keepers) F.keep(D, k.team, k.pid, k.round, k.price, k.kept != null || k.years != null ? { kept: k.kept, years: k.years } : undefined);
     D.teams.forEach((t, i) => (t.color = L.teams[i].color));
     D.season = D0.season; if (D0.scoringSpec) D.scoringSpec = D0.scoringSpec;
     D.rules = JSON.parse(JSON.stringify(L.settings));

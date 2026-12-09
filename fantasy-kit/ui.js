@@ -1770,7 +1770,7 @@
     // The pick ticker: the last few picks, the pick on the clock, and who's up next.
     function ticker() {
       const d = D(), n = d.teams.length;
-      if (auction()) return lotBar();
+      if (auction()) { const ask = yearsAsk(); return ask ? `<div>${ask}${lotBar()}</div>` : lotBar(); }
       const k0 = d.phase === "live" ? F.onClock(d, now()).index : d.phase === "done" ? d.order.length : 0;
       // a live draw of the order (lobby.js): the ticker waits for the reveal
       if (d.phase === "setup" && opts.drawing && opts.drawing()) return `<div class="ticker" id="fk-ticker" tabindex="0" aria-label="Picks"><div class="tk hid wide"><span class="n">${d.order.length} picks</span><b>The order is being drawn</b><small>Watch it come up in the Lobby</small></div></div>`;
@@ -1789,6 +1789,17 @@
       }
       const tk = `<div class="ticker" id="fk-ticker" tabindex="0" aria-label="Picks">${cards.join("")}</div>`;
       return d.bank ? `<div>${tk}<div class="budgets bank" aria-label="Time banks">${bankChips()}</div></div>` : tk;
+    }
+    // A contract league (D.auction.contracts): right after a manager wins a player, how many years he signs for
+    function yearsAsk() {
+      const d = D();
+      if (!d.auction || !d.auction.contracts || me() == null) return "";
+      const sale = d.sales.find((x) => x.team === me() && x.ask);
+      const p = sale && ctx.byId[sale.pid];
+      if (!p) return "";
+      const max = d.auction.contracts.max, yrs = Array.from({ length: max }, (_, i) => i + 1);
+      return `<div class="rl-now me yrs-ask" role="group" aria-label="Contract length for ${esc(p.n)}"><span class="rl-t"><small>You won ${esc(p.n)} for ${money(sale.price)}. How long is his deal?</small><b>He stays until it runs out, then goes back in the auction</b></span>
+        <span class="yrs-b">${yrs.map((y) => `<button type="button" class="btn sm${sale.years === y ? " on" : ""}" data-years="${esc(sale.pid)}|${y}" aria-pressed="${sale.years === y}">${y} yr${y > 1 ? "s" : ""}</button>`).join("")}</span></div>`;
     }
     function lotBar() {
       const d = D(), n = now();
@@ -3498,7 +3509,7 @@
         toast(r.right ? "Right! Make your pick." : `Not quite: it was ${r.answer}. Your pick moves to the end of the round.`, !r.right);
         return;
       }
-      const b = e.target.closest("button[data-pick],button[data-claim],button[data-sale],button[data-sold],button[data-queue],button[data-nominate],button[data-bid],button[data-bidq],button[data-qup],button[data-act],th[data-act]");
+      const b = e.target.closest("button[data-pick],button[data-claim],button[data-sale],button[data-sold],button[data-queue],button[data-nominate],button[data-bid],button[data-bidq],button[data-qup],button[data-years],button[data-act],th[data-act]");
       if (b) {
         e.stopPropagation();
         const d = D(), n = now();
@@ -3507,6 +3518,7 @@
           const oc = enterAll() && !d.packs ? F.onClock(d, n) : null, who = oc ? oc.team : me();
           if (act(() => F.pick(d, ctx, who, pid, n))) { const p = ctx.byId[pid]; if (myst) toast(`The mystery card: ${p.n}, ${S.positions(p)[0]} ${p.t}, ranked #${p.rank}. You paid $${cost}.`); else if (p) toast(who !== me() ? `${team(who).name} drafted ${p.n}.` : `You drafted ${p.n}.`); }
         }
+        else if (b.dataset.years) { const [pid, y] = b.dataset.years.split("|"); if (act(() => F.setYears(d, me(), pid, +y))) toast(`${ctx.byId[pid] ? ctx.byId[pid].n : "He"} signs for ${y} year${+y > 1 ? "s" : ""}.`); }
         else if (b.dataset.sale) saleDialog(b.dataset.sale);
         else if (b.dataset.sold) soldDialog(b.dataset.sold);
         else if (b.dataset.claim) {
