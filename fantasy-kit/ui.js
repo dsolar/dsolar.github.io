@@ -640,7 +640,7 @@
       // a prospect with no big-league value shows his place on the prospect board (P12) and sorts after everyone
       { k: "rank", label: "Rk", cls: "r num", title: "Overall rank by value over replacement (P: prospect rank)", sort: (p) => (p.pro && p.prk && !(p.v > 0) ? 1e5 + p.prk : p.rank), asc: true, html: (p) => (p.pro && p.prk && !(p.v > 0) ? `<span class="ps" title="Prospect rank">P${p.prk}</span>` : `<span class="ps">${p.rank}</span>`) },
       // a phone hides the stat-line column, so the draft room puts that line under the name instead
-      { k: "name", label: "Player", td: "nm", sort: (p) => p.n, asc: true, html: (p) => pname(sport, p) + sampleTag(sport, p) + (opts.compact && opts.stats !== false && (sport.key === "nfl" || sport.key === "cfb") && statSet(sport) === "std" && (sport.statView !== "proj" || hasProj(sport)) ? (() => { const ln = fbLine(sport, p); return ln && !/class="ps"/.test(ln) ? `<span class="fbl-m">${ln}</span>` : ""; })() : "") },
+      { k: "name", label: "Player", td: "nm", sort: (p) => p.n, asc: true, html: (p) => pname(sport, p) + sampleTag(sport, p) + (opts.compact && opts.stats !== false && (sport.key === "nfl" || sport.key === "cfb") && statSet(sport) === "std" && (sport.statView !== "proj" || hasProj(sport)) ? (() => { const ln = fbLine(sport, p); return ln && !/class="ps"/.test(ln) ? `<span class="fbl-m">${ln.replace(/(\d) ([A-Za-z]{2,4}\b)/g, "$1&nbsp;$2")}</span>` : ""; })() : "") },
       opts.compact ? null : { k: "prank", label: "Pos rk", cls: "r ps", hide: "s", title: "Rank at his position", sort: (p) => parseInt(String(p.prank).replace(/\D+/g, ""), 10), asc: true, html: (p) => esc(p.prank) },
     ];
     cols.splice(0, cols.length, ...cols.filter(Boolean));
