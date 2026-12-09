@@ -454,7 +454,10 @@
   const hasProj = (sport) => !!(sport && sport.data && sport.data.lines && Object.values(PROJ_OF).some((k) => sport.data.lines[k]));
   const projLabel = (sport) => { const L = sport.data.lines, l = ((L.pbat || L.ppg || L.psk || L.ptot || {}).label || "Projections").replace(/, (batting|per game|skaters)$/, ""); return sport.key === "mlb" && l === "Steamer" ? `${+sport.data.season + 1} Steamer projections` : l.replace(/rest-of-season projection/, "projections, rest of season").replace(/season projection/, "projections"); };
   const statsLabel = (sport) => `${sport.data.season} stats`;
-  const lineOf = (sport, p, line) => { const pl = PROJ_OF[line]; return sport.statView === "proj" && pl && sport.data.lines[pl] ? pl : line; };
+  // a one-week game (sport.weekOf): that week's projected stat line (football's wk14), as its own view
+  const weekLine = (sport) => (sport && sport.weekOf != null && sport.data && sport.data.lines && sport.data.lines[`wk${sport.weekOf}`] ? `wk${sport.weekOf}` : null);
+  const hasWeek = (sport) => !!weekLine(sport);
+  const lineOf = (sport, p, line) => { if (sport.statView === "week" && line === "tot" && hasWeek(sport)) return weekLine(sport); const pl = PROJ_OF[line]; return sport.statView === "proj" && pl && sport.data.lines[pl] ? pl : line; };
   // last season's line (p.l0, data.prev): what Yahoo shows as the season before this one
   const hasPrev = (sport) => !!(sport && sport.data && sport.data.prev);
   const prevLabel = (sport) => `${sport.data.prev} stats`;
@@ -466,6 +469,7 @@
   }
   function statCell(sport, p, c) {
     // projected fantasy points come from the projected stat line where a sport has one (football's ptot, value.js fptsP)
+    if ((c.fpts || c.fpg) && sport.statView === "week" && hasWeek(sport)) return p.v == null ? null : p.v / 17;
     if (c.fpts) return sport.statView === "prev" ? (p.fpts0 != null ? p.fpts0 : null) : sport.statView === "proj" && p.fptsP !== undefined ? p.fptsP : p.fpts;
     if (c.fpg) return sport.statView === "prev" ? (p.fpg0 != null ? p.fpg0 : null) : sport.statView === "proj" && p.fpgP !== undefined ? p.fpgP : p.fpg;
     if (sport.statView === "prev" && c.line && !c.fpts) return prevStat(sport, p, c);
@@ -522,14 +526,15 @@
   // the switch itself, a small select; the choice sticks per sport in this browser
   const viewKey = (sport) => `fk-statview:${sport.key}`;
   function initView(sport) {
+    if (hasWeek(sport)) { sport.statView = "week"; return; }     // a one-week game opens on the week's projections
     if (!hasProj(sport) && !hasPrev(sport)) { sport.statView = "stats"; return; }
     let v = null; try { v = localStorage.getItem(viewKey(sport)); } catch (e) { /* no storage */ }
     sport.statView = v === "stats" || (v === "proj" && hasProj(sport)) || (v === "prev" && hasPrev(sport)) ? v : sport.key === "mlb" && hasProj(sport) ? "proj" : "stats";
   }
   function viewSelect(sport, id) {
-    if (!hasProj(sport) && !hasPrev(sport)) return "";
+    if (!hasProj(sport) && !hasPrev(sport) && !hasWeek(sport)) return "";
     if (!sport.statView) initView(sport);
-    return `<label class="sr" for="${id}">Stats or projections</label><select id="${id}" class="pill-sel">${(hasProj(sport) ? [["proj", projLabel(sport)]] : []).concat([["stats", statsLabel(sport)]]).concat(hasPrev(sport) ? [["prev", prevLabel(sport)]] : []).map(([v, l]) => `<option value="${v}"${sport.statView === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+    return `<label class="sr" for="${id}">Stats or projections</label><select id="${id}" class="pill-sel">${(hasWeek(sport) ? [["week", `Week ${sport.weekOf} projections`]] : []).concat(hasProj(sport) ? [["proj", projLabel(sport)]] : []).concat([["stats", statsLabel(sport)]]).concat(hasPrev(sport) ? [["prev", prevLabel(sport)]] : []).map(([v, l]) => `<option value="${v}"${sport.statView === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   }
   // the seasons as a switch: next season's projection, this season, the season before
   function statSwitch(sport) {
@@ -538,7 +543,7 @@
     const yr = +(sport.data && sport.data.season) || null;
     return `<div class="seg stsw" role="group" aria-label="Numbers">${(hasProj(sport) ? [["proj", sport.key === "mlb" && yr ? `${yr + 1} proj` : "Projected"]] : []).concat([["stats", yr ? `${yr}` : sport.data.season ? String(sport.data.season) : "Stats"]]).concat(hasPrev(sport) ? [["prev", String(sport.data.prev)]] : []).map(([v, l]) => `<button type="button" data-statview="${v}" aria-pressed="${sport.statView === v}">${esc(l)}</button>`).join("")}</div>`;
   }
-  function setView(sport, v) { sport.statView = v === "proj" ? "proj" : v === "prev" && hasPrev(sport) ? "prev" : "stats"; try { localStorage.setItem(viewKey(sport), sport.statView); } catch (e) { /* no storage */ } }
+  function setView(sport, v) { if (v === "week" && hasWeek(sport)) { sport.statView = "week"; return; } sport.statView = v === "proj" ? "proj" : v === "prev" && hasPrev(sport) ? "prev" : "stats"; try { localStorage.setItem(viewKey(sport), sport.statView); } catch (e) { /* no storage */ } }
   const isPoints = (sport, scoring) => (sport.scorings[scoring] || Object.values(sport.scorings)[0]).type === "points";
   // Columns for a player table. opts: { group (one baseball side), money (false to hide $), scoring, owner (p => html),
   // actions (p => html), lead (columns first), stats (false to skip), extra (columns before the stats), age }
@@ -611,7 +616,8 @@
     const segs = FB_LINE[(p.pos || [])[0]];
     if (!segs) return "";
     const v = (col) => statCell(sport, p, { line: "tot", col });
-    const n = (x) => Math.round(x).toLocaleString("en-US");
+    const wk = sport.statView === "week" && hasWeek(sport);
+    const n = (x) => (wk && Math.abs(x) < 10 && Math.round(x) !== x ? (Math.round(x * 10) / 10).toFixed(1) : Math.round(x).toLocaleString("en-US"));
     const out = segs.map(([lab, parts], i) => {
       const first = v(parts[0][0]);
       // the second line only when it's real: a quarterback's 30 rushing yards don't earn a spot
@@ -634,8 +640,9 @@
       // a prospect with no big-league value shows his place on the prospect board (P12) and sorts after everyone
       { k: "rank", label: "Rk", cls: "r num", title: "Overall rank by value over replacement (P: prospect rank)", sort: (p) => (p.pro && p.prk && !(p.v > 0) ? 1e5 + p.prk : p.rank), asc: true, html: (p) => (p.pro && p.prk && !(p.v > 0) ? `<span class="ps" title="Prospect rank">P${p.prk}</span>` : `<span class="ps">${p.rank}</span>`) },
       { k: "name", label: "Player", td: "nm", sort: (p) => p.n, asc: true, html: (p) => pname(sport, p) + sampleTag(sport, p) },
-      { k: "prank", label: "Pos rk", cls: "r ps", hide: "s", title: "Rank at his position", sort: (p) => parseInt(String(p.prank).replace(/\D+/g, ""), 10), asc: true, html: (p) => esc(p.prank) },
+      opts.compact ? null : { k: "prank", label: "Pos rk", cls: "r ps", hide: "s", title: "Rank at his position", sort: (p) => parseInt(String(p.prank).replace(/\D+/g, ""), 10), asc: true, html: (p) => esc(p.prank) },
     ];
+    cols.splice(0, cols.length, ...cols.filter(Boolean));
     // compact (the draft room): with no position picked, only what compares across positions; a position's own stats
     // show once you pick it
     const compact = !!opts.compact && !opts.group;
@@ -671,6 +678,8 @@
     for (const c of opts.extra || []) cols.push(c);
     if (opts.stats !== false) for (const [i, c] of statColumns(sport, opts.scoring).entries()) {
       if ((compact || lineAll) && (c.pos || c.group)) continue;
+      // the week's projections: the Wk column already is the points, and a week is one game
+      if (sport.statView === "week" && hasWeek(sport) && (c.fpts || c.fpg || c.col === "g" || c.col === "gp")) continue;
       if (opts.group && c.group && c.group !== opts.group) continue;
       if (opts.group && c.pos && !c.pos.includes(opts.group)) continue;
       if (!opts.group && c.posOnly) continue;
@@ -681,12 +690,12 @@
         : PER_GAME.test(c.line || "") && c.col !== "gp" && !c.fpts && !c.fpg ? (gamesOf(sport, p, c.line) || 0) < gamesFloor(sport, c.line, opts.players) : false);
       // the draft room on a phone: games played gives way to the numbers you pick on
       const gpCol = c.col === "gp" || (c.col === "g" && !c.title);
-      cols.push({ k: "s" + i, label: c.label, title: c.title || STAT_TITLE[c.label] || "", cls: "r num st", hide: opts.compact && gpCol ? "s" : c.hide, asc: !!c.low, sort: (p) => (small(p) ? null : statCell(sport, p, c)),
+      cols.push({ k: "s" + i, gp: gpCol, fpg: !!c.fpg, label: c.label, title: c.title || STAT_TITLE[c.label] || "", cls: "r num st", hide: opts.compact && gpCol ? "s" : c.hide, asc: !!c.low, sort: (p) => (small(p) ? null : statCell(sport, p, c)),
         html: (p) => { const v = statCell(sport, p, c); return v == null ? `<span class="ps">-</span>` : small(p) ? `<span class="ps" title="Small sample: too little volume to rank">${c.fmt(v)}</span>` : v === 0 && !c.fpts && !c.fpg ? `<span class="zero">${c.fmt(v)}</span>` : c.fmt(v); } });
     }
     // the draft room's All view in football: the season's key stats as one line, instead of a wide empty name column
     if ((compact || lineAll) && opts.stats !== false && (sport.statView !== "proj" || hasProj(sport)) && statSet(sport) === "std" && (sport.key === "nfl" || sport.key === "cfb"))
-      cols.push({ k: "fbl", label: sport.statView === "prev" ? `${sport.data.prev}` : sport.statView === "proj" ? "Projected" : "Season", td: "fbl-c", hide: "s", title: "His key stats at his position", html: (p) => fbLine(sport, p) });
+      cols.push({ k: "fbl", label: sport.statView === "week" && hasWeek(sport) ? `Week ${sport.weekOf}` : sport.statView === "prev" ? `${sport.data.prev}` : sport.statView === "proj" ? "Projected" : "Season", td: "fbl-c", hide: "s", title: "His key stats at his position", html: (p) => fbLine(sport, p) });
     if (opts.actions) cols.push({ k: "act", label: '<span class="sr">Actions</span>', raw: true, cls: "r act", html: opts.actions });
     return (opts.lead || []).concat(cols);
   }
@@ -2095,7 +2104,8 @@
         const h = d.hardCap, pay = F.payroll(d, ctx, mine), open = Math.max(0, F.sizeOf ? F.sizeOf(d, mine) - F.rosters(d)[mine].length : 0), room = h.line - pay;
         return `<div class="pkd-money hc-bar"><span><b>${S.money(room)}</b> room under the ${S.money(h.line)} line</span><span>${S.money(pay)} paid${open ? `, ${open} spot${open === 1 ? "" : "s"} to fill: about ${S.money(room / open)} each` : ""}</span><span class="ps">Players you can't fit are dimmed</span></div>`;
       })() : "";
-      const sortable = cols.filter((c) => c.sort && c.label && !c.raw);
+      // the phone's sort list skips name (tap the header), games played and points per game (total points covers it)
+      const sortable = cols.filter((c) => c.sort && c.label && !c.raw && !c.gp && !c.fpg && c.k !== "name");
       const SORT_NAME = { rank: "Overall rank", name: "Name", prank: "Position rank", my: "My rank" };
       const sortSel = `<div class="psort show-m"><label for="fk-psort">Sort by</label><select id="fk-psort">${sortable.map((c) => `<option value="${esc(c.k)}"${ui.sort.k === c.k ? " selected" : ""} title="${esc(c.title || "")}">Sort: ${esc(SORT_NAME[c.k] || (/^<|\s{2}/.test(c.label) ? c.title : c.label) || c.title)}</option>`).join("")}</select><button type="button" class="btn xs ghost" data-act="sortdir" aria-label="Flip the order">${ui.sort.dir > 0 ? "Low to high" : "High to low"}</button></div>`;
       const roomBar = enterAll() && c && !auction() ? `<div class="rl-bar"><span>${F.inRoom(d, c.team) ? `In-person draft: tap Draft next to a player to enter ${esc(team(c.team).name)}'s pick.` : `<b>${esc(team(c.team).name)}</b> is picking remotely${F.isBot(team(c.team)) ? "; its bot will pick" : ", from their own device"}. If they tell you the pick, you can enter it here.`}</span><button type="button" class="btn xs ghost" data-act="shot">${d.shot && d.shot.k === c.index ? "Stop the shot clock" : "Shot clock"}</button>${F.inRoom(d, c.team) ? `<button type="button" class="btn xs${c.softLeft != null && c.softLeft <= 0 ? " go" : " ghost"}" data-act="bestavail" title="Draft the best player available for ${esc(team(c.team).name)}, as autodraft would">Pick best available</button>` : ""}<button type="button" class="btn xs ghost" data-act="room">Who's in the room</button></div>`
