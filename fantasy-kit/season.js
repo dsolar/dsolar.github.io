@@ -90,7 +90,7 @@
     // the season's too, so its FAAB is what's left after the draft (league.js create)
     if (s.rental && settings.format === "h2h" && !s.oneWeek && F.rentalRules(s.rental)) settings.rental = F.rentalRules(s.rental);
     if (s.dynasty) settings.dynasty = { rounds: s.dynasty.rounds || 3, picks: s.dynasty.picks !== false };
-    if (s.dynasty && s.taxi) settings.taxi = Math.max(0, Math.min(6, s.taxi | 0));
+    if (s.dynasty && s.taxi) settings.taxi = Math.max(0, Math.min(D.prospects && D.prospects.pool === "devy" ? 10 : 6, s.taxi | 0));
     // prospect rounds: their picks start on the taxi squad, which has room for at least all of them
     if (D.prospects && !D.carry) {
       settings.prospects = Object.assign({ rule: D.prospects.rule, rounds: D.prospects.rounds }, D.prospects.pool ? { pool: D.prospects.pool } : {});

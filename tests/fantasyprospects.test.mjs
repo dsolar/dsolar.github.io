@@ -160,11 +160,12 @@ test('devy: every college player is in the pool, freshmen up, and a stashed one 
   V.evaluate(sport, players, { teams: 6, lineup, scoring: 'half' });
   const D = F.create({ sport, teams: 6, seed: 3, now: T0, lineup, scoring: 'half', botDelay: 0, prospects: { rounds: 3, rule: 'strict', pool: 'devy' } });
   assert.equal(D.prospects.pool, 'devy');
-  D.season = { format: 'h2h', weeks: 8, playoffTeams: 2, dynasty: { rounds: 2 }, taxi: 3 };
+  D.season = { format: 'h2h', weeks: 8, playoffTeams: 2, dynasty: { rounds: 2 }, taxi: 8 };
   D.extraPlayers = devy;
   F.start(D, T0); F.tick(D, F.context(D, players, sport), T0 + 1, 10000);
   const L = Z.begin(D, sport, { now: T0 + 2 });
   assert.equal(L.settings.prospects.pool, 'devy', 'the league remembers its pool');
+  assert.equal(L.settings.taxi, 8, 'devy leagues can stash past the usual six');
   const stash = L.rosters.flat().filter((id) => id.startsWith('bb:'));
   assert.equal(stash.length, 18, 'three prospect rounds of six teams');
   const team = L.rosters.findIndex((r) => r.includes(stash[0])), name = players.find((p) => p.id === stash[0]).n;

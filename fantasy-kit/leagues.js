@@ -905,12 +905,13 @@
   // and a late-add cutoff (season.js keeperRule). Auction: his price plus a yearly raise, a limit on years, or
   // contracts the winner picks the length of (season.js auctionKeep).
   const CUTS = [["", "No cutoff"], ["06-01", "Jun 1"], ["07-01", "Jul 1"], ["08-01", "Aug 1"], ["09-01", "Sep 1"], ["10-01", "Oct 1"], ["11-01", "Nov 1"], ["12-01", "Dec 1"], ["01-01", "Jan 1"], ["02-01", "Feb 1"]];
+  const devyOn = () => form.proPool === "devy" && +form.proRounds > 0 && (form.sport === "nba" || form.sport === "nfl");
   const conOn = () => auction() && form.kind === "keeper" && !!form.kCon && form.season !== "guillotine";
   function carryBody() {
     const dyn = form.kind === "dynasty", auc = auction(), con = conOn();
     const stay = fld("Who stays", seg("kStay", [["some", "Some players"], ["all", "Everyone (dynasty)"]], dyn ? "all" : "some", "Who stays"), dyn ? "Every roster carries over, and a short rookie and free agent draft fills it out each year." : "Each team keeps up to a set number, at a cost. Worst team picks first.");
     if (dyn) return `<div class="g2">${stay}</div><div class="g3">${fld("Rookie draft", stepper("rookie", [2, 3, 4, 5], form.rookie, (x) => `${x} rounds`, "Rookie draft rounds"), "Worst team picks first.")}
-        ${fld("Taxi squad", stepper("taxi", [0, 1, 2, 3, 4, 5], form.taxi, (x) => (x ? `${x} spot${x > 1 ? "s" : ""}` : "None"), "Taxi squad spots"), "Stash rookies off the roster.")}
+        ${fld("Taxi squad", stepper("taxi", devyOn() ? [0, 1, 2, 3, 4, 5, 6, 8, 10] : [0, 1, 2, 3, 4, 5], form.taxi, (x) => (x ? `${x} spot${x > 1 ? "s" : ""}` : "None"), "Taxi squad spots"), devyOn() ? "Stash rookies and college players off the roster. Devy leagues usually hold 6 to 8." : "Stash rookies off the roster.")}
         ${fld("Future picks", toggle("fpicks", "Tradeable", "Next season's picks", form.fpicks))}</div>${prospectFields()}`;
     const yrs = (x) => (x ? `${x} year${x > 1 ? "s" : ""}` : "No limit");
     const count = con ? "" : fld("Keepers a team", stepper("keepN", [1, 2, 3, 4, 5, 6, 8, 10, 12, 15], form.keepN, String, "Keepers a team"));
@@ -2473,6 +2474,7 @@
       const i = Math.min(vals.length - 1, Math.max(0, vals.indexOf(Number(inp.value)) + Number(st.dataset.d)));
       if (f.startsWith("pm_")) form.posMax[f.slice(3)] = vals[i]; else form[f] = vals[i];
       derive();
+      if (f === "proRounds" && !devyOn() && form.taxi > 5) form.taxi = 5;
       if (f === "weeks" && form.deadline != null && form.deadline >= form.weeks) form.deadline = null;
       redraw(st.id);
       return;
@@ -2598,6 +2600,8 @@
     const twist = e.target.dataset.f && RL.byId[e.target.dataset.f] && e.target.type === "checkbox" ? e.target.dataset.f : null;
     if (e.target.dataset.f === "slWeek") form.slPeriod = "";
     grab();
+    // devy stashes run deep: picking it opens a bigger taxi squad, and closing it trims one back
+    if (e.target.dataset.f === "proPool") form.taxi = form.proPool === "devy" ? Math.max(form.taxi || 0, 6) : Math.min(form.taxi || 0, 5);
     if (twist && e.target.checked) {
       const off = RL.turnOn(form, twist);
       if (off.length) U.toast(`${off.map(RL.label).join(" and ")} switched off: one raid twist at a time.`);
