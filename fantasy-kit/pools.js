@@ -919,9 +919,10 @@
     if (!st.bwMode) { let m = null; try { m = localStorage.getItem("pl-bw-mode"); } catch (e) { /* private mode */ } st.bwMode = m || (window.innerWidth < 700 && toPick > 0 ? "step" : "list"); }
     const mode = toPickAny ? st.bwMode : "list";
     if (!chk.ok && st.saveState !== "bad") { st.saveState = "bad"; st.saveWhy = chk.why; }
-    const place = row && (row.right || row.wrong) ? `<span><b>${row.points}</b> points, ${row.right}-${row.wrong}, ${ord(row.place)} of ${B.rows.length}</span>` : "";
+    const tied = row && B.rows.filter((r) => r.place === row.place).length > 1;
+    const place = row && (row.right || row.wrong) ? `<span><b>${row.points}</b> points, ${row.right}-${row.wrong}, ${tied ? "tied for " : ""}${ord(row.place)} of ${B.rows.length}</span>` : "";
     const bar = `<div class="card pl-bar pl-bbar"><div class="bd">
-      <div class="bw-bar-top"><div class="pl-bstat"><span><b>${picked}</b> of ${n} picked</span><span><b>${numbered}</b> of ${n} numbered</span>${place}</div>
+      <div class="bw-bar-top"><div class="pl-bstat"><span><b>${picked}</b> of ${n - games.filter((g) => !(g.a && g.b)).length} picked${games.some((g) => !(g.a && g.b)) ? `<small class="ps"> + ${games.filter((g) => !(g.a && g.b)).length} to come</small>` : ""}</span><span><b>${numbered}</b> of ${n} numbered</span>${place}</div>
       ${toPickAny ? `<div class="seg bw-mode" role="tablist" aria-label="How to pick"><button type="button" role="tab" data-bwmode="step" aria-selected="${mode === "step"}">One at a time</button><button type="button" role="tab" data-bwmode="list" aria-selected="${mode === "list"}">Full list</button></div>` : ""}</div>
       ${toPick ? `<p class="pl-bhint">Tap the team you think wins. Each pick gets a number right away, the biggest going to your surest picks; change any number with its menu.</p>` : ""}
       ${later ? `<p class="pl-bhint">${later} playoff ${later === 1 ? "game fills" : "games fill"} in as teams advance, and the biggest numbers are held for ${later === 1 ? "it" : "them"}. Come back to pick ${later === 1 ? "it" : "them"} then; ${st.remind ? "you'll get an email about 3 hours before each one is due" : `<a href="#" data-bremind>email me before they're due</a>`}.</p>` : ""}
@@ -960,7 +961,7 @@
   function bowlTable(b) {
     const B = P.bowls(b, Date.now()), tbOpen = b.lock && Date.now() >= Date.parse(b.lock);
     return bowlWin(b, B) + bowlDay(b, B) + standTop(B.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Right and wrong picks">W-L</th><th class="r" title="Points still possible">Max</th><th class="r pl-hide-s" title="Title game total points guess">TB</th></tr></thead><tbody>
-      ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm">${who(r)}${r.hidden ? "" : !r.picked ? `<small class="ps"> no picks yet</small>` : r.picked < B.n ? `<small class="ps"> ${r.picked} of ${B.n} picked</small>` : ""}</td>${ptsCell(r.points, B.rows, "points", r.place)}<td class="r num ps">${r.right}-${r.wrong}</td><td class="r num ps">${r.max}</td><td class="r num ps pl-hide-s">${tbOpen || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
+      ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${B.rows.filter((x) => x.place === r.place).length > 1 ? "T" : ""}${r.place}</td><td class="nm">${who(r)}${r.hidden ? "" : !r.picked ? `<small class="ps"> no picks yet</small>` : r.picked < B.n ? `<small class="ps"> ${r.picked} of ${B.n} picked</small>` : ""}</td>${ptsCell(r.points, B.rows, "points", r.place)}<td class="r num ps">${r.right}-${r.wrong}</td><td class="r num ps">${r.max}</td><td class="r num ps pl-hide-s">${tbOpen || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
       </tbody></table></div></div><p class="ps">A right pick scores its confidence number. Max is what an entry could still reach. Everyone's pick shows at each game's kickoff.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</p>`;
   }
 
@@ -1464,7 +1465,7 @@
     const v = +mine[key] || 0, top = rows.filter((r) => (+r[key] || 0) === lead), place = rows.filter((r) => (+r[key] || 0) > v).length + 1;
     const next = Math.max(0, ...rows.filter((r) => !r.me).map((r) => +r[key] || 0));
     const txt = v === lead ? (top.length > 1 ? `You're tied for the lead with ${top.filter((r) => !r.me).slice(0, 2).map((r) => esc(r.name)).join(" and ")}${top.length > 3 ? " and others" : ""}` : `You lead by ${num1(lead - next)}`)
-      : `You're ${P.ord(place)} of ${rows.length}, ${num1(lead - v)} back of ${esc(top[0].name)}${top.length > 1 ? " and " + (top.length - 1) + " more" : ""}`;
+      : `You're ${rows.some((r) => !r.me && (+r[key] || 0) === v) ? "tied for " : ""}${P.ord(place)} of ${rows.length}, ${num1(lead - v)} back of ${esc(top[0].name)}${top.length > 1 ? " and " + (top.length - 1) + " more" : ""}`;
     return `<p class="pl-where"><b>${txt}.</b></p>`;
   };
 

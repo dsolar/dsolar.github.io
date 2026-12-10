@@ -1506,3 +1506,6 @@ html{overflow-x:clip}
 .bw-lg-s{font-size:14px}
 @media (max-width:640px){.bw-bar-top{flex-direction:column;align-items:stretch}.bw-mode{display:flex}.bw-mode button{flex:1}.pl-savest{text-align:left}}
 @media (prefers-reduced-motion:reduce){.bw-dot{animation:none}}
+/* bowls: the two quick-pick buttons together, the save state at the right */
+.pl-bbar .pl-save{justify-content:flex-start;gap:8px}
+.pl-bbar .pl-save .pl-savest{margin-left:auto}
