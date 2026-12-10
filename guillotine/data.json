@@ -4,14 +4,14 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-10T22:07:17Z",
+ "updated": "2026-12-10T22:37:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 149.35,
+   "proj": 149.31,
    "scores": [
     95.18,
     94.64,
@@ -105,7 +105,7 @@
        "rec_td": 2
       }
      },
-     "proj": 17.94,
+     "proj": 17.81,
      "rank": "RB3",
      "date": "2026-12-13",
      "next_proj": 17.03,
@@ -184,7 +184,7 @@
        "rec_td": 7
       }
      },
-     "proj": 14.38,
+     "proj": 14.37,
      "rank": "WR4",
      "date": "2026-12-13",
      "next_proj": 14.78,
@@ -225,7 +225,7 @@
        "rush_yd": 6
       }
      },
-     "proj": 13.25,
+     "proj": 13.26,
      "rank": "WR7",
      "date": "2026-12-13",
      "next_proj": 16.26
@@ -422,7 +422,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 14.04,
+     "proj": 14.05,
      "rank": "WR5",
      "date": "2026-12-13",
      "next_proj": 16.36,
@@ -503,7 +503,7 @@
        "rush_td": 2
       }
      },
-     "proj": 18.12,
+     "proj": 18.13,
      "rank": "QB9",
      "date": "2026-12-13",
      "next_proj": 23.18
@@ -589,7 +589,7 @@
     }
    ],
    "points_final": 0,
-   "best": 147.4,
+   "best": 147.3,
    "best_next": 161.4,
    "locked": 0,
    "locked_proj": 0,
@@ -666,7 +666,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 15.04,
+     "proj": 15.05,
      "rank": "WR3",
      "date": "2026-12-10",
      "next_proj": 15.25,
@@ -735,7 +735,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 20.42,
+     "proj": 20.43,
      "rank": "QB1",
      "date": "2026-12-13",
      "next_proj": 22.49,
@@ -986,7 +986,7 @@
        "rush_td": 7
       }
      },
-     "proj": 17.82,
+     "proj": 17.81,
      "rank": "RB4",
      "date": "2026-12-13",
      "next_proj": 16.91,
@@ -1028,7 +1028,7 @@
        "rush_td": 4
       }
      },
-     "proj": 19.32,
+     "proj": 19.31,
      "rank": "QB6",
      "date": "2026-12-13",
      "next_proj": 20.92,
@@ -1151,7 +1151,7 @@
        "rec_td": 5
       }
      },
-     "proj": 12.39,
+     "proj": 12.5,
      "rank": "WR12",
      "date": "2026-12-13",
      "next_proj": 13.13
@@ -1237,7 +1237,7 @@
    "points_final": 0,
    "best": 165.2,
    "best_next": 167.9,
-   "fill": 150.13,
+   "fill": 150.12,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -2951,7 +2951,7 @@
     "name": "Joe Burrow",
     "pos": "QB",
     "nfl": "CIN",
-    "proj": 19.32,
+    "proj": 19.31,
     "rank": "QB6",
     "next_proj": 20.92,
     "avg": 24.1,
@@ -3037,7 +3037,7 @@
     "name": "Jonah Coleman",
     "pos": "RB",
     "nfl": "DEN",
-    "proj": 12.64,
+    "proj": 12.7,
     "rank": "RB17",
     "next_proj": 13.69,
     "avg": 14.5,
@@ -3073,7 +3073,7 @@
     "name": "Luther Burden III",
     "pos": "WR",
     "nfl": "CHI",
-    "proj": 11.51,
+    "proj": 11.52,
     "rank": "WR15",
     "next_proj": 11.33,
     "avg": 10.5,
@@ -3084,7 +3084,7 @@
     "name": "Chris Olave",
     "pos": "WR",
     "nfl": "NO",
-    "proj": 10.67,
+    "proj": 10.76,
     "rank": "WR21",
     "next_proj": 11.22,
     "avg": 12.5,
@@ -3118,7 +3118,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-10T22:07:18Z",
+  "updated": "2026-12-10T22:37:20Z",
   "players": 3046,
   "unmatched": []
  }
