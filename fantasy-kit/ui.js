@@ -1106,17 +1106,20 @@
       else details.push(`<div><small>${esc(l)}</small><b>${v}</b></div>`);
     }
     const sample = sampleOf(sport, p);
-    const overview = [opts.status, opts.week, opts.note, opts.extra, opts.after,
+    const overview = [opts.week, opts.note, opts.extra, opts.after,
       sample && `<p class="small">Small sample · ${sample.g} of ${sample.of} games played</p>`,
       details.length && `<div class="stat-row pc-stats">${details.join("")}</div>`,
       // opts.recent === false: the card already shows his games its own way (a baseball league's splits and game log)
-      prospectBlock(sport, p), marketBlock(sport, p, stats, opts),
-      nextSlot(sport, p), newsSlotOf(sport, p), opts.recent !== false && gameLogSlot(sport, p), zsFold].filter(Boolean).join("");
+      prospectBlock(sport, p),
+      // at a glance: the market's numbers beside his next game
+      (() => { const g = [marketBlock(sport, p, stats, opts), nextSlot(sport, p)].filter(Boolean); return g.length ? `<div class="pc-glance">${g.join("")}</div>` : ""; })(),
+      // a league's card brings its own news list (opts.news === false): no second, shorter one
+      opts.news === false ? "" : newsSlotOf(sport, p), opts.recent !== false && gameLogSlot(sport, p), zsFold].filter(Boolean).join("");
     const tracking = trackSlot(sport, p), hub = hubLink(sport, p);
     const color = S.teamColor && S.teamColor(sport.key, p.t);
     const logo = opts.logo && p.t && p.t !== "FA" && S.teamLogo && S.teamLogo(sport.key, p.t, 32);
     return window.PCard.html({
-      tab: opts.tab,
+      tab: opts.tab, badge: opts.status,
       name: p.n, face: playerAv(sport, p, "lg"), color: color && color.bg,
       team: (logo ? `<img src="${esc(logo)}" alt="" onerror="this.remove()">` : "") + proTeam(sport, p.t),
       // a pro's college (the NFL's p.col) and how many seasons he's been in the league (p.exp, 0 for a rookie)

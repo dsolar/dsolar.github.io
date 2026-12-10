@@ -212,3 +212,20 @@ dialog#card:has(.pc) .card-b{padding:0}
 /* a matchup's headline numbers ("Louisville -1.0", the book line, the total, the chance) go two by two on a phone
    rather than cutting team names down to "Loui..." */
 @media (max-width:520px){ .pg .pc-head{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} }
+/* header, 2026-12-10: a band in the team's color behind the face and name, a bigger face, and the headline numbers
+   as one strip with thin dividers (no boxes) */
+.pc-hd{position:relative;margin:0 0 4px;padding:18px 54px 16px var(--pc-pad);border-radius:14px;overflow:hidden;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 20%,transparent) 0%,color-mix(in srgb,var(--tc) 6%,transparent) 55%,transparent 100%)}
+.pc-hd::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--tc)}
+.pc-face{width:72px;height:72px}
+.pc-face img,.pc-face .hs{--s:72px}
+.pc-hd h3{font-size:25px}
+.pc-chips{align-items:center}
+.pc-badge{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 var(--body);padding:4px 10px 4px 4px;border-radius:999px;border:1px solid var(--rule-2,rgba(127,127,127,.25))}
+.pc-badge:not(:has(.av,img)){padding-left:10px}
+.pc-badge .tag{font-size:12px;padding:3px 8px;border-radius:999px;margin:-1px -6px -1px -6px}
+.pc-head{gap:0;padding:6px var(--pc-pad) 14px}
+.pc-head div{padding:2px 14px;border-left:1px solid var(--rule-2,rgba(127,127,127,.22))}
+.pc-head div:first-child{padding-left:0;border-left:0}
+.pc-head b{font-size:26px}
+.pc-head span{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}

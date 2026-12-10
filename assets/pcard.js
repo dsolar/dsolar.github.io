@@ -6,6 +6,7 @@
      o.team     markup for the team (logo + name, maybe a link)
      o.meta     [strings]  position, age, class, size...
      o.chips    [[text, kind]]  kind: "inj" (amber), "tag" (blue), "" (plain); text is plain
+     o.badge    markup shown first in the chips row (where he's rostered, in a fantasy league)
      o.head     [{v, l, tone}]  up to four headline numbers; tone "up" / "dn" colors the number
      o.tabs     [{id, label, html}]  in the shared order: Overview, Stats, Skills, Shooting, Tracking, Contract, Draft
      o.tab      the tab to open (falls back to the first; the last tab picked is remembered across cards)
@@ -29,7 +30,8 @@
       // follow: {sport: "nba-p", id, name, info: {t, espn, href}} adds the shared Follow button (assets/follow.js)
       (o.follow && window.Follow ? '<div class="pc-fol">' + window.Follow.star(o.follow.sport, o.follow.id, o.follow.name || o.name, "", o.follow.info) + "</div>" : "") + "</div></div>";
     var chips = (o.chips || []).filter(function (c) { return c && c[0]; });
-    if (chips.length) h += '<div class="pc-chips">' + chips.map(function (c) { return '<span class="pc-chip' + (c[1] ? " " + c[1] : "") + '">' + esc(c[0]) + "</span>"; }).join("") + "</div>";
+    // o.badge: markup for where he stands (a fantasy card's "On <team>" or "Free agent"), first in the chips row
+    if (chips.length || o.badge) h += '<div class="pc-chips">' + (o.badge ? '<span class="pc-badge">' + o.badge + "</span>" : "") + chips.map(function (c) { return '<span class="pc-chip' + (c[1] ? " " + c[1] : "") + '">' + esc(c[0]) + "</span>"; }).join("") + "</div>";
     var head = (o.head || []).filter(function (x) { return x && x.v != null && x.v !== ""; }).slice(0, 4);
     if (head.length) h += '<div class="pc-head" style="--n:' + head.length + '">' + head.map(function (x) { return "<div><b" + (x.tone ? ' class="' + x.tone + '"' : "") + ">" + esc(x.v) + "</b><span>" + esc(x.l) + "</span></div>"; }).join("") + "</div>";
     if (tabs.length > 1) h += '<div class="ctabs pc-tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" data-ctab="' + t.id + '" aria-selected="' + (t.id === cur) + '">' + esc(t.label) + "</button>"; }).join("") + "</div>";
