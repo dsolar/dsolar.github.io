@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T01:06:40Z",
+ "updated": "2026-12-10T10:42:02Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,37 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "tm-vv1AvZkfdGkdq3B7I",
-   "date": "2026-12-09",
-   "time": "19:00",
-   "title": "An Evening With Gallant",
-   "cat": "music",
-   "venue": "Brighton Music Hall presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/an-evening-with-gallant-boston-massachusetts-12-09-2026/event/01006503DD4BA128",
-   "source": "ticketmaster",
-   "times": [
-    "19:00",
-    "20:00"
-   ],
-   "aka": [
-    "sg-18472131"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18539028",
-   "date": "2026-12-09",
-   "time": "20:00",
-   "title": "Bleood",
-   "cat": "music",
-   "venue": "The Sinclair - Cambridge",
-   "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/bleood-tickets/cambridge-massachusetts-the-sinclair-cambridge-2026-12-09-8-pm/concert/18539028",
-   "source": "seatgeek",
-   "score": 0
-  },
   {
    "id": "tm-vvG17Z_1DVrexg",
    "date": "2026-12-10",
@@ -11193,6 +11162,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/chuwi-libertad-world-tour-boston-massachusetts-05-25-2027/event/010065852435AB3B",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19045210"
+   ],
    "score": 0
   },
   {
@@ -11548,7 +11520,7 @@
   "picks": 1,
   "venues": 1,
   "espn": 59,
-  "ticketmaster": 516,
-  "seatgeek": 198
+  "ticketmaster": 515,
+  "seatgeek": 197
  }
 }
