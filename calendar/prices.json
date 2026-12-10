@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T11:40:36Z",
+ "updated": "2026-12-10T03:19:42Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -1494,6 +1494,26 @@
    "date": "2026-12-23",
    "venue": "TD Garden",
    "url": "https://www.espn.com/nba/game/_/gameId/401910175/trail-blazers-celtics",
+   "src": null,
+   "low": null
+  },
+  "sg-19044690": {
+   "history": [],
+   "sg": 19044690,
+   "title": "Guster",
+   "date": "2027-01-29",
+   "venue": "Apres Only at Field Guide Lodge",
+   "url": "https://seatgeek.com/guster-tickets/stowe-vermont-apres-only-at-field-guide-lodge-2027-01-29-5-30-pm/concert/19044690",
+   "src": null,
+   "low": null
+  },
+  "sg-19044691": {
+   "history": [],
+   "sg": 19044691,
+   "title": "Guster",
+   "date": "2027-01-30",
+   "venue": "Apres Only at Field Guide Lodge",
+   "url": "https://seatgeek.com/guster-tickets/stowe-vermont-apres-only-at-field-guide-lodge-2027-01-30-5-30-pm/concert/19044691",
    "src": null,
    "low": null
   }
