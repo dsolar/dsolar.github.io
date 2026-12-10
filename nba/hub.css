@@ -1093,3 +1093,24 @@ table.tfeed tr.stale td{color:var(--red)}
 .tb-cols.n4 .asset.out,.tb-cols.n5 .asset.out{grid-template-columns:1fr auto}
 .tb-cols.n4 .asset.out .aact,.tb-cols.n5 .asset.out .aact{grid-column:1/-1;grid-row:3;justify-content:flex-end;margin:3px 0 0}
 .tb-cols.n4 li.asset .pl.static .nm,.tb-cols.n5 li.asset .pl.static .nm{white-space:normal;overflow:visible}
+/* Trade Builder, 2026-12-10: rosters scroll inside their column so the deal stays near the top, the sends line as
+   three numbers, the grade as a ledger (each line, then the net), and a real empty state */
+.tb-org .tb-pane[data-pane="p"]{max-height:440px;overflow-y:auto;overscroll-behavior:contain;margin-right:-6px;padding-right:6px}
+.tb-org .tb-pane[data-pane="p"] .rfilter{position:sticky;top:0;z-index:2}
+.tb-org .tb-pane[data-pane="p"] .tb-rh{position:sticky;top:34px;z-index:1;background:var(--card)}
+.tb-org .tb-pane[data-pane="k"]{max-height:440px;overflow-y:auto}
+.tb-send{padding:10px 12px 8px}
+.tb-sal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.tb-sal span{display:grid;gap:3px;padding:7px 10px;border-radius:9px;background:var(--paper-2)}
+.tb-sal small{font:700 10.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.tb-sal b{font:700 17px/1 var(--cond);font-variant-numeric:tabular-nums;color:var(--ink)}
+.tb-gchips{display:grid;gap:0;padding:10px 16px 4px;margin:0}
+.tb-gchips span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-radius:0;background:none;border-bottom:1px solid var(--rule-2);font:600 13px/1.2 var(--body)}
+.tb-gchips span em{font-style:normal;color:var(--muted)}
+.tb-gchips span b{font:700 15px/1 var(--cond);font-variant-numeric:tabular-nums}
+.tb-gchips .pos b{color:var(--up)}.tb-gchips .neg b{color:var(--down)}.tb-gchips .nil b{color:var(--faint);font:600 12px/1 var(--body)}
+.tb-gchips span.pos em,.tb-gchips span.neg em{color:var(--muted)}
+.tb-gchips .tb-gt{border-bottom:0;padding-top:8px;font-size:14px}
+.tb-gchips .tb-gt em{color:var(--ink);font-weight:800}
+.tb-gchips .tb-gt b{font-size:20px}
+.tb-none{margin:4px 2px;padding:14px;border:1.5px dashed var(--rule);border-radius:10px;color:var(--muted);font-size:13px;line-height:1.4;text-align:center}
