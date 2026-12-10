@@ -1388,14 +1388,16 @@
         const have = opts.faab(id);
         body = `<div class="tw2-faab"><label for="tw2-f-${side}">${side === "give" ? "FAAB you send" : `FAAB ${esc(t.name)} sends`}</label><span class="ni"><i>$</i><input type="text" inputmode="numeric" pattern="[0-9]*" id="tw2-f-${side}" data-twf="${side}" value="${f || ""}" placeholder="0" autocomplete="off"${fixed("get") && side === "get" ? " disabled" : ""}></span><small>${side === "give" ? "You have" : "They have"} $${have}</small></div>`;
       }
-      return `<section class="tw2-side${st.side === side ? " cur" : ""}" data-side="${side}"><div class="tw2-sh">${teamAv(t, "sm")}<b>${side === "give" ? "You send" : `${esc(t.name)} sends`}</b></div>${tabs}<div class="tw2-list" data-list="${side}">${body}</div></section>`;
+      return `<section class="tw2-side${st.side === side ? " cur" : ""}" data-side="${side}" style="--tc:var(--t${(t.color || 0) % 12})"><div class="tw2-sh">${teamAv(t, "sm")}<b>${side === "give" ? "You send" : `${esc(t.name)} sends`}</b></div>${tabs}<div class="tw2-list" data-list="${side}">${body}</div></section>`;
     };
-    const chip = (kind, id, label) => `<button type="button" class="tw2-chip" data-twx="${kind}:${esc(id)}" title="Take it out">${label}<span aria-hidden="true">&times;</span></button>`;
+    // a piece in the deal bar: a player's face, name and position rank (a pick or FAAB is just its name)
+    const chip = (kind, id, label, p) => `<button type="button" class="tw2-chip${p && !p.pick ? " tw2-pc" : ""}" data-twx="${kind}:${esc(id)}" title="Take it out">${p && !p.pick ? `${playerAv(sport, p, "sm")}<span class="tw2-cn"><b>${label}</b>${p.prank ? `<small>${esc(p.prank)}</small>` : ""}</span>` : `<span class="tw2-cn"><b>${label}</b></span>`}<span class="tw2-x" aria-hidden="true">&times;</span></button>`;
     const summaryHtml = () => {
       const { vg, vr, g, r } = totals();
       const nameOf = (list, id) => { const p = list.find((x) => x.id === id); return p ? esc(p.pick ? p.n : p.n) : ""; };
-      const sendChips = [...st.give].map((id) => chip("give", id, nameOf(g.players.concat(g.picks), id))).concat([...st.pgive].map((id) => chip("pgive", id, nameOf(g.picks, id))), st.faabGive ? [chip("faabGive", 0, `$${st.faabGive} FAAB`)] : []);
-      const getChips = [...st.get].map((id) => chip("get", id, nameOf(r.players.concat(r.picks), id))).concat([...st.pget].map((id) => chip("pget", id, nameOf(r.picks, id))), st.faabGet ? [chip("faabGet", 0, `$${st.faabGet} FAAB`)] : []);
+      const objOf = (list, id) => list.find((x) => x.id === id);
+      const sendChips = [...st.give].map((id) => chip("give", id, nameOf(g.players.concat(g.picks), id), objOf(g.players.concat(g.picks), id))).concat([...st.pgive].map((id) => chip("pgive", id, nameOf(g.picks, id))), st.faabGive ? [chip("faabGive", 0, `$${st.faabGive} FAAB`)] : []);
+      const getChips = [...st.get].map((id) => chip("get", id, nameOf(r.players.concat(r.picks), id), objOf(r.players.concat(r.picks), id))).concat([...st.pget].map((id) => chip("pget", id, nameOf(r.picks, id))), st.faabGet ? [chip("faabGet", 0, `$${st.faabGet} FAAB`)] : []);
       const picked = sendChips.length || getChips.length;
       const tot = vg + vr || 1, swing = (vr - vg) / tot;
       const verdict = !picked ? (opts.empty || "Pick players or picks on either side") : Math.abs(swing) < 0.08 ? "About even" : swing > 0 ? (swing > 0.35 ? "Lopsided your way" : "Leans your way") : swing < -0.35 ? "Lopsided their way" : "Leans their way";
@@ -1407,7 +1409,7 @@
       const msg = picked && need > st.drops.size ? `<span class="why">You'd be over your roster: pick ${need - st.drops.size} to drop under You send.</span>` : picked && !chk.ok ? `<span class="why">${esc(chk.why)}</span>` : picked && theirs > 0 ? `<span class="ps">${esc(team(st.other).name)} picks ${theirs} player${theirs === 1 ? "" : "s"} to drop when they accept.</span>` : picked && chk.note ? `<span class="ps ok">${esc(chk.note)}</span>` : "";
       const vals = opts.showValues ? [money(vg), money(vr)] : null;
       return `<div class="tw2-deal"><div class="tw2-way"><small>You send</small><div>${sendChips.join("") || `<span class="ps">Nothing yet</span>`}</div></div><span class="tw2-arrow" aria-hidden="true">&#8644;</span><div class="tw2-way"><small>You get</small><div>${getChips.join("") || `<span class="ps">Nothing yet</span>`}</div></div></div>
-        <div class="tw2-meter"><div class="meter-l"><span>${vals ? `You send ${vals[0]}` : ""}</span><b>${esc(verdict)}</b><span>${vals ? `You get ${vals[1]}` : ""}</span></div><div class="meter-bar"><i style="${!picked ? "width:0" : swing >= 0 ? `left:50%;width:${Math.min(50, swing * 50)}%;background:var(--win)` : `right:50%;width:${Math.min(50, -swing * 50)}%;background:var(--loss)`}"></i></div></div>
+        <div class="tw2-meter"><div class="meter-l"><span class="tw2-me">${teamAv(team(opts.me), "sm")}${vals ? `You send ${vals[0]}` : "Their way"}</span><b>${esc(verdict)}</b><span class="tw2-them">${vals ? `You get ${vals[1]}` : "Your way"}${teamAv(team(st.other), "sm")}</span></div><div class="meter-bar"><i style="${!picked ? "width:0" : swing >= 0 ? `left:50%;width:${Math.min(50, swing * 50)}%;background:var(--win)` : `right:50%;width:${Math.min(50, -swing * 50)}%;background:var(--loss)`}"></i></div></div>
         ${msg ? `<div class="tw2-msg">${msg}</div>` : ""}
         <div class="tw2-send"><label class="sr" for="tw2-note">Note</label><input type="text" id="tw2-note" data-twnote maxlength="140" placeholder="Add a note (optional)" value="${esc(st.note)}"><button type="button" class="btn go" data-tw-send${ready ? "" : " disabled"}>Send offer</button></div>`;
     };
