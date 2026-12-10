@@ -232,6 +232,30 @@
     const chips = [sport.name, `${F.FORMATS[F.formatOf(D)] || "Snake"} draft`, `${D.teams.length} teams`, !auc && D.rounds ? `${D.rounds} rounds` : "", auc && D.auction && D.auction.budget ? `$${D.auction.budget} budget` : "", clock, sc ? sc.label : ""].filter(Boolean);
     return window.FK.lobby.hero({ D, now: now(), commish: info.commish, name: info.name || D.name, url: lobbyUrl(), kicker, chips });
   }
+  // the front page's modules before the draft: the best players left in this league's pool, your queue, and the
+  // roster to fill. Rows carry data-player (the player card) and data-watch (your queue), which league-ui handles.
+  function preMods() {
+    if (!players || !players.length) return null;
+    const sc = sport.scorings && sport.scorings[D.scoring], pts = !(sc && sc.type === "cats");
+    const wk = S.weekFor(L || D, sport) != null || !!S.dayOf(L || D);
+    const kept = new Set((D.board || []).filter((x) => x && x.pid).map((x) => x.pid));
+    const q = preQueue(), qs = new Set(q);
+    const val = (p) => { const v = wk ? p.v : p.proj != null ? p.proj : p.fpts; return pts && typeof v === "number" && isFinite(v) ? (Math.round(v * 10) / 10).toFixed(1) : ""; };
+    const row = (p, i) => `<li class="lb-p" data-player="${esc(p.id)}"><span class="lb-p-r">${i + 1}</span>${U.playerAv(sport, p, "sm")}<span class="lb-p-n"><b>${esc(p.n)}${U.injTag(p)}</b><small>${U.posChips(sport, p)}<span>${esc(p.t && p.t !== "FA" ? p.t : "FA")}</span><span class="ps">${esc(p.prank || "")}</span></small></span>${pts ? `<span class="lb-p-v">${val(p)}</span>` : ""}<button type="button" class="lb-star${qs.has(p.id) ? " on" : ""}" data-watch="${esc(p.id)}" aria-label="${qs.has(p.id) ? "Take out of your queue" : "Add to your queue"}" title="${qs.has(p.id) ? "In your queue" : "Add to your queue"}">${qs.has(p.id) ? "\u2605" : "\u2606"}</button></li>`;
+    const top = players.filter((p) => !kept.has(p.id) && p.rank).sort((a, b) => a.rank - b.rank).slice(0, 12);
+    const topHtml = `<section class="lb-card lb-top"><div class="lb-h"><b>Top of the board</b><a class="ps" href="#players">All players &rarr;</a></div>
+      <div class="lb-p-hd"><span>Rk</span><span>Player</span>${pts ? `<span>${wk ? "Proj" : "Pts"}</span>` : ""}<span></span></div>
+      <ol class="lb-plist">${top.map(row).join("")}</ol></section>`;
+    const qp = q.map((pid) => byId && byId[pid]).filter(Boolean);
+    const queueHtml = info.me == null ? "" : `<section class="lb-card lb-queue"><div class="lb-h"><b>Your queue</b><span class="ps">${qp.length ? `${qp.length} player${qp.length > 1 ? "s" : ""}` : "Empty"}</span></div>${qp.length
+      ? `<ol class="lb-plist sm">${qp.slice(0, 8).map(row).join("")}</ol>${qp.length > 8 ? `<a class="ps" href="#draft">and ${qp.length - 8} more in the draft room</a>` : ""}`
+      : `<p class="ps lb-fine">Star players here or on the Players tab. If you miss your pick, the draft takes the top of your queue.</p>`}</section>`;
+    // the roster: each starting slot with how many, then the bench
+    const cnt = {}; (D.lineup || []).forEach((x) => { cnt[x] = (cnt[x] || 0) + 1; });
+    const slots = Object.entries(cnt).map(([k, n]) => `<li>${U.posChip(sport, k)}${n > 1 ? `<b>&times;${n}</b>` : ""}</li>`).join("") + (D.bench ? `<li class="bn"><span class="pp">BN</span><b>&times;${D.bench}</b></li>` : "");
+    const rosterHtml = `<section class="lb-card lb-roster"><div class="lb-h"><b>Roster to fill</b><span class="ps">${(D.lineup || []).length} starters${D.bench ? `, ${D.bench} bench` : ""}</span></div><ul class="lb-slots">${slots}</ul></section>`;
+    return { top: topHtml, queue: queueHtml, roster: rosterHtml };
+  }
   const preQueue = () => { const t = info.me != null && D.teams[info.me]; return t ? (t.queue = t.queue || []) : []; };
   function mountHub() {
     if (!U.leagueApp || !preLeague()) return false;
@@ -254,7 +278,7 @@
       pre: () => ({
         when: preWhen,
         queue: preQueue,
-        overview: () => `<div class="wrap page lh">${preHero(D.phase === "setup" ? "Before the draft" : "The draft")}${lobbyHtml(true)}</div>`,
+        overview: () => `<div class="wrap page lh">${preHero(D.phase === "setup" ? "Before the draft" : "The draft")}${lobbyHtml("hub")}</div>`,
         commish: () => `<div class="head"><h1 class="disp">Commissioner</h1></div><div class="stack" style="max-width:760px">
           ${window.FK.lobby.html(Object.assign(lobbyOpts(true), { part: "commish" }))}
           <section class="lb-card"><div class="lb-h"><b>League settings</b></div><p class="ps" style="margin:4px 0 10px">Teams, scoring, rosters, the draft and the season's rules. Most can still change after the draft.</p><button type="button" class="btn" data-live="league">Edit league settings</button></section>
@@ -352,7 +376,7 @@
   }
   function lobbyHtml(home) { return window.FK.lobby.html(lobbyOpts(home)); }
   function lobbyOpts(home) {
-    return ({ D, home, resume: practiceMid(), now: now(), me: info.me, commish: info.commish, seats: info.seats || {}, invite: info.invite, rules: lobbyRules(), teamAv: (t) => U.teamAv(t, "sm"), canDraw: canDraw(), name: info.name || D.name, url: lobbyUrl() });
+    return ({ D, home, mods: home === "hub" ? preMods() : null, resume: practiceMid(), now: now(), me: info.me, commish: info.commish, seats: info.seats || {}, invite: info.invite, rules: lobbyRules(), teamAv: (t) => U.teamAv(t, "sm"), canDraw: canDraw(), name: info.name || D.name, url: lobbyUrl() });
   }
   // a live draw: every page in the room redraws as the slots come up
   let drawT = null;

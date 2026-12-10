@@ -94,6 +94,26 @@
       ${tile}</section>`;
   }
 
+  /* ---------- the draft board before it starts: teams down the side in draft order, rounds across, each cell the
+     overall pick; your picks marked, a keeper's slot shown as kept ---------- */
+  function boardHtml(o, me, live) {
+    const { D } = o, n = D.round1.length;
+    if (live || !Array.isArray(D.order) || !D.order.length || D.type === "auction" || D.type === "mystery" || !n) return "";
+    const rounds = Math.ceil(D.order.length / n), show = Math.min(rounds, 20);
+    const cell = {}; D.order.forEach((t, k) => { const r = Math.floor(k / n); if (r < show) (cell[t] = cell[t] || {})[r] = k; });
+    const head = Array.from({ length: show }, (_, r) => `<th scope="col">R${r + 1}</th>`).join("");
+    const rows = D.round1.map((t) => {
+      const team = D.teams[t], cs = cell[t] || {};
+      return `<tr class="${t === me ? "me" : ""}"><th scope="row"><span class="lb-bt">${o.teamAv(team)}<b>${esc(team.name)}</b></span></th>${Array.from({ length: show }, (_, r) => {
+        const k = cs[r]; if (k == null) return "<td></td>";
+        const kp = D.board && D.board[k] && D.board[k].keeper;
+        return `<td class="${kp ? "kp" : ""}"><span>${k + 1}</span><small>${r + 1}.${String((k % n) + 1).padStart(2, "0")}</small></td>`;
+      }).join("")}</tr>`;
+    }).join("");
+    return `<section class="lb-card lb-board"><div class="lb-h"><b>Draft board</b><span class="ps">${rounds} rounds${show < rounds ? `, first ${show} shown` : ""}${me != null && cell[me] ? ". Your picks are highlighted" : ""}</span></div>
+      <div class="lb-bwrap"><table class="lb-btab"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
+  }
+
   /* ---------- the tab ---------- */
   // o: { D, now, me, commish, seats: { team: manager name }, invite, rules: [lines], teamAv(t), canDraw, name }
   function html(o) {
@@ -137,10 +157,15 @@
     const rulesCard = rl.length ? `<section class="lb-card"><div class="lb-h"><b>The rules</b></div>${rulesHtml(rl)}</section>` : "";
     if (o.home) {
       const you = `<section class="lb-card lb-you">
-        ${slot >= 0 ? `<div class="lb-you-n"><b>${ordinal(slot + 1)}</b><span>Your pick<small>of ${n}${D.type === "snake" || D.type === "3rr" ? `, then No. ${2 * n - slot} in round 2` : ""}</small></span></div>` : `<div class="lb-h"><b>${mine ? "Your team" : "Get ready"}</b></div>`}
+        ${slot >= 0 ? `<div class="lb-you-n"><b>${ordinal(slot + 1)}</b><span>Your pick<small>of ${n}${D.type === "snake" || D.type === "3rr" ? `, then No. ${2 * n - slot} in round 2` : ""}</small></span></div>` : `<div class="lb-h"><b>${mine ? "Your team" : o.commish ? "You're the commissioner" : "Get ready"}</b></div>${!mine && o.commish ? `<p class="ps lb-fine">You run this league without a team. Practice the draft from any slot, or open the room to watch.</p>` : ""}`}
         <div class="lb-acts">${mineBtns}${practiceBtn}${o.invite && c.open && !o.commish ? `<button type="button" class="btn ghost" data-live="invite">Invite</button>` : ""}</div>
         <p class="ps lb-fine">${practiceNote}</p></section>`;
-      return `<div class="lobby lb-home"><div class="lb-main">${orderCard}</div><aside class="lb-side">${you}${commish}${rulesCard}</aside></div>`;
+      const m = o.mods || {};
+      return `<div class="lobby lb-home">${commish ? `<div class="lb-cmbar">${commish}</div>` : ""}
+        <div class="lb-dash">
+          <div class="lb-left"><div class="lb-col a">${orderCard}${m.roster || ""}</div><div class="lb-col c">${you}${m.queue || ""}${rulesCard}</div></div>
+          ${m.top ? `<div class="lb-col b">${m.top}</div>` : ""}
+        </div>${boardHtml(o, me, live)}</div>`;
     }
     return `<div class="lobby">
       <section class="lb-card lb-when"><span class="ps lb-k">The draft</span>${when}${cal}</section>
