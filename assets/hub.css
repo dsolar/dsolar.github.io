@@ -753,3 +753,29 @@ th.ts[aria-sort=ascending]::after{opacity:1;border-bottom-color:currentColor;mar
 .scroll.more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}
 .scroll.more-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 48px),transparent)}
 .scroll.more-l.more-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
+/* MLB Trade Builder, 2026-12-10: the verdict as one card per team (grade, a ledger of surplus in, out and net, next
+   season's WAR, the need it fills), team colors on the builder's sides, the grading method folded at the bottom */
+.tg2{margin:0 0 16px}
+.tg2 .tg-head{margin:0 0 10px;font-size:15.5px;line-height:1.4}
+.tg2 .tg-head b{font-family:var(--display);font-weight:800;font-size:18px}
+.tg-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.tg-card{background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tg-card header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--tc);color:#fff;position:relative}
+.tg-card header .tg-logo{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.tg-card header .tg-logo img{width:30px;height:30px}
+.tg-card .tg-nm{flex:1;min-width:0;font:800 19px/1.1 var(--display)}
+.tg-card header .pill{background:rgba(255,255,255,.2);color:#fff;border:0}
+.tg-card header .grade{font-size:20px;min-width:46px;padding:9px 6px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.tg-led{margin:0;padding:6px 14px 4px;display:grid}
+.tg-led div{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--rule-2)}
+.tg-led div:last-child{border-bottom:0}
+.tg-led dt{font-size:13px;color:var(--muted)}
+.tg-led dd{margin:0;font:700 16px/1 var(--cond);font-variant-numeric:tabular-nums}
+.tg-led dd.pos{color:var(--up)}.tg-led dd.neg{color:var(--down)}
+.tg-led .net dt{color:var(--ink);font-weight:800}
+.tg-led .net dd{font-size:21px}
+.tg-need{margin:0;padding:10px 14px 12px;font-size:13px;line-height:1.4;color:var(--muted);border-top:1px solid var(--rule-2);background:var(--paper-2)}
+.side.has-tm{border-top:5px solid var(--tc);padding-top:12px}
+.side .sends{font:800 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.side .tot{border-top:2px solid var(--tc,var(--ink))}
+.tg-how{margin-top:14px}

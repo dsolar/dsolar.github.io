@@ -1241,7 +1241,7 @@
       });
       totals[k] = tot;
       var rg = ids.reduce(function (a, id) { var r = H.range(H.byId[id]); return [a[0] + r.lo, a[1] + r.hi]; }, [0, 0]);
-      html += '<div class="side"><div class="side-h">' + (tm ? logo(tm, 28) : "") + '<select data-tside="' + k + '" aria-label="Team for side ' + "ABC"[i] + '">' + teamOpts(tm) + "</select></div>" +
+      html += '<div class="side' + (tm ? " has-tm" : "") + '" style="--tc:' + esc(tm ? team(tm).color || "#33415c" : "var(--rule)") + '"><div class="side-h">' + (tm ? logo(tm, 28) : "") + '<select data-tside="' + k + '" aria-label="Team for side ' + "ABC"[i] + '">' + teamOpts(tm) + "</select></div>" +
         '<div class="search"><input type="search" placeholder="' + (tm ? "Search the " + esc(team(tm).name) : "Search any player or prospect") + '" data-side="' + k + '" autocomplete="off"><div class="results" hidden></div></div>' +
         '<p class="sends">Sends</p><ul class="rlist">' + (rows || '<li class="note">No one yet.</li>') + '</ul><div class="tot"><span>Surplus sent</span><span class="num">' + signed(tot) + '</span></div><p class="note" style="margin:4px 0 0">Value ' + money(tv) + " − contracts " + money(tc) + (ids.length ? ". Likely range " + signed(rg[0]) + " to " + signed(rg[1]) : "") + "</p>" +
         (tm ? orgPicker(tm, k, ids) : "") + "</div>";
@@ -1259,6 +1259,7 @@
       html = html.slice(0, at3) + tradeGrades(tr, totals) + html.slice(at3);
     }
     html += '<p><button class="btn" data-clear>Clear the trade</button></p>';
+    if (html.indexOf('class="tg2"') >= 0) html += '<details class="panel tg-how"><summary><h3 style="display:inline">How the grades work</h3></summary><p class="note">' + TG_HOW + "</p></details>";
     view.innerHTML = html;
   }
   // Trade grades, like the signing grades: each team's surplus in against surplus out (model.js gradeTrade), with the
@@ -1300,19 +1301,20 @@
     var by = rows.slice().sort(function (x, y) { return y.gr.net - x.gr.net; });
     var win = by[0], d = tr.three ? win.gr.net - by[by.length - 1].gr.net : Math.abs(rows[0].gr.net);
     var even = rows.every(function (r) { return /^B$/.test(r.gr.g); }) || d < 2;
-    var html = '<div class="verdict tgrades"><p class="tg-head">' + (even ? "<b>About even.</b> The surplus going each way is within " + money(d) + "."
+    var html = '<div class="tg2"><p class="tg-head">' + (even ? "<b>About even.</b> The surplus going each way is within " + money(d) + "."
       : tr.three ? "<b>Three-team deal.</b> " + esc(win.name) + " come" + (plural(win.name) ? "" : "s") + " out furthest ahead (" + signed(win.gr.net) + "), " + esc(by[by.length - 1].name) + " furthest behind (" + signed(by[by.length - 1].gr.net) + ")."
-      : "<b>" + esc(win.name) + " win" + (plural(win.name) ? "" : "s") + "</b> by " + money(d) + " of surplus value, and come out ahead in about " + pct(win.gr.pWin, 0) + " of outcomes.") + "</p>";
+      : "<b>" + esc(win.name) + " win" + (plural(win.name) ? "" : "s") + "</b> by " + money(d) + " of surplus value, and come out ahead in about " + pct(win.gr.pWin, 0) + " of outcomes.") + '</p><div class="tg-cols">';
     rows.forEach(function (r) {
-      var gr = r.gr, nd = gr.need;
+      var gr = r.gr, nd = gr.need, t = r.abbr ? team(r.abbr) : null;
       var tip = (gr.edge >= 0 ? "Takes in " : "Gives up ") + pct(Math.abs(gr.edge), 0) + " more surplus than it " + (gr.edge >= 0 ? "sends" : "gets") + (gr.credit ? "; fills a need" : "");
-      html += '<div class="tg-row"><span class="grade g-' + gr.g.charAt(0).toLowerCase() + '" title="' + esc(tip) + '">' + esc(gr.g) + "</span>" +
-        (r.abbr ? logo(r.abbr, 22) : "") + '<div class="grow"><b>' + esc(r.name) + "</b>" + (gr.credit ? ' <span class="pill up" title="Takes in a player who fills a hole">Need</span>' : "") +
-        "<small>Gets " + signed(gr.got) + ", gives " + signed(gr.sent) + " (" + signed(gr.net) + "). " + H.season + ": " + (Math.abs(r.now) < 0.05 ? "no change in WAR" : (r.now > 0 ? "+" : "") + r.now.toFixed(1) + " WAR") +
-        (nd && nd.fills ? ". " + esc(nd.p.n) + " fills a hole: without him their " + esc(nd.label) + " ranks " + ord(nd.rank) + " in MLB" : "") + ".</small></div></div>";
+      var war = Math.abs(r.now) < 0.05 ? "No change" : (r.now > 0 ? "+" : "") + r.now.toFixed(1);
+      html += '<section class="tg-card" style="--tc:' + esc((t && t.color) || "#33415c") + '"><header>' + (r.abbr ? '<span class="tg-logo">' + logo(r.abbr, 34) + "</span>" : "") + '<b class="tg-nm">' + esc(r.name) + "</b>" + (gr.credit ? '<span class="pill up" title="Takes in a player who fills a hole">Fills a need</span>' : "") + '<span class="grade g-' + gr.g.charAt(0).toLowerCase() + '" title="' + esc(tip) + '">' + esc(gr.g) + "</span></header>" +
+        '<dl class="tg-led"><div><dt>Surplus in</dt><dd class="pos">' + signed(gr.got) + "</dd></div><div><dt>Surplus out</dt><dd>" + signed(-gr.sent) + '</dd></div><div class="net"><dt>Net</dt><dd class="' + (gr.net >= 0 ? "pos" : "neg") + '">' + signed(gr.net) + "</dd></div><div><dt>" + H.season + ' WAR</dt><dd class="' + (Math.abs(r.now) < 0.05 ? "" : r.now > 0 ? "pos" : "neg") + '">' + war + "</dd></div></dl>" +
+        (nd && nd.fills ? '<p class="tg-need">' + esc(nd.p.n) + " fills a hole: without him their " + esc(nd.label) + " ranks " + ord(nd.rank) + " in MLB.</p>" : "") + "</section>";
     });
-    return html + "<small>Grades weigh the surplus each team takes in against what it gives up, as a share of the bigger side, scaled by how sure the edge is (each player's value range: wide for prospects and for players whose seasons swing). Even is a B, a sure edge of 8% a B+, 18% an A-, 30% an A, 50% an A+, and the same steps down to an F. Taking in a player who fills a hole gives 8 points of room, as with signings. Surplus isn't everything: contenders pay for wins now, and payroll room matters.</small></div>";
+    return html + "</div></div>";
   }
+  var TG_HOW = "Grades weigh the surplus each team takes in against what it gives up, as a share of the bigger side, scaled by how sure the edge is (each player's value range: wide for prospects and for players whose seasons swing). Even is a B, a sure edge of 8% a B+, 18% an A-, 30% an A, 50% an A+, and the same steps down to an F. Taking in a player who fills a hole gives 8 points of room, as with signings. Surplus isn't everything: contenders pay for wins now, and payroll room matters.";
 
   // A team's roster and farm, best surplus first, to add with one tap
   function orgPicker(abbr, k, ids) {
