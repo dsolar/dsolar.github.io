@@ -237,14 +237,15 @@
   function preMods() {
     if (!players || !players.length) return null;
     const sc = sport.scorings && sport.scorings[D.scoring], pts = !(sc && sc.type === "cats");
-    const wk = S.weekFor(L || D, sport) != null || !!S.dayOf(L || D);
+    // the same number the draft room's value column shows: a one-week game's week projection, else the season pace
+    const wk = sport.weekOf != null;
     const kept = new Set((D.board || []).filter((x) => x && x.pid).map((x) => x.pid));
     const q = preQueue(), qs = new Set(q);
-    const val = (p) => { const v = wk ? p.v : p.proj != null ? p.proj : p.fpts; return pts && typeof v === "number" && isFinite(v) ? (Math.round(v * 10) / 10).toFixed(1) : ""; };
+    const val = (p) => (!pts || typeof p.v !== "number" || !isFinite(p.v) ? "" : wk ? (p.v / 17).toFixed(1) : p.v.toFixed(0));
     const row = (p, i) => `<li class="lb-p" data-player="${esc(p.id)}"><span class="lb-p-r">${i + 1}</span>${U.playerAv(sport, p, "sm")}<span class="lb-p-n"><b>${esc(p.n)}${U.injTag(p)}</b><small>${U.posChips(sport, p)}<span>${esc(p.t && p.t !== "FA" ? p.t : "FA")}</span><span class="ps">${esc(p.prank || "")}</span></small></span>${pts ? `<span class="lb-p-v">${val(p)}</span>` : ""}<button type="button" class="lb-star${qs.has(p.id) ? " on" : ""}" data-watch="${esc(p.id)}" aria-label="${qs.has(p.id) ? "Take out of your queue" : "Add to your queue"}" title="${qs.has(p.id) ? "In your queue" : "Add to your queue"}">${qs.has(p.id) ? "\u2605" : "\u2606"}</button></li>`;
     const top = players.filter((p) => !kept.has(p.id) && p.rank).sort((a, b) => a.rank - b.rank).slice(0, 12);
     const topHtml = `<section class="lb-card lb-top"><div class="lb-h"><b>Top of the board</b><a class="ps" href="#players">All players &rarr;</a></div>
-      <div class="lb-p-hd"><span>Rk</span><span>Player</span>${pts ? `<span>${wk ? "Proj" : "Pts"}</span>` : ""}<span></span></div>
+      <div class="lb-p-hd"><span>Rk</span><span>Player</span>${pts ? `<span title="${wk ? `Projected points in week ${sport.weekOf}` : "Projected points for the season"}">${wk ? `Wk ${sport.weekOf}` : "Proj"}</span>` : ""}<span></span></div>
       <ol class="lb-plist">${top.map(row).join("")}</ol></section>`;
     const qp = q.map((pid) => byId && byId[pid]).filter(Boolean);
     const queueHtml = info.me == null ? "" : `<section class="lb-card lb-queue"><div class="lb-h"><b>Your queue</b><span class="ps">${qp.length ? `${qp.length} player${qp.length > 1 ? "s" : ""}` : "Empty"}</span></div>${qp.length

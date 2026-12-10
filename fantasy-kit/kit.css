@@ -4014,7 +4014,7 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 /* ---------- the league's front page before the draft (2026-12-10): hero with countdown and date tile, then the
    draft order beside your slot, the commissioner's tools and the rules (lobby.js hero, html with home) ---------- */
 .lh{max-width:1440px}
-.lbh{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;border-radius:16px;padding:20px 24px 20px 28px;margin-bottom:12px;
+.lbh{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 28px;align-items:center;border-radius:16px;padding:16px 22px 16px 26px;margin-bottom:12px;
   background:radial-gradient(120% 140% at 100% 0%,var(--band-2) 0%,var(--band) 55%),var(--band);box-shadow:0 10px 30px -18px rgba(10,20,40,.55)}
 .lbh::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
   background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.035) 22px 23px)}
@@ -4022,7 +4022,7 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .lbh>*{position:relative}
 .lbh-body{min-width:0;display:grid;gap:8px;justify-items:start}
 .lbh-k{font:800 12px/1 var(--f-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
-.lbh-t{margin:0;font-size:clamp(28px,3.4vw,40px);line-height:1.02;color:#fff}
+.lbh-t{margin:0;font-size:clamp(26px,2.6vw,34px);line-height:1.02;color:#fff}
 .lbh .lb-cd{display:inline;margin:0;font:inherit;letter-spacing:inherit;color:inherit}
 .lbh .lb-cd.soon{font-size:inherit;color:var(--brand)}
 .lbh-line{margin:0;max-width:56ch;color:var(--muted);font-size:14.5px;line-height:1.45}
@@ -4151,3 +4151,10 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .lb-btab tr.me td{background:var(--brand-soft);border-color:rgba(246,196,69,.55)}
 .lb-btab tr.me th b{color:var(--accent)}
 .lb-btab td.kp{background:repeating-linear-gradient(135deg,var(--surface-3) 0 6px,transparent 6px 12px);color:var(--muted)}
+/* hero, tighter (v2): the line and chips side by side on wide screens, the tile smaller */
+.lbh-body{gap:6px}
+.lbh-go{margin-top:6px}
+.lbh-go .btn{min-height:38px}.lbh-go .btn.go{min-height:42px}
+.lbh-tile{width:112px}.lbh-tile b{font-size:46px;padding:6px 0 2px}.lbh-tile.off b{font-size:32px;padding:10px 0 4px}
+.lbh-tm{padding-bottom:8px}
+@media (min-width:1100px){.lbh-body{grid-template-columns:auto 1fr;column-gap:20px}.lbh-k{grid-column:1;grid-row:1;align-self:center}.lbh-chips{margin:0;grid-column:2;grid-row:1;justify-self:start;align-self:center}.lbh-chips li{padding:4px 9px;font-size:11.5px}.lbh-t,.lbh-line,.lbh-go{grid-column:1/-1}}
