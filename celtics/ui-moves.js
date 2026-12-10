@@ -104,7 +104,7 @@
         return `<label><input type="checkbox" data-on="trSnt" data-code="${code}" data-id="${p.id}"${on ? " checked" : ""}><span>Sign-and-trade: ${esc(p.n)} <span class="m">free agent, asks ${m(Math.min(ask.aav, CBA.maxSal(p.yos, i0)))}</span></span><span class="m">${on ? m(on.sal[0]) + " x " + on.sal.length : ""}</span></label>${on ? `<div class="row" style="padding:6px 10px;border-bottom:1px solid var(--line)"><label class="f">Years<select data-on="trSntYears" data-id="${p.id}">${[3, 4].map(y => `<option${y === on.sal.length ? " selected" : ""}>${y}</option>`).join("")}</select></label><label class="f">First year ($M)<input type="number" step="0.5" min="1" value="${(on.sal[0] / 1e6).toFixed(1)}" data-on="trSntAav" data-id="${p.id}"></label></div>` : ""}`;
       }).join("");
       return `<div class="pick-list" role="group" aria-label="${esc(W.T[code].name)} sends">${sntRows}
-        ${ps.map(p => `<label><input type="checkbox" data-on="trToggle" data-code="${code}" data-id="${p.id}"${s.players.includes(p.id) ? " checked" : ""}><span>${esc(p.n)} <span class="m">${esc(App.posName(p))}, ${p.age}, rated ${App.ovr(p)}</span></span><span class="m">${m(CBA.salaryIn(p, i0, dec))}${(p.c.opt[i0 + 1] ? " " + p.c.opt[i0 + 1] : "")}</span></label>`).join("")}
+        ${ps.map(p => `<label class="tr-p${s.players.includes(p.id) ? " on" : ""}"><input type="checkbox" data-on="trToggle" data-code="${code}" data-id="${p.id}"${s.players.includes(p.id) ? " checked" : ""}>${window.DSFaces ? DSFaces.html({ sport: "nba", name: p.n, size: 30, color: code === "BOS" ? "#007A33" : "#4A5568" }) : ""}<span class="tr-pn"><b>${esc(p.n)}</b><span class="m">${esc(App.posName(p))}, ${p.age}</span></span><span class="tr-ovr" title="Rating">${App.ovr(p)}</span><span class="tr-sal">${m(CBA.salaryIn(p, i0, dec))}${(p.c.opt[i0 + 1] ? `<small>${p.c.opt[i0 + 1]}</small>` : "")}</span></label>`).join("")}
         ${picks.map(pk => {
           const on = (s.picks || []).includes(pk.id), pa = pk.alt ? W.picks.find(x => x.id === pk.alt) : null, up = (tr.prot || {})[pk.id] || 0;
           const opts = pk.r === 1 ? [[0, "Unprotected"], [10, "Top-10 protected"], [14, "Top-14 protected"], [20, "Top-20 protected"]] : [[0, "Unprotected"], [55, "Protected 31-55 (rarely conveys)"]];
@@ -123,7 +123,20 @@
         <div><h3>Boston sends</h3>${list("BOS")}</div>
         <div><h3>${esc(t.name)} send</h3>${list(P)}</div>
       </div>
+      ${dealStrip(W, tr, P)}
       ${tradeResult(W, tr, A)}`;
+  }
+  // the deal at a glance: what each side sends, and its salary
+  function dealStrip(W, tr, P) {
+    const i0 = W.season, dec = L.decider(W);
+    const side = (code) => {
+      const s = tr.side[code], ps = s.players.map(id => W.P[id]).filter(Boolean), pk = (s.picks || []).map(id => W.picks.find(x => x.id === id)).filter(Boolean);
+      const sal = ps.reduce((a, p) => a + CBA.salaryIn(p, i0, dec), 0);
+      const items = ps.map(p => `<span class="tr-chip">${window.DSFaces ? DSFaces.html({ sport: "nba", name: p.n, size: 26, color: code === "BOS" ? "#007A33" : "#4A5568" }) : ""}<b>${esc(p.n)}</b></span>`)
+        .concat(pk.map(k => `<span class="tr-chip pk"><b>${k.y} ${k.r === 1 ? "1st" : "2nd"}</b></span>`), s.cash > 0 ? [`<span class="tr-chip pk"><b>${m(s.cash)} cash</b></span>`] : []);
+      return `<div class="tr-way"><small>${code === "BOS" ? "Boston sends" : esc(W.T[code].name) + " send"}<i>${m(sal)}</i></small><div>${items.join("") || '<span class="muted small">Nothing yet</span>'}</div></div>`;
+    };
+    return `<div class="tr-deal">${side("BOS")}<span class="tr-arrow" aria-hidden="true">&#8644;</span>${side(P)}</div>`;
   }
   function sideMath(W, r, code) {
     const t = W.T[code];
@@ -162,9 +175,9 @@
     const taxRows = A.bAfter ? A.bBefore.map((b, k) => `<tr><td>${App.sn(b.i)}</td><td>${m(b.payroll)} → ${m(A.bAfter[k].payroll)}</td><td>${m(b.tax)} → ${m(A.bAfter[k].tax)}</td></tr>`).join("") : "";
     const cba = A.chk.ok ? `<span class="chip g">Legal under the CBA</span>` : `<span class="chip b">Not legal yet</span>`;
     return `
-      <div class="grid2" style="margin-top:16px">
-        <div><h3>Boston ${cba}</h3>${sideMath(W, rB, "BOS")}</div>
-        <div><h3>${esc(W.T[tr.b].name)}</h3>${sideMath(W, rP, tr.b)}</div>
+      <div class="tr-math">
+        <section class="tr-mc bos"><h3>Boston ${cba}</h3>${sideMath(W, rB, "BOS")}</section>
+        <section class="tr-mc"><h3>${esc(W.T[tr.b].name)} ${rP && rP.ok ? `<span class="chip g">Works for them</span>` : `<span class="chip b">Fails for them</span>`}</h3>${sideMath(W, rP, tr.b)}</section>
       </div>
       <div class="card" style="margin-top:14px;background:var(--sunk)">
         <div><div class="small muted">${esc(App.poss(W.T[tr.b].fo.lead))} answer</div><div class="verdict ${re.verdict === "yes" ? "good" : re.verdict === "close" ? "warnc" : "bad"}">${verdictName}</div></div>
