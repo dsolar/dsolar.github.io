@@ -62,6 +62,38 @@
   }
   const gcal = (D, name, url) => `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${name} draft`)}&dates=${icsDate(D.startAt)}/${icsDate(D.startAt + lengthOf(D))}&details=${encodeURIComponent(`The draft room: ${url}`)}`;
 
+  /* ---------- rules: "Key: value" lines as two columns; an object { k, v, more: [names] } folds a long list away ---------- */
+  function rulesHtml(rules) {
+    return `<ul class="lb-rules">${rules.map((r) => {
+      if (r && typeof r === "object") return `<li><span class="lb-rk">${esc(r.k)}</span><span>${esc(r.v)}${r.more && r.more.length ? `<details class="lb-more"><summary>See all ${r.more.length}</summary><span class="lb-names">${r.more.map((x) => `<i>${esc(x)}</i>`).join("")}</span></details>` : ""}</span></li>`;
+      const m = /^([^:,]{2,16}): (.+)$/.exec(String(r));
+      return m ? `<li><span class="lb-rk">${esc(m[1])}</span><span>${esc(m[2])}</span></li>` : `<li class="full"><span>${esc(r)}</span></li>`;
+    }).join("")}</ul>`;
+  }
+
+  /* ---------- the hero over the league's front page before the draft: the countdown, a date tile, the settings as
+     chips and the way into the draft room. o: { D, now, commish, name, url, kicker, title, chips: [..] } ---------- */
+  function hero(o) {
+    const { D, now } = o, at = D.startAt, left = at ? at - now : null;
+    const d = at ? new Date(at) : null;
+    const tile = d
+      ? `<div class="lbh-tile" aria-hidden="true"><span class="lbh-mo">${esc(d.toLocaleString("en-US", { month: "short" }))}</span><b>${d.getDate()}</b><span class="lbh-tm">${esc(d.toLocaleString("en-US", { weekday: "short" }))} ${esc(d.toLocaleString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", ""))}</span></div>`
+      : `<div class="lbh-tile off" aria-hidden="true"><span class="lbh-mo">Draft</span><b>TBD</b><span class="lbh-tm">${o.commish ? "You start it" : "Commish starts it"}</span></div>`;
+    const title = at
+      ? `<span class="lb-cd lbh-cd${left < 3600e3 ? " soon" : ""}" role="timer" data-at="${at - (now - Date.now())}">${esc(countdown(left))}</span>`
+      : esc(o.title || "No draft time yet");
+    const line = at
+      ? `${esc(d.toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }))}. It starts on its own, and anyone who isn't here drafts from his queue.`
+      : o.commish ? "Set a time so everyone gets a reminder an hour before, or start it from the draft room." : "The commissioner starts it from the draft room. Build your queue so you're ready.";
+    const cal = at ? `<button type="button" class="btn ghost" data-live="ics">Add to calendar</button><a class="btn ghost" href="${esc(gcal(D, o.name, o.url))}" target="_blank" rel="noopener">Google Calendar</a>`
+      : o.commish ? `<button type="button" class="btn ghost" data-live="league">Set a draft time</button>` : "";
+    return `<section class="lbh fk-band">
+      <div class="lbh-body"><span class="lbh-k">${esc(o.kicker || "Before the draft")}</span><h1 class="lbh-t disp">${title}</h1><p class="lbh-line">${line}</p>
+        ${o.chips && o.chips.length ? `<ul class="lbh-chips">${o.chips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        <div class="lbh-go"><a class="btn go" href="#draft">Enter the draft room</a>${cal}</div></div>
+      ${tile}</section>`;
+  }
+
   /* ---------- the tab ---------- */
   // o: { D, now, me, commish, seats: { team: manager name }, invite, rules: [lines], teamAv(t), canDraw, name }
   function html(o) {
@@ -75,12 +107,18 @@
     const cal = D.startAt ? `<div class="lb-cal"><button type="button" class="btn sm" data-live="ics">Add to calendar</button><a class="btn sm ghost" href="${esc(gcal(D, o.name, o.url))}" target="_blank" rel="noopener">Google Calendar</a></div>` : "";
     const mine = me != null && seats[me] != null;
     const imReady = mine && !!ready[me];
+    // a team's first few overall picks, from the draft's order (snake and linear drafts)
+    const picksOf = (t) => {
+      if (!Array.isArray(D.order) || !D.order.length || D.type === "auction" || D.type === "mystery" || live) return "";
+      const ks = []; for (let k = 0; k < D.order.length && ks.length < 4; k++) if (D.order[k] === t) ks.push(k + 1);
+      return ks.length ? `<span class="lb-pk" title="Overall picks">${ks.map((k) => `<i>${k}</i>`).join("")}${D.order.length > ks[ks.length - 1] ? "<i class=\"more\">…</i>" : ""}</span>` : "";
+    };
     const rows = D.round1.map((t, i) => {
       // a live draw fills in from the last pick up
       const hidden = live && i < n - shown;
       const team = D.teams[t], who = seats[t] != null ? esc(seats[t]) : `<span class="ps">Open, a bot until claimed</span>`;
       const tag = seats[t] == null ? "" : ready[t] ? `<span class="tag win">Ready</span>` : `<span class="tag">Not yet</span>`;
-      return `<li class="lb-row${t === me && !hidden ? " me" : ""}${hidden ? " hid" : ""}${live && i === n - shown ? " now" : ""}"><span class="lb-n">${D.type === "auction" ? "" : i + 1}</span>${hidden ? `<span class="lb-q">?</span><b class="grow ps">${i === n - shown - 1 ? "Drawing…" : ""}</b>` : `${o.teamAv(team)}<span class="grow lb-t"><b>${esc(team.name)}</b><small>${who}</small></span>${tag}`}</li>`;
+      return `<li class="lb-row${t === me && !hidden ? " me" : ""}${hidden ? " hid" : ""}${live && i === n - shown ? " now" : ""}"><span class="lb-n">${D.type === "auction" ? "" : i + 1}</span>${hidden ? `<span class="lb-q">?</span><b class="grow ps">${i === n - shown - 1 ? "Drawing…" : ""}</b>` : `${o.teamAv(team)}<span class="grow lb-t"><b>${esc(team.name)}</b><small>${who}</small></span>${o.home ? picksOf(t) : ""}${tag}`}</li>`;
     }).join("");
     const head = D.auction && D.auction.dutch ? "Teams" : D.type === "auction" ? "Nomination order" : D.type === "mystery" ? "Teams" : "Draft order";
     const mineBtns = mine ? `<button type="button" class="btn${imReady ? "" : " go"}" data-live="ready">${imReady ? "I'm not ready" : "I'm ready"}</button>` : "";
@@ -90,18 +128,32 @@
         ${o.invite && c.open ? `<button type="button" class="btn sm ghost" data-live="invite">Invite (${c.open} open)</button>` : ""}
       </div><p class="ps" style="margin:6px 0 0">${c.all ? `Everyone with a team is ready. Start the draft from ${o.home ? "the draft room" : "the top bar"}.` : me == null && !c.claimed ? "No one has joined yet." : me == null && c.claimed === 1 ? "One manager has joined." : c.claimed <= 1 ? (c.ready ? "You're ready. No one else has joined yet." : "No one else has joined yet.") : `${c.ready} of ${c.claimed} managers ready.`}${c.open ? ` ${c.open} team${c.open > 1 ? "s are" : " is"} open and will be bots.` : ""}</p></div>` : "";
     if (o.part === "commish") return commish;
+    const slot = mine && D.type !== "auction" && !(D.auction && D.auction.dutch) && D.type !== "mystery" && D.round1.indexOf(me) >= 0 && !live ? D.round1.indexOf(me) : -1;
+    const practiceNote = `The practice mock is this draft, these rules and your slot, against bots. Only you see it, and nothing counts.${o.resume ? " Yours is saved where you left off." : ""}`;
+    const practiceBtn = `<button type="button" class="btn${mine && imReady ? " go" : ""}" data-live="practice">${o.resume ? "Resume practice mock" : "Practice mock"}</button>`;
+    const orderCard = `<section class="lb-card lb-order"><div class="lb-h"><b>${head}</b><span class="ps">${live ? "Drawing now…" : me == null ? `${c.claimed} of ${D.teams.length} claimed` : c.claimed <= 1 ? "Just you so far" : `${c.ready} of ${c.claimed} ready`}</span></div>${o.home && !live ? `<div class="lb-bar" role="img" aria-label="${c.claimed} of ${D.teams.length} teams claimed, ${c.ready} ready"><i class="rd" style="width:${(100 * c.ready) / D.teams.length}%"></i><i class="cl" style="width:${(100 * (c.claimed - c.ready)) / D.teams.length}%"></i></div>` : ""}<ol class="lb-l">${rows}</ol></section>`;
+    // on the front page the hero's chips already carry the first line (format, teams, rounds, clock)
+    const rl = (o.rules || []).slice(o.home ? 1 : 0);
+    const rulesCard = rl.length ? `<section class="lb-card"><div class="lb-h"><b>The rules</b></div>${rulesHtml(rl)}</section>` : "";
+    if (o.home) {
+      const you = `<section class="lb-card lb-you">
+        ${slot >= 0 ? `<div class="lb-you-n"><b>${ordinal(slot + 1)}</b><span>Your pick<small>of ${n}${D.type === "snake" || D.type === "3rr" ? `, then No. ${2 * n - slot} in round 2` : ""}</small></span></div>` : `<div class="lb-h"><b>${mine ? "Your team" : "Get ready"}</b></div>`}
+        <div class="lb-acts">${mineBtns}${practiceBtn}${o.invite && c.open && !o.commish ? `<button type="button" class="btn ghost" data-live="invite">Invite</button>` : ""}</div>
+        <p class="ps lb-fine">${practiceNote}</p></section>`;
+      return `<div class="lobby lb-home"><div class="lb-main">${orderCard}</div><aside class="lb-side">${you}${commish}${rulesCard}</aside></div>`;
+    }
     return `<div class="lobby">
       <section class="lb-card lb-when"><span class="ps lb-k">The draft</span>${when}${cal}</section>
       <section class="lb-card lb-go">
-        <div class="lb-acts">${mineBtns}<button type="button" class="btn${mine && imReady ? " go" : ""}" data-live="practice">${o.resume ? "Resume practice mock" : "Practice mock"}</button>${o.invite && c.open && !o.commish ? `<button type="button" class="btn ghost" data-live="invite">Invite</button>` : ""}</div>
-        ${mine && D.type !== "auction" && !(D.auction && D.auction.dutch) && D.type !== "mystery" && D.round1.indexOf(me) >= 0 && !live ? `<p class="lb-slot">You pick <b>${ordinal(D.round1.indexOf(me) + 1)}</b> of ${n}${D.type === "snake" || D.type === "3rr" ? `, and No. ${2 * n - D.round1.indexOf(me)} overall in round 2` : ""}.</p>` : ""}
-        <p class="ps" style="margin:6px 0 0">The practice mock is this draft, these rules and your slot, against bots. Only you see it, and nothing counts.${o.resume ? " Yours is saved where you left off." : ""}</p>
+        <div class="lb-acts">${mineBtns}${practiceBtn}${o.invite && c.open && !o.commish ? `<button type="button" class="btn ghost" data-live="invite">Invite</button>` : ""}</div>
+        ${slot >= 0 ? `<p class="lb-slot">You pick <b>${ordinal(slot + 1)}</b> of ${n}${D.type === "snake" || D.type === "3rr" ? `, and No. ${2 * n - slot} overall in round 2` : ""}.</p>` : ""}
+        <p class="ps" style="margin:6px 0 0">${practiceNote}</p>
       </section>
       ${commish}
-      <section class="lb-card"><div class="lb-h"><b>${head}</b><span class="ps">${live ? "Drawing now…" : me == null ? `${c.claimed} of ${D.teams.length} claimed` : c.claimed <= 1 ? "Just you so far" : `${c.ready} of ${c.claimed} ready`}</span></div><ol class="lb-l">${rows}</ol></section>
-      ${o.rules && o.rules.length ? `<section class="lb-card"><div class="lb-h"><b>The rules</b></div><ul class="lb-rules">${o.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></section>` : ""}
+      ${orderCard}
+      ${rulesCard}
     </div>`;
   }
 
-  return { STEP, revealed, drawing, counts, ics, gcal, html, lengthOf };
+  return { STEP, revealed, drawing, counts, ics, gcal, html, hero, lengthOf };
 });

@@ -225,6 +225,13 @@
     if (!D.startAt) return "Pre-draft. No draft time set yet";
     return `Draft ${new Date(D.startAt).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).replace(":00", "")}`;
   };
+  // the hero over the pre-draft page: the countdown, the date, the settings as chips (lobby.js hero)
+  function preHero(kicker) {
+    const sc = sport.scorings && sport.scorings[D.scoring], auc = D.type === "auction";
+    const clock = D.bank ? "Time bank" : D.clock >= 3600 ? `${D.clock / 3600} hr a pick` : D.clock ? `${D.clock} sec a pick` : "";
+    const chips = [sport.name, `${F.FORMATS[F.formatOf(D)] || "Snake"} draft`, `${D.teams.length} teams`, !auc && D.rounds ? `${D.rounds} rounds` : "", auc && D.auction && D.auction.budget ? `$${D.auction.budget} budget` : "", clock, sc ? sc.label : ""].filter(Boolean);
+    return window.FK.lobby.hero({ D, now: now(), commish: info.commish, name: info.name || D.name, url: lobbyUrl(), kicker, chips });
+  }
   const preQueue = () => { const t = info.me != null && D.teams[info.me]; return t ? (t.queue = t.queue || []) : []; };
   function mountHub() {
     if (!U.leagueApp || !preLeague()) return false;
@@ -247,10 +254,7 @@
       pre: () => ({
         when: preWhen,
         queue: preQueue,
-        overview: () => `<div class="wrap page lh">
-          <section class="lh-hero"><div class="lh-id"><b>${D.phase === "setup" ? "Before the draft" : "The draft"}</b><p class="ps">${info.commish ? "Build your queue in the draft room, and start the draft from there." : "Build your queue now: star players on the Players tab or in the draft room."}</p></div>
-            <div class="lh-go"><a class="btn go" href="#draft">Enter the draft room</a></div></section>
-          ${lobbyHtml(true)}</div>`,
+        overview: () => `<div class="wrap page lh">${preHero(D.phase === "setup" ? "Before the draft" : "The draft")}${lobbyHtml(true)}</div>`,
         commish: () => `<div class="head"><h1 class="disp">Commissioner</h1></div><div class="stack" style="max-width:760px">
           ${window.FK.lobby.html(Object.assign(lobbyOpts(true), { part: "commish" }))}
           <section class="lb-card"><div class="lb-h"><b>League settings</b></div><p class="ps" style="margin:4px 0 10px">Teams, scoring, rosters, the draft and the season's rules. Most can still change after the draft.</p><button type="button" class="btn" data-live="league">Edit league settings</button></section>
@@ -284,12 +288,8 @@
   }
   function paintHome() {
     const el = $("#app"); if (!el) return;
-    const name = info.name || D.name, sc = sport.scorings && sport.scorings[D.scoring];
-    const sub = [sport.name, `${D.teams.length} teams`, `${(F.FORMATS[F.formatOf(D)] || "Snake").toLowerCase()} draft`, sc ? sc.label : ""].filter(Boolean).join(", ");
-    const html = `${guestNote()}<div class="wrap page lh">
-      <section class="lh-hero"><div class="lh-id"><h1 class="disp">${esc(name)}</h1><p class="ps">${esc(sub)}</p></div>
-        <div class="lh-go"><a class="btn go" href="#draft">Enter the draft room</a><small class="ps">${info.commish ? "Build your queue, and start the draft from there." : "Build your queue before it starts."}</small></div></section>
-      ${lobbyHtml(true)}</div>`;
+    const name = info.name || D.name;
+    const html = `${guestNote()}<div class="wrap page lh">${preHero(name)}${lobbyHtml(true)}</div>`;
     if (html === homeLast && el.firstElementChild) return;
     homeLast = html; el.innerHTML = html;
   }
@@ -330,8 +330,8 @@
     if (sc) out.push(`Scoring: ${sc.label}`);
     if (sc && S.bonusLines) for (const x of S.bonusLines(sc, sport.key)) out.push(x);
     if (D.steals) out.push(`${D.steals.perTeam} steals a team, frozen after ${D.steals.freeze}${F.taxOf && F.taxOf(D) < 1 ? `; a stolen player scores ${Math.round(F.taxOf(D) * 100)}%` : ""}${F.goldenOf && F.goldenOf(D) > 1 ? `, a make-up pick ${Math.round(F.goldenOf(D) * 100)}%` : ""}`);
-    if (s.poolOnly && S.POOL_NAMES) out.push(`${S.POOL_NAMES[s.poolOnly]}: only those players can be drafted`);
-    if (S.listOf && S.listOf(D)) out.push(`${S.listLabel(D)}${s.players.mode === "out" && (s.players.names || []).length ? ` (${s.players.names.join(", ")})` : ""}`);
+    if (s.poolOnly && S.POOL_NAMES) out.push({ k: "Player pool", v: `${S.POOL_NAMES[s.poolOnly]}: only those players can be drafted` });
+    if (S.listOf && S.listOf(D)) out.push({ k: "Player pool", v: S.listLabel(D), more: s.players.mode === "out" ? (s.players.names || []).slice() : [] });
     if (Array.isArray(s.confs) && s.confs.length) out.push(`Players from ${s.confs.length <= 4 ? s.confs.join(", ") : `${s.confs.length} conferences`} only`);
     if (s.collegeEnd) out.push((D.sport === "cfb" ? { reg: "Ends after rivalry week", conf: "Ends after the conference championships", cfp: "Runs through the bowls and the playoff" }
       : { reg: "Ends before the conference tournaments", conf: "Ends on Selection Sunday: conference tournaments count", ncaa: "Runs through the NCAA tournament" })[s.collegeEnd]);
