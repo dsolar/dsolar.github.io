@@ -9315,7 +9315,7 @@
       "n": "Chris Olave",
       "pos": "WR",
       "nfl": "NO",
-      "next_proj": 11.2
+      "next_proj": 11.26
      },
      {
       "n": "D'Andre Swift",
@@ -9415,7 +9415,7 @@
       "pos": "RB",
       "nfl": "CAR",
       "slot": "RB",
-      "proj": 17.92,
+      "proj": 17.83,
       "pts": null
      },
      {
@@ -9423,7 +9423,7 @@
       "pos": "RB",
       "nfl": "KC",
       "slot": "RB",
-      "proj": 21.17,
+      "proj": 21.16,
       "pts": null
      },
      {
@@ -9431,7 +9431,7 @@
       "pos": "WR",
       "nfl": "CIN",
       "slot": "WR",
-      "proj": 14.25,
+      "proj": 14.27,
       "pts": null
      },
      {
@@ -9447,7 +9447,7 @@
       "pos": "WR",
       "nfl": "PHI",
       "slot": "WR",
-      "proj": 12.64,
+      "proj": 12.57,
       "pts": null
      },
      {
@@ -9455,7 +9455,7 @@
       "pos": "TE",
       "nfl": "NYG",
       "slot": "TE",
-      "proj": 9.53,
+      "proj": 9.63,
       "pts": null
      },
      {
@@ -9561,7 +9561,7 @@
       "pos": "WR",
       "nfl": "SEA",
       "slot": "BN",
-      "proj": 18.48,
+      "proj": 18.58,
       "pts": null
      },
      {
@@ -9577,7 +9577,7 @@
       "pos": "RB",
       "nfl": "ATL",
       "slot": "BN",
-      "proj": 17.93,
+      "proj": 17.91,
       "pts": null
      },
      {
@@ -9585,7 +9585,7 @@
       "pos": "QB",
       "nfl": "CIN",
       "slot": "BN",
-      "proj": 19.23,
+      "proj": 19.24,
       "pts": null
      },
      {
@@ -9601,7 +9601,7 @@
       "pos": "QB",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 17.92,
+      "proj": 17.93,
       "pts": null
      },
      {
@@ -9609,7 +9609,7 @@
       "pos": "WR",
       "nfl": "CAR",
       "slot": "BN",
-      "proj": 12.42,
+      "proj": 12.48,
       "pts": null
      },
      {
@@ -9617,7 +9617,7 @@
       "pos": "WR",
       "nfl": "ATL",
       "slot": "BN",
-      "proj": 11.73,
+      "proj": 11.75,
       "pts": null
      },
      {
