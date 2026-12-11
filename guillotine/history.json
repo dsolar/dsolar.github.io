@@ -9295,7 +9295,7 @@
        }
       ],
       "bidders": 2,
-      "next_proj": 20.94
+      "next_proj": 20.81
      },
      {
       "n": "DeVonta Smith",
@@ -9309,19 +9309,19 @@
       "n": "Cam Ward",
       "pos": "QB",
       "nfl": "TEN",
-      "next_proj": 18.7
+      "next_proj": 18.68
      },
      {
       "n": "Chris Olave",
       "pos": "WR",
       "nfl": "NO",
-      "next_proj": 11.21
+      "next_proj": 11.2
      },
      {
       "n": "D'Andre Swift",
       "pos": "RB",
       "nfl": "CHI",
-      "next_proj": 13.08
+      "next_proj": 13.07
      },
      {
       "n": "Jonah Coleman",
@@ -9333,7 +9333,7 @@
       "n": "Luther Burden III",
       "pos": "WR",
       "nfl": "CHI",
-      "next_proj": 11.26
+      "next_proj": 11.27
      },
      {
       "n": "Omarion Hampton",
@@ -9345,13 +9345,13 @@
       "n": "Patrick Mahomes",
       "pos": "QB",
       "nfl": "KC",
-      "next_proj": 19.64
+      "next_proj": 19.92
      },
      {
       "n": "Sam Darnold",
       "pos": "QB",
       "nfl": "SEA",
-      "next_proj": 16.56
+      "next_proj": 16.57
      },
      {
       "n": "Sam LaPorta",
@@ -9415,7 +9415,7 @@
       "pos": "RB",
       "nfl": "CAR",
       "slot": "RB",
-      "proj": 18.04,
+      "proj": 17.92,
       "pts": null
      },
      {
@@ -9423,7 +9423,7 @@
       "pos": "RB",
       "nfl": "KC",
       "slot": "RB",
-      "proj": 21.16,
+      "proj": 21.17,
       "pts": null
      },
      {
@@ -9431,7 +9431,7 @@
       "pos": "WR",
       "nfl": "CIN",
       "slot": "WR",
-      "proj": 14.26,
+      "proj": 14.25,
       "pts": null
      },
      {
@@ -9577,7 +9577,7 @@
       "pos": "RB",
       "nfl": "ATL",
       "slot": "BN",
-      "proj": 17.92,
+      "proj": 17.93,
       "pts": null
      },
      {
@@ -9609,7 +9609,7 @@
       "pos": "WR",
       "nfl": "CAR",
       "slot": "BN",
-      "proj": 12.32,
+      "proj": 12.42,
       "pts": null
      },
      {
@@ -9617,7 +9617,7 @@
       "pos": "WR",
       "nfl": "ATL",
       "slot": "BN",
-      "proj": 11.74,
+      "proj": 11.73,
       "pts": null
      },
      {
