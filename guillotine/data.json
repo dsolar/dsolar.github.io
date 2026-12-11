@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-11T14:17:17Z",
+ "updated": "2026-12-11T14:31:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -3077,7 +3077,7 @@
     "name": "Chris Olave",
     "pos": "WR",
     "nfl": "NO",
-    "proj": 10.74,
+    "proj": 10.75,
     "rank": "WR19",
     "next_proj": 11.2,
     "avg": 12.5,
@@ -3122,7 +3122,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-11T14:17:19Z",
+  "updated": "2026-12-11T14:31:22Z",
   "players": 3046,
   "unmatched": []
  }
