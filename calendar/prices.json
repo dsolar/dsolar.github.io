@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T18:34:42Z",
+ "updated": "2026-12-11T10:56:42Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -336,6 +336,10 @@
     [
      "2026-12-10",
      56
+    ],
+    [
+     "2026-12-11",
+     56
     ]
    ],
    "sg": null,
@@ -580,6 +584,10 @@
     [
      "2026-12-10",
      22
+    ],
+    [
+     "2026-12-11",
+     22
     ]
    ],
    "sg": null,
@@ -590,16 +598,6 @@
    "src": "Ticketmaster",
    "low": 22,
    "first": 22
-  },
-  "sg-18609158": {
-   "history": [],
-   "sg": 18609158,
-   "title": "Taper's Choice (18+)",
-   "date": "2026-12-10",
-   "venue": "The Sinclair - Cambridge",
-   "url": "https://seatgeek.com/taper-s-choice-tickets/cambridge-massachusetts-the-sinclair-cambridge-2026-12-10-8-pm/concert/18609158",
-   "src": null,
-   "low": null
   },
   "sg-18668758": {
    "history": [],
@@ -638,16 +636,6 @@
    "date": "2027-01-17",
    "venue": "The Capitol Theatre",
    "url": "https://www.ticketmaster.com/joe-russos-almost-dead-port-chester-new-york-01-17-2027/event/1D006556C0B735BF",
-   "src": null,
-   "low": null
-  },
-  "sg-18634491": {
-   "history": [],
-   "sg": 18634491,
-   "title": "LCD Soundsystem",
-   "date": "2026-12-10",
-   "venue": "Knockdown Center",
-   "url": "https://seatgeek.com/lcd-soundsystem-tickets/queens-new-york-knockdown-center-2026-12-10-8-pm/concert/18634491",
    "src": null,
    "low": null
   },
@@ -790,6 +778,10 @@
     [
      "2026-12-10",
      44
+    ],
+    [
+     "2026-12-11",
+     44
     ]
    ],
    "sg": null,
@@ -909,6 +901,10 @@
     ],
     [
      "2026-12-10",
+     44
+    ],
+    [
+     "2026-12-11",
      44
     ]
    ],
@@ -1106,6 +1102,10 @@
     [
      "2026-12-10",
      34
+    ],
+    [
+     "2026-12-11",
+     34
     ]
    ],
    "sg": null,
@@ -1144,16 +1144,6 @@
    "date": "2027-04-17",
    "venue": "The Wilbur",
    "url": "https://www.ticketmaster.com/joe-list-boston-massachusetts-04-17-2027/event/01006538259313C0",
-   "src": null,
-   "low": null
-  },
-  "espn-401873109": {
-   "history": [],
-   "sg": 18013968,
-   "title": "Patriots vs Vikings",
-   "date": "2026-12-10",
-   "venue": "Gillette Stadium",
-   "url": "https://www.espn.com/nfl/game/_/gameId/401873109/vikings-patriots",
    "src": null,
    "low": null
   },
@@ -1258,6 +1248,10 @@
     [
      "2026-12-10",
      28
+    ],
+    [
+     "2026-12-11",
+     28
     ]
    ],
    "sg": null,
@@ -1309,6 +1303,10 @@
     ],
     [
      "2026-12-10",
+     43
+    ],
+    [
+     "2026-12-11",
      43
     ]
    ],
@@ -1416,6 +1414,10 @@
     [
      "2026-12-10",
      44
+    ],
+    [
+     "2026-12-11",
+     44
     ]
    ],
    "sg": null,
@@ -1451,6 +1453,10 @@
     ],
     [
      "2026-12-10",
+     44
+    ],
+    [
+     "2026-12-11",
      44
     ]
    ],
@@ -1552,30 +1558,49 @@
    "url": "https://seatgeek.com/guster-tickets/stowe-vermont-apres-only-at-field-guide-lodge-2027-01-30-5-30-pm/concert/19044691",
    "src": null,
    "low": null
+  },
+  "espn-401909098": {
+   "history": [],
+   "sg": 18473213,
+   "title": "Celtics vs Heat",
+   "date": "2026-12-25",
+   "venue": "TD Garden",
+   "url": "https://www.espn.com/nba/game/_/gameId/401909098/heat-celtics",
+   "src": null,
+   "low": null
+  },
+  "tm-k7vGF_9KF-Spe": {
+   "history": [],
+   "sg": 19040134,
+   "title": "Guster",
+   "date": "2027-02-25",
+   "venue": "The Paramount in concert with Northwell",
+   "url": "https://www.ticketmaster.com/guster-huntington-new-york-02-25-2027/event/00006574C8873582",
+   "src": null,
+   "low": null
   }
  },
  "misses": {
-  "tm-rZ7HnEZ1AfuNZ7": "2026-12-08",
-  "tm-rZ7HnEZ1AfuYF0": "2026-12-08",
-  "tm-rZ7HnEZ1Af83j7": "2026-12-08",
-  "tm-rZ7HnEZ1Af83Qf": "2026-12-08",
-  "tm-rZ7HnEZ1Af83j0": "2026-12-08",
-  "tm-rZ7HnEZ1Af83qf": "2026-12-08",
-  "tm-vvG17Z_2wSVFP-": "2026-12-08",
-  "tm-rZ7HnEZ1AfCa-f": "2026-12-08",
-  "tm-rZ7HnEZ1AfCa0f": "2026-12-08",
-  "tm-vvG17Z_CTNmdDP": "2026-12-08",
-  "tm-vv177Z_KGknM09Yr": "2026-12-08",
-  "tm-k7vGF_KBmAa9o": "2026-12-08",
-  "tm-1AdZZ_KGklJMams": "2026-12-08",
-  "tm-vv177Z_pGklqR-Eh": "2026-12-08",
-  "tm-vv1AvZkfSGkdTcSmB": "2026-12-08",
-  "tm-rZ7HnEZ1A4v9FN": "2026-12-08",
-  "tm-rZ7HnEZ1A4vg-d": "2026-12-08",
-  "tm-rZ7HnEZ1A4eZvd": "2026-12-08",
-  "tm-rZ7HnEZ1Af89G0": "2026-12-08",
-  "tm-rZ7HnEZ1A4e3AK": "2026-12-08",
-  "tm-k7vGF_9KF-Spe": "2026-12-08"
+  "tm-rZ7HnEZ1AfuNZ7": "2026-12-11",
+  "tm-rZ7HnEZ1AfuYF0": "2026-12-11",
+  "tm-rZ7HnEZ1Af83j7": "2026-12-11",
+  "tm-rZ7HnEZ1Af83Qf": "2026-12-11",
+  "tm-rZ7HnEZ1Af83j0": "2026-12-11",
+  "tm-rZ7HnEZ1Af83qf": "2026-12-11",
+  "tm-vvG17Z_2wSVFP-": "2026-12-11",
+  "tm-rZ7HnEZ1AfCa-f": "2026-12-11",
+  "tm-rZ7HnEZ1AfCa0f": "2026-12-11",
+  "tm-vvG17Z_CTNmdDP": "2026-12-11",
+  "tm-vv177Z_KGknM09Yr": "2026-12-11",
+  "tm-k7vGF_KBmAa9o": "2026-12-11",
+  "tm-1AdZZ_KGklJMams": "2026-12-11",
+  "tm-vv177Z_pGklqR-Eh": "2026-12-11",
+  "tm-vv1AvZkfSGkdTcSmB": "2026-12-11",
+  "tm-rZ7HnEZ1A4v9FN": "2026-12-11",
+  "tm-rZ7HnEZ1A4vg-d": "2026-12-11",
+  "tm-rZ7HnEZ1A4eZvd": "2026-12-11",
+  "tm-rZ7HnEZ1Af89G0": "2026-12-11",
+  "tm-rZ7HnEZ1A4e3AK": "2026-12-11"
  },
  "drops": []
 }
