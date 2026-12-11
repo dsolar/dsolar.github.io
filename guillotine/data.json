@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-11T03:37:17Z",
+ "updated": "2026-12-11T03:52:23Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -600,7 +600,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 15.82,
-   "points": 11.5,
+   "points": 11.8,
    "scores": [
     111.28,
     66.9,
@@ -637,7 +637,7 @@
      "name": "Justin Jefferson",
      "nfl": "MIN",
      "pos": "WR",
-     "yahoo_actual": 11.5,
+     "yahoo_actual": 11.8,
      "game": "Thu 8:15 pm",
      "opp": "@ NE",
      "season": {
@@ -3119,7 +3119,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-11T03:37:19Z",
+  "updated": "2026-12-11T03:52:27Z",
   "players": 3046,
   "unmatched": []
  }
