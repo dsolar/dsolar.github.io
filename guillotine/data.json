@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-11T00:37:20Z",
+ "updated": "2026-12-11T00:52:22Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -228,7 +228,7 @@
      "proj": 13.26,
      "rank": "WR7",
      "date": "2026-12-13",
-     "next_proj": 16.26
+     "next_proj": 16.23
     },
     {
      "slot": "WR",
@@ -303,7 +303,7 @@
      "proj": 9.53,
      "rank": "TE5",
      "date": "2026-12-13",
-     "next_proj": 10.97,
+     "next_proj": 11.09,
      "in_best": true
     },
     {
@@ -425,7 +425,7 @@
      "proj": 14.05,
      "rank": "WR5",
      "date": "2026-12-13",
-     "next_proj": 16.36,
+     "next_proj": 16.32,
      "in_best": true
     },
     {
@@ -466,7 +466,7 @@
      "proj": 16.23,
      "rank": "RB7",
      "date": "2026-12-13",
-     "next_proj": 17.77
+     "next_proj": 17.83
     },
     {
      "slot": "BN",
@@ -506,7 +506,7 @@
      "proj": 18.13,
      "rank": "QB8",
      "date": "2026-12-13",
-     "next_proj": 23.18
+     "next_proj": 23.14
     },
     {
      "slot": "BN",
@@ -738,7 +738,7 @@
      "proj": 20.43,
      "rank": "QB1",
      "date": "2026-12-13",
-     "next_proj": 22.49,
+     "next_proj": 22.48,
      "in_best": true,
      "assumed_slot": "QB"
     },
@@ -1116,7 +1116,7 @@
      "proj": 17.97,
      "rank": "QB10",
      "date": "2026-12-13",
-     "next_proj": 17.8
+     "next_proj": 17.77
     },
     {
      "slot": "BN",
@@ -3039,7 +3039,7 @@
     "nfl": "CHI",
     "proj": 14.04,
     "rank": "RB11",
-    "next_proj": 13.05,
+    "next_proj": 13.07,
     "avg": 15.2,
     "g": 12,
     "last": 3.5
@@ -3086,7 +3086,7 @@
     "nfl": "CHI",
     "proj": 10.39,
     "rank": "WR23",
-    "next_proj": 11.33,
+    "next_proj": 11.28,
     "avg": 10.5,
     "g": 12,
     "last": 6
@@ -3118,7 +3118,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-11T00:37:23Z",
+  "updated": "2026-12-11T00:52:27Z",
   "players": 3046,
   "unmatched": []
  }
