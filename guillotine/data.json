@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-11T04:07:20Z",
+ "updated": "2026-12-11T04:22:20Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -640,6 +640,7 @@
      "yahoo_actual": 11.8,
      "game": "Thu 8:15 pm",
      "opp": "@ NE",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -670,6 +671,8 @@
      "proj": 15.05,
      "rank": "WR3",
      "date": "2026-12-10",
+     "actual": 11.8,
+     "final": true,
      "next_proj": 15.25,
      "in_best": true
     },
@@ -1235,13 +1238,13 @@
      "next_proj": 12.14
     }
    ],
-   "points_final": 0,
+   "points_final": 11.8,
    "best": 165.1,
    "best_next": 167.8,
    "fill": 150.01,
-   "locked": 0,
-   "locked_proj": 0,
-   "games_final": 0
+   "locked": 11.8,
+   "locked_proj": 15.05,
+   "games_final": 1
   },
   {
    "name": "A Warren Boston",
@@ -3119,7 +3122,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-11T04:07:21Z",
+  "updated": "2026-12-11T04:22:23Z",
   "players": 3046,
   "unmatched": []
  }
