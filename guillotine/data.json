@@ -4,14 +4,14 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-11T11:32:12Z",
+ "updated": "2026-12-11T14:17:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 149.15,
+   "proj": 149.38,
    "scores": [
     95.18,
     94.64,
@@ -228,7 +228,7 @@
      "proj": 13.26,
      "rank": "WR7",
      "date": "2026-12-13",
-     "next_proj": 16.27
+     "next_proj": 16.24
     },
     {
      "slot": "WR",
@@ -425,7 +425,7 @@
      "proj": 14.05,
      "rank": "WR5",
      "date": "2026-12-13",
-     "next_proj": 16.37,
+     "next_proj": 16.33,
      "in_best": true
     },
     {
@@ -506,7 +506,7 @@
      "proj": 18.13,
      "rank": "QB8",
      "date": "2026-12-13",
-     "next_proj": 23.18
+     "next_proj": 23.13
     },
     {
      "slot": "BN",
@@ -590,7 +590,7 @@
    ],
    "points_final": 0,
    "best": 147.3,
-   "best_next": 161.1,
+   "best_next": 161.0,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -951,7 +951,7 @@
      "proj": 17.53,
      "rank": "RB5",
      "date": "2026-12-13",
-     "next_proj": 21.09,
+     "next_proj": 21.19,
      "in_best": true,
      "assumed_slot": "W/R/T"
     },
@@ -1240,7 +1240,7 @@
    ],
    "points_final": 11.8,
    "best": 165.2,
-   "best_next": 167.7,
+   "best_next": 167.8,
    "fill": 150.11,
    "locked": 11.8,
    "locked_proj": 15.05,
@@ -3079,7 +3079,7 @@
     "nfl": "NO",
     "proj": 10.74,
     "rank": "WR19",
-    "next_proj": 11.26,
+    "next_proj": 11.2,
     "avg": 12.5,
     "g": 12,
     "last": 1.4
@@ -3122,7 +3122,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-11T11:32:14Z",
+  "updated": "2026-12-11T14:17:19Z",
   "players": 3046,
   "unmatched": []
  }
