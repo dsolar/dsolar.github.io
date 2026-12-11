@@ -1,5 +1,5 @@
 {
- "built": "2026-12-10",
+ "built": "2026-12-11",
  "sports": {
   "mlb": {
    "registry": 12357,
@@ -190,7 +190,7 @@
   },
   "nfl": {
    "registry": 7385,
-   "shown": 1140,
+   "shown": 1139,
    "found": 1051,
    "missing": [
     "Derek M. Smith",
@@ -252,7 +252,6 @@
     "Mario Edwards",
     "Marques Douglas",
     "Marty Carter",
-    "Matt Lauter",
     "Matt Willig",
     "Michael Bates",
     "Micheal Barrow",
