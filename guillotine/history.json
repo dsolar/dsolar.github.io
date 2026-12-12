@@ -9295,7 +9295,7 @@
        }
       ],
       "bidders": 2,
-      "next_proj": 20.89
+      "next_proj": 20.73
      },
      {
       "n": "DeVonta Smith",
@@ -9303,13 +9303,13 @@
       "nfl": "PHI",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 10.49
+      "next_proj": 10.61
      },
      {
       "n": "Cam Ward",
       "pos": "QB",
       "nfl": "TEN",
-      "next_proj": 18.78
+      "next_proj": 18.69
      },
      {
       "n": "Chris Olave",
@@ -9351,7 +9351,7 @@
       "n": "Sam Darnold",
       "pos": "QB",
       "nfl": "SEA",
-      "next_proj": 16.53
+      "next_proj": 16.59
      },
      {
       "n": "Sam LaPorta",
@@ -9363,7 +9363,7 @@
       "n": "Zach Charbonnet",
       "pos": "RB",
       "nfl": "SEA",
-      "next_proj": 12.8
+      "next_proj": 12.77
      }
     ]
    },
@@ -9601,7 +9601,7 @@
       "pos": "QB",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 17.98,
+      "proj": 18.88,
       "pts": null
      },
      {
