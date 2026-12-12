@@ -9295,7 +9295,7 @@
        }
       ],
       "bidders": 2,
-      "next_proj": 20.92
+      "next_proj": 20.89
      },
      {
       "n": "DeVonta Smith",
@@ -9309,13 +9309,13 @@
       "n": "Cam Ward",
       "pos": "QB",
       "nfl": "TEN",
-      "next_proj": 18.68
+      "next_proj": 18.69
      },
      {
       "n": "Chris Olave",
       "pos": "WR",
       "nfl": "NO",
-      "next_proj": 11.23
+      "next_proj": 11.2
      },
      {
       "n": "D'Andre Swift",
@@ -9345,13 +9345,13 @@
       "n": "Patrick Mahomes",
       "pos": "QB",
       "nfl": "KC",
-      "next_proj": 19.7
+      "next_proj": 19.64
      },
      {
       "n": "Sam Darnold",
       "pos": "QB",
       "nfl": "SEA",
-      "next_proj": 16.53
+      "next_proj": 16.52
      },
      {
       "n": "Sam LaPorta",
@@ -9415,7 +9415,7 @@
       "pos": "RB",
       "nfl": "CAR",
       "slot": "RB",
-      "proj": 17.83,
+      "proj": 17.81,
       "pts": null
      },
      {
@@ -9447,7 +9447,7 @@
       "pos": "WR",
       "nfl": "PHI",
       "slot": "WR",
-      "proj": 12.64,
+      "proj": 12.57,
       "pts": null
      },
      {
@@ -9455,7 +9455,7 @@
       "pos": "TE",
       "nfl": "NYG",
       "slot": "TE",
-      "proj": 9.61,
+      "proj": 9.64,
       "pts": null
      },
      {
@@ -9561,7 +9561,7 @@
       "pos": "WR",
       "nfl": "SEA",
       "slot": "BN",
-      "proj": 18.54,
+      "proj": 18.6,
       "pts": null
      },
      {
@@ -9585,7 +9585,7 @@
       "pos": "QB",
       "nfl": "CIN",
       "slot": "BN",
-      "proj": 19.25,
+      "proj": 19.26,
       "pts": null
      },
      {
@@ -9601,7 +9601,7 @@
       "pos": "QB",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 18.82,
+      "proj": 18.87,
       "pts": null
      },
      {
@@ -9609,7 +9609,7 @@
       "pos": "WR",
       "nfl": "CAR",
       "slot": "BN",
-      "proj": 12.48,
+      "proj": 12.51,
       "pts": null
      },
      {
