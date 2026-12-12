@@ -1,5 +1,5 @@
 {
- "built": "2026-12-11",
+ "built": "2026-12-12",
  "sports": {
   "mlb": {
    "registry": 12357,
@@ -190,8 +190,8 @@
   },
   "nfl": {
    "registry": 7385,
-   "shown": 1139,
-   "found": 1051,
+   "shown": 1129,
+   "found": 1043,
    "missing": [
     "Derek M. Smith",
     "Maceo Beard"
@@ -256,7 +256,6 @@
     "Michael Bates",
     "Micheal Barrow",
     "Mike Caldwell",
-    "Mitch Van Vooren",
     "Neil O'Donnell",
     "Pete Kendall",
     "R.W. McQuarters",
@@ -281,8 +280,7 @@
     "Troy Vincent",
     "Ty Law",
     "Tyrone Poole",
-    "Wayne Gandy",
-    "Zion Washington"
+    "Wayne Gandy"
    ],
    "shared": [
     [
@@ -373,7 +371,7 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović"
+    "Stefan Joksimovic"
    ],
    "noPhoto": [
     "A.J. Williams",
@@ -414,7 +412,6 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
     "Tony Bryant"
    ]
   },
