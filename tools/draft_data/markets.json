@@ -4,6 +4,826 @@
  "events": [
   {
    "league": "nba",
+   "series": "KXNBATOPDRAFT",
+   "event": "KXNBATOPDRAFT-27T10",
+   "title": "Pro Basketball Players Drafted Top 10",
+   "sub": "Top 10 (2027)",
+   "url": "https://kalshi.com/markets/kxnbatopdraft",
+   "outcomes": [
+    {
+     "name": "Tyran Stokes",
+     "price": 94.0,
+     "last": 0.0,
+     "bid": 89.0,
+     "ask": 99.0,
+     "volume": 0
+    },
+    {
+     "name": "Quentin Coleman",
+     "price": 90.0,
+     "last": 0.0,
+     "bid": 85.0,
+     "ask": 95.0,
+     "volume": 0
+    },
+    {
+     "name": "Caleb Holt",
+     "price": 87.0,
+     "last": 0.0,
+     "bid": 82.0,
+     "ask": 92.0,
+     "volume": 0
+    },
+    {
+     "name": "Bruce Branch III",
+     "price": 78.0,
+     "last": 0.0,
+     "bid": 73.0,
+     "ask": 83.0,
+     "volume": 0
+    },
+    {
+     "name": "Stefan Joksimovic",
+     "price": 78.0,
+     "last": 0.0,
+     "bid": 73.0,
+     "ask": 83.0,
+     "volume": 0
+    },
+    {
+     "name": "Jordan Smith Jr.",
+     "price": 72.0,
+     "last": 0.0,
+     "bid": 67.0,
+     "ask": 77.0,
+     "volume": 0
+    },
+    {
+     "name": "Motiejus Krivas",
+     "price": 57.0,
+     "last": 0.0,
+     "bid": 52.0,
+     "ask": 62.0,
+     "volume": 0
+    },
+    {
+     "name": "Ivan Kharchenkov",
+     "price": 53.0,
+     "last": 0.0,
+     "bid": 48.0,
+     "ask": 58.0,
+     "volume": 0
+    },
+    {
+     "name": "Amari Allen",
+     "price": 41.0,
+     "last": 0.0,
+     "bid": 36.0,
+     "ask": 46.0,
+     "volume": 0
+    },
+    {
+     "name": "Thomas Haugh",
+     "price": 40.0,
+     "last": 0.0,
+     "bid": 35.0,
+     "ask": 45.0,
+     "volume": 0
+    },
+    {
+     "name": "Alijah Arenas",
+     "price": 35.0,
+     "last": 0.0,
+     "bid": 30.0,
+     "ask": 40.0,
+     "volume": 0
+    },
+    {
+     "name": "Colben Landrew",
+     "price": 32.0,
+     "last": 0.0,
+     "bid": 27.0,
+     "ask": 37.0,
+     "volume": 0
+    },
+    {
+     "name": "Braylon Mullins",
+     "price": 22.0,
+     "last": 0.0,
+     "bid": 17.0,
+     "ask": 27.0,
+     "volume": 0
+    },
+    {
+     "name": "Patrick Ngongba II",
+     "price": 22.0,
+     "last": 0.0,
+     "bid": 17.0,
+     "ask": 27.0,
+     "volume": 0
+    },
+    {
+     "name": "Jason Crowe Jr.",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Malachi Moreno",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Hugo Yimga-Moukouri",
+     "price": 5.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Obinna Ekezie Jr.",
+     "price": 5.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Anthony Thompson",
+     "price": 5.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Tounde Yessoufou",
+     "price": 4.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 9.0,
+     "volume": 0
+    },
+    {
+     "name": "Billy Richmond",
+     "price": 4.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 9.0,
+     "volume": 0
+    },
+    {
+     "name": "Andrej Stojakovic",
+     "price": 4.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 8.0,
+     "volume": 0
+    },
+    {
+     "name": "Dash Daniels",
+     "price": 4.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 8.0,
+     "volume": 0
+    },
+    {
+     "name": "Adonis Ratliff",
+     "price": 4.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 8.0,
+     "volume": 0
+    },
+    {
+     "name": "Alex Condon",
+     "price": 4.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 8.0,
+     "volume": 0
+    },
+    {
+     "name": "Davis Fogle",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "David Mirkovic",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Dylan Mingo",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Trey McKenney",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Shelton Henderson",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Austin Goosby",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Daniel Jacobsen",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Matas Vokietaitis",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Christian Collins",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Rueben Chinyelu",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Neoklis Avdalas",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Milon Momcilovic",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Maximo Adams",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Michael Ruzic",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Pryce Sandfort",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Jeremy Fears Jr.",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Tim Ibukunoluwa",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Cameron Houindo",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Collin Chandler",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Cheickh Niang",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Hamad Mousa",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Pavle Backo",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Kayden Mingo",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Klark Riethauser",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Dame Sarr",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Marc-Owen Fodzo Dada",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Adam Atamna",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Ian Jackson",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Moustapha Thiam",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Matt Able",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Sebastian Rancik",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "John Blackwell",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Coen Carr",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Mor Massamba Diop",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Tomislav Ivisic",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "nba",
+   "series": "KXNBATOPDRAFT",
+   "event": "KXNBATOPDRAFT-27T5",
+   "title": "Pro Basketball Players Drafted Top 5",
+   "sub": "Top 5 (2027)",
+   "url": "https://kalshi.com/markets/kxnbatopdraft",
+   "outcomes": [
+    {
+     "name": "Tyran Stokes",
+     "price": 90.0,
+     "last": 0.0,
+     "bid": 81.0,
+     "ask": 99.0,
+     "volume": 0
+    },
+    {
+     "name": "Caleb Holt",
+     "price": 72.0,
+     "last": 0.0,
+     "bid": 62.0,
+     "ask": 82.0,
+     "volume": 0
+    },
+    {
+     "name": "Quentin Coleman",
+     "price": 69.0,
+     "last": 0.0,
+     "bid": 59.0,
+     "ask": 79.0,
+     "volume": 0
+    },
+    {
+     "name": "Jordan Smith Jr.",
+     "price": 48.0,
+     "last": 0.0,
+     "bid": 38.0,
+     "ask": 58.0,
+     "volume": 0
+    },
+    {
+     "name": "Bruce Branch III",
+     "price": 36.0,
+     "last": 0.0,
+     "bid": 26.0,
+     "ask": 46.0,
+     "volume": 0
+    },
+    {
+     "name": "Stefan Joksimovic",
+     "price": 35.0,
+     "last": 0.0,
+     "bid": 25.0,
+     "ask": 45.0,
+     "volume": 0
+    },
+    {
+     "name": "Thomas Haugh",
+     "price": 25.0,
+     "last": 0.0,
+     "bid": 15.0,
+     "ask": 35.0,
+     "volume": 0
+    },
+    {
+     "name": "Motiejus Krivas",
+     "price": 18.0,
+     "last": 0.0,
+     "bid": 8.0,
+     "ask": 28.0,
+     "volume": 0
+    },
+    {
+     "name": "Ivan Kharchenkov",
+     "price": 13.0,
+     "last": 0.0,
+     "bid": 3.0,
+     "ask": 23.0,
+     "volume": 0
+    },
+    {
+     "name": "Colben Landrew",
+     "price": 9.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 17.0,
+     "volume": 0
+    },
+    {
+     "name": "Braylon Mullins",
+     "price": 7.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 14.0,
+     "volume": 0
+    },
+    {
+     "name": "Patrick Ngongba II",
+     "price": 7.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 14.0,
+     "volume": 0
+    },
+    {
+     "name": "Alijah Arenas",
+     "price": 7.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 13.0,
+     "volume": 0
+    },
+    {
+     "name": "Amari Allen",
+     "price": 7.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 13.0,
+     "volume": 0
+    },
+    {
+     "name": "Jason Crowe Jr.",
+     "price": 6.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 12.0,
+     "volume": 0
+    },
+    {
+     "name": "Hugo Yimga-Moukouri",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Andrej Stojakovic",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "David Mirkovic",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Malachi Moreno",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Dylan Mingo",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Christian Collins",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Austin Goosby",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Maximo Adams",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Obinna Ekezie Jr.",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Davis Fogle",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Tim Ibukunoluwa",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Daniel Jacobsen",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Cameron Houindo",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Dash Daniels",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Adonis Ratliff",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Matas Vokietaitis",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Collin Chandler",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Cheickh Niang",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Trey McKenney",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Shelton Henderson",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Tounde Yessoufou",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Billy Richmond",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Rueben Chinyelu",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Neoklis Avdalas",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Milon Momcilovic",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "nba",
    "series": "KXWNBATOPDRAFT",
    "event": "KXWNBATOPDRAFT-27T10",
    "title": "Women's Pro Basketball Players Drafted Top 10",
@@ -544,2920 +1364,6 @@
   },
   {
    "league": "nfl",
-   "series": "KXNFLDRAFT1ST",
-   "event": "KXNFLDRAFT1ST-27",
-   "title": "Team to make the 1st Overall Pick in the 2027 Pro Football Draft",
-   "sub": "2027 Pro Football Draft",
-   "url": "https://kalshi.com/markets/kxnfldraft1st",
-   "outcomes": [
-    {
-     "name": "Miami",
-     "price": 50.5,
-     "last": 51.0,
-     "bid": 49.0,
-     "ask": 52.0,
-     "volume": 35110
-    },
-    {
-     "name": "Los Angeles C",
-     "price": 36.0,
-     "last": 35.0,
-     "bid": 33.0,
-     "ask": 39.0,
-     "volume": 12717
-    },
-    {
-     "name": "Tennessee",
-     "price": 4.5,
-     "last": 6.0,
-     "bid": 3.0,
-     "ask": 6.0,
-     "volume": 13356
-    },
-    {
-     "name": "New York J",
-     "price": 4.0,
-     "last": 6.0,
-     "bid": 2.0,
-     "ask": 6.0,
-     "volume": 17441
-    },
-    {
-     "name": "Arizona",
-     "price": 1.5,
-     "last": 2.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 13357
-    },
-    {
-     "name": "Atlanta",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 7235
-    },
-    {
-     "name": "Baltimore",
-     "price": 1.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 3246
-    },
-    {
-     "name": "Carolina",
-     "price": 1.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 6875
-    },
-    {
-     "name": "Cleveland",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 7192
-    },
-    {
-     "name": "Las Vegas",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 3746
-    },
-    {
-     "name": "New Orleans",
-     "price": 1.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 3161
-    },
-    {
-     "name": "Philadelphia",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 4760
-    },
-    {
-     "name": "San Francisco",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 2853
-    },
-    {
-     "name": "Washington",
-     "price": 1.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 3731
-    },
-    {
-     "name": "Buffalo",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 946
-    },
-    {
-     "name": "Chicago",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 14
-    },
-    {
-     "name": "Cincinnati",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 175
-    },
-    {
-     "name": "Dallas",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 3088
-    },
-    {
-     "name": "Denver",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 28
-    },
-    {
-     "name": "Detroit",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 44
-    },
-    {
-     "name": "Green Bay",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 226
-    },
-    {
-     "name": "Houston",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2679
-    },
-    {
-     "name": "Indianapolis",
-     "price": 0.5,
-     "last": 3.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 11202
-    },
-    {
-     "name": "Jacksonville",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 187
-    },
-    {
-     "name": "Kansas City",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 1701
-    },
-    {
-     "name": "Los Angeles R",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2848
-    },
-    {
-     "name": "Minnesota",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 1035
-    },
-    {
-     "name": "New England",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 617
-    },
-    {
-     "name": "New York G",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 5750
-    },
-    {
-     "name": "Pittsburgh",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2489
-    },
-    {
-     "name": "Seattle",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 1742
-    },
-    {
-     "name": "Tampa Bay",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 4456
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFTQB",
-   "event": "KXNFLDRAFTQB-27P1",
-   "title": "Pro Football 1st Quarterback Drafted in 2027",
-   "sub": "1st QB 2027",
-   "url": "https://kalshi.com/markets/kxnfldraftqb",
-   "outcomes": [
-    {
-     "name": "Drew Mestemaker",
-     "price": 65.0,
-     "last": 67.0,
-     "bid": 63.0,
-     "ask": 67.0,
-     "volume": 6142
-    },
-    {
-     "name": "Austin Simmons",
-     "price": 15.5,
-     "last": 15.0,
-     "bid": 15.0,
-     "ask": 16.0,
-     "volume": 9441
-    },
-    {
-     "name": "CJ Carr",
-     "price": 8.5,
-     "last": 9.0,
-     "bid": 8.0,
-     "ask": 9.0,
-     "volume": 3382
-    },
-    {
-     "name": "Darian Mensah",
-     "price": 4.5,
-     "last": 22.0,
-     "bid": 4.0,
-     "ask": 5.0,
-     "volume": 1922
-    },
-    {
-     "name": "Arch Manning",
-     "price": 3.5,
-     "last": 2.0,
-     "bid": 2.0,
-     "ask": 5.0,
-     "volume": 1265
-    },
-    {
-     "name": "LaNorris Sellers",
-     "price": 1.5,
-     "last": 1.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 1602
-    },
-    {
-     "name": "Jayden Maiava",
-     "price": 1.0,
-     "last": 3.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 681
-    },
-    {
-     "name": "Josh Hoover",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trinidad Chambliss",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 1025
-    },
-    {
-     "name": "Dante Moore",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 552
-    },
-    {
-     "name": "Nico Iamaleava",
-     "price": 0.5,
-     "last": 3.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 100
-    },
-    {
-     "name": "Julian Sayin",
-     "price": 0.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 0
-    },
-    {
-     "name": "Drake Lindsey",
-     "price": 0.5,
-     "last": 3.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 925
-    },
-    {
-     "name": "Sam Leavitt",
-     "price": 0.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 0
-    },
-    {
-     "name": "Katin Houser",
-     "price": 0.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 4
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFTQB",
-   "event": "KXNFLDRAFTQB-27P2",
-   "title": "Pro Football 2nd Quarterback Drafted in 2027",
-   "sub": "2nd QB 2027",
-   "url": "https://kalshi.com/markets/kxnfldraftqb",
-   "outcomes": [
-    {
-     "name": "Austin Simmons",
-     "price": 51.5,
-     "last": 34.0,
-     "bid": 28.0,
-     "ask": 75.0,
-     "volume": 1015
-    },
-    {
-     "name": "CJ Carr",
-     "price": 27.0,
-     "last": 29.0,
-     "bid": 22.0,
-     "ask": 32.0,
-     "volume": 587
-    },
-    {
-     "name": "Darian Mensah",
-     "price": 11.0,
-     "last": 15.0,
-     "bid": 8.0,
-     "ask": 14.0,
-     "volume": 2
-    },
-    {
-     "name": "Drew Mestemaker",
-     "price": 10.5,
-     "last": 11.0,
-     "bid": 6.0,
-     "ask": 15.0,
-     "volume": 127
-    },
-    {
-     "name": "Arch Manning",
-     "price": 5.0,
-     "last": 8.0,
-     "bid": 2.0,
-     "ask": 8.0,
-     "volume": 18
-    },
-    {
-     "name": "Trinidad Chambliss",
-     "price": 4.0,
-     "last": 6.0,
-     "bid": 2.0,
-     "ask": 6.0,
-     "volume": 4
-    },
-    {
-     "name": "Dante Moore",
-     "price": 3.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 5
-    },
-    {
-     "name": "Jayden Maiava",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Sam Leavitt",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "LaNorris Sellers",
-     "price": 2.5,
-     "last": 7.0,
-     "bid": 2.0,
-     "ask": 3.0,
-     "volume": 50
-    },
-    {
-     "name": "Nico Iamaleava",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Julian Sayin",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Drake Lindsey",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Josh Hoover",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Katin Houser",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFTQB",
-   "event": "KXNFLDRAFTQB-27P3",
-   "title": "Pro Football 3rd Quarterback Drafted in 2027",
-   "sub": "3rd QB 2027",
-   "url": "https://kalshi.com/markets/kxnfldraftqb",
-   "outcomes": [
-    {
-     "name": "CJ Carr",
-     "price": 26.0,
-     "last": 22.0,
-     "bid": 23.0,
-     "ask": 29.0,
-     "volume": 536
-    },
-    {
-     "name": "Austin Simmons",
-     "price": 19.0,
-     "last": 19.0,
-     "bid": 15.0,
-     "ask": 23.0,
-     "volume": 522
-    },
-    {
-     "name": "Trinidad Chambliss",
-     "price": 12.5,
-     "last": 0.0,
-     "bid": 8.0,
-     "ask": 17.0,
-     "volume": 0
-    },
-    {
-     "name": "Darian Mensah",
-     "price": 10.5,
-     "last": 0.0,
-     "bid": 6.0,
-     "ask": 15.0,
-     "volume": 0
-    },
-    {
-     "name": "Arch Manning",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Dante Moore",
-     "price": 5.5,
-     "last": 10.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 6
-    },
-    {
-     "name": "LaNorris Sellers",
-     "price": 5.0,
-     "last": 9.0,
-     "bid": 2.0,
-     "ask": 8.0,
-     "volume": 53
-    },
-    {
-     "name": "Jayden Maiava",
-     "price": 4.5,
-     "last": 5.0,
-     "bid": 1.0,
-     "ask": 8.0,
-     "volume": 12
-    },
-    {
-     "name": "Drew Mestemaker",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Sam Leavitt",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Nico Iamaleava",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Julian Sayin",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Josh Hoover",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Drake Lindsey",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Katin Houser",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    }
-   ]
-  },
-  {
-   "league": "nba",
-   "series": "KXNBADRAFTPICK",
-   "event": "KXNBADRAFTPICK-27-1",
-   "title": "Pro Basketball #1 Overall Pick",
-   "sub": "1st Pick 2027",
-   "url": "https://kalshi.com/markets/kxnbadraftpick",
-   "outcomes": [
-    {
-     "name": "Tyran Stokes",
-     "price": 73.5,
-     "last": 75.0,
-     "bid": 72.0,
-     "ask": 75.0,
-     "volume": 6312
-    },
-    {
-     "name": "Caleb Holt",
-     "price": 10.5,
-     "last": 15.0,
-     "bid": 6.0,
-     "ask": 15.0,
-     "volume": 1435
-    },
-    {
-     "name": "Jordan Smith Jr.",
-     "price": 5.0,
-     "last": 13.0,
-     "bid": 2.0,
-     "ask": 8.0,
-     "volume": 1827
-    },
-    {
-     "name": "Bruce Branch III",
-     "price": 3.5,
-     "last": 6.0,
-     "bid": 1.0,
-     "ask": 6.0,
-     "volume": 448
-    },
-    {
-     "name": "Patrick Ngongba II",
-     "price": 3.0,
-     "last": 10.0,
-     "bid": 1.0,
-     "ask": 5.0,
-     "volume": 281
-    },
-    {
-     "name": "Colben Landrew",
-     "price": 3.0,
-     "last": 30.0,
-     "bid": 1.0,
-     "ask": 5.0,
-     "volume": 845
-    },
-    {
-     "name": "Thomas Haugh",
-     "price": 3.0,
-     "last": 8.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 300
-    },
-    {
-     "name": "Braylon Mullins",
-     "price": 2.5,
-     "last": 5.0,
-     "bid": 1.0,
-     "ask": 4.0,
-     "volume": 228
-    },
-    {
-     "name": "Motiejus Krivas",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Baba Oladotun",
-     "price": 2.0,
-     "last": 6.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 193
-    },
-    {
-     "name": "Amari Allen",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Dylan Mingo",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Hugo Yimga-Moukouri",
-     "price": 1.5,
-     "last": 4.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 109
-    },
-    {
-     "name": "Cameron Williams",
-     "price": 1.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 1454
-    },
-    {
-     "name": "Brandon McCoy",
-     "price": 1.0,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 81
-    }
-   ]
-  },
-  {
-   "league": "nba",
-   "series": "KXNBADRAFTPICK",
-   "event": "KXNBADRAFTPICK-27P2",
-   "title": "Pro Basketball #2 Overall Pick",
-   "sub": "#2 (2027)",
-   "url": "https://kalshi.com/markets/kxnbadraftpick",
-   "outcomes": [
-    {
-     "name": "Quentin Coleman",
-     "price": 27.0,
-     "last": 0.0,
-     "bid": 17.0,
-     "ask": 37.0,
-     "volume": 0
-    },
-    {
-     "name": "Caleb Holt",
-     "price": 22.0,
-     "last": 0.0,
-     "bid": 12.0,
-     "ask": 32.0,
-     "volume": 0
-    },
-    {
-     "name": "Tyran Stokes",
-     "price": 10.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 19.0,
-     "volume": 0
-    },
-    {
-     "name": "Jordan Smith Jr.",
-     "price": 9.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 18.0,
-     "volume": 0
-    },
-    {
-     "name": "Bruce Branch III",
-     "price": 8.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 15.0,
-     "volume": 0
-    },
-    {
-     "name": "Stefan Joksimovic",
-     "price": 8.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 15.0,
-     "volume": 0
-    },
-    {
-     "name": "Thomas Haugh",
-     "price": 7.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 13.0,
-     "volume": 0
-    },
-    {
-     "name": "Motiejus Krivas",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 12.0,
-     "volume": 0
-    },
-    {
-     "name": "Ivan Kharchenkov",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Colben Landrew",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Alijah Arenas",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Hugo Yimga-Moukouri",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Obinna Ekezie Jr.",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Amari Allen",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Andrej Stojakovic",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Davis Fogle",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Tim Ibukunoluwa",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Daniel Jacobsen",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "David Mirkovic",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Braylon Mullins",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Jason Crowe Jr.",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Malachi Moreno",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Dylan Mingo",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Patrick Ngongba II",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Cameron Houindo",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Dash Daniels",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Adonis Ratliff",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Matas Vokietaitis",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Collin Chandler",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Cheickh Niang",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    }
-   ]
-  },
-  {
-   "league": "nba",
-   "series": "KXNBADRAFTPICK",
-   "event": "KXNBADRAFTPICK-27P3",
-   "title": "Pro Basketball #3 Overall Pick",
-   "sub": "#3 (2027)",
-   "url": "https://kalshi.com/markets/kxnbadraftpick",
-   "outcomes": [
-    {
-     "name": "Caleb Holt",
-     "price": 19.0,
-     "last": 0.0,
-     "bid": 9.0,
-     "ask": 29.0,
-     "volume": 0
-    },
-    {
-     "name": "Quentin Coleman",
-     "price": 18.0,
-     "last": 0.0,
-     "bid": 8.0,
-     "ask": 28.0,
-     "volume": 0
-    },
-    {
-     "name": "Jordan Smith Jr.",
-     "price": 13.0,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 23.0,
-     "volume": 0
-    },
-    {
-     "name": "Stefan Joksimovic",
-     "price": 10.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 20.0,
-     "volume": 0
-    },
-    {
-     "name": "Bruce Branch III",
-     "price": 10.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 19.0,
-     "volume": 0
-    },
-    {
-     "name": "Thomas Haugh",
-     "price": 8.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 15.0,
-     "volume": 0
-    },
-    {
-     "name": "Motiejus Krivas",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 14.0,
-     "volume": 0
-    },
-    {
-     "name": "Tyran Stokes",
-     "price": 7.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 13.0,
-     "volume": 0
-    },
-    {
-     "name": "Ivan Kharchenkov",
-     "price": 7.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 13.0,
-     "volume": 0
-    },
-    {
-     "name": "Colben Landrew",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Alijah Arenas",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Hugo Yimga-Moukouri",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Obinna Ekezie Jr.",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Amari Allen",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Andrej Stojakovic",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Davis Fogle",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Tim Ibukunoluwa",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Daniel Jacobsen",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "David Mirkovic",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Braylon Mullins",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Jason Crowe Jr.",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Malachi Moreno",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Dylan Mingo",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Patrick Ngongba II",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Cameron Houindo",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Dash Daniels",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Adonis Ratliff",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Matas Vokietaitis",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Collin Chandler",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Cheickh Niang",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-2",
-   "title": "Pro Football #2 Overall Pick",
-   "sub": "2nd Pick 2027",
-   "url": "https://kalshi.com/markets/kxnfldraftpick",
-   "outcomes": [
-    {
-     "name": "Jeremiah Smith",
-     "price": 29.0,
-     "last": 30.0,
-     "bid": 28.0,
-     "ask": 30.0,
-     "volume": 1126
-    },
-    {
-     "name": "Drew Mestemaker",
-     "price": 21.5,
-     "last": 24.0,
-     "bid": 19.0,
-     "ask": 24.0,
-     "volume": 544
-    },
-    {
-     "name": "Colin Simmons",
-     "price": 11.0,
-     "last": 14.0,
-     "bid": 8.0,
-     "ask": 14.0,
-     "volume": 478
-    },
-    {
-     "name": "CJ Carr",
-     "price": 7.0,
-     "last": 10.0,
-     "bid": 5.0,
-     "ask": 9.0,
-     "volume": 386
-    },
-    {
-     "name": "Dylan Stewart",
-     "price": 4.0,
-     "last": 7.0,
-     "bid": 2.0,
-     "ask": 6.0,
-     "volume": 50
-    },
-    {
-     "name": "Leonard Moore",
-     "price": 3.5,
-     "last": 4.0,
-     "bid": 2.0,
-     "ask": 5.0,
-     "volume": 1
-    },
-    {
-     "name": "Jordan Seaton",
-     "price": 3.0,
-     "last": 6.0,
-     "bid": 2.0,
-     "ask": 4.0,
-     "volume": 50
-    },
-    {
-     "name": "Austin Simmons",
-     "price": 2.5,
-     "last": 2.0,
-     "bid": 2.0,
-     "ask": 3.0,
-     "volume": 1
-    },
-    {
-     "name": "Darian Mensah",
-     "price": 2.5,
-     "last": 1.0,
-     "bid": 1.0,
-     "ask": 4.0,
-     "volume": 3
-    },
-    {
-     "name": "Arch Manning",
-     "price": 2.0,
-     "last": 7.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 97
-    },
-    {
-     "name": "Charlie Becker",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Zereoue Williams",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trinidad Chambliss",
-     "price": 1.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 1
-    },
-    {
-     "name": "Chris Cole",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Ellis Robinson IV",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Ashton Hampton",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Jadan Baugh",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trevor Goosby",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Xavier Gilliam",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trevor Lauck",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Boubacar Traore",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Nick Marsh",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Kelley Jones",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Kyngstonn Viliamu-Asa",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "KJ Bolden",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Yhonzae Pierre",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Jackson Harris",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Kade Pieper",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "LaNorris Sellers",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Greg Johnson",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "KJ Duff",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Dante Moore",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Brendan Sorsby",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Aidan Chiles",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-3",
-   "title": "Pro Football #3 Overall Pick",
-   "sub": "3rd Pick 2027",
-   "url": "https://kalshi.com/markets/kxnfldraftpick",
-   "outcomes": [
-    {
-     "name": "Colin Simmons",
-     "price": 18.5,
-     "last": 20.0,
-     "bid": 17.0,
-     "ask": 20.0,
-     "volume": 997
-    },
-    {
-     "name": "CJ Carr",
-     "price": 11.0,
-     "last": 14.0,
-     "bid": 8.0,
-     "ask": 14.0,
-     "volume": 658
-    },
-    {
-     "name": "Jeremiah Smith",
-     "price": 10.5,
-     "last": 12.0,
-     "bid": 10.0,
-     "ask": 11.0,
-     "volume": 492
-    },
-    {
-     "name": "Drew Mestemaker",
-     "price": 10.5,
-     "last": 11.0,
-     "bid": 10.0,
-     "ask": 11.0,
-     "volume": 418
-    },
-    {
-     "name": "Leonard Moore",
-     "price": 8.0,
-     "last": 11.0,
-     "bid": 6.0,
-     "ask": 10.0,
-     "volume": 172
-    },
-    {
-     "name": "Austin Simmons",
-     "price": 6.0,
-     "last": 8.0,
-     "bid": 4.0,
-     "ask": 8.0,
-     "volume": 205
-    },
-    {
-     "name": "Dylan Stewart",
-     "price": 5.0,
-     "last": 1.0,
-     "bid": 2.0,
-     "ask": 8.0,
-     "volume": 99
-    },
-    {
-     "name": "Darian Mensah",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "Jordan Seaton",
-     "price": 2.5,
-     "last": 6.0,
-     "bid": 1.0,
-     "ask": 4.0,
-     "volume": 50
-    },
-    {
-     "name": "Charlie Becker",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Zereoue Williams",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Xavier Gilliam",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Chris Cole",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Ellis Robinson IV",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Ashton Hampton",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Jadan Baugh",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trevor Goosby",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trevor Lauck",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Boubacar Traore",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Nick Marsh",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Arch Manning",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Kelley Jones",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Kyngstonn Viliamu-Asa",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "KJ Bolden",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Yhonzae Pierre",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trinidad Chambliss",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Jackson Harris",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Kade Pieper",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "LaNorris Sellers",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Greg Johnson",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "KJ Duff",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Dante Moore",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Brendan Sorsby",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Aidan Chiles",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-4",
-   "title": "Pro Football #4 Overall Pick",
-   "sub": "4th Pick 2027",
-   "url": "https://kalshi.com/markets/kxnfldraftpick",
-   "outcomes": [
-    {
-     "name": "Colin Simmons",
-     "price": 10.0,
-     "last": 11.0,
-     "bid": 9.0,
-     "ask": 11.0,
-     "volume": 169
-    },
-    {
-     "name": "Leonard Moore",
-     "price": 8.5,
-     "last": 8.0,
-     "bid": 7.0,
-     "ask": 10.0,
-     "volume": 2
-    },
-    {
-     "name": "Dylan Stewart",
-     "price": 6.5,
-     "last": 10.0,
-     "bid": 4.0,
-     "ask": 9.0,
-     "volume": 158
-    },
-    {
-     "name": "Darian Mensah",
-     "price": 5.0,
-     "last": 5.0,
-     "bid": 4.0,
-     "ask": 6.0,
-     "volume": 2
-    },
-    {
-     "name": "Drew Mestemaker",
-     "price": 4.5,
-     "last": 3.0,
-     "bid": 2.0,
-     "ask": 7.0,
-     "volume": 1
-    },
-    {
-     "name": "Charlie Becker",
-     "price": 4.0,
-     "last": 4.0,
-     "bid": 3.0,
-     "ask": 5.0,
-     "volume": 4
-    },
-    {
-     "name": "CJ Carr",
-     "price": 4.0,
-     "last": 11.0,
-     "bid": 3.0,
-     "ask": 5.0,
-     "volume": 163
-    },
-    {
-     "name": "Austin Simmons",
-     "price": 3.5,
-     "last": 3.0,
-     "bid": 3.0,
-     "ask": 4.0,
-     "volume": 2
-    },
-    {
-     "name": "Jordan Seaton",
-     "price": 3.0,
-     "last": 7.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 50
-    },
-    {
-     "name": "Zereoue Williams",
-     "price": 2.0,
-     "last": 4.0,
-     "bid": 1.0,
-     "ask": 3.0,
-     "volume": 50
-    },
-    {
-     "name": "Chris Cole",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "LaNorris Sellers",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Jeremiah Smith",
-     "price": 1.0,
-     "last": 8.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 1
-    },
-    {
-     "name": "Ellis Robinson IV",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Ashton Hampton",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Jadan Baugh",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trevor Goosby",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Xavier Gilliam",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trevor Lauck",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Boubacar Traore",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Nick Marsh",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Arch Manning",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Kelley Jones",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Kyngstonn Viliamu-Asa",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "KJ Bolden",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Yhonzae Pierre",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trinidad Chambliss",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Jackson Harris",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Kade Pieper",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Greg Johnson",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "KJ Duff",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Dante Moore",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Brendan Sorsby",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Aidan Chiles",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-5",
-   "title": "Pro Football #5 Overall Pick",
-   "sub": "5th Pick 2027",
-   "url": "https://kalshi.com/markets/kxnfldraftpick",
-   "outcomes": [
-    {
-     "name": "Leonard Moore",
-     "price": 10.0,
-     "last": 7.0,
-     "bid": 6.0,
-     "ask": 14.0,
-     "volume": 242
-    },
-    {
-     "name": "CJ Carr",
-     "price": 7.5,
-     "last": 10.0,
-     "bid": 5.0,
-     "ask": 10.0,
-     "volume": 295
-    },
-    {
-     "name": "Colin Simmons",
-     "price": 7.0,
-     "last": 8.0,
-     "bid": 6.0,
-     "ask": 8.0,
-     "volume": 244
-    },
-    {
-     "name": "Dylan Stewart",
-     "price": 6.5,
-     "last": 7.0,
-     "bid": 4.0,
-     "ask": 9.0,
-     "volume": 244
-    },
-    {
-     "name": "Austin Simmons",
-     "price": 5.5,
-     "last": 6.0,
-     "bid": 4.0,
-     "ask": 7.0,
-     "volume": 110
-    },
-    {
-     "name": "Charlie Becker",
-     "price": 5.0,
-     "last": 6.0,
-     "bid": 3.0,
-     "ask": 7.0,
-     "volume": 4
-    },
-    {
-     "name": "Jordan Seaton",
-     "price": 4.5,
-     "last": 8.0,
-     "bid": 2.0,
-     "ask": 7.0,
-     "volume": 18
-    },
-    {
-     "name": "Darian Mensah",
-     "price": 4.0,
-     "last": 4.0,
-     "bid": 3.0,
-     "ask": 5.0,
-     "volume": 2
-    },
-    {
-     "name": "Drew Mestemaker",
-     "price": 3.5,
-     "last": 3.0,
-     "bid": 3.0,
-     "ask": 4.0,
-     "volume": 2
-    },
-    {
-     "name": "Chris Cole",
-     "price": 3.5,
-     "last": 4.0,
-     "bid": 2.0,
-     "ask": 5.0,
-     "volume": 56
-    },
-    {
-     "name": "Zereoue Williams",
-     "price": 2.5,
-     "last": 1.0,
-     "bid": 1.0,
-     "ask": 4.0,
-     "volume": 66
-    },
-    {
-     "name": "Jeremiah Smith",
-     "price": 1.5,
-     "last": 3.0,
-     "bid": 0.0,
-     "ask": 3.0,
-     "volume": 0
-    },
-    {
-     "name": "Xavier Gilliam",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trevor Lauck",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "LaNorris Sellers",
-     "price": 1.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Ellis Robinson IV",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Ashton Hampton",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Jadan Baugh",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trevor Goosby",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Boubacar Traore",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Nick Marsh",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Arch Manning",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Kelley Jones",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Kyngstonn Viliamu-Asa",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "KJ Bolden",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Yhonzae Pierre",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Trinidad Chambliss",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Jackson Harris",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Kade Pieper",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Greg Johnson",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "KJ Duff",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Dante Moore",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Brendan Sorsby",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    },
-    {
-     "name": "Aidan Chiles",
-     "price": 1.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 0
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-1",
-   "title": "Pro Football #1 Overall Pick in 2027",
-   "sub": "1st Pick 2027",
-   "url": "https://kalshi.com/markets/kxnfldraftpick",
-   "outcomes": [
-    {
-     "name": "Drew Mestemaker",
-     "price": 45.5,
-     "last": 44.0,
-     "bid": 45.0,
-     "ask": 46.0,
-     "volume": 107490
-    },
-    {
-     "name": "Jeremiah Smith",
-     "price": 35.5,
-     "last": 36.0,
-     "bid": 35.0,
-     "ask": 36.0,
-     "volume": 133389
-    },
-    {
-     "name": "CJ Carr",
-     "price": 9.5,
-     "last": 10.0,
-     "bid": 9.0,
-     "ask": 10.0,
-     "volume": 58426
-    },
-    {
-     "name": "Austin Simmons",
-     "price": 4.5,
-     "last": 5.0,
-     "bid": 4.0,
-     "ask": 5.0,
-     "volume": 27863
-    },
-    {
-     "name": "Arch Manning",
-     "price": 3.5,
-     "last": 3.0,
-     "bid": 3.0,
-     "ask": 4.0,
-     "volume": 192173
-    },
-    {
-     "name": "Darian Mensah",
-     "price": 2.0,
-     "last": 2.0,
-     "bid": 1.0,
-     "ask": 3.0,
-     "volume": 58984
-    },
-    {
-     "name": "Dante Moore",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 48942
-    },
-    {
-     "name": "DJ Lagway",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2865
-    },
-    {
-     "name": "Julian Sayin",
-     "price": 0.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 24884
-    },
-    {
-     "name": "Jordan Seaton",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2794
-    },
-    {
-     "name": "Leonard Moore",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 5316
-    },
-    {
-     "name": "LaNorris Sellers",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 32078
-    },
-    {
-     "name": "Trinidad Chambliss",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 57029
-    },
-    {
-     "name": "Cam Coleman",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 3403
-    },
-    {
-     "name": "Dylan Stewart",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 22445
-    },
-    {
-     "name": "Quincy Rhodes Jr.",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2463
-    },
-    {
-     "name": "Ryan Williams",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2879
-    },
-    {
-     "name": "John Mateer",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 10110
-    },
-    {
-     "name": "Nico Iamaleava",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 7634
-    },
-    {
-     "name": "Jayden Maiava",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 15519
-    },
-    {
-     "name": "Sam Leavitt",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 14613
-    },
-    {
-     "name": "Lincoln Kienholz",
-     "price": 0.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 701
-    }
-   ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFTTOP",
-   "event": "KXNFLDRAFTTOP-27-5",
-   "title": "Pro Football Players Drafted Top 5",
-   "sub": "Top 5 2027",
-   "url": "https://kalshi.com/markets/kxnfldrafttop",
-   "outcomes": [
-    {
-     "name": "Jeremiah Smith",
-     "price": 89.0,
-     "last": 90.0,
-     "bid": 86.0,
-     "ask": 92.0,
-     "volume": 4122
-    },
-    {
-     "name": "Drew Mestemaker",
-     "price": 85.0,
-     "last": 85.0,
-     "bid": 82.0,
-     "ask": 88.0,
-     "volume": 1242
-    },
-    {
-     "name": "Colin Simmons",
-     "price": 69.5,
-     "last": 70.0,
-     "bid": 65.0,
-     "ask": 74.0,
-     "volume": 400
-    },
-    {
-     "name": "Leonard Moore",
-     "price": 54.0,
-     "last": 53.0,
-     "bid": 50.0,
-     "ask": 58.0,
-     "volume": 364
-    },
-    {
-     "name": "Austin Simmons",
-     "price": 38.0,
-     "last": 37.0,
-     "bid": 36.0,
-     "ask": 40.0,
-     "volume": 915
-    },
-    {
-     "name": "CJ Carr",
-     "price": 32.0,
-     "last": 36.0,
-     "bid": 27.0,
-     "ask": 37.0,
-     "volume": 372
-    },
-    {
-     "name": "Dylan Stewart",
-     "price": 26.0,
-     "last": 28.0,
-     "bid": 21.0,
-     "ask": 31.0,
-     "volume": 281
-    },
-    {
-     "name": "Charlie Becker",
-     "price": 20.0,
-     "last": 17.0,
-     "bid": 15.0,
-     "ask": 25.0,
-     "volume": 119
-    },
-    {
-     "name": "Darian Mensah",
-     "price": 16.0,
-     "last": 13.0,
-     "bid": 12.0,
-     "ask": 20.0,
-     "volume": 822
-    },
-    {
-     "name": "Jordan Seaton",
-     "price": 10.0,
-     "last": 11.0,
-     "bid": 6.0,
-     "ask": 14.0,
-     "volume": 41
-    },
-    {
-     "name": "Ashton Hampton",
-     "price": 10.0,
-     "last": 0.0,
-     "bid": 5.0,
-     "ask": 15.0,
-     "volume": 0
-    },
-    {
-     "name": "Chris Cole",
-     "price": 9.5,
-     "last": 13.0,
-     "bid": 5.0,
-     "ask": 14.0,
-     "volume": 51
-    },
-    {
-     "name": "Arch Manning",
-     "price": 9.0,
-     "last": 9.0,
-     "bid": 8.0,
-     "ask": 10.0,
-     "volume": 15504
-    },
-    {
-     "name": "Trinidad Chambliss",
-     "price": 8.0,
-     "last": 1.0,
-     "bid": 3.0,
-     "ask": 13.0,
-     "volume": 746
-    },
-    {
-     "name": "Trevor Lauck",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "Xavier Gilliam",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "LaNorris Sellers",
-     "price": 4.5,
-     "last": 6.0,
-     "bid": 3.0,
-     "ask": 6.0,
-     "volume": 239
-    },
-    {
-     "name": "Dante Moore",
-     "price": 4.0,
-     "last": 11.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 433
-    },
-    {
-     "name": "Boubacar Traore",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Ellis Robinson IV",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Zereoue Williams",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Jackson Harris",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Nick Marsh",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Trevor Goosby",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "DJ Lagway",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Julian Sayin",
-     "price": 2.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 95
-    },
-    {
-     "name": "Cam Coleman",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Quincy Rhodes Jr.",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Ryan Williams",
-     "price": 2.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 103
-    },
-    {
-     "name": "John Mateer",
-     "price": 2.5,
-     "last": 7.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 929
-    },
-    {
-     "name": "Nico Iamaleava",
-     "price": 2.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 104
-    },
-    {
-     "name": "Jayden Maiava",
-     "price": 2.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 214
-    },
-    {
-     "name": "Greg Johnson",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Jadan Baugh",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Kade Pieper",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Kelley Jones",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "KJ Bolden",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "KJ Duff",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    }
-   ]
-  },
-  {
-   "league": "nfl",
    "series": "KXNFLDRAFTSELECT",
    "event": "KXNFLDRAFTSELECT-27P10",
    "title": "Team to Make the 10th Overall Pick in the 2027 Pro Football Draft",
@@ -3481,15 +1387,15 @@
      "volume": 0
     },
     {
-     "name": "Arizona",
-     "price": 7.0,
+     "name": "Philadelphia",
+     "price": 8.0,
      "last": 0.0,
-     "bid": 4.0,
-     "ask": 10.0,
+     "bid": 5.0,
+     "ask": 11.0,
      "volume": 0
     },
     {
-     "name": "Philadelphia",
+     "name": "Arizona",
      "price": 7.0,
      "last": 0.0,
      "bid": 4.0,
@@ -3506,14 +1412,6 @@
     },
     {
      "name": "Atlanta",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "New Orleans",
      "price": 6.0,
      "last": 0.0,
      "bid": 3.0,
@@ -3538,6 +1436,14 @@
     },
     {
      "name": "Las Vegas",
+     "price": 5.0,
+     "last": 0.0,
+     "bid": 2.0,
+     "ask": 8.0,
+     "volume": 0
+    },
+    {
+     "name": "New Orleans",
      "price": 5.0,
      "last": 0.0,
      "bid": 2.0,
@@ -3570,14 +1476,6 @@
     },
     {
      "name": "New England",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
-     "name": "New York G",
      "price": 2.0,
      "last": 0.0,
      "bid": 0.0,
@@ -3705,6 +1603,14 @@
      "volume": 0
     },
     {
+     "name": "New York G",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
      "name": "Pittsburgh",
      "price": 1.5,
      "last": 0.0,
@@ -3740,10 +1646,10 @@
     },
     {
      "name": "Baltimore",
-     "price": 9.0,
+     "price": 8.0,
      "last": 0.0,
-     "bid": 6.0,
-     "ask": 12.0,
+     "bid": 5.0,
+     "ask": 11.0,
      "volume": 0
     },
     {
@@ -4264,10 +2170,10 @@
    "outcomes": [
     {
      "name": "New York J",
-     "price": 12.5,
+     "price": 11.5,
      "last": 0.0,
-     "bid": 9.0,
-     "ask": 16.0,
+     "bid": 8.0,
+     "ask": 15.0,
      "volume": 0
     },
     {
@@ -4304,10 +2210,10 @@
     },
     {
      "name": "Baltimore",
-     "price": 5.5,
+     "price": 6.5,
      "last": 0.0,
-     "bid": 2.0,
-     "ask": 9.0,
+     "bid": 3.0,
+     "ask": 10.0,
      "volume": 0
     },
     {
@@ -4529,7 +2435,7 @@
    "url": "https://kalshi.com/markets/kxnfldraftselect",
    "outcomes": [
     {
-     "name": "Las Vegas",
+     "name": "Houston",
      "price": 11.5,
      "last": 0.0,
      "bid": 8.0,
@@ -4537,11 +2443,11 @@
      "volume": 0
     },
     {
-     "name": "Houston",
-     "price": 10.5,
+     "name": "Las Vegas",
+     "price": 11.5,
      "last": 0.0,
-     "bid": 7.0,
-     "ask": 14.0,
+     "bid": 8.0,
+     "ask": 15.0,
      "volume": 0
     },
     {
@@ -4883,6 +2789,14 @@
      "volume": 0
     },
     {
+     "name": "Philadelphia",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
      "name": "Pittsburgh",
      "price": 2.5,
      "last": 0.0,
@@ -5003,14 +2917,6 @@
      "volume": 0
     },
     {
-     "name": "Philadelphia",
-     "price": 2.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 4.0,
-     "volume": 0
-    },
-    {
      "name": "San Francisco",
      "price": 2.0,
      "last": 0.0,
@@ -5093,7 +2999,7 @@
      "volume": 0
     },
     {
-     "name": "Washington",
+     "name": "Las Vegas",
      "price": 6.0,
      "last": 0.0,
      "bid": 3.0,
@@ -5101,11 +3007,11 @@
      "volume": 0
     },
     {
-     "name": "Las Vegas",
-     "price": 5.0,
+     "name": "Washington",
+     "price": 6.0,
      "last": 0.0,
-     "bid": 2.0,
-     "ask": 8.0,
+     "bid": 3.0,
+     "ask": 9.0,
      "volume": 0
     },
     {
@@ -5117,14 +3023,6 @@
      "volume": 0
     },
     {
-     "name": "New York G",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
      "name": "New York J",
      "price": 3.5,
      "last": 0.0,
@@ -5133,11 +3031,19 @@
      "volume": 0
     },
     {
-     "name": "Seattle",
-     "price": 3.5,
+     "name": "New York G",
+     "price": 3.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 7.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Seattle",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
      "volume": 0
     },
     {
@@ -5359,14 +3265,6 @@
      "volume": 0
     },
     {
-     "name": "Houston",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
      "name": "Detroit",
      "price": 3.0,
      "last": 0.0,
@@ -5375,7 +3273,7 @@
      "volume": 0
     },
     {
-     "name": "New York G",
+     "name": "Houston",
      "price": 3.0,
      "last": 0.0,
      "bid": 0.0,
@@ -5408,6 +3306,14 @@
     },
     {
      "name": "Las Vegas",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "New York G",
      "price": 2.5,
      "last": 0.0,
      "bid": 0.0,
@@ -6126,11 +4032,11 @@
    "outcomes": [
     {
      "name": "Miami",
-     "price": 27.0,
-     "last": 23.0,
+     "price": 27.5,
+     "last": 31.0,
      "bid": 24.0,
-     "ask": 30.0,
-     "volume": 1
+     "ask": 31.0,
+     "volume": 52
     },
     {
      "name": "Los Angeles C",
@@ -6424,10 +4330,10 @@
     },
     {
      "name": "Carolina",
-     "price": 8.5,
+     "price": 7.5,
      "last": 0.0,
-     "bid": 5.0,
-     "ask": 12.0,
+     "bid": 4.0,
+     "ask": 11.0,
      "volume": 0
     },
     {
@@ -6658,10 +4564,10 @@
    "outcomes": [
     {
      "name": "Pittsburgh",
-     "price": 12.0,
+     "price": 11.0,
      "last": 0.0,
-     "bid": 9.0,
-     "ask": 15.0,
+     "bid": 8.0,
+     "ask": 14.0,
      "volume": 0
     },
     {
@@ -6706,10 +4612,10 @@
     },
     {
      "name": "New England",
-     "price": 6.0,
+     "price": 5.0,
      "last": 0.0,
-     "bid": 3.0,
-     "ask": 9.0,
+     "bid": 2.0,
+     "ask": 8.0,
      "volume": 0
     },
     {
@@ -7205,15 +5111,15 @@
      "volume": 0
     },
     {
-     "name": "Minnesota",
-     "price": 9.0,
+     "name": "Kansas City",
+     "price": 8.0,
      "last": 0.0,
-     "bid": 6.0,
-     "ask": 12.0,
+     "bid": 5.0,
+     "ask": 11.0,
      "volume": 0
     },
     {
-     "name": "Kansas City",
+     "name": "Minnesota",
      "price": 8.0,
      "last": 0.0,
      "bid": 5.0,
@@ -7464,10 +5370,10 @@
     },
     {
      "name": "Minnesota",
-     "price": 15.5,
+     "price": 16.5,
      "last": 0.0,
-     "bid": 12.0,
-     "ask": 19.0,
+     "bid": 13.0,
+     "ask": 20.0,
      "volume": 0
     },
     {
@@ -7503,14 +5409,6 @@
      "volume": 0
     },
     {
-     "name": "Cincinnati",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
      "name": "Cleveland",
      "price": 3.5,
      "last": 0.0,
@@ -7532,6 +5430,14 @@
      "last": 0.0,
      "bid": 0.0,
      "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Cincinnati",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
      "volume": 0
     },
     {
@@ -8035,7 +5941,7 @@
      "volume": 0
     },
     {
-     "name": "Pittsburgh",
+     "name": "New York G",
      "price": 5.0,
      "last": 0.0,
      "bid": 2.0,
@@ -8043,11 +5949,11 @@
      "volume": 0
     },
     {
-     "name": "New York G",
-     "price": 4.5,
+     "name": "Pittsburgh",
+     "price": 5.0,
      "last": 0.0,
      "bid": 2.0,
-     "ask": 7.0,
+     "ask": 8.0,
      "volume": 0
     },
     {
@@ -8083,6 +5989,14 @@
      "volume": 0
     },
     {
+     "name": "Chicago",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
      "name": "Dallas",
      "price": 3.0,
      "last": 0.0,
@@ -8091,19 +6005,11 @@
      "volume": 0
     },
     {
-     "name": "Chicago",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
      "name": "New England",
-     "price": 2.5,
+     "price": 3.0,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 5.0,
+     "ask": 6.0,
      "volume": 0
     },
     {
@@ -8269,14 +6175,6 @@
      "volume": 0
     },
     {
-     "name": "Minnesota",
-     "price": 8.0,
-     "last": 0.0,
-     "bid": 5.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
      "name": "Detroit",
      "price": 7.0,
      "last": 0.0,
@@ -8286,6 +6184,14 @@
     },
     {
      "name": "Kansas City",
+     "price": 7.0,
+     "last": 0.0,
+     "bid": 4.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Minnesota",
      "price": 7.0,
      "last": 0.0,
      "bid": 4.0,
@@ -9052,11 +6958,11 @@
    "outcomes": [
     {
      "name": "Tennessee",
-     "price": 24.0,
-     "last": 15.0,
+     "price": 24.5,
+     "last": 27.0,
      "bid": 21.0,
-     "ask": 27.0,
-     "volume": 7
+     "ask": 28.0,
+     "volume": 77
     },
     {
      "name": "Los Angeles C",
@@ -9334,10 +7240,10 @@
     },
     {
      "name": "Buffalo",
-     "price": 9.0,
+     "price": 10.0,
      "last": 0.0,
-     "bid": 6.0,
-     "ask": 12.0,
+     "bid": 7.0,
+     "ask": 13.0,
      "volume": 0
     },
     {
@@ -9858,10 +7764,10 @@
     },
     {
      "name": "Buffalo",
-     "price": 10.0,
+     "price": 9.0,
      "last": 6.0,
-     "bid": 7.0,
-     "ask": 13.0,
+     "bid": 6.0,
+     "ask": 12.0,
      "volume": 154
     },
     {
@@ -9897,6 +7803,14 @@
      "volume": 0
     },
     {
+     "name": "Cleveland",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
      "name": "Denver",
      "price": 3.5,
      "last": 0.0,
@@ -9911,14 +7825,6 @@
      "bid": 0.0,
      "ask": 7.0,
      "volume": 104
-    },
-    {
-     "name": "Cleveland",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
     },
     {
      "name": "Detroit",
@@ -9946,14 +7852,6 @@
     },
     {
      "name": "Dallas",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "New York G",
      "price": 2.5,
      "last": 0.0,
      "bid": 0.0,
@@ -10034,6 +7932,14 @@
     },
     {
      "name": "New Orleans",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "New York G",
      "price": 2.0,
      "last": 0.0,
      "bid": 0.0,
@@ -10446,10 +8352,10 @@
     },
     {
      "name": "Los Angeles C",
-     "price": 3.0,
+     "price": 2.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 6.0,
+     "ask": 5.0,
      "volume": 0
     },
     {
@@ -11203,7 +9109,7 @@
      "volume": 0
     },
     {
-     "name": "Atlanta",
+     "name": "Philadelphia",
      "price": 9.0,
      "last": 0.0,
      "bid": 6.0,
@@ -11211,11 +9117,11 @@
      "volume": 0
     },
     {
-     "name": "Philadelphia",
-     "price": 9.0,
+     "name": "Atlanta",
+     "price": 8.0,
      "last": 0.0,
-     "bid": 6.0,
-     "ask": 12.0,
+     "bid": 5.0,
+     "ask": 11.0,
      "volume": 0
     },
     {
@@ -11235,15 +9141,15 @@
      "volume": 0
     },
     {
-     "name": "Houston",
-     "price": 3.0,
+     "name": "Las Vegas",
+     "price": 3.5,
      "last": 0.0,
      "bid": 0.0,
-     "ask": 6.0,
+     "ask": 7.0,
      "volume": 0
     },
     {
-     "name": "Las Vegas",
+     "name": "Houston",
      "price": 3.0,
      "last": 0.0,
      "bid": 0.0,
@@ -11502,10 +9408,10 @@
     },
     {
      "name": "Las Vegas",
-     "price": 5.5,
+     "price": 6.0,
      "last": 12.0,
      "bid": 3.0,
-     "ask": 8.0,
+     "ask": 9.0,
      "volume": 79
     },
     {
@@ -12333,6 +10239,2920 @@
    ]
   },
   {
+   "league": "nba",
+   "series": "KXNBADRAFTPICK",
+   "event": "KXNBADRAFTPICK-27-1",
+   "title": "Pro Basketball #1 Overall Pick",
+   "sub": "1st Pick 2027",
+   "url": "https://kalshi.com/markets/kxnbadraftpick",
+   "outcomes": [
+    {
+     "name": "Tyran Stokes",
+     "price": 73.5,
+     "last": 75.0,
+     "bid": 72.0,
+     "ask": 75.0,
+     "volume": 6312
+    },
+    {
+     "name": "Caleb Holt",
+     "price": 10.5,
+     "last": 15.0,
+     "bid": 6.0,
+     "ask": 15.0,
+     "volume": 1435
+    },
+    {
+     "name": "Jordan Smith Jr.",
+     "price": 5.0,
+     "last": 13.0,
+     "bid": 2.0,
+     "ask": 8.0,
+     "volume": 1827
+    },
+    {
+     "name": "Bruce Branch III",
+     "price": 3.5,
+     "last": 6.0,
+     "bid": 1.0,
+     "ask": 6.0,
+     "volume": 448
+    },
+    {
+     "name": "Patrick Ngongba II",
+     "price": 3.0,
+     "last": 10.0,
+     "bid": 1.0,
+     "ask": 5.0,
+     "volume": 281
+    },
+    {
+     "name": "Colben Landrew",
+     "price": 3.0,
+     "last": 30.0,
+     "bid": 1.0,
+     "ask": 5.0,
+     "volume": 845
+    },
+    {
+     "name": "Thomas Haugh",
+     "price": 3.0,
+     "last": 8.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 300
+    },
+    {
+     "name": "Braylon Mullins",
+     "price": 2.5,
+     "last": 5.0,
+     "bid": 1.0,
+     "ask": 4.0,
+     "volume": 228
+    },
+    {
+     "name": "Motiejus Krivas",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Baba Oladotun",
+     "price": 2.0,
+     "last": 6.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 193
+    },
+    {
+     "name": "Amari Allen",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Dylan Mingo",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Hugo Yimga-Moukouri",
+     "price": 1.5,
+     "last": 4.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 109
+    },
+    {
+     "name": "Cameron Williams",
+     "price": 1.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 1454
+    },
+    {
+     "name": "Brandon McCoy",
+     "price": 1.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 81
+    }
+   ]
+  },
+  {
+   "league": "nba",
+   "series": "KXNBADRAFTPICK",
+   "event": "KXNBADRAFTPICK-27P2",
+   "title": "Pro Basketball #2 Overall Pick",
+   "sub": "#2 (2027)",
+   "url": "https://kalshi.com/markets/kxnbadraftpick",
+   "outcomes": [
+    {
+     "name": "Quentin Coleman",
+     "price": 27.0,
+     "last": 0.0,
+     "bid": 17.0,
+     "ask": 37.0,
+     "volume": 0
+    },
+    {
+     "name": "Caleb Holt",
+     "price": 22.0,
+     "last": 0.0,
+     "bid": 12.0,
+     "ask": 32.0,
+     "volume": 0
+    },
+    {
+     "name": "Tyran Stokes",
+     "price": 10.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 19.0,
+     "volume": 0
+    },
+    {
+     "name": "Jordan Smith Jr.",
+     "price": 9.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 18.0,
+     "volume": 0
+    },
+    {
+     "name": "Bruce Branch III",
+     "price": 8.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 15.0,
+     "volume": 0
+    },
+    {
+     "name": "Stefan Joksimovic",
+     "price": 8.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 15.0,
+     "volume": 0
+    },
+    {
+     "name": "Thomas Haugh",
+     "price": 7.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 13.0,
+     "volume": 0
+    },
+    {
+     "name": "Motiejus Krivas",
+     "price": 6.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 12.0,
+     "volume": 0
+    },
+    {
+     "name": "Ivan Kharchenkov",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Colben Landrew",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Alijah Arenas",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Hugo Yimga-Moukouri",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Obinna Ekezie Jr.",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Amari Allen",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Andrej Stojakovic",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Davis Fogle",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Tim Ibukunoluwa",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Daniel Jacobsen",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "David Mirkovic",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Braylon Mullins",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Jason Crowe Jr.",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Malachi Moreno",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Dylan Mingo",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Patrick Ngongba II",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Cameron Houindo",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Dash Daniels",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Adonis Ratliff",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Matas Vokietaitis",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Collin Chandler",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Cheickh Niang",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "nba",
+   "series": "KXNBADRAFTPICK",
+   "event": "KXNBADRAFTPICK-27P3",
+   "title": "Pro Basketball #3 Overall Pick",
+   "sub": "#3 (2027)",
+   "url": "https://kalshi.com/markets/kxnbadraftpick",
+   "outcomes": [
+    {
+     "name": "Caleb Holt",
+     "price": 19.0,
+     "last": 0.0,
+     "bid": 9.0,
+     "ask": 29.0,
+     "volume": 0
+    },
+    {
+     "name": "Quentin Coleman",
+     "price": 18.0,
+     "last": 0.0,
+     "bid": 8.0,
+     "ask": 28.0,
+     "volume": 0
+    },
+    {
+     "name": "Jordan Smith Jr.",
+     "price": 13.0,
+     "last": 0.0,
+     "bid": 3.0,
+     "ask": 23.0,
+     "volume": 0
+    },
+    {
+     "name": "Stefan Joksimovic",
+     "price": 10.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 20.0,
+     "volume": 0
+    },
+    {
+     "name": "Bruce Branch III",
+     "price": 10.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 19.0,
+     "volume": 0
+    },
+    {
+     "name": "Thomas Haugh",
+     "price": 8.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 15.0,
+     "volume": 0
+    },
+    {
+     "name": "Motiejus Krivas",
+     "price": 7.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 14.0,
+     "volume": 0
+    },
+    {
+     "name": "Tyran Stokes",
+     "price": 7.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 13.0,
+     "volume": 0
+    },
+    {
+     "name": "Ivan Kharchenkov",
+     "price": 7.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 13.0,
+     "volume": 0
+    },
+    {
+     "name": "Colben Landrew",
+     "price": 6.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Alijah Arenas",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Hugo Yimga-Moukouri",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Obinna Ekezie Jr.",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Amari Allen",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Andrej Stojakovic",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Davis Fogle",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Tim Ibukunoluwa",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Daniel Jacobsen",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "David Mirkovic",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Braylon Mullins",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Jason Crowe Jr.",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Malachi Moreno",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Dylan Mingo",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Patrick Ngongba II",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Cameron Houindo",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Dash Daniels",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Adonis Ratliff",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Matas Vokietaitis",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Collin Chandler",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    },
+    {
+     "name": "Cheickh Niang",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFT1ST",
+   "event": "KXNFLDRAFT1ST-27",
+   "title": "Team to make the 1st Overall Pick in the 2027 Pro Football Draft",
+   "sub": "2027 Pro Football Draft",
+   "url": "https://kalshi.com/markets/kxnfldraft1st",
+   "outcomes": [
+    {
+     "name": "Miami",
+     "price": 50.5,
+     "last": 51.0,
+     "bid": 49.0,
+     "ask": 52.0,
+     "volume": 35110
+    },
+    {
+     "name": "Los Angeles C",
+     "price": 36.0,
+     "last": 39.0,
+     "bid": 33.0,
+     "ask": 39.0,
+     "volume": 12767
+    },
+    {
+     "name": "Tennessee",
+     "price": 4.5,
+     "last": 6.0,
+     "bid": 3.0,
+     "ask": 6.0,
+     "volume": 13356
+    },
+    {
+     "name": "New York J",
+     "price": 4.0,
+     "last": 6.0,
+     "bid": 2.0,
+     "ask": 6.0,
+     "volume": 17441
+    },
+    {
+     "name": "Arizona",
+     "price": 1.5,
+     "last": 2.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 13357
+    },
+    {
+     "name": "Atlanta",
+     "price": 1.0,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 7235
+    },
+    {
+     "name": "Baltimore",
+     "price": 1.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 3246
+    },
+    {
+     "name": "Carolina",
+     "price": 1.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 6875
+    },
+    {
+     "name": "Cleveland",
+     "price": 1.0,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 7192
+    },
+    {
+     "name": "Las Vegas",
+     "price": 1.0,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 3746
+    },
+    {
+     "name": "New Orleans",
+     "price": 1.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 3161
+    },
+    {
+     "name": "Philadelphia",
+     "price": 1.0,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 4760
+    },
+    {
+     "name": "San Francisco",
+     "price": 1.0,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 2853
+    },
+    {
+     "name": "Washington",
+     "price": 1.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 3731
+    },
+    {
+     "name": "Buffalo",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 946
+    },
+    {
+     "name": "Chicago",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 14
+    },
+    {
+     "name": "Cincinnati",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 175
+    },
+    {
+     "name": "Dallas",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 3088
+    },
+    {
+     "name": "Denver",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 28
+    },
+    {
+     "name": "Detroit",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 44
+    },
+    {
+     "name": "Green Bay",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 226
+    },
+    {
+     "name": "Houston",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 2679
+    },
+    {
+     "name": "Indianapolis",
+     "price": 0.5,
+     "last": 3.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 11202
+    },
+    {
+     "name": "Jacksonville",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 187
+    },
+    {
+     "name": "Kansas City",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 1701
+    },
+    {
+     "name": "Los Angeles R",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 2848
+    },
+    {
+     "name": "Minnesota",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 1035
+    },
+    {
+     "name": "New England",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 617
+    },
+    {
+     "name": "New York G",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 5750
+    },
+    {
+     "name": "Pittsburgh",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 2489
+    },
+    {
+     "name": "Seattle",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 1742
+    },
+    {
+     "name": "Tampa Bay",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 4456
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTQB",
+   "event": "KXNFLDRAFTQB-27P1",
+   "title": "Pro Football 1st Quarterback Drafted in 2027",
+   "sub": "1st QB 2027",
+   "url": "https://kalshi.com/markets/kxnfldraftqb",
+   "outcomes": [
+    {
+     "name": "Drew Mestemaker",
+     "price": 65.0,
+     "last": 62.0,
+     "bid": 63.0,
+     "ask": 67.0,
+     "volume": 6178
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 15.5,
+     "last": 15.0,
+     "bid": 15.0,
+     "ask": 16.0,
+     "volume": 9441
+    },
+    {
+     "name": "CJ Carr",
+     "price": 8.5,
+     "last": 9.0,
+     "bid": 8.0,
+     "ask": 9.0,
+     "volume": 3382
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 4.5,
+     "last": 22.0,
+     "bid": 4.0,
+     "ask": 5.0,
+     "volume": 1922
+    },
+    {
+     "name": "Arch Manning",
+     "price": 4.5,
+     "last": 2.0,
+     "bid": 3.0,
+     "ask": 6.0,
+     "volume": 1265
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 1.5,
+     "last": 1.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 1602
+    },
+    {
+     "name": "Jayden Maiava",
+     "price": 1.0,
+     "last": 3.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 681
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 1025
+    },
+    {
+     "name": "Dante Moore",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 552
+    },
+    {
+     "name": "Nico Iamaleava",
+     "price": 0.5,
+     "last": 3.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 100
+    },
+    {
+     "name": "Julian Sayin",
+     "price": 0.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 0
+    },
+    {
+     "name": "Drake Lindsey",
+     "price": 0.5,
+     "last": 3.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 925
+    },
+    {
+     "name": "Sam Leavitt",
+     "price": 0.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 0
+    },
+    {
+     "name": "Josh Hoover",
+     "price": 0.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 0
+    },
+    {
+     "name": "Katin Houser",
+     "price": 0.5,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 4
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTQB",
+   "event": "KXNFLDRAFTQB-27P2",
+   "title": "Pro Football 2nd Quarterback Drafted in 2027",
+   "sub": "2nd QB 2027",
+   "url": "https://kalshi.com/markets/kxnfldraftqb",
+   "outcomes": [
+    {
+     "name": "Austin Simmons",
+     "price": 52.0,
+     "last": 34.0,
+     "bid": 28.0,
+     "ask": 76.0,
+     "volume": 1015
+    },
+    {
+     "name": "CJ Carr",
+     "price": 27.0,
+     "last": 29.0,
+     "bid": 22.0,
+     "ask": 32.0,
+     "volume": 587
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 11.0,
+     "last": 15.0,
+     "bid": 8.0,
+     "ask": 14.0,
+     "volume": 2
+    },
+    {
+     "name": "Drew Mestemaker",
+     "price": 10.5,
+     "last": 11.0,
+     "bid": 6.0,
+     "ask": 15.0,
+     "volume": 127
+    },
+    {
+     "name": "Arch Manning",
+     "price": 5.0,
+     "last": 8.0,
+     "bid": 2.0,
+     "ask": 8.0,
+     "volume": 18
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 4.0,
+     "last": 6.0,
+     "bid": 2.0,
+     "ask": 6.0,
+     "volume": 4
+    },
+    {
+     "name": "Dante Moore",
+     "price": 3.0,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 5
+    },
+    {
+     "name": "Jayden Maiava",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Sam Leavitt",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 2.5,
+     "last": 7.0,
+     "bid": 2.0,
+     "ask": 3.0,
+     "volume": 50
+    },
+    {
+     "name": "Nico Iamaleava",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Julian Sayin",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Drake Lindsey",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Josh Hoover",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Katin Houser",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTQB",
+   "event": "KXNFLDRAFTQB-27P3",
+   "title": "Pro Football 3rd Quarterback Drafted in 2027",
+   "sub": "3rd QB 2027",
+   "url": "https://kalshi.com/markets/kxnfldraftqb",
+   "outcomes": [
+    {
+     "name": "CJ Carr",
+     "price": 26.0,
+     "last": 22.0,
+     "bid": 23.0,
+     "ask": 29.0,
+     "volume": 536
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 19.0,
+     "last": 19.0,
+     "bid": 15.0,
+     "ask": 23.0,
+     "volume": 522
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 12.5,
+     "last": 0.0,
+     "bid": 8.0,
+     "ask": 17.0,
+     "volume": 0
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 10.5,
+     "last": 0.0,
+     "bid": 6.0,
+     "ask": 15.0,
+     "volume": 0
+    },
+    {
+     "name": "Arch Manning",
+     "price": 6.5,
+     "last": 0.0,
+     "bid": 2.0,
+     "ask": 11.0,
+     "volume": 0
+    },
+    {
+     "name": "Dante Moore",
+     "price": 5.5,
+     "last": 10.0,
+     "bid": 1.0,
+     "ask": 10.0,
+     "volume": 6
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 5.0,
+     "last": 9.0,
+     "bid": 2.0,
+     "ask": 8.0,
+     "volume": 53
+    },
+    {
+     "name": "Jayden Maiava",
+     "price": 4.5,
+     "last": 5.0,
+     "bid": 1.0,
+     "ask": 8.0,
+     "volume": 12
+    },
+    {
+     "name": "Drew Mestemaker",
+     "price": 4.0,
+     "last": 0.0,
+     "bid": 2.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Sam Leavitt",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Nico Iamaleava",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Julian Sayin",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Josh Hoover",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Drake Lindsey",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Katin Houser",
+     "price": 2.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTTOP",
+   "event": "KXNFLDRAFTTOP-27-5",
+   "title": "Pro Football Players Drafted Top 5",
+   "sub": "Top 5 2027",
+   "url": "https://kalshi.com/markets/kxnfldrafttop",
+   "outcomes": [
+    {
+     "name": "Jeremiah Smith",
+     "price": 89.5,
+     "last": 90.0,
+     "bid": 87.0,
+     "ask": 92.0,
+     "volume": 4122
+    },
+    {
+     "name": "Drew Mestemaker",
+     "price": 85.0,
+     "last": 85.0,
+     "bid": 82.0,
+     "ask": 88.0,
+     "volume": 1242
+    },
+    {
+     "name": "Colin Simmons",
+     "price": 69.5,
+     "last": 70.0,
+     "bid": 65.0,
+     "ask": 74.0,
+     "volume": 400
+    },
+    {
+     "name": "Leonard Moore",
+     "price": 54.0,
+     "last": 53.0,
+     "bid": 50.0,
+     "ask": 58.0,
+     "volume": 364
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 38.0,
+     "last": 37.0,
+     "bid": 36.0,
+     "ask": 40.0,
+     "volume": 915
+    },
+    {
+     "name": "CJ Carr",
+     "price": 32.0,
+     "last": 36.0,
+     "bid": 27.0,
+     "ask": 37.0,
+     "volume": 372
+    },
+    {
+     "name": "Dylan Stewart",
+     "price": 26.0,
+     "last": 28.0,
+     "bid": 21.0,
+     "ask": 31.0,
+     "volume": 281
+    },
+    {
+     "name": "Charlie Becker",
+     "price": 20.0,
+     "last": 17.0,
+     "bid": 15.0,
+     "ask": 25.0,
+     "volume": 119
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 15.5,
+     "last": 13.0,
+     "bid": 12.0,
+     "ask": 19.0,
+     "volume": 822
+    },
+    {
+     "name": "Jordan Seaton",
+     "price": 10.0,
+     "last": 11.0,
+     "bid": 6.0,
+     "ask": 14.0,
+     "volume": 41
+    },
+    {
+     "name": "Ashton Hampton",
+     "price": 10.0,
+     "last": 0.0,
+     "bid": 5.0,
+     "ask": 15.0,
+     "volume": 0
+    },
+    {
+     "name": "Chris Cole",
+     "price": 9.5,
+     "last": 13.0,
+     "bid": 5.0,
+     "ask": 14.0,
+     "volume": 51
+    },
+    {
+     "name": "Arch Manning",
+     "price": 8.5,
+     "last": 9.0,
+     "bid": 8.0,
+     "ask": 9.0,
+     "volume": 15504
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 8.0,
+     "last": 1.0,
+     "bid": 3.0,
+     "ask": 13.0,
+     "volume": 746
+    },
+    {
+     "name": "Trevor Lauck",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 2.0,
+     "ask": 9.0,
+     "volume": 0
+    },
+    {
+     "name": "Xavier Gilliam",
+     "price": 5.5,
+     "last": 0.0,
+     "bid": 2.0,
+     "ask": 9.0,
+     "volume": 0
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 4.5,
+     "last": 6.0,
+     "bid": 3.0,
+     "ask": 6.0,
+     "volume": 239
+    },
+    {
+     "name": "Dante Moore",
+     "price": 4.0,
+     "last": 11.0,
+     "bid": 0.0,
+     "ask": 8.0,
+     "volume": 433
+    },
+    {
+     "name": "Boubacar Traore",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Ellis Robinson IV",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Zereoue Williams",
+     "price": 3.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Jackson Harris",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Nick Marsh",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "Trevor Goosby",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 0
+    },
+    {
+     "name": "DJ Lagway",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Julian Sayin",
+     "price": 2.5,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 95
+    },
+    {
+     "name": "Cam Coleman",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Quincy Rhodes Jr.",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Ryan Williams",
+     "price": 2.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 103
+    },
+    {
+     "name": "John Mateer",
+     "price": 2.5,
+     "last": 7.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 929
+    },
+    {
+     "name": "Nico Iamaleava",
+     "price": 2.5,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 104
+    },
+    {
+     "name": "Jayden Maiava",
+     "price": 2.5,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 214
+    },
+    {
+     "name": "Greg Johnson",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Jadan Baugh",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Kade Pieper",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Kelley Jones",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Bolden",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Duff",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-2",
+   "title": "Pro Football #2 Overall Pick",
+   "sub": "2nd Pick 2027",
+   "url": "https://kalshi.com/markets/kxnfldraftpick",
+   "outcomes": [
+    {
+     "name": "Jeremiah Smith",
+     "price": 29.0,
+     "last": 30.0,
+     "bid": 28.0,
+     "ask": 30.0,
+     "volume": 1133
+    },
+    {
+     "name": "Drew Mestemaker",
+     "price": 21.5,
+     "last": 24.0,
+     "bid": 19.0,
+     "ask": 24.0,
+     "volume": 544
+    },
+    {
+     "name": "Colin Simmons",
+     "price": 11.0,
+     "last": 14.0,
+     "bid": 8.0,
+     "ask": 14.0,
+     "volume": 478
+    },
+    {
+     "name": "CJ Carr",
+     "price": 7.5,
+     "last": 10.0,
+     "bid": 5.0,
+     "ask": 10.0,
+     "volume": 386
+    },
+    {
+     "name": "Dylan Stewart",
+     "price": 4.0,
+     "last": 7.0,
+     "bid": 2.0,
+     "ask": 6.0,
+     "volume": 50
+    },
+    {
+     "name": "Leonard Moore",
+     "price": 3.5,
+     "last": 4.0,
+     "bid": 2.0,
+     "ask": 5.0,
+     "volume": 1
+    },
+    {
+     "name": "Jordan Seaton",
+     "price": 3.0,
+     "last": 6.0,
+     "bid": 2.0,
+     "ask": 4.0,
+     "volume": 50
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 2.5,
+     "last": 2.0,
+     "bid": 2.0,
+     "ask": 3.0,
+     "volume": 1
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 2.5,
+     "last": 1.0,
+     "bid": 1.0,
+     "ask": 4.0,
+     "volume": 3
+    },
+    {
+     "name": "Arch Manning",
+     "price": 2.0,
+     "last": 7.0,
+     "bid": 0.0,
+     "ask": 4.0,
+     "volume": 97
+    },
+    {
+     "name": "Charlie Becker",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Zereoue Williams",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 1.5,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 1
+    },
+    {
+     "name": "Chris Cole",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Ellis Robinson IV",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Ashton Hampton",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Jadan Baugh",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Trevor Goosby",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Xavier Gilliam",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Trevor Lauck",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Boubacar Traore",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Nick Marsh",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Kelley Jones",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Kyngstonn Viliamu-Asa",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Bolden",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Yhonzae Pierre",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Jackson Harris",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Kade Pieper",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Greg Johnson",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Duff",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Dante Moore",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Brendan Sorsby",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Aidan Chiles",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-3",
+   "title": "Pro Football #3 Overall Pick",
+   "sub": "3rd Pick 2027",
+   "url": "https://kalshi.com/markets/kxnfldraftpick",
+   "outcomes": [
+    {
+     "name": "Colin Simmons",
+     "price": 18.5,
+     "last": 20.0,
+     "bid": 17.0,
+     "ask": 20.0,
+     "volume": 997
+    },
+    {
+     "name": "CJ Carr",
+     "price": 11.0,
+     "last": 14.0,
+     "bid": 8.0,
+     "ask": 14.0,
+     "volume": 658
+    },
+    {
+     "name": "Jeremiah Smith",
+     "price": 10.5,
+     "last": 12.0,
+     "bid": 10.0,
+     "ask": 11.0,
+     "volume": 492
+    },
+    {
+     "name": "Drew Mestemaker",
+     "price": 10.5,
+     "last": 11.0,
+     "bid": 10.0,
+     "ask": 11.0,
+     "volume": 418
+    },
+    {
+     "name": "Leonard Moore",
+     "price": 8.0,
+     "last": 11.0,
+     "bid": 6.0,
+     "ask": 10.0,
+     "volume": 172
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 7.0,
+     "last": 11.0,
+     "bid": 5.0,
+     "ask": 9.0,
+     "volume": 455
+    },
+    {
+     "name": "Dylan Stewart",
+     "price": 5.0,
+     "last": 1.0,
+     "bid": 2.0,
+     "ask": 8.0,
+     "volume": 99
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 2.0,
+     "ask": 4.0,
+     "volume": 0
+    },
+    {
+     "name": "Jordan Seaton",
+     "price": 2.5,
+     "last": 6.0,
+     "bid": 1.0,
+     "ask": 4.0,
+     "volume": 50
+    },
+    {
+     "name": "Charlie Becker",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Zereoue Williams",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Xavier Gilliam",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Chris Cole",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Ellis Robinson IV",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Ashton Hampton",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Jadan Baugh",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Trevor Goosby",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Trevor Lauck",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Boubacar Traore",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Nick Marsh",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Arch Manning",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Kelley Jones",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Kyngstonn Viliamu-Asa",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Bolden",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Yhonzae Pierre",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Jackson Harris",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Kade Pieper",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Greg Johnson",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Duff",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Dante Moore",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Brendan Sorsby",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Aidan Chiles",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-4",
+   "title": "Pro Football #4 Overall Pick",
+   "sub": "4th Pick 2027",
+   "url": "https://kalshi.com/markets/kxnfldraftpick",
+   "outcomes": [
+    {
+     "name": "Colin Simmons",
+     "price": 10.0,
+     "last": 11.0,
+     "bid": 9.0,
+     "ask": 11.0,
+     "volume": 169
+    },
+    {
+     "name": "Leonard Moore",
+     "price": 8.5,
+     "last": 8.0,
+     "bid": 7.0,
+     "ask": 10.0,
+     "volume": 2
+    },
+    {
+     "name": "Dylan Stewart",
+     "price": 6.5,
+     "last": 10.0,
+     "bid": 4.0,
+     "ask": 9.0,
+     "volume": 158
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 5.0,
+     "last": 5.0,
+     "bid": 4.0,
+     "ask": 6.0,
+     "volume": 2
+    },
+    {
+     "name": "Drew Mestemaker",
+     "price": 4.5,
+     "last": 3.0,
+     "bid": 2.0,
+     "ask": 7.0,
+     "volume": 1
+    },
+    {
+     "name": "Charlie Becker",
+     "price": 4.0,
+     "last": 4.0,
+     "bid": 3.0,
+     "ask": 5.0,
+     "volume": 4
+    },
+    {
+     "name": "CJ Carr",
+     "price": 4.0,
+     "last": 11.0,
+     "bid": 3.0,
+     "ask": 5.0,
+     "volume": 163
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 3.5,
+     "last": 3.0,
+     "bid": 3.0,
+     "ask": 4.0,
+     "volume": 2
+    },
+    {
+     "name": "Jordan Seaton",
+     "price": 3.0,
+     "last": 7.0,
+     "bid": 0.0,
+     "ask": 6.0,
+     "volume": 50
+    },
+    {
+     "name": "Zereoue Williams",
+     "price": 2.0,
+     "last": 4.0,
+     "bid": 1.0,
+     "ask": 3.0,
+     "volume": 50
+    },
+    {
+     "name": "Chris Cole",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Jeremiah Smith",
+     "price": 1.0,
+     "last": 8.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 1
+    },
+    {
+     "name": "Ellis Robinson IV",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Ashton Hampton",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Jadan Baugh",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Trevor Goosby",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Xavier Gilliam",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Trevor Lauck",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Boubacar Traore",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Nick Marsh",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Arch Manning",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Kelley Jones",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Kyngstonn Viliamu-Asa",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Bolden",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Yhonzae Pierre",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Jackson Harris",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Kade Pieper",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Greg Johnson",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Duff",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Dante Moore",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Brendan Sorsby",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Aidan Chiles",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-5",
+   "title": "Pro Football #5 Overall Pick",
+   "sub": "5th Pick 2027",
+   "url": "https://kalshi.com/markets/kxnfldraftpick",
+   "outcomes": [
+    {
+     "name": "Leonard Moore",
+     "price": 10.0,
+     "last": 7.0,
+     "bid": 6.0,
+     "ask": 14.0,
+     "volume": 242
+    },
+    {
+     "name": "CJ Carr",
+     "price": 7.5,
+     "last": 10.0,
+     "bid": 5.0,
+     "ask": 10.0,
+     "volume": 295
+    },
+    {
+     "name": "Colin Simmons",
+     "price": 7.0,
+     "last": 8.0,
+     "bid": 6.0,
+     "ask": 8.0,
+     "volume": 244
+    },
+    {
+     "name": "Dylan Stewart",
+     "price": 6.5,
+     "last": 7.0,
+     "bid": 4.0,
+     "ask": 9.0,
+     "volume": 244
+    },
+    {
+     "name": "Charlie Becker",
+     "price": 5.0,
+     "last": 6.0,
+     "bid": 3.0,
+     "ask": 7.0,
+     "volume": 4
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 5.0,
+     "last": 6.0,
+     "bid": 3.0,
+     "ask": 7.0,
+     "volume": 110
+    },
+    {
+     "name": "Jordan Seaton",
+     "price": 4.5,
+     "last": 8.0,
+     "bid": 2.0,
+     "ask": 7.0,
+     "volume": 18
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 4.0,
+     "last": 4.0,
+     "bid": 3.0,
+     "ask": 5.0,
+     "volume": 2
+    },
+    {
+     "name": "Drew Mestemaker",
+     "price": 3.5,
+     "last": 3.0,
+     "bid": 3.0,
+     "ask": 4.0,
+     "volume": 2
+    },
+    {
+     "name": "Chris Cole",
+     "price": 3.5,
+     "last": 4.0,
+     "bid": 2.0,
+     "ask": 5.0,
+     "volume": 56
+    },
+    {
+     "name": "Zereoue Williams",
+     "price": 2.5,
+     "last": 1.0,
+     "bid": 1.0,
+     "ask": 4.0,
+     "volume": 66
+    },
+    {
+     "name": "Jeremiah Smith",
+     "price": 1.5,
+     "last": 3.0,
+     "bid": 0.0,
+     "ask": 3.0,
+     "volume": 0
+    },
+    {
+     "name": "Xavier Gilliam",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Trevor Lauck",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 1.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Ellis Robinson IV",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Ashton Hampton",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Jadan Baugh",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Trevor Goosby",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Boubacar Traore",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Nick Marsh",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Arch Manning",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Kelley Jones",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Kyngstonn Viliamu-Asa",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Bolden",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Yhonzae Pierre",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Jackson Harris",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Kade Pieper",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Greg Johnson",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Duff",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Dante Moore",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Brendan Sorsby",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    },
+    {
+     "name": "Aidan Chiles",
+     "price": 1.0,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 0
+    }
+   ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-1",
+   "title": "Pro Football #1 Overall Pick in 2027",
+   "sub": "1st Pick 2027",
+   "url": "https://kalshi.com/markets/kxnfldraftpick",
+   "outcomes": [
+    {
+     "name": "Drew Mestemaker",
+     "price": 45.5,
+     "last": 44.0,
+     "bid": 45.0,
+     "ask": 46.0,
+     "volume": 107490
+    },
+    {
+     "name": "Jeremiah Smith",
+     "price": 35.5,
+     "last": 36.0,
+     "bid": 35.0,
+     "ask": 36.0,
+     "volume": 133442
+    },
+    {
+     "name": "CJ Carr",
+     "price": 9.5,
+     "last": 10.0,
+     "bid": 9.0,
+     "ask": 10.0,
+     "volume": 58426
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 4.5,
+     "last": 5.0,
+     "bid": 4.0,
+     "ask": 5.0,
+     "volume": 28263
+    },
+    {
+     "name": "Arch Manning",
+     "price": 3.5,
+     "last": 3.0,
+     "bid": 3.0,
+     "ask": 4.0,
+     "volume": 192173
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 1.5,
+     "last": 2.0,
+     "bid": 1.0,
+     "ask": 2.0,
+     "volume": 58984
+    },
+    {
+     "name": "Dante Moore",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 48942
+    },
+    {
+     "name": "DJ Lagway",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 2865
+    },
+    {
+     "name": "Julian Sayin",
+     "price": 0.5,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 24884
+    },
+    {
+     "name": "Jordan Seaton",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 2794
+    },
+    {
+     "name": "Leonard Moore",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 5316
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 32078
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 57029
+    },
+    {
+     "name": "Cam Coleman",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 3403
+    },
+    {
+     "name": "Dylan Stewart",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 22445
+    },
+    {
+     "name": "Quincy Rhodes Jr.",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 2463
+    },
+    {
+     "name": "Ryan Williams",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 2879
+    },
+    {
+     "name": "John Mateer",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 10110
+    },
+    {
+     "name": "Nico Iamaleava",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 7634
+    },
+    {
+     "name": "Jayden Maiava",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 15519
+    },
+    {
+     "name": "Sam Leavitt",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 14613
+    },
+    {
+     "name": "Lincoln Kienholz",
+     "price": 0.5,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 701
+    }
+   ]
+  },
+  {
    "league": "nfl",
    "series": "KXNCAAFDRAFTDECLARE",
    "event": "KXNCAAFDRAFTDECLARE-2027DMES",
@@ -12342,11 +13162,11 @@
    "outcomes": [
     {
      "name": "Drew Mestemaker to declare for the Pro Football Draft",
-     "price": 81.5,
-     "last": 84.0,
-     "bid": 79.0,
-     "ask": 84.0,
-     "volume": 8693
+     "price": 88.0,
+     "last": 85.0,
+     "bid": 85.0,
+     "ask": 91.0,
+     "volume": 8893
     }
    ]
   },
@@ -12360,11 +13180,11 @@
    "outcomes": [
     {
      "name": "Arch Manning to declare for the Pro Football Draft",
-     "price": 38.0,
-     "last": 37.0,
+     "price": 38.5,
+     "last": 40.0,
      "bid": 36.0,
-     "ask": 40.0,
-     "volume": 5921
+     "ask": 41.0,
+     "volume": 5933
     }
    ]
   },
@@ -12396,9 +13216,9 @@
    "outcomes": [
     {
      "name": "Darian Mensah to declare for the Pro Football Draft",
-     "price": 90.0,
+     "price": 91.0,
      "last": 95.0,
-     "bid": 87.0,
+     "bid": 89.0,
      "ask": 93.0,
      "volume": 538
     }
@@ -12414,10 +13234,10 @@
    "outcomes": [
     {
      "name": "Dante Moore to declare for the Pro Football Draft",
-     "price": 33.5,
+     "price": 33.0,
      "last": 32.0,
      "bid": 31.0,
-     "ask": 36.0,
+     "ask": 35.0,
      "volume": 2767
     }
    ]
@@ -12432,9 +13252,9 @@
    "outcomes": [
     {
      "name": "Jadan Baugh to declare for the Pro Football Draft",
-     "price": 83.5,
+     "price": 84.0,
      "last": 84.0,
-     "bid": 79.0,
+     "bid": 80.0,
      "ask": 88.0,
      "volume": 510
     }
@@ -12450,840 +13270,20 @@
    "outcomes": [
     {
      "name": "Ryan Coleman-Williams to declare for the Pro Football Draft",
-     "price": 89.0,
+     "price": 91.0,
      "last": 92.0,
-     "bid": 86.0,
-     "ask": 92.0,
-     "volume": 1073
-    }
-   ]
-  },
-  {
-   "league": "nba",
-   "series": "KXNBATOPDRAFT",
-   "event": "KXNBATOPDRAFT-27T10",
-   "title": "Pro Basketball Players Drafted Top 10",
-   "sub": "Top 10 (2027)",
-   "url": "https://kalshi.com/markets/kxnbatopdraft",
-   "outcomes": [
-    {
-     "name": "Tyran Stokes",
-     "price": 94.0,
-     "last": 0.0,
      "bid": 89.0,
-     "ask": 99.0,
-     "volume": 0
-    },
-    {
-     "name": "Quentin Coleman",
-     "price": 90.0,
-     "last": 0.0,
-     "bid": 85.0,
-     "ask": 95.0,
-     "volume": 0
-    },
-    {
-     "name": "Caleb Holt",
-     "price": 87.0,
-     "last": 0.0,
-     "bid": 82.0,
-     "ask": 92.0,
-     "volume": 0
-    },
-    {
-     "name": "Bruce Branch III",
-     "price": 78.0,
-     "last": 0.0,
-     "bid": 73.0,
-     "ask": 83.0,
-     "volume": 0
-    },
-    {
-     "name": "Stefan Joksimovic",
-     "price": 78.0,
-     "last": 0.0,
-     "bid": 73.0,
-     "ask": 83.0,
-     "volume": 0
-    },
-    {
-     "name": "Jordan Smith Jr.",
-     "price": 72.0,
-     "last": 0.0,
-     "bid": 67.0,
-     "ask": 77.0,
-     "volume": 0
-    },
-    {
-     "name": "Motiejus Krivas",
-     "price": 57.0,
-     "last": 0.0,
-     "bid": 52.0,
-     "ask": 62.0,
-     "volume": 0
-    },
-    {
-     "name": "Ivan Kharchenkov",
-     "price": 53.0,
-     "last": 0.0,
-     "bid": 48.0,
-     "ask": 58.0,
-     "volume": 0
-    },
-    {
-     "name": "Amari Allen",
-     "price": 41.0,
-     "last": 0.0,
-     "bid": 36.0,
-     "ask": 46.0,
-     "volume": 0
-    },
-    {
-     "name": "Thomas Haugh",
-     "price": 40.0,
-     "last": 0.0,
-     "bid": 35.0,
-     "ask": 45.0,
-     "volume": 0
-    },
-    {
-     "name": "Alijah Arenas",
-     "price": 35.0,
-     "last": 0.0,
-     "bid": 30.0,
-     "ask": 40.0,
-     "volume": 0
-    },
-    {
-     "name": "Colben Landrew",
-     "price": 32.0,
-     "last": 0.0,
-     "bid": 27.0,
-     "ask": 37.0,
-     "volume": 0
-    },
-    {
-     "name": "Braylon Mullins",
-     "price": 22.0,
-     "last": 0.0,
-     "bid": 17.0,
-     "ask": 27.0,
-     "volume": 0
-    },
-    {
-     "name": "Patrick Ngongba II",
-     "price": 22.0,
-     "last": 0.0,
-     "bid": 17.0,
-     "ask": 27.0,
-     "volume": 0
-    },
-    {
-     "name": "Jason Crowe Jr.",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Malachi Moreno",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Hugo Yimga-Moukouri",
-     "price": 5.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Obinna Ekezie Jr.",
-     "price": 5.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Anthony Thompson",
-     "price": 5.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Tounde Yessoufou",
-     "price": 4.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "Billy Richmond",
-     "price": 4.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 9.0,
-     "volume": 0
-    },
-    {
-     "name": "Andrej Stojakovic",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Dash Daniels",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Adonis Ratliff",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Alex Condon",
-     "price": 4.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 8.0,
-     "volume": 0
-    },
-    {
-     "name": "Davis Fogle",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "David Mirkovic",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Dylan Mingo",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Trey McKenney",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Shelton Henderson",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Austin Goosby",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 7.0,
-     "volume": 0
-    },
-    {
-     "name": "Daniel Jacobsen",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Matas Vokietaitis",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Christian Collins",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Rueben Chinyelu",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Neoklis Avdalas",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Milon Momcilovic",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Maximo Adams",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Michael Ruzic",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Pryce Sandfort",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Jeremy Fears Jr.",
-     "price": 3.0,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
-     "name": "Tim Ibukunoluwa",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Cameron Houindo",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Collin Chandler",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Cheickh Niang",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Hamad Mousa",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Pavle Backo",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Kayden Mingo",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Klark Riethauser",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Dame Sarr",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Marc-Owen Fodzo Dada",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Adam Atamna",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Ian Jackson",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Moustapha Thiam",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Matt Able",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Sebastian Rancik",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "John Blackwell",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Coen Carr",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Mor Massamba Diop",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    },
-    {
-     "name": "Tomislav Ivisic",
-     "price": 2.5,
-     "last": 0.0,
-     "bid": 0.0,
-     "ask": 5.0,
-     "volume": 0
-    }
-   ]
-  },
-  {
-   "league": "nba",
-   "series": "KXNBATOPDRAFT",
-   "event": "KXNBATOPDRAFT-27T5",
-   "title": "Pro Basketball Players Drafted Top 5",
-   "sub": "Top 5 (2027)",
-   "url": "https://kalshi.com/markets/kxnbatopdraft",
-   "outcomes": [
-    {
-     "name": "Tyran Stokes",
-     "price": 90.0,
-     "last": 0.0,
-     "bid": 81.0,
-     "ask": 99.0,
-     "volume": 0
-    },
-    {
-     "name": "Caleb Holt",
-     "price": 72.0,
-     "last": 0.0,
-     "bid": 62.0,
-     "ask": 82.0,
-     "volume": 0
-    },
-    {
-     "name": "Quentin Coleman",
-     "price": 69.0,
-     "last": 0.0,
-     "bid": 59.0,
-     "ask": 79.0,
-     "volume": 0
-    },
-    {
-     "name": "Jordan Smith Jr.",
-     "price": 48.0,
-     "last": 0.0,
-     "bid": 38.0,
-     "ask": 58.0,
-     "volume": 0
-    },
-    {
-     "name": "Bruce Branch III",
-     "price": 36.0,
-     "last": 0.0,
-     "bid": 26.0,
-     "ask": 46.0,
-     "volume": 0
-    },
-    {
-     "name": "Stefan Joksimovic",
-     "price": 35.0,
-     "last": 0.0,
-     "bid": 25.0,
-     "ask": 45.0,
-     "volume": 0
-    },
-    {
-     "name": "Thomas Haugh",
-     "price": 25.0,
-     "last": 0.0,
-     "bid": 15.0,
-     "ask": 35.0,
-     "volume": 0
-    },
-    {
-     "name": "Motiejus Krivas",
-     "price": 18.0,
-     "last": 0.0,
-     "bid": 8.0,
-     "ask": 28.0,
-     "volume": 0
-    },
-    {
-     "name": "Ivan Kharchenkov",
-     "price": 13.0,
-     "last": 0.0,
-     "bid": 3.0,
-     "ask": 23.0,
-     "volume": 0
-    },
-    {
-     "name": "Colben Landrew",
-     "price": 9.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 17.0,
-     "volume": 0
-    },
-    {
-     "name": "Braylon Mullins",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 14.0,
-     "volume": 0
-    },
-    {
-     "name": "Patrick Ngongba II",
-     "price": 7.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 14.0,
-     "volume": 0
-    },
-    {
-     "name": "Alijah Arenas",
-     "price": 7.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 13.0,
-     "volume": 0
-    },
-    {
-     "name": "Amari Allen",
-     "price": 7.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 13.0,
-     "volume": 0
-    },
-    {
-     "name": "Jason Crowe Jr.",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 12.0,
-     "volume": 0
-    },
-    {
-     "name": "Hugo Yimga-Moukouri",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Andrej Stojakovic",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "David Mirkovic",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Malachi Moreno",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Dylan Mingo",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Christian Collins",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Austin Goosby",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Maximo Adams",
-     "price": 6.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 11.0,
-     "volume": 0
-    },
-    {
-     "name": "Obinna Ekezie Jr.",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Davis Fogle",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Tim Ibukunoluwa",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Daniel Jacobsen",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Cameron Houindo",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Dash Daniels",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Adonis Ratliff",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Matas Vokietaitis",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Collin Chandler",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Cheickh Niang",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Trey McKenney",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Shelton Henderson",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Tounde Yessoufou",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Billy Richmond",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Rueben Chinyelu",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Neoklis Avdalas",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Milon Momcilovic",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
+     "ask": 93.0,
+     "volume": 1073
     }
    ]
   }
  ],
  "_seen": [
   {
-   "series": "KXWNBATOPDRAFT",
-   "event": "KXWNBATOPDRAFT-27T10",
-   "n": 40,
+   "series": "KXNBATOPDRAFT",
+   "event": "KXNBATOPDRAFT-27T10",
+   "n": 60,
    "keys": [
     "can_close_early",
     "close_time",
@@ -13330,87 +13330,21 @@
    ]
   },
   {
+   "series": "KXNBATOPDRAFT",
+   "event": "KXNBATOPDRAFT-27T5",
+   "n": 40,
+   "keys": null
+  },
+  {
+   "series": "KXWNBATOPDRAFT",
+   "event": "KXWNBATOPDRAFT-27T10",
+   "n": 40,
+   "keys": null
+  },
+  {
    "series": "KXWNBATOPDRAFT",
    "event": "KXWNBATOPDRAFT-27T5",
    "n": 25,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFT1ST",
-   "event": "KXNFLDRAFT1ST-27",
-   "n": 32,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFTQB",
-   "event": "KXNFLDRAFTQB-27P1",
-   "n": 15,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFTQB",
-   "event": "KXNFLDRAFTQB-27P2",
-   "n": 15,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFTQB",
-   "event": "KXNFLDRAFTQB-27P3",
-   "n": 15,
-   "keys": null
-  },
-  {
-   "series": "KXNBADRAFTPICK",
-   "event": "KXNBADRAFTPICK-27-1",
-   "n": 15,
-   "keys": null
-  },
-  {
-   "series": "KXNBADRAFTPICK",
-   "event": "KXNBADRAFTPICK-27P2",
-   "n": 30,
-   "keys": null
-  },
-  {
-   "series": "KXNBADRAFTPICK",
-   "event": "KXNBADRAFTPICK-27P3",
-   "n": 30,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-2",
-   "n": 34,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-3",
-   "n": 34,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-4",
-   "n": 34,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-5",
-   "n": 34,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFTPICK",
-   "event": "KXNFLDRAFTPICK-27-1",
-   "n": 22,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFTTOP",
-   "event": "KXNFLDRAFTTOP-27-5",
-   "n": 38,
    "keys": null
   },
   {
@@ -13618,6 +13552,84 @@
    "keys": null
   },
   {
+   "series": "KXNBADRAFTPICK",
+   "event": "KXNBADRAFTPICK-27-1",
+   "n": 15,
+   "keys": null
+  },
+  {
+   "series": "KXNBADRAFTPICK",
+   "event": "KXNBADRAFTPICK-27P2",
+   "n": 30,
+   "keys": null
+  },
+  {
+   "series": "KXNBADRAFTPICK",
+   "event": "KXNBADRAFTPICK-27P3",
+   "n": 30,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFT1ST",
+   "event": "KXNFLDRAFT1ST-27",
+   "n": 32,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTQB",
+   "event": "KXNFLDRAFTQB-27P1",
+   "n": 15,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTQB",
+   "event": "KXNFLDRAFTQB-27P2",
+   "n": 15,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTQB",
+   "event": "KXNFLDRAFTQB-27P3",
+   "n": 15,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTTOP",
+   "event": "KXNFLDRAFTTOP-27-5",
+   "n": 38,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-2",
+   "n": 34,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-3",
+   "n": 34,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-4",
+   "n": 34,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-5",
+   "n": 34,
+   "keys": null
+  },
+  {
+   "series": "KXNFLDRAFTPICK",
+   "event": "KXNFLDRAFTPICK-27-1",
+   "n": 22,
+   "keys": null
+  },
+  {
    "series": "KXNCAAFDRAFTDECLARE",
    "event": "KXNCAAFDRAFTDECLARE-2027DMES",
    "n": 1,
@@ -13657,18 +13669,6 @@
    "series": "KXNCAAFDRAFTDECLARE",
    "event": "KXNCAAFDRAFTDECLARE-27RCOL",
    "n": 1,
-   "keys": null
-  },
-  {
-   "series": "KXNBATOPDRAFT",
-   "event": "KXNBATOPDRAFT-27T10",
-   "n": 60,
-   "keys": null
-  },
-  {
-   "series": "KXNBATOPDRAFT",
-   "event": "KXNBATOPDRAFT-27T5",
-   "n": 40,
    "keys": null
   }
  ]
