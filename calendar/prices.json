@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T10:56:42Z",
+ "updated": "2026-12-12T05:57:41Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -340,6 +340,10 @@
     [
      "2026-12-11",
      56
+    ],
+    [
+     "2026-12-12",
+     56
     ]
    ],
    "sg": null,
@@ -588,6 +592,10 @@
     [
      "2026-12-11",
      22
+    ],
+    [
+     "2026-12-12",
+     22
     ]
    ],
    "sg": null,
@@ -598,16 +606,6 @@
    "src": "Ticketmaster",
    "low": 22,
    "first": 22
-  },
-  "sg-18668758": {
-   "history": [],
-   "sg": 18668758,
-   "title": "moe.",
-   "date": "2026-12-11",
-   "venue": "Bearsville Theater",
-   "url": "https://seatgeek.com/moe-tickets/woodstock-new-york-bearsville-theater-2026-12-11-8-pm/concert/18668758",
-   "src": null,
-   "low": null
   },
   "tm-G5vVZ_4hZldpy": {
    "history": [],
@@ -636,16 +634,6 @@
    "date": "2027-01-17",
    "venue": "The Capitol Theatre",
    "url": "https://www.ticketmaster.com/joe-russos-almost-dead-port-chester-new-york-01-17-2027/event/1D006556C0B735BF",
-   "src": null,
-   "low": null
-  },
-  "sg-18634492": {
-   "history": [],
-   "sg": 18634492,
-   "title": "LCD Soundsystem",
-   "date": "2026-12-11",
-   "venue": "Knockdown Center",
-   "url": "https://seatgeek.com/lcd-soundsystem-tickets/queens-new-york-knockdown-center-2026-12-11-8-pm/concert/18634492",
    "src": null,
    "low": null
   },
@@ -782,6 +770,10 @@
     [
      "2026-12-11",
      44
+    ],
+    [
+     "2026-12-12",
+     44
     ]
    ],
    "sg": null,
@@ -905,6 +897,10 @@
     ],
     [
      "2026-12-11",
+     44
+    ],
+    [
+     "2026-12-12",
      44
     ]
    ],
@@ -1106,6 +1102,10 @@
     [
      "2026-12-11",
      34
+    ],
+    [
+     "2026-12-12",
+     34
     ]
    ],
    "sg": null,
@@ -1252,6 +1252,10 @@
     [
      "2026-12-11",
      28
+    ],
+    [
+     "2026-12-12",
+     28
     ]
    ],
    "sg": null,
@@ -1307,6 +1311,10 @@
     ],
     [
      "2026-12-11",
+     43
+    ],
+    [
+     "2026-12-12",
      43
     ]
    ],
@@ -1418,6 +1426,10 @@
     [
      "2026-12-11",
      44
+    ],
+    [
+     "2026-12-12",
+     44
     ]
    ],
    "sg": null,
@@ -1457,6 +1469,10 @@
     ],
     [
      "2026-12-11",
+     44
+    ],
+    [
+     "2026-12-12",
      44
     ]
    ],
@@ -1499,16 +1515,6 @@
    "src": null,
    "low": null
   },
-  "tm-1AYZkpAGkeMBSir": {
-   "history": [],
-   "sg": 19036434,
-   "title": "BECK: RIDE LONESOME TOUR",
-   "date": "2027-04-16",
-   "venue": "Kings Theatre",
-   "url": "https://us.atgtickets.com/events/beck/kings-theatre-brooklyn/calendar/",
-   "src": null,
-   "low": null
-  },
   "tm-G5vVZ_b5Qs4v1": {
    "history": [],
    "sg": 19036445,
@@ -1516,16 +1522,6 @@
    "date": "2027-04-18",
    "venue": "Toyota Oakdale Theatre",
    "url": "https://www.ticketmaster.com/beck-ride-lonesome-tour-wallingford-connecticut-04-18-2027/event/1D006582DAC5504A",
-   "src": null,
-   "low": null
-  },
-  "espn-401909456": {
-   "history": [],
-   "sg": 18346033,
-   "title": "Celtics vs Spurs",
-   "date": "2026-12-11",
-   "venue": "Hinkle Fieldhouse",
-   "url": "https://www.espn.com/nba/game/_/gameId/401909456/spurs-celtics",
    "src": null,
    "low": null
   },
@@ -1576,6 +1572,26 @@
    "date": "2027-02-25",
    "venue": "The Paramount in concert with Northwell",
    "url": "https://www.ticketmaster.com/guster-huntington-new-york-02-25-2027/event/00006574C8873582",
+   "src": null,
+   "low": null
+  },
+  "espn-401892995": {
+   "history": [],
+   "sg": 18378533,
+   "title": "Bruins vs Islanders",
+   "date": "2026-12-26",
+   "venue": "TD Garden",
+   "url": "https://www.espn.com/nhl/game/_/gameId/401892995/islanders-bruins",
+   "src": null,
+   "low": null
+  },
+  "tm-Z7r9jZ1AAAgfI": {
+   "history": [],
+   "sg": 19036434,
+   "title": "Beck: Ride Lonesome Tour with special guest Wayne Faler",
+   "date": "2027-04-16",
+   "venue": "Kings Theatre",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAAgfI",
    "src": null,
    "low": null
   }
