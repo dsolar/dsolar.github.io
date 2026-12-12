@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T03:43:18Z",
+ "updated": "2026-12-12T10:41:59Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,105 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "tm-vvG17Z_2Y3jL7_",
-   "date": "2026-12-11",
-   "time": "18:00",
-   "title": "Bodysnatcher: Hell Is Here, Hell Is Home Tour (18+)",
-   "cat": "music",
-   "venue": "Paradise Rock Club presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/bodysnatcher-hell-is-here-hell-is-boston-massachusetts-12-11-2026/event/010064FC1271F119",
-   "source": "ticketmaster",
-   "score": 0
-  },
-  {
-   "id": "tm-vv1A8v01aGA5nEV2",
-   "date": "2026-12-11",
-   "time": "19:00",
-   "title": "Smokey Robinson: Legacy of Love Tour",
-   "cat": "music",
-   "venue": "Chevalier Theatre",
-   "city": "Medford, MA",
-   "url": "https://www.ticketmaster.com/smokey-robinson-legacy-of-love-tour-medford-massachusetts-12-11-2026/event/010064289BAA7D0F",
-   "source": "ticketmaster",
-   "aka": [
-    "2026-12-11-smokey-robinson-chevalier-theatre"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vv177Z_fGkSEVTMu",
-   "date": "2026-12-11",
-   "time": "19:00",
-   "title": "Sparks The Rescue (18+)",
-   "cat": "music",
-   "venue": "Brighton Music Hall presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/sparks-the-rescue-18-boston-massachusetts-12-11-2026/event/0100654CE7D3FDCD",
-   "source": "ticketmaster",
-   "score": 0
-  },
-  {
-   "id": "espn-401909456",
-   "date": "2026-12-11",
-   "time": "20:00",
-   "title": "Celtics vs Spurs",
-   "cat": "sports",
-   "venue": "Hinkle Fieldhouse",
-   "city": "Indianapolis, IN",
-   "url": "https://www.espn.com/nba/game/_/gameId/401909456/spurs-celtics",
-   "source": "espn",
-   "score": 1
-  },
-  {
-   "id": "tm-vv168vPuO0kZ7uu62",
-   "date": "2026-12-11",
-   "time": "20:00",
-   "title": "Rob Schneider",
-   "cat": "comedy",
-   "venue": "Lynn Auditorium",
-   "city": "Lynn, MA",
-   "url": "https://www.ticketmaster.com/rob-schneider-lynn-massachusetts-12-11-2026/event/010065360906CC6E",
-   "source": "ticketmaster",
-   "score": 0
-  },
-  {
-   "id": "tm-vv1AvZkp7Gkdd8Xto",
-   "date": "2026-12-11",
-   "time": "21:00",
-   "title": "ASO's Santa's Most Wanted at Studio B ( 18+ )",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/asos-santas-most-wanted-at-studio-boston-massachusetts-12-11-2026/event/01006584C343EA51",
-   "source": "ticketmaster",
-   "score": 0
-  },
-  {
-   "id": "tm-vv177Z_fGkYwZhNg",
-   "date": "2026-12-11",
-   "time": "22:00",
-   "title": "Armanii ( 18+ )",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/armanii-18-boston-massachusetts-12-11-2026/event/0100654C3201B8F5",
-   "source": "ticketmaster",
-   "score": 0
-  },
-  {
-   "id": "sg-18747174",
-   "date": "2026-12-11",
-   "time": "22:00",
-   "title": "The Glitter Boys",
-   "cat": "music",
-   "venue": "The Sinclair - Cambridge",
-   "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/the-glitter-boys-tickets/cambridge-massachusetts-the-sinclair-cambridge-2026-12-11-10-pm/concert/18747174",
-   "source": "seatgeek",
-   "score": 0
-  },
   {
    "id": "espn-401892909",
    "date": "2026-12-12",
@@ -154,7 +55,6 @@
    "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7PJ8t",
    "source": "ticketmaster",
    "aka": [
-    "sg-18321647",
     "sg-18321646"
    ],
    "score": 0
@@ -11548,8 +11448,8 @@
  "sources": {
   "picks": 1,
   "venues": 1,
-  "espn": 58,
-  "ticketmaster": 516,
-  "seatgeek": 199
+  "espn": 57,
+  "ticketmaster": 510,
+  "seatgeek": 198
  }
 }
