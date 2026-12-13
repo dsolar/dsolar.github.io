@@ -9303,7 +9303,7 @@
       "nfl": "PHI",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 10.63
+      "next_proj": 10.7
      },
      {
       "n": "Sam LaPorta",
@@ -9323,13 +9323,13 @@
       "n": "Chris Olave",
       "pos": "WR",
       "nfl": "NO",
-      "next_proj": 11.43
+      "next_proj": 12.15
      },
      {
       "n": "D'Andre Swift",
       "pos": "RB",
       "nfl": "CHI",
-      "next_proj": 13.04
+      "next_proj": 13.0
      },
      {
       "n": "Jonah Coleman",
@@ -9341,7 +9341,7 @@
       "n": "Luther Burden III",
       "pos": "WR",
       "nfl": "CHI",
-      "next_proj": 11.41
+      "next_proj": 11.31
      },
      {
       "n": "Omarion Hampton",
@@ -9359,13 +9359,13 @@
       "n": "Sam Darnold",
       "pos": "QB",
       "nfl": "SEA",
-      "next_proj": 16.69
+      "next_proj": 16.62
      },
      {
       "n": "Zach Charbonnet",
       "pos": "RB",
       "nfl": "SEA",
-      "next_proj": 12.77
+      "next_proj": 12.76
      }
     ]
    },

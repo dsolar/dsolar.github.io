@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T17:37:21Z",
+ "updated": "2026-12-13T17:52:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -150,7 +150,7 @@
      "proj": 18.83,
      "rank": "RB2",
      "date": "2026-12-13",
-     "next_proj": 16.75,
+     "next_proj": 16.71,
      "in_best": true
     },
     {
@@ -275,7 +275,7 @@
      "proj": 18.7,
      "rank": "WR2",
      "date": "2026-12-13",
-     "next_proj": 20.85,
+     "next_proj": 20.81,
      "in_best": true
     },
     {
@@ -402,7 +402,7 @@
      "proj": 20.91,
      "rank": "QB2",
      "date": "2026-12-13",
-     "next_proj": 22.6,
+     "next_proj": 22.39,
      "in_best": true
     },
     {
@@ -442,7 +442,7 @@
      "proj": 19.32,
      "rank": "QB7",
      "date": "2026-12-13",
-     "next_proj": 17.91
+     "next_proj": 17.7
     },
     {
      "slot": "BN",
@@ -603,7 +603,7 @@
    ],
    "points_final": 11.8,
    "best": 162.5,
-   "best_next": 163.1,
+   "best_next": 162.8,
    "locked": 11.8,
    "locked_proj": 15.05,
    "games_final": 1
@@ -866,7 +866,7 @@
      "proj": 12.55,
      "rank": "WR12",
      "date": "2026-12-13",
-     "next_proj": 10.63
+     "next_proj": 10.7
     },
     {
      "slot": "TE",
@@ -1025,7 +1025,7 @@
      "proj": 9.28,
      "rank": "TE6",
      "date": "2026-12-13",
-     "next_proj": 11.19
+     "next_proj": 11.06
     },
     {
      "slot": "BN",
@@ -1104,7 +1104,7 @@
      "proj": 16.37,
      "rank": "RB7",
      "date": "2026-12-13",
-     "next_proj": 17.82
+     "next_proj": 17.73
     },
     {
      "slot": "BN",
@@ -1187,7 +1187,7 @@
    ],
    "points_final": 0,
    "best": 151.3,
-   "best_next": 161.6,
+   "best_next": 161.4,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -2964,7 +2964,7 @@
     "nfl": "SEA",
     "proj": 15.32,
     "rank": "QB19",
-    "next_proj": 16.69,
+    "next_proj": 16.62,
     "avg": 13.8,
     "g": 9,
     "last": 6.28
@@ -2975,7 +2975,7 @@
     "nfl": "SEA",
     "proj": 14.73,
     "rank": "RB9",
-    "next_proj": 12.77,
+    "next_proj": 12.76,
     "avg": 11.4,
     "g": 5,
     "last": 25.5
@@ -2992,12 +2992,23 @@
     "last": 15.8
    },
    {
+    "name": "Chris Olave",
+    "pos": "WR",
+    "nfl": "NO",
+    "proj": 11.39,
+    "rank": "WR19",
+    "next_proj": 12.15,
+    "avg": 12.5,
+    "g": 12,
+    "last": 1.4
+   },
+   {
     "name": "DeVonta Smith",
     "pos": "WR",
     "nfl": "PHI",
     "proj": 12.55,
     "rank": "WR12",
-    "next_proj": 10.63,
+    "next_proj": 10.7,
     "avg": 16.3,
     "g": 7,
     "last": 14,
@@ -3011,21 +3022,10 @@
     "nfl": "CHI",
     "proj": 11.61,
     "rank": "WR16",
-    "next_proj": 11.41,
+    "next_proj": 11.31,
     "avg": 10.5,
     "g": 12,
     "last": 6
-   },
-   {
-    "name": "Chris Olave",
-    "pos": "WR",
-    "nfl": "NO",
-    "proj": 11.39,
-    "rank": "WR19",
-    "next_proj": 11.43,
-    "avg": 12.5,
-    "g": 12,
-    "last": 1.4
    },
    {
     "name": "Jahmyr Gibbs",
@@ -3077,7 +3077,7 @@
     "pos": "RB",
     "nfl": "CHI",
     "proj": 0.0,
-    "next_proj": 13.04,
+    "next_proj": 13.0,
     "avg": 15.2,
     "g": 12,
     "last": 3.5
@@ -3087,7 +3087,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T17:37:24Z",
+  "updated": "2026-12-13T17:52:25Z",
   "players": 3045,
   "unmatched": []
  }
