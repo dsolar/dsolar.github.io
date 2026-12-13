@@ -9,11 +9,11 @@
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="../assets/bar.css">
 <link rel="stylesheet" href="../assets/navigation.css?v=20261129th">
-<link rel="stylesheet" href="rohan.css?v=20261213a">
+<link rel="stylesheet" href="rohan.css?v=20261213b">
 <script src="../assets/projects.js?v=20261206tn" defer></script>
 <script src="../assets/navigation.js?v=20261201er" defer></script>
 <script type="module" src="connected.mjs?v=2"></script>
-<script src="app.js?v=20261213a" defer></script>
+<script src="app.js?v=20261213b" defer></script>
 <link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"></head>
 <body>
 <nav class="ds-bar ds-navigation" data-ds-navigation aria-label="Main">
@@ -46,6 +46,7 @@
   <div class="tabs-in" role="tablist">
     <a role="tab" href="#season" data-tab="season">Season</a>
     <a role="tab" href="#rosters" data-tab="rosters">Rosters</a>
+    <a role="tab" href="#moves" data-tab="moves">Moves</a>
     <a role="tab" href="#history" data-tab="history">History</a>
     <a role="tab" href="#drafts" data-tab="drafts">Drafts</a>
     <a role="tab" href="#rules" data-tab="rules">Rules</a>
@@ -101,6 +102,24 @@
   </div>
 </section>
 
+<!-- MOVES -->
+<section class="panel" id="moves" data-panel="moves" aria-label="Moves">
+  <div class="card">
+    <div class="card-head"><div><p class="kicker">2026 transactions</p><h2>Who's working the wire</h2></div><p class="card-note" id="moves-note"></p></div>
+    <div class="scroll"><table class="standings activity" id="activity"></table></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><div><p class="kicker">Accepted trades</p><h2>The trades</h2></div></div><div class="trades" id="trades"></div></div>
+    <div class="card"><div class="card-head"><div><p class="kicker">FAAB</p><h2>Biggest bids</h2></div></div><ol class="bids" id="bids"></ol></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><p class="kicker">Every claim and pickup</p><h2>The wire</h2></div>
+      <div class="filters"><select id="move-team" aria-label="Filter by team"><option value="">All teams</option></select><input id="move-q" type="search" placeholder="Search a player" aria-label="Search a player"></div></div>
+    <div class="scroll"><table class="feed" id="feed"></table></div>
+    <p class="small muted" id="feed-note"></p>
+  </div>
+</section>
+
 <!-- HISTORY -->
 <section class="panel" id="history" data-panel="history" aria-label="History">
   <div class="champ card dark">
@@ -117,44 +136,36 @@
   <div class="grid-2">
     <div class="card">
       <div class="card-head"><div><p class="kicker">The honor roll</p><h2>Names on the trophy</h2></div></div>
-      <table class="plain"><tbody>
-        <tr><th>2025</th><td><b>Jonathan R</b><small>Walker Texas Nabers. First title in his 15th season.</small></td></tr>
-        <tr><th>2024</th><td><b>Tommy &amp; Gideon</b><small>Tommy's third title, Gideon's first. Marco runner-up.</small></td></tr>
-        <tr><th>2023</th><td class="muted">Being verified</td></tr>
-        <tr><th>2022</th><td><b>Wes</b><small>Beat Sachin in the championship.</small></td></tr>
-        <tr><th>2021</th><td><b>Andy</b></td></tr>
-        <tr><th>2020</th><td><b>Kristi</b><small>Won as the 4 seed and led both weeks of the final.</small></td></tr>
-      </tbody></table>
-      <p class="small muted">From the commissioner's recaps (Aug 2025, Dec 30 2025, Sept 22 2026). Earlier seasons are still being verified.</p>
+      <div class="trophy-case" id="title-count"></div>
+      <ol class="champs" id="champs"></ol>
+      <p class="small muted" id="champ-note"></p>
     </div>
     <div class="card">
-      <div class="card-head"><div><p class="kicker">Timeline</p><h2>Twenty-one seasons</h2></div></div>
-      <ol class="timeline">
-        <li><span>2006</span><div><b>The record begins.</b><p>The first recorded season of Lige de Rohan.</p></div></li>
-        <li><span>2023</span><div><b>Free post-waiver pickups end.</b><p>Every add goes through FAAB from here on.</p></div></li>
-        <li><span>2024</span><div><b>Tommy &amp; Gideon take the CHASE.</b><p>Marco leads the regular season and total points but finishes second. Mark adds another third.</p></div></li>
-        <li><span>2025</span><div><b>An expansion draft and a new champion.</b><p>Dave joins as the 19th owner in league history. Jonathan wins from the 4 seed.</p></div></li>
-        <li><span>2026</span><div><b>Season twenty-one.</b><p>Completions rise to 0.7 points. Kickers stay.</p></div></li>
-      </ol>
+      <div class="card-head"><div><p class="kicker">Since 2006</p><h2>The record book</h2></div></div>
+      <div class="recbook" id="records"></div>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-head"><div><p class="kicker">2025 final order</p><h2>Last season</h2></div><p class="card-note">Finish is after the CHASE. Record and points are regular season.</p></div>
-    <div class="scroll"><table class="standings simple">
-      <thead><tr><th>Finish</th><th class="l">Team</th><th>Record</th><th>PF</th><th>PA</th></tr></thead>
-      <tbody>
-        <tr><td>1</td><td class="l"><b>Walker Texas Nabers</b></td><td>7–6</td><td>1,823.48</td><td>1,691.97</td></tr>
-        <tr><td>2</td><td class="l"><b>Flowers Powers</b></td><td>9–4</td><td>1,826.28</td><td>1,699.14</td></tr>
-        <tr><td>3</td><td class="l"><b>Van Buren Boys</b></td><td>6–7</td><td>1,663.69</td><td>1,660.99</td></tr>
-        <tr><td>4</td><td class="l"><b>Vaginette Butts</b></td><td>9–4</td><td>1,847.94</td><td>1,564.45</td></tr>
-        <tr><td>5</td><td class="l"><b>Aiyuk Aiyuk Aiyuk is On IR</b></td><td>8–5</td><td>1,695.10</td><td>1,658.14</td></tr>
-        <tr><td>6</td><td class="l"><b>Ra's Al Ghul</b></td><td>7–6</td><td>1,675.03</td><td>1,750.42</td></tr>
-        <tr><td>7</td><td class="l"><b>Belichick's UNC Bistro</b></td><td>5–8</td><td>1,619.40</td><td>1,788.49</td></tr>
-        <tr><td>8</td><td class="l"><b>Bristol CT Murder Squad</b></td><td>6–7</td><td>1,548.56</td><td>1,545.49</td></tr>
-        <tr><td>9</td><td class="l"><b>The Championship Winnin Crunch*</b></td><td>3–10</td><td>1,528.60</td><td>1,848.62</td></tr>
-        <tr><td>10</td><td class="l"><b>It's gonna be Maye</b><small>Regular-season points leader</small></td><td>5–8</td><td>1,851.74</td><td>1,872.11</td></tr>
-      </tbody></table></div>
+    <div class="card-head"><div><p class="kicker">Regular season, 2006–2025</p><h2>All-time managers</h2></div><p class="card-note">Co-managers each get credit for a shared team's season.</p></div>
+    <div class="scroll"><table class="standings alltime" id="alltime"></table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><p class="kicker">Season by season</p><h2 id="year-title">Final standings</h2></div><select id="year-sel" aria-label="Season"></select></div>
+    <div class="scroll"><table class="standings simple" id="year-table"></table></div>
+    <p class="small muted" id="year-note"></p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><p class="kicker">Timeline</p><h2>Twenty-one seasons</h2></div></div>
+    <ol class="timeline">
+      <li><span>2006</span><div><b>The record begins.</b><p>Kristi wins the first title, then repeats in 2007.</p></div></li>
+      <li><span>2023</span><div><b>Free post-waiver pickups end.</b><p>Every add goes through FAAB from here on.</p></div></li>
+      <li><span>2024</span><div><b>Tommy &amp; Gideon take the CHASE.</b><p>Marco leads the regular season and total points but finishes second. Mark adds another third.</p></div></li>
+      <li><span>2025</span><div><b>An expansion draft and a new champion.</b><p>Dave joins as the 19th owner in league history. Jonathan wins from the 4 seed in his 15th season.</p></div></li>
+      <li><span>2026</span><div><b>Season twenty-one.</b><p>Completions rise to 0.7 points. Kickers stay.</p></div></li>
+    </ol>
   </div>
 
   <div class="card">

@@ -8,7 +8,7 @@
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
   /* ---------- tabs ---------- */
-  var TABS = ["season", "rosters", "history", "drafts", "rules"];
+  var TABS = ["season", "rosters", "moves", "history", "drafts", "rules"];
   var LEGACY = { "connected-board": "season", "league-desk": "season", now: "season", matchups: "season", injuries: "season", byes: "season", "thursday-spotlight": "season", league: "rules", constitution: "rules", winners: "history", teams: "history", "standings-2025": "history", keepers: "drafts" };
   function show(tab, scroll) {
     if (TABS.indexOf(tab) < 0) tab = "season";
@@ -26,7 +26,12 @@
   Promise.all([
     fetch("season.json?v=20261213a", { cache: "no-store" }).then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); }),
     fetch("archive.json", { cache: "force-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-  ]).then(function (res) { render(res[0]); if (res[1]) drafts(res[1]); })
+  ]).then(function (res) {
+    render(res[0]); if (res[1]) drafts(res[1]);
+    var teams = res[0].teams;
+    fetch("moves.json?v=20261213a", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (m) { moves(m, teams); }).catch(function () { $("moves-note").textContent = "Transactions didn't load."; });
+    fetch("history.json?v=20261213a", { cache: "force-cache" }).then(function (r) { return r.json(); }).then(history).catch(function () { $("champ-note").textContent = "League history didn't load."; });
+  })
     .catch(function () { $("source").textContent = "The league data didn't load. Open ESPN for the official league."; });
 
   function render(d) {
@@ -169,6 +174,77 @@
 
     /* ---------- owners ---------- */
     $("owners").innerHTML = teams.slice().sort(function (a, b) { return a.name.replace(/^The /, "").localeCompare(b.name.replace(/^The /, "")); }).map(function (t) { return "<div><b>" + esc(t.name) + "</b><span>" + esc(t.owner) + "</span></div>"; }).join("");
+  }
+
+  /* ---------- moves ---------- */
+  function moves(m, teams) {
+    var byId = {}; teams.forEach(function (t) { byId[t.id] = t; });
+    var day = function (iso) { var p = iso.split("-"); return Number(p[1]) + "/" + Number(p[2]); };
+    var stats = {}; teams.forEach(function (t) { stats[t.id] = { adds: 0, paid: 0, spent: 0, top: null }; });
+    m.moves.forEach(function (x) { var st = stats[x.team]; if (!st) return; st.adds++; st.spent += x.bid; if (x.bid > 0) st.paid++; if (!st.top || x.bid > st.top.bid) st.top = x; });
+    var trades = {}; m.trades.forEach(function (tr) { tr.sides.forEach(function (sd) { trades[sd[0]] = (trades[sd[0]] || 0) + 1; }); });
+    var order = teams.slice().sort(function (a, b) { return stats[b.id].adds - stats[a.id].adds; });
+    var maxA = Math.max.apply(null, order.map(function (t) { return stats[t.id].adds; })) || 1;
+    var paid = m.moves.filter(function (x) { return x.bid > 0; }).length;
+    $("moves-note").textContent = m.moves.length + " claims and pickups, " + paid + " with a FAAB bid, and " + m.trades.length + " trades. Through " + new Date(m.updated).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }) + ".";
+    $("activity").innerHTML = "<thead><tr><th class=\"l\">Team</th><th class=\"l\">Adds</th><th>Paid</th><th>FAAB spent</th><th>Left</th><th>Trades</th><th class=\"l hm\">Biggest bid</th></tr></thead><tbody>" + order.map(function (t) {
+      var st = stats[t.id];
+      return "<tr><td class=\"l\"><b>" + esc(t.name) + "</b><small>" + esc(t.owner) + "</small></td><td class=\"l\"><span class=\"adds\"><i style=\"width:" + (st.adds / maxA * 100).toFixed(0) + "%\"></i></span>" + st.adds + "</td><td>" + st.paid + "</td><td>$" + st.spent + "</td><td>$" + (100 - st.spent) + "</td><td>" + (trades[t.id] || 0) + "</td><td class=\"l hm\">" + (st.top && st.top.bid ? "$" + st.top.bid + " " + esc(st.top.add) : "-") + "</td></tr>";
+    }).join("") + "</tbody>";
+    $("trades").innerHTML = m.trades.slice().reverse().map(function (tr) {
+      return "<article class=\"trade\"><p class=\"kicker\">" + day(tr.date) + "</p><div class=\"sides\">" + tr.sides.map(function (sd) { return "<div><b>" + esc(byId[sd[0]] ? byId[sd[0]].name : "Team " + sd[0]) + "</b><span>sends " + sd[1].map(esc).join(", ") + "</span></div>"; }).join("") + "</div></article>";
+    }).join("") + "<p class=\"small muted\">Three of these were one round trip on Oct 23: Vaginette Butts moved Jordan Love, Woody Marks and Dak Prescott through Bistro and Maye and ended up back on Love.</p>";
+    var bids = m.moves.filter(function (x) { return x.bid > 0; }).sort(function (a, b) { return b.bid - a.bid; }).slice(0, 10);
+    $("bids").innerHTML = bids.map(function (x) { return "<li><strong>$" + x.bid + "</strong><span><b>" + esc(x.add) + "</b><small>" + esc(byId[x.team].name) + " · " + day(x.date) + (x.drop ? " · dropped " + esc(x.drop) : "") + "</small></span></li>"; }).join("");
+    $("move-team").insertAdjacentHTML("beforeend", teams.map(function (t) { return "<option value=\"" + t.id + "\">" + esc(t.name) + "</option>"; }).join(""));
+    function feed() {
+      var tm = Number($("move-team").value) || 0, q = $("move-q").value.trim().toLowerCase();
+      var list = m.moves.filter(function (x) { return (!tm || x.team === tm) && (!q || (x.add || "").toLowerCase().indexOf(q) >= 0 || (x.drop || "").toLowerCase().indexOf(q) >= 0); }).slice().reverse();
+      var shown = list.slice(0, 40);
+      $("feed").innerHTML = "<thead><tr><th class=\"l\">Date</th><th class=\"l\">Team</th><th class=\"l\">Added</th><th class=\"l\">Dropped</th><th>Bid</th></tr></thead><tbody>" + shown.map(function (x) {
+        return "<tr><td class=\"l muted\">" + day(x.date) + "</td><td class=\"l\">" + esc(byId[x.team].abbrev) + "<span class=\"hm\"> · " + esc(byId[x.team].name) + "</span></td><td class=\"l\"><span class=\"plus\">+</span>" + esc(x.add || "-") + "</td><td class=\"l muted\">" + (x.drop ? "<span class=\"minus\">−</span>" + esc(x.drop) : "") + "</td><td>" + (x.bid ? "<b>$" + x.bid + "</b>" : "<span class=\"muted\">$0</span>") + "</td></tr>";
+      }).join("") + "</tbody>";
+      $("feed-note").textContent = list.length > shown.length ? "Showing the latest 40 of " + list.length + ". Pick a team or search to narrow it." : list.length + " moves.";
+    }
+    $("move-team").addEventListener("change", feed); $("move-q").addEventListener("input", feed); feed();
+  }
+
+  /* ---------- history ---------- */
+  function history(h) {
+    var names = function (t) { return t.mgrs.join(" & "); };
+    var champs = h.seasons.map(function (s) { return { year: s.year, t: s.teams[0], ru: s.teams[1] }; }).reverse();
+    var count = {}; champs.forEach(function (c) { c.t.mgrs.forEach(function (n) { (count[n] = count[n] || []).push(c.year); }); });
+    var ranked = Object.keys(count).sort(function (a, b) { return count[b].length - count[a].length || Math.max.apply(null, count[b]) - Math.max.apply(null, count[a]); });
+    $("title-count").innerHTML = ranked.map(function (n) { return "<div><strong>" + count[n].length + "</strong><span>" + esc(n) + "</span><small>" + count[n].slice().sort().join(", ") + "</small></div>"; }).join("");
+    $("champs").innerHTML = champs.map(function (c) { return "<li><span class=\"yr\">" + c.year + "</span><span><b>" + esc(names(c.t)) + "</b><small>" + esc(c.t.name) + " · " + c.t.w + "–" + c.t.l + " · " + ord(c.t.seed) + " seed · runner-up " + esc(names(c.ru)) + "</small></span></li>"; }).join("");
+    $("champ-note").textContent = "Champions are ESPN's final standings, except 2022 where the commissioner's record has Wes over Sachin. Seeds are ESPN's.";
+    var rb = h.records, fmtRec = function (r, gap) { return "<li><strong>" + (gap ? "+" + fmt(r.pts - r.oppPts, 1) : fmt(r.pts)) + "</strong><span><b>" + esc(r.mgrs.join(" & ")) + "</b><small>" + esc(r.team) + (gap ? " " + fmt(r.pts) + "–" + fmt(r.oppPts) + " over " : " vs ") + esc(r.opp) + " · " + r.year + " wk " + r.week + "</small></span></li>"; };
+    $("records").innerHTML = "<h3 class=\"mini\">Highest scores</h3><ol class=\"bids\">" + rb.high.slice(0, 5).map(function (r) { return fmtRec(r); }).join("") + "</ol><h3 class=\"mini\">Biggest blowouts</h3><ol class=\"bids\">" + rb.blowouts.slice().sort(function (a, b) { return (b.pts - b.oppPts) - (a.pts - a.oppPts); }).slice(0, 3).map(function (r) { return fmtRec(r, true); }).join("") + "</ol><h3 class=\"mini\">Lowest scores</h3><ol class=\"bids\">" + rb.low.slice(0, 3).map(function (r) { return fmtRec(r); }).join("") + "</ol>";
+    /* all-time */
+    var M = {};
+    h.seasons.forEach(function (s) { s.teams.forEach(function (t) { t.mgrs.forEach(function (n) {
+      if (n === "Unknown") return;
+      var m = M[n] = M[n] || { n: n, yrs: [], w: 0, l: 0, t: 0, pf: 0, titles: 0, top3: 0, last: 0, best: 99 };
+      m.yrs.push(s.year); m.w += t.w; m.l += t.l; m.t += t.t; m.pf += t.pf; if (t.rank === 1) m.titles++; if (t.rank <= 3) m.top3++; m.last = Math.max(m.last, s.year); m.best = Math.min(m.best, t.rank);
+    }); }); });
+    var all = Object.keys(M).map(function (k) { var m = M[k]; m.pct = m.w / (m.w + m.l + m.t); return m; }).sort(function (a, b) { return b.titles - a.titles || b.pct - a.pct; });
+    $("alltime").innerHTML = "<thead><tr><th class=\"l\">Manager</th><th>Seasons</th><th>W–L</th><th>Win %</th><th class=\"hm\">PF / season</th><th>Titles</th><th class=\"hm\">Top 3</th></tr></thead><tbody>" + all.map(function (m) {
+      var span = m.yrs[0] === m.last ? String(m.last) : m.yrs[0] + "–" + (m.last === 2025 ? "now" : m.last);
+      return "<tr class=\"" + (m.last === 2025 ? "" : "gone") + "\"><td class=\"l\"><b>" + esc(m.n) + "</b><small>" + span + "</small></td><td>" + m.yrs.length + "</td><td>" + m.w + "–" + m.l + (m.t ? "–" + m.t : "") + "</td><td>" + m.pct.toFixed(3).replace(/^0/, "") + "</td><td class=\"hm\">" + fmt(m.pf / m.yrs.length, 1) + "</td><td>" + (m.titles ? "<b>" + m.titles + "</b>" : "0") + "</td><td class=\"hm\">" + m.top3 + "</td></tr>";
+    }).join("") + "</tbody>";
+    /* season by season */
+    var sel = $("year-sel");
+    sel.innerHTML = h.seasons.slice().reverse().map(function (s) { return "<option>" + s.year + "</option>"; }).join("");
+    function year() {
+      var s = h.seasons.filter(function (x) { return String(x.year) === sel.value; })[0];
+      var pfTop = s.teams.slice().sort(function (a, b) { return b.pf - a.pf; })[0];
+      $("year-title").textContent = s.year + " final standings";
+      $("year-table").innerHTML = "<thead><tr><th>Finish</th><th class=\"l\">Team</th><th>Seed</th><th>W–L</th><th>PF</th><th class=\"hm\">PA</th></tr></thead><tbody>" + s.teams.map(function (t) {
+        return "<tr class=\"" + (t.rank === 1 ? "champ-row" : "") + "\"><td>" + t.rank + "</td><td class=\"l\"><b>" + esc(t.name) + "</b><small>" + esc(names(t)) + (t === pfTop ? " · points leader" : "") + "</small></td><td>" + t.seed + "</td><td>" + t.w + "–" + t.l + (t.t ? "–" + t.t : "") + "</td><td>" + fmt(t.pf) + "</td><td class=\"hm\">" + fmt(t.pa) + "</td></tr>";
+      }).join("") + "</tbody>";
+      $("year-note").textContent = (h.notes && h.notes[s.year]) || "Finish is ESPN's final standing. Record and points are regular season.";
+    }
+    sel.addEventListener("change", year); year();
   }
 
   /* ---------- drafts ---------- */
