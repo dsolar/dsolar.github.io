@@ -190,8 +190,8 @@
   },
   "nfl": {
    "registry": 7385,
-   "shown": 1129,
-   "found": 1043,
+   "shown": 1130,
+   "found": 1044,
    "missing": [
     "Derek M. Smith",
     "Maceo Beard"
@@ -371,7 +371,7 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović"
+    "Stefan Joksimovic"
    ],
    "noPhoto": [
     "A.J. Williams",
@@ -412,7 +412,6 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
     "Tony Bryant"
    ]
   },
