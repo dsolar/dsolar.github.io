@@ -4,14 +4,14 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T11:47:25Z",
+ "updated": "2026-12-13T14:07:22Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 148.77,
+   "proj": 150.42,
    "scores": [
     95.18,
     94.64,
@@ -105,7 +105,7 @@
        "rec_td": 2
       }
      },
-     "proj": 17.81,
+     "proj": 17.77,
      "rank": "RB5",
      "date": "2026-12-13",
      "next_proj": 17.14,
@@ -224,7 +224,7 @@
        "rush_yd": 6
       }
      },
-     "proj": 13.42,
+     "proj": 13.52,
      "rank": "WR7",
      "date": "2026-12-13",
      "next_proj": 16.25,
@@ -262,47 +262,50 @@
        "rec_td": 5
       }
      },
-     "proj": 12.67,
+     "proj": 12.72,
      "rank": "WR10",
      "date": "2026-12-13",
-     "next_proj": 10.62
+     "next_proj": 10.64
     },
     {
      "slot": "TE",
-     "name": "Isaiah Likely",
-     "nfl": "NYG",
+     "name": "Sam LaPorta",
+     "nfl": "DET",
      "pos": "TE",
      "yahoo_actual": 0.0,
-     "game": "Sun 4:25 pm",
-     "opp": "@ SEA",
+     "game": "Sun 1:00 pm",
+     "opp": "vs TEN",
      "season": {
       "g": 12,
       "wk": [
-       23.8,
-       5.8,
-       2.3,
-       10.1,
-       26.9,
-       20.9,
-       2.2,
+       7.3,
+       14.2,
+       5.9,
+       18.4,
+       17.3,
        null,
-       13.8,
-       23.2,
-       4.0,
-       3.5,
-       15.2
+       2.3,
+       5.0,
+       5.2,
+       2.1,
+       7.7,
+       12.4,
+       3.8
       ],
       "tot": {
-       "rec": 64,
-       "rec_tgt": 96,
-       "rec_yd": 697,
-       "rec_td": 8
+       "rec": 46,
+       "rec_tgt": 71,
+       "rec_yd": 544,
+       "rec_td": 4,
+       "rush_att": 1,
+       "rush_yd": 2
       }
      },
-     "proj": 9.13,
-     "rank": "TE6",
+     "proj": 9.75,
+     "rank": "TE4",
      "date": "2026-12-13",
-     "next_proj": 11.13
+     "next_proj": 8.54,
+     "in_best": true
     },
     {
      "slot": "W/R/T",
@@ -343,7 +346,7 @@
      "proj": 17.12,
      "rank": "RB6",
      "date": "2026-12-13",
-     "next_proj": 19.22,
+     "next_proj": 19.29,
      "in_best": true
     },
     {
@@ -383,8 +386,45 @@
      "proj": 19.52,
      "rank": "QB5",
      "date": "2026-12-13",
-     "next_proj": 22.36,
+     "next_proj": 22.49,
      "in_best": true
+    },
+    {
+     "slot": "BN",
+     "name": "Isaiah Likely",
+     "nfl": "NYG",
+     "pos": "TE",
+     "yahoo_actual": 0.0,
+     "game": "Sun 4:25 pm",
+     "opp": "@ SEA",
+     "season": {
+      "g": 12,
+      "wk": [
+       23.8,
+       5.8,
+       2.3,
+       10.1,
+       26.9,
+       20.9,
+       2.2,
+       null,
+       13.8,
+       23.2,
+       4.0,
+       3.5,
+       15.2
+      ],
+      "tot": {
+       "rec": 64,
+       "rec_tgt": 96,
+       "rec_yd": 697,
+       "rec_td": 8
+      }
+     },
+     "proj": 9.28,
+     "rank": "TE6",
+     "date": "2026-12-13",
+     "next_proj": 11.19
     },
     {
      "slot": "BN",
@@ -419,7 +459,7 @@
        "fum_lost": 1
       }
      },
-     "proj": 14.21,
+     "proj": 14.37,
      "rank": "WR5",
      "date": "2026-12-13",
      "next_proj": 16.35,
@@ -460,10 +500,10 @@
        "fum_lost": 2
       }
      },
-     "proj": 16.34,
+     "proj": 16.37,
      "rank": "RB8",
      "date": "2026-12-13",
-     "next_proj": 17.77
+     "next_proj": 17.81
     },
     {
      "slot": "BN",
@@ -500,8 +540,8 @@
        "rush_td": 2
       }
      },
-     "proj": 18.36,
-     "rank": "QB9",
+     "proj": 18.59,
+     "rank": "QB8",
      "date": "2026-12-13",
      "next_proj": 23.14
     },
@@ -542,51 +582,11 @@
      "rank": "WR13",
      "date": "2026-12-13",
      "next_proj": 13.23
-    },
-    {
-     "slot": "BN",
-     "name": "Sam LaPorta",
-     "nfl": "DET",
-     "pos": "TE",
-     "yahoo_actual": 0.0,
-     "game": "Sun 1:00 pm",
-     "opp": "vs TEN",
-     "season": {
-      "g": 12,
-      "wk": [
-       7.3,
-       14.2,
-       5.9,
-       18.4,
-       17.3,
-       null,
-       2.3,
-       5.0,
-       5.2,
-       2.1,
-       7.7,
-       12.4,
-       3.8
-      ],
-      "tot": {
-       "rec": 46,
-       "rec_tgt": 71,
-       "rec_yd": 544,
-       "rec_td": 4,
-       "rush_att": 1,
-       "rush_yd": 2
-      }
-     },
-     "proj": 9.75,
-     "rank": "TE4",
-     "date": "2026-12-13",
-     "next_proj": 8.54,
-     "in_best": true
     }
    ],
    "points_final": 0,
-   "best": 147.2,
-   "best_next": 161.3,
+   "best": 147.4,
+   "best_next": 161.6,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -735,10 +735,10 @@
        "fum_lost": 1
       }
      },
-     "proj": 20.65,
+     "proj": 20.91,
      "rank": "QB1",
      "date": "2026-12-13",
-     "next_proj": 22.49,
+     "next_proj": 22.61,
      "in_best": true,
      "assumed_slot": "QB"
     },
@@ -901,10 +901,10 @@
        "rush_yd": 29
       }
      },
-     "proj": 18.6,
+     "proj": 18.69,
      "rank": "WR1",
      "date": "2026-12-13",
-     "next_proj": 20.76,
+     "next_proj": 20.86,
      "in_best": true,
      "assumed_slot": "WR"
     },
@@ -947,7 +947,7 @@
      "proj": 18.14,
      "rank": "RB4",
      "date": "2026-12-13",
-     "next_proj": 20.89,
+     "next_proj": 21.2,
      "in_best": true,
      "assumed_slot": "W/R/T"
     },
@@ -986,7 +986,7 @@
        "rush_td": 7
       }
      },
-     "proj": 18.62,
+     "proj": 18.84,
      "rank": "RB3",
      "date": "2026-12-13",
      "next_proj": 16.75,
@@ -1113,10 +1113,10 @@
        "pass_int": 6
       }
      },
-     "proj": 18.81,
+     "proj": 19.05,
      "rank": "QB7",
      "date": "2026-12-13",
-     "next_proj": 17.8
+     "next_proj": 17.94
     },
     {
      "slot": "BN",
@@ -1151,7 +1151,7 @@
        "rec_td": 5
       }
      },
-     "proj": 12.5,
+     "proj": 12.47,
      "rank": "WR11",
      "date": "2026-12-13",
      "next_proj": 12.96
@@ -1192,7 +1192,7 @@
      "proj": 11.16,
      "rank": "TE2",
      "date": "2026-12-13",
-     "next_proj": 12.14
+     "next_proj": 12.13
     },
     {
      "slot": "BN",
@@ -1229,16 +1229,16 @@
        "fum_lost": 4
       }
      },
-     "proj": 16.64,
+     "proj": 16.5,
      "rank": "RB7",
      "date": "2026-12-13",
      "next_proj": 16.66
     }
    ],
    "points_final": 11.8,
-   "best": 166.3,
-   "best_next": 167.4,
-   "fill": 151.29,
+   "best": 166.9,
+   "best_next": 167.9,
+   "fill": 151.86,
    "locked": 11.8,
    "locked_proj": 15.05,
    "games_final": 1
@@ -3013,9 +3013,9 @@
     "name": "Sam Darnold",
     "pos": "QB",
     "nfl": "SEA",
-    "proj": 15.24,
+    "proj": 15.31,
     "rank": "QB19",
-    "next_proj": 16.59,
+    "next_proj": 16.69,
     "avg": 13.8,
     "g": 9,
     "last": 6.28
@@ -3045,9 +3045,9 @@
     "name": "Zach Charbonnet",
     "pos": "RB",
     "nfl": "SEA",
-    "proj": 14.68,
+    "proj": 14.73,
     "rank": "RB9",
-    "next_proj": 12.77,
+    "next_proj": 12.76,
     "avg": 11.4,
     "g": 5,
     "last": 25.5
@@ -3067,9 +3067,9 @@
     "name": "D'Andre Swift",
     "pos": "RB",
     "nfl": "CHI",
-    "proj": 13.13,
+    "proj": 13.22,
     "rank": "RB15",
-    "next_proj": 13.05,
+    "next_proj": 13.04,
     "avg": 15.2,
     "g": 12,
     "last": 3.5
@@ -3078,9 +3078,9 @@
     "name": "DeVonta Smith",
     "pos": "WR",
     "nfl": "PHI",
-    "proj": 12.67,
+    "proj": 12.72,
     "rank": "WR10",
-    "next_proj": 10.62,
+    "next_proj": 10.64,
     "avg": 16.3,
     "g": 7,
     "last": 14,
@@ -3092,9 +3092,9 @@
     "name": "Luther Burden III",
     "pos": "WR",
     "nfl": "CHI",
-    "proj": 11.47,
+    "proj": 11.54,
     "rank": "WR15",
-    "next_proj": 11.33,
+    "next_proj": 11.41,
     "avg": 10.5,
     "g": 12,
     "last": 6
@@ -3103,9 +3103,9 @@
     "name": "Chris Olave",
     "pos": "WR",
     "nfl": "NO",
-    "proj": 10.76,
+    "proj": 10.74,
     "rank": "WR21",
-    "next_proj": 11.43,
+    "next_proj": 11.17,
     "avg": 12.5,
     "g": 12,
     "last": 1.4
@@ -3116,7 +3116,7 @@
     "nfl": "LAC",
     "proj": 12.83,
     "rank": "RB17",
-    "next_proj": 7.89,
+    "next_proj": 7.8,
     "avg": 9.4,
     "g": 12,
     "last": 4.9
@@ -3140,7 +3140,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T11:47:30Z",
+  "updated": "2026-12-13T14:07:24Z",
   "players": 3046,
   "unmatched": []
  }
