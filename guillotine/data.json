@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T21:22:26Z",
+ "updated": "2026-12-13T21:37:20Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.81,
-   "points": 88.88,
+   "points": 90.88,
    "scores": [
     111.28,
     66.9,
@@ -81,6 +81,7 @@
      "yahoo_actual": 7.8,
      "game": "Sun 1:00 pm",
      "opp": "@ BAL",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -112,6 +113,8 @@
      "proj": 17.96,
      "rank": "RB4",
      "date": "2026-12-13",
+     "actual": 7.8,
+     "final": true,
      "next_proj": 21.2,
      "in_best": true
     },
@@ -463,7 +466,7 @@
      "name": "Ashton Jeanty",
      "nfl": "LV",
      "pos": "RB",
-     "yahoo_actual": 0.5,
+     "yahoo_actual": 2.7,
      "game": "Sun 4:05 pm",
      "opp": "vs LAC",
      "season": {
@@ -621,19 +624,19 @@
      "next_proj": 12.13
     }
    ],
-   "points_final": 81.08,
+   "points_final": 88.88,
    "best": 162.3,
    "best_next": 162.9,
-   "locked": 81.08,
-   "locked_proj": 89.48,
-   "games_final": 5
+   "locked": 88.88,
+   "locked_proj": 107.44,
+   "games_final": 6
   },
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
    "proj": 152.25,
-   "points": 89.14,
+   "points": 89.32,
    "scores": [
     95.18,
     94.64,
@@ -952,7 +955,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": -0.1,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
      "season": {
@@ -994,7 +997,7 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.28,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
      "season": {
@@ -1034,7 +1037,7 @@
      "name": "Isaiah Likely",
      "nfl": "NYG",
      "pos": "TE",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 1.0,
      "game": "Sun 4:25 pm",
      "opp": "@ SEA",
      "season": {
@@ -3129,7 +3132,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T21:22:30Z",
+  "updated": "2026-12-13T21:37:23Z",
   "players": 3045,
   "unmatched": []
  }
