@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T19:07:20Z",
+ "updated": "2026-12-13T19:22:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.77,
-   "points": 45.04,
+   "points": 49.38,
    "scores": [
     111.28,
     66.9,
@@ -34,7 +34,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 8.84,
+     "yahoo_actual": 9.48,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
      "season": {
@@ -117,7 +117,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 2.1,
+     "yahoo_actual": 2.9,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -202,7 +202,7 @@
      "name": "Amon-Ra St. Brown",
      "nfl": "DET",
      "pos": "WR",
-     "yahoo_actual": 12.9,
+     "yahoo_actual": 14.5,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -325,7 +325,7 @@
      "name": "Jonathan Taylor",
      "nfl": "IND",
      "pos": "RB",
-     "yahoo_actual": 3.9,
+     "yahoo_actual": 5.2,
      "game": "Sun 1:00 pm",
      "opp": "@ PHI",
      "season": {
@@ -410,7 +410,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 9.56,
+     "yahoo_actual": 9.76,
      "game": "Sun 1:00 pm",
      "opp": "@ MIA",
      "season": {
@@ -613,7 +613,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.16,
-   "points": 46.58,
+   "points": 49.6,
    "scores": [
     95.18,
     94.64,
@@ -635,7 +635,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 14.78,
+     "yahoo_actual": 15.7,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -677,7 +677,7 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 19.6,
+     "yahoo_actual": 20.9,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
      "season": {
@@ -718,7 +718,7 @@
      "name": "Kenneth Walker III",
      "nfl": "KC",
      "pos": "RB",
-     "yahoo_actual": 4.8,
+     "yahoo_actual": 5.6,
      "game": "Sun 1:00 pm",
      "opp": "@ CIN",
      "season": {
@@ -1152,7 +1152,7 @@
      "name": "Carnell Tate",
      "nfl": "TEN",
      "pos": "WR",
-     "yahoo_actual": 2.3,
+     "yahoo_actual": 9.1,
      "game": "Sun 1:00 pm",
      "opp": "@ DET",
      "season": {
@@ -3088,7 +3088,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T19:07:24Z",
+  "updated": "2026-12-13T19:22:20Z",
   "players": 3045,
   "unmatched": []
  }
