@@ -4,15 +4,15 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T17:52:21Z",
+ "updated": "2026-12-13T18:07:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 0,
-   "proj": 162.87,
-   "points": 11.8,
+   "proj": 162.77,
+   "points": 14.06,
    "scores": [
     111.28,
     66.9,
@@ -34,7 +34,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.96,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
      "season": {
@@ -117,7 +117,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.1,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -147,7 +147,7 @@
        "rush_td": 7
       }
      },
-     "proj": 18.83,
+     "proj": 18.58,
      "rank": "RB2",
      "date": "2026-12-13",
      "next_proj": 16.71,
@@ -202,7 +202,7 @@
      "name": "Amon-Ra St. Brown",
      "nfl": "DET",
      "pos": "WR",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.8,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -325,7 +325,7 @@
      "name": "Jonathan Taylor",
      "nfl": "IND",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.4,
      "game": "Sun 1:00 pm",
      "opp": "@ PHI",
      "season": {
@@ -410,7 +410,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.96,
      "game": "Sun 1:00 pm",
      "opp": "@ MIA",
      "season": {
@@ -602,7 +602,7 @@
     }
    ],
    "points_final": 11.8,
-   "best": 162.5,
+   "best": 162.3,
    "best_next": 162.8,
    "locked": 11.8,
    "locked_proj": 15.05,
@@ -613,6 +613,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.22,
+   "points": 1.02,
    "scores": [
     95.18,
     94.64,
@@ -634,7 +635,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.12,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -758,7 +759,7 @@
      "name": "Ja'Marr Chase",
      "nfl": "CIN",
      "pos": "WR",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.9,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
      "season": {
@@ -985,7 +986,7 @@
       }
      },
      "proj": 19.52,
-     "rank": "QB6",
+     "rank": "QB5",
      "date": "2026-12-13",
      "next_proj": 22.49,
      "in_best": true
@@ -3087,7 +3088,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T17:52:25Z",
+  "updated": "2026-12-13T18:07:20Z",
   "players": 3045,
   "unmatched": []
  }
