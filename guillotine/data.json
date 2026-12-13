@@ -4,14 +4,14 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T21:07:25Z",
+ "updated": "2026-12-13T21:22:26Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 0,
-   "proj": 162.82,
+   "proj": 162.81,
    "points": 88.88,
    "scores": [
     111.28,
@@ -37,6 +37,7 @@
      "yahoo_actual": 14.68,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -67,6 +68,8 @@
      "proj": 20.1,
      "rank": "QB4",
      "date": "2026-12-13",
+     "actual": 14.68,
+     "final": true,
      "next_proj": 20.75,
      "in_best": true
     },
@@ -289,7 +292,7 @@
      "name": "Brock Bowers",
      "nfl": "LV",
      "pos": "TE",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 2.0,
      "game": "Sun 4:05 pm",
      "opp": "vs LAC",
      "season": {
@@ -418,9 +421,10 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 18.08,
+     "yahoo_actual": 17.88,
      "game": "Sun 1:00 pm",
      "opp": "@ MIA",
+     "yfinal": true,
      "season": {
       "g": 9,
       "wk": [
@@ -450,6 +454,8 @@
      "proj": 19.32,
      "rank": "QB7",
      "date": "2026-12-13",
+     "actual": 17.88,
+     "final": true,
      "next_proj": 17.7
     },
     {
@@ -457,7 +463,7 @@
      "name": "Ashton Jeanty",
      "nfl": "LV",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.5,
      "game": "Sun 4:05 pm",
      "opp": "vs LAC",
      "season": {
@@ -543,6 +549,7 @@
      "yahoo_actual": 15.6,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -571,6 +578,8 @@
      "proj": 12.65,
      "rank": "WR11",
      "date": "2026-12-13",
+     "actual": 15.6,
+     "final": true,
      "next_proj": 12.89
     },
     {
@@ -612,12 +621,12 @@
      "next_proj": 12.13
     }
    ],
-   "points_final": 66.4,
+   "points_final": 81.08,
    "best": 162.3,
    "best_next": 162.9,
-   "locked": 66.4,
-   "locked_proj": 69.38,
-   "games_final": 4
+   "locked": 81.08,
+   "locked_proj": 89.48,
+   "games_final": 5
   },
   {
    "name": "Drake Mayezini",
@@ -694,6 +703,7 @@
      "yahoo_actual": 38.5,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -724,6 +734,8 @@
      "proj": 18.01,
      "rank": "RB3",
      "date": "2026-12-13",
+     "actual": 38.5,
+     "final": true,
      "next_proj": 17.25,
      "in_best": true
     },
@@ -735,6 +747,7 @@
      "yahoo_actual": 9.0,
      "game": "Sun 1:00 pm",
      "opp": "@ CIN",
+     "yfinal": true,
      "season": {
       "g": 9,
       "wk": [
@@ -765,6 +778,8 @@
      "proj": 21.52,
      "rank": "RB1",
      "date": "2026-12-13",
+     "actual": 9.0,
+     "final": true,
      "next_proj": 20.42,
      "in_best": true
     },
@@ -776,6 +791,7 @@
      "yahoo_actual": 11.5,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -803,6 +819,8 @@
      "proj": 14.78,
      "rank": "WR4",
      "date": "2026-12-13",
+     "actual": 11.5,
+     "final": true,
      "next_proj": 14.55,
      "in_best": true
     },
@@ -1209,12 +1227,12 @@
      "next_proj": 13.22
     }
    ],
-   "points_final": 30.14,
+   "points_final": 89.14,
    "best": 151.1,
    "best_next": 161.6,
-   "locked": 30.14,
-   "locked_proj": 45.0,
-   "games_final": 3
+   "locked": 89.14,
+   "locked_proj": 99.31,
+   "games_final": 6
   },
   {
    "name": "A Warren Boston",
@@ -3111,7 +3129,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T21:07:28Z",
+  "updated": "2026-12-13T21:22:30Z",
   "players": 3045,
   "unmatched": []
  }
