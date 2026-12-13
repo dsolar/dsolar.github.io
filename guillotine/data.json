@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T18:37:20Z",
+ "updated": "2026-12-13T18:52:22Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.77,
-   "points": 22.74,
+   "points": 37.34,
    "scores": [
     111.28,
     66.9,
@@ -34,7 +34,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 3.54,
+     "yahoo_actual": 10.84,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
      "season": {
@@ -75,7 +75,7 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 0.2,
+     "yahoo_actual": 4.8,
      "game": "Sun 1:00 pm",
      "opp": "@ BAL",
      "season": {
@@ -117,7 +117,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 1.5,
+     "yahoo_actual": 2.1,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -202,7 +202,7 @@
      "name": "Amon-Ra St. Brown",
      "nfl": "DET",
      "pos": "WR",
-     "yahoo_actual": 4.0,
+     "yahoo_actual": 6.1,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -410,7 +410,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 7.64,
+     "yahoo_actual": 9.56,
      "game": "Sun 1:00 pm",
      "opp": "@ MIA",
      "season": {
@@ -613,7 +613,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.16,
-   "points": 27.6,
+   "points": 40.92,
    "scores": [
     95.18,
     94.64,
@@ -635,7 +635,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 9.1,
+     "yahoo_actual": 10.62,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -677,7 +677,7 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 11.3,
+     "yahoo_actual": 19.6,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
      "season": {
@@ -759,7 +759,7 @@
      "name": "Ja'Marr Chase",
      "nfl": "CIN",
      "pos": "WR",
-     "yahoo_actual": 3.9,
+     "yahoo_actual": 6.5,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
      "season": {
@@ -874,7 +874,7 @@
      "name": "Sam LaPorta",
      "nfl": "DET",
      "pos": "TE",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.9,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -3088,7 +3088,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T18:37:22Z",
+  "updated": "2026-12-13T18:52:27Z",
   "players": 3045,
   "unmatched": []
  }
