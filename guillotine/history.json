@@ -9295,7 +9295,7 @@
        }
       ],
       "bidders": 2,
-      "next_proj": 20.84
+      "next_proj": 20.75
      },
      {
       "n": "DeVonta Smith",
@@ -9323,19 +9323,19 @@
       "n": "Chris Olave",
       "pos": "WR",
       "nfl": "NO",
-      "next_proj": 12.15
+      "next_proj": 11.87
      },
      {
       "n": "D'Andre Swift",
       "pos": "RB",
       "nfl": "CHI",
-      "next_proj": 13
+      "next_proj": 13.0
      },
      {
       "n": "Jonah Coleman",
       "pos": "RB",
       "nfl": "DEN",
-      "next_proj": 13.69
+      "next_proj": 13.64
      },
      {
       "n": "Luther Burden III",

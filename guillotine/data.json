@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T18:52:22Z",
+ "updated": "2026-12-13T19:07:20Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.77,
-   "points": 37.34,
+   "points": 45.04,
    "scores": [
     111.28,
     66.9,
@@ -34,7 +34,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 10.84,
+     "yahoo_actual": 8.84,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
      "season": {
@@ -67,7 +67,7 @@
      "proj": 20.1,
      "rank": "QB4",
      "date": "2026-12-13",
-     "next_proj": 20.84,
+     "next_proj": 20.75,
      "in_best": true
     },
     {
@@ -75,7 +75,7 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 4.8,
+     "yahoo_actual": 5.5,
      "game": "Sun 1:00 pm",
      "opp": "@ BAL",
      "season": {
@@ -109,7 +109,7 @@
      "proj": 17.96,
      "rank": "RB4",
      "date": "2026-12-13",
-     "next_proj": 20.89,
+     "next_proj": 21.2,
      "in_best": true
     },
     {
@@ -150,7 +150,7 @@
      "proj": 18.58,
      "rank": "RB2",
      "date": "2026-12-13",
-     "next_proj": 16.71,
+     "next_proj": 16.78,
      "in_best": true
     },
     {
@@ -202,7 +202,7 @@
      "name": "Amon-Ra St. Brown",
      "nfl": "DET",
      "pos": "WR",
-     "yahoo_actual": 6.1,
+     "yahoo_actual": 12.9,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -317,7 +317,7 @@
      "proj": 15.23,
      "rank": "TE1",
      "date": "2026-12-13",
-     "next_proj": 14.4,
+     "next_proj": 14.24,
      "in_best": true
     },
     {
@@ -325,7 +325,7 @@
      "name": "Jonathan Taylor",
      "nfl": "IND",
      "pos": "RB",
-     "yahoo_actual": 1.7,
+     "yahoo_actual": 3.9,
      "game": "Sun 1:00 pm",
      "opp": "@ PHI",
      "season": {
@@ -482,7 +482,7 @@
      "proj": 13.74,
      "rank": "RB14",
      "date": "2026-12-13",
-     "next_proj": 11.27
+     "next_proj": 11.14
     },
     {
      "slot": "BN",
@@ -560,7 +560,7 @@
      "proj": 12.65,
      "rank": "WR11",
      "date": "2026-12-13",
-     "next_proj": 12.96
+     "next_proj": 12.89
     },
     {
      "slot": "BN",
@@ -603,7 +603,7 @@
    ],
    "points_final": 11.8,
    "best": 162.3,
-   "best_next": 162.8,
+   "best_next": 162.9,
    "locked": 11.8,
    "locked_proj": 15.05,
    "games_final": 1
@@ -613,7 +613,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.16,
-   "points": 40.92,
+   "points": 46.58,
    "scores": [
     95.18,
     94.64,
@@ -635,7 +635,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 10.62,
+     "yahoo_actual": 14.78,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -710,7 +710,7 @@
      "proj": 18.01,
      "rank": "RB3",
      "date": "2026-12-13",
-     "next_proj": 17.14,
+     "next_proj": 17.25,
      "in_best": true
     },
     {
@@ -718,7 +718,7 @@
      "name": "Kenneth Walker III",
      "nfl": "KC",
      "pos": "RB",
-     "yahoo_actual": 3.3,
+     "yahoo_actual": 4.8,
      "game": "Sun 1:00 pm",
      "opp": "@ CIN",
      "season": {
@@ -789,7 +789,7 @@
      "proj": 14.78,
      "rank": "WR4",
      "date": "2026-12-13",
-     "next_proj": 14.67,
+     "next_proj": 14.55,
      "in_best": true
     },
     {
@@ -829,7 +829,7 @@
      "proj": 13.52,
      "rank": "WR8",
      "date": "2026-12-13",
-     "next_proj": 16.25,
+     "next_proj": 16.29,
      "in_best": true
     },
     {
@@ -1026,7 +1026,7 @@
      "proj": 9.28,
      "rank": "TE6",
      "date": "2026-12-13",
-     "next_proj": 11.06
+     "next_proj": 11.28
     },
     {
      "slot": "BN",
@@ -1064,7 +1064,7 @@
      "proj": 14.37,
      "rank": "WR5",
      "date": "2026-12-13",
-     "next_proj": 16.34,
+     "next_proj": 16.38,
      "in_best": true
     },
     {
@@ -1145,14 +1145,14 @@
      "proj": 18.55,
      "rank": "QB8",
      "date": "2026-12-13",
-     "next_proj": 23.14
+     "next_proj": 23.18
     },
     {
      "slot": "BN",
      "name": "Carnell Tate",
      "nfl": "TEN",
      "pos": "WR",
-     "yahoo_actual": 0.9,
+     "yahoo_actual": 2.3,
      "game": "Sun 1:00 pm",
      "opp": "@ DET",
      "season": {
@@ -1188,7 +1188,7 @@
    ],
    "points_final": 0,
    "best": 151.1,
-   "best_next": 161.4,
+   "best_next": 161.6,
    "locked": 0,
    "locked_proj": 0,
    "games_final": 0
@@ -2901,7 +2901,7 @@
     "nfl": "CIN",
     "proj": 20.1,
     "rank": "QB4",
-    "next_proj": 20.84,
+    "next_proj": 20.75,
     "avg": 24.1,
     "g": 12,
     "last": 11.24,
@@ -2987,7 +2987,7 @@
     "nfl": "DEN",
     "proj": 13.14,
     "rank": "RB16",
-    "next_proj": 13.69,
+    "next_proj": 13.64,
     "avg": 14.5,
     "g": 8,
     "last": 15.8
@@ -2998,7 +2998,7 @@
     "nfl": "NO",
     "proj": 11.39,
     "rank": "WR19",
-    "next_proj": 12.15,
+    "next_proj": 11.87,
     "avg": 12.5,
     "g": 12,
     "last": 1.4
@@ -3088,7 +3088,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T18:52:27Z",
+  "updated": "2026-12-13T19:07:24Z",
   "players": 3045,
   "unmatched": []
  }
