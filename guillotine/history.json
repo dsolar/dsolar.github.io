@@ -9303,7 +9303,7 @@
       "nfl": "PHI",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 10.64
+      "next_proj": 10.63
      },
      {
       "n": "Sam LaPorta",
@@ -9323,7 +9323,7 @@
       "n": "Chris Olave",
       "pos": "WR",
       "nfl": "NO",
-      "next_proj": 11.16
+      "next_proj": 11.43
      },
      {
       "n": "D'Andre Swift",
@@ -9365,7 +9365,7 @@
       "n": "Zach Charbonnet",
       "pos": "RB",
       "nfl": "SEA",
-      "next_proj": 12.76
+      "next_proj": 12.77
      }
     ]
    },
@@ -9405,11 +9405,11 @@
    "lineups": {
     "Tai Streetz Lata?": [
      {
-      "n": "Caleb Williams",
+      "n": "Joe Burrow",
       "pos": "QB",
-      "nfl": "CHI",
+      "nfl": "CIN",
       "slot": "QB",
-      "proj": 19.49,
+      "proj": 20.1,
       "pts": null
      },
      {
@@ -9417,7 +9417,7 @@
       "pos": "RB",
       "nfl": "TB",
       "slot": "RB",
-      "proj": 18.14,
+      "proj": 18.26,
       "pts": null
      },
      {
@@ -9441,7 +9441,7 @@
       "pos": "WR",
       "nfl": "DET",
       "slot": "WR",
-      "proj": 19.34,
+      "proj": 19.35,
       "pts": null
      },
      {
@@ -9477,19 +9477,19 @@
       "pts": null
      },
      {
+      "n": "Caleb Williams",
+      "pos": "QB",
+      "nfl": "CHI",
+      "slot": "BN",
+      "proj": 19.49,
+      "pts": null
+     },
+     {
       "n": "Ashton Jeanty",
       "pos": "RB",
       "nfl": "LV",
       "slot": "BN",
       "proj": 13.74,
-      "pts": null
-     },
-     {
-      "n": "Joe Burrow",
-      "pos": "QB",
-      "nfl": "CIN",
-      "slot": "BN",
-      "proj": 20.1,
       "pts": null
      },
      {
@@ -9505,7 +9505,7 @@
       "pos": "WR",
       "nfl": "CAR",
       "slot": "BN",
-      "proj": 12.48,
+      "proj": 12.6,
       "pts": null
      },
      {
@@ -9523,7 +9523,7 @@
       "pos": "QB",
       "nfl": "DET",
       "slot": "QB",
-      "proj": 21.82,
+      "proj": 21.88,
       "pts": null
      },
      {
@@ -9531,7 +9531,7 @@
       "pos": "RB",
       "nfl": "CAR",
       "slot": "RB",
-      "proj": 17.76,
+      "proj": 18.12,
       "pts": null
      },
      {
@@ -9571,7 +9571,7 @@
       "pos": "TE",
       "nfl": "DET",
       "slot": "TE",
-      "proj": 10.56,
+      "proj": 10.57,
       "pts": null
      },
      {
