@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T19:37:25Z",
+ "updated": "2026-12-13T19:52:24Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.77,
-   "points": 50.28,
+   "points": 55.28,
    "scores": [
     111.28,
     66.9,
@@ -75,7 +75,7 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 5.5,
+     "yahoo_actual": 6.7,
      "game": "Sun 1:00 pm",
      "opp": "@ BAL",
      "season": {
@@ -117,7 +117,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 2.9,
+     "yahoo_actual": 4.5,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -283,7 +283,6 @@
      "name": "Brock Bowers",
      "nfl": "LV",
      "pos": "TE",
-     "status": "Q",
      "yahoo_actual": 0.0,
      "game": "Sun 4:05 pm",
      "opp": "vs LAC",
@@ -325,7 +324,7 @@
      "name": "Jonathan Taylor",
      "nfl": "IND",
      "pos": "RB",
-     "yahoo_actual": 6.2,
+     "yahoo_actual": 8.4,
      "game": "Sun 1:00 pm",
      "opp": "@ PHI",
      "season": {
@@ -613,7 +612,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.16,
-   "points": 52.0,
+   "points": 53.06,
    "scores": [
     95.18,
     94.64,
@@ -635,7 +634,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 15.8,
+     "yahoo_actual": 16.16,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -718,7 +717,7 @@
      "name": "Kenneth Walker III",
      "nfl": "KC",
      "pos": "RB",
-     "yahoo_actual": 7.9,
+     "yahoo_actual": 8.6,
      "game": "Sun 1:00 pm",
      "opp": "@ CIN",
      "season": {
@@ -3088,7 +3087,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T19:37:29Z",
+  "updated": "2026-12-13T19:52:27Z",
   "players": 3045,
   "unmatched": []
  }
