@@ -47,18 +47,19 @@ function render(s,status){
   roster();$('espn-content').hidden=false;$('espn-setup').hidden=true;
   // Keep the dated archive available, but never mix its old lineups with the connected board.
   document.body.classList.add('espn-connected');
+  const board=document.getElementById('connected-board');if(board&&!board.dataset.opened){board.open=true;board.dataset.opened='1';}
 }
 async function load(refresh){
   if(busy)return;busy=true;$('espn-refresh').disabled=true;
   try{const result=await request(refresh?'refresh':'snapshot');render(result.snapshot,result.status||'connected');if(result.lastError)$('espn-status').append(el('span',' '+result.lastError.message));}
-  catch(error){$('espn-status').textContent=error.message+(snapshot?' Displayed import: '+new Date(snapshot.importedAt).toLocaleString()+'.':' The dated archive remains available below.');$('espn-setup').hidden=false;}
+  catch(error){$('espn-status').textContent=error.message+(snapshot?' Displayed import: '+new Date(snapshot.importedAt).toLocaleString()+'.':'');$('espn-setup').hidden=false;}
   finally{busy=false;$('espn-refresh').disabled=false;}
 }
 $('espn-team').addEventListener('change',roster);
 $('espn-refresh').addEventListener('click',()=>load(true));
 async function start(){
   try{await request('ping',2500);ready=true;const result=await request('leagues');const leagues=(result.leagues||[]).filter(l=>Number(l.league_id)===270405).sort((a,b)=>b.season-a.season);if(!leagues.length)throw Error('Connect Rohan in the Trade Analyzer to enable this board.');season=leagues[0].season;$('espn-refresh').hidden=false;await load(false);}
-  catch(error){$('espn-status').textContent=error.message+' The dated archive remains available below.';$('espn-setup').hidden=false;}
+  catch(error){$('espn-status').textContent=error.message+'';$('espn-setup').hidden=false;}
 }
 setInterval(()=>{if(ready&&!document.hidden)load(false);},60000);
 document.addEventListener('visibilitychange',()=>{if(ready&&!document.hidden)load(false);});
