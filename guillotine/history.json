@@ -9306,6 +9306,14 @@
       "next_proj": 10.62
      },
      {
+      "n": "Sam LaPorta",
+      "pos": "TE",
+      "nfl": "DET",
+      "claimed_by": "Drake Mayezini",
+      "bid": 0,
+      "next_proj": 8.54
+     },
+     {
       "n": "Cam Ward",
       "pos": "QB",
       "nfl": "TEN",
@@ -9321,7 +9329,7 @@
       "n": "D'Andre Swift",
       "pos": "RB",
       "nfl": "CHI",
-      "next_proj": 12.95
+      "next_proj": 13.05
      },
      {
       "n": "Jonah Coleman",
@@ -9333,7 +9341,7 @@
       "n": "Luther Burden III",
       "pos": "WR",
       "nfl": "CHI",
-      "next_proj": 11.5
+      "next_proj": 11.34
      },
      {
       "n": "Omarion Hampton",
@@ -9345,19 +9353,13 @@
       "n": "Patrick Mahomes",
       "pos": "QB",
       "nfl": "KC",
-      "next_proj": 19.71
+      "next_proj": 19.7
      },
      {
       "n": "Sam Darnold",
       "pos": "QB",
       "nfl": "SEA",
       "next_proj": 16.59
-     },
-     {
-      "n": "Sam LaPorta",
-      "pos": "TE",
-      "nfl": "DET",
-      "next_proj": 8.54
      },
      {
       "n": "Zach Charbonnet",
@@ -9423,7 +9425,7 @@
       "pos": "RB",
       "nfl": "KC",
       "slot": "RB",
-      "proj": 21.4,
+      "proj": 21.41,
       "pts": null
      },
      {
@@ -9447,7 +9449,7 @@
       "pos": "WR",
       "nfl": "PHI",
       "slot": "WR",
-      "proj": 12.72,
+      "proj": 12.67,
       "pts": null
      },
      {
@@ -9507,11 +9509,11 @@
       "pts": null
      },
      {
-      "n": "Zay Flowers",
-      "pos": "WR",
-      "nfl": "BAL",
+      "n": "Sam LaPorta",
+      "pos": "TE",
+      "nfl": "DET",
       "slot": "BN",
-      "proj": 13.78,
+      "proj": 9.75,
       "pts": null
      }
     ],
@@ -9577,7 +9579,7 @@
       "pos": "RB",
       "nfl": "ATL",
       "slot": "BN",
-      "proj": 18.66,
+      "proj": 18.65,
       "pts": null
      },
      {
@@ -9585,7 +9587,7 @@
       "pos": "QB",
       "nfl": "CIN",
       "slot": "BN",
-      "proj": 19.89,
+      "proj": 19.88,
       "pts": null
      },
      {
@@ -9613,19 +9615,19 @@
       "pts": null
      },
      {
-      "n": "Drake London",
-      "pos": "WR",
-      "nfl": "ATL",
-      "slot": "BN",
-      "proj": 11.74,
-      "pts": null
-     },
-     {
       "n": "George Kittle",
       "pos": "TE",
       "nfl": "SF",
       "slot": "BN",
       "proj": 11.16,
+      "pts": null
+     },
+     {
+      "n": "Jonathan Taylor",
+      "pos": "RB",
+      "nfl": "IND",
+      "slot": "BN",
+      "proj": 16.64,
       "pts": null
      }
     ]
