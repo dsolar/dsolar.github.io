@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T22:37:17Z",
+ "updated": "2026-12-13T22:52:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.81,
-   "points": 94.18,
+   "points": 98.08,
    "scores": [
     111.28,
     66.9,
@@ -70,7 +70,7 @@
      "date": "2026-12-13",
      "actual": 14.68,
      "final": true,
-     "next_proj": 20.75,
+     "next_proj": 20.76,
      "in_best": true
     },
     {
@@ -115,7 +115,7 @@
      "date": "2026-12-13",
      "actual": 7.8,
      "final": true,
-     "next_proj": 21.2,
+     "next_proj": 21.19,
      "in_best": true
     },
     {
@@ -159,7 +159,7 @@
      "date": "2026-12-13",
      "actual": 12.9,
      "final": true,
-     "next_proj": 16.78,
+     "next_proj": 16.77,
      "in_best": true
     },
     {
@@ -287,7 +287,7 @@
      "proj": 18.7,
      "rank": "WR2",
      "date": "2026-12-13",
-     "next_proj": 20.81,
+     "next_proj": 21.05,
      "in_best": true
     },
     {
@@ -295,7 +295,7 @@
      "name": "Brock Bowers",
      "nfl": "LV",
      "pos": "TE",
-     "yahoo_actual": 3.1,
+     "yahoo_actual": 7.0,
      "game": "Sun 4:05 pm",
      "opp": "vs LAC",
      "season": {
@@ -416,7 +416,7 @@
      "proj": 20.91,
      "rank": "QB2",
      "date": "2026-12-13",
-     "next_proj": 22.39,
+     "next_proj": 22.34,
      "in_best": true
     },
     {
@@ -466,7 +466,7 @@
      "name": "Ashton Jeanty",
      "nfl": "LV",
      "pos": "RB",
-     "yahoo_actual": 6.7,
+     "yahoo_actual": 9.3,
      "game": "Sun 4:05 pm",
      "opp": "vs LAC",
      "season": {
@@ -583,7 +583,7 @@
      "date": "2026-12-13",
      "actual": 15.6,
      "final": true,
-     "next_proj": 12.89
+     "next_proj": 12.91
     },
     {
      "slot": "BN",
@@ -626,7 +626,7 @@
    ],
    "points_final": 88.88,
    "best": 162.3,
-   "best_next": 162.9,
+   "best_next": 163.1,
    "locked": 88.88,
    "locked_proj": 107.44,
    "games_final": 6
@@ -739,7 +739,7 @@
      "date": "2026-12-13",
      "actual": 38.5,
      "final": true,
-     "next_proj": 17.25,
+     "next_proj": 17.24,
      "in_best": true
     },
     {
@@ -783,7 +783,7 @@
      "date": "2026-12-13",
      "actual": 9.0,
      "final": true,
-     "next_proj": 20.42,
+     "next_proj": 20.38,
      "in_best": true
     },
     {
@@ -824,7 +824,7 @@
      "date": "2026-12-13",
      "actual": 11.5,
      "final": true,
-     "next_proj": 14.55,
+     "next_proj": 14.56,
      "in_best": true
     },
     {
@@ -864,7 +864,7 @@
      "proj": 13.52,
      "rank": "WR8",
      "date": "2026-12-13",
-     "next_proj": 16.29,
+     "next_proj": 16.25,
      "in_best": true
     },
     {
@@ -905,7 +905,7 @@
      "date": "2026-12-13",
      "actual": 0.0,
      "final": true,
-     "next_proj": 10.7
+     "next_proj": 10.8
     },
     {
      "slot": "TE",
@@ -1067,7 +1067,7 @@
      "proj": 9.28,
      "rank": "TE6",
      "date": "2026-12-13",
-     "next_proj": 11.28
+     "next_proj": 11.01
     },
     {
      "slot": "BN",
@@ -1105,7 +1105,7 @@
      "proj": 14.37,
      "rank": "WR5",
      "date": "2026-12-13",
-     "next_proj": 16.38,
+     "next_proj": 16.35,
      "in_best": true
     },
     {
@@ -1146,7 +1146,7 @@
      "proj": 16.37,
      "rank": "RB7",
      "date": "2026-12-13",
-     "next_proj": 17.73
+     "next_proj": 17.72
     },
     {
      "slot": "BN",
@@ -1186,7 +1186,7 @@
      "proj": 18.55,
      "rank": "QB8",
      "date": "2026-12-13",
-     "next_proj": 23.18
+     "next_proj": 23.14
     },
     {
      "slot": "BN",
@@ -1227,12 +1227,12 @@
      "date": "2026-12-13",
      "actual": 20.2,
      "final": true,
-     "next_proj": 13.22
+     "next_proj": 13.24
     }
    ],
    "points_final": 89.14,
    "best": 151.1,
-   "best_next": 161.6,
+   "best_next": 161.2,
    "locked": 89.14,
    "locked_proj": 99.31,
    "games_final": 6
@@ -2945,7 +2945,7 @@
     "nfl": "CIN",
     "proj": 20.1,
     "rank": "QB4",
-    "next_proj": 20.75,
+    "next_proj": 20.76,
     "avg": 24.1,
     "g": 12,
     "last": 11.24,
@@ -2966,7 +2966,7 @@
     "nfl": "KC",
     "proj": 20.87,
     "rank": "QB3",
-    "next_proj": 19.6,
+    "next_proj": 19.7,
     "avg": 19.1,
     "g": 12,
     "last": 15.2
@@ -2977,7 +2977,7 @@
     "nfl": "TEN",
     "proj": 16.42,
     "rank": "QB15",
-    "next_proj": 18.71,
+    "next_proj": 18.66,
     "avg": 16.5,
     "g": 12,
     "last": 26.1
@@ -3009,7 +3009,7 @@
     "nfl": "SEA",
     "proj": 15.32,
     "rank": "QB19",
-    "next_proj": 16.62,
+    "next_proj": 16.73,
     "avg": 13.8,
     "g": 9,
     "last": 6.28
@@ -3020,7 +3020,7 @@
     "nfl": "SEA",
     "proj": 14.73,
     "rank": "RB9",
-    "next_proj": 12.76,
+    "next_proj": 12.64,
     "avg": 11.4,
     "g": 5,
     "last": 25.5
@@ -3037,23 +3037,12 @@
     "last": 15.8
    },
    {
-    "name": "Chris Olave",
-    "pos": "WR",
-    "nfl": "NO",
-    "proj": 11.39,
-    "rank": "WR19",
-    "next_proj": 11.89,
-    "avg": 12.5,
-    "g": 12,
-    "last": 1.4
-   },
-   {
     "name": "DeVonta Smith",
     "pos": "WR",
     "nfl": "PHI",
     "proj": 12.55,
     "rank": "WR12",
-    "next_proj": 10.7,
+    "next_proj": 10.8,
     "avg": 16.3,
     "g": 7,
     "last": 14,
@@ -3062,12 +3051,23 @@
     "run": "2026-12-09"
    },
    {
+    "name": "Chris Olave",
+    "pos": "WR",
+    "nfl": "NO",
+    "proj": 11.39,
+    "rank": "WR19",
+    "next_proj": 11.91,
+    "avg": 12.5,
+    "g": 12,
+    "last": 1.4
+   },
+   {
     "name": "Luther Burden III",
     "pos": "WR",
     "nfl": "CHI",
     "proj": 11.61,
     "rank": "WR16",
-    "next_proj": 11.31,
+    "next_proj": 11.32,
     "avg": 10.5,
     "g": 12,
     "last": 6
@@ -3122,7 +3122,7 @@
     "pos": "RB",
     "nfl": "CHI",
     "proj": 0.0,
-    "next_proj": 12.99,
+    "next_proj": 13.0,
     "avg": 15.2,
     "g": 12,
     "last": 3.5
@@ -3132,7 +3132,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T22:37:18Z",
+  "updated": "2026-12-13T22:52:20Z",
   "players": 3045,
   "unmatched": []
  }

@@ -9295,7 +9295,7 @@
        }
       ],
       "bidders": 2,
-      "next_proj": 20.75
+      "next_proj": 20.76
      },
      {
       "n": "DeVonta Smith",
@@ -9303,7 +9303,7 @@
       "nfl": "PHI",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 10.7
+      "next_proj": 10.8
      },
      {
       "n": "Sam LaPorta",
@@ -9317,19 +9317,19 @@
       "n": "Cam Ward",
       "pos": "QB",
       "nfl": "TEN",
-      "next_proj": 18.71
+      "next_proj": 18.66
      },
      {
       "n": "Chris Olave",
       "pos": "WR",
       "nfl": "NO",
-      "next_proj": 11.89
+      "next_proj": 11.91
      },
      {
       "n": "D'Andre Swift",
       "pos": "RB",
       "nfl": "CHI",
-      "next_proj": 12.99
+      "next_proj": 13.0
      },
      {
       "n": "Jonah Coleman",
@@ -9341,7 +9341,7 @@
       "n": "Luther Burden III",
       "pos": "WR",
       "nfl": "CHI",
-      "next_proj": 11.31
+      "next_proj": 11.32
      },
      {
       "n": "Omarion Hampton",
@@ -9353,19 +9353,19 @@
       "n": "Patrick Mahomes",
       "pos": "QB",
       "nfl": "KC",
-      "next_proj": 19.6
+      "next_proj": 19.7
      },
      {
       "n": "Sam Darnold",
       "pos": "QB",
       "nfl": "SEA",
-      "next_proj": 16.62
+      "next_proj": 16.73
      },
      {
       "n": "Zach Charbonnet",
       "pos": "RB",
       "nfl": "SEA",
-      "next_proj": 12.76
+      "next_proj": 12.64
      }
     ]
    },
