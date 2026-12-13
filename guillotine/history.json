@@ -9295,7 +9295,7 @@
        }
       ],
       "bidders": 2,
-      "next_proj": 20.83
+      "next_proj": 20.84
      },
      {
       "n": "DeVonta Smith",
@@ -9341,7 +9341,7 @@
       "n": "Luther Burden III",
       "pos": "WR",
       "nfl": "CHI",
-      "next_proj": 11.34
+      "next_proj": 11.33
      },
      {
       "n": "Omarion Hampton",
@@ -9353,7 +9353,7 @@
       "n": "Patrick Mahomes",
       "pos": "QB",
       "nfl": "KC",
-      "next_proj": 19.7
+      "next_proj": 19.6
      },
      {
       "n": "Sam Darnold",
@@ -9425,7 +9425,7 @@
       "pos": "RB",
       "nfl": "KC",
       "slot": "RB",
-      "proj": 21.41,
+      "proj": 21.4,
       "pts": null
      },
      {
@@ -9433,7 +9433,7 @@
       "pos": "WR",
       "nfl": "CIN",
       "slot": "WR",
-      "proj": 14.68,
+      "proj": 14.69,
       "pts": null
      },
      {
@@ -9579,7 +9579,7 @@
       "pos": "RB",
       "nfl": "ATL",
       "slot": "BN",
-      "proj": 18.65,
+      "proj": 18.62,
       "pts": null
      },
      {
@@ -9587,7 +9587,7 @@
       "pos": "QB",
       "nfl": "CIN",
       "slot": "BN",
-      "proj": 19.88,
+      "proj": 19.89,
       "pts": null
      },
      {
@@ -9603,7 +9603,7 @@
       "pos": "QB",
       "nfl": "CHI",
       "slot": "BN",
-      "proj": 17.93,
+      "proj": 18.81,
       "pts": null
      },
      {

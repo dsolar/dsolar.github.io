@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T09:47:23Z",
+ "updated": "2026-12-13T11:47:25Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -108,7 +108,7 @@
      "proj": 17.81,
      "rank": "RB5",
      "date": "2026-12-13",
-     "next_proj": 17.15,
+     "next_proj": 17.14,
      "in_best": true
     },
     {
@@ -146,10 +146,10 @@
        "rec_td": 4
       }
      },
-     "proj": 21.41,
+     "proj": 21.4,
      "rank": "RB2",
      "date": "2026-12-13",
-     "next_proj": 20.38,
+     "next_proj": 20.42,
      "in_best": true
     },
     {
@@ -184,7 +184,7 @@
        "rec_td": 7
       }
      },
-     "proj": 14.68,
+     "proj": 14.69,
      "rank": "WR4",
      "date": "2026-12-13",
      "next_proj": 14.67,
@@ -463,7 +463,7 @@
      "proj": 16.34,
      "rank": "RB8",
      "date": "2026-12-13",
-     "next_proj": 17.76
+     "next_proj": 17.77
     },
     {
      "slot": "BN",
@@ -501,7 +501,7 @@
       }
      },
      "proj": 18.36,
-     "rank": "QB8",
+     "rank": "QB9",
      "date": "2026-12-13",
      "next_proj": 23.14
     },
@@ -541,7 +541,7 @@
      "proj": 12.23,
      "rank": "WR13",
      "date": "2026-12-13",
-     "next_proj": 13.22
+     "next_proj": 13.23
     },
     {
      "slot": "BN",
@@ -738,7 +738,7 @@
      "proj": 20.65,
      "rank": "QB1",
      "date": "2026-12-13",
-     "next_proj": 22.5,
+     "next_proj": 22.49,
      "in_best": true,
      "assumed_slot": "QB"
     },
@@ -778,7 +778,7 @@
       }
      },
      "proj": 13.74,
-     "rank": "RB14",
+     "rank": "RB13",
      "date": "2026-12-13",
      "next_proj": 11.27
     },
@@ -947,7 +947,7 @@
      "proj": 18.14,
      "rank": "RB4",
      "date": "2026-12-13",
-     "next_proj": 20.9,
+     "next_proj": 20.89,
      "in_best": true,
      "assumed_slot": "W/R/T"
     },
@@ -986,7 +986,7 @@
        "rush_td": 7
       }
      },
-     "proj": 18.65,
+     "proj": 18.62,
      "rank": "RB3",
      "date": "2026-12-13",
      "next_proj": 16.75,
@@ -1028,10 +1028,10 @@
        "rush_td": 4
       }
      },
-     "proj": 19.88,
+     "proj": 19.89,
      "rank": "QB4",
      "date": "2026-12-13",
-     "next_proj": 20.83,
+     "next_proj": 20.84,
      "in_best": true,
      "assumed_slot": "Q/W/R/T"
     },
@@ -1113,8 +1113,8 @@
        "pass_int": 6
       }
      },
-     "proj": 17.93,
-     "rank": "QB10",
+     "proj": 18.81,
+     "rank": "QB7",
      "date": "2026-12-13",
      "next_proj": 17.8
     },
@@ -1154,7 +1154,7 @@
      "proj": 12.5,
      "rank": "WR11",
      "date": "2026-12-13",
-     "next_proj": 12.95
+     "next_proj": 12.96
     },
     {
      "slot": "BN",
@@ -1236,9 +1236,9 @@
     }
    ],
    "points_final": 11.8,
-   "best": 166.4,
+   "best": 166.3,
    "best_next": 167.4,
-   "fill": 151.31,
+   "fill": 151.29,
    "locked": 11.8,
    "locked_proj": 15.05,
    "games_final": 1
@@ -2970,9 +2970,9 @@
     "name": "Joe Burrow",
     "pos": "QB",
     "nfl": "CIN",
-    "proj": 19.88,
+    "proj": 19.89,
     "rank": "QB4",
-    "next_proj": 20.83,
+    "next_proj": 20.84,
     "avg": 24.1,
     "g": 12,
     "last": 11.24,
@@ -2991,9 +2991,9 @@
     "name": "Patrick Mahomes",
     "pos": "QB",
     "nfl": "KC",
-    "proj": 20.56,
+    "proj": 20.6,
     "rank": "QB2",
-    "next_proj": 19.7,
+    "next_proj": 19.6,
     "avg": 19.1,
     "g": 12,
     "last": 15.2
@@ -3053,17 +3053,6 @@
     "last": 25.5
    },
    {
-    "name": "D'Andre Swift",
-    "pos": "RB",
-    "nfl": "CHI",
-    "proj": 14.11,
-    "rank": "RB12",
-    "next_proj": 13.05,
-    "avg": 15.2,
-    "g": 12,
-    "last": 3.5
-   },
-   {
     "name": "Jonah Coleman",
     "pos": "RB",
     "nfl": "DEN",
@@ -3073,6 +3062,17 @@
     "avg": 14.5,
     "g": 8,
     "last": 15.8
+   },
+   {
+    "name": "D'Andre Swift",
+    "pos": "RB",
+    "nfl": "CHI",
+    "proj": 13.13,
+    "rank": "RB15",
+    "next_proj": 13.05,
+    "avg": 15.2,
+    "g": 12,
+    "last": 3.5
    },
    {
     "name": "DeVonta Smith",
@@ -3089,26 +3089,26 @@
     "run": "2026-12-09"
    },
    {
+    "name": "Luther Burden III",
+    "pos": "WR",
+    "nfl": "CHI",
+    "proj": 11.47,
+    "rank": "WR15",
+    "next_proj": 11.33,
+    "avg": 10.5,
+    "g": 12,
+    "last": 6
+   },
+   {
     "name": "Chris Olave",
     "pos": "WR",
     "nfl": "NO",
-    "proj": 10.77,
-    "rank": "WR19",
+    "proj": 10.76,
+    "rank": "WR21",
     "next_proj": 11.43,
     "avg": 12.5,
     "g": 12,
     "last": 1.4
-   },
-   {
-    "name": "Luther Burden III",
-    "pos": "WR",
-    "nfl": "CHI",
-    "proj": 10.35,
-    "rank": "WR22",
-    "next_proj": 11.34,
-    "avg": 10.5,
-    "g": 12,
-    "last": 6
    },
    {
     "name": "Omarion Hampton",
@@ -3140,7 +3140,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T09:47:28Z",
+  "updated": "2026-12-13T11:47:30Z",
   "players": 3046,
   "unmatched": []
  }
