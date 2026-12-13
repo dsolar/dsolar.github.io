@@ -194,7 +194,7 @@ main{max-width:var(--wrap);margin:auto;padding:22px 24px 40px}
 .plain td small{display:block;color:var(--muted);font-size:12px}
 .plain tr:last-child td{border-bottom:0}
 .timeline{list-style:none;padding:0;margin:0}
-.timeline li{display:grid;grid-template-columns:56px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.timeline li{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .timeline li:last-child{border-bottom:0}
 .timeline span{font:18px var(--serif);color:var(--gold-d)}
 .timeline b{font-weight:600}

@@ -30,7 +30,7 @@
     render(res[0]); if (res[1]) drafts(res[1]);
     var teams = res[0].teams;
     fetch("moves.json?v=20261213a", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (m) { moves(m, teams); }).catch(function () { $("moves-note").textContent = "Transactions didn't load."; });
-    fetch("history.json?v=20261213a", { cache: "force-cache" }).then(function (r) { return r.json(); }).then(history).catch(function () { $("champ-note").textContent = "League history didn't load."; });
+    fetch("history.json?v=20261213c", { cache: "no-store" }).then(function (r) { return r.json(); }).then(history).catch(function () { $("champ-note").textContent = "League history didn't load."; });
   })
     .catch(function () { $("source").textContent = "The league data didn't load. Open ESPN for the official league."; });
 
@@ -211,38 +211,37 @@
 
   /* ---------- history ---------- */
   function history(h) {
+    var who = function (k) { return String(k || "").split("/").join(" & "); };
     var names = function (t) { return t.mgrs.join(" & "); };
-    var champs = h.seasons.map(function (s) { return { year: s.year, t: s.teams[0], ru: s.teams[1] }; }).reverse();
-    var count = {}; champs.forEach(function (c) { c.t.mgrs.forEach(function (n) { (count[n] = count[n] || []).push(c.year); }); });
-    var ranked = Object.keys(count).sort(function (a, b) { return count[b].length - count[a].length || Math.max.apply(null, count[b]) - Math.max.apply(null, count[a]); });
-    $("title-count").innerHTML = ranked.map(function (n) { return "<div><strong>" + count[n].length + "</strong><span>" + esc(n) + "</span><small>" + count[n].slice().sort().join(", ") + "</small></div>"; }).join("");
-    $("champs").innerHTML = champs.map(function (c) { return "<li><span class=\"yr\">" + c.year + "</span><span><b>" + esc(names(c.t)) + "</b><small>" + esc(c.t.name) + " · " + c.t.w + "–" + c.t.l + " · " + ord(c.t.seed) + " seed · runner-up " + esc(names(c.ru)) + "</small></span></li>"; }).join("");
-    $("champ-note").textContent = "Champions are ESPN's final standings, except 2022 where the commissioner's record has Wes over Sachin. Seeds are ESPN's.";
+    var champs = h.seasons.slice().reverse();
+    var tc = h.managers.filter(function (m) { return m.titles; });
+    var yearsOf = function (n) { return h.seasons.filter(function (s) { return s.podium[0].split("/").indexOf(n) >= 0; }).map(function (s) { return s.year; }); };
+    $("title-count").innerHTML = tc.map(function (m) { return "<div><strong>" + m.titles + "</strong><span>" + esc(m.name) + "</span><small>" + yearsOf(m.name).join(", ") + "</small></div>"; }).join("");
+    $("champs").innerHTML = champs.map(function (s) {
+      var ct = s.teams.filter(function (t) { return t.finish === 1; }).map(function (t) { return t.name; }).join(" / ");
+      return "<li><span class=\"yr\">" + s.year + "</span><span><b>" + esc(who(s.podium[0])) + "</b><small>" + esc(ct) + " · " + esc(s.final) + "</small><small>" + (s.podium[1] ? "2nd " + esc(who(s.podium[1])) + " · " : "") + "3rd " + esc(who(s.podium[2])) + "</small></span></li>";
+    }).join("");
+    $("champ-note").innerHTML = "Finishes come from Mark's <a href=\"https://docs.google.com/spreadsheets/d/18cjqk3c3mSEhmFT1hphdadllKDQBncMM12GIkmpK1aQ/edit\">Rohan Record Book</a>. The CHASE replaced head-to-head playoffs in 2017. Kristi and Jonah split the 2010 title after a 98.5–98.5 tie, and Tommy shared 2024 with Gideon.";
     var rb = h.records, fmtRec = function (r, gap) { return "<li><strong>" + (gap ? "+" + fmt(r.pts - r.oppPts, 1) : fmt(r.pts)) + "</strong><span><b>" + esc(r.mgrs.join(" & ")) + "</b><small>" + esc(r.team) + (gap ? " " + fmt(r.pts) + "–" + fmt(r.oppPts) + " over " : " vs ") + esc(r.opp) + " · " + r.year + " wk " + r.week + "</small></span></li>"; };
-    $("records").innerHTML = "<h3 class=\"mini\">Highest scores</h3><ol class=\"bids\">" + rb.high.slice(0, 5).map(function (r) { return fmtRec(r); }).join("") + "</ol><h3 class=\"mini\">Biggest blowouts</h3><ol class=\"bids\">" + rb.blowouts.slice().sort(function (a, b) { return (b.pts - b.oppPts) - (a.pts - a.oppPts); }).slice(0, 3).map(function (r) { return fmtRec(r, true); }).join("") + "</ol><h3 class=\"mini\">Lowest scores</h3><ol class=\"bids\">" + rb.low.slice(0, 3).map(function (r) { return fmtRec(r); }).join("") + "</ol>";
-    /* all-time */
-    var M = {};
-    h.seasons.forEach(function (s) { s.teams.forEach(function (t) { t.mgrs.forEach(function (n) {
-      if (n === "Unknown") return;
-      var m = M[n] = M[n] || { n: n, yrs: [], w: 0, l: 0, t: 0, pf: 0, titles: 0, top3: 0, last: 0, best: 99 };
-      m.yrs.push(s.year); m.w += t.w; m.l += t.l; m.t += t.t; m.pf += t.pf; if (t.rank === 1) m.titles++; if (t.rank <= 3) m.top3++; m.last = Math.max(m.last, s.year); m.best = Math.min(m.best, t.rank);
-    }); }); });
-    var all = Object.keys(M).map(function (k) { var m = M[k]; m.pct = m.w / (m.w + m.l + m.t); return m; }).sort(function (a, b) { return b.titles - a.titles || b.pct - a.pct; });
-    $("alltime").innerHTML = "<thead><tr><th class=\"l\">Manager</th><th>Seasons</th><th>W–L</th><th>Win %</th><th class=\"hm\">PF / season</th><th>Titles</th><th class=\"hm\">Top 3</th></tr></thead><tbody>" + all.map(function (m) {
-      var span = m.yrs[0] === m.last ? String(m.last) : m.yrs[0] + "–" + (m.last === 2025 ? "now" : m.last);
-      return "<tr class=\"" + (m.last === 2025 ? "" : "gone") + "\"><td class=\"l\"><b>" + esc(m.n) + "</b><small>" + span + "</small></td><td>" + m.yrs.length + "</td><td>" + m.w + "–" + m.l + (m.t ? "–" + m.t : "") + "</td><td>" + m.pct.toFixed(3).replace(/^0/, "") + "</td><td class=\"hm\">" + fmt(m.pf / m.yrs.length, 1) + "</td><td>" + (m.titles ? "<b>" + m.titles + "</b>" : "0") + "</td><td class=\"hm\">" + m.top3 + "</td></tr>";
+    $("records").innerHTML = "<h3 class=\"mini\">Highest scores</h3><ol class=\"bids\">" + rb.high.slice(0, 5).map(function (r) { return fmtRec(r); }).join("") + "</ol><h3 class=\"mini\">Biggest blowouts</h3><ol class=\"bids\">" + rb.blowouts.slice().sort(function (a, b) { return (b.pts - b.oppPts) - (a.pts - a.oppPts); }).slice(0, 3).map(function (r) { return fmtRec(r, true); }).join("") + "</ol><h3 class=\"mini\">Lowest scores</h3><ol class=\"bids\">" + rb.low.slice(0, 3).map(function (r) { return fmtRec(r); }).join("") + "</ol><p class=\"small muted\">Regular season, from ESPN's league history.</p>";
+    var active = {}; (h.seasons[h.seasons.length - 1].teams).forEach(function (t) { t.mgrs.forEach(function (n) { active[n] = 1; }); });
+    $("alltime").innerHTML = "<thead><tr><th class=\"l\">Manager</th><th>Seasons</th><th>W–L</th><th>Win %</th><th>Titles</th><th class=\"hm\">2nd</th><th class=\"hm\">3rd</th><th class=\"hm\">Winnings</th></tr></thead><tbody>" + h.managers.map(function (m) {
+      var last = m.years[m.years.length - 1], span = m.years[0] === last ? String(last) : m.years[0] + "–" + (last === 2025 ? "now" : last);
+      var pct = m.w / (m.w + m.l);
+      return "<tr class=\"" + (last === 2025 ? "" : "gone") + "\"><td class=\"l\"><b>" + esc(m.name) + "</b><small>" + span + (m.note ? " · " + esc(m.note) : "") + "</small></td><td>" + m.years.length + "</td><td>" + m.w + "–" + m.l + "</td><td>" + pct.toFixed(3).replace(/^0/, "") + "</td><td>" + (m.titles ? "<b>" + m.titles + "</b>" : "0") + "</td><td class=\"hm\">" + m.second + "</td><td class=\"hm\">" + m.third + "</td><td class=\"hm\">" + (m.earn ? "$" + m.earn.toLocaleString() : "-") + "</td></tr>";
     }).join("") + "</tbody>";
-    /* season by season */
+    void active;
     var sel = $("year-sel");
     sel.innerHTML = h.seasons.slice().reverse().map(function (s) { return "<option>" + s.year + "</option>"; }).join("");
     function year() {
       var s = h.seasons.filter(function (x) { return String(x.year) === sel.value; })[0];
       var pfTop = s.teams.slice().sort(function (a, b) { return b.pf - a.pf; })[0];
-      $("year-title").textContent = s.year + " final standings";
-      $("year-table").innerHTML = "<thead><tr><th>Finish</th><th class=\"l\">Team</th><th>Seed</th><th>W–L</th><th>PF</th><th class=\"hm\">PA</th></tr></thead><tbody>" + s.teams.map(function (t) {
-        return "<tr class=\"" + (t.rank === 1 ? "champ-row" : "") + "\"><td>" + t.rank + "</td><td class=\"l\"><b>" + esc(t.name) + "</b><small>" + esc(names(t)) + (t === pfTop ? " · points leader" : "") + "</small></td><td>" + t.seed + "</td><td>" + t.w + "–" + t.l + (t.t ? "–" + t.t : "") + "</td><td>" + fmt(t.pf) + "</td><td class=\"hm\">" + fmt(t.pa) + "</td></tr>";
+      var lab = { 1: "1st", 2: "2nd", 3: "3rd" };
+      $("year-title").textContent = s.year + (s.chase ? " · CHASE era" : "");
+      $("year-table").innerHTML = "<thead><tr><th>Finish</th><th class=\"l\">Team</th><th>Reg. season</th><th>W–L</th><th>PF</th><th class=\"hm\">PA</th></tr></thead><tbody>" + s.teams.map(function (t) {
+        return "<tr class=\"" + (t.finish === 1 ? "champ-row" : "") + "\"><td>" + (lab[t.finish] || "") + "</td><td class=\"l\"><b>" + esc(t.name) + "</b><small>" + esc(names(t)) + (t === pfTop ? " · points leader" : "") + "</small></td><td>" + ord(t.seed) + "</td><td>" + t.w + "–" + t.l + "</td><td>" + fmt(t.pf) + "</td><td class=\"hm\">" + fmt(t.pa) + "</td></tr>";
       }).join("") + "</tbody>";
-      $("year-note").textContent = (h.notes && h.notes[s.year]) || "Finish is ESPN's final standing. Record and points are regular season.";
+      $("year-note").textContent = "Final: " + s.final + ". Points are regular season.";
     }
     sel.addEventListener("change", year); year();
   }
