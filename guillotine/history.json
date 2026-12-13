@@ -9323,13 +9323,13 @@
       "n": "Chris Olave",
       "pos": "WR",
       "nfl": "NO",
-      "next_proj": 11.87
+      "next_proj": 11.89
      },
      {
       "n": "D'Andre Swift",
       "pos": "RB",
       "nfl": "CHI",
-      "next_proj": 13
+      "next_proj": 12.99
      },
      {
       "n": "Jonah Coleman",
@@ -9353,7 +9353,7 @@
       "n": "Patrick Mahomes",
       "pos": "QB",
       "nfl": "KC",
-      "next_proj": 19.62
+      "next_proj": 19.6
      },
      {
       "n": "Sam Darnold",
@@ -9426,7 +9426,7 @@
       "nfl": "ATL",
       "slot": "RB",
       "proj": 18.58,
-      "pts": null
+      "pts": 12.9
      },
      {
       "n": "Justin Jefferson",
@@ -9442,7 +9442,7 @@
       "nfl": "DET",
       "slot": "WR",
       "proj": 19.35,
-      "pts": null
+      "pts": 20.2
      },
      {
       "n": "Jaxon Smith-Njigba",
@@ -9498,7 +9498,7 @@
       "nfl": "DET",
       "slot": "BN",
       "proj": 0,
-      "pts": null
+      "pts": 0
      },
      {
       "n": "Tetairoa McMillan",
@@ -9524,7 +9524,7 @@
       "nfl": "DET",
       "slot": "QB",
       "proj": 21.88,
-      "pts": null
+      "pts": 25.84
      },
      {
       "n": "Chuba Hubbard",
@@ -9572,7 +9572,7 @@
       "nfl": "DET",
       "slot": "TE",
       "proj": 10.57,
-      "pts": null
+      "pts": 4.3
      },
      {
       "n": "Christian McCaffrey",
@@ -9628,7 +9628,7 @@
       "nfl": "TEN",
       "slot": "BN",
       "proj": 12.23,
-      "pts": null
+      "pts": 20.2
      }
     ]
    },

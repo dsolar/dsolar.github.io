@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T20:52:16Z",
+ "updated": "2026-12-13T21:07:25Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.82,
-   "points": 86.0,
+   "points": 88.88,
    "scores": [
     111.28,
     66.9,
@@ -34,7 +34,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 13.6,
+     "yahoo_actual": 14.68,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
      "season": {
@@ -117,9 +117,10 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 11.1,
+     "yahoo_actual": 12.9,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -150,6 +151,8 @@
      "proj": 18.58,
      "rank": "RB2",
      "date": "2026-12-13",
+     "actual": 12.9,
+     "final": true,
      "next_proj": 16.78,
      "in_best": true
     },
@@ -205,6 +208,7 @@
      "yahoo_actual": 20.2,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -234,6 +238,8 @@
      "proj": 19.35,
      "rank": "WR1",
      "date": "2026-12-13",
+     "actual": 20.2,
+     "final": true,
      "next_proj": 14.85,
      "in_best": true
     },
@@ -412,7 +418,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 17.8,
+     "yahoo_actual": 18.08,
      "game": "Sun 1:00 pm",
      "opp": "@ MIA",
      "season": {
@@ -495,6 +501,7 @@
      "yahoo_actual": 0.0,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -524,6 +531,8 @@
       }
      },
      "proj": 0.0,
+     "actual": 0.0,
+     "final": true,
      "next_proj": 21.18
     },
     {
@@ -531,7 +540,7 @@
      "name": "Tetairoa McMillan",
      "nfl": "CAR",
      "pos": "WR",
-     "yahoo_actual": 13.2,
+     "yahoo_actual": 15.6,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
      "season": {
@@ -603,19 +612,19 @@
      "next_proj": 12.13
     }
    ],
-   "points_final": 33.3,
+   "points_final": 66.4,
    "best": 162.3,
    "best_next": 162.9,
-   "locked": 33.3,
-   "locked_proj": 31.45,
-   "games_final": 2
+   "locked": 66.4,
+   "locked_proj": 69.38,
+   "games_final": 4
   },
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
    "proj": 152.25,
-   "points": 81.44,
+   "points": 89.14,
    "scores": [
     95.18,
     94.64,
@@ -640,6 +649,7 @@
      "yahoo_actual": 25.84,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -671,6 +681,8 @@
      "proj": 21.88,
      "rank": "QB1",
      "date": "2026-12-13",
+     "actual": 25.84,
+     "final": true,
      "next_proj": 15.71,
      "in_best": true
     },
@@ -679,7 +691,7 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 30.8,
+     "yahoo_actual": 38.5,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
      "season": {
@@ -753,7 +765,7 @@
      "proj": 21.52,
      "rank": "RB1",
      "date": "2026-12-13",
-     "next_proj": 20.41,
+     "next_proj": 20.42,
      "in_best": true
     },
     {
@@ -882,6 +894,7 @@
      "yahoo_actual": 4.3,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -911,6 +924,8 @@
      "proj": 10.57,
      "rank": "TE4",
      "date": "2026-12-13",
+     "actual": 4.3,
+     "final": true,
      "next_proj": 8.54,
      "in_best": true
     },
@@ -1157,9 +1172,10 @@
      "name": "Carnell Tate",
      "nfl": "TEN",
      "pos": "WR",
-     "yahoo_actual": 13.9,
+     "yahoo_actual": 20.2,
      "game": "Sun 1:00 pm",
      "opp": "@ DET",
+     "yfinal": true,
      "season": {
       "g": 10,
       "wk": [
@@ -1188,15 +1204,17 @@
      "proj": 12.23,
      "rank": "WR14",
      "date": "2026-12-13",
+     "actual": 20.2,
+     "final": true,
      "next_proj": 13.22
     }
    ],
-   "points_final": 0.0,
+   "points_final": 30.14,
    "best": 151.1,
    "best_next": 161.6,
-   "locked": 0.0,
-   "locked_proj": 12.55,
-   "games_final": 1
+   "locked": 30.14,
+   "locked_proj": 45.0,
+   "games_final": 3
   },
   {
    "name": "A Warren Boston",
@@ -2927,7 +2945,7 @@
     "nfl": "KC",
     "proj": 20.87,
     "rank": "QB3",
-    "next_proj": 19.62,
+    "next_proj": 19.6,
     "avg": 19.1,
     "g": 12,
     "last": 15.2
@@ -3003,7 +3021,7 @@
     "nfl": "NO",
     "proj": 11.39,
     "rank": "WR19",
-    "next_proj": 11.87,
+    "next_proj": 11.89,
     "avg": 12.5,
     "g": 12,
     "last": 1.4
@@ -3083,7 +3101,7 @@
     "pos": "RB",
     "nfl": "CHI",
     "proj": 0.0,
-    "next_proj": 13.0,
+    "next_proj": 12.99,
     "avg": 15.2,
     "g": 12,
     "last": 3.5
@@ -3093,7 +3111,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T20:52:17Z",
+  "updated": "2026-12-13T21:07:28Z",
   "players": 3045,
   "unmatched": []
  }
