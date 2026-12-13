@@ -4,15 +4,15 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T19:52:24Z",
+ "updated": "2026-12-13T20:07:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 0,
-   "proj": 162.77,
-   "points": 55.28,
+   "proj": 162.74,
+   "points": 65.54,
    "scores": [
     111.28,
     66.9,
@@ -34,7 +34,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 9.38,
+     "yahoo_actual": 11.94,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
      "season": {
@@ -75,7 +75,7 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 6.7,
+     "yahoo_actual": 7.4,
      "game": "Sun 1:00 pm",
      "opp": "@ BAL",
      "season": {
@@ -324,7 +324,7 @@
      "name": "Jonathan Taylor",
      "nfl": "IND",
      "pos": "RB",
-     "yahoo_actual": 8.4,
+     "yahoo_actual": 15.4,
      "game": "Sun 1:00 pm",
      "opp": "@ PHI",
      "season": {
@@ -409,7 +409,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 9.76,
+     "yahoo_actual": 16.08,
      "game": "Sun 1:00 pm",
      "opp": "@ MIA",
      "season": {
@@ -528,7 +528,7 @@
      "name": "Tetairoa McMillan",
      "nfl": "CAR",
      "pos": "WR",
-     "yahoo_actual": 5.5,
+     "yahoo_actual": 13.2,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
      "season": {
@@ -611,8 +611,8 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 152.16,
-   "points": 53.06,
+   "proj": 152.3,
+   "points": 71.46,
    "scores": [
     95.18,
     94.64,
@@ -634,7 +634,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 16.16,
+     "yahoo_actual": 21.16,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -676,7 +676,7 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 20.9,
+     "yahoo_actual": 28.8,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
      "season": {
@@ -758,7 +758,7 @@
      "name": "Ja'Marr Chase",
      "nfl": "CIN",
      "pos": "WR",
-     "yahoo_actual": 6.5,
+     "yahoo_actual": 9.8,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
      "season": {
@@ -873,7 +873,7 @@
      "name": "Sam LaPorta",
      "nfl": "DET",
      "pos": "TE",
-     "yahoo_actual": 0.9,
+     "yahoo_actual": 3.1,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -3028,6 +3028,17 @@
     "last": 6
    },
    {
+    "name": "Omarion Hampton",
+    "pos": "RB",
+    "nfl": "LAC",
+    "proj": 13.6,
+    "rank": "RB15",
+    "next_proj": 7.8,
+    "avg": 9.4,
+    "g": 12,
+    "last": 4.9
+   },
+   {
     "name": "Jahmyr Gibbs",
     "pos": "RB",
     "nfl": "DET",
@@ -3046,17 +3057,6 @@
     ],
     "bidders": 2,
     "run": "2026-12-09"
-   },
-   {
-    "name": "Omarion Hampton",
-    "pos": "RB",
-    "nfl": "LAC",
-    "proj": 13.34,
-    "rank": "RB15",
-    "next_proj": 7.8,
-    "avg": 9.4,
-    "g": 12,
-    "last": 4.9
    },
    {
     "name": "Sam LaPorta",
@@ -3087,7 +3087,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T19:52:27Z",
+  "updated": "2026-12-13T20:07:18Z",
   "players": 3045,
   "unmatched": []
  }
