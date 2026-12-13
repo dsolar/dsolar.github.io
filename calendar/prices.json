@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T05:57:41Z",
+ "updated": "2026-12-13T13:36:09Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -10,16 +10,6 @@
    "title": "Mark Normand",
    "date": "2026-12-19",
    "venue": "Great Cedar Showroom at Foxwoods",
-   "low": null,
-   "src": null
-  },
-  "tm-Z7r9jZ1AAvS-9": {
-   "sg": 18668759,
-   "history": [],
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAvS-9",
-   "title": "moe.",
-   "date": "2026-12-12",
-   "venue": "Bearsville Theatre",
    "low": null,
    "src": null
   },
@@ -344,6 +334,10 @@
     [
      "2026-12-12",
      56
+    ],
+    [
+     "2026-12-13",
+     56
     ]
    ],
    "sg": null,
@@ -596,6 +590,10 @@
     [
      "2026-12-12",
      22
+    ],
+    [
+     "2026-12-13",
+     22
     ]
    ],
    "sg": null,
@@ -634,16 +632,6 @@
    "date": "2027-01-17",
    "venue": "The Capitol Theatre",
    "url": "https://www.ticketmaster.com/joe-russos-almost-dead-port-chester-new-york-01-17-2027/event/1D006556C0B735BF",
-   "src": null,
-   "low": null
-  },
-  "tm-Z7r9jZ1AA7vfy": {
-   "history": [],
-   "sg": 18634494,
-   "title": "LCD Soundsystem (21+ Event)",
-   "date": "2026-12-12",
-   "venue": "Knockdown Center",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7vfy",
    "src": null,
    "low": null
   },
@@ -774,6 +762,10 @@
     [
      "2026-12-12",
      44
+    ],
+    [
+     "2026-12-13",
+     44
     ]
    ],
    "sg": null,
@@ -901,6 +893,10 @@
     ],
     [
      "2026-12-12",
+     44
+    ],
+    [
+     "2026-12-13",
      44
     ]
    ],
@@ -1106,6 +1102,10 @@
     [
      "2026-12-12",
      34
+    ],
+    [
+     "2026-12-13",
+     34
     ]
    ],
    "sg": null,
@@ -1154,16 +1154,6 @@
    "date": "2027-05-25",
    "venue": "Hartford HealthCare Amphitheater",
    "url": "https://www.ticketmaster.com/kings-of-leon-bridgeport-connecticut-05-25-2027/event/1D0065639FF31CFA",
-   "src": null,
-   "low": null
-  },
-  "espn-401892909": {
-   "history": [],
-   "sg": 18378527,
-   "title": "Bruins vs Devils",
-   "date": "2026-12-12",
-   "venue": "TD Garden",
-   "url": "https://www.espn.com/nhl/game/_/gameId/401892909/devils-bruins",
    "src": null,
    "low": null
   },
@@ -1256,6 +1246,10 @@
     [
      "2026-12-12",
      28
+    ],
+    [
+     "2026-12-13",
+     28
     ]
    ],
    "sg": null,
@@ -1315,6 +1309,10 @@
     ],
     [
      "2026-12-12",
+     43
+    ],
+    [
+     "2026-12-13",
      43
     ]
    ],
@@ -1430,6 +1428,10 @@
     [
      "2026-12-12",
      44
+    ],
+    [
+     "2026-12-13",
+     44
     ]
    ],
    "sg": null,
@@ -1473,6 +1475,10 @@
     ],
     [
      "2026-12-12",
+     44
+    ],
+    [
+     "2026-12-13",
      44
     ]
    ],
