@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T19:22:17Z",
+ "updated": "2026-12-13T19:37:25Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.77,
-   "points": 49.38,
+   "points": 50.28,
    "scores": [
     111.28,
     66.9,
@@ -34,7 +34,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 9.48,
+     "yahoo_actual": 9.38,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
      "season": {
@@ -325,7 +325,7 @@
      "name": "Jonathan Taylor",
      "nfl": "IND",
      "pos": "RB",
-     "yahoo_actual": 5.2,
+     "yahoo_actual": 6.2,
      "game": "Sun 1:00 pm",
      "opp": "@ PHI",
      "season": {
@@ -529,7 +529,7 @@
      "name": "Tetairoa McMillan",
      "nfl": "CAR",
      "pos": "WR",
-     "yahoo_actual": 4.7,
+     "yahoo_actual": 5.5,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
      "season": {
@@ -613,7 +613,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.16,
-   "points": 49.6,
+   "points": 52.0,
    "scores": [
     95.18,
     94.64,
@@ -635,7 +635,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 15.7,
+     "yahoo_actual": 15.8,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -718,7 +718,7 @@
      "name": "Kenneth Walker III",
      "nfl": "KC",
      "pos": "RB",
-     "yahoo_actual": 5.6,
+     "yahoo_actual": 7.9,
      "game": "Sun 1:00 pm",
      "opp": "@ CIN",
      "season": {
@@ -1152,7 +1152,7 @@
      "name": "Carnell Tate",
      "nfl": "TEN",
      "pos": "WR",
-     "yahoo_actual": 9.1,
+     "yahoo_actual": 11.4,
      "game": "Sun 1:00 pm",
      "opp": "@ DET",
      "season": {
@@ -3088,7 +3088,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T19:22:20Z",
+  "updated": "2026-12-13T19:37:29Z",
   "players": 3045,
   "unmatched": []
  }
