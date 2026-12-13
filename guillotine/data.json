@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T23:37:20Z",
+ "updated": "2026-12-13T23:52:24Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.81,
-   "points": 110.78,
+   "points": 119.08,
    "scores": [
     111.28,
     66.9,
@@ -159,7 +159,7 @@
      "date": "2026-12-13",
      "actual": 12.9,
      "final": true,
-     "next_proj": 16.77,
+     "next_proj": 16.57,
      "in_best": true
     },
     {
@@ -254,7 +254,7 @@
      "name": "Jaxon Smith-Njigba",
      "nfl": "SEA",
      "pos": "WR",
-     "yahoo_actual": 14.9,
+     "yahoo_actual": 23.2,
      "game": "Sun 4:25 pm",
      "opp": "vs NYG",
      "season": {
@@ -287,7 +287,7 @@
      "proj": 18.7,
      "rank": "WR2",
      "date": "2026-12-13",
-     "next_proj": 21.05,
+     "next_proj": 20.66,
      "in_best": true
     },
     {
@@ -372,7 +372,7 @@
      "date": "2026-12-13",
      "actual": 21.5,
      "final": true,
-     "next_proj": 16.66,
+     "next_proj": 16.81,
      "in_best": true
     },
     {
@@ -466,7 +466,7 @@
      "name": "Ashton Jeanty",
      "nfl": "LV",
      "pos": "RB",
-     "yahoo_actual": 9.7,
+     "yahoo_actual": 10.5,
      "game": "Sun 4:05 pm",
      "opp": "vs LAC",
      "season": {
@@ -621,12 +621,12 @@
      "proj": 11.17,
      "rank": "TE2",
      "date": "2026-12-13",
-     "next_proj": 12.13
+     "next_proj": 12.15
     }
    ],
    "points_final": 88.88,
    "best": 162.3,
-   "best_next": 163.1,
+   "best_next": 162.7,
    "locked": 88.88,
    "locked_proj": 107.44,
    "games_final": 6
@@ -636,7 +636,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.25,
-   "points": 118.1,
+   "points": 120.68,
    "scores": [
     95.18,
     94.64,
@@ -783,7 +783,7 @@
      "date": "2026-12-13",
      "actual": 9.0,
      "final": true,
-     "next_proj": 20.38,
+     "next_proj": 20.11,
      "in_best": true
     },
     {
@@ -864,7 +864,7 @@
      "proj": 13.52,
      "rank": "WR8",
      "date": "2026-12-13",
-     "next_proj": 16.25,
+     "next_proj": 16.06,
      "in_best": true
     },
     {
@@ -905,7 +905,7 @@
      "date": "2026-12-13",
      "actual": 0.0,
      "final": true,
-     "next_proj": 10.8
+     "next_proj": 10.54
     },
     {
      "slot": "TE",
@@ -955,7 +955,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 10.4,
+     "yahoo_actual": 12.2,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
      "season": {
@@ -989,7 +989,7 @@
      "proj": 17.0,
      "rank": "RB5",
      "date": "2026-12-13",
-     "next_proj": 19.29,
+     "next_proj": 19.18,
      "in_best": true
     },
     {
@@ -997,7 +997,7 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 18.56,
+     "yahoo_actual": 19.34,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
      "season": {
@@ -1029,7 +1029,7 @@
      "proj": 19.49,
      "rank": "QB5",
      "date": "2026-12-13",
-     "next_proj": 22.49,
+     "next_proj": 22.33,
      "in_best": true
     },
     {
@@ -1037,7 +1037,7 @@
      "name": "Isaiah Likely",
      "nfl": "NYG",
      "pos": "TE",
-     "yahoo_actual": 12.2,
+     "yahoo_actual": 13.3,
      "game": "Sun 4:25 pm",
      "opp": "@ SEA",
      "season": {
@@ -1067,7 +1067,7 @@
      "proj": 9.28,
      "rank": "TE6",
      "date": "2026-12-13",
-     "next_proj": 11.01
+     "next_proj": 10.58
     },
     {
      "slot": "BN",
@@ -1105,7 +1105,7 @@
      "proj": 14.37,
      "rank": "WR5",
      "date": "2026-12-13",
-     "next_proj": 16.35,
+     "next_proj": 16.22,
      "in_best": true
     },
     {
@@ -1186,7 +1186,7 @@
      "proj": 18.55,
      "rank": "QB8",
      "date": "2026-12-13",
-     "next_proj": 23.14
+     "next_proj": 22.86
     },
     {
      "slot": "BN",
@@ -1227,12 +1227,12 @@
      "date": "2026-12-13",
      "actual": 20.2,
      "final": true,
-     "next_proj": 13.24
+     "next_proj": 13.2
     }
    ],
    "points_final": 89.14,
    "best": 151.1,
-   "best_next": 161.2,
+   "best_next": 159.6,
    "locked": 89.14,
    "locked_proj": 99.31,
    "games_final": 6
@@ -2966,7 +2966,7 @@
     "nfl": "KC",
     "proj": 20.87,
     "rank": "QB3",
-    "next_proj": 19.7,
+    "next_proj": 19.18,
     "avg": 19.1,
     "g": 12,
     "last": 15.2
@@ -2977,7 +2977,7 @@
     "nfl": "TEN",
     "proj": 16.42,
     "rank": "QB15",
-    "next_proj": 18.66,
+    "next_proj": 18.55,
     "avg": 16.5,
     "g": 12,
     "last": 26.1
@@ -3009,7 +3009,7 @@
     "nfl": "SEA",
     "proj": 15.32,
     "rank": "QB19",
-    "next_proj": 16.73,
+    "next_proj": 16.39,
     "avg": 13.8,
     "g": 9,
     "last": 6.28
@@ -3020,7 +3020,7 @@
     "nfl": "SEA",
     "proj": 14.73,
     "rank": "RB9",
-    "next_proj": 12.64,
+    "next_proj": 12.56,
     "avg": 11.4,
     "g": 5,
     "last": 25.5
@@ -3037,20 +3037,6 @@
     "last": 15.8
    },
    {
-    "name": "DeVonta Smith",
-    "pos": "WR",
-    "nfl": "PHI",
-    "proj": 12.55,
-    "rank": "WR12",
-    "next_proj": 10.8,
-    "avg": 16.3,
-    "g": 7,
-    "last": 14,
-    "claimed_by": "Drake Mayezini",
-    "bid": 0,
-    "run": "2026-12-09"
-   },
-   {
     "name": "Chris Olave",
     "pos": "WR",
     "nfl": "NO",
@@ -3060,6 +3046,20 @@
     "avg": 12.5,
     "g": 12,
     "last": 1.4
+   },
+   {
+    "name": "DeVonta Smith",
+    "pos": "WR",
+    "nfl": "PHI",
+    "proj": 12.55,
+    "rank": "WR12",
+    "next_proj": 10.54,
+    "avg": 16.3,
+    "g": 7,
+    "last": 14,
+    "claimed_by": "Drake Mayezini",
+    "bid": 0,
+    "run": "2026-12-09"
    },
    {
     "name": "Luther Burden III",
@@ -3078,7 +3078,7 @@
     "nfl": "LAC",
     "proj": 13.6,
     "rank": "RB15",
-    "next_proj": 7.8,
+    "next_proj": 7.91,
     "avg": 9.4,
     "g": 12,
     "last": 4.9
@@ -3132,7 +3132,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T23:37:22Z",
+  "updated": "2026-12-13T23:52:28Z",
   "players": 3045,
   "unmatched": []
  }

@@ -9303,7 +9303,7 @@
       "nfl": "PHI",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 10.8
+      "next_proj": 10.54
      },
      {
       "n": "Sam LaPorta",
@@ -9317,7 +9317,7 @@
       "n": "Cam Ward",
       "pos": "QB",
       "nfl": "TEN",
-      "next_proj": 18.66
+      "next_proj": 18.55
      },
      {
       "n": "Chris Olave",
@@ -9347,25 +9347,25 @@
       "n": "Omarion Hampton",
       "pos": "RB",
       "nfl": "LAC",
-      "next_proj": 7.8
+      "next_proj": 7.91
      },
      {
       "n": "Patrick Mahomes",
       "pos": "QB",
       "nfl": "KC",
-      "next_proj": 19.7
+      "next_proj": 19.18
      },
      {
       "n": "Sam Darnold",
       "pos": "QB",
       "nfl": "SEA",
-      "next_proj": 16.73
+      "next_proj": 16.39
      },
      {
       "n": "Zach Charbonnet",
       "pos": "RB",
       "nfl": "SEA",
-      "next_proj": 12.64
+      "next_proj": 12.56
      }
     ]
    },
