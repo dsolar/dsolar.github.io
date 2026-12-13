@@ -4,14 +4,14 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T16:52:19Z",
+ "updated": "2026-12-13T17:07:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 0,
-   "proj": 162.52,
+   "proj": 162.91,
    "points": 11.8,
    "scores": [
     111.28,
@@ -558,7 +558,7 @@
       }
      },
      "proj": 12.6,
-     "rank": "WR11",
+     "rank": "WR12",
      "date": "2026-12-13",
      "next_proj": 12.96
     },
@@ -612,7 +612,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 151.82,
+   "proj": 152.13,
    "scores": [
     95.18,
     94.64,
@@ -863,8 +863,8 @@
        "rec_td": 5
       }
      },
-     "proj": 12.55,
-     "rank": "WR12",
+     "proj": 12.61,
+     "rank": "WR11",
      "date": "2026-12-13",
      "next_proj": 10.63
     },
@@ -2995,8 +2995,8 @@
     "name": "DeVonta Smith",
     "pos": "WR",
     "nfl": "PHI",
-    "proj": 12.55,
-    "rank": "WR12",
+    "proj": 12.61,
+    "rank": "WR11",
     "next_proj": 10.63,
     "avg": 16.3,
     "g": 7,
@@ -3087,7 +3087,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T16:52:22Z",
+  "updated": "2026-12-13T17:07:20Z",
   "players": 3045,
   "unmatched": []
  }
