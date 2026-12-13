@@ -4,14 +4,14 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T17:22:20Z",
+ "updated": "2026-12-13T17:37:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 0,
-   "proj": 162.96,
+   "proj": 162.87,
    "points": 11.8,
    "scores": [
     111.28,
@@ -106,8 +106,8 @@
        "rec_td": 2
       }
      },
-     "proj": 18.26,
-     "rank": "RB3",
+     "proj": 17.96,
+     "rank": "RB4",
      "date": "2026-12-13",
      "next_proj": 20.89,
      "in_best": true
@@ -439,7 +439,7 @@
        "pass_int": 6
       }
      },
-     "proj": 19.49,
+     "proj": 19.32,
      "rank": "QB7",
      "date": "2026-12-13",
      "next_proj": 17.91
@@ -557,8 +557,8 @@
        "rec_td": 5
       }
      },
-     "proj": 12.6,
-     "rank": "WR12",
+     "proj": 12.65,
+     "rank": "WR11",
      "date": "2026-12-13",
      "next_proj": 12.96
     },
@@ -602,7 +602,7 @@
     }
    ],
    "points_final": 11.8,
-   "best": 162.8,
+   "best": 162.5,
    "best_next": 163.1,
    "locked": 11.8,
    "locked_proj": 15.05,
@@ -612,7 +612,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 152.28,
+   "proj": 152.22,
    "scores": [
     95.18,
     94.64,
@@ -706,8 +706,8 @@
        "rec_td": 2
       }
      },
-     "proj": 18.12,
-     "rank": "RB4",
+     "proj": 18.01,
+     "rank": "RB3",
      "date": "2026-12-13",
      "next_proj": 17.14,
      "in_best": true
@@ -863,8 +863,8 @@
        "rec_td": 5
       }
      },
-     "proj": 12.61,
-     "rank": "WR11",
+     "proj": 12.55,
+     "rank": "WR12",
      "date": "2026-12-13",
      "next_proj": 10.63
     },
@@ -1142,7 +1142,7 @@
       }
      },
      "proj": 18.55,
-     "rank": "QB9",
+     "rank": "QB8",
      "date": "2026-12-13",
      "next_proj": 23.14
     },
@@ -1186,7 +1186,7 @@
     }
    ],
    "points_final": 0,
-   "best": 151.4,
+   "best": 151.3,
    "best_next": 161.6,
    "locked": 0,
    "locked_proj": 0,
@@ -2984,8 +2984,8 @@
     "name": "Jonah Coleman",
     "pos": "RB",
     "nfl": "DEN",
-    "proj": 13.09,
-    "rank": "RB15",
+    "proj": 13.14,
+    "rank": "RB16",
     "next_proj": 13.69,
     "avg": 14.5,
     "g": 8,
@@ -2995,8 +2995,8 @@
     "name": "DeVonta Smith",
     "pos": "WR",
     "nfl": "PHI",
-    "proj": 12.61,
-    "rank": "WR11",
+    "proj": 12.55,
+    "rank": "WR12",
     "next_proj": 10.63,
     "avg": 16.3,
     "g": 7,
@@ -3009,7 +3009,7 @@
     "name": "Luther Burden III",
     "pos": "WR",
     "nfl": "CHI",
-    "proj": 11.67,
+    "proj": 11.61,
     "rank": "WR16",
     "next_proj": 11.41,
     "avg": 10.5,
@@ -3020,8 +3020,8 @@
     "name": "Chris Olave",
     "pos": "WR",
     "nfl": "NO",
-    "proj": 11.46,
-    "rank": "WR18",
+    "proj": 11.39,
+    "rank": "WR19",
     "next_proj": 11.43,
     "avg": 12.5,
     "g": 12,
@@ -3051,8 +3051,8 @@
     "name": "Omarion Hampton",
     "pos": "RB",
     "nfl": "LAC",
-    "proj": 12.8,
-    "rank": "RB16",
+    "proj": 13.34,
+    "rank": "RB15",
     "next_proj": 7.8,
     "avg": 9.4,
     "g": 12,
@@ -3087,7 +3087,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T17:22:22Z",
+  "updated": "2026-12-13T17:37:24Z",
   "players": 3045,
   "unmatched": []
  }
