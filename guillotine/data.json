@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T22:07:19Z",
+ "updated": "2026-12-13T22:22:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.81,
-   "points": 93.08,
+   "points": 94.18,
    "scores": [
     111.28,
     66.9,
@@ -295,7 +295,7 @@
      "name": "Brock Bowers",
      "nfl": "LV",
      "pos": "TE",
-     "yahoo_actual": 2.0,
+     "yahoo_actual": 3.1,
      "game": "Sun 4:05 pm",
      "opp": "vs LAC",
      "season": {
@@ -466,7 +466,7 @@
      "name": "Ashton Jeanty",
      "nfl": "LV",
      "pos": "RB",
-     "yahoo_actual": 3.6,
+     "yahoo_actual": 4.5,
      "game": "Sun 4:05 pm",
      "opp": "vs LAC",
      "season": {
@@ -636,7 +636,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.25,
-   "points": 97.58,
+   "points": 107.28,
    "scores": [
     95.18,
     94.64,
@@ -955,7 +955,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 0.4,
+     "yahoo_actual": 3.7,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
      "season": {
@@ -997,7 +997,7 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 8.04,
+     "yahoo_actual": 14.44,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
      "season": {
@@ -3132,7 +3132,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T22:07:20Z",
+  "updated": "2026-12-13T22:22:25Z",
   "players": 3045,
   "unmatched": []
  }
