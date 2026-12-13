@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T21:37:20Z",
+ "updated": "2026-12-13T21:52:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -466,7 +466,7 @@
      "name": "Ashton Jeanty",
      "nfl": "LV",
      "pos": "RB",
-     "yahoo_actual": 2.7,
+     "yahoo_actual": 3.6,
      "game": "Sun 4:05 pm",
      "opp": "vs LAC",
      "season": {
@@ -590,7 +590,7 @@
      "name": "George Kittle",
      "nfl": "SF",
      "pos": "TE",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 7.8,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
      "season": {
@@ -636,7 +636,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.25,
-   "points": 89.32,
+   "points": 97.0,
    "scores": [
     95.18,
     94.64,
@@ -955,7 +955,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": -0.1,
+     "yahoo_actual": 0.3,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
      "season": {
@@ -997,7 +997,7 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 0.28,
+     "yahoo_actual": 7.56,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
      "season": {
@@ -1037,7 +1037,7 @@
      "name": "Isaiah Likely",
      "nfl": "NYG",
      "pos": "TE",
-     "yahoo_actual": 1.0,
+     "yahoo_actual": 2.5,
      "game": "Sun 4:25 pm",
      "opp": "@ SEA",
      "season": {
@@ -3132,7 +3132,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T21:37:23Z",
+  "updated": "2026-12-13T21:52:25Z",
   "players": 3045,
   "unmatched": []
  }
