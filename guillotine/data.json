@@ -4,14 +4,14 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T15:07:24Z",
+ "updated": "2026-12-13T15:22:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 0,
-   "proj": 162.49,
+   "proj": 162.42,
    "points": 11.8,
    "scores": [
     111.28,
@@ -63,8 +63,8 @@
        "pass_int": 6
       }
      },
-     "proj": 19.71,
-     "rank": "QB5",
+     "proj": 19.49,
+     "rank": "QB6",
      "date": "2026-12-13",
      "next_proj": 17.94
     },
@@ -439,7 +439,7 @@
       }
      },
      "proj": 13.74,
-     "rank": "RB13",
+     "rank": "RB14",
      "date": "2026-12-13",
      "next_proj": 11.27
     },
@@ -985,7 +985,7 @@
       }
      },
      "proj": 19.52,
-     "rank": "QB7",
+     "rank": "QB5",
      "date": "2026-12-13",
      "next_proj": 22.49,
      "in_best": true
@@ -2992,17 +2992,6 @@
     "last": 15.8
    },
    {
-    "name": "Luther Burden III",
-    "pos": "WR",
-    "nfl": "CHI",
-    "proj": 11.81,
-    "rank": "WR16",
-    "next_proj": 11.41,
-    "avg": 10.5,
-    "g": 12,
-    "last": 6
-   },
-   {
     "name": "DeVonta Smith",
     "pos": "WR",
     "nfl": "PHI",
@@ -3015,6 +3004,17 @@
     "claimed_by": "Drake Mayezini",
     "bid": 0,
     "run": "2026-12-09"
+   },
+   {
+    "name": "Luther Burden III",
+    "pos": "WR",
+    "nfl": "CHI",
+    "proj": 11.67,
+    "rank": "WR16",
+    "next_proj": 11.41,
+    "avg": 10.5,
+    "g": 12,
+    "last": 6
    },
    {
     "name": "Chris Olave",
@@ -3087,7 +3087,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T15:07:27Z",
+  "updated": "2026-12-13T15:22:21Z",
   "players": 3045,
   "unmatched": []
  }
