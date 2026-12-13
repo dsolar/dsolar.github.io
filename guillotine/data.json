@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T20:37:21Z",
+ "updated": "2026-12-13T20:52:16Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.82,
-   "points": 76.5,
+   "points": 86.0,
    "scores": [
     111.28,
     66.9,
@@ -75,7 +75,7 @@
      "name": "Bucky Irving",
      "nfl": "TB",
      "pos": "RB",
-     "yahoo_actual": 7.4,
+     "yahoo_actual": 7.8,
      "game": "Sun 1:00 pm",
      "opp": "@ BAL",
      "season": {
@@ -117,7 +117,7 @@
      "name": "Bijan Robinson",
      "nfl": "ATL",
      "pos": "RB",
-     "yahoo_actual": 4.5,
+     "yahoo_actual": 11.1,
      "game": "Sun 1:00 pm",
      "opp": "@ CLE",
      "season": {
@@ -202,7 +202,7 @@
      "name": "Amon-Ra St. Brown",
      "nfl": "DET",
      "pos": "WR",
-     "yahoo_actual": 17.7,
+     "yahoo_actual": 20.2,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -327,6 +327,7 @@
      "yahoo_actual": 21.5,
      "game": "Sun 1:00 pm",
      "opp": "@ PHI",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -357,6 +358,8 @@
      "proj": 16.4,
      "rank": "RB6",
      "date": "2026-12-13",
+     "actual": 21.5,
+     "final": true,
      "next_proj": 16.66,
      "in_best": true
     },
@@ -409,7 +412,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 17.28,
+     "yahoo_actual": 17.8,
      "game": "Sun 1:00 pm",
      "opp": "@ MIA",
      "season": {
@@ -600,19 +603,19 @@
      "next_proj": 12.13
     }
    ],
-   "points_final": 11.8,
+   "points_final": 33.3,
    "best": 162.3,
    "best_next": 162.9,
-   "locked": 11.8,
-   "locked_proj": 15.05,
-   "games_final": 1
+   "locked": 33.3,
+   "locked_proj": 31.45,
+   "games_final": 2
   },
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
    "proj": 152.25,
-   "points": 78.48,
+   "points": 81.44,
    "scores": [
     95.18,
     94.64,
@@ -634,7 +637,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 23.88,
+     "yahoo_actual": 25.84,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -676,7 +679,7 @@
      "name": "Chuba Hubbard",
      "nfl": "CAR",
      "pos": "RB",
-     "yahoo_actual": 29.7,
+     "yahoo_actual": 30.8,
      "game": "Sun 1:00 pm",
      "opp": "vs NO",
      "season": {
@@ -717,7 +720,7 @@
      "name": "Kenneth Walker III",
      "nfl": "KC",
      "pos": "RB",
-     "yahoo_actual": 9.1,
+     "yahoo_actual": 9.0,
      "game": "Sun 1:00 pm",
      "opp": "@ CIN",
      "season": {
@@ -839,6 +842,7 @@
      "yahoo_actual": 0.0,
      "game": "Sun 1:00 pm",
      "opp": "vs IND",
+     "yfinal": true,
      "season": {
       "g": 7,
       "wk": [
@@ -866,6 +870,8 @@
      "proj": 12.55,
      "rank": "WR12",
      "date": "2026-12-13",
+     "actual": 0.0,
+     "final": true,
      "next_proj": 10.7
     },
     {
@@ -1185,12 +1191,12 @@
      "next_proj": 13.22
     }
    ],
-   "points_final": 0,
+   "points_final": 0.0,
    "best": 151.1,
    "best_next": 161.6,
-   "locked": 0,
-   "locked_proj": 0,
-   "games_final": 0
+   "locked": 0.0,
+   "locked_proj": 12.55,
+   "games_final": 1
   },
   {
    "name": "A Warren Boston",
@@ -3087,7 +3093,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T20:37:26Z",
+  "updated": "2026-12-13T20:52:17Z",
   "players": 3045,
   "unmatched": []
  }
