@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T20:22:18Z",
+ "updated": "2026-12-13T20:37:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.82,
-   "points": 72.12,
+   "points": 76.5,
    "scores": [
     111.28,
     66.9,
@@ -34,7 +34,7 @@
      "name": "Joe Burrow",
      "nfl": "CIN",
      "pos": "QB",
-     "yahoo_actual": 13.12,
+     "yahoo_actual": 13.6,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
      "season": {
@@ -202,7 +202,7 @@
      "name": "Amon-Ra St. Brown",
      "nfl": "DET",
      "pos": "WR",
-     "yahoo_actual": 15.6,
+     "yahoo_actual": 17.7,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -324,7 +324,7 @@
      "name": "Jonathan Taylor",
      "nfl": "IND",
      "pos": "RB",
-     "yahoo_actual": 19.7,
+     "yahoo_actual": 21.5,
      "game": "Sun 1:00 pm",
      "opp": "@ PHI",
      "season": {
@@ -409,7 +409,7 @@
      "name": "Caleb Williams",
      "nfl": "CHI",
      "pos": "QB",
-     "yahoo_actual": 16.28,
+     "yahoo_actual": 17.28,
      "game": "Sun 1:00 pm",
      "opp": "@ MIA",
      "season": {
@@ -611,8 +611,8 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 152.23,
-   "points": 76.14,
+   "proj": 152.25,
+   "points": 78.48,
    "scores": [
     95.18,
     94.64,
@@ -634,7 +634,7 @@
      "name": "Jared Goff",
      "nfl": "DET",
      "pos": "QB",
-     "yahoo_actual": 23.24,
+     "yahoo_actual": 23.88,
      "game": "Sun 1:00 pm",
      "opp": "vs TEN",
      "season": {
@@ -758,7 +758,7 @@
      "name": "Ja'Marr Chase",
      "nfl": "CIN",
      "pos": "WR",
-     "yahoo_actual": 9.8,
+     "yahoo_actual": 11.5,
      "game": "Sun 1:00 pm",
      "opp": "vs KC",
      "season": {
@@ -984,7 +984,7 @@
        "rush_td": 2
       }
      },
-     "proj": 19.45,
+     "proj": 19.49,
      "rank": "QB5",
      "date": "2026-12-13",
      "next_proj": 22.49,
@@ -1151,7 +1151,7 @@
      "name": "Carnell Tate",
      "nfl": "TEN",
      "pos": "WR",
-     "yahoo_actual": 11.4,
+     "yahoo_actual": 13.9,
      "game": "Sun 1:00 pm",
      "opp": "@ DET",
      "season": {
@@ -3087,7 +3087,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T20:22:20Z",
+  "updated": "2026-12-13T20:37:26Z",
   "players": 3045,
   "unmatched": []
  }
