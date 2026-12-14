@@ -359,6 +359,13 @@
         return fetch(ROOT + "guillotine/data.json").then(function (r) { return r.json(); }).then(function (d) {
           var alive = (d.teams || []).filter(function (t) { return !t.out && t.roster; });
           var best = alive.filter(function (t) { return t.proj != null; }).sort(function (a, b) { return b.proj - a.proj; })[0];
+          var done = alive.length === 1 || (alive.length === 2 && d.week >= d.total_teams - 1 && alive.every(function (t) {
+            return t.roster.every(function (p) { return /^(BN|IR)/.test(p.slot || "") || p.final || p.empty; });
+          }) && alive[0].points !== alive[1].points);
+          if (done) {
+            var champ = alive.slice().sort(function (a, b) { return (b.points || 0) - (a.points || 0); })[0];
+            return [d.season + " season over", "Champion: " + champ.name];
+          }
           return ["Week " + d.week, alive.length + " of " + d.total_teams + " alive", best ? "Top projection: " + best.name : ""];
         });
       } },
