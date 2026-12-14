@@ -4,14 +4,14 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-14T05:52:17Z",
+ "updated": "2026-12-14T09:47:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 0,
-   "proj": 162.8,
+   "proj": 162.72,
    "points": 170.62,
    "scores": [
     111.28,
@@ -70,7 +70,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 14.68,
-     "next_proj": 21.59,
+     "next_proj": 22.08,
      "in_best": true
     },
     {
@@ -115,7 +115,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 7.8,
-     "next_proj": 21.59,
+     "next_proj": 21.7,
      "in_best": true
     },
     {
@@ -334,7 +334,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 7.0,
-     "next_proj": 14.35,
+     "next_proj": 14.43,
      "in_best": true
     },
     {
@@ -425,7 +425,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 36.14,
-     "next_proj": 23.03,
+     "next_proj": 22.79,
      "in_best": true
     },
     {
@@ -468,7 +468,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 17.88,
-     "next_proj": 17.95
+     "next_proj": 17.75
     },
     {
      "slot": "BN",
@@ -511,7 +511,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 10.5,
-     "next_proj": 11.18
+     "next_proj": 11.24
     },
     {
      "slot": "BN",
@@ -595,7 +595,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 15.6,
-     "next_proj": 13.26
+     "next_proj": 13.37
     },
     {
      "slot": "BN",
@@ -641,7 +641,7 @@
    ],
    "points_final": 170.62,
    "best": 162.3,
-   "best_next": 164.4,
+   "best_next": 164.8,
    "locked": 170.62,
    "locked_proj": 162.28,
    "games_final": 9
@@ -650,7 +650,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 152.25,
+   "proj": 152.09,
    "points": 144.12,
    "scores": [
     95.18,
@@ -754,7 +754,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 38.5,
-     "next_proj": 17.31,
+     "next_proj": 17.35,
      "in_best": true
     },
     {
@@ -798,7 +798,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 9.0,
-     "next_proj": 20.06,
+     "next_proj": 20.31,
      "in_best": true
     },
     {
@@ -839,7 +839,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 11.5,
-     "next_proj": 15.06,
+     "next_proj": 15.33,
      "in_best": true
     },
     {
@@ -1179,7 +1179,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 25.2,
-     "next_proj": 18.04
+     "next_proj": 17.96
     },
     {
      "slot": "BN",
@@ -1268,7 +1268,7 @@
    ],
    "points_final": 144.12,
    "best": 151.1,
-   "best_next": 160.4,
+   "best_next": 160.9,
    "locked": 144.12,
    "locked_proj": 149.32,
    "games_final": 9
@@ -2981,7 +2981,7 @@
     "nfl": "CIN",
     "proj": 20.1,
     "rank": "QB4",
-    "next_proj": 21.59,
+    "next_proj": 22.08,
     "avg": 24.1,
     "g": 12,
     "last": 11.24,
@@ -3002,7 +3002,7 @@
     "nfl": "KC",
     "proj": 20.87,
     "rank": "QB3",
-    "next_proj": 19.64,
+    "next_proj": 19.35,
     "avg": 19.1,
     "g": 12,
     "last": 15.2
@@ -3067,7 +3067,7 @@
     "nfl": "DEN",
     "proj": 13.14,
     "rank": "RB16",
-    "next_proj": 13.94,
+    "next_proj": 13.99,
     "avg": 14.5,
     "g": 8,
     "last": 15.8
@@ -3078,7 +3078,7 @@
     "nfl": "NO",
     "proj": 11.39,
     "rank": "WR19",
-    "next_proj": 12.03,
+    "next_proj": 12.2,
     "avg": 12.5,
     "g": 12,
     "last": 1.4
@@ -3089,7 +3089,7 @@
     "nfl": "CHI",
     "proj": 11.61,
     "rank": "WR16",
-    "next_proj": 11.44,
+    "next_proj": 11.34,
     "avg": 10.5,
     "g": 12,
     "last": 6
@@ -3158,7 +3158,7 @@
     "pos": "RB",
     "nfl": "CHI",
     "proj": 0.0,
-    "next_proj": 13.01,
+    "next_proj": 12.96,
     "avg": 15.2,
     "g": 12,
     "last": 3.5
@@ -3168,7 +3168,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-14T05:52:20Z",
+  "updated": "2026-12-14T09:47:20Z",
   "players": 3045,
   "unmatched": []
  }
