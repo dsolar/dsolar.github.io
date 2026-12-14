@@ -174,6 +174,86 @@
       winners: titleDone ? rows.filter(function (r) { return r.place === 1 && r.picked; }).map(function (r) { return r.id; }) : null };
   }
 
+  /* March Madness Calcutta (kind "calcutta"): friends auction off the field, the winning bids make the pot, and every
+     win pays the team's owner a share of the pot that grows by round. The auction lives in board.pool.extra.cal (see
+     tools/fantasykit_pools_calcutta.sql): { pay: [% a win pays, by round 1-6], open, reset, cap, order, state, queue,
+     live: { lot, bid, by, ends }, sold: { lot: { u, n, p } }, passed }. A lot is a team, or a First Four pair ("a+b"). */
+  var CAL_WINS = [32, 16, 8, 4, 2, 1];
+  var CAL_PAY = [0.5, 1, 2, 4, 8, 20];
+  function calPay(cal) { var p = cal && cal.pay; return p && p.length === 6 ? p.map(Number) : CAL_PAY.slice(); }
+  // how much of the pot the shares pay in all (100 when they're right)
+  function calPayTotal(pay) { var t = 0; for (var i = 0; i < 6; i++) t += (+pay[i] || 0) * CAL_WINS[i]; return Math.round(t * 1000) / 1000; }
+  // the field's lots, from the games: every Opening Round game is a pair, every other first-round team a single
+  function calLots(games) {
+    var ff = {}, out = [], seen = {}, R = { East: 0, West: 1, South: 2, Midwest: 3 };
+    (games || []).forEach(function (g) { if (g.round === 0 && g.a && g.b) { ff[g.a] = g; ff[g.b] = g; } });
+    (games || []).forEach(function (g) {
+      if (g.round === 0 && g.a && g.b) {
+        var t = [g.a, g.b].sort(function (x, y) { return x < y ? -1 : x > y ? 1 : 0; }), k = t.join("+");
+        if (!seen[k]) { seen[k] = 1; out.push({ k: k, t: t, s: g.as != null ? g.as : g.bs, r: g.region }); }
+      }
+      if (g.round === 1) [[g.a, g.as], [g.b, g.bs]].forEach(function (x) {
+        if (x[0] && !ff[x[0]] && !seen[x[0]]) { seen[x[0]] = 1; out.push({ k: x[0], t: [x[0]], s: x[1], r: g.region }); }
+      });
+    });
+    return out.sort(function (a, b) { return ((R[a.r] != null ? R[a.r] : 9) - (R[b.r] != null ? R[b.r] : 9)) || ((a.s || 99) - (b.s || 99)) || (a.k < b.k ? -1 : 1); });
+  }
+  // a lot's share of the pot it should earn, from the hub's sim (teams.json r: the chance to reach the field, then to
+  // win each round): for a pair, either team's run counts
+  function calValue(lot, teams, pay) {
+    pay = pay || CAL_PAY;
+    var r0 = 0, x = 0, have = false;
+    (lot.t || []).forEach(function (id) { var t = teams && teams[id]; if (t && t.r && t.r[0] > 0) { have = true; r0 += t.r[0]; } });
+    if (!have || !(r0 > 0)) return null;
+    for (var k = 1; k <= 6; k++) {
+      var pk = 0;
+      (lot.t || []).forEach(function (id) { var t = teams && teams[id]; if (t && t.r && t.r[k] != null) pk += t.r[k]; });
+      x += (pk / r0) * (+pay[k - 1] || 0);
+    }
+    return x;
+  }
+  /* The standings: { lots, pot, sold, rows, state, live, done }. lots: each with its sale, wins by round, whether it's
+     still alive and what it has earned. rows: everyone who bought a team (members, and names the owner entered), with
+     what they spent and earned, net, and what they could still earn if all their teams kept winning. */
+  function calcutta(board, now) {
+    now = now == null ? Date.now() : ms(now);
+    var ex = (board.pool && board.pool.extra) || {}, cal = ex.cal || {}, pay = calPay(cal), sold = cal.sold || {}, games = board.games || [];
+    var lots = calLots(games), byTeam = {}, pot = 0;
+    lots.forEach(function (l) { l.t.forEach(function (id) { byTeam[id] = l; }); l.sale = sold[l.k] || null; l.wins = []; l.out = {}; l.earnedPct = 0; if (l.sale) pot += +l.sale.p || 0; });
+    var titleDone = false;
+    games.forEach(function (g) {
+      if (!g.final || !g.w) return;
+      var loser = g.w === g.a ? g.b : g.a, lw = byTeam[g.w], ll = byTeam[loser];
+      if (ll) ll.out[loser] = true;
+      if (g.round >= 1 && lw) { lw.wins.push(g.round); lw.earnedPct += +pay[g.round - 1] || 0; }
+      if (g.round === 6) titleDone = true;
+    });
+    lots.forEach(function (l) {
+      l.alive = !titleDone && l.t.some(function (id) { return !l.out[id]; });
+      var best = l.wins.length ? Math.max.apply(null, l.wins) : 0, left = 0;
+      if (l.alive) for (var r = best + 1; r <= 6; r++) left += +pay[r - 1] || 0;
+      l.leftPct = left;
+      l.earned = Math.round(pot * l.earnedPct) / 100;
+    });
+    var names = {}, rows = {}, mine = {};
+    (board.members || []).forEach(function (m) { names[m.id] = m.name; if (m.me) mine[m.id] = true; });
+    (board.members || []).forEach(function (m) { rows[m.id] = { id: m.id, name: m.name, me: !!m.me, guest: false, lots: [], spent: 0, earned: 0, leftPct: 0, alive: 0 }; });
+    lots.forEach(function (l) {
+      if (!l.sale) return;
+      var key = l.sale.u || ("n:" + (l.sale.n || "?"));
+      var row = rows[key] || (rows[key] = { id: key, name: l.sale.u ? (names[l.sale.u] || "Former member") : (l.sale.n || "?"), me: !!mine[l.sale.u], guest: !l.sale.u, lots: [], spent: 0, earned: 0, leftPct: 0, alive: 0 });
+      row.lots.push(l); row.spent += +l.sale.p || 0; row.earned += l.earned; row.leftPct += l.leftPct; if (l.alive) row.alive++;
+    });
+    var list = Object.keys(rows).map(function (k) { var r = rows[k]; r.earned = Math.round(r.earned * 100) / 100; r.net = Math.round((r.earned - r.spent) * 100) / 100; r.left = Math.round(pot * r.leftPct) / 100; return r; })
+      .filter(function (r) { return r.lots.length || !r.guest; });
+    list.sort(function (a, b) { return (b.net - a.net) || (b.earned - a.earned) || (b.left - a.left) || (a.name < b.name ? -1 : 1); });
+    var place = 0;
+    list.forEach(function (r, i) { if (!i || list[i - 1].net !== r.net || list[i - 1].earned !== r.earned) place = i + 1; r.place = place; });
+    var nSold = lots.filter(function (l) { return l.sale; }).length;
+    return { lots: lots, pot: pot, sold: nSold, pay: pay, rows: list, state: cal.state || "setup", live: cal.live || null, queue: cal.queue || [], cap: cal.cap != null ? +cal.cap : null,
+      done: titleDone, started: games.some(function (g) { return g.round >= 1 && ms(g.tip) <= now; }) };
+  }
+
   // expected points from the hub's sim: its chance to win each round (given it makes the field) times the round's points
   function xPts(t) {
     if (!t || !t.r || !(t.r[0] > 0)) return null;
@@ -790,6 +870,12 @@
       var B = bowls(board, now);
       lines.push(recent.length + (recent.length === 1 ? " game" : " games") + " finished this week.");
       top(B.rows, function (r) { return r.points + " pts"; });
+    } else if (kind === "calcutta") {
+      var CR = calcutta(board, now), mon = function (v) { return (v < 0 ? "-$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US"); };
+      if (!CR.sold) return null;
+      var alive = CR.lots.filter(function (l) { return l.sale && l.alive; }).length;
+      lines.push(recent.length + (recent.length === 1 ? " game" : " games") + " finished this week. " + alive + " of the " + CR.sold + " teams sold are still alive.");
+      top(CR.rows.filter(function (r) { return r.lots.length; }), function (r) { return mon(r.net) + " net"; });
     } else if (kind === "five") {
       var F = five(board, now);
       top(F.rows, function (r) { return r.points + " pts"; });
@@ -879,6 +965,14 @@
       if (MB.done) return meM.place === 1 ? { text: "You won", tone: "won" } : { text: "Finished " + standing(MB.rows), tone: "done" };
       if (!lkB || now < lkB) return meM.picked >= 63 ? { text: "Bracket in", tone: "ok" } : { text: meM.picked ? meM.picked + " of 63 picked" : "Fill out your bracket", tone: "todo", due: lkB };
       return { text: standing(MB.rows, function (r) { return r.points + " pts"; }), tone: "ok" };
+    }
+    if (kind === "calcutta") {
+      var CC = calcutta(board, now), meC = CC.rows.filter(function (r) { return r.me; })[0], money = function (v) { return (v < 0 ? "-$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US"); };
+      if (!CC.lots.length) return { text: "Field set on Selection Sunday", tone: "wait" };
+      if (CC.state === "setup") return { text: board.projected ? "Practice auction on the projected field" : "Auction not started", tone: "wait" };
+      if (CC.state === "live" || CC.state === "paused") return { text: "Auction " + (CC.state === "live" ? "live" : "paused") + ": " + CC.sold + " of " + CC.lots.length + " sold", tone: "ok" };
+      if (CC.done) return meC && meC.place === 1 && meC.lots.length ? { text: "You won", tone: "won" } : { text: meC ? "Finished " + standing(CC.rows) + ", " + money(meC.net) : "Over", tone: "done" };
+      return { text: meC && meC.lots.length ? standing(CC.rows, function (r) { return money(r.net) + " net"; }) : "Auction over, " + money(CC.pot) + " pot", tone: "ok" };
     }
     if (kind === "five") {
       var F = five(board, now), me5 = F.rows.filter(function (r) { return r.me; })[0] || {};
@@ -1235,7 +1329,7 @@
   });
   function upNextAt(now) { return UP_NEXT.filter(function (x) { return now >= day0(x.from) && now < day0(x.until); }); }
 
-  var api = { PTS: PTS, ROUNDS: ROUNDS, MIN_SEEDS: MIN_SEEDS, days: days, field: field, seedOf: seedOf, survivor: survivor, choices: choices, five: five, fiveCheck: fiveCheck, xPts: xPts, winProb: winProb, NFL_LAST: NFL_LAST, nflWeeks: nflWeeks, nfl: nfl, nflChoices: nflChoices, lineProb: lineProb, normCdf: normCdf,
+  var api = { PTS: PTS, ROUNDS: ROUNDS, MIN_SEEDS: MIN_SEEDS, days: days, field: field, seedOf: seedOf, survivor: survivor, choices: choices, five: five, fiveCheck: fiveCheck, xPts: xPts, winProb: winProb, CAL_PAY: CAL_PAY, CAL_WINS: CAL_WINS, calPay: calPay, calPayTotal: calPayTotal, calLots: calLots, calValue: calValue, calcutta: calcutta, NFL_LAST: NFL_LAST, nflWeeks: nflWeeks, nfl: nfl, nflChoices: nflChoices, lineProb: lineProb, normCdf: normCdf,
     bowls: bowls, bowlGames: bowlGames, bowlsCheck: bowlsCheck, autoRank: autoRank, NFL_PTS: NFL_PTS, bracket: bracket, bracketPicks: bracketPicks, nflpo: nflpo, CFP_PTS: CFP_PTS, cfpRound: cfpRound, cfpBracket: cfpBracket, cfpPicks: cfpPicks, cfpo: cfpo, FF_SLOTS: FF_SLOTS, ffSlots: ffSlots, nflff: nflff, reach: reach, status: status, ord: ord, squares: squares, SQ_PERIODS: SQ_PERIODS, survPlan: survPlan, bowlsOdds: bowlsOdds, survOdds: survOdds, atsOdds: atsOdds, assign: assign, recap: recap,
     MM_PTS: MM_PTS, MM_FF: MM_FF, mmField: mmField, mmSlot: mmSlot, mmFeed: mmFeed, mmSlots: mmSlots, mmPick: mmPick, mmFill: mmFill, mmBracket: mmBracket,
     props: props, propsAnswer: propsAnswer, propsAuto: propsAuto, propsGame: propsGame, propsConf: propsConf,

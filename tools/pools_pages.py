@@ -17,6 +17,7 @@ GAMES = [
     ("survivor", "march-madness-survivor", "March Madness survivor", "One team a day through the tournament. Lose and you're out."),
     ("five", "five-teams", "March Madness 5 teams", "Five teams whose seeds add up to 25, with wins paying double every round."),
     ("mmff", "march-madness-fantasy", "March Madness fantasy", "A five-man lineup every round of the tournament, and each player only once. Make a pool, send the link, and the site keeps score."),
+    ("calcutta", "calcutta", "March Madness Calcutta", "Auction off the tournament's teams live with friends. Every win pays its owner a share of the pot, more each round."),
     ("nfl", "nfl-survivor", "NFL survivor", "One NFL team a week to win, each team once. Lose and you're out."),
 ]
 

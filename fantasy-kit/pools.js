@@ -11,21 +11,21 @@
   const app = document.getElementById("app");
   const params = new URLSearchParams(location.search);
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const KIND = { nfl: "Survivor", nflpo: "Playoff bracket", cfpo: "Playoff bracket", nflff: "Playoff fantasy", bowls: "Bowl pick'em", survivor: "Survivor", five: "5 teams", squares: "Super Bowl squares", bracket: "Bracket", props: "Prop sheet", oscars: "Oscars ballot", mmff: "Tournament fantasy" };
-  const SPORT = { slam: "Tennis", nfl: "NFL", nflpo: "NFL", cfpo: "College football", nflff: "NFL", squares: "NFL", props: "NFL", bowls: "College football", survivor: "March Madness", five: "March Madness", bracket: "March Madness", oscars: "Oscars", mmff: "March Madness" };
-  const kindName = (k) => k === "cfpo" ? "College Football Playoff bracket" : k === "squares" ? "Super Bowl squares" : k === "props" ? "Super Bowl prop sheet" : k === "oscars" ? "Oscars ballot" : k === "mmff" ? "March Madness fantasy" : `${SPORT[k] || ""} ${(KIND[k] || "").toLowerCase()}`.trim();
+  const KIND = { nfl: "Survivor", nflpo: "Playoff bracket", cfpo: "Playoff bracket", nflff: "Playoff fantasy", bowls: "Bowl pick'em", survivor: "Survivor", five: "5 teams", squares: "Super Bowl squares", bracket: "Bracket", props: "Prop sheet", oscars: "Oscars ballot", mmff: "Tournament fantasy", calcutta: "Calcutta" };
+  const SPORT = { slam: "Tennis", nfl: "NFL", nflpo: "NFL", cfpo: "College football", nflff: "NFL", squares: "NFL", props: "NFL", bowls: "College football", survivor: "March Madness", five: "March Madness", bracket: "March Madness", oscars: "Oscars", mmff: "March Madness", calcutta: "March Madness" };
+  const kindName = (k) => k === "cfpo" ? "College Football Playoff bracket" : k === "squares" ? "Super Bowl squares" : k === "props" ? "Super Bowl prop sheet" : k === "oscars" ? "Oscars ballot" : k === "mmff" ? "March Madness fantasy" : k === "calcutta" ? "March Madness Calcutta" : `${SPORT[k] || ""} ${(KIND[k] || "").toLowerCase()}`.trim();
   const ET = { timeZone: "America/New_York" };
   /* Each game has its own address, /pools/<slug>/ (pages written by tools/pools_pages.py, each a copy of this page with
      <html data-game="kind">): the game's front page, and its pools' links (/pools/bowls/?p=CODE). Old /fantasy/pools/
      links still work and move to the game's address once the pool loads. */
-  const SLUG = { bowls: "bowls", cfpo: "cfp-bracket", nflpo: "nfl-bracket", nflff: "nfl-playoff-fantasy", squares: "squares", props: "props", oscars: "oscars", bracket: "march-madness", survivor: "march-madness-survivor", five: "five-teams", nfl: "nfl-survivor", mmff: "march-madness-fantasy" };
+  const SLUG = { bowls: "bowls", cfpo: "cfp-bracket", nflpo: "nfl-bracket", nflff: "nfl-playoff-fantasy", squares: "squares", props: "props", oscars: "oscars", bracket: "march-madness", survivor: "march-madness-survivor", five: "five-teams", nfl: "nfl-survivor", mmff: "march-madness-fantasy", calcutta: "calcutta" };
   const GAME = SLUG[document.documentElement.dataset.game] ? document.documentElement.dataset.game : null;
   const gameUrl = (kind) => (SLUG[kind] ? `/pools/${SLUG[kind]}/` : "/pools/");
   // the games practice mode can play (fantasy-kit/practice.js)
   const PRACTICE = new Set(["bowls", "cfpo", "nflpo", "nfl", "bracket", "survivor", "five", "squares", "props", "oscars"]);
   const poolUrl = (id, kind, join) => `${gameUrl(kind)}?${join ? "join" : "p"}=${encodeURIComponent(id)}`;
   // the games with a look of their own (the Oscars black tie, the bowls' stadium and tickets)
-  const themeOf = (kind) => ({ oscars: " osc-night", bowls: " g-bowls", cfpo: " g-bowls g-cfpo", nflpo: " g-nflpo", squares: " g-squares", props: " g-props", mmff: " g-mmff", bracket: " g-bracket", nflff: " g-nflff", survivor: " g-surv", nfl: " g-surv", five: " g-five" })[kind] || "";
+  const themeOf = (kind) => ({ oscars: " osc-night", bowls: " g-bowls", cfpo: " g-bowls g-cfpo", nflpo: " g-nflpo", squares: " g-squares", props: " g-props", mmff: " g-mmff", calcutta: " g-cal", bracket: " g-bracket", nflff: " g-nflff", survivor: " g-surv", nfl: " g-surv", five: " g-five" })[kind] || "";
   const dayName = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
   // ESPN parks a kickoff it hasn't timed yet at midnight Eastern: show the day and "time TBA" then
   const tbaTime = (t) => /^(00|24):00$/.test(new Date(t).toLocaleTimeString("en-GB", Object.assign({ hour: "2-digit", minute: "2-digit" }, ET)));
@@ -98,7 +98,13 @@
     <g stroke="var(--sv-red,#E03A2F)" stroke-width="4" stroke-linecap="round"><path d="M10 26h172M10 54h142M10 82h186M10 110h156M10 138h176"/></g></svg>`;
   const CHIP_ART = `<svg class="pl-art chip-art" viewBox="0 0 240 180" aria-hidden="true"><g stroke-width="3">${[[32, 98], [74, 86], [118, 80], [162, 86], [204, 98]].map(([x, y], i) => `<g transform="translate(${x} ${y})"><circle r="25" fill="${i % 2 ? "var(--fv-lime,#C6F432)" : "#fff"}" fill-opacity=".9"/><circle r="25" fill="none" stroke="#1E1238" stroke-dasharray="8 7" opacity=".55"/><circle r="16" fill="none" stroke="#1E1238" opacity=".5"/><text y="7" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="21" fill="#1E1238">${[1, 4, 6, 11, 3][i]}</text></g>`).join("")}</g></svg>`;
   const CARDS_ART = `<svg class="pl-art cards-art" viewBox="0 0 240 180" aria-hidden="true">${[["QB", "#E5484D", -10, 52], ["RB", "#12A594", 0, 122], ["WR", "#3E63DD", 10, 192]].map(([t, c, r, x]) => `<g transform="translate(${x} 92) rotate(${r})"><rect x="-34" y="-48" width="68" height="96" rx="7" fill="#0E1A2B" stroke="#8FD3FF" stroke-opacity=".55" stroke-width="2"/><rect x="-26" y="-40" width="52" height="54" rx="4" fill="${c}" fill-opacity=".85"/><circle cx="0" cy="-18" r="11" fill="#0E1A2B" fill-opacity=".45"/><path d="M-17 14a17 13 0 0 1 34 0" fill="#0E1A2B" fill-opacity=".45"/><text y="36" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="17" fill="#fff">${t}</text></g>`).join("")}</svg>`;
-  const artOf = (k) => (k === "oscars" ? OSC_ART : k === "bowls" ? BOWL_ART : k === "squares" ? GRID_ART : k === "props" ? SLIP_ART : k === "mmff" ? COURT_ART : k === "survivor" || k === "nfl" ? STRIKE_ART : k === "five" ? CHIP_ART : k === "nflff" ? CARDS_ART : k === "nfl" || k === "bowls" || k === "squares" ? GOAL_ART : BRACKET_ART);
+  // the Calcutta: an auction paddle and a gavel
+  const PADDLE_ART = `<svg class="pl-art paddle-art" viewBox="0 0 240 180" aria-hidden="true">
+    <g transform="rotate(-12 96 90)"><rect x="54" y="14" width="84" height="96" rx="14" fill="currentColor" opacity=".9"/><rect x="88" y="108" width="16" height="62" rx="5" fill="currentColor" opacity=".7"/>
+      <text x="96" y="80" text-anchor="middle" font-size="46" font-weight="800" font-family="Barlow Condensed,Arial" fill="#0E241C">64</text></g>
+    <g transform="rotate(28 180 96)" fill="currentColor" opacity=".75"><rect x="150" y="62" width="58" height="24" rx="5"/><rect x="174" y="86" width="10" height="70" rx="4"/></g>
+    <rect x="150" y="160" width="70" height="10" rx="3" fill="currentColor" opacity=".45"/></svg>`;
+  const artOf = (k) => (k === "calcutta" ? PADDLE_ART : k === "oscars" ? OSC_ART : k === "bowls" ? BOWL_ART : k === "squares" ? GRID_ART : k === "props" ? SLIP_ART : k === "mmff" ? COURT_ART : k === "survivor" || k === "nfl" ? STRIKE_ART : k === "five" ? CHIP_ART : k === "nflff" ? CARDS_ART : k === "nfl" || k === "bowls" || k === "squares" ? GOAL_ART : BRACKET_ART);
   const rulesHtml = (kind) => kind === "slam" ? `<ul class="pl-rules">
       <li>Friends <b>snake-draft players</b> from the men's and women's singles draws at a Grand Slam. Every entry gets the same number.</li>
       <li><b>Every match won counts</b>: a champion wins 7. The most combined main-draw wins takes it, and fewer losses breaks a tie.</li>
@@ -156,6 +162,13 @@
       <li>Each player <b>locks at his own game's tip</b> and shows to everyone then. Until then you can swap him out.</li>
       <li>Points from the box score: <b>1 a point, 1.2 a rebound, 1.5 an assist, 3 a steal or block, minus 1 a turnover</b>. Most points over the six rounds wins.</li>
       <li>Until Selection Sunday you can practice a Round of 64 lineup on the college hub's projected field. Practice picks clear when the real field comes out.</li></ul>`
+    : kind === "calcutta" ? `<ul class="pl-rules">
+      <li>Friends <b>auction off the tournament's teams</b>, live, one at a time. Every team is for sale on its own; each Opening Round game's two teams sell as a pair.</li>
+      <li>A team is up for <b>30 seconds</b>, and every bid puts the clock back to 12 (the owner can change both). The high bid when the clock runs out buys it. A team nobody bids on comes back once at the end.</li>
+      <li>The winning bids make <b>the pot</b>. Every win pays the team's owner a share of it, more each round: <b>0.5%</b> for a first-round win, then 1%, 2%, 4%, 8%, and <b>20% for the title</b>. That's the whole pot; the owner can change the shares.</li>
+      <li>The owner can set a spending cap, pause, put a team up next, and enter or fix sales by hand for an auction run in a room or on a call.</li>
+      <li>The most <b>won less spent</b> takes it. The site keeps the score but doesn't take or pay any money.</li>
+      <li>Until Selection Sunday you can run a practice auction on the college hub's projected field. It clears when the real field comes out.</li></ul>`
     : kind === "bracket" ? `<ul class="pl-rules">
       <li>Pick the winner of <b>all 63 games</b>, from the Round of 64 to the title game.</li>
       <li>A right pick scores by its round: <b>10, 20, 40, 80, 160, 320</b> points.</li>
@@ -217,6 +230,7 @@
     props: ico('<path d="M9 5h11M9 12h11M9 19h11"/><path d="m3 5 1.5 1.5L7 4M3 12l1.5 1.5L7 11M3 19l1.5 1.5L7 18"/>'),
     bracket: ico('<path d="M3 5h5v4H3M3 15h5v4H3M8 7h3v10H8M11 12h4M16 9h5v6h-5z"/>'),
     oscars: ico('<circle cx="12" cy="4.5" r="2.2"/><path d="M10.4 7.2h3.2l-.6 3.2 1 1.1-.6 5.5h-2.8l-.6-5.5 1-1.1z"/><path d="M8.5 17h7v2.4h-7zM7 19.4h10V22H7z"/>'),
+    calcutta: ico('<path d="m14.5 4.5 5 5M12 7l5 5M10.5 8.5l5 5-3 3-5-5z"/><path d="M9 12 3.5 17.5a1.4 1.4 0 0 0 2 2L11 14M13 20h8"/>'),
     five: ico('<circle cx="6" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>'),
   };
   /* The season's dates, Eastern. Each game is "live" from open to end, and the list puts live games first, then the
@@ -241,6 +255,7 @@
     { sport: "March Madness", key: "bracket", name: "Bracket", tag: "All 63 games, the classic way. Points double every round.", facts: ["63 games", "10-20-40-80-160-320", "Title game tiebreak"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
     { sport: "March Madness", key: "mmff", name: "Tournament fantasy", tag: "A five-man lineup every round, and each player only once.", facts: ["5-man lineups", "Each player once", "6 rounds"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
     { sport: "March Madness", key: "survivor", name: "Survivor", tag: "One team a day. Lose and you're out.", facts: ["1 team a day", "Each team once", "No 1-2 seeds day 1"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
+    { sport: "March Madness", key: "calcutta", name: "Calcutta", tag: "Auction off the field live. Every win pays its owner a share of the pot, more each round.", facts: ["Live auction", "Every team for sale", "Wins pay the pot"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
     { sport: "March Madness", key: "five", name: "5 teams", tag: "Five teams whose seeds add up to 25. Wins pay double each round.", facts: ["5 teams", "Seeds reach 25", "Wins double"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
   ];
   const sportC = (k) => SPORT_C[SPORT[k]] || SPORT_C.NFL;
@@ -543,14 +558,14 @@
       `<div class="pl-share"><span class="pl-code" title="Pool code">${esc(p.id)}</span><button class="btn sm go" data-invite aria-expanded="${!!st.invite}">Invite people</button><a class="btn sm ghost" href="${gameUrl(p.kind)}" title="This game's page: how it works, and your other pools">${esc(kindName(p.kind))}</a></div>`, SPORT[p.kind], artOf(p.kind), " pl-in");   // pl-in: inside a pool the band is a slim header, so the picks start on the first screen
   }
   function projectedNote(b) {
-    if (!b.projected || b.pool.kind === "bracket" || b.pool.kind === "mmff") return ""; // these say it in their own words
+    if (!b.projected || b.pool.kind === "bracket" || b.pool.kind === "mmff" || b.pool.kind === "calcutta") return ""; // these say it in their own words
     return `<div class="pl-note"><b>Practice bracket.</b> These are the college hub's projected first-round games on this season's real dates. The real field comes out Selection Sunday, March 14, and replaces them; practice picks are cleared then.</div>`;
   }
   // the pot (from the buy-in and the members), each payout, who's paid, and past champions, under the standings
   function potAndChamps(b) {
     const ex = b.pool.extra || {}, n = b.members.length, paid = b.members.filter((m) => m.paid).length;
     const pays = (ex.payouts || [100]).filter((v) => v > 0);
-    const pot = ex.buyin && b.pool.kind !== "squares" ? `<section class="card pl-pot"><div class="mod-h"><h2>The pot</h2><span class="grow"></span><span class="ps">${paid} of ${n} paid</span></div><div class="bd">
+    const pot = ex.buyin && b.pool.kind !== "squares" && b.pool.kind !== "calcutta" ? `<section class="card pl-pot"><div class="mod-h"><h2>The pot</h2><span class="grow"></span><span class="ps">${paid} of ${n} paid</span></div><div class="bd">
       <p class="pl-potn"><b class="num">${money(ex.buyin * n)}</b> <span class="ps">${money(ex.buyin)} buy-in, ${n} ${n === 1 ? "entry" : "entries"}</span></p>
       <ul class="pl-pays">${pays.map((v, i) => `<li><span>${P.ord(i + 1)}</span><b class="num">${money(Math.round(ex.buyin * n * v) / 100)}</b><small class="ps">${v}%</small></li>`).join("")}</ul>
       <p class="ps" style="margin:8px 0 0">Tracked here only. The site doesn't collect or pay money.</p></div></section>` : "";
@@ -570,7 +585,7 @@
     const members = `<section class="card pl-set"><div class="mod-h"><h2>Members</h2><span class="grow"></span><span class="ps">${b.members.length}</span></div>
       <ul class="pl-mem">${b.members.map((m) => `<li><b>${esc(m.name)}</b>${m.me ? ` <span class="ps">you</span>` : ""}${m.owner ? ` <span class="tag">Owner</span>` : ""}
         ${ex.buyin ? (owner ? `<label class="pl-paid"><input type="checkbox" data-paid="${esc(m.id)}"${m.paid ? " checked" : ""}> Paid</label>` : `<span class="tag${m.paid ? " win" : ""}">${m.paid ? "Paid" : "Owes"}</span>`) : ""}
-        ${owner && !m.me && p.kind !== "squares" ? `<button type="button" class="btn sm" data-as="${esc(m.id)}" title="Make or fix ${esc(m.name)}'s picks">Picks</button>` : ""}
+        ${owner && !m.me && p.kind !== "squares" && p.kind !== "calcutta" ? `<button type="button" class="btn sm" data-as="${esc(m.id)}" title="Make or fix ${esc(m.name)}'s picks">Picks</button>` : ""}
         ${owner && !m.me ? `<button type="button" class="btn sm ghost${st.rm === m.id ? " danger" : ""}" data-rm="${esc(m.id)}">${st.rm === m.id ? "Tap again to remove" : "Remove"}</button>` : ""}</li>`).join("")}</ul></section>`;
     const log = (b.log || []).length ? `<section class="card pl-set"><div class="mod-h"><h2>Owner activity</h2><span class="grow"></span><span class="ps">Everyone sees this</span></div>
       <ul class="pl-mem">${b.log.map((l) => `<li><span><b>${esc(l.who)}</b> ${esc(l.what)} <b>${esc(l.whom)}</b></span><span class="ps" style="margin-left:auto">${esc(tipTime(l.at))}</span></li>`).join("")}</ul></section>` : "";
@@ -582,7 +597,8 @@
       <form id="pl-pool" class="pl-setf"><label>Pool name<input name="name" maxlength="40" required value="${esc(p.name)}"></label>${game}<button class="btn sm">Save</button></form>
       ${sq}
       <form id="pl-notef" class="pl-setf"><label>Message to the pool <small class="ps">pinned at the top for everyone</small><textarea name="note" maxlength="500" rows="3" placeholder="Buy-in is due by kickoff. Venmo me.">${esc(ex.note || "")}</textarea></label><button class="btn sm">${ex.note ? "Update message" : "Pin message"}</button></form>
-      ${p.kind === "squares" ? "" : `<form id="pl-money" class="pl-setf"><h3>Buy-in and payouts</h3><label>Buy-in per entry <small class="ps">optional, tracked only</small><input name="buyin" type="number" min="0" step="1" value="${ex.buyin || ""}" placeholder="$"></label>
+      ${p.kind === "calcutta" ? calSettings(b) : ""}
+      ${p.kind === "squares" || p.kind === "calcutta" ? "" : `<form id="pl-money" class="pl-setf"><h3>Buy-in and payouts</h3><label>Buy-in per entry <small class="ps">optional, tracked only</small><input name="buyin" type="number" min="0" step="1" value="${ex.buyin || ""}" placeholder="$"></label>
         <fieldset class="pl-payf"><legend>Payout shares (%)</legend>${[0, 1, 2].map((i) => `<label>${P.ord(i + 1)}<input name="pay${i}" type="number" min="0" max="100" value="${(ex.payouts || [70, 30, 0])[i] || 0}"></label>`).join("")}</fieldset>
         <button class="btn sm">Save buy-in</button></form>`}
       <label class="pl-remind"><input type="checkbox" data-nudge${ex.nudge === false ? "" : " checked"}><span><b>Tell me when it's time for the group's next game</b> <span class="ps">When a game opens on the calendar that this group hasn't started: an email, and an alert where alerts are on. At most once a week.</span></span></label>
@@ -610,6 +626,7 @@
     if (b.pool.kind === "five") { const F = P.five(b, Date.now()); return !F.locked; }
     if (b.pool.kind === "nflpo" || b.pool.kind === "cfpo") return !b.lock || Date.now() < Date.parse(b.lock);
     if (b.pool.kind === "squares") return !P.squares(b).locked;
+    if (b.pool.kind === "calcutta") return false;   // nothing to pick on a deadline: the auction is live
     return true;
   }
   async function pool() {
@@ -627,6 +644,7 @@
     }
     if (!b || b.error) { app.innerHTML = `<div class="wrap page pl">${band("Pools", "")}<div class="card"><div class="bd"><p style="margin:0"><b>${esc((b && b.error) || "Couldn't load this pool.")}</b></p><p class="ps"><a href="/pools/">Back to your pools</a></p></div></div></div>`; return; }
     const tabs = b.pool.kind === "squares" ? [["picks", "Board"], ["standings", "Winners"], ["settings", "Settings"]]
+      : b.pool.kind === "calcutta" ? [["picks", "Auction"], ["games", "Scores"], ["standings", "Standings"], ["settings", "Settings"]]
       : [["picks", "Picks"], ["games", b.pool.kind === "nflff" || b.pool.kind === "mmff" ? "Lineups" : b.pool.kind === "props" ? "Answers" : b.pool.kind === "oscars" ? "Winners" : "Scores"], ["standings", "Standings"], ["settings", "Settings"]];
     if (st.tab === "rules") st.tab = "settings";
     if (st.as) { const i = tabs.findIndex((t) => t[0] === "settings"); if (i >= 0) tabs.splice(i, 1); if (st.tab === "settings") st.tab = "picks"; }
@@ -639,6 +657,7 @@
       : b.pool.kind === "nflff" ? (st.tab === "picks" ? ffPicks(b) : ffTable(b))
       : b.pool.kind === "mmff" ? (st.tab === "picks" ? mfPicks(b) : mfTable(b))
       : b.pool.kind === "squares" ? (st.tab === "picks" ? sqPicks(b) : sqTable(b))
+      : b.pool.kind === "calcutta" ? (st.tab === "picks" ? calRoom(b) : calTable(b))
       : b.pool.kind === "props" ? (st.tab === "picks" ? propsPicks(b) : st.tab === "games" ? propsAnswers(b) : propsTable(b))
       : b.pool.kind === "bracket" ? (st.tab === "picks" ? bkPicks(b) : bkTable(b))
       : b.pool.kind === "oscars" ? (st.tab === "picks" ? oscPicks(b) : oscTable(b))
@@ -652,6 +671,7 @@
       <div class="seg pl-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${st.tab === k}">${n}</button>`).join("")}</div>
       <p class="pl-msg" role="status">${esc(st.msg)}</p>${body}${st.tab === "standings" ? potAndChamps(b) : ""}</div>`;
     if (app.querySelector(".osc-jump")) pinBar();
+    calWire();
     // 6: a day strip that runs past the screen opens on the day it's showing
     app.querySelectorAll(".pl-gsel").forEach((strip) => { const on = strip.querySelector('[aria-selected="true"]'); if (on && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = Math.max(0, on.offsetLeft - strip.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2); });
   }
@@ -1953,6 +1973,283 @@
     return bar + `<div class="pl-lubar"><p class="pl-gsum">Each player shows once his game kicks off, with the share of entries that started him. ${FF_SL[ffSi(b)]}.</p>${compare}</div>` + ownStrip + body;
   }
 
+
+  // ---------- March Madness Calcutta ----------
+  /* The auction room (Auction tab): the lot on the block with its bid and clock, bid buttons, what's up next and what
+     just sold, then every lot by region. The room redraws on its own (#cal-room) when the server says something
+     changed: a realtime nudge on mm:<pool>, or a poll every few seconds when the socket isn't through. The clock counts
+     down from the server's end time (st.calOff squares this device's clock with the server's), and when it runs out
+     the page asks the server, which closes the lot and opens the next. The rules are pools-core.js (calcutta) and
+     tools/fantasykit_pools_calcutta.sql. */
+  const CAL_RD = ["", "First round", "Second round", "Sweet 16", "Elite Eight", "Final Four", "Title game"];
+  const calOf = (b) => ((b && b.pool && b.pool.extra) || {}).cal || {};
+  const calNow = () => Date.now() + (st.calOff || 0);
+  const lotName = (l) => l.t.map((id) => name(id)).join(" or ");
+  const lotLogos = (l, px) => `<span class="cal-logos${l.t.length > 1 ? " two" : ""}">${l.t.map((id) => logo(id, px)).join("")}</span>`;
+  const lotSeed = (l) => `${l.s != null ? `${l.s} seed` : "Seed TBD"}${l.r ? `, ${esc(l.r)}` : ""}${l.t.length > 1 ? ", Opening Round pair" : ""}`;
+  const pct1 = (v) => (v == null ? "" : v > 0 && v < 0.05 ? "<0.1%" : `${v < 0.95 && v > 0 ? v.toFixed(1) : Math.round(v * 10) / 10}%`);
+  const calBuyer = (b, sale) => (sale.u ? nameOf(b, sale.u) : sale.n || "Someone");
+  const calLotOf = (C, k) => C.lots.find((l) => l.k === k);
+  const calVal = (l, pay) => P.calValue(l, st.teams, pay);
+
+  function calRoom(b) { return `<div id="cal-room" class="cal-room">${calRoomInner(b)}</div>`; }
+  function calRoomInner(b) {
+    const C = P.calcutta(b, Date.now()), cal = calOf(b), owner = b.pool.owner, uid = meId(b);
+    if (!C.lots.length) return `<div class="pl-note"><b>The field comes out on Selection Sunday, ${shortDate(CAL.selection)}.</b> The auction opens once the teams are set.</div>`;
+    const practice = b.projected ? `<div class="pl-note"><b>Practice auction.</b> These are the college hub's projected teams. ${owner ? "You can run" : "The owner can run"} a practice auction on them; it clears when the real field comes out on Selection Sunday, ${shortDate(CAL.selection)}.</div>` : "";
+    const cleared = cal.cleared && cal.state === "setup" ? `<div class="pl-note"><b>The real field is out,</b> so the practice auction was cleared. ${owner ? "Start the real one when everyone's here." : "The real one starts when the owner starts it."}</div>` : "";
+    const msg = st.calMsg ? `<p class="cal-msg" role="status">${esc(st.calMsg)}</p>` : "";
+    const head = cal.state === "live" || cal.state === "paused" ? calBlock(b, C, cal) : cal.state === "done" ? calDone(b, C) : calSetup(b, C, cal);
+    const mine = C.rows.find((r) => r.me);
+    const yours = mine && mine.lots.length ? `<section class="card cal-mine"><div class="mod-h"><h2>Your teams</h2><span class="grow"></span><span class="ps">${mine.lots.length} for ${money(mine.spent)}${C.cap != null ? `, ${money(Math.max(0, C.cap - mine.spent))} left to spend` : ""}</span></div>
+      <div class="bd cal-chips">${mine.lots.map((l) => `<span class="cal-chip${l.alive ? "" : " out"}" title="${esc(lotName(l))}">${lotLogos(l, 22)}<b>${l.t.length > 1 ? `${l.s} seed pair` : name(l.t[0])}</b><span class="num">${money(l.sale.p)}</span></span>`).join("")}</div></section>` : "";
+    return practice + cleared + msg + head + yours + calBoard(b, C, cal) + (owner ? calManual(b, C) : "");
+  }
+
+  // before it starts: the setup, and the owner's start button
+  function calSetup(b, C, cal) {
+    const owner = b.pool.owner, boss = b.members.find((m) => m.owner);
+    const order = { random: "in random order", seed: "by seed, the 1 seeds first", region: "region by region" }[cal.order || "random"];
+    return `<section class="card cal-pre"><div class="bd">
+      <h2 class="cal-h">The auction</h2>
+      <p>${C.lots.length} lots ${order}. Each is up for <b>${cal.open || 30} seconds</b>, and every bid puts the clock back to <b>${cal.reset || 12}</b>. ${C.cap != null ? `Everyone can spend up to <b>${money(C.cap)}</b>.` : "No spending cap."}</p>
+      <p class="ps">Every win pays its owner a share of the pot: ${pct1(C.pay[0])} in the first round, then ${C.pay.slice(1, 5).map(pct1).join(", ")}, and ${pct1(C.pay[5])} for the title.</p>
+      ${owner ? `<div class="pl-row"><button type="button" class="btn go" data-caldo="start">${b.projected ? "Start a practice auction" : "Start the auction"}</button><button type="button" class="btn sm ghost" data-tab="settings">Clock, cap and payouts</button></div>
+        <p class="ps">Get everyone on this page first: bids show up live for everyone. You can pause any time.</p>`
+        : `<p><b>${esc(boss ? boss.name : "The owner")} starts the auction.</b> Keep this page open: the first team goes up the moment it starts.</p>`}
+    </div></section>`;
+  }
+
+  // the lot on the block
+  function calBlock(b, C, cal) {
+    const l = cal.live && calLotOf(C, cal.live.lot), uid = meId(b), owner = b.pool.owner, paused = cal.state === "paused";
+    if (!l) return `<section class="card cal-block"><div class="bd"><p><b>${paused ? "Paused." : "Next team coming up."}</b></p>${owner && paused ? `<button type="button" class="btn go" data-caldo="resume">Resume</button>` : ""}</div></section>`;
+    const bid = +cal.live.bid || 0, high = cal.live.by, mineHigh = high && high === uid, v = calVal(l, C.pay);
+    const spent = (C.rows.find((r) => r.me) || { spent: 0 }).spent, room = C.cap != null ? C.cap - spent : null;
+    const steps = [1, 5, 10, 25].map((d) => bid + d).filter((x, i, a) => a.indexOf(x) === i && (room == null || x <= room));
+    const ends = Date.parse(cal.live.ends), left = paused ? +cal.live.left || 0 : Math.max(0, ends - calNow());
+    const nextUp = (cal.queue || []).slice(0, 3).map((k) => calLotOf(C, k)).filter(Boolean);
+    const recent = C.lots.filter((x) => x.sale).sort((x, y) => Date.parse(y.sale.at || 0) - Date.parse(x.sale.at || 0)).slice(0, 5);
+    const n = C.sold, total = C.lots.length;
+    return `<section class="card cal-block${paused ? " paused" : ""}" data-lot="${esc(l.k)}">
+      <div class="cal-top"><span class="cal-count">Lot ${n + 1} of ${total}</span><span class="cal-pot">Pot <b class="num">${money(C.pot)}</b></span></div>
+      <div class="cal-stage">
+        <div class="cal-lot">${lotLogos(l, 64)}<div><p class="cal-seed">${lotSeed(l)}</p><h2 class="cal-name">${lotName(l)}</h2>
+          ${v != null ? `<p class="cal-val">The hub's sim says it should earn about <b>${pct1(v)}</b> of the pot.</p>` : ""}</div></div>
+        <div class="cal-clock${left <= 5000 && !paused ? " hot" : ""}" data-ends="${ends}" data-left="${left}" data-total="${(bid ? cal.reset : cal.open) * 1000 || 30000}" role="timer" aria-label="Time left">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="trk"/><circle cx="50" cy="50" r="44" class="arc" pathLength="100"/></svg>
+          <b class="cal-sec">${paused ? "II" : Math.ceil(left / 1000)}</b><small>${paused ? "Paused" : "seconds"}</small></div>
+      </div>
+      <div class="cal-bid"><span class="cal-amt num">${bid ? money(bid) : "No bids"}</span><span class="cal-by">${bid ? (mineHigh ? `<b>You</b> have the high bid` : `High bid: <b>${esc(nameOf(b, high))}</b>`) : "Opening bid is $1"}</span></div>
+      ${paused ? `<p class="cal-paused">Paused by the owner. Bidding picks up where it left off.</p>`
+        : mineHigh ? `<p class="cal-lead">You're winning this one. Nothing to do unless someone tops you.</p>`
+        : room != null && room <= bid ? `<p class="cal-lead">You've spent ${money(spent)} of your ${money(C.cap)} cap, so you can't top this bid.</p>`
+        : `<div class="cal-btns">${steps.map((x, i) => `<button type="button" class="btn${i ? "" : " go"} cal-b" data-calbid="${x}">${money(x)}</button>`).join("")}
+          <form id="cal-bidf" class="cal-own"><label class="sr" for="cal-amt">Your bid</label><span class="cal-dol">$</span><input id="cal-amt" name="amt" type="number" inputmode="numeric" min="${bid + 1}" step="1" placeholder="${bid + 1}" value="${esc(st.calAmt || "")}"><button class="btn">Bid</button></form></div>`}
+      ${room != null ? `<p class="ps cal-cap">You've spent ${money(spent)} of ${money(C.cap)}.</p>` : ""}
+      ${owner ? `<div class="cal-admin"><span class="ps">Owner</span>${paused ? `<button type="button" class="btn sm go" data-caldo="resume">Resume</button>` : `<button type="button" class="btn sm" data-caldo="pause">Pause</button>`}
+        <button type="button" class="btn sm ghost${st.calArm === "end" ? " danger" : ""}" data-caldo="end">${st.calArm === "end" ? "Tap again: end it, the rest go unsold" : "End the auction"}</button></div>` : ""}
+      <div class="cal-side">
+        ${nextUp.length ? `<div><h3>Up next</h3><ol>${nextUp.map((x) => `<li>${lotLogos(x, 20)}<span>${x.s != null ? `<span class="pl-seed">${x.s}</span>` : ""}${lotName(x)}</span></li>`).join("")}</ol></div>` : ""}
+        ${recent.length ? `<div><h3>Just sold</h3><ol>${recent.map((x) => `<li>${lotLogos(x, 20)}<span>${lotName(x)}</span><b class="num">${money(x.sale.p)}</b><small>${esc(calBuyer(b, x.sale))}</small></li>`).join("")}</ol></div>` : ""}
+      </div></section>`;
+  }
+
+  function calDone(b, C) {
+    const unsold = C.lots.filter((l) => !l.sale).length;
+    return `<section class="card cal-pre cal-over"><div class="bd"><h2 class="cal-h">The auction's over</h2>
+      <p><b class="num">${money(C.pot)}</b> in the pot from ${C.sold} ${C.sold === 1 ? "team" : "teams"}${unsold ? `; ${unsold} went unsold` : ""}. Every win from here pays its owner a share: the standings keep the money.</p>
+      <div class="pl-row"><button type="button" class="btn sm go" data-tab="standings">Standings</button>${b.pool.owner ? `<button type="button" class="btn sm ghost${st.calArm === "reset" ? " danger" : ""}" data-caldo="reset">${st.calArm === "reset" ? "Tap again: clear every sale" : "Start over"}</button>` : ""}</div></div></section>`;
+  }
+
+  // every lot, by region: its value from the sim, and who bought it for what
+  function calBoard(b, C, cal) {
+    const owner = b.pool.owner, running = cal.state === "live" || cal.state === "paused", live = cal.live && cal.live.lot, q = cal.queue || [];
+    const regions = [...new Set(C.lots.map((l) => l.r || ""))];
+    const row = (l) => {
+      const v = calVal(l, C.pay), s = l.sale, on = live === l.k, next = q[0] === l.k, passed = (cal.passed || {})[l.k];
+      const status = s ? `<span class="cal-st sold"><b class="num">${money(s.p)}</b> ${esc(calBuyer(b, s))}</span>`
+        : on ? `<span class="cal-st on">On the block</span>` : next ? `<span class="cal-st">Up next</span>`
+        : passed >= 2 || (cal.state === "done") ? `<span class="cal-st ps">Unsold</span>` : `<span class="cal-st"></span>`;
+      // the owner taps a team for its tools: put it up next, or clear its sale
+      const acts = owner && st.calOpen === l.k ? (s ? `<button type="button" class="btn xs" data-calclear="${esc(l.k)}">Clear this sale</button>` : running && !on && !next ? `<button type="button" class="btn xs" data-calup="${esc(l.k)}">Put it up next</button>` : `<span class="ps">${on ? "It's on the block now." : next ? "It's up next." : "Start the auction to put it up next, or enter a sale by hand below."}</span>`) : "";
+      return `<li class="${on ? "on" : ""}${s && s.u === meId(b) ? " mine" : ""}${s && !l.alive && C.started ? " out" : ""}${owner ? " tap" : ""}"${owner ? ` data-calrow="${esc(l.k)}"` : ""}><span class="pl-seed">${l.s != null ? l.s : ""}</span>${lotLogos(l, 22)}<span class="cal-ln">${lotName(l)}</span>
+        <span class="cal-v ps num" title="What the hub's sim says it should earn">${v != null ? pct1(v) : ""}</span>${status}</li>${acts ? `<li class="cal-acts">${acts}</li>` : ""}`;
+    };
+    return `<section class="card cal-board"><div class="mod-h"><h2>Every team</h2><span class="grow"></span><span class="ps">${C.sold} of ${C.lots.length} sold, <span class="num">${money(C.pot)}</span> pot</span></div>
+      <p class="ps cal-key">The percent is what the college hub's tournament sim says each team should earn, as a share of the pot. Buy below it and you're ahead.</p>
+      <div class="cal-regions">${regions.map((r) => `<div class="cal-reg"><h3>${esc(r || "Field")}</h3><ul>${C.lots.filter((l) => (l.r || "") === r).map(row).join("")}</ul></div>`).join("")}</div></section>`;
+  }
+
+  // the owner's by-hand entry: for an auction run in a room or on a call, or to fix a sale
+  function calManual(b, C) {
+    const lots = C.lots.slice().sort((x, y) => (!!x.sale - !!y.sale) || ((x.s || 99) - (y.s || 99)));
+    return `<details class="card cal-man"${st.calMan ? " open" : ""}><summary class="mod-h"><h2>Enter a sale by hand</h2><span class="grow"></span><span class="ps">Owner</span></summary>
+      <form id="cal-sell" class="bd pl-setf"><p class="ps">For an auction held in person or on a call, or to fix one. A sale here replaces any sale of that team.</p>
+        <label>Team<select name="lot" required><option value="">Pick a team</option>${lots.map((l) => `<option value="${esc(l.k)}">${l.s != null ? `${l.s} ` : ""}${lotName(l)}${l.sale ? ` (sold, ${money(l.sale.p)})` : ""}</option>`).join("")}</select></label>
+        <label>Bought by<select name="user">${b.members.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("")}<option value="">Someone else</option></select></label>
+        <label>Their name <small class="ps">if it's someone without an account</small><input name="name" maxlength="24" placeholder="Uncle Joe"></label>
+        <label>Price<input name="price" type="number" min="0" step="1" required placeholder="$"></label>
+        <button class="btn sm go">Enter sale</button></form></details>`;
+  }
+
+  // standings: net (won less spent), every owner's teams, and what's still possible
+  function calTable(b) {
+    const C = P.calcutta(b, Date.now());
+    if (!C.sold) return `<div class="pl-note"><b>Nothing sold yet.</b> The standings fill in once the auction runs.</div>`;
+    const rows = C.rows.filter((r) => r.lots.length);
+    const sign = (v) => `<span class="num ${v > 0 ? "up" : v < 0 ? "dn" : ""}">${v < 0 ? "-" : v > 0 ? "+" : ""}${money(Math.abs(v))}</span>`;
+    return `<section class="card"><div class="mod-h"><h2>Standings</h2><span class="grow"></span><span class="ps"><span class="num">${money(C.pot)}</span> pot</span></div>
+      <div class="table-wrap"><table class="t pl-st cal-stand"><thead><tr><th class="r">#</th><th>Entry</th><th class="pl-hide-s">Teams</th><th class="r">Spent</th><th class="r">Won</th><th class="r">Net</th><th class="r pl-hide-s" title="More it could win if every team still in kept winning">Still possible</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm">${who(r)}<small class="ps pl-only-s">${r.alive} of ${r.lots.length} alive</small></td>
+        <td class="pl-hide-s"><span class="cal-tl">${r.lots.map((l) => `<span class="${l.alive || !C.started ? "" : "out"}" title="${esc(lotName(l))}, ${money(l.sale.p)}${l.wins.length ? `, ${l.wins.length} ${l.wins.length === 1 ? "win" : "wins"}` : ""}">${lotLogos(l, 20)}</span>`).join("")}</span><small class="ps">${r.alive} of ${r.lots.length} alive</small></td>
+        <td class="r num">${money(r.spent)}</td><td class="r num">${money(r.earned)}</td><td class="r">${sign(r.net)}</td><td class="r num ps pl-hide-s">${r.left ? money(r.left) : "-"}</td></tr>`).join("")}</tbody></table></div></section>
+      <section class="card"><div class="mod-h"><h2>What a win pays</h2></div><div class="bd"><ul class="cal-pay">${C.pay.map((v, i) => `<li><span>${CAL_RD[i + 1]}</span><b class="num">${pct1(v)}</b><small class="ps num">${money(Math.round(C.pot * v) / 100)}</small></li>`).join("")}</ul>
+        <p class="ps">Each win pays its team's owner that share of the pot. The site keeps the score but doesn't take or pay any money.</p></div></section>`;
+  }
+
+  // the owner's auction settings (Settings tab)
+  function calSettings(b) {
+    const cal = calOf(b), pay = P.calPay(cal), set = cal.state === "setup";
+    return `<form id="cal-set" class="pl-setf"><h3>Auction</h3>
+      <div class="pl-row"><label>Clock for a new team <small class="ps">seconds</small><input name="open" type="number" min="10" max="300" value="${cal.open || 30}"></label>
+        <label>Clock after a bid <small class="ps">seconds</small><input name="reset" type="number" min="5" max="120" value="${cal.reset || 12}"></label></div>
+      <label>Order teams come up<select name="order"${set ? "" : " disabled"}>${[["random", "Random"], ["seed", "By seed, 1 seeds first"], ["region", "Region by region"]].map(([v, t]) => `<option value="${v}"${(cal.order || "random") === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label>Spending cap per person <small class="ps">blank for none</small><input name="cap" type="number" min="1" step="1" value="${cal.cap != null ? cal.cap : ""}" placeholder="No cap"></label>
+      <fieldset class="pl-payf cal-payf"><legend>Share of the pot each win pays (%)</legend>${pay.map((v, i) => `<label>${CAL_RD[i + 1]}<input name="pay${i}" type="number" min="0" step="0.1" value="${v}"></label>`).join("")}</fieldset>
+      <p class="ps" data-caltotal>There are 32 first-round wins, 16 second-round, 8, 4, 2 and 1, so these pay out <b>${P.calPayTotal(pay)}%</b> of the pot. They have to come to 100.</p>
+      <button class="btn sm">Save auction settings</button></form>`;
+  }
+
+  // ---- live: the clock, the server's word, and the realtime nudge ----
+  async function calFetch() {
+    if (!st.code || !st.board || !st.board.ok || st.board.pool.kind !== "calcutta" || st.calBusy) return;
+    st.calBusy = true;
+    const t0 = Date.now();
+    try { const r = await C.rpc("mm_cal_state", { p_pool: st.code }); if (r && r.ok) calApply(r, t0); } catch (e) { /* the next tick tries again */ }
+    st.calBusy = false;
+  }
+  function calApply(r, t0) {
+    const b = st.board; if (!b || !b.ok || !r || !r.cal) return;
+    if (t0 && r.now) st.calOff = Date.parse(r.now) - (t0 + Date.now()) / 2;
+    const was = calOf(b), wasLot = was.live && was.live.lot;
+    b.pool.extra = Object.assign({}, b.pool.extra, { cal: r.cal });
+    // the lot that just closed: say who got it
+    if (wasLot && (!r.cal.live || r.cal.live.lot !== wasLot)) {
+      const s = (r.cal.sold || {})[wasLot], l = calLotOf(P.calcutta(b, Date.now()), wasLot);
+      if (l) st.calMsg = s ? `${l.t.length > 1 ? `The ${l.s} seed pair` : team(l.t[0]).n} sold to ${calBuyer(b, s)} for ${money(s.p)}.` : `${l.t.length > 1 ? `The ${l.s} seed pair` : team(l.t[0]).n} went unbid.`;
+      st.calAmt = "";
+    }
+    calRedraw();
+  }
+  function calRedraw() {
+    const el = document.getElementById("cal-room");
+    if (!el || !st.board || st.tab !== "picks") return;
+    const a = document.activeElement, keep = a && a.closest && a.closest("#cal-room") && a.id ? a.id : null;
+    const inp = el.querySelector("#cal-amt"); if (inp) st.calAmt = inp.value;
+    const man = el.querySelector(".cal-man"); if (man) st.calMan = man.open;
+    el.innerHTML = calRoomInner(st.board);
+    if (keep) { const f = document.getElementById(keep); if (f) { f.focus(); if (f.value != null && f.setSelectionRange && f.type !== "number") f.setSelectionRange(f.value.length, f.value.length); } }
+    calTick();
+  }
+  // every quarter second: the clock's number and ring; at zero, ask the server to close the lot
+  function calTick() {
+    const el = document.querySelector("#cal-room .cal-clock");
+    const cal = calOf(st.board);
+    if (!el || cal.state !== "live") return;
+    const ends = +el.dataset.ends, left = Math.max(0, ends - calNow()), total = +el.dataset.total || 30000;
+    const sec = el.querySelector(".cal-sec"), arc = el.querySelector(".arc");
+    if (sec) sec.textContent = String(Math.ceil(left / 1000));
+    if (arc) arc.style.strokeDashoffset = String(100 - Math.max(0, Math.min(100, (left / total) * 100)));
+    el.classList.toggle("hot", left <= 5000);
+    if (left <= 0) {
+      const key = `${cal.live && cal.live.lot}|${ends}`, now = Date.now();
+      if (st.calAsk !== key || now - (st.calAskAt || 0) > 2500) { st.calAsk = key; st.calAskAt = now; setTimeout(calFetch, 120 + Math.random() * 400); }
+    }
+  }
+  function calWire() {
+    const b = st.board;
+    if (!b || !b.ok || b.pool.kind !== "calcutta") return calUnwire();
+    if (st.calRtCode !== st.code) {
+      calUnwire();
+      st.calRtCode = st.code;
+      st.calOff = st.calOff || (b.now ? Date.parse(b.now) - Date.now() : 0);
+      if (C.listen) st.calRt = C.listen("mm:" + st.code, (ev, d) => { if (ev === "cal" && (!d || d.seq == null || d.seq > (calOf(st.board).seq || 0))) calFetch(); });
+      st.calTickT = setInterval(calTick, 250);
+      // the socket can join and still hear nothing: then poll, faster while the auction runs
+      st.calPollT = setInterval(() => {
+        if (document.hidden || !st.board || !st.board.ok || st.board.pool.kind !== "calcutta") return;
+        const s = calOf(st.board).state, rt = st.calRt && st.calRt.live();
+        const every = s === "live" || s === "paused" ? (rt ? 15000 : 2500) : rt ? 60000 : 20000;
+        if (Date.now() - (st.calPolled || 0) >= every) { st.calPolled = Date.now(); calFetch(); }
+      }, 1000);
+    }
+    calTick();
+  }
+  function calUnwire() {
+    if (st.calRt) { try { st.calRt.close(); } catch (e) { /* closed */ } }
+    clearInterval(st.calTickT); clearInterval(st.calPollT);
+    st.calRt = null; st.calTickT = null; st.calPollT = null; st.calRtCode = null;
+  }
+  async function calAdmin(what, args) {
+    const r = await C.rpc("mm_cal_admin", { p_pool: st.code, p_do: what, p_args: args || {} });
+    if (r && r.cal) calApply(r, null);
+    if (r && r.error) throw new Error(r.error);
+    return r;
+  }
+  async function calBid(amount) {
+    const cal = calOf(st.board), lot = cal.live && cal.live.lot;
+    if (!lot) return;
+    const t0 = Date.now(), r = await C.rpc("mm_cal_bid", { p_pool: st.code, p_lot: lot, p_amount: amount });
+    st.calMsg = r && r.error ? r.error : "";
+    if (r && r.cal) calApply(r, t0); else calRedraw();
+  }
+  app.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-calbid],[data-caldo],[data-calup],[data-calclear],[data-calrow]");
+    if (!t || t.disabled || !st.board || !st.board.ok || st.board.pool.kind !== "calcutta") return;
+    st.calMsg = "";
+    try {
+      if (t.dataset.calbid) { t.disabled = true; await calBid(+t.dataset.calbid); return; }
+      if (t.dataset.calup) { await calAdmin("upnext", { lot: t.dataset.calup }); st.calMsg = "That team comes up next."; st.calOpen = null; return calRedraw(); }
+      if (t.dataset.calclear) { await calAdmin("unsell", { lot: t.dataset.calclear }); st.calMsg = "Sale cleared."; st.calOpen = null; return calRedraw(); }
+      if (t.dataset.calrow) { st.calOpen = st.calOpen === t.dataset.calrow ? null : t.dataset.calrow; return calRedraw(); }
+      const d = t.dataset.caldo;
+      if ((d === "end" || d === "reset") && st.calArm !== d) { st.calArm = d; return calRedraw(); }
+      st.calArm = null; t.disabled = true;
+      await calAdmin(d);
+      st.calMsg = { start: "The auction is on.", pause: "Paused.", resume: "Back on.", end: "The auction's over.", reset: "Every sale cleared." }[d] || "";
+      calRedraw();
+    } catch (x) { st.calMsg = x.message; calRedraw(); }
+  });
+  app.addEventListener("submit", async (e) => {
+    const f = e.target;
+    if (!/^cal-/.test(f.id)) return;
+    e.preventDefault();
+    const v = (k) => (f.elements[k] ? f.elements[k].value.trim() : "");
+    st.calMsg = "";
+    try {
+      if (f.id === "cal-bidf") { const n = Math.floor(+v("amt")); if (!(n > 0)) return; await calBid(n); return; }
+      if (f.id === "cal-sell") {
+        const u = v("user"), nm = v("name");
+        await calAdmin("sell", { lot: v("lot"), user: u || null, name: u ? null : nm, price: Math.floor(+v("price")) });
+        st.calMsg = "Sale entered."; st.calMan = true; return calRedraw();
+      }
+      if (f.id === "cal-set") {
+        const cap = v("cap");
+        const args = { open: +v("open"), reset: +v("reset"), cap: cap === "" ? null : Math.floor(+cap), pay: [0, 1, 2, 3, 4, 5].map((i) => +v("pay" + i) || 0) };
+        if (!f.elements.order.disabled) args.order = v("order");
+        await calAdmin("settings", args);
+        st.msg = "Auction settings saved."; return render();
+      }
+    } catch (x) { if (f.id === "cal-set") { st.msg = x.message; return render(); } st.calMsg = x.message; calRedraw(); }
+  });
+  // the settings form's running total of the shares
+  app.addEventListener("input", (e) => {
+    const f = e.target.closest && e.target.closest("#cal-set");
+    if (!f) return;
+    const pay = [0, 1, 2, 3, 4, 5].map((i) => +(f.elements["pay" + i].value) || 0), t = P.calPayTotal(pay), p = f.querySelector("[data-caltotal] b");
+    if (p) { p.textContent = `${t}%`; p.classList.toggle("bad", Math.abs(t - 100) > 0.001); }
+  });
 
   // ---------- Super Bowl squares ----------
   const initials = (nm) => { const w = String(nm || "").trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[w.length - 1][0] : w[0].slice(0, 3)).toUpperCase(); };
