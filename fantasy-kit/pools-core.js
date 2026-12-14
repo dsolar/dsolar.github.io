@@ -589,7 +589,7 @@
 
   /* Bowl pick'em. prob(g) is team a's chance in game g (null for a toss-up). Points already scored are banked. For the
      games left, a pick you can see is scored as it stands; a pick still hidden (someone else's before kickoff, or one
-     of yours not made yet) is filled in the way most people pick: each side as often as its chance to win, with the
+     of yours not made yet) is filled in the way most people pick, leaning to the favorite, with the
      numbers not yet played going biggest to the surest games. Playoff games without teams yet are toss-ups.
      Ties go to more right picks, then split (the title game total isn't simulated).
      { ready, why: "lock" | "few" | "done", rows: [{ id, name, me, p }], left, runs } */
