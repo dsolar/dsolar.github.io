@@ -46,7 +46,7 @@
       var a = function (id, label, url) { return '<a href="' + esc(root + url) + '"' + (prod === id ? ' aria-current="page"' : '') + '>' + label + '</a>'; };
       return '<nav class="ds-prod" aria-label="Hubs, Draft Lab or Pools">' + a("hubs", "Hubs", "simulations/") + a("lab", "Draft Lab", "fantasy/") + a("pools", "Pools", "pools/") + '</nav>';
     },
-    more: function (root, visible, kind) {
+    more: function (root, visible, kind, theme) {
       visible = visible || visibleProjects();
       var here = location.pathname.replace(/index\.html$/, "");
       var link = function (p) {
@@ -69,7 +69,10 @@
           { title: "Status", line: "When each feed last updated", url: "status/" }
         ]);
       return '<div class="ds-more' + (kind ? " ds-more-on" : "") + '"><button class="ds-more-btn" type="button" aria-expanded="false" aria-controls="ds-menu-more">' + lines + '<span>More</span>' + chevron + '</button>'
-        + '<div class="ds-dropdown ds-dropdown-more" id="ds-menu-more" hidden>' + body + '<a class="ds-view-all" href="' + esc(root + "#projects") + '">Every project <span aria-hidden="true">→</span></a></div></div>';
+        + '<div class="ds-dropdown ds-dropdown-more" id="ds-menu-more" hidden>' + body + '<a class="ds-view-all" href="' + esc(root + "#projects") + '">Every project <span aria-hidden="true">→</span></a>'
+        // on narrow phones the bar has no room for the light/dark button, so it moves in here
+        + (theme && window.DSTheme ? '<button class="ds-more-theme" type="button" data-ds-theme-row>' + (window.DSTheme.get() === "dark" ? "Light mode" : "Dark mode") + '</button>' : '')
+        + '</div></div>';
     }
   };
   window.DSNav = NS;
@@ -172,7 +175,7 @@
       + (prod === "pools" ? '<nav class="ds-poolnav" aria-label="Sections"><a href="' + esc(at("pools/")) + '"' + (folder === "pools" ? ' aria-current="page"' : '') + '>All pools</a><a href="' + esc(at("pickem/")) + '"' + (folder === "pickem" ? ' aria-current="page"' : '') + '>NFL pick\'em</a><a href="' + esc(at("pools/wins/")) + '">Wins pools</a></nav>'
         // a game or league page: a small way back to its shelf
         : back ? '<a class="ds-parent" href="' + esc(at(back[1])) + '"><span aria-hidden="true">←</span> ' + esc(back[0]) + '</a>' : '')
-      + '<div class="ds-right">' + DSNav.more(root, visible, kind)
+      + '<div class="ds-right">' + DSNav.more(root, visible, kind, true)
       // light or dark, one choice for the whole site (assets/theme.js), on the pages that load it
       + (window.DSTheme ? '<button class="ds-theme" type="button" data-ds-theme title="Switch between light and dark">' + (window.DSTheme.get() === "dark" ? "Light" : "Dark") + '</button>' : '')
       // Sign in, or your account (assets/account.js fills it)
@@ -204,7 +207,11 @@
   }
   bar.addEventListener("click", function (event) {
     var button = event.target.closest("button");
-    if (button && button.hasAttribute("data-ds-theme") && window.DSTheme) { button.textContent = window.DSTheme.toggle() === "dark" ? "Light" : "Dark"; }
+    if (button && (button.hasAttribute("data-ds-theme") || button.hasAttribute("data-ds-theme-row")) && window.DSTheme) {
+      var dark = window.DSTheme.toggle() === "dark";
+      bar.querySelectorAll("[data-ds-theme]").forEach(function (b) { b.textContent = dark ? "Light" : "Dark"; });
+      bar.querySelectorAll("[data-ds-theme-row]").forEach(function (b) { b.textContent = dark ? "Light mode" : "Dark mode"; });
+    }
   });
   window.addEventListener("dsolar:projects-change", function () { render(); window.dispatchEvent(new Event("dsolar:nav-render")); });
   if (window.ResizeObserver) new ResizeObserver(function () {
