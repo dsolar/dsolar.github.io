@@ -79,7 +79,7 @@ function upsetAlert(l, g) { if (!l || g.state !== "pre") return false; const dog
 // Action Network's share of bets (tickets) and bet count, and Kalshi's price on each team's "wins" market.
 // Money percentages are an Action Network PRO feature and never reach this file.
 let BET = null;
-fetch("data/betting.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => { BET = b; if (D && ["today", "team", "matchup"].includes(route().page)) render(); }).catch(() => {});
+fetch("data/betting.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((b) => { BET = b; if (D && ["today", "team", "matchup"].includes(route().page)) render(); }).catch(() => {});
 const kfmt = (v) => (v >= 10000 ? Math.round(v / 1000) + "K" : v >= 1000 ? (v / 1000).toFixed(1) + "K" : String(Math.round(v)));
 const lineTxt = (v) => (Math.abs(v) < 0.25 ? "PK" : (v > 0 ? "+" : "−") + half(v).replace(/\.0$/, ""));
 const betOk = (p) => fin(p) && p > 0 && p < 100; // a 0/100 split means one side has no data yet
@@ -96,7 +96,7 @@ function betPanel(g, h, a) { // matchup page: the full row for the game these tw
 }
 // who missed his team's last game (data/avail.json, from ESPN box scores; tools/cbb_avail.py)
 let AVAIL = null;
-fetch("data/avail.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((v) => { AVAIL = v && v.teams && !Array.isArray(v.teams) ? v : null; if (AVAIL && D && ["today", "matchup"].includes(route().page)) render(); }).catch(() => {});
+fetch("data/avail.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((v) => { AVAIL = v && v.teams && !Array.isArray(v.teams) ? v : null; if (AVAIL && D && ["today", "matchup"].includes(route().page)) render(); }).catch(() => {});
 const playerById = (id) => (D.players || []).find((p) => String(p.id) === String(id));
 function outLast(t) { const a = AVAIL && AVAIL.teams && AVAIL.teams[t.id]; return a && Array.isArray(a.out) ? a.out.map((o) => ({ ...o, p: playerById(o.id) })).filter((o) => o.p) : []; }
 // the share of his team's games he has played: the ratings already price in the ones he missed
@@ -125,7 +125,7 @@ function betRow(g, h, a) {
 // Value watch: where the hub's own line and the market disagree, especially with the public on the other side.
 // Same definitions as tools/value_grade.py, which grades each signal against the closing line all season.
 let VAL = null;
-fetch("data/value.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((v) => { VAL = v; if (D && ["today"].includes(route().page)) render(); }).catch(() => {});
+fetch("data/value.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((v) => { VAL = v; if (D && ["today"].includes(route().page)) render(); }).catch(() => {});
 function recTxt(k) { const r = VAL && VAL.records && VAL.records[k]; if (!r || r[0] + r[1] === 0) return "no graded games yet"; return r[0] + "-" + r[1] + (r[2] ? "-" + r[2] : "") + " (" + Math.round((100 * r[0]) / (r[0] + r[1])) + "%)"; }
 function betSignals(g, l) {
   const b = BET && BET.games && BET.games[g.id], x = b && b.an;
@@ -242,8 +242,8 @@ let TV = null;
 // the NCAA's official NET and quadrant records (data/net.json, tools/cbb_net.py), from its first release about December 1
 let NETD = null;
 const netOf = t => NETD && NETD.teams && t ? NETD.teams[t.id] || null : null;
-fetch("data/net.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((v) => { NETD = v && v.status === "ok" && v.teams && Object.keys(v.teams).length ? v : null; if (NETD && D && ["ratings", "team", "bubble"].includes(route().page)) render(); }).catch(() => {});
-fetch("data/torvik.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((v) => { TV = v && v.teams && !Array.isArray(v.teams) ? v : null; if (TV && D && ["ratings", "matchup"].includes(route().page)) render(); }).catch(() => {});
+fetch("data/net.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((v) => { NETD = v && v.status === "ok" && v.teams && Object.keys(v.teams).length ? v : null; if (NETD && D && ["ratings", "team", "bubble"].includes(route().page)) render(); }).catch(() => {});
+fetch("data/torvik.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((v) => { TV = v && v.teams && !Array.isArray(v.teams) ? v : null; if (TV && D && ["ratings", "matchup"].includes(route().page)) render(); }).catch(() => {});
 // "" while fresh; " (last pulled Nov 23)" once the daily browser pull has missed for a day and a half
 const tvAge = () => { const t = TV && Date.parse(TV.pulled); return t && Date.now() - t > 36 * 36e5 ? " (last pulled " + new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ")" : ""; };
 const tvRank = (t) => (TV && TV.teams[t.id] ? TV.teams[t.id][0] : null);
@@ -503,18 +503,18 @@ function naismith() {
 let SCHED = null, schedLoading = null;
 function ensureSched() {
   if (SCHED || schedLoading) return;
-  schedLoading = fetch("data/schedule.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(x => { SCHED = x && x.games ? x : { games: [] }; if (["team", "bubble", "today"].includes(route().page)) render(); }).catch(() => { SCHED = { games: [] }; if (route().page === "today") render(); });
+  schedLoading = fetch("data/schedule.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(x => { SCHED = x && x.games ? x : { games: [] }; if (["team", "bubble", "today"].includes(route().page)) render(); }).catch(() => { SCHED = { games: [] }; if (route().page === "today") render(); });
 }
 // last season's per-game lines (tools/cbb_build.py), for the player card's Stats tab: loaded the first time a card opens
 let PREV = null, prevLoading = null;
 function ensurePrev() {
   if (PREV || prevLoading) return prevLoading;
-  prevLoading = fetch("data/prev.json").then(r => r.ok ? r.json() : null).then(x => { PREV = x && x.players ? x : { players: {} }; }).catch(() => { PREV = { players: {} }; });
+  prevLoading = fetch("data/prev.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(x => { PREV = x && x.players ? x : { players: {} }; }).catch(() => { PREV = { players: {} }; });
   return prevLoading;
 }
 function ensureBoard() {
   if (BOARD || boardLoading) return boardLoading;
-  boardLoading = fetch("../draft/nba.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(b => { BOARD = b || { players: [] }; if (["prospects"].includes(route().page) || $("#card").open) render(); }).catch(() => { BOARD = { players: [] }; });
+  boardLoading = fetch("../draft/nba.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(b => { BOARD = b || { players: [] }; if (["prospects"].includes(route().page) || $("#card").open) render(); }).catch(() => { BOARD = { players: [] }; });
   return boardLoading;
 }
 function spark(hist, delta) {
@@ -944,8 +944,8 @@ function index() {
 async function load() {
   try {
     // the first screen needs teams and games only (hub-lite.json, tools/cbb_lite.py); rosters and stats follow
-    let [h, x] = await Promise.all([fetch("data/hub-lite.json", { cache: "no-store" }).catch(() => null), fetch("data/extras.json", { cache: "no-store" }).catch(() => null)]);
-    if (!h || !h.ok) h = await fetch("data/hub.json", { cache: "no-store" });
+    let [h, x] = await Promise.all([fetch("data/hub-lite.json", { cache: "no-cache" }).catch(() => null), fetch("data/extras.json", { cache: "no-cache" }).catch(() => null)]);
+    if (!h || !h.ok) h = await fetch("data/hub.json", { cache: "no-cache" });
     if (!h.ok) throw Error("Data snapshot unavailable");
     D = await h.json(); X = x && x.ok ? await x.json() : null; if (X && X.spreadSd) M.setSpreadSd(X.spreadSd); if (X && X.mkt) M.setMarket(X.mkt);
     playersReady = Array.isArray(D.players) && D.players.length > 0; if (!D.players) D.players = [];
@@ -964,7 +964,7 @@ async function load() {
 let playersReady = false, pendingPlayer = null;
 async function loadPlayers() {
   try {
-    const r = await fetch("data/" + (D.playersFile || "players.json"), { cache: "no-store" });
+    const r = await fetch("data/" + (D.playersFile || "players.json"), { cache: "no-cache" });
     if (!r.ok) throw Error("players");
     const body = await r.json(), dft = body.defaults || {};
     // players.json writes the fields nearly every player shares once, under "defaults" (tools/cbb_lite.py): put them back
@@ -973,6 +973,7 @@ async function loadPlayers() {
       for (const k of ["source", "statsSource"]) { if (p[k] == null && dft[k]) p[k] = dft[k]; else if (p[k] === "") delete p[k]; }
       if (p.head == null && dft.head) p.head = dft.head.replace("{id}", p.id);
       else if (p.head === "") delete p.head;
+      if (p.u != null) { if (dft.url) p.url = dft.url.replace("{id}", p.id).replace("{u}", p.u); delete p.u; }
     }
     D.players = body.players || []; playersReady = true;
     index();

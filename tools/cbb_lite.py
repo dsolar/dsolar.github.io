@@ -2,18 +2,20 @@
 """Split the NCAAB Hub's snapshot for the browser: cbb/data/hub-lite.json (everything but the players, about a sixth of
 the download) draws the first screen, and cbb/data/players.json (rosters and stats) loads right after it.
 cbb/data/hub.json stays whole for the build scripts that read it. players.json is trimmed for phones: stats rounded to
-one decimal, and the fields nearly every player shares (the stat sources, the snapshot time, the ESPN headshot address
-built from his id) written once under "defaults" instead of on every player; cbb/app.js puts them back as it loads. Each team gets "stars": how many top-60 draft
+one decimal, and the fields nearly every player shares (the stat sources, the snapshot time, the ESPN headshot and
+player page addresses built from his id) written once under "defaults" instead of on every player; cbb/app.js puts them back as it loads. Each team gets "stars": how many top-60 draft
 prospects and Naismith Watch players it has, so Today's watchability sort is the same before the players arrive.
 Run after everything that writes hub.json or extras.json (the last data step in cbb-hub.yml)."""
-import json, os
+import json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "cbb", "data")
 
 
 HEAD = "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/{id}.png"
-DEFAULTS = {"source": "ESPN team roster statistics", "statsSource": "ESPN season stats", "head": HEAD}
+URL = "https://www.espn.com/mens-college-basketball/player/stats/_/id/{id}/{u}"   # "u": the name part of his ESPN address
+URL_RE = re.compile(r"^https://www\.espn\.com/mens-college-basketball/player/stats/_/id/([^/]+)/([a-z0-9-]+)$")
+DEFAULTS = {"source": "ESPN team roster statistics", "statsSource": "ESPN season stats", "head": HEAD, "url": URL}
 
 
 def slim(players, updated):
@@ -32,6 +34,10 @@ def slim(players, updated):
             q.pop("head")
         elif not q.get("head"):
             q["head"] = ""                      # no photo: kept as an empty value so the default doesn't fill one in
+        m = URL_RE.match(q.get("url") or "")
+        if m and m.group(1) == str(q.get("id")):
+            q.pop("url")
+            q["u"] = m.group(2)
         if isinstance(q.get("stats"), dict):
             q["stats"] = {k: round(v, 1) if isinstance(v, float) else v for k, v in q["stats"].items()}
         out.append(q)
@@ -52,6 +58,8 @@ def unslim(body):
             p["head"] = d["head"].format(id=p.get("id"))
         if p.get("head") == "":
             p.pop("head")
+        if "u" in p:
+            p["url"] = (d.get("url") or URL).format(id=p.get("id"), u=p.pop("u"))
     return body
 
 

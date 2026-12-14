@@ -17,6 +17,7 @@ from cbb_build import decode_body
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "cbb/data/avail.json"
+BOX = ROOT / "cbb/data/avail_box.json"   # the box score cache, kept apart so the page doesn't download it
 SUMMARY = "https://site.web.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?region=us&lang=en&contentorigin=espn&event="   # same host and headers as cbb_build.py, which ESPN serves to the runners
 UA = "Mozilla/5.0 (compatible; davidsolar-cbb/1.0; +https://davidsolar.dev/cbb/)"
 ROT_MIN, ROT_GP, LOOKBACK_DAYS, KEEP_DAYS = 15, 2, 21, 30
@@ -67,8 +68,9 @@ def box_of(summary):
 def main():
     hub = read(ROOT / "cbb/data/hub.json", {})
     sched = read(ROOT / "cbb/data/schedule.json", {})
-    old = read(OUT, {})
-    cache = old.get("box", {})
+    cache = read(BOX, None)
+    if cache is None:
+        cache = read(OUT, {}).get("box", {})   # the cache used to live inside avail.json
     now = datetime.now(timezone.utc)
     lo = (now - timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%d")
     games = {}
@@ -120,7 +122,8 @@ def main():
         teams[tid] = {"last": recent[0]["id"], "day": recent[0]["day"], "out": out}
     keep = (now - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
     cache = {gid: v for gid, v in cache.items() if v.get("day", "") >= keep}
-    body = {"updated": now.strftime("%Y-%m-%dT%H:%MZ"), "teams": teams, "box": cache}
+    body = {"updated": now.strftime("%Y-%m-%dT%H:%MZ"), "teams": teams}
+    BOX.write_text(json.dumps(cache, separators=(",", ":")))
     OUT.write_text(json.dumps(body, separators=(",", ":")))
     flagged = sum(len(t["out"]) for t in teams.values())
     print(f"box scores fetched {fetched} of {len(need)} needed; teams with a box score {len(teams)}; rotation players out last game {flagged}")
