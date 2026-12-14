@@ -172,7 +172,7 @@
     bar.innerHTML = '<div class="ds-nav-inner"><a class="ds-brand" href="' + esc(root) + '" aria-label="David Solar, home"' + (!path ? ' aria-current="page"' : '') + '><img src="' + esc(at("assets/nav-mark.svg")) + '" alt="" width="42" height="42"><span>David Solar</span></a>'
       + DSNav.switcher(root, prod)
       // Pools pages carry Pools' own sections (as the pool pages' masthead does)
-      + (prod === "pools" ? '<nav class="ds-poolnav" aria-label="Sections"><a href="' + esc(at("pools/")) + '"' + (folder === "pools" ? ' aria-current="page"' : '') + '>All pools</a><a href="' + esc(at("pickem/")) + '"' + (folder === "pickem" ? ' aria-current="page"' : '') + '>NFL pick\'em</a><a href="' + esc(at("pools/wins/")) + '">Wins pools</a></nav>'
+      + (prod === "pools" ? '<nav class="ds-poolnav" aria-label="Sections"><a href="' + esc(at("pools/")) + '"' + (folder === "pools" && path !== "pools/bowl-season" ? ' aria-current="page"' : '') + '>All pools</a><a href="' + esc(at("pickem/")) + '"' + (folder === "pickem" ? ' aria-current="page"' : '') + '>NFL pick\'em</a><a href="' + esc(at("pools/wins/")) + '">Wins pools</a><a href="' + esc(at("pools/bowl-season/")) + '"' + (path === "pools/bowl-season" ? ' aria-current="page"' : '') + '>Bowl season</a></nav>'
         // a game or league page: a small way back to its shelf
         : back ? '<a class="ds-parent" href="' + esc(at(back[1])) + '"><span aria-hidden="true">←</span> ' + esc(back[0]) + '</a>' : '')
       + '<div class="ds-right">' + DSNav.more(root, visible, kind, true)
