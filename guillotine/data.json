@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-14T09:47:18Z",
+ "updated": "2026-12-14T11:47:16Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -290,7 +290,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 38.6,
-     "next_proj": 20.71,
+     "next_proj": 20.95,
      "in_best": true
     },
     {
@@ -641,7 +641,7 @@
    ],
    "points_final": 170.62,
    "best": 162.3,
-   "best_next": 164.8,
+   "best_next": 165.0,
    "locked": 170.62,
    "locked_proj": 162.28,
    "games_final": 9
@@ -882,7 +882,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 23.4,
-     "next_proj": 15.94,
+     "next_proj": 15.97,
      "in_best": true
     },
     {
@@ -923,7 +923,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 0.0,
-     "next_proj": 10.23
+     "next_proj": 10.39
     },
     {
      "slot": "TE",
@@ -1135,7 +1135,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 13.8,
-     "next_proj": 16.04,
+     "next_proj": 16.07,
      "in_best": true
     },
     {
@@ -1222,7 +1222,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 29.28,
-     "next_proj": 22.54
+     "next_proj": 22.59
     },
     {
      "slot": "BN",
@@ -1268,7 +1268,7 @@
    ],
    "points_final": 144.12,
    "best": 151.1,
-   "best_next": 160.9,
+   "best_next": 161.0,
    "locked": 144.12,
    "locked_proj": 149.32,
    "games_final": 9
@@ -3045,7 +3045,7 @@
     "nfl": "SEA",
     "proj": 15.32,
     "rank": "QB19",
-    "next_proj": 16.69,
+    "next_proj": 16.8,
     "avg": 13.8,
     "g": 9,
     "last": 6.28
@@ -3056,7 +3056,7 @@
     "nfl": "SEA",
     "proj": 14.73,
     "rank": "RB9",
-    "next_proj": 12.95,
+    "next_proj": 12.89,
     "avg": 11.4,
     "g": 5,
     "last": 25.5
@@ -3100,7 +3100,7 @@
     "nfl": "PHI",
     "proj": 12.55,
     "rank": "WR12",
-    "next_proj": 10.23,
+    "next_proj": 10.39,
     "avg": 16.3,
     "g": 7,
     "last": 14,
@@ -3168,7 +3168,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-14T09:47:20Z",
+  "updated": "2026-12-14T11:47:19Z",
   "players": 3045,
   "unmatched": []
  }
