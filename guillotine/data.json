@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-14T03:07:16Z",
+ "updated": "2026-12-14T03:22:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -648,7 +648,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.25,
-   "points": 133.52,
+   "points": 134.62,
    "scores": [
     95.18,
     94.64,
@@ -844,7 +844,7 @@
      "name": "Matthew Golden",
      "nfl": "GB",
      "pos": "WR",
-     "yahoo_actual": 12.8,
+     "yahoo_actual": 13.9,
      "game": "Sun 8:20 pm",
      "opp": "vs BUF",
      "season": {
@@ -1174,7 +1174,7 @@
      "name": "Jordan Love",
      "nfl": "GB",
      "pos": "QB",
-     "yahoo_actual": 16.12,
+     "yahoo_actual": 17.16,
      "game": "Sun 8:20 pm",
      "opp": "vs BUF",
      "season": {
@@ -3153,7 +3153,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-14T03:07:18Z",
+  "updated": "2026-12-14T03:22:19Z",
   "players": 3045,
   "unmatched": []
  }
