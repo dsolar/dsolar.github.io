@@ -36,6 +36,7 @@
       if (g.limit && showHidden) picks = picks.concat(entries.filter(function (p) { return p.hidden; }));
       return section(g, entries, picks, showHidden, g.url ? '<div class="collection-more"><span>' + entries.length + ' games to explore</span><a href="' + g.url + '">' + esc(g.action) + ' <span aria-hidden="true">→</span></a></div>' : '');
     }).join("");
+    if (window.ProjectCards.fresh) window.ProjectCards.fresh();
   }
   function collection(key) {
     var showHidden = false;
@@ -51,6 +52,7 @@
     document.getElementById("collection").innerHTML = groups.filter(function (g) { return g.entries.length; }).map(function (g) {
       return '<section class="collection-group"><div class="collection-heading"><h2>' + esc(g.title) + '</h2><p>' + esc(g.intro) + '</p></div>' + tiles(g.entries, showHidden) + '</section>';
     }).join("");
+    if (window.ProjectCards.fresh) window.ProjectCards.fresh();
     var count = document.getElementById("collection-count"); if (count) count.textContent = all.length + (key === "games" ? " games" : " hubs & tools");
   }
   window.ProjectCatalog = { home: home, collection: collection };

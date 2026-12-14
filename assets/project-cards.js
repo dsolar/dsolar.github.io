@@ -50,7 +50,7 @@
     var id = p.external ? slug(p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")) : slug(p.url);
     return '<article class="entry' + (p.spotlight ? ' spotlight' : '') + '" id="' + esc(id) + '" data-type="' + esc(p.type) + '" style="' + esc(style) + '">'
       + '<div class="entry-meta">' + order + '<span class="type">' + esc(p.hub ? "Hub" : p.type) + "</span>" + (p.featured ? '<span class="featured-tag">Featured</span>' : '')
-      + (building ? '<span class="state">In progress</span>' : p.tag ? '<span class="tag">' + esc(p.tag) + "</span>" : "") + "</div>"
+      + (building ? '<span class="state">In progress</span>' : p.tag ? '<span class="tag"' + fattr(p) + ">" + esc(p.tag) + "</span>" : "") + "</div>"
       + (!accessible ? '<div class="entry-cover" aria-hidden="true">' + art + '<span class="band"></span></div>'
                   : '<a class="entry-cover" href="' + esc(url) + '" tabindex="-1" aria-hidden="true">' + art + '<span class="band"></span></a>')
       + '<div class="entry-body"><h3>' + title + "</h3>"
@@ -82,10 +82,55 @@
       + "<" + tag + ' class="tile' + (accessible ? "" : " is-off") + '"' + (accessible ? ' href="' + esc(at(p.url)) + '"' : "") + ' style="' + esc(style) + '">'
       // the number and the badge sit in the card's own line, not on the cover art, where they hid the cover's title
       + '<span class="tile-cover">' + art + "</span>"
-      + '<span class="tile-body"><span class="tile-meta">' + order + '<span class="tile-type">' + esc(p.hub ? "Hub" : p.type) + "</span>" + (badge ? '<span class="tile-badge">' + esc(badge) + "</span>" : "") + '</span><h3 class="tile-title">' + esc(p.title) + (p.external ? " ↗" : "") + "</h3>"
+      + '<span class="tile-body"><span class="tile-meta">' + order + '<span class="tile-type">' + esc(p.hub ? "Hub" : p.type) + "</span>" + (badge ? '<span class="tile-badge"' + (badge === p.tag ? fattr(p) : "") + ">" + esc(badge) + "</span>" : "") + '</span><h3 class="tile-title">' + esc(p.title) + (p.external ? " ↗" : "") + "</h3>"
       + (p.line ? '<span class="tile-line">' + esc(p.line) + "</span>" : "") + "</span>"
       + "</" + tag + "></li>";
   }
 
-  window.ProjectCards = { card: card, tile: tile, esc: esc };
+  // "Updated daily" made real: a project with fresh: [file, message] gets data-fresh on its tag, and fresh() swaps the
+  // tag for when that file last changed. One call to GitHub's commit list (the hubs' update commits are in its last
+  // hundred), one more per hub missing from it, all kept for 20 minutes so the page doesn't spend GitHub's hourly limit.
+  function fattr(p) { return p.fresh ? ' data-fresh="' + esc(p.fresh[0]) + '" data-fresh-msg="' + esc(p.fresh[1]) + '"' : ""; }
+  var API = "https://api.github.com/repos/dsolar/dsolar.github.io/commits?per_page=";
+  var getJSON = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+  function ago(t) {
+    var m = Math.max(1, Math.round((Date.now() - t) / 60000));
+    if (m < 60) return "Updated " + m + " min ago";
+    var h = Math.round(m / 60); if (h < 36) return "Updated " + h + (h === 1 ? " hour ago" : " hours ago");
+    var d = Math.round(h / 24); return "Updated " + d + (d === 1 ? " day ago" : " days ago");
+  }
+  function fresh(root) {
+    var els = Array.prototype.slice.call((root || document).querySelectorAll("[data-fresh]"));
+    if (!els.length || !window.fetch) return;
+    var KEY = "ds-fresh-v1", cache = {};
+    try { cache = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    var paint = function (times) {
+      els.forEach(function (el) {
+        var t = times[el.getAttribute("data-fresh")];
+        if (!t) return;
+        el.textContent = ago(t);
+        el.title = "Data last updated " + new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      });
+    };
+    if (cache.at && Date.now() - cache.at < 20 * 60e3 && cache.times) return paint(cache.times);
+    var want = {};
+    els.forEach(function (el) { want[el.getAttribute("data-fresh")] = el.getAttribute("data-fresh-msg"); });
+    getJSON(API + "100").then(function (list) {
+      if (!list) return;
+      var times = {};
+      list.forEach(function (c) {
+        var msg = (c.commit && c.commit.message) || "", t = Date.parse(c.commit && c.commit.committer && c.commit.committer.date);
+        Object.keys(want).forEach(function (f) { if (!times[f] && msg.indexOf(want[f]) === 0) times[f] = t; });
+      });
+      var missing = Object.keys(want).filter(function (f) { return !times[f]; });
+      return Promise.all(missing.map(function (f) {
+        return getJSON(API + "1&path=" + encodeURIComponent(f)).then(function (c) { var t = c && c[0] && Date.parse(c[0].commit.committer.date); if (t) times[f] = t; });
+      })).then(function () {
+        try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), times: times })); } catch (e) {}
+        paint(times);
+      });
+    });
+  }
+
+  window.ProjectCards = { card: card, tile: tile, esc: esc, fresh: fresh };
 })();

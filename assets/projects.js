@@ -9,6 +9,8 @@
      line      One short line for its home page tile (about 35 characters).
      daily     true for a daily game; it also gets a row in Today's slate (assets/slate.js).
      tag       Optional short note next to the type, e.g. "Updated daily". Leave it out for none.
+     fresh     [data file, start of its update commit's message]: the tag then says when that file last changed
+               ("Updated 3 hours ago"), read from GitHub's commit list. The tag stays as the fallback.
      url       Where it lives on this site, relative to the home page (folder name + /).
      question  The question that started it. Shows in italics.
      summary   One or two sentences on what it is.
@@ -142,7 +144,7 @@ window.PROJECTS = [
     action: "Pick a sport",
     question: "What if every league I play in ran on the same draft room and the same season engine?",
     summary: "Fantasy basketball, football, baseball, hockey and college hoops on one draft room and season engine: mock drafts against bots, rankings for your scoring, demo leagues, and real leagues with friends.",
-    facts: [["5", "sports on one kit"], ["9", "draft formats, from snake to sealed lists"], ["8", "demo leagues that play in real time"]],
+    facts: [["6", "sports on one kit"], ["10", "draft formats, from snake to sealed lists"], ["8", "demo leagues that play in real time"]],
     stack: ["JavaScript", "Python", "GitHub Actions"],
     cover: { image: "assets/covers/fantasy.svg", bg: "#13233A", band: "#F6C445" }
   },
@@ -208,6 +210,7 @@ window.PROJECTS = [
     type: "Simulations",
     released: "2026-11",
     url: "nba/",
+    fresh: ["nba/data/ratings.json", "Update NBA ratings"],
     action: "Open the hub",
     question: "Who's actually worth his contract, and what does every roster look like in 2030?",
     summary: "This season played out 1,000 times from every team's real record, with the play-in, the playoffs and the 3-2-1 lottery. Every rotation and cap sheet rolled forward five seasons as contracts end and draft picks arrive, surplus value for every contract and pick (picks priced by what each slot has produced since 2001), a trade builder that checks the apron rules, and next summer's free agents.",
@@ -223,6 +226,7 @@ window.PROJECTS = [
     type: "Simulations",
     released: "2026-11",
     url: "nfl/",
+    fresh: ["nfl/data/league.json", "Update NFL Hub data"],
     action: "Open the hub",
     question: "What would it take to trade for a star, and what should every team do with its cap this offseason?",
     summary: "The rest of the season played out thousands of times from the betting market's spreads, with every division's projected records and playoff odds. A player rating built from play-by-play plus-minus and three seasons of production, every depth chart and every contract year by year from Over The Cap's data via nflverse. Price any player in draft picks and build the deal from both teams' picks, see each team's needs and likely cap casualties, and play out a team's whole offseason: cuts, tags, free agency against rival bids, and a mock draft.",
@@ -238,6 +242,7 @@ window.PROJECTS = [
     type: "Simulations",
     released: "2026-11",
     url: "mlb/",
+    fresh: ["mlb/data/hub.json", "Update the MLB hub"],
     action: "Open the hub",
     question: "What does every roster look like in 2030, and who's actually worth his contract?",
     summary: "Projected 2027 standings and playoff odds from FanGraphs Depth Charts, every depth chart rolled forward five seasons as contracts end and prospects arrive, surplus value for every player and prospect with a trade builder, and this winter's free agents against what the market really pays.",
@@ -253,6 +258,7 @@ window.PROJECTS = [
     type: "Simulations",
     released: "2026-11",
     url: "nhl/",
+    fresh: ["nhl/data/hub.json", "Update the NHL hub"],
     action: "Open the hub",
     question: "Who's really winning the Cup, who are the best players, and whose contract is worth it?",
     summary: "The rest of the NHL season played out thousands of times from every team's strength, with overtime points, the wild-card format and the playoffs to the Cup. Every team's lines, pairings and goalie split, wins above replacement for every skater and goalie from three seasons of MoneyPuck's expected goals, this season's stats, and every cap sheet with each contract's value against its cap hit.",
@@ -268,6 +274,7 @@ window.PROJECTS = [
     type: "Simulations",
     released: "2026-11",
     url: "cbb/",
+    fresh: ["cbb/data/hub.json", "Update college basketball"],
     action: "Open the hub",
     question: "Who wins tonight, by how much, and who's the best player in college basketball?",
     summary: "Men's Division I with a line, win probability and total on every game from adjusted efficiency and pace, a spread machine for any two teams on any court, efficiency ratings and an offense-vs-defense chart for all 365 teams, conference races, the Naismith Trophy watch list ranked by production and team strength, the NBA Big Board's college prospects with their next games, and a record of how the hub's lines do.",
@@ -283,6 +290,7 @@ window.PROJECTS = [
     type: "Simulations",
     released: "2026-11",
     url: "cfb/",
+    fresh: ["cfb/data/hub.json", "Update college football"],
     action: "Open the hub",
     question: "Who's getting into the 12-team playoff, and where does the hub disagree with the sportsbook this Saturday?",
     summary: "FBS college football with a spread, total and win probability on every game next to the DraftKings line ESPN shows, power ratings for all 138 teams that blend ESPN FPI with the hub's own points model, a spread machine for any matchup, conference races and title-game odds, playoff odds and a projected 12-team bracket from 10,000 simulated seasons under the 2026 rules, a Heisman ladder, the NFL Big Board's college prospects, and a graded record of how the hub's lines do.",
@@ -298,6 +306,7 @@ window.PROJECTS = [
     type: "Simulations",
     released: "2026-12",
     url: "tennis/",
+    fresh: ["tennis/data/hub.json", "Tennis hub data"],
     action: "Open the hub",
     question: "Who wins the next Slam, and who's worth a pick in the Slam draft?",
     summary: "Elo ratings for both tours from two years of ESPN results, overall and by surface, and the next Grand Slam simulated 20,000 times: title odds, every round's odds and expected match wins for both singles draws, the real draw once it's out, and a cheat sheet ranked the way the Slam draft pool scores.",

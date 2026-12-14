@@ -473,8 +473,9 @@ a:hover{color:var(--red)}
 .writing-season summary{display:flex;align-items:baseline;gap:14px;cursor:pointer;list-style:none}
 .writing-season summary::-webkit-details-marker{display:none}
 .writing-season summary h3{flex:1;margin-bottom:8px}
-.writing-season summary::after{content:"Show";flex:none;font-size:.78rem;font-weight:700;color:var(--red);letter-spacing:.04em;text-transform:uppercase}
-.writing-season[open] summary::after{content:"Hide"}
+/* a plus that turns into a cross, like "All 35 columns": the old Show/Hide words were read out as stray text */
+.writing-season summary::after{content:"+";content:"+" / "";flex:none;font-size:1.1rem;font-weight:700;color:var(--red);transition:transform .2s ease}
+.writing-season[open] summary::after{transform:rotate(45deg)}
 .writing-season summary:hover h3{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:.2em}
 .writing-season summary:focus-visible{outline:2px solid var(--red);outline-offset:4px}
 

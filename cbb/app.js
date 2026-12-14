@@ -549,7 +549,7 @@ const thDay = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { mo
 function rankTrend(t) {
   const H = ensureTH(); if (!H) return "";
   const h = H.by[t.id]; if (!h || h.length < 3) return "";
-  const a = h[0], z = h[h.length - 1], wk = h[Math.max(0, h.length - 8)];
+  const a = h[0], z = h[h.length - 1], wd = weekBack(H), wk = wd && h.find((x) => x.d === wd);
   // drawn at the screen's own width, so the labels stay readable on a phone instead of shrinking with the picture
   const W = Math.round(Math.max(300, Math.min(1000, (window.innerWidth || 900) - 70))), Hh = W < 600 ? 170 : 200, L = 34, R = 12, T = 14, B = 26;
   const lo = Math.max(1, Math.min(...h.map((x) => x.rk)) - 3), hi = Math.max(...h.map((x) => x.rk)) + 3;
@@ -565,23 +565,35 @@ function rankTrend(t) {
   // one hover strip per day: the date, rank and net
   svg += h.map((x, i) => '<g class="hv"><rect x="' + (sx(i) - step / 2).toFixed(1) + '" y="' + T + '" width="' + step.toFixed(1) + '" height="' + (Hh - T - B) + '"/><line x1="' + sx(i).toFixed(1) + '" x2="' + sx(i).toFixed(1) + '" y1="' + T + '" y2="' + (Hh - B) + '"/><title>' + thDay(x.d) + ": No. " + x.rk + ", net " + sg(x.net) + "</title></g>").join("");
   svg += "</svg>";
-  const mv = a.rk - z.rk, mw = wk.rk - z.rk, dO = z.o - a.o, dD = z.de - a.de;
+  const mv = a.rk - z.rk, mw = wk ? wk.rk - z.rk : 0, dO = z.o - a.o, dD = z.de - a.de;
   const moved = (n) => (n > 0 ? "up " + n : n < 0 ? "down " + -n : "no change");
-  const story = "No. " + z.rk + " now, " + moved(mv) + " since " + thDay(a.d) + (h.length > 8 ? " and " + moved(mw) + " in the last week" : "") + ". Offense " + f1(z.o) + " (" + sg(dO) + "), defense " + f1(z.de) + " (" + sg(dD) + (Math.abs(dD) >= 0.1 ? (dD < 0 ? ", better" : ", worse") : "") + ").";
+  const story = "No. " + z.rk + " now, " + moved(mv) + " since " + thDay(a.d) + (wk && wk !== a ? " and " + moved(mw) + " in the last week" : "") + ". Offense " + f1(z.o) + " (" + sg(dO) + "), defense " + f1(z.de) + " (" + sg(dD) + (Math.abs(dD) >= 0.1 ? (dD < 0 ? ", better" : ", worse") : "") + ").";
   return '<div class="panel"><h3>T-Rank by day <small>Bart Torvik, end of each day</small></h3><div class="body"><p class="tldr">' + story + "</p>" + svg + "</div></div>";
 }
-// Today: the teams whose Torvik net rating moved most over the last seven days
+// the saved day closest to a week before the latest one, as "YYYY-MM-DD" (the pulls skip days, so it isn't always
+// seven entries back); null when the nearest saved day is under 6 or over 8 days back, so "this week" stays true
+function weekBack(H) {
+  const ms = (k) => Date.parse(k.slice(0, 4) + "-" + k.slice(4, 6) + "-" + k.slice(6) + "T12:00:00Z");
+  const last = ms(H.days[H.days.length - 1]);
+  let best = null, gap = 99;
+  for (const k of H.days.slice(0, -1)) { const g = (last - ms(k)) / 864e5; if (Math.abs(g - 7) < Math.abs(gap - 7)) { best = k; gap = g; } }
+  return best && gap >= 6 && gap <= 8 ? best.slice(0, 4) + "-" + best.slice(4, 6) + "-" + best.slice(6) : null;
+}
+// Today: the teams whose Torvik net rating moved most over the last week
 function trMovers() {
-  const H = ensureTH(); if (!H || H.days.length < 8) return "";
-  const rows = Object.entries(H.by).filter(([id, h]) => byId[id] && h.length >= 8).map(([id, h]) => {
-    const z = h[h.length - 1], w = h[h.length - 8];
+  const H = ensureTH(); if (!H || H.days.length < 2) return "";
+  const wd = weekBack(H); if (!wd) return "";
+  const rows = Object.entries(H.by).filter(([id]) => byId[id]).map(([id, h]) => {
+    const z = h[h.length - 1], w = h.find((x) => x.d === wd);
+    if (!w || z.d === wd) return null;
     return { t: byId[id], d: z.net - w.net, rk: z.rk, was: w.rk, hist: h.slice(-14).map((x) => -x.net) };   // spark() puts low values on top; negated so a rise draws up
-  });
+  }).filter(Boolean);
+  if (!rows.length) return "";
   const up = rows.slice().sort((a, b) => b.d - a.d).slice(0, 6), dn = rows.slice().sort((a, b) => a.d - b.d).slice(0, 6);
   const li = (r) => "<li>" + '<span class="pill">#' + r.rk + "</span>" + teamLink(r.t) + '<span class="grow sub"><span class="nw">was #' + r.was + "</span></span>" + spark(r.hist, r.d) + '<span class="mv ' + (r.d > 0 ? "up" : "dn") + '">' + sg(r.d) + "</span></li>";
-  const since = thDay(H.days[H.days.length - 8].replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3"));
-  return '<div class="two" style="margin-top:16px"><div class="panel"><h3>Rising this week <small>T-Rank net since ' + since + '</small></h3><ul class="rlist">' + up.map(li).join("") + "</ul></div>" +
-    '<div class="panel"><h3>Sliding this week <small>T-Rank net since ' + since + '</small></h3><ul class="rlist">' + dn.map(li).join("") + "</ul></div></div>";
+  const since = thDay(wd) + " to " + thDay(H.days[H.days.length - 1].replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3"));
+  return '<div class="two" style="margin-top:16px"><div class="panel"><h3>Rising this week <small>T-Rank net, ' + since + '</small></h3><ul class="rlist">' + up.map(li).join("") + "</ul></div>" +
+    '<div class="panel"><h3>Sliding this week <small>T-Rank net, ' + since + '</small></h3><ul class="rlist">' + dn.map(li).join("") + "</ul></div></div>";
 }
 function nextGame(tid) { const t0 = dayNY(); return D.games.filter(g => (g.home === tid || g.away === tid) && g.day >= t0 && g.state !== "post").sort((a, b) => (a.at || a.day).localeCompare(b.at || b.day))[0]; }
 function prospects(q) {
