@@ -45,11 +45,13 @@
 .family-world{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:24px;border-block:1px solid var(--rule);padding-block:32px;margin-bottom:24px}.family-world h2{font-size:1.9rem;line-height:1.2;margin-bottom:16px}.family-world p:not(.world-label){color:var(--muted);font-size:.9rem;margin-bottom:20px}.family-feature{text-decoration:none;background:var(--paper-2)}.family-feature img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}.family-feature>span{display:block;padding:15px;font-size:.72rem}.family-feature strong{display:block;font-family:var(--f-display);font-size:1.08rem;margin-top:4px}
 @media(max-width:900px){#simulations .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.world-group .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.family-world{grid-template-columns:1fr 1fr}.family-world>div{grid-column:1/-1}.fantasy-main{padding:28px}.fantasy-door{margin-inline:16px}.world-heading{grid-template-columns:1fr;gap:12px}.world-heading>p{justify-self:start}}
 @media(max-width:600px){.hero .wrap{padding-block:30px}.fantasy-door{grid-template-columns:1fr;margin-block:28px}.fantasy-sports{border-left:0;border-top:1px solid #425066}.fantasy-main h2{font-size:2.4rem}.fantasy-sports>a{padding:20px 45px 20px 28px}.site-nav{font-size:.8rem;gap:10px 17px}.family-world{gap:12px}.family-feature>span{padding:10px}#simulations .tiles{grid-template-columns:1fr}.world-nav{font-size:.78rem}.world-group{margin-bottom:36px}}
+.pools-door{border-top-color:#2fb67c;background:#0f2a22}.pools-door .fantasy-main .world-label{color:#5fd6a0}.pools-door .world-button{background:#2fb67c;color:#0b1f19}.pools-door .world-button:hover{background:#6fe0ad;color:#0b1f19}.pools-door .fantasy-sports,.pools-door .fantasy-sports>a{border-color:#2f5246}.pools-door .fantasy-sports .sport-label b{color:#6fe0ad}
+@media(max-width:600px){.pools-door .fantasy-sports{border-top-color:#2f5246}}
 </style>
 
-<link rel="stylesheet" href="assets/navigation.css?v=20261129th">
+<link rel="stylesheet" href="assets/navigation.css?v=20261214nv">
 <link rel="stylesheet" href="assets/catalog.css?v=20261122-fit">
-<script src="assets/navigation.js?v=20261201er" defer></script>
+<script src="assets/navigation.js?v=20261214nv" defer></script>
 <link rel="stylesheet" href="assets/mine.css?v=20261201strip">
 <script src="assets/mine.js?v=20261130sl"></script>
 <script src="assets/theme.js?v=20261129th"></script>
@@ -99,7 +101,7 @@
         <p class="hero-kicker">Sports. Data. Nonsense.</p>
         <h1 id="hero-title">This whole site is my sandbox.</h1>
         <p class="hero-sub">Passion projects, experiments and a few silly games I wanted to exist. Some of it is polished, some of it is half built, and all of it changes often.</p>
-      <nav class="world-nav" aria-label="Explore the site"><a href="#hubs">Hubs ↓</a><a href="fantasy/">Draft Lab ↗</a><a href="#games">Games ↓</a><a href="kids/">Kids’ games ↗</a></nav>
+      <nav class="world-nav" aria-label="Explore the site"><a href="#hubs">Hubs ↓</a><a href="fantasy/">Draft Lab ↗</a><a href="pools/">Pools ↗</a><a href="#games">Games ↓</a><a href="kids/">Kids’ games ↗</a></nav>
       </div>
       <!-- Today's slate: the daily games as a hand-turned scoreboard. assets/slate.js fills it from what each game saved on this device. -->
       <aside class="slate" id="slate" aria-labelledby="slate-title">
@@ -152,6 +154,49 @@
       <a href="yoenis/"><span class="sport-label">Baseball</span><strong>Don’t Forget to Wipe Yoenis</strong><span>Keepers, past champions and league history.</span><b aria-hidden="true">↗</b></a>
     </div>
   </section>
+
+  <!-- Pools: games to play with friends. The four cards follow the calendar (bowls in December, March Madness in March); the script below picks them. -->
+  <section class="fantasy-door pools-door wrap" id="pools" aria-labelledby="pools-title">
+    <div class="fantasy-main">
+      <p class="world-label">With friends</p>
+      <h2 id="pools-title">Pools</h2>
+      <p>Pick'em, survivor, brackets and drafts to play with the group. Make a pool, send the code, and the site keeps score.</p>
+      <a class="world-button" href="pools/">Open Pools <span aria-hidden="true">↗</span></a>
+      <div class="fantasy-shortcuts"><a href="pools/">All pools</a><a href="pickem/">NFL pick'em</a><a href="pools/wins/">Wins pools</a></div>
+    </div>
+    <div class="fantasy-sports" id="pools-now" aria-label="Pools in season">
+      <a href="pools/bowls/"><span class="sport-label">College football</span><strong>Bowl pick'em</strong><span>Every bowl and the playoff, with confidence points. First game Dec 15.</span><b aria-hidden="true">↗</b></a>
+      <a href="pools/cfp-bracket/"><span class="sport-label">College football</span><strong>Playoff bracket</strong><span>Fill out the College Football Playoff before it starts.</span><b aria-hidden="true">↗</b></a>
+      <a href="pickem/"><span class="sport-label">NFL</span><strong>Pick'em</strong><span>Every game against the spread, all season.</span><b aria-hidden="true">↗</b></a>
+      <a href="pools/nfl-survivor/"><span class="sport-label">NFL</span><strong>Survivor</strong><span>One team a week. Lose and you're out.</span><b aria-hidden="true">↗</b></a>
+    </div>
+  </section>
+  <script>
+  (function () {
+    // [url, sport, name, line, from (month-day), to (month-day)]: the pools in season today, in this order
+    var P = [
+      ["pools/bowls/", "College football", "Bowl pick'em", "Every bowl and the playoff, with confidence points. First game Dec 15.", "12-01", "01-20"],
+      ["pools/cfp-bracket/", "College football", "Playoff bracket", "Fill out the College Football Playoff before it starts.", "12-01", "01-12"],
+      ["pools/nfl-bracket/", "NFL", "Playoff bracket", "The 14-team bracket, reseeded the NFL's way.", "12-20", "02-10"],
+      ["pools/nfl-playoff-fantasy/", "NFL", "Playoff fantasy", "Use each player once across the playoffs.", "01-01", "02-10"],
+      ["pools/squares/", "Super Bowl", "Squares", "Squares for the big game.", "01-25", "02-12"],
+      ["pools/props/", "Super Bowl", "Prop sheet", "Props for the big game, from the coin toss on.", "01-25", "02-12"],
+      ["pools/oscars/", "Movies", "Oscars ballot", "Pick every category before the envelopes open.", "01-20", "03-16"],
+      ["pools/march-madness/", "College basketball", "March Madness bracket", "The full bracket, round by round.", "02-20", "04-08"],
+      ["pools/march-madness-survivor/", "College basketball", "Tournament survivor", "A new team every day, no 1 or 2 seeds on day one.", "02-20", "04-08"],
+      ["pools/five-teams/", "College basketball", "5 teams", "Five teams whose seeds add up to 25 or more.", "02-20", "04-08"],
+      ["pickem/", "NFL", "Pick'em", "Every game against the spread, all season.", "08-25", "01-12"],
+      ["pools/nfl-survivor/", "NFL", "Survivor", "One team a week. Lose and you're out.", "08-25", "01-05"],
+      ["pools/wins/", "Any league", "Wins pool", "Draft real teams. Most combined wins takes it.", "01-01", "12-31"]
+    ];
+    var d = new Date(), md = ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    var on = function (p) { return p[4] <= p[5] ? md >= p[4] && md <= p[5] : md >= p[4] || md <= p[5]; };
+    var pick = P.filter(on).slice(0, 4), box = document.getElementById("pools-now");
+    if (!box || pick.length < 2) return;
+    var esc = function (s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
+    box.innerHTML = pick.map(function (p) { return '<a href="' + p[0] + '"><span class="sport-label">' + esc(p[1]) + '</span><strong>' + esc(p[2]) + '</strong><span>' + esc(p[3]) + '</span><b aria-hidden="true">↗</b></a>'; }).join("");
+  })();
+  </script>
 
   <!-- Who's winning today: each daily game's group board leader. assets/leaders.js fills it from Supabase; it stays hidden if the boards can't be reached. -->
   <section class="leaders leaders-mid" id="leaders" aria-labelledby="leaders-title" hidden>
