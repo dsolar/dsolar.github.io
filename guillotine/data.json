@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-14T04:52:17Z",
+ "updated": "2026-12-14T05:52:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -68,8 +68,8 @@
      "proj": 20.1,
      "rank": "QB4",
      "date": "2026-12-13",
-     "actual": 14.68,
      "final": true,
+     "actual": 14.68,
      "next_proj": 21.59,
      "in_best": true
     },
@@ -113,8 +113,8 @@
      "proj": 17.96,
      "rank": "RB4",
      "date": "2026-12-13",
-     "actual": 7.8,
      "final": true,
+     "actual": 7.8,
      "next_proj": 21.59,
      "in_best": true
     },
@@ -157,8 +157,8 @@
      "proj": 18.58,
      "rank": "RB2",
      "date": "2026-12-13",
-     "actual": 12.9,
      "final": true,
+     "actual": 12.9,
      "next_proj": 16.29,
      "in_best": true
     },
@@ -244,8 +244,8 @@
      "proj": 19.35,
      "rank": "WR1",
      "date": "2026-12-13",
-     "actual": 20.2,
      "final": true,
+     "actual": 20.2,
      "next_proj": 14.88,
      "in_best": true
     },
@@ -288,9 +288,9 @@
      "proj": 18.7,
      "rank": "WR2",
      "date": "2026-12-13",
-     "actual": 38.6,
      "final": true,
-     "next_proj": 20.83,
+     "actual": 38.6,
+     "next_proj": 20.71,
      "in_best": true
     },
     {
@@ -332,8 +332,8 @@
      "proj": 15.23,
      "rank": "TE1",
      "date": "2026-12-13",
-     "actual": 7.0,
      "final": true,
+     "actual": 7.0,
      "next_proj": 14.35,
      "in_best": true
     },
@@ -376,8 +376,8 @@
      "proj": 16.4,
      "rank": "RB7",
      "date": "2026-12-13",
-     "actual": 21.5,
      "final": true,
+     "actual": 21.5,
      "next_proj": 16.47,
      "in_best": true
     },
@@ -423,8 +423,8 @@
      "proj": 20.91,
      "rank": "QB2",
      "date": "2026-12-13",
-     "actual": 36.14,
      "final": true,
+     "actual": 36.14,
      "next_proj": 23.03,
      "in_best": true
     },
@@ -466,8 +466,8 @@
      "proj": 19.32,
      "rank": "QB7",
      "date": "2026-12-13",
-     "actual": 17.88,
      "final": true,
+     "actual": 17.88,
      "next_proj": 17.95
     },
     {
@@ -509,8 +509,8 @@
      "proj": 13.74,
      "rank": "RB14",
      "date": "2026-12-13",
-     "actual": 10.5,
      "final": true,
+     "actual": 10.5,
      "next_proj": 11.18
     },
     {
@@ -593,8 +593,8 @@
      "proj": 12.65,
      "rank": "WR11",
      "date": "2026-12-13",
-     "actual": 15.6,
      "final": true,
+     "actual": 15.6,
      "next_proj": 13.26
     },
     {
@@ -634,14 +634,14 @@
      "proj": 11.17,
      "rank": "TE2",
      "date": "2026-12-13",
-     "actual": 9.5,
      "final": true,
+     "actual": 9.5,
      "next_proj": 12.25
     }
    ],
    "points_final": 170.62,
    "best": 162.3,
-   "best_next": 164.5,
+   "best_next": 164.4,
    "locked": 170.62,
    "locked_proj": 162.28,
    "games_final": 9
@@ -708,8 +708,8 @@
      "proj": 21.88,
      "rank": "QB1",
      "date": "2026-12-13",
-     "actual": 25.84,
      "final": true,
+     "actual": 25.84,
      "next_proj": 15.74,
      "in_best": true
     },
@@ -752,8 +752,8 @@
      "proj": 18.01,
      "rank": "RB3",
      "date": "2026-12-13",
-     "actual": 38.5,
      "final": true,
+     "actual": 38.5,
      "next_proj": 17.31,
      "in_best": true
     },
@@ -796,8 +796,8 @@
      "proj": 21.52,
      "rank": "RB1",
      "date": "2026-12-13",
-     "actual": 9.0,
      "final": true,
+     "actual": 9.0,
      "next_proj": 20.06,
      "in_best": true
     },
@@ -837,8 +837,8 @@
      "proj": 14.78,
      "rank": "WR4",
      "date": "2026-12-13",
-     "actual": 11.5,
      "final": true,
+     "actual": 11.5,
      "next_proj": 15.06,
      "in_best": true
     },
@@ -880,8 +880,8 @@
      "proj": 13.52,
      "rank": "WR8",
      "date": "2026-12-13",
-     "actual": 23.4,
      "final": true,
+     "actual": 23.4,
      "next_proj": 15.94,
      "in_best": true
     },
@@ -921,9 +921,9 @@
      "proj": 12.55,
      "rank": "WR12",
      "date": "2026-12-13",
-     "actual": 0.0,
      "final": true,
-     "next_proj": 10.38
+     "actual": 0.0,
+     "next_proj": 10.23
     },
     {
      "slot": "TE",
@@ -963,8 +963,8 @@
      "proj": 10.57,
      "rank": "TE4",
      "date": "2026-12-13",
-     "actual": 4.3,
      "final": true,
+     "actual": 4.3,
      "next_proj": 8.62,
      "in_best": true
     },
@@ -1008,8 +1008,8 @@
      "proj": 17.0,
      "rank": "RB5",
      "date": "2026-12-13",
-     "actual": 12.1,
      "final": true,
+     "actual": 12.1,
      "next_proj": 19.28,
      "in_best": true
     },
@@ -1051,8 +1051,8 @@
      "proj": 19.49,
      "rank": "QB5",
      "date": "2026-12-13",
-     "actual": 19.48,
      "final": true,
+     "actual": 19.48,
      "next_proj": 22.52,
      "in_best": true
     },
@@ -1092,8 +1092,8 @@
      "proj": 9.28,
      "rank": "TE6",
      "date": "2026-12-13",
-     "actual": 16.1,
      "final": true,
+     "actual": 16.1,
      "next_proj": 10.96
     },
     {
@@ -1133,8 +1133,8 @@
      "proj": 14.37,
      "rank": "WR5",
      "date": "2026-12-13",
-     "actual": 13.8,
      "final": true,
+     "actual": 13.8,
      "next_proj": 16.04,
      "in_best": true
     },
@@ -1177,8 +1177,8 @@
      "proj": 16.43,
      "rank": "RB6",
      "date": "2026-12-13",
-     "actual": 25.2,
      "final": true,
+     "actual": 25.2,
      "next_proj": 18.04
     },
     {
@@ -1220,8 +1220,8 @@
      "proj": 18.55,
      "rank": "QB8",
      "date": "2026-12-13",
-     "actual": 29.28,
      "final": true,
+     "actual": 29.28,
      "next_proj": 22.54
     },
     {
@@ -1261,8 +1261,8 @@
      "proj": 12.23,
      "rank": "WR14",
      "date": "2026-12-13",
-     "actual": 20.2,
      "final": true,
+     "actual": 20.2,
      "next_proj": 13.01
     }
    ],
@@ -3045,7 +3045,7 @@
     "nfl": "SEA",
     "proj": 15.32,
     "rank": "QB19",
-    "next_proj": 16.71,
+    "next_proj": 16.69,
     "avg": 13.8,
     "g": 9,
     "last": 6.28
@@ -3056,7 +3056,7 @@
     "nfl": "SEA",
     "proj": 14.73,
     "rank": "RB9",
-    "next_proj": 12.93,
+    "next_proj": 12.95,
     "avg": 11.4,
     "g": 5,
     "last": 25.5
@@ -3100,7 +3100,7 @@
     "nfl": "PHI",
     "proj": 12.55,
     "rank": "WR12",
-    "next_proj": 10.38,
+    "next_proj": 10.23,
     "avg": 16.3,
     "g": 7,
     "last": 14,
@@ -3168,7 +3168,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-14T04:52:19Z",
+  "updated": "2026-12-14T05:52:20Z",
   "players": 3045,
   "unmatched": []
  }

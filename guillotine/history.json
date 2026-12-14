@@ -9303,7 +9303,7 @@
       "nfl": "PHI",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 10.38
+      "next_proj": 10.23
      },
      {
       "n": "Sam LaPorta",
@@ -9359,13 +9359,13 @@
       "n": "Sam Darnold",
       "pos": "QB",
       "nfl": "SEA",
-      "next_proj": 16.71
+      "next_proj": 16.69
      },
      {
       "n": "Zach Charbonnet",
       "pos": "RB",
       "nfl": "SEA",
-      "next_proj": 12.93
+      "next_proj": 12.95
      }
     ]
    },
