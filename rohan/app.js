@@ -24,13 +24,13 @@
   route();
 
   Promise.all([
-    fetch("season.json?v=20261213a", { cache: "no-store" }).then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); }),
+    fetch("season.json?v=20261214a", { cache: "no-store" }).then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); }),
     fetch("archive.json", { cache: "force-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
   ]).then(function (res) {
     render(res[0]); if (res[1]) drafts(res[1]);
     var teams = res[0].teams;
     fetch("moves.json?v=20261213a", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (m) { moves(m, teams); }).catch(function () { $("moves-note").textContent = "Transactions didn't load."; });
-    fetch("history.json?v=20261213c", { cache: "no-store" }).then(function (r) { return r.json(); }).then(history).catch(function () { $("champ-note").textContent = "League history didn't load."; });
+    fetch("history.json?v=20261214a", { cache: "no-store" }).then(function (r) { return r.json(); }).then(history).catch(function () { $("champ-note").textContent = "League history didn't load."; });
   })
     .catch(function () { $("source").textContent = "The league data didn't load. Open ESPN for the official league."; });
 
@@ -223,12 +223,17 @@
     }).join("");
     $("champ-note").innerHTML = "Finishes come from Mark's <a href=\"https://docs.google.com/spreadsheets/d/18cjqk3c3mSEhmFT1hphdadllKDQBncMM12GIkmpK1aQ/edit\">Rohan Record Book</a>. The CHASE replaced head-to-head playoffs in 2017. Kristi and Jonah split the 2010 title after a 98.5–98.5 tie, and Tommy shared 2024 with Gideon.";
     var rb = h.records, fmtRec = function (r, gap) { return "<li><strong>" + (gap ? "+" + fmt(r.pts - r.oppPts, 1) : fmt(r.pts)) + "</strong><span><b>" + esc(r.mgrs.join(" & ")) + "</b><small>" + esc(r.team) + (gap ? " " + fmt(r.pts) + "–" + fmt(r.oppPts) + " over " : " vs ") + esc(r.opp) + " · " + r.year + " wk " + r.week + "</small></span></li>"; };
-    $("records").innerHTML = "<h3 class=\"mini\">Highest scores</h3><ol class=\"bids\">" + rb.high.slice(0, 5).map(function (r) { return fmtRec(r); }).join("") + "</ol><h3 class=\"mini\">Biggest blowouts</h3><ol class=\"bids\">" + rb.blowouts.slice().sort(function (a, b) { return (b.pts - b.oppPts) - (a.pts - a.oppPts); }).slice(0, 3).map(function (r) { return fmtRec(r, true); }).join("") + "</ol><h3 class=\"mini\">Lowest scores</h3><ol class=\"bids\">" + rb.low.slice(0, 3).map(function (r) { return fmtRec(r); }).join("") + "</ol><p class=\"small muted\">Regular season, from ESPN's league history.</p>";
+    $("records").innerHTML = "<h3 class=\"mini\">Biggest games</h3><ol class=\"bids\">" + h.club200.slice(0, 6).map(function (r) { return "<li><strong>" + fmt(r.pts) + "</strong><span><b>" + esc(r.who) + "</b><small>" + esc(r.what) + " · " + r.year + "</small></span></li>"; }).join("") + "</ol>" +
+      "<h3 class=\"mini\">Best seasons</h3><ol class=\"bids\">" + h.bestSeasons.slice(0, 5).map(function (r) { return "<li><strong>" + fmt(r.pts, 1) + "</strong><span><b>" + esc(r.who) + "</b><small>" + r.year + " regular season</small></span></li>"; }).join("") + "</ol>" +
+      "<h3 class=\"mini\">Biggest blowouts</h3><ol class=\"bids\">" + rb.blowouts.slice().sort(function (a, b) { return (b.pts - b.oppPts) - (a.pts - a.oppPts); }).slice(0, 3).map(function (r) { return fmtRec(r, true); }).join("") + "</ol><h3 class=\"mini\">Lowest scores</h3><ol class=\"bids\">" + rb.low.slice(0, 3).map(function (r) { return fmtRec(r); }).join("") + "</ol>";
+    var cc = h.club200Count, ccK = Object.keys(cc).sort(function (a, b) { return cc[b] - cc[a]; });
+    $("club").innerHTML = "<div class=\"trophy-case\">" + ccK.map(function (n) { return "<div><strong>" + cc[n] + "</strong><span>" + esc(n) + "</span><small>200-point games</small></div>"; }).join("") + "</div>";
+    $("poy").innerHTML = h.poy.map(function (p) { return "<li><span class=\"yr\">" + p.year + "</span><span><b>" + esc(p.player) + " · " + fmt(p.pts) + "</b><small>Next at the position: " + esc(p.next) + ", " + fmt(p.nextPts) + "</small></span></li>"; }).join("");
     var active = {}; (h.seasons[h.seasons.length - 1].teams).forEach(function (t) { t.mgrs.forEach(function (n) { active[n] = 1; }); });
-    $("alltime").innerHTML = "<thead><tr><th class=\"l\">Manager</th><th>Seasons</th><th>W–L</th><th>Win %</th><th>Titles</th><th class=\"hm\">2nd</th><th class=\"hm\">3rd</th><th class=\"hm\">Winnings</th></tr></thead><tbody>" + h.managers.map(function (m) {
+    $("alltime").innerHTML = "<thead><tr><th class=\"l\">Manager</th><th>Seasons</th><th>W–L</th><th>Win %</th><th>Titles</th><th class=\"hm\">2nd</th><th class=\"hm\">3rd</th><th class=\"hm\">Playoffs</th><th class=\"hm\">Career PF</th><th class=\"hm\">200+ games</th><th class=\"hm\">Winnings</th></tr></thead><tbody>" + h.managers.map(function (m) {
       var last = m.years[m.years.length - 1], span = m.years[0] === last ? String(last) : m.years[0] + "–" + (last === 2025 ? "now" : last);
       var pct = m.w / (m.w + m.l);
-      return "<tr class=\"" + (last === 2025 ? "" : "gone") + "\"><td class=\"l\"><b>" + esc(m.name) + "</b><small>" + span + (m.note ? " · " + esc(m.note) : "") + "</small></td><td>" + m.years.length + "</td><td>" + m.w + "–" + m.l + "</td><td>" + pct.toFixed(3).replace(/^0/, "") + "</td><td>" + (m.titles ? "<b>" + m.titles + "</b>" : "0") + "</td><td class=\"hm\">" + m.second + "</td><td class=\"hm\">" + m.third + "</td><td class=\"hm\">" + (m.earn ? "$" + m.earn.toLocaleString() : "-") + "</td></tr>";
+      return "<tr class=\"" + (last === 2025 ? "" : "gone") + "\"><td class=\"l\"><b>" + esc(m.name) + "</b><small>" + span + (m.note ? " · " + esc(m.note) : "") + "</small></td><td>" + m.years.length + "</td><td>" + m.w + "–" + m.l + "</td><td>" + pct.toFixed(3).replace(/^0/, "") + "</td><td>" + (m.titles ? "<b>" + m.titles + "</b>" : "0") + "</td><td class=\"hm\">" + m.second + "</td><td class=\"hm\">" + m.third + "</td><td class=\"hm\">" + (m.playoffs || "-") + "</td><td class=\"hm\">" + (m.pts ? fmt(m.pts, 0) : "-") + "</td><td class=\"hm\">" + (m.club200 || 0) + "</td><td class=\"hm\">" + (m.earn ? "$" + m.earn.toLocaleString() : "-") + "</td></tr>";
     }).join("") + "</tbody>";
     void active;
     var sel = $("year-sel");
