@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-14T04:37:17Z",
+ "updated": "2026-12-14T04:52:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -70,7 +70,7 @@
      "date": "2026-12-13",
      "actual": 14.68,
      "final": true,
-     "next_proj": 21.38,
+     "next_proj": 21.59,
      "in_best": true
     },
     {
@@ -203,7 +203,7 @@
      "date": "2026-12-10",
      "final": true,
      "actual": 11.8,
-     "next_proj": 15.46,
+     "next_proj": 15.45,
      "in_best": true
     },
     {
@@ -246,7 +246,7 @@
      "date": "2026-12-13",
      "actual": 20.2,
      "final": true,
-     "next_proj": 14.98,
+     "next_proj": 14.88,
      "in_best": true
     },
     {
@@ -290,7 +290,7 @@
      "date": "2026-12-13",
      "actual": 38.6,
      "final": true,
-     "next_proj": 20.82,
+     "next_proj": 20.83,
      "in_best": true
     },
     {
@@ -378,7 +378,7 @@
      "date": "2026-12-13",
      "actual": 21.5,
      "final": true,
-     "next_proj": 16.94,
+     "next_proj": 16.47,
      "in_best": true
     },
     {
@@ -389,6 +389,7 @@
      "yahoo_actual": 36.14,
      "game": "Sun 8:20 pm",
      "opp": "@ GB",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -422,6 +423,8 @@
      "proj": 20.91,
      "rank": "QB2",
      "date": "2026-12-13",
+     "actual": 36.14,
+     "final": true,
      "next_proj": 23.03,
      "in_best": true
     },
@@ -551,7 +554,7 @@
      "proj": 0.0,
      "actual": 0.0,
      "final": true,
-     "next_proj": 21.3
+     "next_proj": 21.12
     },
     {
      "slot": "BN",
@@ -592,7 +595,7 @@
      "date": "2026-12-13",
      "actual": 15.6,
      "final": true,
-     "next_proj": 13.27
+     "next_proj": 13.26
     },
     {
      "slot": "BN",
@@ -636,12 +639,12 @@
      "next_proj": 12.25
     }
    ],
-   "points_final": 134.48,
+   "points_final": 170.62,
    "best": 162.3,
-   "best_next": 164.8,
-   "locked": 134.48,
-   "locked_proj": 141.37,
-   "games_final": 8
+   "best_next": 164.5,
+   "locked": 170.62,
+   "locked_proj": 162.28,
+   "games_final": 9
   },
   {
    "name": "Drake Mayezini",
@@ -707,7 +710,7 @@
      "date": "2026-12-13",
      "actual": 25.84,
      "final": true,
-     "next_proj": 15.87,
+     "next_proj": 15.74,
      "in_best": true
     },
     {
@@ -751,7 +754,7 @@
      "date": "2026-12-13",
      "actual": 38.5,
      "final": true,
-     "next_proj": 17.39,
+     "next_proj": 17.31,
      "in_best": true
     },
     {
@@ -795,7 +798,7 @@
      "date": "2026-12-13",
      "actual": 9.0,
      "final": true,
-     "next_proj": 19.99,
+     "next_proj": 20.06,
      "in_best": true
     },
     {
@@ -836,7 +839,7 @@
      "date": "2026-12-13",
      "actual": 11.5,
      "final": true,
-     "next_proj": 14.94,
+     "next_proj": 15.06,
      "in_best": true
     },
     {
@@ -847,6 +850,7 @@
      "yahoo_actual": 23.4,
      "game": "Sun 8:20 pm",
      "opp": "vs BUF",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -876,6 +880,8 @@
      "proj": 13.52,
      "rank": "WR8",
      "date": "2026-12-13",
+     "actual": 23.4,
+     "final": true,
      "next_proj": 15.94,
      "in_best": true
     },
@@ -917,7 +923,7 @@
      "date": "2026-12-13",
      "actual": 0.0,
      "final": true,
-     "next_proj": 10.31
+     "next_proj": 10.38
     },
     {
      "slot": "TE",
@@ -959,7 +965,7 @@
      "date": "2026-12-13",
      "actual": 4.3,
      "final": true,
-     "next_proj": 8.64,
+     "next_proj": 8.62,
      "in_best": true
     },
     {
@@ -1088,7 +1094,7 @@
      "date": "2026-12-13",
      "actual": 16.1,
      "final": true,
-     "next_proj": 10.81
+     "next_proj": 10.96
     },
     {
      "slot": "BN",
@@ -1098,6 +1104,7 @@
      "yahoo_actual": 13.8,
      "game": "Sun 8:20 pm",
      "opp": "vs BUF",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -1126,7 +1133,9 @@
      "proj": 14.37,
      "rank": "WR5",
      "date": "2026-12-13",
-     "next_proj": 16.03,
+     "actual": 13.8,
+     "final": true,
+     "next_proj": 16.04,
      "in_best": true
     },
     {
@@ -1137,6 +1146,7 @@
      "yahoo_actual": 25.2,
      "game": "Sun 8:20 pm",
      "opp": "@ GB",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -1167,6 +1177,8 @@
      "proj": 16.43,
      "rank": "RB6",
      "date": "2026-12-13",
+     "actual": 25.2,
+     "final": true,
      "next_proj": 18.04
     },
     {
@@ -1174,9 +1186,10 @@
      "name": "Jordan Love",
      "nfl": "GB",
      "pos": "QB",
-     "yahoo_actual": 28.36,
+     "yahoo_actual": 29.28,
      "game": "Sun 8:20 pm",
      "opp": "vs BUF",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -1207,6 +1220,8 @@
      "proj": 18.55,
      "rank": "QB8",
      "date": "2026-12-13",
+     "actual": 29.28,
+     "final": true,
      "next_proj": 22.54
     },
     {
@@ -1248,15 +1263,15 @@
      "date": "2026-12-13",
      "actual": 20.2,
      "final": true,
-     "next_proj": 13.21
+     "next_proj": 13.01
     }
    ],
-   "points_final": 120.72,
+   "points_final": 144.12,
    "best": 151.1,
-   "best_next": 160.1,
-   "locked": 120.72,
-   "locked_proj": 135.8,
-   "games_final": 8
+   "best_next": 160.4,
+   "locked": 144.12,
+   "locked_proj": 149.32,
+   "games_final": 9
   },
   {
    "name": "A Warren Boston",
@@ -2966,7 +2981,7 @@
     "nfl": "CIN",
     "proj": 20.1,
     "rank": "QB4",
-    "next_proj": 21.38,
+    "next_proj": 21.59,
     "avg": 24.1,
     "g": 12,
     "last": 11.24,
@@ -2987,21 +3002,10 @@
     "nfl": "KC",
     "proj": 20.87,
     "rank": "QB3",
-    "next_proj": 19.57,
+    "next_proj": 19.64,
     "avg": 19.1,
     "g": 12,
     "last": 15.2
-   },
-   {
-    "name": "Cam Ward",
-    "pos": "QB",
-    "nfl": "TEN",
-    "proj": 16.42,
-    "rank": "QB15",
-    "next_proj": 18.42,
-    "avg": 16.5,
-    "g": 12,
-    "last": 26.1
    },
    {
     "name": "Amon-Ra St. Brown",
@@ -3009,7 +3013,7 @@
     "nfl": "DET",
     "proj": 19.35,
     "rank": "WR1",
-    "next_proj": 14.98,
+    "next_proj": 14.88,
     "avg": 15.9,
     "g": 12,
     "last": 9.1,
@@ -3023,6 +3027,17 @@
     ],
     "bidders": 2,
     "run": "2026-12-09"
+   },
+   {
+    "name": "Cam Ward",
+    "pos": "QB",
+    "nfl": "TEN",
+    "proj": 16.42,
+    "rank": "QB15",
+    "next_proj": 17.8,
+    "avg": 16.5,
+    "g": 12,
+    "last": 26.1
    },
    {
     "name": "Sam Darnold",
@@ -3085,7 +3100,7 @@
     "nfl": "PHI",
     "proj": 12.55,
     "rank": "WR12",
-    "next_proj": 10.31,
+    "next_proj": 10.38,
     "avg": 16.3,
     "g": 7,
     "last": 14,
@@ -3109,7 +3124,7 @@
     "pos": "RB",
     "nfl": "DET",
     "proj": 0.0,
-    "next_proj": 21.3,
+    "next_proj": 21.12,
     "avg": 27.1,
     "g": 12,
     "last": 21,
@@ -3130,7 +3145,7 @@
     "nfl": "DET",
     "proj": 10.57,
     "rank": "TE4",
-    "next_proj": 8.64,
+    "next_proj": 8.62,
     "avg": 8.5,
     "g": 12,
     "last": 3.8,
@@ -3153,7 +3168,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-14T04:37:19Z",
+  "updated": "2026-12-14T04:52:19Z",
   "players": 3045,
   "unmatched": []
  }

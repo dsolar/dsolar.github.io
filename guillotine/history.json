@@ -9265,7 +9265,7 @@
        }
       ],
       "bidders": 2,
-      "next_proj": 14.98
+      "next_proj": 14.88
      },
      {
       "n": "Jahmyr Gibbs",
@@ -9280,7 +9280,7 @@
        }
       ],
       "bidders": 2,
-      "next_proj": 21.3
+      "next_proj": 21.12
      },
      {
       "n": "Joe Burrow",
@@ -9295,7 +9295,7 @@
        }
       ],
       "bidders": 2,
-      "next_proj": 21.38
+      "next_proj": 21.59
      },
      {
       "n": "DeVonta Smith",
@@ -9303,7 +9303,7 @@
       "nfl": "PHI",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 10.31
+      "next_proj": 10.38
      },
      {
       "n": "Sam LaPorta",
@@ -9311,13 +9311,13 @@
       "nfl": "DET",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 8.64
+      "next_proj": 8.62
      },
      {
       "n": "Cam Ward",
       "pos": "QB",
       "nfl": "TEN",
-      "next_proj": 18.42
+      "next_proj": 17.8
      },
      {
       "n": "Chris Olave",
@@ -9353,7 +9353,7 @@
       "n": "Patrick Mahomes",
       "pos": "QB",
       "nfl": "KC",
-      "next_proj": 19.57
+      "next_proj": 19.64
      },
      {
       "n": "Sam Darnold",
@@ -9474,7 +9474,7 @@
       "nfl": "BUF",
       "slot": "Q/W/R/T",
       "proj": 20.91,
-      "pts": null
+      "pts": 36.14
      },
      {
       "n": "Caleb Williams",
@@ -9556,7 +9556,7 @@
       "nfl": "GB",
       "slot": "WR",
       "proj": 13.52,
-      "pts": null
+      "pts": 23.4
      },
      {
       "n": "DeVonta Smith",
@@ -9604,7 +9604,7 @@
       "nfl": "GB",
       "slot": "BN",
       "proj": 14.37,
-      "pts": null
+      "pts": 13.8
      },
      {
       "n": "James Cook III",
@@ -9612,7 +9612,7 @@
       "nfl": "BUF",
       "slot": "BN",
       "proj": 16.43,
-      "pts": null
+      "pts": 25.2
      },
      {
       "n": "Jordan Love",
@@ -9620,7 +9620,7 @@
       "nfl": "GB",
       "slot": "BN",
       "proj": 18.55,
-      "pts": null
+      "pts": 29.28
      },
      {
       "n": "Carnell Tate",
