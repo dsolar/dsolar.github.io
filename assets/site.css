@@ -710,7 +710,7 @@ a:hover{color:var(--red)}
 
 /* Today's slate, slimmed down so the hubs come up the page: one line per game, the challenge
    label sits inside its plate, and the one-line descriptions drop. Phones lose the Citgo sign. */
-.hero .wrap{padding-block:clamp(28px,4vw,48px)}
+body .hero .wrap{padding-block:clamp(28px,4vw,48px)}
 .slate{padding:10px 12px 10px;margin-top:46px}
 .slate-head{padding-bottom:7px;margin-bottom:6px}
 .slate-rows{gap:5px}
@@ -731,9 +731,18 @@ a:hover{color:var(--red)}
 .slate-lights i{width:9px;height:9px}
 @media(min-width:901px){.hero-text{padding-bottom:0}}
 @media(max-width:640px){
-  .hero .wrap{padding-block:18px 20px;gap:12px}
+  body .hero .wrap{padding-block:18px 20px;gap:12px}
+  body #hubs.section{padding-top:24px}
   .slate{margin-top:0}
   .slate-citgo{display:none}
   .slate-row{grid-template-columns:minmax(0,1fr) repeat(3,3.4rem)}
   .slate-name{font-size:.72rem}
+  .hero .hero-text h1{font-size:2.25rem}
+  .hero-text p:not(:first-child){font-size:.95rem;line-height:1.45}
+  .slate{padding:8px 10px}
+  .slate-head{padding-bottom:5px;margin-bottom:5px}
+  .slate-rows{gap:4px}
+  .slate-cell{height:1.75rem}
+  .slate-foot{margin-top:6px;padding-top:5px}
+  .slate-lights{display:none}
 }
