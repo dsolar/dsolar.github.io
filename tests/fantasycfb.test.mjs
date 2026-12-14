@@ -105,8 +105,10 @@ test('a league kept to the SEC: SEC players only, lineups lock by game, real wee
   const players = pool.players.filter((p) => sec.includes(p.t)).map((p) => ({ ...p, l: { ...p.l } }));
   const lineup = S.cfb.lineup.slice(), bench = 4, teams = 4;
   V.evaluate(sport, players, { teams, lineup, bench, scoring: 'half' });
-  const wk = Object.entries(weeksFile.weeks).filter(([, w]) => w.final && new Date(w.start + 'T12:00:00Z').getUTCDay() === 1).pop();
-  assert.ok(wk, 'a final Monday week');
+  // the latest final Monday week the SEC played in (championship week and bowl weeks may have no SEC games)
+  const secIds = new Set(players.map((p) => p.id));
+  const wk = Object.entries(weeksFile.weeks).filter(([, w]) => w.final && new Date(w.start + 'T12:00:00Z').getUTCDay() === 1 && Object.keys(w.lines || {}).some((id) => secIds.has(id))).pop();
+  assert.ok(wk, 'a final Monday week with SEC games');
   const now = Date.parse(wk[1].start + 'T13:00:00Z') - 3 * 864e5;
   const D = F.create({ sport, teams, seed: 5, now, lineup, bench, scoring: 'half', botDelay: 0 });
   D.season = { format: 'h2h', weeks: 2, playoffTeams: 0, ir: 0, pool: sec, confs: ['SEC'], collegeEnd: 'conf' };

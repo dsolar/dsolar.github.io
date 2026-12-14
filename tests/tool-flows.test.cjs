@@ -98,16 +98,17 @@ test("MLB trade builder: three teams get a grade each, a player can be sent to e
     const sel = () => [...view.querySelectorAll("select[data-tside]")], row = (k, i) => view.querySelectorAll('button.org-row[data-side="' + k + '"]')[i || 0];
     await h.set(sel()[0], "NYY"); await h.set(sel()[1], "BOS");
     await h.click(row("a")); await h.click(row("b"));
-    const g = () => h.text(view.querySelector(".tgrades"));
+    // the grades: a verdict line (.tg-head) over one card per team (.tg-card) with its surplus in, out and net
+    const g = () => h.text(view.querySelector(".tg2 .tg-head"));
     assert.doesNotMatch(g(), /Red Sox wins/);
     const idA = /[?&]a=([^&~,]+)/.exec(h.hash())[1];
     await h.click(view.querySelector("[data-three]"));
     assert.match(h.hash(), new RegExp("a=" + idA + "~b"), "the two-team swap is pinned when a third team joins: " + h.hash());
-    assert.equal(view.querySelectorAll(".tgrades .tg-row").length, 2, "an empty third side isn't graded");
+    assert.equal(view.querySelectorAll(".tg2 .tg-card").length, 2, "an empty third side isn't graded");
     await h.set(sel()[2], "LAD"); await h.click(row("c"));
-    assert.equal(view.querySelectorAll(".tgrades .tg-row").length, 3);
+    assert.equal(view.querySelectorAll(".tg2 .tg-card").length, 3);
     assert.match(g(), /^Three-team deal\. .+ furthest ahead \([+-]\$[\d.]+M\), .+ furthest behind/);
-    const gets = () => [...view.querySelectorAll(".tgrades .tg-row small")].map((x) => /Gets ([+-]?\$[\d.]+M)/.exec(h.text(x))[1]);
+    const gets = () => [...view.querySelectorAll(".tg2 .tg-card .tg-led > div:first-child dd")].map((x) => h.text(x).trim());
     const before = gets();
     assert.equal(view.querySelectorAll(".tdest").length, 3, "every piece says where it's going");
     await h.click(view.querySelector('.tdest [data-dest="' + idA + '|c"]'));
