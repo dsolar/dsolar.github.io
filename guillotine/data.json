@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-14T03:52:22Z",
+ "updated": "2026-12-14T04:07:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -70,7 +70,7 @@
      "date": "2026-12-13",
      "actual": 14.68,
      "final": true,
-     "next_proj": 21.23,
+     "next_proj": 21.38,
      "in_best": true
     },
     {
@@ -378,7 +378,7 @@
      "date": "2026-12-13",
      "actual": 21.5,
      "final": true,
-     "next_proj": 16.81,
+     "next_proj": 16.94,
      "in_best": true
     },
     {
@@ -592,7 +592,7 @@
      "date": "2026-12-13",
      "actual": 15.6,
      "final": true,
-     "next_proj": 13.25
+     "next_proj": 13.27
     },
     {
      "slot": "BN",
@@ -638,7 +638,7 @@
    ],
    "points_final": 134.48,
    "best": 162.3,
-   "best_next": 164.6,
+   "best_next": 164.8,
    "locked": 134.48,
    "locked_proj": 141.37,
    "games_final": 8
@@ -648,7 +648,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.25,
-   "points": 134.62,
+   "points": 144.12,
    "scores": [
     95.18,
     94.64,
@@ -751,7 +751,7 @@
      "date": "2026-12-13",
      "actual": 38.5,
      "final": true,
-     "next_proj": 17.34,
+     "next_proj": 17.39,
      "in_best": true
     },
     {
@@ -836,7 +836,7 @@
      "date": "2026-12-13",
      "actual": 11.5,
      "final": true,
-     "next_proj": 14.9,
+     "next_proj": 14.94,
      "in_best": true
     },
     {
@@ -844,7 +844,7 @@
      "name": "Matthew Golden",
      "nfl": "GB",
      "pos": "WR",
-     "yahoo_actual": 13.9,
+     "yahoo_actual": 23.4,
      "game": "Sun 8:20 pm",
      "opp": "vs BUF",
      "season": {
@@ -1088,14 +1088,14 @@
      "date": "2026-12-13",
      "actual": 16.1,
      "final": true,
-     "next_proj": 10.73
+     "next_proj": 10.81
     },
     {
      "slot": "BN",
      "name": "Christian Watson",
      "nfl": "GB",
      "pos": "WR",
-     "yahoo_actual": 9.7,
+     "yahoo_actual": 13.8,
      "game": "Sun 8:20 pm",
      "opp": "vs BUF",
      "season": {
@@ -1174,7 +1174,7 @@
      "name": "Jordan Love",
      "nfl": "GB",
      "pos": "QB",
-     "yahoo_actual": 21.48,
+     "yahoo_actual": 28.08,
      "game": "Sun 8:20 pm",
      "opp": "vs BUF",
      "season": {
@@ -1248,12 +1248,12 @@
      "date": "2026-12-13",
      "actual": 20.2,
      "final": true,
-     "next_proj": 13.2
+     "next_proj": 13.21
     }
    ],
    "points_final": 120.72,
    "best": 151.1,
-   "best_next": 160.0,
+   "best_next": 160.1,
    "locked": 120.72,
    "locked_proj": 135.8,
    "games_final": 8
@@ -2966,7 +2966,7 @@
     "nfl": "CIN",
     "proj": 20.1,
     "rank": "QB4",
-    "next_proj": 21.23,
+    "next_proj": 21.38,
     "avg": 24.1,
     "g": 12,
     "last": 11.24,
@@ -2998,7 +2998,7 @@
     "nfl": "TEN",
     "proj": 16.42,
     "rank": "QB15",
-    "next_proj": 18.55,
+    "next_proj": 18.42,
     "avg": 16.5,
     "g": 12,
     "last": 26.1
@@ -3153,7 +3153,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-14T03:52:26Z",
+  "updated": "2026-12-14T04:07:21Z",
   "players": 3045,
   "unmatched": []
  }
