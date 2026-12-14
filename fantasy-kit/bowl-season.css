@@ -4,6 +4,7 @@
 .bs-main{grid-area:main;min-width:0}.bs-side{grid-area:side;min-width:0}.bs-brw{grid-area:br;min-width:0}
 .bs-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .bs-jump{display:none;font-size:13.5px;font-weight:600;color:var(--info)}
+#bracket{scroll-margin-top:120px}
 .bs-tbd{color:var(--muted);font-weight:500;font-style:italic}
 .bs-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:3px;gap:2px;margin-bottom:4px}
 .bs-seg button{border:0;background:none;font:600 13.5px var(--f);color:var(--muted);padding:6px 13px;border-radius:999px;cursor:pointer}
