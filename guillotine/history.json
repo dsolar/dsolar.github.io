@@ -9265,7 +9265,7 @@
        }
       ],
       "bidders": 2,
-      "next_proj": 14.88
+      "next_proj": 14.95
      },
      {
       "n": "Jahmyr Gibbs",
@@ -9280,7 +9280,7 @@
        }
       ],
       "bidders": 2,
-      "next_proj": 21.12
+      "next_proj": 19.86
      },
      {
       "n": "Joe Burrow",
@@ -9311,7 +9311,7 @@
       "nfl": "DET",
       "claimed_by": "Drake Mayezini",
       "bid": 0,
-      "next_proj": 8.62
+      "next_proj": 8.63
      },
      {
       "n": "Cam Ward",
@@ -9323,13 +9323,13 @@
       "n": "Chris Olave",
       "pos": "WR",
       "nfl": "NO",
-      "next_proj": 12.2
+      "next_proj": 11.43
      },
      {
       "n": "D'Andre Swift",
       "pos": "RB",
       "nfl": "CHI",
-      "next_proj": 12.96
+      "next_proj": 12.9
      },
      {
       "n": "Jonah Coleman",
@@ -9353,7 +9353,7 @@
       "n": "Patrick Mahomes",
       "pos": "QB",
       "nfl": "KC",
-      "next_proj": 19.64
+      "next_proj": 19.52
      },
      {
       "n": "Sam Darnold",
