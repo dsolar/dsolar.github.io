@@ -9329,7 +9329,7 @@
       "n": "D'Andre Swift",
       "pos": "RB",
       "nfl": "CHI",
-      "next_proj": 13.0
+      "next_proj": 13
      },
      {
       "n": "Jonah Coleman",
@@ -9458,7 +9458,7 @@
       "nfl": "LV",
       "slot": "TE",
       "proj": 15.23,
-      "pts": null
+      "pts": 7
      },
      {
       "n": "Jonathan Taylor",
@@ -9490,7 +9490,7 @@
       "nfl": "LV",
       "slot": "BN",
       "proj": 13.74,
-      "pts": null
+      "pts": 10.5
      },
      {
       "n": "Jahmyr Gibbs",
@@ -9514,7 +9514,7 @@
       "nfl": "SF",
       "slot": "BN",
       "proj": 11.17,
-      "pts": null
+      "pts": 9.5
      }
     ],
     "Drake Mayezini": [
@@ -9580,7 +9580,7 @@
       "nfl": "SF",
       "slot": "W/R/T",
       "proj": 17,
-      "pts": null
+      "pts": 12.1
      },
      {
       "n": "Brock Purdy",
@@ -9588,7 +9588,7 @@
       "nfl": "SF",
       "slot": "Q/W/R/T",
       "proj": 19.49,
-      "pts": null
+      "pts": 19.48
      },
      {
       "n": "Isaiah Likely",

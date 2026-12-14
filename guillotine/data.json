@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-14T00:07:19Z",
+ "updated": "2026-12-14T00:22:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -298,6 +298,7 @@
      "yahoo_actual": 7.0,
      "game": "Sun 4:05 pm",
      "opp": "vs LAC",
+     "yfinal": true,
      "season": {
       "g": 8,
       "wk": [
@@ -328,6 +329,8 @@
      "proj": 15.23,
      "rank": "TE1",
      "date": "2026-12-13",
+     "actual": 7.0,
+     "final": true,
      "next_proj": 14.24,
      "in_best": true
     },
@@ -469,6 +472,7 @@
      "yahoo_actual": 10.5,
      "game": "Sun 4:05 pm",
      "opp": "vs LAC",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -499,6 +503,8 @@
      "proj": 13.74,
      "rank": "RB14",
      "date": "2026-12-13",
+     "actual": 10.5,
+     "final": true,
      "next_proj": 11.14
     },
     {
@@ -593,6 +599,7 @@
      "yahoo_actual": 9.5,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -621,22 +628,24 @@
      "proj": 11.17,
      "rank": "TE2",
      "date": "2026-12-13",
+     "actual": 9.5,
+     "final": true,
      "next_proj": 12.15
     }
    ],
-   "points_final": 88.88,
+   "points_final": 95.88,
    "best": 162.3,
    "best_next": 162.7,
-   "locked": 88.88,
-   "locked_proj": 107.44,
-   "games_final": 6
+   "locked": 95.88,
+   "locked_proj": 122.67,
+   "games_final": 7
   },
   {
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
    "proj": 152.25,
-   "points": 120.78,
+   "points": 120.72,
    "scores": [
     95.18,
     94.64,
@@ -958,6 +967,7 @@
      "yahoo_actual": 12.1,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -989,6 +999,8 @@
      "proj": 17.0,
      "rank": "RB5",
      "date": "2026-12-13",
+     "actual": 12.1,
+     "final": true,
      "next_proj": 19.18,
      "in_best": true
     },
@@ -997,9 +1009,10 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 19.54,
+     "yahoo_actual": 19.48,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
+     "yfinal": true,
      "season": {
       "g": 11,
       "wk": [
@@ -1029,6 +1042,8 @@
      "proj": 19.49,
      "rank": "QB5",
      "date": "2026-12-13",
+     "actual": 19.48,
+     "final": true,
      "next_proj": 22.33,
      "in_best": true
     },
@@ -1037,7 +1052,7 @@
      "name": "Isaiah Likely",
      "nfl": "NYG",
      "pos": "TE",
-     "yahoo_actual": 15.0,
+     "yahoo_actual": 16.1,
      "game": "Sun 4:25 pm",
      "opp": "@ SEA",
      "season": {
@@ -1230,12 +1245,12 @@
      "next_proj": 13.2
     }
    ],
-   "points_final": 89.14,
+   "points_final": 120.72,
    "best": 151.1,
    "best_next": 159.6,
-   "locked": 89.14,
-   "locked_proj": 99.31,
-   "games_final": 6
+   "locked": 120.72,
+   "locked_proj": 135.8,
+   "games_final": 8
   },
   {
    "name": "A Warren Boston",
@@ -3132,7 +3147,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-14T00:07:22Z",
+  "updated": "2026-12-14T00:22:25Z",
   "players": 3045,
   "unmatched": []
  }
