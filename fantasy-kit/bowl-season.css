@@ -1,0 +1,61 @@
+/* Bowl season (/pools/bowl-season/): the games with both lines and your pick, your pool, the playoff bracket */
+.bs .pl-sub a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.bs-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"main side" "br br";gap:18px 22px;margin-top:18px;align-items:start}
+.bs-main{grid-area:main;min-width:0}.bs-side{grid-area:side;position:sticky;top:calc(var(--pl-top,64px) + 12px)}.bs-brw{grid-area:br;min-width:0}
+.bs-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:3px;gap:2px;margin-bottom:4px}
+.bs-seg button{border:0;background:none;font:600 13.5px var(--f);color:var(--muted);padding:6px 13px;border-radius:999px;cursor:pointer}
+.bs-seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.bs-day{font:800 13px var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.bs-day small{color:var(--loss);margin-left:6px}
+.bs-g{background:var(--surface);border:1px solid var(--line);border-radius:var(--rl);box-shadow:var(--shadow);padding:11px 14px 10px;margin-bottom:8px}
+.bs-g.cfp{border-left:4px solid var(--bw-gold,#E2B04A)}
+.bs-g header{display:flex;gap:10px;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.bs-bowl{font-weight:700;color:var(--ink);text-align:right}
+.bs-live{color:var(--loss)}
+.bs-tms{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.bs-at{font-size:12px;color:var(--muted)}
+.bs-tm{display:flex;align-items:center;gap:8px;min-width:0}
+.bs-tms .bs-tm:last-child{flex-direction:row-reverse;text-align:right}
+.bs-nm{font-weight:700;font-size:15px;line-height:1.2;min-width:0}
+.bs-nm small{font-weight:500;color:var(--muted);font-size:12px}
+.bs-tm.lost .bs-nm,.bs-tm.lost .bs-sc{color:var(--muted);font-weight:500}
+.bs-sc{font-size:18px;font-variant-numeric:tabular-nums;margin:0 2px}
+.bs-logo{width:26px;height:26px;object-fit:contain;flex:none}
+.bs-lm{display:inline-grid;place-items:center;font-size:9px;font-weight:800;border-radius:50%;background:var(--surface-3)}
+.bs-facts{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:13px;font-variant-numeric:tabular-nums}
+.bs-facts i{font-style:normal;color:var(--muted);margin-right:3px}
+.bs-edge{color:var(--accent);font-weight:600}
+.bs-pick{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:6px 0 0;font-size:13px}
+.bs-pick:empty{display:none}
+.bs-pick>a:last-child{margin-left:auto;color:var(--info);font-weight:600}
+.bs-mine{background:var(--brand-soft);border-radius:6px;padding:2px 8px}
+.bs-mine.bs-ok{background:var(--win-soft);color:var(--win)}.bs-mine.bs-no{background:var(--loss-soft);color:var(--loss)}
+.bs-mine.bs-none{background:var(--surface-3);color:var(--muted);text-decoration:none}
+.bs-split{color:var(--muted)}
+.bs-you .bd>p{margin:0 0 10px;font-size:14px;line-height:1.5}.bs-you .bd>p:last-child{margin-bottom:0}
+.bs-you select{font:600 13px var(--f);max-width:130px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);padding:4px}
+.bs-st td,.bs-st th{padding:5px 8px}.bs-st tr.me td{background:var(--brand-soft);font-weight:700}
+.bs-br .bd>p.ps{margin:0 0 12px}
+.bs-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.bs-col h4{margin:0 0 8px;font:800 12px var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.bs-col .bs-m{border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);padding:6px 8px;margin-bottom:10px}
+.bs-m>p.ps{margin:0 0 4px;font-size:11.5px}
+.bs-bt{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;padding:3px 4px;border-radius:5px;min-height:28px}
+.bs-bt small{width:16px;text-align:right;color:var(--muted);font-weight:700;font-size:11px}
+.bs-bt .bs-logo{width:20px;height:20px}
+.bs-bt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bs-bt b{font-variant-numeric:tabular-nums;font-size:12.5px}
+.bs-bt.won{background:var(--win-soft)}.bs-bt.lost{opacity:.5}
+.bs-bt.pk{box-shadow:inset 0 0 0 2px var(--brand)}
+.bs-odds{font-size:12px;color:var(--muted);margin:4px 0 0}
+@media (max-width:900px){
+  .bs-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "main" "br"}
+  .bs-side{position:static}
+  .bs-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .bs-cols{grid-template-columns:minmax(0,1fr)}
+  .bs-g{padding:10px 11px 9px}
+  .bs-nm{font-size:14px}.bs-nm small:not(.rk){display:none}
+  .bs-g header{flex-direction:column;gap:1px}.bs-bowl{text-align:left}
+}
