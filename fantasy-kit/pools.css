@@ -1509,3 +1509,12 @@ html{overflow-x:clip}
 /* bowls: the two quick-pick buttons together, the save state at the right */
 .pl-bbar .pl-save{justify-content:flex-start;gap:8px}
 .pl-bbar .pl-save .pl-savest{margin-left:auto}
+/* Win: each entry's chance to take the pool from here */
+.pl-otd .pl-wp{display:inline-grid;justify-items:end}
+.pl-otd.out{color:var(--muted)}
+.pl-ohow{margin:-4px 0 14px;font-size:13px}
+.pl-ohow summary{cursor:pointer;color:var(--muted);font-weight:700}
+.pl-ohow p{margin:6px 0 0;max-width:68ch}
+.pl-owait{margin:-4px 0 14px}
+.g-bowls .pl-otd .pl-wp i{background:linear-gradient(90deg,var(--bw-red) var(--w),var(--surface-3) var(--w))}
+@media (max-width:560px){.pl-otd .pl-wp i{width:32px}}

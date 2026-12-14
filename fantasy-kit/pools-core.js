@@ -582,6 +582,114 @@
     return { weeks: weeks, grid: grid, path: path, odds: odds, teams: teams };
   }
 
+  /* Pool odds: each entry's chance to win the pool from here, from a Monte Carlo run of the games still to play.
+     A seeded random, so the same board gives the same odds on every redraw. A tie for the win counts as a share. */
+  function rng(seed) { var s = (seed >>> 0) || 1; return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
+  var shareWin = function (wins, ids) { ids.forEach(function (i) { wins[i] += 1 / ids.length; }); };
+
+  /* Bowl pick'em. prob(g) is team a's chance in game g (null for a toss-up). Points already scored are banked. For the
+     games left, a pick you can see is scored as it stands; a pick still hidden (someone else's before kickoff, or one
+     of yours not made yet) is filled in the way most people pick: each side as often as its chance to win, with the
+     numbers not yet played going biggest to the surest games. Playoff games without teams yet are toss-ups.
+     Ties go to more right picks, then split (the title game total isn't simulated).
+     { ready, why: "lock" | "few" | "done", rows: [{ id, name, me, p }], left, runs } */
+  function bowlsOdds(board, now, prob, runs) {
+    now = now == null ? Date.now() : ms(now); runs = runs || 10000;
+    var games = bowlGames(board.games, now), n = games.length, members = board.members || [];
+    if (!n || !games.some(function (g) { return ms(g.kickoff) <= now; })) return { ready: false, why: "lock" };
+    if (members.length < 2) return { ready: false, why: "few" };
+    var left = games.filter(function (g) { return !(g.final && g.w); });
+    if (!left.length) return { ready: false, why: "done" };
+    var pa = left.map(function (g) { var p = g.a && g.b ? prob(g) : null; return p == null || isNaN(p) ? 0.5 : Math.min(0.995, Math.max(0.005, p)); });
+    var by = {};
+    (board.picks || []).forEach(function (k) { (by[k.user] = by[k.user] || {})[k.slot] = k; });
+    var order = left.map(function (g, j) { return j; }).sort(function (x, y) { return Math.abs(pa[y] - 0.5) - Math.abs(pa[x] - 0.5); });
+    var E = members.map(function (m) {
+      var mine = by[m.id] || {}, base = 0, right = 0, usedN = {};
+      games.forEach(function (g) { var k = mine["g" + g.id]; if (k && k.pts) usedN[k.pts] = true; if (k && k.team && g.final && g.w === k.team) { base += +k.pts || 0; right++; } });
+      // per game left: { side: "a" | "b" | null (to fill), pts }
+      var slots = left.map(function (g) { var k = mine["g" + g.id] || {}; return { side: k.team ? (k.team === g.a ? "a" : k.team === g.b ? "b" : "x") : null, pts: +k.pts || 0 }; });
+      var free = []; for (var v = n; v >= 1; v--) if (!usedN[v]) free.push(v);
+      order.forEach(function (j) { if (!slots[j].side && !slots[j].pts && free.length) slots[j].pts = free.shift(); });
+      return { id: m.id, name: m.name, me: !!m.me, base: base, right: right, slots: slots };
+    });
+    var R = rng(9301 + n * 31 + left.length), wins = E.map(function () { return 0; }), win = [], pts = [], rt = [];
+    for (var s = 0; s < runs; s++) {
+      for (var j = 0; j < left.length; j++) win[j] = R() < pa[j] ? "a" : "b";
+      var best = -1, bestR = -1, top = [];
+      for (var i = 0; i < E.length; i++) {
+        var e = E[i], p = e.base, r = e.right;
+        for (j = 0; j < left.length; j++) {
+          var sl = e.slots[j], side = sl.side || (R() < pa[j] ? "a" : "b");
+          if (side === win[j]) { p += sl.pts; r++; }
+        }
+        pts[i] = p; rt[i] = r;
+        if (p > best || (p === best && r > bestR)) { best = p; bestR = r; top = [i]; } else if (p === best && r === bestR) top.push(i);
+      }
+      shareWin(wins, top);
+    }
+    return { ready: true, runs: runs, left: left.length, rows: E.map(function (e, i) { return { id: e.id, name: e.name, me: e.me, p: wins[i] / runs }; }).sort(function (a, b) { return b.p - a.p || String(a.name).localeCompare(String(b.name)); }) };
+  }
+
+  /* NFL survivor. Each entry still alive plays out the season on a path of one unused team a week: its pick this week
+     when that shows, and from there the best path its unused teams allow (as Plan ahead works it out). Every game
+     still to play is drawn once a run from the posted spread, or the NFL hub's team ratings, so two entries on the same
+     team win or lose together. The last one standing wins; going out the same week, or making it through week 18,
+     splits it. opt: { games (the hub's games.json rows), ratings, entries: [{ id, name, me, path: [{ week, team }] }],
+     runs }. { rows: [{ id, name, me, p }], runs } */
+  function survOdds(opt) {
+    var games = opt.games || [], Rt = opt.ratings || {}, hfa = opt.hfa == null ? 1.6 : opt.hfa, runs = opt.runs || 10000, last = opt.last || NFL_LAST;
+    var G = {};
+    games.forEach(function (g, gi) {
+      if (g[0] !== "REG") return;
+      var sp = g[7] != null ? g[7] : (Rt[g[4]] || 0) - (Rt[g[3]] || 0) + (g[8] ? 0 : hfa);
+      var x = { i: gi, ph: normCdf(sp / 13.5), done: g[5] != null && g[6] != null, hw: g[6] > g[5] };
+      G[g[1] + "|" + g[4]] = { g: x, home: true }; G[g[1] + "|" + g[3]] = { g: x, home: false };
+    });
+    var E = opt.entries || [], R = rng(7919 + E.length * 13 + games.filter(function (g) { return g[5] != null; }).length), wins = E.map(function () { return 0; }), draw = {};
+    for (var s = 0; s < runs; s++) {
+      draw = {};
+      var best = -1, top = [];
+      for (var i = 0; i < E.length; i++) {
+        var path = E[i].path || [], out = path.length ? last + 1 : 0;
+        for (var k = 0; k < path.length; k++) {
+          var c = G[path[k].week + "|" + path[k].team];
+          if (!c) { out = path[k].week; break; }
+          var gm = c.g, hw = gm.done ? gm.hw : (draw[gm.i] != null ? draw[gm.i] : (draw[gm.i] = R() < gm.ph));
+          if (hw !== c.home) { out = path[k].week; break; }
+        }
+        // a path that runs out before week 18 (no unused team left with a game) goes out the week after
+        if (out === last + 1 && path.length && path[path.length - 1].week < last) out = path[path.length - 1].week + 1;
+        if (out > best) { best = out; top = [i]; } else if (out === best) top.push(i);
+      }
+      shareWin(wins, top);
+    }
+    return { runs: runs, rows: E.map(function (e, i) { return { id: e.id, name: e.name, me: !!e.me, p: wins[i] / runs }; }).sort(function (a, b) { return b.p - a.p || String(a.name).localeCompare(String(b.name)); }) };
+  }
+
+  /* Pick'em against the spread, a season-long race. Each pick is a coin flip against the number (a push, about 1 in
+     40, is half a point). Each person keeps picking the share of games they've picked so far.
+     rows: [{ id, name, me, pts, picks }], left: games still to grade, played: games graded so far.
+     { rows: [{ id, name, me, p }], runs } */
+  function atsOdds(rows, left, played, runs) {
+    runs = runs || 10000; played = Math.max(1, played);
+    var R = rng(4241 + left * 7 + rows.length), wins = rows.map(function () { return 0; });
+    var rate = rows.map(function (r) { return Math.min(1, (+r.picks || 0) / played); });
+    for (var s = 0; s < runs; s++) {
+      var best = -1, top = [];
+      for (var i = 0; i < rows.length; i++) {
+        var p = +rows[i].pts || 0;
+        for (var j = 0; j < left; j++) {
+          if (R() >= rate[i]) continue;
+          var u = R(); p += u < 0.025 ? 0.5 : u < 0.5125 ? 1 : 0;
+        }
+        if (p > best + 1e-9) { best = p; top = [i]; } else if (Math.abs(p - best) < 1e-9) top.push(i);
+      }
+      shareWin(wins, top);
+    }
+    return { runs: runs, rows: rows.map(function (r, i) { return { id: r.id, name: r.name, me: !!r.me, p: wins[i] / runs }; }).sort(function (a, b) { return b.p - a.p || String(a.name).localeCompare(String(b.name)); }) };
+  }
+
   /* Super Bowl squares. A 10 by 10 board: the AFC champion across the top (columns), the NFC champion down the side
      (rows). A pick { slot: "s37", team: "x" } is a member's square (37 = row 3, column 7); team "n:Name" is a name the
      owner put on it. Once drawn, pool.extra.nums = { r: [10 digits], c: [10 digits] } says which score digit each row
@@ -1117,7 +1225,7 @@
   function upNextAt(now) { return UP_NEXT.filter(function (x) { return now >= day0(x.from) && now < day0(x.until); }); }
 
   var api = { PTS: PTS, ROUNDS: ROUNDS, MIN_SEEDS: MIN_SEEDS, days: days, field: field, seedOf: seedOf, survivor: survivor, choices: choices, five: five, fiveCheck: fiveCheck, xPts: xPts, winProb: winProb, NFL_LAST: NFL_LAST, nflWeeks: nflWeeks, nfl: nfl, nflChoices: nflChoices, lineProb: lineProb, normCdf: normCdf,
-    bowls: bowls, bowlGames: bowlGames, bowlsCheck: bowlsCheck, autoRank: autoRank, NFL_PTS: NFL_PTS, bracket: bracket, bracketPicks: bracketPicks, nflpo: nflpo, CFP_PTS: CFP_PTS, cfpRound: cfpRound, cfpBracket: cfpBracket, cfpPicks: cfpPicks, cfpo: cfpo, FF_SLOTS: FF_SLOTS, ffSlots: ffSlots, nflff: nflff, reach: reach, status: status, ord: ord, squares: squares, SQ_PERIODS: SQ_PERIODS, survPlan: survPlan, assign: assign, recap: recap,
+    bowls: bowls, bowlGames: bowlGames, bowlsCheck: bowlsCheck, autoRank: autoRank, NFL_PTS: NFL_PTS, bracket: bracket, bracketPicks: bracketPicks, nflpo: nflpo, CFP_PTS: CFP_PTS, cfpRound: cfpRound, cfpBracket: cfpBracket, cfpPicks: cfpPicks, cfpo: cfpo, FF_SLOTS: FF_SLOTS, ffSlots: ffSlots, nflff: nflff, reach: reach, status: status, ord: ord, squares: squares, SQ_PERIODS: SQ_PERIODS, survPlan: survPlan, bowlsOdds: bowlsOdds, survOdds: survOdds, atsOdds: atsOdds, assign: assign, recap: recap,
     MM_PTS: MM_PTS, MM_FF: MM_FF, mmField: mmField, mmSlot: mmSlot, mmFeed: mmFeed, mmSlots: mmSlots, mmPick: mmPick, mmFill: mmFill, mmBracket: mmBracket,
     props: props, propsAnswer: propsAnswer, propsAuto: propsAuto, propsGame: propsGame, propsConf: propsConf,
     OSC_NOMS: OSC_NOMS, oscars: oscars, oscarsWin: oscarsWin,

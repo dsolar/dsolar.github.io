@@ -959,10 +959,10 @@
     return `<div class="pl-note pl-bwin"><b>${you && W.length === 1 ? "You won" : who + (W.length === 1 ? " wins" : " share")} ${esc(b.pool.name)}</b><span>${W[0].points} points, ${W[0].right} right.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</span></div>`;
   }
   function bowlTable(b) {
-    const B = P.bowls(b, Date.now()), tbOpen = b.lock && Date.now() >= Date.parse(b.lock);
-    return bowlWin(b, B) + bowlDay(b, B) + standTop(B.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Right and wrong picks">W-L</th><th class="r" title="Points still possible">Max</th><th class="r pl-hide-s" title="Title game total points guess">TB</th></tr></thead><tbody>
-      ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${B.rows.filter((x) => x.place === r.place).length > 1 ? "T" : ""}${r.place}</td><td class="nm">${who(r)}${r.hidden ? "" : !r.picked ? `<small class="ps"> no picks yet</small>` : r.picked < B.n ? `<small class="ps"> ${r.picked} of ${B.n} picked</small>` : ""}</td>${ptsCell(r.points, B.rows, "points", r.place)}<td class="r num ps">${r.right}-${r.wrong}</td><td class="r num ps">${r.max}</td><td class="r num ps pl-hide-s">${tbOpen || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
-      </tbody></table></div></div><p class="ps">A right pick scores its confidence number. Max is what an entry could still reach. Everyone's pick shows at each game's kickoff.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</p>`;
+    const B = P.bowls(b, Date.now()), tbOpen = b.lock && Date.now() >= Date.parse(b.lock), O = bowlOdds(b);
+    return bowlWin(b, B) + bowlDay(b, B) + standTop(B.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Right and wrong picks">W-L</th><th class="r" title="Points still possible">Max</th>${oddsTh(O)}<th class="r pl-hide-s" title="Title game total points guess">TB</th></tr></thead><tbody>
+      ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${B.rows.filter((x) => x.place === r.place).length > 1 ? "T" : ""}${r.place}</td><td class="nm">${who(r)}${r.hidden ? "" : !r.picked ? `<small class="ps"> no picks yet</small>` : r.picked < B.n ? `<small class="ps"> ${r.picked} of ${B.n} picked</small>` : ""}</td>${ptsCell(r.points, B.rows, "points", r.place)}<td class="r num ps">${r.right}-${r.wrong}</td><td class="r num ps">${r.max}</td>${oddsTd(O, r.id)}<td class="r num ps pl-hide-s">${tbOpen || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
+      </tbody></table></div></div><p class="ps">A right pick scores its confidence number. Max is what an entry could still reach. Everyone's pick shows at each game's kickoff.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</p>${oddsHow(O, `Win is each entry's chance to take the pool from here. Every game left is played out ${(O.runs || 0).toLocaleString("en-US")} times, each team winning as often as the college football hub's ratings say, and each run is scored the way the pool scores. Points already won stay won. A pick that's hidden until kickoff, or not made yet, goes the way most people pick: each side about as often as its chance to win, with the unused numbers going biggest to the surest games. Playoff games without teams yet are toss-ups. A tie on points goes to more right picks, then it's shared.`)}`;
   }
 
 
@@ -1468,6 +1468,29 @@
       : `You're ${rows.some((r) => !r.me && (+r[key] || 0) === v) ? "tied for " : ""}${P.ord(place)} of ${rows.length}, ${num1(lead - v)} back of ${esc(top[0].name)}${top.length > 1 ? " and " + (top.length - 1) + " more" : ""}`;
     return `<p class="pl-where"><b>${txt}.</b></p>`;
   };
+
+  // ---------- chance to win the pool, from here (the guillotine page's survival odds, for pools) ----------
+  // a standings column: a small bar and the chance, from a run of the games left (pools-core's *Odds)
+  const oddsFmt = (p) => (p >= 1 ? "100%" : p > 0.995 ? "&gt;99%" : p <= 0 ? "&lt;0.1%" : p < 0.01 ? (p * 100).toFixed(1) + "%" : Math.round(p * 100) + "%");
+  const oddsTh = (o) => (o && o.ready ? `<th class="r pl-oth" title="Chance to win the pool from here">Win</th>` : "");
+  const oddsTd = (o, id, out) => {
+    if (!o || !o.ready) return "";
+    if (out) return `<td class="r pl-otd out"><span class="ps">${esc(out)}</span></td>`;
+    const p = o.by[id] || 0;
+    return `<td class="r pl-otd"><span class="pl-wp" title="Chance to win the pool from here"><i style="--w:${Math.min(100, p * 100).toFixed(1)}%"></i>${oddsFmt(p)}</span></td>`;
+  };
+  const oddsMemo = (key, make) => { if (!st.oddsC || st.oddsC.key !== key) { const o = make(); if (o && o.rows) { o.by = {}; o.rows.forEach((r) => { o.by[r.id] = r.p; }); } st.oddsC = { key, o }; } return st.oddsC.o; };
+  const oddsHow = (o, txt) => (o && o.ready ? `<details class="pl-ohow"><summary>How the Win chances work</summary><p class="ps">${txt}</p></details>` : o && o.wait ? `<p class="ps pl-owait">${o.wait}</p>` : "");
+  function bowlOdds(b) {
+    const now = Date.now(), games = P.bowlGames(b.games, now);
+    const key = "bw|" + games.map((g) => (g.final ? g.w : Date.parse(g.kickoff) <= now ? "k" : "")).join() + "|" + (b.picks || []).map((k) => k.user + k.slot + k.team + k.pts).join() + "|" + (b.members || []).length + "|" + !!(st.cfb && st.cfb.ratings);
+    return oddsMemo(key, () => {
+      const o = P.bowlsOdds(b, now, (g) => cfbProb(g, g.a));
+      if (o.why === "lock") o.wait = "A Win column with each entry's chance to take the pool shows up here once the first bowl kicks off.";
+      if (o.why === "few") o.wait = "A Win column with each entry's chance to take the pool shows up here once someone else joins.";
+      return o;
+    });
+  }
 
   // ---------- NFL playoff fantasy ----------
   const RNAME = { 1: "Wild Card", 2: "Divisional", 3: "Conference", 4: "Super Bowl" };
