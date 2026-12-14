@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-14T00:22:21Z",
+ "updated": "2026-12-14T00:37:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -257,6 +257,7 @@
      "yahoo_actual": 38.6,
      "game": "Sun 4:25 pm",
      "opp": "vs NYG",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -287,6 +288,8 @@
      "proj": 18.7,
      "rank": "WR2",
      "date": "2026-12-13",
+     "actual": 38.6,
+     "final": true,
      "next_proj": 20.66,
      "in_best": true
     },
@@ -371,7 +374,7 @@
       }
      },
      "proj": 16.4,
-     "rank": "RB6",
+     "rank": "RB7",
      "date": "2026-12-13",
      "actual": 21.5,
      "final": true,
@@ -633,12 +636,12 @@
      "next_proj": 12.15
     }
    ],
-   "points_final": 95.88,
+   "points_final": 134.48,
    "best": 162.3,
    "best_next": 162.7,
-   "locked": 95.88,
-   "locked_proj": 122.67,
-   "games_final": 7
+   "locked": 134.48,
+   "locked_proj": 141.37,
+   "games_final": 8
   },
   {
    "name": "Drake Mayezini",
@@ -1055,6 +1058,7 @@
      "yahoo_actual": 16.1,
      "game": "Sun 4:25 pm",
      "opp": "@ SEA",
+     "yfinal": true,
      "season": {
       "g": 12,
       "wk": [
@@ -1082,6 +1086,8 @@
      "proj": 9.28,
      "rank": "TE6",
      "date": "2026-12-13",
+     "actual": 16.1,
+     "final": true,
      "next_proj": 10.58
     },
     {
@@ -1158,8 +1164,8 @@
        "fum_lost": 2
       }
      },
-     "proj": 16.37,
-     "rank": "RB7",
+     "proj": 16.43,
+     "rank": "RB6",
      "date": "2026-12-13",
      "next_proj": 17.72
     },
@@ -3147,7 +3153,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-14T00:22:25Z",
+  "updated": "2026-12-14T00:37:25Z",
   "players": 3045,
   "unmatched": []
  }
