@@ -4,14 +4,14 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-14T00:52:17Z",
+ "updated": "2026-12-14T01:07:17Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
    "name": "Tai Streetz Lata?",
    "manager": "JeffS",
    "faab": 0,
-   "proj": 162.81,
+   "proj": 162.8,
    "points": 134.48,
    "scores": [
     111.28,
@@ -3153,7 +3153,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-14T00:52:19Z",
+  "updated": "2026-12-14T01:07:19Z",
   "players": 3045,
   "unmatched": []
  }
