@@ -59,3 +59,14 @@ test('pick\'em: a big lead late is close to sure; equal footing is close to even
   const e = P.atsOdds([{ id: 'me', me: true, pts: 100, picks: 200 }, { id: 'x', pts: 100, picks: 200 }], 60, 200, 4000);
   assert.ok(Math.abs(e.rows[0].p - 0.5) < 0.06);
 });
+
+test('bowls: stakes say which side of each game left helps you, and by how much', () => {
+  const games = [bg('1', 15), bg('2', 30)];
+  const picks = [{ user: 'me', slot: 'g1', team: 'A1', pts: 2 }, { user: 'x', slot: 'g1', team: 'B1', pts: 2 }, { user: 'me', slot: 'g2', team: 'A2', pts: 1 }, { user: 'x', slot: 'g2', team: 'A2', pts: 1 }];
+  const o = P.bowlsOdds({ games, members: mem, picks }, K(20), () => 0.5, 4000);
+  const s1 = o.stakes.find((x) => x.id === '1'), s2 = o.stakes.find((x) => x.id === '2');
+  assert.ok(s1.ifA > 0.95 && s1.ifB < 0.05, JSON.stringify(s1));
+  assert.ok(Math.abs(s2.ifA - s2.ifB) < 0.05, 'a game you both picked the same way barely matters: ' + JSON.stringify(s2));
+  const none = P.bowlsOdds({ games, members: mem.map((m) => ({ id: m.id, name: m.name })), picks }, K(20), () => 0.5, 500);
+  assert.deepEqual(none.stakes, [], 'no stakes without an entry of your own');
+});

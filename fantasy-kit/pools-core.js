@@ -592,7 +592,9 @@
      of yours not made yet) is filled in the way most people pick, leaning to the favorite, with the
      numbers not yet played going biggest to the surest games. Playoff games without teams yet are toss-ups.
      Ties go to more right picks, then split (the title game total isn't simulated).
-     { ready, why: "lock" | "few" | "done", rows: [{ id, name, me, p }], left, runs } */
+     For the viewer's entry, stakes: each game left with the viewer's chance in the runs where team a wins and where
+     team b wins, the games worth rooting for.
+     { ready, why: "lock" | "few" | "done", rows: [{ id, name, me, p }], left, runs, stakes: [{ id, a, b, ifA, ifB }] } */
   function bowlsOdds(board, now, prob, runs) {
     now = now == null ? Date.now() : ms(now); runs = runs || 10000;
     var games = bowlGames(board.games, now), n = games.length, members = board.members || [];
@@ -617,6 +619,7 @@
       return { id: m.id, name: m.name, me: !!m.me, base: base, right: right, slots: slots };
     });
     var R = rng(9301 + n * 31 + left.length), wins = E.map(function () { return 0; }), win = [], pts = [], rt = [];
+    var meI = E.findIndex(function (e) { return e.me; }), nA = left.map(function () { return 0; }), cA = nA.slice(), cB = nA.slice();
     for (var s = 0; s < runs; s++) {
       for (var j = 0; j < left.length; j++) win[j] = R() < pa[j] ? "a" : "b";
       var best = -1, bestR = -1, top = [];
@@ -630,8 +633,13 @@
         if (p > best || (p === best && r > bestR)) { best = p; bestR = r; top = [i]; } else if (p === best && r === bestR) top.push(i);
       }
       shareWin(wins, top);
+      if (meI >= 0) {
+        var mine = top.indexOf(meI) >= 0 ? 1 / top.length : 0;
+        for (j = 0; j < left.length; j++) if (win[j] === "a") { nA[j]++; cA[j] += mine; } else cB[j] += mine;
+      }
     }
-    return { ready: true, runs: runs, left: left.length, rows: E.map(function (e, i) { return { id: e.id, name: e.name, me: e.me, p: wins[i] / runs }; }).sort(function (a, b) { return b.p - a.p || String(a.name).localeCompare(String(b.name)); }) };
+    var stakes = meI < 0 ? [] : left.map(function (g, j) { return { id: g.id, a: g.a, b: g.b, ifA: nA[j] ? cA[j] / nA[j] : null, ifB: runs - nA[j] ? cB[j] / (runs - nA[j]) : null }; });
+    return { ready: true, runs: runs, left: left.length, stakes: stakes, rows: E.map(function (e, i) { return { id: e.id, name: e.name, me: e.me, p: wins[i] / runs }; }).sort(function (a, b) { return b.p - a.p || String(a.name).localeCompare(String(b.name)); }) };
   }
 
   /* NFL survivor. Each entry still alive plays out the season on a path of one unused team a week: its pick this week

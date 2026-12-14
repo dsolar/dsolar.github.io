@@ -983,11 +983,35 @@
     const who = nm.length === 1 ? nm[0] : nm.slice(0, -1).join(", ") + " and " + nm[nm.length - 1];
     return `<div class="pl-note pl-bwin"><b>${you && W.length === 1 ? "You won" : who + (W.length === 1 ? " wins" : " share")} ${esc(b.pool.name)}</b><span>${W[0].points} points, ${W[0].right} right.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</span></div>`;
   }
+  /* The race for first: who can still get there (an entry whose max is short of the leader's points can't), and for
+     your entry the games left that move your chance most, with the side to root for. */
+  const bowlOut = (B, r) => { const lead = Math.max(0, ...B.rows.map((x) => x.points)); return !B.done && lead > 0 && r.max < lead; };
+  function bowlRace(b, B, O) {
+    if (!O || !O.ready || B.done) return "";
+    const mine = B.rows.find((r) => r.me), alive = B.rows.filter((r) => !bowlOut(B, r)).length, lead = Math.max(0, ...B.rows.map((x) => x.points));
+    const field = `<p class="ps">${alive === B.rows.length ? "Everyone can still finish first." : `${alive} of ${B.rows.length} entries can still finish first.`} An entry whose max is below the leader's ${lead} points is out.</p>`;
+    if (!mine) return `<div class="card bw-race"><div class="mod-h"><h2>The race</h2></div><div class="bd">${field}</div></div>`;
+    if (bowlOut(B, mine)) return `<div class="card bw-race"><div class="mod-h"><h2>Your race</h2></div><div class="bd"><p><b>First is out of reach.</b> Your max is ${mine.max}, and the leader already has ${lead}.</p>${field}</div></div>`;
+    const now = Date.now(), byId = {}; (b.games || []).forEach((g) => { byId[g.id] = g; });
+    const pick = (g) => (b.picks || []).find((k) => k.user === me(b) && k.slot === "g" + g.id) || {};
+    const rows = (O.stakes || []).map((x) => ({ x, g: byId[x.id], d: x.ifA != null && x.ifB != null ? x.ifA - x.ifB : 0 }))
+      .filter((r) => r.g && r.g.a && r.g.b && !r.g.final && Math.abs(r.d) >= 0.02)
+      .sort((p, q) => Math.abs(q.d) - Math.abs(p.d)).slice(0, 3);
+    const nm = (t) => cfbName(t);
+    const item = ({ x, g, d }) => {
+      const t = d > 0 ? g.a : g.b, hi = d > 0 ? x.ifA : x.ifB, lo = d > 0 ? x.ifB : x.ifA, k = pick(g), live = Date.parse(g.kickoff) <= now;
+      const yours = k.team ? (k.team === t ? ` You have ${nm(t)}${k.pts ? ` for ${k.pts}` : ""}.` : ` You have ${nm(k.team)}${k.pts ? ` for ${k.pts}` : ""}, but with the field's picks ${nm(t)} helps you more.`) : live ? "" : " No pick yet.";
+      return `<li><div class="bw-rc-l"><span class="bw-rc-t">${cfbLogo(t, 22)}<b>Root for ${nm(t)}</b></span><span class="bw-rc-g">${esc(String(g.label || "").replace(/ Presented by .*| Game$/, ""))}, ${live ? "live now" : esc(tipTime(g.kickoff))}.${yours}</span></div><div class="bw-rc-p"><b>${oddsFmt(hi)}</b> if they win,<small>${oddsFmt(lo)} if not</small></div></li>`;
+    };
+    const p = O.by ? O.by[mine.id] || 0 : 0;
+    return `<div class="card bw-race"><div class="mod-h"><h2>Your race</h2><span class="ps">${oddsFmt(p)} to win the pool</span></div><div class="bd">
+      ${rows.length ? `<p class="ps">The games left that move your chance most:</p><ul class="bw-rc">${rows.map(item).join("")}</ul>` : `<p class="ps">No single game left moves your chance much either way.</p>`}${field}</div></div>`;
+  }
   function bowlTable(b) {
     const B = P.bowls(b, Date.now()), tbOpen = b.lock && Date.now() >= Date.parse(b.lock), O = bowlOdds(b);
     return bowlWin(b, B) + bowlDay(b, B) + standTop(B.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Right and wrong picks">W-L</th><th class="r" title="Points still possible">Max</th>${oddsTh(O)}<th class="r pl-hide-s" title="Title game total points guess">TB</th></tr></thead><tbody>
-      ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${B.rows.filter((x) => x.place === r.place).length > 1 ? "T" : ""}${r.place}</td><td class="nm">${who(r)}${r.hidden ? "" : !r.picked ? `<small class="ps"> no picks yet</small>` : r.picked < B.n ? `<small class="ps"> ${r.picked} of ${B.n} picked</small>` : ""}</td>${ptsCell(r.points, B.rows, "points", r.place)}<td class="r num ps">${r.right}-${r.wrong}</td><td class="r num ps">${r.max}</td>${oddsTd(O, r.id)}<td class="r num ps pl-hide-s">${tbOpen || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
-      </tbody></table></div></div><p class="ps">A right pick scores its confidence number. Max is what an entry could still reach. Everyone's pick shows at each game's kickoff.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</p>${oddsHow(O, `Win is each entry's chance to take the pool from here. Every game left is played out ${(O.runs || 0).toLocaleString("en-US")} times, each team winning as often as the college football hub's ratings say, and each run is scored the way the pool scores. Points already won stay won. A pick that's hidden until kickoff, or not made yet, leans to the favorite the way most people's picks do, with the unused numbers going biggest to the surest games. Playoff games without teams yet are toss-ups. A tie on points goes to more right picks, then it's shared.`)}`;
+      ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${B.rows.filter((x) => x.place === r.place).length > 1 ? "T" : ""}${r.place}</td><td class="nm">${who(r)}${r.hidden ? "" : !r.picked ? `<small class="ps"> no picks yet</small>` : r.picked < B.n ? `<small class="ps"> ${r.picked} of ${B.n} picked</small>` : ""}</td>${ptsCell(r.points, B.rows, "points", r.place)}<td class="r num ps">${r.right}-${r.wrong}</td><td class="r num ps">${r.max}</td>${oddsTd(O, r.id, bowlOut(B, r) ? "Out" : null)}<td class="r num ps pl-hide-s">${tbOpen || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
+      </tbody></table></div></div>${bowlRace(b, B, O)}<p class="ps">A right pick scores its confidence number. Max is what an entry could still reach. Everyone's pick shows at each game's kickoff.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</p>${oddsHow(O, `Win is each entry's chance to take the pool from here. Every game left is played out ${(O.runs || 0).toLocaleString("en-US")} times, each team winning as often as the college football hub's ratings say, and each run is scored the way the pool scores. Points already won stay won. A pick that's hidden until kickoff, or not made yet, leans to the favorite the way most people's picks do, with the unused numbers going biggest to the surest games. Playoff games without teams yet are toss-ups. A tie on points goes to more right picks, then it's shared.`)}`;
   }
 
 

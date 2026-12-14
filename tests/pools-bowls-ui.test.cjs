@@ -246,3 +246,32 @@ test("game day: the live card shows the game on now with your pick, and the next
     assert.deepEqual(errs, []);
   } finally { w.close(); }
 });
+
+test("the race: an entry that can't reach the leader reads Out, and your card says who can still finish first", async () => {
+  // Dec 24: games 0-2 went your way (15 points); Mike's numbers 1 to 4 are played, so his max is 11
+  const { w, errs } = await boot(Date.parse("2026-12-24T13:00:00Z"), "standings");
+  try {
+    assert.deepEqual(errs, []);
+    const d = w.document, race = d.querySelector(".bw-race");
+    assert.ok(race, "a race card under the standings");
+    assert.match(race.textContent, /Your race/);
+    assert.match(race.textContent, /1 of 2 entries can still finish first/);
+    const mike = [...d.querySelectorAll(".pl-st tbody tr")].find((r) => /Mike/.test(r.textContent));
+    assert.equal(mike.querySelector(".pl-otd").textContent.trim(), "Out");
+  } finally { w.close(); }
+});
+
+test("the race: a game that decides it says which team to root for, with your chance either way", async () => {
+  // after the first bowl: you lead 6-0, and Mike's hidden numbers (2 to 6) could still pass you
+  const { w, errs } = await boot(Date.parse("2026-12-21T12:00:00Z"), "standings");
+  try {
+    assert.deepEqual(errs, []);
+    const race = w.document.querySelector(".bw-race");
+    assert.ok(race, "a race card");
+    assert.match(race.textContent, /Everyone can still finish first/);
+    const items = [...race.querySelectorAll(".bw-rc li")].map((li) => li.textContent);
+    assert.ok(items.length >= 1 && items.length <= 3, "up to three games: " + items.length);
+    items.forEach((t) => assert.match(t, /Root for [\s\S]+ if they win,[\s\S]+ if not/));
+    assert.match(items[0], /Bowl 1/, "the biggest number left (your 5 on Bowl 1) matters most");
+  } finally { w.close(); }
+});
