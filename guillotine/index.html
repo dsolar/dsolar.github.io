@@ -1148,6 +1148,7 @@ th.line{border-left:1px solid var(--rule)}
 
     $("wrap").hidden = true;
     $("fallen").classList.toggle("all", !!WRAP);
+    $("fallen").setAttribute("aria-label", WRAP ? "This season's fallen, the final first." : "This season's fallen, newest first. Scroll sideways for more.");
     if (WRAP) renderWrap(WRAP, data, league, mgr);
     else {
     $("h1-main").textContent = "Survival odds";
