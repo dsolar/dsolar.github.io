@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-14T01:07:17Z",
+ "updated": "2026-12-14T01:37:19Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.8,
-   "points": 134.48,
+   "points": 135.2,
    "scores": [
     111.28,
     66.9,
@@ -386,7 +386,7 @@
      "name": "Josh Allen",
      "nfl": "BUF",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.72,
      "game": "Sun 8:20 pm",
      "opp": "@ GB",
      "season": {
@@ -1134,7 +1134,7 @@
      "name": "James Cook III",
      "nfl": "BUF",
      "pos": "RB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.3,
      "game": "Sun 8:20 pm",
      "opp": "@ GB",
      "season": {
@@ -1174,7 +1174,7 @@
      "name": "Jordan Love",
      "nfl": "GB",
      "pos": "QB",
-     "yahoo_actual": 0.0,
+     "yahoo_actual": 0.72,
      "game": "Sun 8:20 pm",
      "opp": "vs BUF",
      "season": {
@@ -3153,7 +3153,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-14T01:07:19Z",
+  "updated": "2026-12-14T01:37:22Z",
   "players": 3045,
   "unmatched": []
  }
