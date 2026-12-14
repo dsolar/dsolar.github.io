@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T13:36:09Z",
+ "updated": "2026-12-14T05:44:08Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -338,6 +338,10 @@
     [
      "2026-12-13",
      56
+    ],
+    [
+     "2026-12-14",
+     56
     ]
    ],
    "sg": null,
@@ -594,6 +598,10 @@
     [
      "2026-12-13",
      22
+    ],
+    [
+     "2026-12-14",
+     22
     ]
    ],
    "sg": null,
@@ -632,16 +640,6 @@
    "date": "2027-01-17",
    "venue": "The Capitol Theatre",
    "url": "https://www.ticketmaster.com/joe-russos-almost-dead-port-chester-new-york-01-17-2027/event/1D006556C0B735BF",
-   "src": null,
-   "low": null
-  },
-  "sg-18634493": {
-   "history": [],
-   "sg": 18634493,
-   "title": "LCD Soundsystem",
-   "date": "2026-12-13",
-   "venue": "Knockdown Center",
-   "url": "https://seatgeek.com/lcd-soundsystem-tickets/queens-new-york-knockdown-center-2026-12-13-8-pm/concert/18634493",
    "src": null,
    "low": null
   },
@@ -765,6 +763,10 @@
     ],
     [
      "2026-12-13",
+     44
+    ],
+    [
+     "2026-12-14",
      44
     ]
    ],
@@ -897,6 +899,10 @@
     ],
     [
      "2026-12-13",
+     44
+    ],
+    [
+     "2026-12-14",
      44
     ]
    ],
@@ -1106,6 +1112,10 @@
     [
      "2026-12-13",
      34
+    ],
+    [
+     "2026-12-14",
+     34
     ]
    ],
    "sg": null,
@@ -1250,6 +1260,10 @@
     [
      "2026-12-13",
      28
+    ],
+    [
+     "2026-12-14",
+     28
     ]
    ],
    "sg": null,
@@ -1313,6 +1327,10 @@
     ],
     [
      "2026-12-13",
+     43
+    ],
+    [
+     "2026-12-14",
      43
     ]
    ],
@@ -1432,6 +1450,10 @@
     [
      "2026-12-13",
      44
+    ],
+    [
+     "2026-12-14",
+     44
     ]
    ],
    "sg": null,
@@ -1479,6 +1501,10 @@
     ],
     [
      "2026-12-13",
+     44
+    ],
+    [
+     "2026-12-14",
      44
     ]
    ],
@@ -1600,29 +1626,47 @@
    "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAAgfI",
    "src": null,
    "low": null
+  },
+  "espn-401910208": {
+   "history": [],
+   "sg": 18495305,
+   "title": "Celtics vs Cavaliers",
+   "date": "2026-12-28",
+   "venue": "TD Garden",
+   "url": "https://www.espn.com/nba/game/_/gameId/401910208/cavaliers-celtics",
+   "src": null,
+   "low": null
+  },
+  "sg-19048495": {
+   "history": [],
+   "sg": 19048495,
+   "title": "Guster",
+   "date": "2027-01-20",
+   "venue": "Spruce Peak Performing Arts Center",
+   "url": "https://seatgeek.com/guster-tickets/stowe-vermont-spruce-peak-performing-arts-center-2027-01-20-5-pm/concert/19048495",
+   "src": null,
+   "low": null
   }
  },
  "misses": {
-  "tm-rZ7HnEZ1AfuNZ7": "2026-12-11",
-  "tm-rZ7HnEZ1AfuYF0": "2026-12-11",
-  "tm-rZ7HnEZ1Af83j7": "2026-12-11",
-  "tm-rZ7HnEZ1Af83Qf": "2026-12-11",
-  "tm-rZ7HnEZ1Af83j0": "2026-12-11",
-  "tm-rZ7HnEZ1Af83qf": "2026-12-11",
-  "tm-vvG17Z_2wSVFP-": "2026-12-11",
-  "tm-rZ7HnEZ1AfCa-f": "2026-12-11",
-  "tm-rZ7HnEZ1AfCa0f": "2026-12-11",
-  "tm-vvG17Z_CTNmdDP": "2026-12-11",
-  "tm-vv177Z_KGknM09Yr": "2026-12-11",
-  "tm-k7vGF_KBmAa9o": "2026-12-11",
-  "tm-1AdZZ_KGklJMams": "2026-12-11",
-  "tm-vv177Z_pGklqR-Eh": "2026-12-11",
-  "tm-vv1AvZkfSGkdTcSmB": "2026-12-11",
-  "tm-rZ7HnEZ1A4v9FN": "2026-12-11",
-  "tm-rZ7HnEZ1A4vg-d": "2026-12-11",
-  "tm-rZ7HnEZ1A4eZvd": "2026-12-11",
-  "tm-rZ7HnEZ1Af89G0": "2026-12-11",
-  "tm-rZ7HnEZ1A4e3AK": "2026-12-11"
+  "tm-rZ7HnEZ1AfuNZ7": "2026-12-14",
+  "tm-rZ7HnEZ1AfuYF0": "2026-12-14",
+  "tm-rZ7HnEZ1Af83Qf": "2026-12-14",
+  "tm-rZ7HnEZ1Af83j0": "2026-12-14",
+  "tm-rZ7HnEZ1Af83qf": "2026-12-14",
+  "tm-rZ7HnEZ1AfCa-f": "2026-12-14",
+  "tm-rZ7HnEZ1AfCa0f": "2026-12-14",
+  "tm-vvG17Z_CTNmdDP": "2026-12-14",
+  "tm-vv177Z_KGknM09Yr": "2026-12-14",
+  "tm-k7vGF_KBmAa9o": "2026-12-14",
+  "tm-1AdZZ_KGklJMams": "2026-12-14",
+  "tm-vv177Z_pGklqR-Eh": "2026-12-14",
+  "tm-vv1AvZkfSGkdTcSmB": "2026-12-14",
+  "tm-rZ7HnEZ1A4v9FN": "2026-12-14",
+  "tm-rZ7HnEZ1A4vg-d": "2026-12-14",
+  "tm-rZ7HnEZ1A4eZvd": "2026-12-14",
+  "tm-rZ7HnEZ1Af89G0": "2026-12-14",
+  "tm-rZ7HnEZ1A4e3AK": "2026-12-14"
  },
  "drops": []
 }
