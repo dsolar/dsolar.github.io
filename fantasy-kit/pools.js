@@ -762,8 +762,33 @@
       </tbody></table></div>
       <div class="bd"><p class="ps">${rows.length > 14 ? `<button type="button" class="btn sm ghost" data-planall>${st.planAll ? "Show fewer teams" : `Show all ${rows.length} teams`}</button> ` : ""}Outlined: the best path, one team a week and each team once. Posted point spreads where there are any, the NFL hub's team ratings after that. Used teams aren't listed.</p></div></section>`;
   }
+  // NFL survivor: each entry still alive on a path of unused teams to week 18 (pools-core survOdds)
+  function nflOdds(b, S) {
+    const now = Date.now();
+    if (S.winners) return null;
+    if ((b.members || []).length < 2) return { wait: "A Win column with each entry's chance to outlast the pool shows up here once someone else joins." };
+    if (!S.weeks.length || now < S.weeks[0].first) return { wait: "A Win column with each entry's chance to outlast the pool shows up here once the first week kicks off." };
+    if (!st.planData) { loadPlan().then((x) => { st.planData = x || { none: true }; if (x) render(); }); return null; }
+    if (st.planData.none) return null;
+    const cur = (S.weeks.find((w) => !w.done) || { week: Math.max(...S.weeks.map((w) => w.week)) + 1 }).week;
+    if (cur > 18) return null;
+    const key = "nfl|" + cur + "|" + (b.picks || []).map((k) => k.user + k.slot + k.team).join() + "|" + (b.games || []).map((g) => (g.final ? g.hp + "-" + g.ap : "")).join();
+    return oddsMemo(key, () => {
+      const by = {}; (b.picks || []).forEach((k) => { if (k.team) (by[k.user] = by[k.user] || {})[k.slot] = k.team; });
+      const plan = (from, used) => (from > 18 ? [] : P.survPlan({ games: st.planData.games, ratings: st.planData.ratings, from, to: 18, used }).path.map((x) => ({ week: x.week, team: x.team })));
+      const entries = S.rows.filter((r) => r.alive).map((r) => {
+        const mine = by[r.id] || {}, used = Object.keys(mine).filter((s) => +s.slice(1) < cur).map((s) => toHub(mine[s])), c = r.cells[cur] || {};
+        if (c.team && c.win) return { id: r.id, name: r.name, me: r.me, path: plan(cur + 1, used.concat(toHub(c.team))) };
+        if (c.team) return { id: r.id, name: r.name, me: r.me, path: [{ week: cur, team: toHub(c.team) }].concat(plan(cur + 1, used.concat(toHub(c.team)))) };
+        return { id: r.id, name: r.name, me: r.me, path: plan(cur, used) };
+      });
+      const o = P.survOdds({ games: st.planData.games, ratings: st.planData.ratings, entries });
+      o.ready = true;
+      return o;
+    });
+  }
   function nflTable(b) {
-    const S = P.nfl(b, Date.now());
+    const S = P.nfl(b, Date.now()), O = nflOdds(b, S);
     const cell = (c) => {
       if (!c) return `<td class="pl-c"></td>`;
       if (c.miss) return `<td class="pl-c loss" title="No pick">&ndash;</td>`;
@@ -771,9 +796,9 @@
       if (c.none) return `<td class="pl-c"></td>`;
       return `<td class="pl-c ${c.win ? "win" : c.loss ? "loss" : ""}" title="${nflName(c.team)}${c.tie ? " (tie)" : ""}">${nflLogo(c.team, 20)}<span>${esc(c.team)}</span></td>`;
     };
-    return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th>Entry</th><th>Status</th><th class="r" title="Winning picks">W</th>${S.weeks.map((w) => `<th class="pl-c" title="${weekDates(w)}">W${w.week}</th>`).join("")}</tr></thead><tbody>
-      ${S.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="nm">${who(r)}</td><td>${r.winner ? `<span class="tag win">${S.winners.length > 1 ? "Split" : "Winner"}</span>` : r.alive ? `<span class="tag">Alive</span>` : `<span class="tag loss">Out week ${r.out}</span>`}</td><td class="r num ps">${r.wins || ""}</td>${S.weeks.map((w) => cell(r.cells[w.week])).join("")}</tr>`).join("")}
-      </tbody></table></div></div><p class="ps">${S.rows.filter((r) => r.alive).length} of ${S.rows.length} still alive. A dot is a pick that shows at kickoff.</p>`;
+    return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th>Entry</th><th>Status</th><th class="r" title="Winning picks">W</th>${oddsTh(O)}${S.weeks.map((w) => `<th class="pl-c" title="${weekDates(w)}">W${w.week}</th>`).join("")}</tr></thead><tbody>
+      ${S.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="nm">${who(r)}</td><td>${r.winner ? `<span class="tag win">${S.winners.length > 1 ? "Split" : "Winner"}</span>` : r.alive ? `<span class="tag">Alive</span>` : `<span class="tag loss">Out week ${r.out}</span>`}</td><td class="r num ps">${r.wins || ""}</td>${oddsTd(O, r.id, r.alive ? "" : "Out")}${S.weeks.map((w) => cell(r.cells[w.week])).join("")}</tr>`).join("")}
+      </tbody></table></div></div><p class="ps">${S.rows.filter((r) => r.alive).length} of ${S.rows.length} still alive. A dot is a pick that shows at kickoff.</p>${oddsHow(O, `Win is each entry\'s chance to outlast the pool from here. Every entry still alive plays out the season ${(O && O.runs || 0).toLocaleString("en-US")} times on its own path: this week\'s pick once it shows, then the best run of teams it hasn\'t used, worked out the way Plan ahead does. Each game is decided by the posted spread, or the NFL hub\'s team ratings where there isn\'t one, and entries on the same team win or lose together. Last one standing wins. Going out the same week, or making it through week 18, splits it.`)}`;
   }
 
   // ---------- bowl pick'em ----------

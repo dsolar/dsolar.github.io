@@ -445,6 +445,11 @@
       var teams = (h.teams || []).map(function (t) { var x = {}; keep.forEach(function (k) { if (t[k] != null) x[k] = t[k]; }); return x; });
       return new Response(JSON.stringify({ season: data ? data.season : null, teams: teams, games: [] }), { headers: { "content-type": "application/json" } });
     });
+    // NFL survivor's Plan ahead and Win chances read the NFL hub's season: in practice, last season as of the practice clock
+    if (kind === "nfl" && /\/nfl\/data\/games\.json/.test(url)) return games().then(function (d) {
+      var t = now(), rows = pkGames(d.reg, t).map(function (g) { return ["REG", g.week, String(g.kickoff).slice(0, 10), g.away, g.home, g.final ? g.ap : null, g.final ? g.hp : null, g.line == null ? null : -Number(g.line), 0, 0, ""]; });
+      return new Response(JSON.stringify({ season: d.season, games: rows }), { headers: { "content-type": "application/json" } });
+    });
     return RealFetch(u, o);
   };
   function rpc(fn, a) {
