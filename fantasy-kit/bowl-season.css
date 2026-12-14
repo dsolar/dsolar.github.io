@@ -1,7 +1,10 @@
 /* Bowl season (/pools/bowl-season/): the games with both lines and your pick, your pool, the playoff bracket */
 .bs .pl-sub a{color:#fff;text-decoration:underline;text-underline-offset:3px}
-.bs-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"main side" "br br";gap:18px 22px;margin-top:18px;align-items:start}
-.bs-main{grid-area:main;min-width:0}.bs-side{grid-area:side;position:sticky;top:calc(var(--pl-top,64px) + 12px)}.bs-brw{grid-area:br;min-width:0}
+.bs-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto 1fr;grid-template-areas:"main side" "main br";gap:18px 22px;margin-top:18px;align-items:start}
+.bs-main{grid-area:main;min-width:0}.bs-side{grid-area:side;min-width:0}.bs-brw{grid-area:br;min-width:0}
+.bs-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bs-jump{display:none;font-size:13.5px;font-weight:600;color:var(--info)}
+.bs-tbd{color:var(--muted);font-weight:500;font-style:italic}
 .bs-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:3px;gap:2px;margin-bottom:4px}
 .bs-seg button{border:0;background:none;font:600 13.5px var(--f);color:var(--muted);padding:6px 13px;border-radius:999px;cursor:pointer}
 .bs-seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
@@ -36,7 +39,7 @@
 .bs-you select{font:600 13px var(--f);max-width:130px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);padding:4px}
 .bs-st td,.bs-st th{padding:5px 8px}.bs-st tr.me td{background:var(--brand-soft);font-weight:700}
 .bs-br .bd>p.ps{margin:0 0 12px}
-.bs-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.bs-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .bs-col h4{margin:0 0 8px;font:800 12px var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .bs-col .bs-m{border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);padding:6px 8px;margin-bottom:10px}
 .bs-m>p.ps{margin:0 0 4px;font-size:11.5px}
@@ -49,9 +52,9 @@
 .bs-bt.pk{box-shadow:inset 0 0 0 2px var(--brand)}
 .bs-odds{font-size:12px;color:var(--muted);margin:4px 0 0}
 @media (max-width:900px){
-  .bs-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "main" "br"}
-  .bs-side{position:static}
-  .bs-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bs-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"side" "main" "br"}
+  .bs-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .bs-jump{display:inline}
 }
 @media (max-width:560px){
   .bs-cols{grid-template-columns:minmax(0,1fr)}

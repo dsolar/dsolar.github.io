@@ -90,6 +90,7 @@
   function gameRow(g, b) {
     const h = team(g.home), a = team(g.away), l = hubLine(g), m = g.market, res = result(g, b);
     const side = (t, home) => {
+      if (tbd(t.id)) return `<div class="bs-tm"><span class="bs-nm bs-tbd">${/Quarterfinal/i.test(g.note || "") ? "First-round winner" : /Semifinal/i.test(g.note || "") ? "Quarterfinal winner" : "To be set"}</span></div>`;
       const won = res && res.final && res.w === String(t.id), lost = res && res.final && !won;
       const sc = res && res.hs != null ? `<b class="bs-sc">${home ? res.hs : res.as}</b>` : "";
       return `<div class="bs-tm${won ? " won" : lost ? " lost" : ""}">${logo(t)}<span class="bs-nm">${rank(t) ? `<small class="rk">${rank(t)}</small> ` : ""}${esc(t.short)}${rec(t) ? ` <small>${esc(rec(t))}</small>` : ""}</span>${sc}</div>`;
@@ -99,7 +100,7 @@
     if (l) {
       const fav = l.prob >= 0.5 ? h : a;
       facts.push(`<span><i>Hub</i> ${favText(l.spread, g)}, ${ab(fav)} ${pct(Math.max(l.prob, 1 - l.prob))}</span>`);
-      if (m && m.spread != null && g.state === "pre" && Math.abs(l.spread - m.spread) >= 3) facts.push(`<span class="bs-edge">The hub has ${ab(team(l.spread > m.spread ? g.home : g.away))} ${half(l.spread - m.spread)} points better than the book does</span>`);
+      if (m && m.spread != null && g.state === "pre" && Math.abs(l.spread - m.spread) >= 4) facts.push(`<span class="bs-edge">The hub has ${ab(team(l.spread > m.spread ? g.home : g.away))} ${half(l.spread - m.spread)} points better than the book does</span>`);
     }
     const when = res && res.live ? `<b class="bs-live">Live</b>` : res && res.final ? "Final" : clock(g.at);
     const prev = !tbd(g.home) && !tbd(g.away) ? `<a href="/cfb/#/matchup?a=${esc(g.away)}&b=${esc(g.home)}&site=${g.neutral ? "n" : "b"}">Preview</a>` : "";
@@ -159,7 +160,7 @@
     const fav = Object.keys(O.ch).sort((x, y) => O.ch[y] - O.ch[x]).slice(0, 4);
     const ch = `<div class="bs-m"><p class="ps">${dayHead(TO)}</p>${br.ch.a ? tm(br.ch.a, O.ch[br.ch.a], "ch") : tm(null, null, "ch", "Semifinal winner")}${br.ch.b ? tm(br.ch.b, O.ch[br.ch.b], "ch") : tm(null, null, "ch", "Semifinal winner")}</div><p class="bs-odds"><b>Title chances</b> ${fav.map((t) => esc(team(t).short) + " " + pct(O.ch[t])).join(" · ")}</p>`;
     const cr = cb ? P.cfpo(cb, Date.now()).rows.find((r) => r.me) : null;
-    return `<section class="card bs-br" aria-label="Playoff bracket"><div class="mod-h"><h2>Playoff bracket</h2><span class="grow"></span>${cp ? `<a class="btn sm ghost" href="/pools/cfp-bracket/?p=${encodeURIComponent(cp.id)}">${esc(cp.name)}</a>` : `<a class="btn sm ghost" href="/cfb/#/playoff">Playoff odds</a>`}</div>
+    return `<section class="card bs-br" id="bracket" aria-label="Playoff bracket"><div class="mod-h"><h2>Playoff bracket</h2><span class="grow"></span>${cp ? `<a class="btn sm ghost" href="/pools/cfp-bracket/?p=${encodeURIComponent(cp.id)}">${esc(cp.name)}</a>` : `<a class="btn sm ghost" href="/cfb/#/playoff">Playoff odds</a>`}</div>
       <div class="bd"><p class="ps">Each team's chance to win that game, played out with the hub's ratings.${cb ? ` Your bracket's picks are outlined${cr ? `; you're ${P.ord(cr.place)} in ${esc(cp.name)} with ${cr.points} points` : ""}.` : ""}</p>
       <div class="bs-cols">${col("First round", r1)}${col("Quarterfinals", qf)}${col("Semifinals", sf)}${col("Title game", [ch])}</div></div></section>`;
   }
@@ -190,7 +191,7 @@
       <section class="pl-band"><div class="pl-band-in"><p class="pl-kick">Pools · NCAAF</p><h1 class="disp">Bowl season</h1><p class="pl-sub">Every bowl and playoff game from Dec 15 to Jan 25, with the book's line and the <a href="/cfb/">NCAAF hub</a>'s next to your pool picks.</p></div></section>
       ${st.msg ? `<div class="pl-note">${esc(st.msg)}</div>` : ""}
       <div class="bs-grid"><div class="bs-side">${poolsCard()}</div>
-      <div class="bs-main"><div class="bs-seg" role="group" aria-label="Which games">${seg}</div>
+      <div class="bs-main"><div class="bs-top"><div class="bs-seg" role="group" aria-label="Which games">${seg}</div><a class="bs-jump" href="#bracket">Playoff bracket</a></div>
         ${days.length ? days.map((d) => `<h3 class="bs-day">${dayHead(d.day)}${d.day === today ? " <small>Today</small>" : ""}</h3>${d.g.map((g) => gameRow(g, b)).join("")}`).join("") : `<div class="pl-note">${st.tab === "done" ? "No bowl games are final yet. The first one kicks off Dec 15." : "That's the season."}</div>`}
         <p class="ps">Lines and scores from ESPN through the <a href="/cfb/">NCAAF hub</a>${upd ? `, updated ${esc(upd)}` : ""}. The hub's line is its own projection from its power ratings; its win chance is for the favorite.</p></div>
       <div class="bs-brw">${bracket()}</div></div></div>`;
