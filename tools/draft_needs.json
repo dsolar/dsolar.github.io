@@ -1,6 +1,6 @@
 {
- "_about": "NFL team needs for the mock draft's bots, most pressing first, from NFL.com's weekly draft order with biggest needs (entering Week 13 of 2026; all 32 teams listed, including CHI, GB, IND, JAX and LAR, who have no 2027 first): https://www.nfl.com/news/2027-nfl-draft-order-biggest-needs-for-every-team. Positions use the board's labels (DT is DL).",
- "asof": "2026-12-01",
+ "_about": "NFL team needs for the mock draft's bots, most pressing first, from NFL.com's weekly draft order with biggest needs (entering Week 14 of 2026; all 32 teams listed, including CHI, GB, IND, JAX and LAR, who have no 2027 first): https://www.nfl.com/news/2027-nfl-draft-order-biggest-needs-for-every-team. Positions use the board's labels (DT is DL).",
+ "asof": "2026-12-08",
  "nfl": {
   "LAC": [
    "WR",
@@ -25,8 +25,8 @@
   ],
   "WAS": [
    "WR",
-   "CB",
    "EDGE",
+   "CB",
    "DL",
    "IOL"
   ],
@@ -40,9 +40,9 @@
   "NYJ": [
    "QB",
    "DL",
-   "CB",
    "IOL",
-   "LB"
+   "LB",
+   "WR"
   ],
   "HOU": [
    "OT",
@@ -116,9 +116,9 @@
   ],
   "SEA": [
    "EDGE",
+   "IOL",
    "WR",
    "CB",
-   "IOL",
    "OT"
   ],
   "NE": [
@@ -157,10 +157,10 @@
    "IOL"
   ],
   "JAX": [
-   "S",
    "RB",
    "DL",
    "IOL",
+   "S",
    "LB"
   ],
   "PIT": [

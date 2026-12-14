@@ -1,5 +1,5 @@
 {
- "_about": "How each traded 2027 NBA first-rounder lands once the lottery sets the order, from RealGM's detailed pick list (read Nov 3, 2026). Applied in this order by the mock draft. to: the pick goes to `to` unless it lands in `keep`, then the original team keeps it. split: a range decides the receiver. swap: `holder` takes the better of its pick and `with`'s. favorable: the picks in `picks`, best first, go to `to` in order; a pick in its `bar` range stays home and its team drops out of `to`; if the last one lands in `lastKeep`, it goes to `fallback`. okc: Oklahoma City swaps the worse of its pick and Denver's for the Clippers' if that's better, then the Clippers swap whatever they hold for Toronto's if that's better. Second-round picks keep the owner Tankathon shows today.",
+ "_about": "How each traded 2027 NBA first-rounder lands once the lottery sets the order, from RealGM's detailed pick list (read Nov 3, 2026). Applied in this order by the mock draft. to: the pick goes to `to` unless it lands in `keep`, then the original team keeps it. split: a range decides the receiver. swap: `holder` takes the better of its pick and `with`'s. favorable: the picks in `picks`, best first, go to `to` in order; a pick in its `bar` range stays home and its team drops out of `to`; if the last one lands in `lastKeep`, it goes to `fallback`. okc: Oklahoma City swaps the worse of its pick and Denver's for the Clippers' if that's better, then the Clippers swap whatever they hold for Toronto's if that's better. Second-round picks keep the owner Tankathon shows today. Dec 14, 2026: the Knicks' first moved from Brooklyn to New Orleans, top-16 protected, in the Trey Murphy III trade (NBA.com and ESPN reports).",
  "nba": {
   "year": 2027,
   "source": "https://basketball.realgm.com/nba/draft/future_drafts/detailed",
@@ -11,10 +11,21 @@
     "note": "Unprotected"
    },
    {
-    "type": "to",
+    "type": "split",
     "orig": "NYK",
-    "to": "BKN",
-    "note": "Unprotected"
+    "ranges": [
+     [
+      1,
+      16,
+      "BKN"
+     ],
+     [
+      17,
+      30,
+      "NOP"
+     ]
+    ],
+    "note": "Brooklyn sent it to New Orleans top-16 protected (Trey Murphy III trade, Dec 11, 2026): picks 1-16 stay with Brooklyn, 17-30 to New Orleans"
    },
    {
     "type": "to",
