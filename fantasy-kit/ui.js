@@ -514,8 +514,13 @@
   }
   function gamesOf(sport, p, line) {
     const P = sport.statView === "prev" ? { l: (p && p.l0) || {} } : p, ln = sport.statView === "prev" ? line : lineOf(sport, p, line);
+    // a projection isn't a sample (college basketball's next-game projection carries gp 0): no games count to be short of
+    const L = sport.data && sport.data.lines && sport.data.lines[ln];
+    if (L && L.proj) return null;
     return P.l && P.l[ln] ? S.stat(sport, P, ln, "gp") : null;
   }
+  // a line with no games count at all (a per-game projection) isn't a small sample: there's nothing to be short of
+  const fewGames = (g, floor) => g != null && g < floor;
   function gamesFloor(sport, line, pool) {
     const store = (gamesFloor.pools ||= new WeakMap());
     if (!store.has(pool)) store.set(pool, {});
@@ -643,6 +648,9 @@
     return out.length ? out.join(" ") : `<span class="ps">-</span>`;
   }
   function poolColumns(sport, opts = {}) {
+    // the stats-or-projections choice is read before any column is: a table sorted ahead of its view switch (Rankings
+    // sorts, then draws the switch) would otherwise sort on this season while it shows last season or the projection
+    if (!sport.statView && (hasProj(sport) || hasPrev(sport) || hasWeek(sport))) initView(sport);
     const pts = isPoints(sport, opts.scoring);
     const cols = [
       // a prospect with no big-league value shows his place on the prospect board (P12) and sorts after everyone
@@ -695,7 +703,7 @@
       if (opts.players && emptyCol(sport, c, opts.players)) continue;
       // opts.players: the table's pool, for the least volume a rate stat needs to rank (a table without it ranks every rate)
       const small = (p) => !!opts.players && (c.ratio ? (rateVol(sport, p, c) || 0) < rateFloor(sport, c, opts.players)
-        : PER_GAME.test(c.line || "") && c.col !== "gp" && !c.fpts && !c.fpg ? (gamesOf(sport, p, c.line) || 0) < gamesFloor(sport, c.line, opts.players) : false);
+        : PER_GAME.test(c.line || "") && c.col !== "gp" && !c.fpts && !c.fpg ? fewGames(gamesOf(sport, p, c.line), gamesFloor(sport, c.line, opts.players)) : false);
       // the draft room on a phone: games played gives way to the numbers you pick on
       const gpCol = c.col === "gp" || (c.col === "g" && !c.title);
       cols.push({ k: "s" + i, gp: gpCol, fpg: !!c.fpg, label: c.label, title: c.title || STAT_TITLE[c.label] || "", cls: "r num st", hide: opts.compact && gpCol ? "s" : c.hide, asc: !!c.low, sort: (p) => (small(p) ? null : statCell(sport, p, c)),
