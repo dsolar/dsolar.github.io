@@ -601,6 +601,9 @@
     var left = games.filter(function (g) { return !(g.final && g.w); });
     if (!left.length) return { ready: false, why: "done" };
     var pa = left.map(function (g) { var p = g.a && g.b ? prob(g) : null; return p == null || isNaN(p) ? 0.5 : Math.min(0.995, Math.max(0.005, p)); });
+    // a pick that isn't showing yet leans to the favorite, as most people's do: a plain coin weighted by the line
+    // would make everyone else look weaker than the viewer, whose own picks are known
+    var pk = pa.map(function (p) { return p * p / (p * p + (1 - p) * (1 - p)); });
     var by = {};
     (board.picks || []).forEach(function (k) { (by[k.user] = by[k.user] || {})[k.slot] = k; });
     var order = left.map(function (g, j) { return j; }).sort(function (x, y) { return Math.abs(pa[y] - 0.5) - Math.abs(pa[x] - 0.5); });
@@ -620,7 +623,7 @@
       for (var i = 0; i < E.length; i++) {
         var e = E[i], p = e.base, r = e.right;
         for (j = 0; j < left.length; j++) {
-          var sl = e.slots[j], side = sl.side || (R() < pa[j] ? "a" : "b");
+          var sl = e.slots[j], side = sl.side || (R() < pk[j] ? "a" : "b");
           if (side === win[j]) { p += sl.pts; r++; }
         }
         pts[i] = p; rt[i] = r;
