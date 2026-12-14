@@ -557,6 +557,30 @@ dialog.team::backdrop{background:rgba(6,12,24,.6)}
 .fcard .haiku{font-size:1.02rem;line-height:1.45}
 .fcard .facts{font-size:.76rem;gap:.25rem .7rem;border-top:1px solid var(--rule);padding-top:.6rem}
 .wall-nav{display:none}
+/* Season wrap: the champion, the money story and the countdown; the fallen wall turns into a full gallery */
+.season-wrap{padding-top:1.6rem}
+.wrap-champ{display:grid;gap:.5rem;border-left:4px solid var(--gold,#B8892A);padding:.2rem 0 .2rem 1rem;margin-bottom:1.4rem}
+.wrap-champ h3{margin:0;font:700 clamp(1.6rem,5vw,2.4rem)/1.1 var(--f-display)}
+.wrap-champ h3 small{display:block;margin-top:.3rem;font:600 .9rem var(--f-body);color:var(--muted)}
+.wrap-champ p{margin:0;max-width:40rem}
+.wrap-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;margin:.6rem 0 0;padding:0}
+.wrap-facts div{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:.55rem .7rem}
+.wrap-facts dt{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.wrap-facts dd{margin:.15rem 0 0;font-weight:700;font-variant-numeric:tabular-nums}
+.wrap-facts dd small{display:block;font-weight:500;font-size:.75rem;color:var(--muted)}
+.wrap-champ blockquote{margin:.4rem 0 0;font:italic 500 1.05rem/1.5 var(--f-display)}
+.wrap-champ cite{display:block;margin-top:.3rem;font:normal 500 .72rem/1.3 var(--f-body);color:var(--muted)}
+.wrap-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1rem}
+@media (max-width:640px){.wrap-grid{grid-template-columns:1fr}}
+.wrap-box{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:.9rem 1rem}
+.wrap-box h3{margin:0 0 .5rem;font:700 1.05rem/1.2 var(--f-display)}
+.wrap-money{margin:0;padding-left:1.1rem;display:grid;gap:.4rem;font-size:.92rem}
+.wrap-more{margin:.7rem 0 0;font-size:.85rem}
+.wrap-days{margin:0;font:700 2.6rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.wrap-days small{font:600 .85rem var(--f-body);color:var(--muted);margin-left:.35rem}
+.wrap-next p:last-child{margin:.5rem 0 0;font-size:.9rem;color:var(--muted)}
+.wall.all{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));overflow:visible;margin:0;padding:0 0 1rem;scroll-snap-type:none}
+.wall.all + .wall-nav{display:none!important}
 @media (hover:hover) and (min-width:44rem){
   .wall-nav{display:flex;gap:.4rem;position:absolute;right:0;top:-3.4rem}
   .wall-btn{all:unset;cursor:pointer;width:2.1rem;height:2.1rem;display:grid;place-items:center;border:1px solid var(--rule);border-radius:50%;color:var(--ink);font-size:1rem}
@@ -650,6 +674,7 @@ th.line{border-left:1px solid var(--rule)}
 </nav>
 
 <nav class="jump" id="jump" aria-label="On this page"><div class="jump-in">
+  <a href="#wrap" data-sec="wrap">Champion</a>
   <a href="#mnf" data-sec="mnf">Monday</a>
   <a href="#week" data-sec="week">Odds</a>
   <a href="#ahead" data-sec="ahead">Road ahead</a>
@@ -663,7 +688,7 @@ th.line{border-left:1px solid var(--rule)}
     <div class="hero-top">
       <div class="hero-text">
         <p class="eyebrow" id="league">Guillotine league</p>
-        <h1><span id="h1-week" class="wk">This week</span>Survival odds</h1>
+        <h1><span id="h1-week" class="wk">This week</span><span id="h1-main">Survival odds</span></h1>
         <p class="lede" id="lede">Running the numbers…</p>
       </div>
       <figure class="gallows-fig thud">
@@ -694,6 +719,16 @@ th.line{border-left:1px solid var(--rule)}
     <p class="updated" id="updated"></p>
     <p class="updated" id="score-status" role="status">Loading league snapshot…</p>
   </header>
+
+  <!-- Season wrap: shows on its own once the final is decided (last team standing, or both finalists' games over). Until then the live odds page runs as usual. -->
+  <section id="wrap" class="season-wrap" aria-labelledby="wrap-title" hidden>
+    <div class="section-head"><p class="eyebrow" id="wrap-eyebrow">Season over</p><h2 id="wrap-title">The champion</h2></div>
+    <div class="wrap-champ" id="wrap-champ"></div>
+    <div class="wrap-grid">
+      <div class="wrap-box"><h3>The money story</h3><ul class="wrap-money" id="wrap-money"></ul><p class="wrap-more"><a href="#money">Every wallet and bid &darr;</a></p></div>
+      <div class="wrap-box wrap-next"><h3 id="wrap-next-title">Next season</h3><p class="wrap-days" id="wrap-days"></p><p id="wrap-next"></p></div>
+    </div>
+  </section>
 
   <p class="notice" id="sample" hidden>These are sample numbers from the Week 6 notes, so the page has something to show.</p>
 
@@ -963,6 +998,113 @@ th.line{border-left:1px solid var(--rule)}
       (manager ? '<span class="mgr-in">' + esc(manager) + "</span>" : "") + "</button>";
   }
 
+  // Has the season been decided? Yes once one team is left, or in the final week once both finalists'
+  // starters are all final. A champion typed into league.json (champions[season]) supplies the score and tribute.
+  var KICKOFF_NEXT = "2027-09-09";   // NFL Week 1, from the pools calendar; league.json next_draft.date wins when set
+  function seasonDecided(data, league) {
+    var teams = data.teams || [], alive = teams.filter(function (t) { return !t.out; });
+    var finalWeek = (data.total_teams || teams.length) - 1;
+    var hand = ((league && league.champions) || {})[String(data.season)];
+    var byName = function (n) { return teams.filter(function (t) { return t.name === n; })[0] || null; };
+    var champ = null, runner = null, week = finalWeek, cs = null, rs = null;
+    var scoreOf = function (t, w) { return t && t.scores && typeof t.scores[w - 1] === "number" ? t.scores[w - 1] : null; };
+    if (alive.length === 1) {
+      champ = alive[0];
+      runner = teams.filter(function (t) { return t.out; }).sort(function (a, b) { return b.out - a.out; })[0] || null;
+      week = runner ? runner.out : data.week;
+      cs = scoreOf(champ, week); if (cs === null && data.week === week && typeof champ.points === "number") cs = champ.points;
+      var cut = (((league && league.cut_history) || {})[String(data.season)] || []).filter(function (h) { return h.week === week; })[0];
+      rs = cut && typeof cut.score === "number" ? cut.score : scoreOf(runner, week);
+    } else if (alive.length === 2 && data.week >= finalWeek) {
+      var over = alive.every(function (t) { var s = startersOf(t); return s.length && s.every(function (p) { return p.final || p.empty; }); });
+      if (over && alive[0].points !== alive[1].points) {
+        var two2 = alive.slice().sort(function (a, b) { return b.points - a.points; });
+        champ = two2[0]; runner = two2[1]; week = data.week; cs = champ.points; rs = runner.points;
+      }
+    }
+    if (!champ && hand) { champ = byName(hand.team); runner = hand.final ? byName(hand.final.opp) : null; }
+    if (!champ) return null;
+    if (hand && hand.team === champ.name && hand.final) { week = hand.final.week; cs = hand.final.score; rs = hand.final.opp_score; }
+    return { champ: champ, runner: runner, week: week, cs: cs, rs: rs, tribute: hand && hand.team === champ.name ? hand.tribute : null };
+  }
+
+  function renderWrap(W, data, league, mgr) {
+    var c = W.champ, yr = data.season, teams = data.teams || [];
+    var named = function (t) { var m = mgr(t.name); return "<b>" + esc(t.name) + "</b>" + (m ? " (" + esc(m) + ")" : ""); };
+    var money$ = function (n) { return "$" + Number(n).toLocaleString("en-US"); };
+    document.title = (data.league || "Guillotine") + " " + yr + ": the champion | David Solar";
+    $("h1-week").textContent = yr + " season";
+    $("h1-main").textContent = "Last team standing";
+    $("lede").innerHTML = named(c) + " won the " + esc(data.league || "guillotine") + " league" +
+      (W.runner && W.cs !== null && W.rs !== null ? ", " + two(W.cs) + " to " + two(W.rs) + " over " + named(W.runner) + " in the Week " + W.week + " final." : ".");
+    $("wrap-eyebrow").textContent = "Season over";
+    $("wrap-title").textContent = "The " + yr + " champion";
+
+    // The champion's season, from the weekly scores and the cut line each week
+    var sc = (c.scores || []).slice(0, W.week);
+    if (W.cs !== null) sc[W.week - 1] = W.cs;
+    var nums = sc.filter(function (x) { return typeof x === "number"; });
+    var total = nums.reduce(function (a, b) { return a + b; }, 0);
+    var best = nums.length ? Math.max.apply(null, nums) : null, bestW = best === null ? null : sc.indexOf(best) + 1;
+    var tops = 0;
+    for (var w = 1; w <= W.week; w++) {
+      var hi = -Infinity;
+      teams.forEach(function (t) { var v = t.scores && t.scores[w - 1]; if (w === W.week && (t === c || t === W.runner)) v = t === c ? W.cs : W.rs; if (typeof v === "number" && (!t.out || t.out >= w)) hi = Math.max(hi, v); });
+      if (typeof sc[w - 1] === "number" && sc[w - 1] >= hi) tops++;
+    }
+    var cuts = (((league && league.cut_history) || {})[String(yr)] || []), close = null;
+    cuts.forEach(function (h) {
+      if (h.week >= W.week || typeof h.score !== "number" || typeof sc[h.week - 1] !== "number" || h.team === c.name) return;
+      var gap = sc[h.week - 1] - h.score;
+      if (!close || gap < close.gap) close = { gap: gap, w: h.week, team: h.team };
+    });
+    var facts = [];
+    if (nums.length) facts.push(["Season points", two(total), nums.length + " weeks"]);
+    if (best !== null) facts.push(["Best week", two(best), "Week " + bestW]);
+    if (tops) facts.push(["Top score", tops + (tops === 1 ? " week" : " weeks"), "of " + W.week]);
+    if (close) facts.push(["Closest call", two(close.gap) + " clear", "Week " + close.w + ", when " + (mgr(close.team) || close.team) + " went"]);
+    if (typeof c.faab === "number") facts.push(["Money spent", money$(BUDGET - c.faab), money$(c.faab) + " left"]);
+    $("wrap-champ").innerHTML = "<h3>" + esc(c.name) + (mgr(c.name) ? "<small>" + esc(mgr(c.name)) + "</small>" : "") + "</h3>" +
+      (W.runner && W.cs !== null && W.rs !== null ? "<p>Beat " + named(W.runner) + " " + two(W.cs) + " to " + two(W.rs) + " in the final, by " + two(W.cs - W.rs) + ".</p>" : "") +
+      (facts.length ? '<dl class="wrap-facts">' + facts.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + esc(f[1]) + "<small>" + esc(f[2]) + "</small></dd></div>"; }).join("") + "</dl>" : "") +
+      (W.tribute && W.tribute.lines ? "<blockquote>" + esc(W.tribute.lines.join(" ")) + "<cite>" + esc(W.tribute.by) + ", in the champion tribute</cite></blockquote>" : "");
+
+    // The money story: what was spent, what the champion did with it, the richest estate and the biggest bid
+    var weeks = HIST.weeks || {}, buys = [], estates = [];
+    Object.keys(weeks).forEach(function (k) {
+      var e = weeks[k], est = e.estate, tot = 0;
+      if (!est || !e.cut_team) return;
+      (est.players || []).forEach(function (p) {
+        if (!p.claimed_by || typeof p.bid !== "number") return;
+        buys.push({ n: p.n, bid: p.bid, team: p.claimed_by, w: +k, from: e.cut_team }); tot += p.bid;
+      });
+      estates.push({ w: +k, team: e.cut_team, total: tot });
+    });
+    var who = function (n) { return esc(mgr(n) || n); };
+    var spent = teams.reduce(function (n, t) { return n + (typeof t.faab === "number" ? BUDGET - t.faab : 0); }, 0);
+    var lines = ["Every team started with " + money$(BUDGET) + ". The league spent " + money$(spent) + " of the " + money$(BUDGET * teams.length) + "."];
+    var mine = buys.filter(function (b) { return b.team === c.name && b.bid > 0; }).sort(function (a, b) { return b.bid - a.bid; });
+    if (typeof c.faab === "number") lines.push(who(c.name) + " spent " + money$(BUDGET - c.faab) + (mine.length ? ", " + money$(mine.reduce(function (a, b) { return a + b.bid; }, 0)) + " of it on " + mine.length + " estate player" + (mine.length > 1 ? "s" : "") + ". The biggest buy was " + esc(mine[0].n) + " for " + money$(mine[0].bid) + " in Week " + mine[0].w + "." : "."));
+    var big = buys.slice().sort(function (a, b) { return b.bid - a.bid; })[0];
+    if (big && big.bid > 0) lines.push("Biggest bid of the season: " + who(big.team) + " paid " + money$(big.bid) + " for " + esc(big.n) + " from " + who(big.from) + "'s estate in Week " + big.w + ".");
+    var rich = estates.slice().sort(function (a, b) { return b.total - a.total; })[0];
+    if (rich && rich.total > 0) lines.push("Richest estate: " + who(rich.team) + "'s roster went for " + money$(rich.total) + " in Week " + rich.w + ".");
+    var dead = teams.filter(function (t) { return t !== c && typeof t.faab === "number"; }).sort(function (a, b) { return b.faab - a.faab; });
+    var grave = dead.filter(function (t) { return t.faab > 0 && t.faab === dead[0].faab; });
+    if (grave.length) lines.push("Most taken to the grave: " + grave.map(function (t) { return who(t.name); }).join(" and ") + ", " + money$(grave[0].faab) + (grave.length > 1 ? " each" : "") + ", never spent.");
+    $("wrap-money").innerHTML = lines.map(function (l) { return "<li>" + l + "</li>"; }).join("");
+
+    // Countdown to next season: the 2027 draft when its date is in league.json, else NFL Week 1
+    var nd = (league && league.next_draft) || {}, when = nd.date || KICKOFF_NEXT, isDraft = !!nd.date;
+    var at = new Date(when + "T12:00:00"), days = Math.max(0, Math.ceil((at - Date.now()) / 864e5));
+    var label = at.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    $("wrap-next-title").textContent = "Countdown to " + (yr + 1);
+    $("wrap-days").innerHTML = days + "<small>" + (days === 1 ? "day" : "days") + "</small>";
+    $("wrap-next").textContent = isDraft ? "until the " + (yr + 1) + " draft, " + label + "." :
+      "until NFL Week 1 on " + label + ". The " + (yr + 1) + " draft date isn't set yet, so it shows here once it is.";
+    $("wrap").hidden = false;
+  }
+
   function render(data, league) {
     var r = GuillotineSim.simulate(data);
     var managers = (league && league.managers) || {};
@@ -977,6 +1119,7 @@ th.line{border-left:1px solid var(--rule)}
     var rangeOf = function (t) { var sd = t.sdNow != null ? t.sdNow : t.now * cv; return [t.now - z * sd, t.now + z * sd]; };
     var started = teams.some(function (t) { return t.gamesFinal > 0 || t.locked > 0; });
     state = { data: data, raw: raw, mgr: mgr, sim: r, n: n, rangeOf: rangeOf };
+    var WRAP = seasonDecided(data, league);
     var before = started ? openingOdds(data, r.week) : null;
 
     document.title = (data.league || "Guillotine") + " Odds | David Solar";
@@ -1003,6 +1146,11 @@ th.line{border-left:1px solid var(--rule)}
     $("updated").innerHTML = (liveHtml ? liveHtml + " · " : "") + esc(upd) + (data.league_url ? (upd ? " · " : "") + '<a href="' + esc(data.league_url) + '" target="_blank" rel="noopener">League on Yahoo</a>' : "") +
       "";
 
+    $("wrap").hidden = true;
+    $("fallen").classList.toggle("all", !!WRAP);
+    if (WRAP) renderWrap(WRAP, data, league, mgr);
+    else {
+    $("h1-main").textContent = "Survival odds";
     if (n < 2) {
       $("lede").textContent = n === 1 ? teams[0].name + " is the last team standing." : "No teams in the data yet.";
       return;
@@ -1124,6 +1272,8 @@ th.line{border-left:1px solid var(--rule)}
     $("grid").innerHTML = "<caption style=\"position:absolute;left:-9999px\">Chance each team is still alive after each week</caption>" + head + body;
     $("season").hidden = false;
 
+    } // end of the live-only part
+
     // Confirmed send-offs can arrive before the next Yahoo roster import.
     // Display them here without changing the current week's scores or simulation.
     $("fallen-now").hidden = true;
@@ -1135,10 +1285,13 @@ th.line{border-left:1px solid var(--rule)}
         fallen.push({ name: name, week: e.week, score: typeof e.score === "number" ? e.score : null });
       }
     });
+    if (WRAP && WRAP.runner && !fallen.some(function (f) { return f.name === WRAP.runner.name; }))
+      fallen.push({ name: WRAP.runner.name, week: WRAP.week, score: WRAP.rs });
     fallen.sort(function (a, b) { return b.week - a.week; });
     // The fallen: one card per team, newest first, with its send-off and what its own bench could have done
-    var missing = Math.max(0, total - n - fallen.length);
-    $("fallen-count").textContent = fallen.length ? fallen.length + " down, " + n + " still standing." : "";
+    var missing = Math.max(0, total - (WRAP ? 1 : n) - fallen.length);
+    $("fallen-count").textContent = WRAP ? "All " + fallen.length + " who went under the blade in " + data.season + ", the final first." :
+      fallen.length ? fallen.length + " down, " + n + " still standing." : "";
     if (fallen.length || missing > 0) {
       $("fallen").innerHTML = fallen.map(function (f) {
         var m = mgr(f.name), e = eulogies[f.name] || {};
@@ -1177,12 +1330,18 @@ th.line{border-left:1px solid var(--rule)}
     var app = $("app");
     if (early) { app.insertBefore($("recap"), $("week")); }
     else app.insertBefore($("recap"), $("money"));
+    // Season over: the wrap leads, then the full gallery, then the money; last week's recap and the odds step aside
+    if (WRAP) {
+      ["mnf", "week", "ahead", "recap", "figures", "block", "how"].forEach(function (id) { if ($(id)) $(id).hidden = true; });
+      app.insertBefore($("fallen-sec"), $("money"));
+    }
     var jin = document.querySelector("#jump .jump-in");
     Array.prototype.slice.call(jin.querySelectorAll("a")).sort(function (a, b) {
       var A = $(a.getAttribute("data-sec")), B = $(b.getAttribute("data-sec"));
       return A && B && (A.compareDocumentPosition(B) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
     }).forEach(function (a) { jin.appendChild(a); });
     setupTabs();
+    if (WRAP) $("recap").hidden = true;
   }
 
   // If they go: for the teams likeliest to be cut, the players their estate would put on waivers and the
