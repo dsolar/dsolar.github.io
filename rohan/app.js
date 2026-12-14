@@ -251,13 +251,31 @@
     sel.addEventListener("change", year); year();
   }
 
+  /* ---------- keepers ---------- */
+  function keepers(k) {
+    var sel = $("keep-year"), money = function (v) { return v == null ? "-" : "$" + v; };
+    sel.innerHTML = k.years.slice().reverse().map(function (y) { return "<option>" + y.year + "</option>"; }).join("");
+    function draw() {
+      var y = k.years.filter(function (x) { return String(x.year) === sel.value; })[0];
+      $("keeper-grid").innerHTML = y.teams.map(function (t) {
+        var ks = t.keepers.slice().sort(function (p, q) { return (q.price || 0) - (p.price || 0); });
+        var tot = ks.reduce(function (s, p) { return s + (p.price || 0); }, 0);
+        return "<article><h3>" + esc(t.team) + "<small>" + esc(t.owners.join(" & ")) + "</small></h3><ul>" + ks.map(function (p) { return "<li><span>" + esc(p.name) + "</span><b>" + money(p.price) + "</b></li>"; }).join("") + "</ul>" + (y.year === 2023 ? "" : "<p class=\"sum\"><span>Kept</span><b>$" + tot + " of $205</b></p>") + "</article>";
+      }).join("");
+      $("keep-note").textContent = y.year === 2023 ? "ESPN didn't record 2023 keeper prices." : (y.year === 2025 ? "Vaginette Butts and Belichick's UNC Bistro got theirs in the 2025 expansion draft." : "");
+    }
+    sel.addEventListener("change", draw); draw();
+    $("runs").innerHTML = k.streaks.slice(0, 10).map(function (s) {
+      return "<li><span class=\"yr\">" + s.years.length + " yrs</span><span><b>" + esc(s.player) + " · " + esc(s.owner) + "</b><small>" + s.years[0] + "–" + s.years[s.years.length - 1] + " · " + s.prices.map(money).join(" → ") + "</small></span></li>";
+    }).join("");
+    $("most-kept").innerHTML = k.most.slice(0, 9).map(function (m) { return "<div><strong>" + m.times + "</strong><span>" + esc(m.player) + "</span><small>times kept</small></div>"; }).join("");
+    var all = []; k.years.forEach(function (y) { y.teams.forEach(function (t) { t.keepers.forEach(function (p) { if (p.price != null) all.push({ y: y.year, who: t.owners.join(" & "), name: p.name, price: p.price }); }); }); });
+    $("pricey").innerHTML = all.sort(function (a, b) { return b.price - a.price; }).slice(0, 5).map(function (p) { return "<li><strong>$" + p.price + "</strong><span><b>" + esc(p.name) + "</b><small>" + esc(p.who) + " · " + p.y + "</small></span></li>"; }).join("");
+  }
+
   /* ---------- drafts ---------- */
   function drafts(a) {
-    var k26 = a.drafts["2026"] || [];
-    $("keeper-grid").innerHTML = k26.map(function (t) {
-      var ks = t.players.slice(0, 3), tot = ks.reduce(function (s, p) { return s + p.price; }, 0);
-      return "<article><h3>" + esc(t.team) + "</h3><ul>" + ks.slice().sort(function (x, y) { return y.price - x.price; }).map(function (p) { return "<li><span>" + esc(p.name) + "</span><b>$" + p.price + "</b></li>"; }).join("") + "</ul><p class=\"sum\"><span>Kept</span><b>$" + tot + " of $205</b></p></article>";
-    }).join("");
+    fetch("keepers.json?v=20261214c", { cache: "no-store" }).then(function (r) { return r.json(); }).then(keepers).catch(function () { $("keep-note").textContent = "Keeper history didn't load."; });
     function year(y) {
       var list = a.drafts[y] || [], all = [];
       list.forEach(function (t) { t.players.forEach(function (p, i) { all.push({ team: t.team, name: p.name, price: p.price, keeper: y === "2026" && i < 3 }); }); });

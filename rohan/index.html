@@ -9,11 +9,11 @@
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="../assets/bar.css">
 <link rel="stylesheet" href="../assets/navigation.css?v=20261214nx">
-<link rel="stylesheet" href="rohan.css?v=20261214b">
+<link rel="stylesheet" href="rohan.css?v=20261214c">
 <script src="../assets/projects.js?v=20261214fr" defer></script>
 <script src="../assets/navigation.js?v=20261214bv" defer></script>
 <script type="module" src="connected.mjs?v=2"></script>
-<script src="app.js?v=20261214a" defer></script>
+<script src="app.js?v=20261214c" defer></script>
 <link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"></head>
 <body>
 <nav class="ds-bar ds-navigation" data-ds-navigation aria-label="Main">
@@ -184,8 +184,13 @@
 <!-- DRAFTS -->
 <section class="panel" id="drafts" data-panel="drafts" aria-label="Drafts">
   <div class="card">
-    <div class="card-head"><div><p class="kicker">Kept into 2026</p><h2 id="keepers">The keepers</h2></div><p class="card-note">Three per team, priced off the $205 budget before bidding opened.</p></div>
+    <div class="card-head"><div><p class="kicker">Keepers since 2011</p><h2 id="keepers">The keepers</h2></div><select id="keep-year" aria-label="Keeper year"></select></div>
     <div class="keepers" id="keeper-grid"></div>
+    <p class="small muted" id="keep-note"></p>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><div><p class="kicker">Same owner, consecutive years</p><h2>Longest keeper runs</h2></div></div><ol class="champs runs" id="runs"></ol><p class="small muted">Prices climb under the One-Third Compromise. ESPN has no 2023 prices.</p></div>
+    <div class="card"><div class="card-head"><div><p class="kicker">By anyone, 2011–2026</p><h2>Most-kept players</h2></div></div><div class="trophy-case" id="most-kept"></div><h3 class="mini">Priciest keepers</h3><ol class="bids" id="pricey"></ol></div>
   </div>
   <div class="card">
     <div class="card-head"><div><p class="kicker">The auction archive</p><h2>What everyone paid</h2></div>

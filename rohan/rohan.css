@@ -334,3 +334,6 @@ main{max-width:var(--wrap);margin:auto;padding:22px 24px 40px}
 @media (max-width:600px){.activity .hm,.feed .hm,.alltime .hm,.year-table .hm,#year-table .hm{display:none}.trade .sides{grid-template-columns:1fr}.adds{width:40px}}
 .activity td:first-child,.alltime td:first-child{font:inherit;font-size:13.5px;text-align:left;color:inherit;width:auto}
 #year-sel{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line2);border-radius:3px;background:#fff}
+.keepers h3 small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.runs .yr{font-size:16px}
+#keep-year{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line2);border-radius:3px;background:#fff}
