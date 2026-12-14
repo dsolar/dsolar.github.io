@@ -69,10 +69,27 @@ jobs:
             if [ -n "$open" ]; then echo "Already open: #$open"; exit 0; fi
             # the step that failed, so the email says where to look
             step=$(gh run view "${URL##*/}" --repo "$REPO" --json jobs --jq '[.jobs[].steps[]? | select(.conclusion == "failure") | .name] | first // "unknown"' 2>/dev/null || echo unknown)
-            body=$(printf '%s\n\n%s\n\n%s\n' \
-              "**$JOB** failed, so its data isn't updating. Failed step: **$step** (started by: $EVENT, commit ${SHA:0:7})." \
+            # what went wrong, in the job's own words: the error lines from the failed step (timestamps and log noise off)
+            why=$(gh run view "${URL##*/}" --repo "$REPO" --log-failed 2>/dev/null \
+              | sed -E 's/^[^\t]*\t[^\t]*\t(\xef\xbb\xbf)?[0-9T:.-]+Z ?//; s/\x1b\[[0-9;]*m//g' \
+              | grep -vE '^(##\[(group|endgroup)\]|shell:|env:|  [A-Z_]+:)|##\[group\]|grep -E|python3 -c|::error' \
+              | grep -E '^##\[error\]|^not ok |problem|missed|failed|Error|error:|is [0-9.]+ days old|has only|was last pulled' \
+              | sed -E 's/^##\[error\]//' | grep -v 'Process completed with exit code' | awk '!seen[$0]++' | head -8 || true)
+            # what to do about it, by job
+            case "$JOB" in
+              "Torvik ratings"|"NBA tracking"|"MLB hub")
+                todo="This one is pulled through Chrome on David's computer (the source site turns away cloud servers), and the scheduled pull didn't get through. Open Chrome on the computer, then ask Claude to rerun the $JOB pull." ;;
+              "Site tests"|"Draft Lab tests"|"Page checks")
+                todo="A code check is failing. The live site keeps working; ask Claude to look at the failing tests." ;;
+              *)
+                todo="The site keeps showing the last good data. Ask Claude to look at it." ;;
+            esac
+            body=$(printf '%s\n\n%s\n\n%s\n\n%s\n\n%s\n' \
+              "**$JOB** isn't updating. Failed step: **$step** (started by: $EVENT, commit ${SHA:0:7})." \
+              "What went wrong:"$'\n''```'$'\n'"${why:-(no error lines found; see the run)}"$'\n''```' \
+              "What to do: $todo" \
               "Run: $URL" \
-              "This issue closes itself the next time the job passes.")
+              "This issue closes itself the next time the job passes, and the 8 a.m. site check email lists it until then.")
             gh issue create --repo "$REPO" --title "$title" --label data-job --body "$body"
           elif [ -n "$open" ]; then
             gh issue close "$open" --repo "$REPO" --comment "Fixed: $JOB passed again ($URL)."

@@ -73,20 +73,21 @@ $$;
 
 create or replace function public.site_admin_take(p_token text) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare to_ text; rep jsonb; dig jsonb := null; et timestamp := now() at time zone 'America/New_York';
+declare to_ text; rep jsonb; dig jsonb := null; daily boolean := false; et timestamp := now() at time zone 'America/New_York';
 begin
   if not fk_token_ok(p_token) then return jsonb_build_object('error', 'no'); end if;
   select value into to_ from site_config where key = 'admin_email';
   if to_ is null then return jsonb_build_object('error', 'no admin_email'); end if;
   with s as (update site_reports set sent_at = now() where sent_at is null and id in (select id from site_reports where sent_at is null order by id limit 20) returning *)
   select coalesce(jsonb_agg(jsonb_build_object('at', at, 'page', page, 'body', body, 'contact', contact, 'signed', user_id is not null) order by id), '[]'::jsonb) into rep from s;
-  -- the error digest: once a day, from 8 a.m. Eastern, when anything new came in
+  -- the daily check: once a day, from 8 a.m. Eastern, new page errors (fk-clock adds the data jobs that are failing)
   if extract(hour from et) >= 8 and not exists (select 1 from site_config where key = 'digest_day' and value = to_char(et, 'YYYY-MM-DD')) then
+    daily := true;
     with e as (update site_errors set digested = true where not digested returning *)
     select jsonb_agg(jsonb_build_object('page', page, 'msg', msg, 'src', src, 'line', line, 'n', n, 'at', at) order by n desc) into dig from e;
     insert into site_config (key, value) values ('digest_day', to_char(et, 'YYYY-MM-DD')) on conflict (key) do update set value = excluded.value;
   end if;
-  return jsonb_build_object('to', to_, 'reports', rep, 'errors', dig);
+  return jsonb_build_object('to', to_, 'reports', rep, 'errors', dig, 'daily', daily);
 end $$;
 
 revoke all on function public.site_admin_take(text) from public, authenticated;

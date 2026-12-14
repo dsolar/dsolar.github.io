@@ -554,6 +554,21 @@ async function pickemReminders(token: string) {
   return { due: due.length, sent, failed };
 }
 
+// The data jobs that are failing right now: the watchdog workflow keeps one open GitHub issue per job (label data-job),
+// with the error lines and what to do in its body. The repo is public, so no token is needed.
+async function dataJobIssues(): Promise<{ job: string; since: string; why: string[]; todo: string; url: string }[]> {
+  try {
+    const res = await fetch("https://api.github.com/repos/dsolar/dsolar.github.io/issues?labels=data-job&state=open&per_page=30", { headers: { Accept: "application/vnd.github+json", "User-Agent": "davidsolar-fk-clock" } });
+    if (!res.ok) return [];
+    const list = await res.json();
+    return (Array.isArray(list) ? list : []).filter((x: any) => !x.pull_request).map((x: any) => {
+      const body = String(x.body || ""), code = body.match(/```\n([\s\S]*?)\n```/);
+      const todo = (body.match(/What to do: ([^\n]+)/) || [])[1] || "Ask Claude to look at it.";
+      return { job: String(x.title || "").replace(/^Data job failing: /, ""), since: etTime(Date.parse(x.created_at)), why: code ? code[1].split("\n").filter(Boolean).slice(0, 5).map((l: string) => l.slice(0, 200)) : [], todo, url: x.html_url };
+    });
+  } catch (_) { return []; }
+}
+
 // Site health (tools/site_health.sql): problem reports from davidsolar.dev/status/ go to the site's owner as they come
 // in, and from 8 a.m. Eastern a once-a-day digest of new page errors, when there are any.
 async function siteAdmin(token: string) {
@@ -564,10 +579,19 @@ async function siteAdmin(token: string) {
   const mails: { subject: string; text: string }[] = [];
   for (const x of r.reports || []) mails.push({ subject: `Problem report${x.page ? `: ${String(x.page).slice(0, 60)}` : ""}`,
     text: `${x.body}\n\nPage: ${x.page || "(not given)"}\nContact: ${x.contact || "(none)"}${x.signed ? " (signed in)" : ""}\nAt: ${etTime(Date.parse(x.at))}\n\nFrom davidsolar.dev/status/` });
-  if (r.errors && r.errors.length) {
-    const total = r.errors.reduce((a: number, e: any) => a + (e.n || 1), 0);
-    mails.push({ subject: `davidsolar.dev: ${total} page error${total === 1 ? "" : "s"} since yesterday`,
-      text: r.errors.slice(0, 25).map((e: any) => `${e.n}x  ${e.page}\n    ${e.msg}${e.src ? `\n    ${String(e.src).replace("https://davidsolar.dev", "")}${e.line ? `:${e.line}` : ""}` : ""}`).join("\n\n") + (r.errors.length > 25 ? `\n\nand ${r.errors.length - 25} more` : "") + "\n\nThe full list is in the site_errors table." });
+  // the daily check (8 a.m. Eastern): the data jobs that are failing (the watchdog's open GitHub issues, read from the
+  // public repo) plus new page errors, in one email; nothing wrong, no email
+  if (r.daily) {
+    const jobs = await dataJobIssues();
+    const total = (r.errors || []).reduce((a: number, e: any) => a + (e.n || 1), 0);
+    if (jobs.length || total) {
+      const parts: string[] = [];
+      if (jobs.length) parts.push(`NOT UPDATING (${jobs.length})\n\n` + jobs.map((x) => `${x.job}, since ${x.since}\n${x.why.map((w) => `    ${w}`).join("\n")}${x.why.length ? "\n" : ""}    What to do: ${x.todo}\n    ${x.url}`).join("\n\n"));
+      if (total) parts.push(`PAGE ERRORS SINCE YESTERDAY (${total})\n\n` + r.errors.slice(0, 25).map((e: any) => `${e.n}x  ${e.page}\n    ${e.msg}${e.src ? `\n    ${String(e.src).replace("https://davidsolar.dev", "")}${e.line ? `:${e.line}` : ""}` : ""}`).join("\n\n") + (r.errors.length > 25 ? `\n\nand ${r.errors.length - 25} more` : ""));
+      const chrome = jobs.some((x) => /Chrome/.test(x.todo));
+      const head = jobs.length ? `${jobs.map((x) => x.job).slice(0, 2).join(" and ")}${jobs.length > 2 ? ` and ${jobs.length - 2} more` : ""} not updating${chrome ? ": needs Chrome" : ""}` : `${total} page error${total === 1 ? "" : "s"}`;
+      mails.push({ subject: `davidsolar.dev check: ${head}`, text: parts.join("\n\n\n") + "\n\nEach data job also has one GitHub issue that closes itself when the job passes again. This email comes once a day while anything is wrong." });
+    }
   }
   let sent = 0;
   for (const m of mails) {
@@ -575,7 +599,7 @@ async function siteAdmin(token: string) {
     if (res && res.ok) sent++;
     await new Promise((ok) => setTimeout(ok, 550));
   }
-  return { reports: (r.reports || []).length, digest: !!(r.errors && r.errors.length), sent };
+  return { reports: (r.reports || []).length, daily: !!r.daily, digest: mails.length - (r.reports || []).length > 0, sent };
 }
 
 // Weekly recaps: Tuesday morning (9 to 11 a.m. Eastern), each member who turned them on gets a note on every pool with a
