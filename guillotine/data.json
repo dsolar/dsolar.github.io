@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-13T23:52:24Z",
+ "updated": "2026-12-14T00:07:19Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.81,
-   "points": 119.08,
+   "points": 134.48,
    "scores": [
     111.28,
     66.9,
@@ -254,7 +254,7 @@
      "name": "Jaxon Smith-Njigba",
      "nfl": "SEA",
      "pos": "WR",
-     "yahoo_actual": 23.2,
+     "yahoo_actual": 38.6,
      "game": "Sun 4:25 pm",
      "opp": "vs NYG",
      "season": {
@@ -636,7 +636,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.25,
-   "points": 120.68,
+   "points": 120.78,
    "scores": [
     95.18,
     94.64,
@@ -955,7 +955,7 @@
      "name": "Christian McCaffrey",
      "nfl": "SF",
      "pos": "RB",
-     "yahoo_actual": 12.2,
+     "yahoo_actual": 12.1,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
      "season": {
@@ -997,7 +997,7 @@
      "name": "Brock Purdy",
      "nfl": "SF",
      "pos": "QB",
-     "yahoo_actual": 19.34,
+     "yahoo_actual": 19.54,
      "game": "Sun 4:25 pm",
      "opp": "vs LAR",
      "season": {
@@ -1037,7 +1037,7 @@
      "name": "Isaiah Likely",
      "nfl": "NYG",
      "pos": "TE",
-     "yahoo_actual": 13.3,
+     "yahoo_actual": 15.0,
      "game": "Sun 4:25 pm",
      "opp": "@ SEA",
      "season": {
@@ -3132,7 +3132,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-13T23:52:28Z",
+  "updated": "2026-12-14T00:07:22Z",
   "players": 3045,
   "unmatched": []
  }
