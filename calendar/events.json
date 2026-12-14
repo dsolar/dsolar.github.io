@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T02:11:52Z",
+ "updated": "2026-12-14T10:41:52Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,129 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "tm-vv1AvZkffGkdOjXfT",
-   "date": "2026-12-13",
-   "time": "18:00",
-   "title": "Kiss 108's Jingle Ball Presented By Capital One",
-   "cat": "music",
-   "venue": "TD Garden",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/kiss-108s-jingle-ball-presented-by-boston-massachusetts-12-13-2026/event/01006514E073E53F",
-   "source": "ticketmaster",
-   "sub": "Nickelback, sombr, TOMORROW X TOGETHER, Hilary Duff and more",
-   "aka": [
-    "2026-12-13-kiss-108-s-jingle-ball-td-garden"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vvG17Z_2hImoYs",
-   "date": "2026-12-13",
-   "time": "18:00",
-   "title": "Silverstein & Story Of The Year: CAMP SCREAMO TOUR",
-   "cat": "music",
-   "venue": "Citizens House of Blues Boston",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/silverstein-story-of-the-year-camp-boston-massachusetts-12-13-2026/event/010064F6E8B91C31",
-   "source": "ticketmaster",
-   "sub": "with Stand Atlantic and FOOTBALLHEAD",
-   "aka": [
-    "2026-12-13-silverstein-and-story-of-the-yea-citizens-house-of-bl"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vvG17Z_2wSVFP-",
-   "date": "2026-12-13",
-   "time": "20:00",
-   "title": "An Evening with Lord Huron",
-   "cat": "music",
-   "venue": "MGM Music Hall at Fenway",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/an-evening-with-lord-huron-boston-massachusetts-12-13-2026/event/010064FCB3D08961",
-   "source": "ticketmaster",
-   "act": "Lord Huron",
-   "aka": [
-    "sg-18421970",
-    "2026-12-13-lord-huron-mgm-music-hall-at-fe"
-   ],
-   "score": 2,
-   "why": "like"
-  },
-  {
-   "id": "tm-vv177Z_3GkVp5iNW",
-   "date": "2026-12-13",
-   "time": "20:00",
-   "title": "Kapo",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/kapo-boston-massachusetts-12-13-2026/event/0100652D162EC8FD",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18634314"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18634493",
-   "date": "2026-12-13",
-   "time": "20:00",
-   "title": "LCD Soundsystem",
-   "cat": "music",
-   "venue": "Knockdown Center",
-   "city": "Queens, NY",
-   "url": "https://seatgeek.com/lcd-soundsystem-tickets/queens-new-york-knockdown-center-2026-12-13-8-pm/concert/18634493",
-   "source": "seatgeek",
-   "drive_hours": 4.25,
-   "act": "LCD Soundsystem",
-   "score": 2,
-   "why": "big"
-  },
-  {
-   "id": "tm-vv1AvZkf-Gkd2I6Ft",
-   "date": "2026-12-13",
-   "time": "20:00",
-   "title": "Matt Rogers: THIS TIME IT'S *REALLY* CHRISTMAS Tour",
-   "cat": "comedy",
-   "venue": "The Wilbur",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/matt-rogers-this-time-its-really-boston-massachusetts-12-13-2026/event/01006521CFA07229",
-   "source": "ticketmaster",
-   "sub": "This Time It's Really Christmas Tour",
-   "aka": [
-    "2026-12-13-matt-rogers-the-wilbur"
-   ],
-   "score": 1
-  },
-  {
-   "id": "sg-18803700",
-   "date": "2026-12-13",
-   "time": "20:00",
-   "title": "Miel San Marcos",
-   "cat": "music",
-   "venue": "Lynn Memorial Auditorium",
-   "city": "Lynn, MA",
-   "url": "https://seatgeek.com/miel-san-marcos-tickets/lynn-massachusetts-lynn-memorial-auditorium-2026-12-13-8-pm/concert/18803700",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "tm-rZ7HnEZ1Af83j7",
-   "date": "2026-12-13",
-   "time": "20:30",
-   "title": "(Grateful) DEAD Night: Never Miss a Sunday Show",
-   "cat": "music",
-   "venue": "Wild Horses",
-   "city": "New York, NY",
-   "url": "https://www.ticketweb.com/event/grateful-dead-night-never-miss-wild-horses-tickets/14412704",
-   "source": "ticketmaster",
-   "drive_hours": 4.25,
-   "act": "Grateful Dead",
-   "score": 3,
-   "why": "love"
-  },
   {
    "id": "espn-401910107",
    "date": "2026-12-14",
@@ -4070,6 +3947,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/jeremy-piven-boston-massachusetts-02-12-2027/event/01006519C15038D4",
    "source": "ticketmaster",
+   "aka": [
+    "sg-18551641"
+   ],
    "score": 1
   },
   {
@@ -4109,9 +3989,6 @@
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-12-7-30-pm/19010892",
    "source": "seatgeek",
-   "aka": [
-    "sg-19010892"
-   ],
    "score": 0
   },
   {
@@ -11246,7 +11123,7 @@
   "picks": 1,
   "venues": 1,
   "espn": 56,
-  "ticketmaster": 503,
-  "seatgeek": 193
+  "ticketmaster": 497,
+  "seatgeek": 191
  }
 }
