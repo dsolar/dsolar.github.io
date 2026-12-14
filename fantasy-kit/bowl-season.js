@@ -107,8 +107,8 @@
     return `<article class="bs-g${/Playoff/i.test(g.note || "") ? " cfp" : ""}">
       <header><span class="bs-when">${when}${g.tv ? ` <span class="ps">${esc(g.tv)}</span>` : ""}</span><span class="bs-bowl">${esc(bowlName(g.note))}</span></header>
       <div class="bs-tms">${side(a, false)}<span class="bs-at" aria-hidden="true">${g.neutral ? "vs" : "at"}</span>${side(h, true)}</div>
-      ${facts.length ? `<p class="bs-facts">${facts.join("")}</p>` : ""}
-      <p class="bs-pick">${pickLine(g, b)}${prev}</p></article>`;
+      ${facts.length || prev ? `<p class="bs-facts">${facts.join("")}${prev}</p>` : ""}
+      <p class="bs-pick">${pickLine(g, b)}</p></article>`;
   }
 
   // ---------- the bracket ----------

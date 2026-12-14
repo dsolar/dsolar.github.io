@@ -30,7 +30,7 @@
 .bs-edge{color:var(--accent);font-weight:600}
 .bs-pick{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:6px 0 0;font-size:13px}
 .bs-pick:empty{display:none}
-.bs-pick>a:last-child{margin-left:auto;color:var(--info);font-weight:600}
+.bs-facts>a:last-child{margin-left:auto;color:var(--info);font-weight:600}
 .bs-mine{background:var(--brand-soft);border-radius:6px;padding:2px 8px}
 .bs-mine.bs-ok{background:var(--win-soft);color:var(--win)}.bs-mine.bs-no{background:var(--loss-soft);color:var(--loss)}
 .bs-mine.bs-none{background:var(--surface-3);color:var(--muted);text-decoration:none}
