@@ -68,7 +68,7 @@
           { title: "Writing", line: "ESPN Chalk columns, 2014-16", url: "#writing" },
           { title: "Status", line: "When each feed last updated", url: "status/" }
         ]);
-      return '<div class="ds-more' + (kind ? " ds-more-on" : "") + '"><button class="ds-more-btn" type="button" aria-expanded="false" aria-controls="ds-menu-more">' + lines + '<span>More</span>' + chevron + '</button>'
+      return '<div class="ds-more' + (kind ? " ds-more-on" : "") + '"><button class="ds-more-btn" type="button" aria-label="More" aria-expanded="false" aria-controls="ds-menu-more">' + lines + '<span>More</span>' + chevron + '</button>'
         + '<div class="ds-dropdown ds-dropdown-more" id="ds-menu-more" hidden>' + body + '<a class="ds-view-all" href="' + esc(root + "#projects") + '">Every project <span aria-hidden="true">→</span></a>'
         // on narrow phones the bar has no room for the light/dark button, so it moves in here
         + (theme && window.DSTheme ? '<button class="ds-more-theme" type="button" data-ds-theme-row>' + (window.DSTheme.get() === "dark" ? "Light mode" : "Dark mode") + '</button>' : '')
