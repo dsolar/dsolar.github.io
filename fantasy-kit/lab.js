@@ -27,7 +27,14 @@
   let roomCtl = null;
   // ?p=<id> (from the header's player search) opens that player's card once the rankings are up
   let openPlayer = new URLSearchParams(location.search).get("p");
-  const rank = { sport: cfg.sport, scoring: "", f: { q: "", pos: cfg.sport === "nhl" ? "g:sk" : "", team: "" }, sort: { k: "rank", dir: 1 }, mode: "default" };
+  const rank = { sport: cfg.sport, scoring: "", f: { q: "", pos: cfg.sport === "nhl" ? "g:sk" : "", team: "", conf: query.get("conf") || "" }, sort: { k: "rank", dir: 1 }, mode: "default" };
+
+  // the conference filter, kept in the address so a link opens the same list (?conf=ACC|Big Ten)
+  function setConf(v) {
+    rank.f.conf = v; rank.f.team = "";
+    const q = new URLSearchParams(location.search); if (v) q.set("conf", v); else q.delete("conf");
+    history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+  }
 
   // The fetch is shared while it's in flight, so a prefetch and the real load never download the file twice.
   const loading = {};
@@ -555,9 +562,13 @@
     // college: a conference picker, and the school list narrows to it (by school name, not the abbreviation)
     const tinfo = (sp.college && sp.data && sp.data.teams && !Array.isArray(sp.data.teams)) ? sp.data.teams : null;
     const confs = tinfo ? [...new Set(P.players.map((p) => tinfo[p.t] && tinfo[p.t].conf).filter(Boolean))].sort((a, b) => ((RANK_POWERS[sp.key] || []).indexOf(a) + 1 || 99) - ((RANK_POWERS[sp.key] || []).indexOf(b) + 1 || 99) || a.localeCompare(b)) : [];
-    if (rank.f.conf && !confs.includes(rank.f.conf)) rank.f.conf = "";
+    // one conference or several (rank.f.conf "ACC|Big Ten", as ?conf= in the address): a league like The Challenge
+    // draws from two, and its whole pool ranks in one list
+    const cpick = String(rank.f.conf || "").split("|").filter((x) => confs.includes(x));
+    rank.f.conf = cpick.join("|");
+    const cLabel = !cpick.length ? "All conferences" : cpick.length <= 2 ? cpick.join(" + ") : cpick.length + " conferences";
     const tname = (t) => (tinfo && tinfo[t] && tinfo[t].n) || t;
-    const teams = [...new Set(P.players.filter((p) => !rank.f.conf || (tinfo[p.t] && tinfo[p.t].conf === rank.f.conf)).map((p) => p.t))].sort((a, b) => tname(a).localeCompare(tname(b)));
+    const teams = [...new Set(P.players.filter((p) => !cpick.length || (tinfo[p.t] && cpick.includes(tinfo[p.t].conf))).map((p) => p.t))].sort((a, b) => tname(a).localeCompare(tname(b)));
     if (rank.f.team && !teams.includes(rank.f.team)) rank.f.team = "";
     const rows = U.sortRows(P.players.filter((p) => U.passes(sp, p, rank.f)), cols, rank.sort);
     const mine = rank.mode === "board", B = U.board.of(sp.key, P.players);
@@ -576,10 +587,18 @@
         ${projPick("r-proj", sp.key, cfg["proj_" + sp.key])}
         <label class="sr" for="r-dyn">League type</label><select id="r-dyn">${opt("", "Redraft", rank.dyn ? "1" : "")}${opt("1", "Dynasty", rank.dyn ? "1" : "")}</select></div></details>
         <div class="seg" role="group" aria-label="Rankings"><button type="button" data-rmode="default" aria-pressed="${rank.mode === "default"}">Rankings</button><button type="button" data-rmode="board" aria-pressed="${mine}">My board</button>${sp.key === "nhl" ? "" : `<button type="button" data-rmode="prospects" aria-pressed="${rank.mode === "prospects"}">Prospects</button>`}</div></div>
-      <div class="tools">${U.search(rank.f)}${confs.length ? `<label class="sr" for="fk-conf">Conference</label><select id="fk-conf" class="${rank.f.conf ? "set" : ""}"><option value="">All conferences</option>${confs.map((x) => opt(x, x, rank.f.conf || "")).join("")}</select>` : ""}<label class="sr" for="fk-team">${tinfo ? "School" : `${esc(sp.league)} team`}</label><select id="fk-team" class="${rank.f.team ? "set" : ""}"><option value="">${tinfo ? (rank.f.conf ? `All ${esc(rank.f.conf)} schools` : "All schools") : `All ${esc(sp.league)} teams`}</option>${teams.map((t) => opt(t, tname(t), rank.f.team)).join("")}</select></div>${U.posFilter(sp, rank.f.pos)}
+      <div class="tools">${U.search(rank.f)}${confs.length ? `<details class="cf-pick${cpick.length ? " set" : ""}"${rank.confOpen ? " open" : ""}><summary aria-label="Conferences: ${esc(cLabel)}">${esc(cLabel)}</summary><div class="cf-menu" role="group" aria-label="Conferences">${confs.map((x) => `<label><input type="checkbox" data-conf="${esc(x)}"${cpick.includes(x) ? " checked" : ""}>${esc(x)}</label>`).join("")}${cpick.length ? `<button type="button" class="btn sm" data-confall>All conferences</button>` : ""}</div></details>` : ""}<label class="sr" for="fk-team">${tinfo ? "School" : `${esc(sp.league)} team`}</label><select id="fk-team" class="${rank.f.team ? "set" : ""}"><option value="">${tinfo ? (cpick.length && cpick.length <= 2 ? `All ${esc(cLabel)} schools` : "All schools") : `All ${esc(sp.league)} teams`}</option>${teams.map((t) => opt(t, tname(t), rank.f.team)).join("")}</select></div>${U.posFilter(sp, rank.f.pos)}
       ${rank.mode === "prospects" ? (sp.key === "mlb" ? await mlbProspectsView(sp, P) : await prospectsView(sp)) : mine ? myBoard(sp, P, B) : U.table({ cols, rows, sort: rank.sort, dense: true, limit: 300, rowAttr: (p) => `data-player="${esc(p.id)}"`, empty: "No one matches." })}
       <p class="ps">${rank.dyn ? "Dynasty: each player's value over the next five seasons, from an age curve for his position, blended with outside dynasty consensus where it ranks him. " : ""}${await freshness(sp)}${sp.data.lines && sp.data.lines.pbat ? `Values come from ${esc(sp.data.lines.pbat.label.replace(/, batting$/, ""))} projections from FanGraphs; the stat columns show last season. ` : ""}${sp.market ? `ESPN and ESPN $ are ESPN's rank and the average price in real ESPN auctions, for comparison. ` : ""}Ranks are value over the replacement player at each position, for the league size and lineup above. Auction values split ${c.teams} budgets of $${c.budget}.</p></div>`;
     const rs = $(".rk-set", app); if (rs) rs.addEventListener("toggle", () => { if (matchMedia("(max-width:640px)").matches) rank.setOpen = rs.open; });
+    const cf = $(".cf-pick", app); if (cf) cf.addEventListener("toggle", () => { rank.confOpen = cf.open; });
+    // the conference menu closes on a tap anywhere else on the page, or Escape (set up once)
+    if (!rank.cfDoc) {
+      rank.cfDoc = true;
+      const shut = () => { const d = document.querySelector(".cf-pick[open]"); if (d) { d.open = false; rank.confOpen = false; } };
+      document.addEventListener("click", (e) => { if (!e.target.closest(".cf-pick")) shut(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.querySelector(".cf-pick[open]")) { shut(); const sm = document.querySelector(".cf-pick summary"); if (sm) sm.focus(); } });
+    }
     if (rank.focus) { const f = $(rank.focus, app); rank.focus = null; if (f) { f.focus(); f.scrollIntoView({ block: "nearest" }); } }
     else if (focus) { const f = document.getElementById(focus); if (f) { f.focus(); if (f.type === "search") f.setSelectionRange(f.value.length, f.value.length); } }
     if (openPlayer) {
@@ -597,6 +616,8 @@
     app.ondrop = (e) => { const li = e.target.closest && e.target.closest("[data-bid]"), id = e.dataTransfer.getData("text/plain"); if (!li || !id || li.dataset.bid === id) return; e.preventDefault(); moveTo(id, B.ids.indexOf(li.dataset.bid)); };
     app.ondragend = () => $$(".mb.drag,.mb.over", app).forEach((x) => x.classList.remove("drag", "over"));
     app.onclick = (e) => {
+      // "All conferences" clears the conference picker
+      if (e.target.closest("[data-confall]")) { setConf(""); rank.confOpen = false; rankingsPage(); return; }
       const ss = e.target.closest("[data-statset]");
       // the stat columns change, so a sort on one of them goes back to the overall rank
       if (ss) { U.setStatSet(sp, ss.dataset.statset); if (/^s\d+$/.test(rank.sort.k)) rank.sort = { k: "rank", dir: 1 }; rankingsPage(); return; }
@@ -629,6 +650,12 @@
     };
     app.oninput = (e) => { if (e.target.id === "fk-q") { rank.f.q = e.target.value; rankingsPage(); } };
     app.onchange = (e) => {
+      const cb = e.target.closest("[data-conf]");
+      if (cb) {
+        setConf([...app.querySelectorAll("[data-conf]:checked")].map((x) => x.dataset.conf).join("|"));
+        rank.confOpen = true; rank.focus = `[data-conf="${cb.dataset.conf.replace(/"/g, '\\"')}"]`;
+        rankingsPage(); return;
+      }
       const id = e.target.id;
       if (id === "r-sport") { rank.sport = e.target.value; rank.scoring = ""; rank.f = { q: "", pos: rank.sport === "nhl" ? "g:sk" : "", team: "" }; rank.sort = { k: "rank", dir: 1 }; cfg = Object.assign({}, cfg, { sport: rank.sport, scoring: "", lineup: "", bench: null }); }
       else if (id === "r-scoring") { rank.scoring = e.target.value; cfg.scoring = rank.scoring; }
@@ -639,11 +666,10 @@
       else if (id === "r-statv") U.setView(sp, e.target.value);
       else if (id === "fk-pos") rank.f.pos = e.target.value;
       else if (id === "fk-team") rank.f.team = e.target.value;
-      else if (id === "fk-conf") { rank.f.conf = e.target.value; rank.f.team = ""; }
       else return;
       store.set("cfg", cfg);
       if (["r-sport", "r-scoring", "r-size", "r-budget"].includes(id)) {
-        const q = new URLSearchParams(location.search); q.set("s", rank.sport); q.set("scoring", rank.scoring || cfg.scoring || Object.keys(S[rank.sport].scorings)[0]); q.set("teams", cfg.teams); q.set("budget", cfg.budget); q.delete("lineup"); q.delete("bench");
+        const q = new URLSearchParams(location.search); q.set("s", rank.sport); q.set("scoring", rank.scoring || cfg.scoring || Object.keys(S[rank.sport].scorings)[0]); q.set("teams", cfg.teams); q.set("budget", cfg.budget); q.delete("lineup"); q.delete("bench"); if (id === "r-sport") q.delete("conf");
         history.replaceState(null, "", location.pathname + "?" + q + location.hash); header("rankings");
       }
       rankingsPage();
