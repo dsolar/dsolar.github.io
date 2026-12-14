@@ -137,6 +137,13 @@ table.st .rk{width:2.4em;font:800 1.15rem var(--cond);color:var(--ink-2)}
 table.st tr.me td{background:#FFF6D6}
 table.st td.nm{font-weight:600;overflow-wrap:break-word}
 @media (max-width:480px){table.st th{letter-spacing:.03em;padding:9px 7px}table.st td{padding:10px 7px}}
+table.st td.win{font:700 1rem var(--cond);white-space:nowrap}
+.wbar{display:inline-block;width:40px;height:6px;margin-right:7px;vertical-align:middle;background:var(--stock-2);border-radius:3px;overflow:hidden}
+.wbar i{display:block;height:100%;background:var(--win)}
+.how-win{margin:-14px 0 24px;color:var(--ink-2);font-size:.9rem}
+.how-win summary{cursor:pointer;font-weight:700}
+.how-win p{margin:6px 0 0;max-width:68ch}
+@media (max-width:480px){.wbar{width:24px;margin-right:4px}}
 .empty{padding:22px;border:2px dashed var(--rule);border-radius:6px;text-align:center;color:var(--ink-2);background:rgba(255,255,255,.5)}
 .grid-wrap{overflow-x:auto;margin:0 0 24px;border:1px solid var(--rule);border-radius:6px;background:var(--card)}
 table.gp{border-collapse:collapse;font-size:.9rem}
@@ -213,6 +220,7 @@ table.gp .w{color:var(--win);font-weight:700}.gp .l{color:var(--loss)}.gp .p{col
   </div>
 </main>
 <div class="bar" id="pk-bar" hidden><div class="wrap" id="pk-bar-in"></div></div>
-<script src="app.js?v=5" defer></script>
+<script src="/fantasy-kit/pools-core.js?v=20261214wo" defer></script>
+<script src="app.js?v=6" defer></script>
 </body>
 </html>

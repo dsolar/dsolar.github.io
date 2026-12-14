@@ -163,6 +163,36 @@
       .then(function (rs) { var ok = rs.filter(function (r) { return r && r.ok; }).length; if (ok) toast("Saved your " + ok + " pick" + (ok === 1 ? "" : "s") + "."); });
   }
 
+  /* ---------- a group's chance to win the season, from here ----------
+     The games left to grade come from the NFL hub's schedule (/nfl/data/games.json), plus the playoffs; each pick is a
+     coin flip against the number (fantasy-kit/pools-core.js atsOdds) */
+  var season = null;
+  function loadSeason() {
+    if (season) return Promise.resolve(season);
+    return fetch("/nfl/data/games.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { season = d; return d; }).catch(function () { season = { games: [] }; return season; });
+  }
+  var PO_GAMES = { 1: 6, 2: 4, 3: 2, 5: 1 };
+  function gamesLeft(b) {
+    var reg = ((season && season.games) || []).filter(function (g) { return g[0] === "REG"; });
+    var regLeft = reg.filter(function (g) { return g[5] == null; }).length, regPlayed = reg.length - regLeft;
+    if (!reg.length) return null;
+    if (b && b.stype === 3) {
+      var done = 0, after = 0, here = b.games.filter(function (g) { return !g.final; }).length;
+      Object.keys(PO_GAMES).forEach(function (r) { if (+r < b.week) done += PO_GAMES[r]; if (+r > b.week) after += PO_GAMES[r]; });
+      return { left: here + after, played: reg.length + done + b.games.filter(function (g) { return g.final; }).length };
+    }
+    return { left: regLeft + 13, played: regPlayed };
+  }
+  function winOdds(rows) {
+    var P = window.FK && window.FK.pools, gl = gamesLeft(board);
+    if (!P || !P.atsOdds || !gl || !gl.left) return null;
+    if (rows.length < 2) return { wait: true };
+    var o = P.atsOdds(rows.map(function (x, i) { return { id: i, name: x.name, me: x.me, pts: Number(x.pts), picks: x.w + x.l + x.p }; }), gl.left, gl.played);
+    o.by = {}; o.rows.forEach(function (r) { o.by[r.id] = r.p; }); o.left = gl.left;
+    return o;
+  }
+  var pct = function (p) { return p >= 1 ? "100%" : p > 0.995 ? "&gt;99%" : p <= 0 ? "&lt;0.1%" : p < 0.01 ? (p * 100).toFixed(1) + "%" : Math.round(p * 100) + "%"; };
+
   /* ---------- standings ---------- */
   function drawBoard() {
     bar.hidden = true;
@@ -171,21 +201,25 @@
     body.innerHTML = segs + '<p class="note">Loading…</p>';
     var at = board || {};
     var p1 = rpc("pk_standings", { p_group: scope === "all" ? null : scope, p_season: at.season || null, p_stype: at.stype || null, p_week: at.week || null });
+    var p3 = scope !== "all" ? loadSeason() : Promise.resolve(null);
     var p2 = scope !== "all" && at.week ? rpc("pk_group_week", { p_group: scope, p_season: at.season, p_stype: at.stype, p_week: at.week }) : Promise.resolve(null);
-    Promise.all([p1, p2]).then(function (rs) {
+    Promise.all([p1, p2, p3]).then(function (rs) {
       var r = rs[0], gw = rs[1];
       if (!r || r.error) throw new Error((r && r.error) || "Couldn't load the standings.");
-      var rows = r.rows || [], wk = at.week ? weekName(at) : "";
-      var table = rows.length ? '<table class="st"><thead><tr><th class="rk">#</th><th>Player</th><th class="n">W-L-P</th>' + (wk ? '<th class="n">' + esc(wk) + "</th>" : "") + '<th class="n">Pts</th></tr></thead><tbody>'
+      var rows = r.rows || [], wk = at.week ? weekName(at) : "", odds = scope !== "all" ? winOdds(rows) : null, on = odds && !odds.wait;
+      var table = rows.length ? '<table class="st"><thead><tr><th class="rk">#</th><th>Player</th><th class="n">W-L-P</th>' + (wk ? '<th class="n">' + esc(wk) + "</th>" : "") + '<th class="n">Pts</th>' + (on ? '<th class="n" title="Chance to finish the season on top of the group">Win</th>' : "") + "</tr></thead><tbody>"
         + rows.map(function (x, i) {
           var rank = i && Number(rows[i - 1].pts) === Number(x.pts) ? "" : i + 1;
           return '<tr class="' + (x.me ? "me" : "") + '"><td class="rk">' + rank + '</td><td class="nm">' + esc(x.name) + (x.me ? " (you)" : "") + '</td><td class="n">' + x.w + "-" + x.l + "-" + x.p + "</td>"
-            + (wk ? '<td class="n">' + (x.ww + x.wl + x.wp ? x.ww + "-" + x.wl + (x.wp ? "-" + x.wp : "") : "–") + "</td>" : "") + '<td class="n">' + Number(x.pts) + "</td></tr>";
+            + (wk ? '<td class="n">' + (x.ww + x.wl + x.wp ? x.ww + "-" + x.wl + (x.wp ? "-" + x.wp : "") : "–") + "</td>" : "") + '<td class="n">' + Number(x.pts) + "</td>"
+            + (on ? '<td class="n win"><span class="wbar" aria-hidden="true"><i style="width:' + Math.min(100, odds.by[i] * 100).toFixed(1) + '%"></i></span>' + pct(odds.by[i]) + "</td>" : "") + "</tr>";
         }).join("") + "</tbody></table>"
         : '<div class="empty">' + (scope === "all" ? "No graded picks yet. The board fills in as games finish." : "Nobody in this group has a graded pick yet.") + "</div>";
       // no name yet (signed up with an emailed link): you show as Player until you add one
       var noName = rows.some(function (x) { return x.me && x.name === "Player"; }) ? '<p class="note">You show as <b>Player</b>. <a href="/account/">Add your name</a> so your friends know it\'s you.</p>' : "";
-      body.innerHTML = segs + '<p class="note">' + (scope === "all" ? "Everyone with a graded pick this season." : "Your group this season.") + " A win is 1 point, a push is half.</p>" + noName + table + (gw && gw.ok ? groupGrid(gw) : "");
+      var oddsNote = on ? '<details class="how-win"><summary>How the Win chances work</summary><p>Win is each person\'s chance to finish the season on top of the group. The ' + odds.left + " games left, the regular season and the playoffs, are played out " + odds.runs.toLocaleString("en-US") + " times. Each pick is a coin flip against the number, with a push about 1 time in 40, and each person picks about the same share of games as they have so far. A tie at the top is shared.</p></details>"
+        : odds && odds.wait ? '<p class="note">A Win column with each person\'s chance to finish on top shows up here once two people in the group have graded picks.</p>' : "";
+      body.innerHTML = segs + '<p class="note">' + (scope === "all" ? "Everyone with a graded pick this season." : "Your group this season.") + " A win is 1 point, a push is half.</p>" + noName + table + oddsNote + (gw && gw.ok ? groupGrid(gw) : "");
     }).catch(function (e) { body.innerHTML = segs + '<div class="empty">' + esc(e.message) + "</div>"; });
   }
   // a group's picks this week: everyone's once a game kicks off
