@@ -197,6 +197,7 @@
       <div class="bs-brw">${bracket()}</div></div></div>`;
   }
   app.addEventListener("click", (e) => {
+    const j = e.target.closest(".bs-jump"); if (j) { e.preventDefault(); const br = document.getElementById("bracket"); if (br) br.scrollIntoView({ behavior: "smooth" }); return; }
     const t = e.target.closest("[data-tab]"); if (!t) return;
     st.tab = t.dataset.tab; try { sessionStorage.setItem("bs-tab", st.tab); } catch (x) { /* fine */ }
     render();
@@ -223,6 +224,7 @@
     } catch (e) { app.querySelector(".pl-sub").insertAdjacentHTML("afterend", `<p class="pl-note">The games didn't load. Try again in a minute.</p>`); return; }
     await loadPools();
     render();
+    if (location.hash === "#bracket") { const br = document.getElementById("bracket"); if (br) br.scrollIntoView(); }
     // while a game is on, the page picks up new scores every two minutes
     setInterval(async () => { if (document.hidden || !games().some((g) => g.state === "in" || (Date.parse(g.at) <= Date.now() && g.state === "pre"))) return; try { H = await fetch("/cfb/data/hub.json", { cache: "no-cache" }).then((r) => r.json()); boards = {}; await loadPools(); render(); } catch (e) { /* next time */ } }, 120e3);
   })();
