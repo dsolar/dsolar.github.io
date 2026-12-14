@@ -71,6 +71,10 @@
 <p class="about">The players, stats, injuries and ratings behind Draft Lab and each hub, refreshed by scheduled jobs. Each shows its last successful update.</p>
 <ul class="st-list" id="st-data"></ul>
 
+<h2>Browser pulls</h2>
+<p class="about">Three sources turn away the site's scheduled jobs, so these are pulled in a browser and handed to the site. If one stops, its hub keeps the last good copy and shows it here.</p>
+<ul class="st-list" id="st-pulls"></ul>
+
 <h2>Leagues</h2>
 <ul class="st-list" id="st-league"></ul>
 
@@ -113,6 +117,12 @@
     ["College football hub", "cfb/data/hub.json", 14, "Ratings, rankings, the playoff"],
     ["MLB hub", "mlb/data/hub.json", 24 * 8, "Offseason: weekly"]
   ];
+  // feeds a browser pulls on David's computer (the source refuses GitHub's servers): the file says when it was pulled
+  var PULLS = [
+    ["Torvik ratings", "cbb/data/torvik.json", "pulled", 36, "College basketball hub: T-Rank, pulled daily"],
+    ["NBA player tracking", "nba/data/tracking.json", "pulled", 24 * 9, "NBA hub: speed, drives, hustle, pulled weekly"],
+    ["MLB free agents and contracts", "tools/mlb_hub/status.json", "drop", 24 * 9, "MLB hub: FanGraphs, pulled weekly"]
+  ];
   var SPORTS = { nfl: "NFL", nba: "NBA", nhl: "NHL", mlb: "MLB", cbb: "College basketball", cfb: "College football" };
   function verdict() {
     $("st-verdict").innerHTML = behind.length ? "<b>Running, with " + (behind.length === 1 ? "one thing" : behind.length + " things") + " behind:</b> " + esc(behind.join(", ")) + "." : "<b>Everything's running and up to date.</b>";
@@ -142,7 +152,17 @@
       return row(late ? "late" : "ok", d[0], d[3], ago(t, Date.now()));
     });
   })).then(function (rows) { $("st-data").innerHTML = rows.join(""); });
-  Promise.all([health, data]).then(verdict);
+  // the browser-pulled feeds: the date inside the file, since the jobs that publish them run (and commit) either way
+  var pulls = Promise.all(PULLS.map(function (d) {
+    return fetch("/" + d[1] + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) {
+      var v = j && j[d[2]], t = v && Date.parse(/T/.test(v) ? v.replace(/Z?$/, "Z") : v + "T12:00Z");
+      if (!t) return row("", d[0], d[4], "can't check right now");
+      var late = Date.now() - t > d[3] * 3600e3;
+      if (late) behind.push(d[0]);
+      return row(late ? "late" : "ok", d[0], d[4], "pulled " + ago(t, Date.now()));
+    });
+  })).then(function (rows) { $("st-pulls").innerHTML = rows.join(""); });
+  Promise.all([health, data, pulls]).then(verdict);
   // the report form: the page you came from fills in the page
   var from = new URLSearchParams(location.search).get("from") || (document.referrer && new URL(document.referrer).origin === location.origin ? new URL(document.referrer).pathname : "");
   if (from) $("st-page").value = from.split("?")[0].slice(0, 300);
