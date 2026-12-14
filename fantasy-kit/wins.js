@@ -5,7 +5,11 @@
    Slam's draws and match wins, tennis/data/slam.json (every 30 minutes during a Slam), or slam-<key>.json for a pool
    drafted at an earlier one.
 
-   ?p=CODE     a pool's page        ?join=CODE   the invite link: join, then the pool      ?make=nba|nfl|tennis   the form */
+   March Madness (sport "mm"): the team draft. Friends snake-draft the tournament's 64 lots, and every win scores by
+   its round (1, 2, 4, 8, 16, 32). The games come from the server (mm_field, every few minutes during the tournament),
+   the names and the hub's sim from cbb/data/teams.json.
+
+   ?p=CODE     a pool's page        ?join=CODE   the invite link: join, then the pool      ?make=nba|nfl|tennis|mm   the form */
 (function () {
   "use strict";
   const C = window.FK.cloud, W = window.FK.wins;
@@ -14,12 +18,13 @@
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const HERE = "/pools/wins/";
   const SRC = { nba: "/celtics/live.json", nfl: "/nfl/data/games.json", tennis: "/tennis/data/slam.json" };
-  const SPORT_C = { nfl: "#C8102E", nba: "#1D5FBF", tennis: "#2E7D32" };
-  const SPORTS = ["nfl", "nba", "tennis"];
+  const SPORT_C = { nfl: "#C8102E", nba: "#1D5FBF", tennis: "#2E7D32", mm: "#7C4DDB" };
+  const SPORTS = ["nfl", "nba", "tennis", "mm"];
+  const mm = (sport) => sport === "mm";
   const tn = (sport) => sport === "tennis";
   const U = (sport, n) => W.unit(sport, n);
   // the short label for a pick: a team's code, a player's surname
-  const lab = (sport, code) => (tn(sport) ? W.teamName(sport, code) : code);
+  const lab = (sport, code) => (tn(sport) || sport === "mm" ? W.teamName(sport, code) : code);
   const st = { user: C.user(), code: (params.get("p") || params.get("join") || "").toUpperCase(), join: !!params.get("join"), make: params.get("make"), board: null, recs: {}, tab: null, msg: "", invite: false, forId: null };
 
   // ---------- theme (the masthead's Dark/Light button) ----------
@@ -44,7 +49,12 @@
   const fail = (e) => { st.msg = e && e.message ? e.message : String(e || "Something went wrong."); render(); };
   const nameOf = (b, id) => { const m = b.members.find((x) => x.id === id); return m ? m.name : "Someone"; };
   const meId = (b) => (b.members.find((x) => x.me) || {}).id;
-  const RULES = (sport, mode) => (tn(sport) ? `<ul class="pl-rules">
+  const RULES = (sport, mode) => (mm(sport) ? `<ul class="pl-rules">
+    <li><b>Draft the tournament field.</b> A snake draft of all 64 spots in the NCAA tournament: every team on its own, and each Opening Round game's two teams as one pick. Every entry gets the same number.</li>
+    <li><b>Every win scores, and wins are worth more each round:</b> 1 point in the first round, then 2, 4, 8, 16, and 32 for the title. A champion is worth 63. Opening Round wins don't count.</li>
+    <li><b>Most points takes it.</b> More wins, then fewer teams out, breaks a tie.</li>
+    <li><b>Draft once the field is set</b> on Selection Sunday, before the first round tips. No clock: whoever is up picks on their own time, and the pool's owner can enter a pick someone texts in.</li></ul>`
+    : tn(sport) ? `<ul class="pl-rules">
     <li><b>Draft players from both singles draws.</b> A snake draft of the men's and women's draws at the ${esc(W.SPORTS.tennis.name)}. Every entry gets the same number.</li>
     <li><b>Every match won counts.</b> Your players' combined main-draw wins from draft day forward: a champion wins 7. Fewer losses, so more of your players still in, breaks a tie.</li>
     <li><b>Draft once the draw is out.</b> Before then you're drafting from the top 128 in each ranking, and anyone who misses the draw scores nothing.</li>
@@ -73,6 +83,14 @@
 
   async function records(sport, key) {
     if (st.recs[sport] && (!key || st.recs[sport].season === key)) return st.recs[sport];
+    if (mm(sport)) {
+      try {
+        const [f, t] = await Promise.all([C.rpc("mm_field", key && /^\d{4}$/.test(key) ? { p_season: +key } : {}), fetch("/cbb/data/teams.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+        const F = W.useField(f, (t && t.teams) || {});
+        st.recs.mm = { season: String(F.season || ""), real: F.real, n: Object.keys(F.lots).length, by: Object.keys(F.lots).length ? W.records("mm", f) : null };
+      } catch (e) { st.recs.mm = { by: null }; }
+      return st.recs.mm;
+    }
     if (tn(sport)) {
       try {
         let j = await fetch(SRC.tennis, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null));
@@ -115,14 +133,14 @@
     if (st.user) mine = await C.rpc("wn_mine").catch((e) => { st.msg = st.msg || e.message; return []; });
     const T = await records("tennis");
     const sport = SPORTS.includes(st.make) ? st.make : new Date().getMonth() >= 8 || new Date().getMonth() === 0 ? "nfl" : "nba";
-    const row = (p) => { const x = W.status(p); return `<li class="${x ? "t-" + x.tone : ""}"><a href="${HERE}?p=${esc(p.id)}"><span class="pl-badge" style="--sc:${SPORT_C[p.sport]}">${logoMark()}</span><span class="pl-li-t"><b>${esc(p.name)}</b><small>${esc(tn(p.sport) ? "Tennis" : W.SPORTS[p.sport].name)} ${p.mode === "ou" ? "over/under pool" : tn(p.sport) ? "Slam draft" : "wins pool"} &middot; ${esc(x.text)}</small></span>${x.tone === "todo" ? `<span class="pl-due">Your pick</span>` : ""}<span class="pl-chev" aria-hidden="true">&rsaquo;</span></a></li>`; };
+    const row = (p) => { const x = W.status(p); return `<li class="${x ? "t-" + x.tone : ""}"><a href="${HERE}?p=${esc(p.id)}"><span class="pl-badge" style="--sc:${SPORT_C[p.sport]}">${logoMark()}</span><span class="pl-li-t"><b>${esc(p.name)}</b><small>${esc(tn(p.sport) ? "Tennis" : W.SPORTS[p.sport].name)} ${p.mode === "ou" ? "over/under pool" : tn(p.sport) ? "Slam draft" : mm(p.sport) ? "team draft" : "wins pool"} &middot; ${esc(x.text)}</small></span>${x.tone === "todo" ? `<span class="pl-due">Your pick</span>` : ""}<span class="pl-chev" aria-hidden="true">&rsaquo;</span></a></li>`; };
     const makeForm = `<form class="pl-panel" id="wp-new"><div class="pl-form">
-        <fieldset class="pl-kinds"><legend>League</legend>${SPORTS.filter((k) => !tn(k) || (T.slam && !T.slam.done)).map((k) => `<label style="--sc:${SPORT_C[k]}"><input type="radio" name="sport" value="${k}"${k === sport ? " checked" : ""}><span><i class="pl-kic">${logoMark()}</i><b>${tn(k) ? `Tennis: ${esc(T.slam.name)}` : W.SPORTS[k].name}</b><small>${tn(k) ? (T.slam.draw ? "The men's and women's draws" : "Draw not out yet: top 128 of each ranking") : `${Object.keys(W.TEAMS[k]).length} teams`}</small></span></label>`).join("")}</fieldset>
-        <fieldset class="pl-kinds" data-mode${tn(sport) ? " hidden" : ""}><legend>Scoring</legend>
+        <fieldset class="pl-kinds"><legend>League</legend>${SPORTS.filter((k) => !tn(k) || (T.slam && !T.slam.done)).map((k) => `<label style="--sc:${SPORT_C[k]}"><input type="radio" name="sport" value="${k}"${k === sport ? " checked" : ""}><span><i class="pl-kic">${logoMark()}</i><b>${tn(k) ? `Tennis: ${esc(T.slam.name)}` : W.SPORTS[k].name}</b><small>${tn(k) ? (T.slam.draw ? "The men's and women's draws" : "Draw not out yet: top 128 of each ranking") : mm(k) ? "The tournament's 64 teams, drafted once the field is set" : `${Object.keys(W.TEAMS[k]).length} teams`}</small></span></label>`).join("")}</fieldset>
+        <fieldset class="pl-kinds" data-mode${tn(sport) || mm(sport) ? " hidden" : ""}><legend>Scoring</legend>
           <label><input type="radio" name="mode" value="wins" checked><span><b>Most wins</b><small>Draft teams. Combined wins from draft day forward.</small></span></label>
           <label><input type="radio" name="mode" value="ou"><span><b>Over/under</b><small>Draft a team and a side against its win-total line.</small></span></label></fieldset>
         <label>Pool name<input name="name" maxlength="40" required placeholder="The wins pool"></label>
-        <label><span data-unit>${tn(sport) ? "Players" : "Teams"} each entry drafts</span> <small class="ps">you can change it until the draft starts</small><select name="per">${[1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map((n) => `<option value="${n}"${n === (tn(sport) ? 8 : 4) ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+        <label><span data-unit>${tn(sport) ? "Players" : "Teams"} each entry drafts</span> <small class="ps">you can change it until the draft starts</small><select name="per">${[1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map((n) => `<option value="${n}"${n === (tn(sport) || mm(sport) ? 8 : 4) ? " selected" : ""}>${n}</option>`).join("")}</select></label>
         <label>Your entry's name <small class="ps">optional</small><input name="entry" maxlength="28" placeholder="${esc((st.user && st.user.email || "").split("@")[0])}"></label>
         <button class="btn go">Make the pool</button></div></form>`;
     const joinForm = `<form class="pl-panel" id="wp-join"><div class="pl-form">
@@ -134,7 +152,7 @@
         <button type="button" class="btn sm${panel === "make" ? " on" : ""}" data-panel="make" aria-expanded="${panel === "make"}">+ Make a pool</button><button type="button" class="btn sm${panel === "join" ? " on" : ""}" data-panel="join" aria-expanded="${panel === "join"}">Join with a code</button></div></div>
       ${panel === "make" ? makeForm : panel === "join" ? joinForm : ""}<p class="pl-msg" role="status">${esc(st.msg)}</p>
       ${(mine || []).length ? `<ul class="pl-list">${mine.map(row).join("")}</ul>` : `<div class="pl-empty"><b>No wins pools yet.</b> Make one and send the code, or join a friend's.</div>`}</section>` : signinCard("Sign in to make or join a wins pool");
-    app.innerHTML = `<div class="wrap page pl g-wins">${band("Wins pool", "Draft real teams, or players at a tennis Grand Slam, with your friends. Most combined wins from draft day forward takes it.", `<div class="pl-share"><a class="btn sm ghost" href="/pools/">All pools</a></div>`)}
+    app.innerHTML = `<div class="wrap page pl g-wins">${band("Wins pool", "Draft real teams, players at a tennis Grand Slam, or the March Madness field, with your friends. Most combined wins from draft day forward takes it.", `<div class="pl-share"><a class="btn sm ghost" href="/pools/">All pools</a></div>`)}
       ${yours}<div class="card"><div class="mod-h"><h2>How it works</h2></div><div class="bd">${RULES()}</div></div></div>`;
   }
   const logoMark = () => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20v-5h3v5M10.5 20V10h3v10M15 20V5h3v15"/></svg>`;
@@ -159,8 +177,8 @@
   }
   const head = (b) => {
     const p = b.pool, d = p.draft, n = b.members.length;
-    const when = !d ? "Draft not started" : !p.done ? `Drafting: pick ${b.picks.length + 1} of ${W.total(b)}` : `${p.mode === "ou" ? "Lines set" : "Wins since"} ${new Date(d.started).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })}`;
-    return band(esc(p.name), `${p.mode === "ou" ? "Over/under pool" : tn(p.sport) ? "Slam draft" : "Wins pool"} &middot; ${n} ${n === 1 ? "entry" : "entries"}, ${p.per} ${U(p.sport, p.per)} each &middot; ${when}`,
+    const when = !d ? "Draft not started" : !p.done ? `Drafting: pick ${b.picks.length + 1} of ${W.total(b)}` : `${p.mode === "ou" ? "Lines set" : p.sport === "mm" ? "Drafted" : "Wins since"} ${new Date(d.started).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })}`;
+    return band(esc(p.name), `${p.mode === "ou" ? "Over/under pool" : tn(p.sport) ? "Slam draft" : mm(p.sport) ? "Team draft" : "Wins pool"} &middot; ${n} ${n === 1 ? "entry" : "entries"}, ${p.per} ${U(p.sport, p.per)} each &middot; ${when}`,
       `<div class="pl-share"><span class="pl-code" title="Pool code">${esc(p.id)}</span>${d ? "" : `<button class="btn sm go" data-invite aria-expanded="${!!st.invite}">Invite people</button>`}<a class="btn sm ghost" href="${HERE}">All wins pools</a></div>`, W.SPORTS[p.sport].name);
   };
 
@@ -172,8 +190,9 @@
         <label>${tn(p.sport) ? "Players" : "Teams"} each entry drafts<select data-per>${Array.from({ length: Math.max(max, p.per) }, (_, i) => i + 1).map((k) => `<option value="${k}"${k === p.per ? " selected" : ""}${k > max ? " disabled" : ""}>${k}</option>`).join("")}</select></label>
         <p class="ps" style="margin:0">${n} ${n === 1 ? "entry" : "entries"} drafting ${p.per} each is ${n * p.per} of the ${ou ? `${room} sides (every team over and under)` : `${room} ${U(p.sport, room)}`}. Starting shuffles the order, closes the pool to new entries, and ${ou ? `sets every team's line at today's projection of its final wins, from ${PROJ_BY[p.sport]}${R.proj && R.proj.at ? ` (as of ${esc(String(R.proj.at).slice(0, 10))})` : ""}` : tn(p.sport) ? `saves each player's wins so far, so only matches from here on count` : `saves today's standings so only wins from here on count${R.at ? ` (standings as of ${esc(String(R.at).slice(0, 10))})` : ""}`}.</p>
         ${tn(p.sport) && R.slam && !R.slam.draw ? `<p class="pl-note">The ${esc(R.slam.name)} draw isn't out yet, so the players are the top 128 in each ranking. Anyone who misses the draw scores nothing: best to start once the draw is out${R.slam.start ? `, a few days before ${esc(new Date(R.slam.start + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric" }))}` : ""}.</p>` : ""}
+        ${mm(p.sport) && !R.real ? `<p class="pl-note">The field comes out on Selection Sunday. Invite people now: the draft can start once the teams are set, before the first round tips.</p>` : ""}
         ${tn(p.sport) && R.slam && R.slam.done ? `<p class="pl-msg">The ${esc(R.slam.name)} is over. This pool can start once the next Slam's players are up.</p>` : !R.by ? `<p class="pl-msg">${tn(p.sport) ? "The players didn't load" : "The standings didn't load"}, so the draft can't start yet. Refresh in a minute.</p>` : noLines ? `<p class="pl-msg">The win projections didn't load, so there are no lines to set yet. Refresh in a minute.</p>` : ""}
-        <div><button type="button" class="btn go" data-start${n < 2 || tooMany || !R.by || noLines || (tn(p.sport) && R.slam && R.slam.done) ? " disabled" : ""}>Start the draft</button>${n < 2 ? ` <span class="ps">Needs at least two entries.</span>` : tooMany ? ` <span class="ps">Too many ${U(p.sport, 2)} each for ${n} entries.</span>` : ""}</div></div></div>` : `<div class="pl-note">Waiting for the pool's owner to start the draft. The order is shuffled when it starts.</div>`;
+        <div><button type="button" class="btn go" data-start${n < 2 || tooMany || !R.by || noLines || (tn(p.sport) && R.slam && R.slam.done) || (mm(p.sport) && !R.real) ? " disabled" : ""}>Start the draft</button>${n < 2 ? ` <span class="ps">Needs at least two entries.</span>` : tooMany ? ` <span class="ps">Too many ${U(p.sport, 2)} each for ${n} entries.</span>` : ""}</div></div></div>` : `<div class="pl-note">Waiting for the pool's owner to start the draft. The order is shuffled when it starts.</div>`;
     return `<div class="card"><div class="mod-h"><h2>Entries</h2><span class="ps">${n} in</span></div>${list}</div>${owner}
       <div class="card"><div class="mod-h"><h2>How it works</h2></div><div class="bd">${RULES(p.sport, p.mode)}</div></div>`;
   }
@@ -196,7 +215,10 @@
         <div class="bd wp-find"><div class="seg sm" role="group" aria-label="Draw">${[["", "All"], ["M", "Men"], ["W", "Women"]].map(([k, n]) => `<button type="button" data-tour="${k}" aria-pressed="${tour === k}">${n}</button>`).join("")}</div>
         <label class="sr" for="wp-q">Find a player</label><input id="wp-q" type="search" placeholder="Find a player" autocomplete="off" data-find></div>
         <div class="wp-grid">${list.map((t) => `<button type="button" class="wp-team${t.l ? " out" : ""}" data-pick="${esc(t.team)}" data-name="${esc(W.teamFull(p.sport, t.team).toLowerCase())}"${can ? "" : " disabled"} title="${esc(W.teamFull(p.sport, t.team))}">${logo(p.sport, t.team, 32)}<span><b>${esc(short(t.team))}</b><small>${sub(t)}</small></span></button>`).join("")}</div></div>`; };
-    const teams = tn(p.sport) ? players() : p.mode === "ou" ? ouGrid() : `<div class="card"><div class="mod-h"><h2>Teams left</h2><span class="ps">${av.length} of ${d.teams.length}${R.by ? ", best record first" : ""}</span></div><div class="wp-grid">${av.map((t) => `<button type="button" class="wp-team" data-pick="${esc(t.team)}"${can ? "" : " disabled"} title="${esc(W.teamFull(p.sport, t.team))}">${logo(p.sport, t.team, 32)}<span><b>${esc(W.teamName(p.sport, t.team))}</b><small>${rec(t)}</small></span></button>`).join("")}</div></div>`;
+    const mmGrid = () => `<div class="card"><div class="mod-h"><h2>Teams left</h2><span class="ps">${av.length} of ${d.teams.length}, by what the college hub's sim expects them to score</span></div>
+        <div class="bd wp-find"><label class="sr" for="wp-q">Find a team</label><input id="wp-q" type="search" placeholder="Find a team" autocomplete="off" data-find></div>
+        <div class="wp-grid">${av.map((t) => { const L = W.lot(t.team) || {}; return `<button type="button" class="wp-team${t.l ? " out" : ""}" data-pick="${esc(t.team)}" data-name="${esc(W.teamFull(p.sport, t.team).toLowerCase())}"${can ? "" : " disabled"} title="${esc(W.teamFull(p.sport, t.team))}">${logo(p.sport, t.team, 32)}<span><b>${L.s != null ? `<span class="wp-seed">${L.s}</span> ` : ""}${esc(W.teamName(p.sport, t.team))}</b><small>${esc(L.r || "")}${L.x != null ? ` &middot; ${L.x} pts expected` : ""}${t.pts ? ` &middot; ${t.pts} so far` : ""}${t.l ? ", out" : ""}</small></span></button>`; }).join("")}</div></div>`;
+    const teams = tn(p.sport) ? players() : mm(p.sport) ? mmGrid() : p.mode === "ou" ? ouGrid() : `<div class="card"><div class="mod-h"><h2>Teams left</h2><span class="ps">${av.length} of ${d.teams.length}${R.by ? ", best record first" : ""}</span></div><div class="wp-grid">${av.map((t) => `<button type="button" class="wp-team" data-pick="${esc(t.team)}"${can ? "" : " disabled"} title="${esc(W.teamFull(p.sport, t.team))}">${logo(p.sport, t.team, 32)}<span><b>${esc(W.teamName(p.sport, t.team))}</b><small>${rec(t)}</small></span></button>`).join("")}</div></div>`;
     const rounds = Math.ceil(b.picks.length / m) || 1;
     const cell = (r, i) => { const n = r * m + i + 1, k = b.picks[n - 1], who = W.turn(order, n); return k ? `<td class="${k.user === mine ? "me" : ""}">${logo(p.sport, k.team, 20)} <b>${esc(lab(p.sport, k.team))}${k.side ? ` ${k.side === "u" ? "U" : "O"}` : ""}</b><small>${esc(nameOf(b, k.user))}</small></td>` : `<td class="open${c && c.n === n ? " now" : ""}"><small>${esc(nameOf(b, who))}</small></td>`; };
     const board = `<div class="card"><div class="mod-h"><h2>Draft board</h2>${p.mine && b.picks.length ? `<span class="grow"></span><button type="button" class="btn xs ghost" data-undo>Undo last pick</button>` : ""}</div><div class="table-wrap"><table class="t wp-board"><tbody>${Array.from({ length: Math.min(p.per, rounds + (c && c.inRound === 1 && b.picks.length ? 1 : 0)) }, (_, r) => `<tr><th>R${r + 1}</th>${Array.from({ length: m }, (_, i) => cell(r, i)).join("")}</tr>`).join("")}</tbody></table></div></div>`;
@@ -223,18 +245,22 @@
   function standings(b, R) {
     if (b.pool.mode === "ou") return standingsOu(b, R);
     const p = b.pool, rows = W.table(b, R.by), games = W.SPORTS[p.sport].games;
-    const body = rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="c num">${r.rank}</td><td class="nm"><b>${esc(r.name)}</b></td><td class="r num"><b>${r.w}</b></td><td class="r num ps">${r.l}</td>
-      <td class="wp-tms">${r.teams.map((t) => `<span class="wp-chip" title="${esc(W.teamFull(p.sport, t.team))}: ${t.w}-${t.l} since the draft, pick ${t.n}">${logo(p.sport, t.team, 18)}<i>${esc(lab(p.sport, t.team))}</i><b>${t.w}</b><small>-${t.l}</small></span>`).join("")}</td></tr>`).join("");
-    const lead = rows[0] && rows[0].w > 0 ? rows.filter((r) => r.rank === 1).map((r) => r.name) : [];
+    const M = mm(p.sport);
+    const body = rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="c num">${r.rank}</td><td class="nm"><b>${esc(r.name)}</b></td>${M ? `<td class="r num"><b>${r.pts}</b></td><td class="r num ps">${r.w}</td><td class="r num ps">${r.teams.length - r.l}</td>` : `<td class="r num"><b>${r.w}</b></td><td class="r num ps">${r.l}</td>`}
+      <td class="wp-tms">${r.teams.map((t) => M ? `<span class="wp-chip${t.l ? " out" : ""}" title="${esc(W.teamFull(p.sport, t.team))}: ${t.w} ${t.w === 1 ? "win" : "wins"}, ${t.pts} pts${t.l ? ", out" : ""}, pick ${t.n}">${logo(p.sport, t.team, 18)}<i>${esc(lab(p.sport, t.team))}</i><b>${t.pts}</b></span>`
+        : `<span class="wp-chip" title="${esc(W.teamFull(p.sport, t.team))}: ${t.w}-${t.l} since the draft, pick ${t.n}">${logo(p.sport, t.team, 18)}<i>${esc(lab(p.sport, t.team))}</i><b>${t.w}</b><small>-${t.l}</small></span>`).join("")}</td></tr>`).join("");
+    const lead = rows[0] && (M ? rows[0].pts : rows[0].w) > 0 ? rows.filter((r) => r.rank === 1).map((r) => r.name) : [];
     const note = !R.by ? `<div class="pl-note">The standings didn't load, so wins aren't showing. Refresh in a minute.</div>` : "";
-    return `${note}<div class="card"><div class="table-wrap"><table class="t pl-st wp-st"><thead><tr><th class="c">#</th><th>Entry</th><th class="r" title="Combined wins since the draft">W</th><th class="r" title="Combined losses since the draft">L</th><th>${tn(p.sport) ? "Players" : "Teams"}, by wins since the draft</th></tr></thead><tbody>${body}</tbody></table></div></div>
-      <p class="ps">${lead.length ? `${esc(lead.join(" and "))} ${lead.length > 1 ? "lead" : "leads"}. ` : ""}Only wins after the draft started count. Fewer losses breaks a tie. ${tn(p.sport) ? `Main-draw matches at the ${esc(W.SPORTS.tennis.name)} only; results update every 30 minutes while it's on.` : `${p.sport === "nba" ? "NBA records update every morning." : "NFL records update as this week's games go final."} Regular season only (${games} games): the playoffs don't count.`}</p>`;
+    return `${note}<div class="card"><div class="table-wrap"><table class="t pl-st wp-st"><thead><tr><th class="c">#</th><th>Entry</th>${M ? `<th class="r" title="Points: 1, 2, 4, 8, 16, 32 a win by round">Pts</th><th class="r" title="Wins">W</th><th class="r" title="Teams still alive">Alive</th><th>Teams, by points</th>` : `<th class="r" title="Combined wins since the draft">W</th><th class="r" title="Combined losses since the draft">L</th><th>${tn(p.sport) ? "Players" : "Teams"}, by wins since the draft</th>`}</tr></thead><tbody>${body}</tbody></table></div></div>
+      <p class="ps">${lead.length ? `${esc(lead.join(" and "))} ${lead.length > 1 ? "lead" : "leads"}. ` : ""}${M ? `A win scores 1, 2, 4, 8, 16 or 32 points by its round. More wins, then more teams alive, breaks a tie. Scores update every few minutes during games.` : `Only wins after the draft started count. Fewer losses breaks a tie.`} ${M ? "" : tn(p.sport) ? `Main-draw matches at the ${esc(W.SPORTS.tennis.name)} only; results update every 30 minutes while it's on.` : `${p.sport === "nba" ? "NBA records update every morning." : "NFL records update as this week's games go final."} Regular season only (${games} games): the playoffs don't count.`}</p>`;
   }
   function teamsTab(b, R) {
     if (b.pool.mode === "ou") return teamsOu(b, R);
     const p = b.pool, d = p.draft, own = {};
     b.picks.forEach((k) => (own[k.team] = k));
-    const rows = d.teams.map((t) => { const s = R.by ? W.since(d.base[t], R.by[t]) : { w: 0, l: 0 }; return { t, s, k: own[t], now: R.by && R.by[t] }; }).sort((a, c) => c.s.w - a.s.w || a.s.l - c.s.l || (a.t < c.t ? -1 : 1));
+    const rows = d.teams.map((t) => { const s = R.by ? W.since(d.base[t], R.by[t]) : { w: 0, l: 0 }; return { t, s, k: own[t], now: R.by && R.by[t] }; }).sort((a, c) => (c.s.pts || 0) - (a.s.pts || 0) || c.s.w - a.s.w || a.s.l - c.s.l || (a.t < c.t ? -1 : 1));
+    if (mm(p.sport)) return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th>Team</th><th class="r">Seed</th><th class="r">Wins</th><th class="r">Pts</th><th>Entry</th><th class="r">Pick</th></tr></thead><tbody>
+      ${rows.map((x) => { const L = W.lot(x.t) || {}; return `<tr class="${x.k && x.k.user === meId(b) ? "me" : ""}${x.now && x.now.l ? " wp-out" : ""}"><td class="nm">${logo(p.sport, x.t, 20)} <b>${esc(W.teamFull(p.sport, x.t))}</b>${x.now && x.now.l ? ` <span class="ps">out</span>` : ""}</td><td class="r num ps">${L.s != null ? L.s : ""}</td><td class="r num">${x.s.w}</td><td class="r num"><b>${x.s.pts || 0}</b></td><td>${x.k ? esc(nameOf(b, x.k.user)) : `<span class="ps">Undrafted</span>`}</td><td class="r num ps">${x.k ? x.k.n : ""}</td></tr>`; }).join("")}</tbody></table></div></div>`;
     return `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th>${tn(p.sport) ? "Player" : "Team"}</th><th class="r">Record</th><th class="r" title="Since the draft">Since</th><th>Entry</th><th class="r">Pick</th></tr></thead><tbody>
       ${rows.map((x) => `<tr class="${x.k && x.k.user === meId(b) ? "me" : ""}"><td class="nm">${logo(p.sport, x.t, 20)} <b>${esc(W.teamFull(p.sport, x.t))}</b></td><td class="r num ps">${rec(x.now)}</td><td class="r num"><b>${x.s.w}</b>-${x.s.l}</td><td>${x.k ? esc(nameOf(b, x.k.user)) : `<span class="ps">Undrafted</span>`}</td><td class="r num ps">${x.k ? x.k.n : ""}</td></tr>`).join("")}</tbody></table></div></div>`;
   }
@@ -324,8 +350,8 @@
   });
   app.addEventListener("change", (e) => {
     if (e.target.matches("#wp-new input[name=sport]")) {
-      const f = e.target.form, on = e.target.value === "tennis", m = f.querySelector("[data-mode]"), u = f.querySelector("[data-unit]"), per = f.querySelector("select[name=per]");
-      if (m) m.hidden = on; if (u) u.textContent = `${on ? "Players" : "Teams"} each entry drafts`; if (per) per.value = on ? "8" : "4";
+      const f = e.target.form, on = e.target.value === "tennis", mmOn = e.target.value === "mm", m = f.querySelector("[data-mode]"), u = f.querySelector("[data-unit]"), per = f.querySelector("select[name=per]");
+      if (m) m.hidden = on || mmOn; if (u) u.textContent = `${on ? "Players" : "Teams"} each entry drafts`; if (per) per.value = on || mmOn ? "8" : "4";
       return;
     }
     const s = e.target.closest("select[data-per]");
@@ -339,7 +365,7 @@
       if (f.id === "pl-link") { await C.signIn(f.querySelector("input").value, location.href.split("#")[0]); st.msg = "Check your email for a sign-in link."; return render(); }
       if (f.id === "pl-pass") { await C.passwordSignIn(f.querySelector("#pl-login").value, f.querySelector("#pl-password").value); st.user = C.user(); return render(); }
       if (f.id === "wp-new") {
-        const r = ok(await C.rpc("wn_create", { p_name: v("name"), p_sport: (f.querySelector("input[name=sport]:checked") || {}).value, p_per: +v("per") || 4, p_mode: (f.querySelector("input[name=sport]:checked") || {}).value !== "tennis" && (f.querySelector("input[name=mode]:checked") || {}).value === "ou" ? "ou" : "wins", p_entry: v("entry") || null }));
+        const r = ok(await C.rpc("wn_create", { p_name: v("name"), p_sport: (f.querySelector("input[name=sport]:checked") || {}).value, p_per: +v("per") || 4, p_mode: !["tennis", "mm"].includes((f.querySelector("input[name=sport]:checked") || {}).value) && (f.querySelector("input[name=mode]:checked") || {}).value === "ou" ? "ou" : "wins", p_entry: v("entry") || null }));
         history.replaceState(null, "", `${HERE}?p=${r.id}`); st.code = r.id; st.invite = true; st.msg = "Your pool is ready. Invite people, then start the draft."; return render();
       }
       if (f.id === "wp-join") {

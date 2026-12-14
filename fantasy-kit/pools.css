@@ -1631,3 +1631,7 @@ html{overflow-x:clip}
 [data-caltotal] b.bad{color:var(--cal-hot,#E5484D)}
 .cal-man .bd{display:grid;gap:10px}
 .pl-st.cal-stand td:last-child{min-width:0}
+/* the March Madness team draft (wins pool, sport mm): the seed beside a team's name, and teams that are out */
+.wp-team .wp-seed,.wp-seed{display:inline-grid;width:auto;place-items:center;min-width:20px;height:20px;margin-right:2px;padding:0 4px;border-radius:10px;background:#7C4DDB;color:#fff;font:800 11.5px/1 var(--f-cond,"Barlow Condensed",sans-serif);vertical-align:1px}
+.wp-chip.out{opacity:.45}
+tr.wp-out td{color:var(--muted)}
