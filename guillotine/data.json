@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-14T02:37:17Z",
+ "updated": "2026-12-14T02:52:21Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -12,7 +12,7 @@
    "manager": "JeffS",
    "faab": 0,
    "proj": 162.8,
-   "points": 141.3,
+   "points": 141.2,
    "scores": [
     111.28,
     66.9,
@@ -70,7 +70,7 @@
      "date": "2026-12-13",
      "actual": 14.68,
      "final": true,
-     "next_proj": 21.33,
+     "next_proj": 21.23,
      "in_best": true
     },
     {
@@ -159,7 +159,7 @@
      "date": "2026-12-13",
      "actual": 12.9,
      "final": true,
-     "next_proj": 16.46,
+     "next_proj": 16.29,
      "in_best": true
     },
     {
@@ -203,7 +203,7 @@
      "date": "2026-12-10",
      "final": true,
      "actual": 11.8,
-     "next_proj": 15.42,
+     "next_proj": 15.46,
      "in_best": true
     },
     {
@@ -246,7 +246,7 @@
      "date": "2026-12-13",
      "actual": 20.2,
      "final": true,
-     "next_proj": 15.07,
+     "next_proj": 14.98,
      "in_best": true
     },
     {
@@ -290,7 +290,7 @@
      "date": "2026-12-13",
      "actual": 38.6,
      "final": true,
-     "next_proj": 20.5,
+     "next_proj": 20.82,
      "in_best": true
     },
     {
@@ -334,7 +334,7 @@
      "date": "2026-12-13",
      "actual": 7.0,
      "final": true,
-     "next_proj": 14.57,
+     "next_proj": 14.35,
      "in_best": true
     },
     {
@@ -386,7 +386,7 @@
      "name": "Josh Allen",
      "nfl": "BUF",
      "pos": "QB",
-     "yahoo_actual": 6.82,
+     "yahoo_actual": 6.72,
      "game": "Sun 8:20 pm",
      "opp": "@ GB",
      "season": {
@@ -508,7 +508,7 @@
      "date": "2026-12-13",
      "actual": 10.5,
      "final": true,
-     "next_proj": 11.33
+     "next_proj": 11.18
     },
     {
      "slot": "BN",
@@ -551,7 +551,7 @@
      "proj": 0.0,
      "actual": 0.0,
      "final": true,
-     "next_proj": 21.42
+     "next_proj": 21.3
     },
     {
      "slot": "BN",
@@ -592,7 +592,7 @@
      "date": "2026-12-13",
      "actual": 15.6,
      "final": true,
-     "next_proj": 13.18
+     "next_proj": 13.25
     },
     {
      "slot": "BN",
@@ -638,7 +638,7 @@
    ],
    "points_final": 134.48,
    "best": 162.3,
-   "best_next": 164.8,
+   "best_next": 164.6,
    "locked": 134.48,
    "locked_proj": 141.37,
    "games_final": 8
@@ -648,7 +648,7 @@
    "manager": "Scott",
    "faab": 0,
    "proj": 152.25,
-   "points": 123.22,
+   "points": 133.52,
    "scores": [
     95.18,
     94.64,
@@ -707,7 +707,7 @@
      "date": "2026-12-13",
      "actual": 25.84,
      "final": true,
-     "next_proj": 16.0,
+     "next_proj": 15.87,
      "in_best": true
     },
     {
@@ -751,7 +751,7 @@
      "date": "2026-12-13",
      "actual": 38.5,
      "final": true,
-     "next_proj": 17.26,
+     "next_proj": 17.34,
      "in_best": true
     },
     {
@@ -795,7 +795,7 @@
      "date": "2026-12-13",
      "actual": 9.0,
      "final": true,
-     "next_proj": 20.08,
+     "next_proj": 19.99,
      "in_best": true
     },
     {
@@ -836,7 +836,7 @@
      "date": "2026-12-13",
      "actual": 11.5,
      "final": true,
-     "next_proj": 14.91,
+     "next_proj": 14.9,
      "in_best": true
     },
     {
@@ -844,7 +844,7 @@
      "name": "Matthew Golden",
      "nfl": "GB",
      "pos": "WR",
-     "yahoo_actual": 2.5,
+     "yahoo_actual": 12.8,
      "game": "Sun 8:20 pm",
      "opp": "vs BUF",
      "season": {
@@ -876,7 +876,7 @@
      "proj": 13.52,
      "rank": "WR8",
      "date": "2026-12-13",
-     "next_proj": 16.29,
+     "next_proj": 15.94,
      "in_best": true
     },
     {
@@ -917,7 +917,7 @@
      "date": "2026-12-13",
      "actual": 0.0,
      "final": true,
-     "next_proj": 10.29
+     "next_proj": 10.31
     },
     {
      "slot": "TE",
@@ -959,7 +959,7 @@
      "date": "2026-12-13",
      "actual": 4.3,
      "final": true,
-     "next_proj": 8.66,
+     "next_proj": 8.64,
      "in_best": true
     },
     {
@@ -1088,7 +1088,7 @@
      "date": "2026-12-13",
      "actual": 16.1,
      "final": true,
-     "next_proj": 10.64
+     "next_proj": 10.73
     },
     {
      "slot": "BN",
@@ -1126,7 +1126,7 @@
      "proj": 14.37,
      "rank": "WR5",
      "date": "2026-12-13",
-     "next_proj": 16.38,
+     "next_proj": 16.03,
      "in_best": true
     },
     {
@@ -1134,7 +1134,7 @@
      "name": "James Cook III",
      "nfl": "BUF",
      "pos": "RB",
-     "yahoo_actual": 11.0,
+     "yahoo_actual": 11.2,
      "game": "Sun 8:20 pm",
      "opp": "@ GB",
      "season": {
@@ -1174,7 +1174,7 @@
      "name": "Jordan Love",
      "nfl": "GB",
      "pos": "QB",
-     "yahoo_actual": 10.22,
+     "yahoo_actual": 16.22,
      "game": "Sun 8:20 pm",
      "opp": "vs BUF",
      "season": {
@@ -1207,7 +1207,7 @@
      "proj": 18.55,
      "rank": "QB8",
      "date": "2026-12-13",
-     "next_proj": 23.18
+     "next_proj": 22.54
     },
     {
      "slot": "BN",
@@ -1253,7 +1253,7 @@
    ],
    "points_final": 120.72,
    "best": 151.1,
-   "best_next": 161.3,
+   "best_next": 160.0,
    "locked": 120.72,
    "locked_proj": 135.8,
    "games_final": 8
@@ -2966,7 +2966,7 @@
     "nfl": "CIN",
     "proj": 20.1,
     "rank": "QB4",
-    "next_proj": 21.33,
+    "next_proj": 21.23,
     "avg": 24.1,
     "g": 12,
     "last": 11.24,
@@ -2987,7 +2987,7 @@
     "nfl": "KC",
     "proj": 20.87,
     "rank": "QB3",
-    "next_proj": 19.49,
+    "next_proj": 19.57,
     "avg": 19.1,
     "g": 12,
     "last": 15.2
@@ -3009,7 +3009,7 @@
     "nfl": "DET",
     "proj": 19.35,
     "rank": "WR1",
-    "next_proj": 15.07,
+    "next_proj": 14.98,
     "avg": 15.9,
     "g": 12,
     "last": 9.1,
@@ -3030,7 +3030,7 @@
     "nfl": "SEA",
     "proj": 15.32,
     "rank": "QB19",
-    "next_proj": 16.43,
+    "next_proj": 16.71,
     "avg": 13.8,
     "g": 9,
     "last": 6.28
@@ -3041,7 +3041,7 @@
     "nfl": "SEA",
     "proj": 14.73,
     "rank": "RB9",
-    "next_proj": 12.81,
+    "next_proj": 12.93,
     "avg": 11.4,
     "g": 5,
     "last": 25.5
@@ -3052,7 +3052,7 @@
     "nfl": "DEN",
     "proj": 13.14,
     "rank": "RB16",
-    "next_proj": 13.8,
+    "next_proj": 13.94,
     "avg": 14.5,
     "g": 8,
     "last": 15.8
@@ -3063,7 +3063,7 @@
     "nfl": "NO",
     "proj": 11.39,
     "rank": "WR19",
-    "next_proj": 12.04,
+    "next_proj": 12.03,
     "avg": 12.5,
     "g": 12,
     "last": 1.4
@@ -3085,7 +3085,7 @@
     "nfl": "PHI",
     "proj": 12.55,
     "rank": "WR12",
-    "next_proj": 10.29,
+    "next_proj": 10.31,
     "avg": 16.3,
     "g": 7,
     "last": 14,
@@ -3109,7 +3109,7 @@
     "pos": "RB",
     "nfl": "DET",
     "proj": 0.0,
-    "next_proj": 21.42,
+    "next_proj": 21.3,
     "avg": 27.1,
     "g": 12,
     "last": 21,
@@ -3130,7 +3130,7 @@
     "nfl": "DET",
     "proj": 10.57,
     "rank": "TE4",
-    "next_proj": 8.66,
+    "next_proj": 8.64,
     "avg": 8.5,
     "g": 12,
     "last": 3.8,
@@ -3153,7 +3153,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-14T02:37:20Z",
+  "updated": "2026-12-14T02:52:26Z",
   "players": 3045,
   "unmatched": []
  }
