@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T10:42:04Z",
+ "updated": "2026-12-14T02:11:52Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -14,33 +14,6 @@
  },
  "events": [
   {
-   "id": "sg-18601276",
-   "date": "2026-12-13",
-   "time": "14:00",
-   "title": "Sister's Christmas Catechism",
-   "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/sisters-christmas-catechism-tickets/comedy/2026-12-13-2-pm/18601276",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "tm-Z7r9jZ1A7PJ8Y",
-   "date": "2026-12-13",
-   "time": "15:30",
-   "title": "Converge w/ Chat Pile",
-   "cat": "music",
-   "venue": "Roadrunner-Boston",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7PJ8Y",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18321645"
-   ],
-   "score": 0
-  },
-  {
    "id": "tm-vv1AvZkffGkdOjXfT",
    "date": "2026-12-13",
    "time": "18:00",
@@ -50,11 +23,10 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/kiss-108s-jingle-ball-presented-by-boston-massachusetts-12-13-2026/event/01006514E073E53F",
    "source": "ticketmaster",
+   "sub": "Nickelback, sombr, TOMORROW X TOGETHER, Hilary Duff and more",
    "aka": [
-    "sg-18621883",
     "2026-12-13-kiss-108-s-jingle-ball-td-garden"
    ],
-   "sub": "Nickelback, sombr, TOMORROW X TOGETHER, Hilary Duff and more",
    "score": 0
   },
   {
@@ -67,15 +39,10 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/silverstein-story-of-the-year-camp-boston-massachusetts-12-13-2026/event/010064F6E8B91C31",
    "source": "ticketmaster",
-   "times": [
-    "18:00",
-    "19:00"
-   ],
+   "sub": "with Stand Atlantic and FOOTBALLHEAD",
    "aka": [
-    "sg-18408721",
     "2026-12-13-silverstein-and-story-of-the-yea-citizens-house-of-bl"
    ],
-   "sub": "with Stand Atlantic and FOOTBALLHEAD",
    "score": 0
   },
   {
@@ -136,11 +103,10 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/matt-rogers-this-time-its-really-boston-massachusetts-12-13-2026/event/01006521CFA07229",
    "source": "ticketmaster",
+   "sub": "This Time It's Really Christmas Tour",
    "aka": [
-    "sg-18571868",
     "2026-12-13-matt-rogers-the-wilbur"
    ],
-   "sub": "This Time It's Really Christmas Tour",
    "score": 1
   },
   {
@@ -2307,6 +2273,21 @@
    "score": 1
   },
   {
+   "id": "sg-19048495",
+   "date": "2027-01-20",
+   "time": "17:00",
+   "title": "Guster",
+   "cat": "music",
+   "venue": "Spruce Peak Performing Arts Center",
+   "city": "Stowe, VT",
+   "url": "https://seatgeek.com/guster-tickets/stowe-vermont-spruce-peak-performing-arts-center-2027-01-20-5-pm/concert/19048495",
+   "source": "seatgeek",
+   "drive_hours": 4.0,
+   "act": "Guster",
+   "score": 2,
+   "why": "big"
+  },
+  {
    "id": "espn-401910377",
    "date": "2027-01-20",
    "time": "19:30",
@@ -4089,9 +4070,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/jeremy-piven-boston-massachusetts-02-12-2027/event/01006519C15038D4",
    "source": "ticketmaster",
-   "aka": [
-    "sg-18551641"
-   ],
    "score": 1
   },
   {
@@ -4131,6 +4109,9 @@
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-12-7-30-pm/19010892",
    "source": "seatgeek",
+   "aka": [
+    "sg-19010892"
+   ],
    "score": 0
   },
   {
@@ -11265,7 +11246,7 @@
   "picks": 1,
   "venues": 1,
   "espn": 56,
-  "ticketmaster": 504,
+  "ticketmaster": 503,
   "seatgeek": 193
  }
 }
