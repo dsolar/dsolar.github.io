@@ -274,7 +274,7 @@
     { k: "nfl", sport: "NFL", name: "NFL", bar: "NFL", blurb: "Every week of the season, then the playoffs and the Super Bowl.", dates: [[CAL.nflField, "Playoff field set"], [CAL.wildCard, "Wild Card weekend"], [CAL.superBowl, "Super Bowl"]] },
     { k: "cfb", sport: "College football", name: "College football", bar: "NCAAF", blurb: "Bowl season and the College Football Playoff, every game.", dates: [[CAL.bowlsSet, "Matchups set"], [CAL.bowls, "Bowls start"], [CAL.cfpTitle, "Title game"]] },
     { k: "nba", sport: "NBA", name: "NBA", bar: "NBA", blurb: "Draft real teams and ride their wins all season.", dates: [[CAL.nbaEnd, "Regular season ends"]] },
-    { k: "cbb", sport: "March Madness", name: "March Madness", bar: "NCAAB", blurb: "Survivor and 5 teams, from Selection Sunday to the title game.", dates: [[CAL.selection, "Selection Sunday"], [CAL.mmTitle, "Title game"]] },
+    { k: "cbb", sport: "March Madness", name: "March Madness", bar: "NCAAB", blurb: "Bracketology until Selection Sunday, then brackets, survivor, fantasy and a Calcutta to the title game.", dates: [[CAL.selection, "Selection Sunday"], [CAL.mmTitle, "Title game"]] },
     { k: "ten", sport: "Tennis", name: "Tennis", bar: "Tennis", blurb: "A draft at every Grand Slam: the men's and women's draws, and every match won counts.", dates: P.SLAMS.map((x) => [x[1], `${x[0]} starts`]) },
     { k: "osc", sport: "Oscars", name: "The Oscars", bar: "Oscars", blurb: "A ballot for every category on Hollywood's big night.", dates: [[CAL.oscarNoms, "Nominations"], [CAL.oscars, "The show"]] },
   ];
@@ -432,14 +432,16 @@
     const sports = SPORTS_P.map((sp) => {
       const gs = GAMES.filter((g) => g.sport === sp.sport).sort((a, c) => (c.isLive - a.isLive) || (day0(a.open) - day0(c.open)));
       const on = gs.some((g) => g.isLive), nextG = gs.filter((g) => !g.isLive).sort((a, c) => day0(a.open) - day0(c.open))[0];
-      return Object.assign({}, sp, { gs, on, at: on ? 0 : nextG ? day0(nextG.open) : Infinity, status: on ? "In season" : nextG ? nextG.soon || `Opens ${shortDate(nextG.open)}` : "" });
+      const nOn = gs.filter((g) => g.isLive).length;
+      return Object.assign({}, sp, { gs, on, at: on ? 0 : nextG ? day0(nextG.open) : Infinity, status: on ? `${nOn} ${nOn === 1 ? "game" : "games"} open` : nextG ? nextG.soon || `Opens ${shortDate(nextG.open)}` : "" });
     }).filter((sp) => sp.gs.length).sort((a, c) => a.at - c.at);
     const pick0 = (location.hash || "").slice(1);
     if (st.sport == null) st.sport = sports.some((sp) => sp.k === pick0) ? pick0 : "";
     const shown = st.sport ? sports.filter((sp) => sp.k === st.sport) : sports;
     const gameRow = (gm) => {
-      const act = gm.href ? `<a class="btn go sm" href="${gm.href}">${esc(gm.cta)}</a>` : `<button type="button" class="btn go sm" data-make="${gm.key}">Make a pool</button>`;
-      return `<li><span class="pl-dg-ic">${ICON[gm.key]}</span><div class="pl-dg-t"><div class="pl-dg-h"><b>${gm.href ? `<a href="${gm.href}">${esc(gm.name)}</a>` : SLUG[gm.key] ? `<a href="${gameUrl(gm.key)}">${esc(gm.name)}</a>` : esc(gm.name)}</b><span class="pl-dg-st${gm.isLive ? " on" : ""}">${esc(stateOf(gm))}</span></div><p>${esc(gm.tag)}</p>
+      const cls = gm.isLive ? "btn go sm" : "btn sm";
+      const act = gm.href ? `<a class="${cls}" href="${gm.href}">${esc(gm.cta)}</a>` : `<button type="button" class="${cls}" data-make="${gm.key}">Make a pool</button>`;
+      return `<li class="${gm.isLive ? "on" : ""}"><span class="pl-dg-ic">${ICON[gm.key]}</span><div class="pl-dg-t"><div class="pl-dg-h"><b>${gm.href ? `<a href="${gm.href}">${esc(gm.name)}</a>` : SLUG[gm.key] ? `<a href="${gameUrl(gm.key)}">${esc(gm.name)}</a>` : esc(gm.name)}</b><span class="pl-dg-st${gm.isLive ? " on" : ""}">${esc(stateOf(gm))}</span></div><p>${esc(gm.tag)}</p>
         <div class="pl-dg-act">${act}${gm.href ? "" : `<details class="pl-how"><summary>How it works</summary>${rulesHtml(gm.key)}</details>`}</div></div></li>`;
     };
     // on wide screens a sport with four or more games runs the full width with its games side by side, and so does a
@@ -448,14 +450,27 @@
     const lone = rest.length % 2 ? rest[rest.length - 1] : null;
     const door = (sp) => {
       const dates = sp.dates.filter(([d]) => day0(d) + 864e5 > now);
-      return `<section class="pl-door ${sp.k}${big(sp) || sp === lone || shown.length === 1 ? " wide" : ""}" id="sp-${sp.k}" aria-labelledby="sp-${sp.k}-h">${art ? art.field(sp.k) : ""}
-        <div class="pl-door-top"><div class="pl-door-row"><span class="pl-door-ic">${art ? art.ic(sp.k) : ICON[sp.gs[0].key]}</span>${sp.status ? `<span class="pl-door-st${sp.on ? " on" : ""}">${esc(sp.status)}</span>` : ""}</div>
-        <h3 class="disp" id="sp-${sp.k}-h">${esc(sp.name)}</h3><p>${esc(sp.blurb)}</p></div>
+      return `<section class="pl-door ${sp.k}${big(sp) || sp === lone || shown.length === 1 ? " wide" : ""}" id="sp-${sp.k}" aria-labelledby="sp-${sp.k}-h">
+        <div class="pl-door-top"><span class="pl-door-ic">${art ? art.ic(sp.k) : ICON[sp.gs[0].key]}</span><div class="pl-door-tt"><h3 class="disp" id="sp-${sp.k}-h">${esc(sp.name)}</h3><p>${esc(sp.blurb)}</p></div>${sp.status ? `<span class="pl-door-st${sp.on ? " on" : ""}">${esc(sp.status)}</span>` : ""}</div>
         <ul class="pl-door-games">${sp.gs.map(gameRow).join("")}</ul>
         ${dates.length ? `<ol class="pl-door-dates">${dates.map(([d, t]) => `<li><time datetime="${d}">${shortDate(d)}</time>${esc(t)}</li>`).join("")}</ol>` : ""}</section>`;
     };
     // the pro leagues show their league logo, the same file the hub bar and Draft Lab use; the rest keep the drawing
     const sbIcon = (k) => (/^(nfl|nba|nhl|mlb)$/.test(k) ? `<img class="pl-sblogo" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/${k}.png&w=64&h=64" alt="" aria-hidden="true" width="20" height="20" onerror="this.remove()">` : art ? art.ic(k) : "");
+    // The season at a glance: each sport's pools as bars across the next seven months, with today marked. A row is a
+    // button that narrows the page to that sport, like the bar.
+    const seasonStrip = () => {
+      const t = new Date(now), m0 = new Date(t.getFullYear(), t.getMonth(), 1), N = 7, m1 = new Date(t.getFullYear(), t.getMonth() + N, 1);
+      const a = m0.getTime(), span = m1.getTime() - a, pct = (x) => Math.max(0, Math.min(100, ((x - a) / span) * 100));
+      const months = Array.from({ length: N }, (_, i) => new Date(t.getFullYear(), t.getMonth() + i, 1).toLocaleDateString("en-US", { month: "short" }));
+      const rowsS = sports.map((sp) => {
+        const iv = (sp.k === "ten" ? P.SLAMS.map((x) => [x[1], x[2]]) : sp.gs.map((g) => [g.open, g.end])).map(([o, e]) => [day0(o), day0(e) + 864e5]).filter(([o, e]) => e > a && o < m1.getTime()).sort((x, y) => x[0] - y[0]);
+        const merged = []; iv.forEach((x) => { const l = merged[merged.length - 1]; if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else merged.push(x.slice()); });
+        const bars = merged.map(([o, e]) => `<i class="${o <= now && now < e ? "on" : ""}" style="left:${pct(o).toFixed(2)}%;width:${Math.max(0.8, pct(e) - pct(o)).toFixed(2)}%"></i>`).join("");
+        return `<button type="button" class="pl-ss-row ${sp.k}" data-sport="${sp.k}"${st.sport === sp.k ? ' aria-current="true"' : ""} title="${esc(sp.name)}: ${esc(sp.status || "")}"><span class="pl-ss-n">${esc(sp.bar || sp.name)}</span><span class="pl-ss-tr">${bars}</span></button>`;
+      }).join("");
+      return `<div class="pl-season" role="group" aria-label="When each sport's pools run, the next seven months"><div class="pl-ss-m" aria-hidden="true"><span></span><span class="pl-ss-tr">${months.map((m) => `<b>${m}</b>`).join("")}<em style="left:${pct(now).toFixed(2)}%">Today</em></span></div>${rowsS}<div class="pl-ss-now" aria-hidden="true" style="--x:${(pct(now) / 100).toFixed(4)}"></div></div>`;
+    };
     const bar = `<nav class="pl-sbar" aria-label="Sports"><button type="button" data-sport=""${!st.sport ? ' aria-current="true"' : ""}>${art ? art.ic("home") : ""}All sports</button><span class="pl-sbar-sep" aria-hidden="true"></span>${sports.map((sp) => `<button type="button" class="${sp.k}" data-sport="${sp.k}"${st.sport === sp.k ? ' aria-current="true"' : ""}>${sbIcon(sp.k)}${esc(sp.bar || sp.name)}</button>`).join("")}</nav>`;
     const catalog = `<section class="pl-sports" aria-label="Games by sport"><div class="pl-doors${shown.length === 1 ? " one" : ""}">${shown.map(door).join("")}</div></section>`;
     const pill = (x) => !x ? "" : x.tone === "todo" ? `<span class="pl-due">${x.due ? `Due ${esc(dueText(x.due))}` : "To do"}</span>` : x.tone === "won" ? `<span class="pl-due won">Won</span>` : x.tone === "out" ? `<span class="pl-due out">Out</span>` : "";
@@ -501,7 +516,7 @@
     const has = items.length > 0 || put.length > 0;
     const haveK = new Set(every.filter((x) => x.kind).map((x) => x.kind));
     const next = upNext(haveK, st.sport);
-    app.innerHTML = `<div class="wrap page pl">${bar}${band("Pools", st.user ? "Make a pool, send the code, and the site keeps score." : "Pick'em, survivor, brackets and more to play with friends. Make a pool, send the code, and the site keeps score.", st.user ? "" : `<div class="pl-share"><a class="btn sm" href="#pl-signin">Sign in to play</a></div>`, "With friends", BRACKET_ART, st.user ? " pl-in" : "")}
+    app.innerHTML = `<div class="wrap page pl">${bar}${band("Pools", st.user ? "Make a pool, send the code, and the site keeps score." : "Pick'em, survivor, brackets and more to play with friends. Make a pool, send the code, and the site keeps score.", st.user ? "" : `<div class="pl-share"><a class="btn sm" href="#pl-signin">Sign in to play</a></div>`, "With friends", seasonStrip(), " pl-home" + (st.user ? " pl-in" : ""))}
       ${has ? yours + next : next + yours}${catalog}${signin}</div>`;
     pinBar();
   }
