@@ -22,7 +22,7 @@
   // each pool game's name and address, as fantasy-kit/pools.js has them (KIND, SPORT and SLUG there: keep these in step)
   var GAME = { bowls: ["Bowl pick'em", "bowls"], cfpo: ["College Football Playoff bracket", "cfp-bracket"], nflpo: ["NFL playoff bracket", "nfl-bracket"], nflff: ["NFL playoff fantasy", "nfl-playoff-fantasy"],
     squares: ["Super Bowl squares", "squares"], props: ["Super Bowl prop sheet", "props"], oscars: ["Oscars ballot", "oscars"], bracket: ["March Madness bracket", "march-madness"],
-    survivor: ["March Madness survivor", "march-madness-survivor"], five: ["March Madness 5 teams", "five-teams"], calcutta: ["March Madness Calcutta", "calcutta"], nfl: ["NFL survivor", "nfl-survivor"], mmff: ["March Madness fantasy", "march-madness-fantasy"] };
+    survivor: ["March Madness survivor", "march-madness-survivor"], five: ["March Madness 5 teams", "five-teams"], calcutta: ["March Madness Calcutta", "calcutta"], bracketology: ["Bracketology", "bracketology"], nfl: ["NFL survivor", "nfl-survivor"], mmff: ["March Madness fantasy", "march-madness-fantasy"] };
   var count = function (n, one, many) { return n == null ? "" : n + " " + (n === 1 ? one : many); };
   // a deadline as the Pools page writes it: the day and time this week, the date after that (Eastern)
   var ET = { timeZone: "America/New_York" };
@@ -124,7 +124,7 @@
     paint(o);
     return script("sports.js?v=20261130sr").then(function () { return script("value.js?v=20261130pj2"); }).then(function () { return script("home.js?v=20261130sl"); })
       // the pools' rules, for where each pool stands (a missing one only costs the labels)
-      .then(function () { return Promise.all([script("pools-core.js?v=20261201gm"), script("wins-core.js?v=20261214td")]).catch(function () { return null; }); })
+      .then(function () { return Promise.all([script("pools-core.js?v=20261215bk"), script("wins-core.js?v=20261214td")]).catch(function () { return null; }); })
       .then(function () { return window.FK && window.FK.home && o.leagues ? window.FK.home.mount(o.leagues) : null; })
       .then(function () { return pools(o.pools, o.max); })
       .then(function () {

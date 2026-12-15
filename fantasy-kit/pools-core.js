@@ -944,6 +944,14 @@
       if (!games.some(function (g) { return g.round >= 1; })) return { text: "Field set on Selection Sunday", tone: "wait" };
       return { text: standing(M.rows, function (r) { return r.total + " pts"; }), tone: "ok" };
     }
+    if (kind === "bracketology") {
+      var BK = bracketology(board, now), meB = BK.rows.filter(function (r) { return r.me; })[0] || {};
+      if (BK.real) return meB.place === 1 && meB.seen ? { text: "You won", tone: "won" } : { text: (meB.seen ? meB.points + " of " + BK.max + " pts, " : "") + "finished " + standing(BK.rows), tone: "done" };
+      if (BK.locked) return { text: "Ballots in. The field is being announced", tone: "wait" };
+      if (!BK.ready) return { text: "The projected bracket isn't posted yet", tone: "wait" };
+      if (meB.picked >= BK.size) return { text: "Ballot in: " + meB.points + " pts on today's projection", tone: "ok" };
+      return { text: meB.picked ? meB.picked + " of " + BK.size + " teams placed" : "Fill out your ballot", tone: "todo", due: BK.lock };
+    }
     if (kind === "oscars") {
       // the reminder job scores without the ballot file: then it counts the picks it can see
       var lkO = board.lock ? ms(board.lock) : null, O = oscars(board, now), meO = O.rows.filter(function (r) { return r.me; })[0] || {}, nc = O.cats.length;
@@ -1246,6 +1254,49 @@
       winners: done ? rows.filter(function (r) { return r.place === 1; }).map(function (r) { return r.id; }) : null };
   }
 
+  /* Bracketology ('bracketology'): call the whole field and every team's seed line before the selection show. A ballot
+     is s:<team> = his seed (1 to 16). It's scored the way the Bracket Matrix scores the pros: 1 point for each team in
+     the field, 2 more for his exact seed, 1 more for a seed one line off (3, 2, 1). Before Selection Sunday the board's
+     games are the college hub's projected bracket (board.projected), and a ballot is scored against that as a preview,
+     "if the field were picked today". The field is whatever the bracket holds (76 teams from 2027, 68 before). Ties go
+     to more exact seeds, then more teams in the field. Ballots stay private until the show starts (board.bktLock). */
+  var BKT_PTS = { field: 1, exact: 2, near: 1 };
+  function bktBallot(board, uid) {
+    var o = {};
+    (board.picks || []).forEach(function (k) { if (k.user === uid && /^s:/.test(k.slot) && k.team != null && k.team !== "") o[k.slot.slice(2)] = +k.team; });
+    return o;
+  }
+  function bktScore(ballot, seedOf) {
+    var s = { points: 0, inField: 0, exact: 0, near: 0, n: 0 };
+    Object.keys(ballot).forEach(function (t) {
+      s.n++;
+      var real = seedOf[t]; if (real == null) return;
+      s.inField++; s.points += BKT_PTS.field;
+      var d = Math.abs(real - ballot[t]);
+      if (d === 0) { s.exact++; s.points += BKT_PTS.exact; } else if (d === 1) { s.near++; s.points += BKT_PTS.near; }
+    });
+    return s;
+  }
+  function bracketology(board, now) {
+    now = now == null ? Date.now() : ms(now);
+    var F = mmField(board), real = !board.projected && F.ready, lock = board.bktLock ? ms(board.bktLock) : null;
+    var size = Object.keys(F.seedOf).length, count = {};
+    (board.picks || []).forEach(function (k) { if (/^s:/.test(k.slot)) count[k.user] = (count[k.user] || 0) + 1; });
+    var rows = (board.members || []).map(function (m) {
+      var b = bktBallot(board, m.id), seen = Object.keys(b).length > 0, sc = F.ready && seen ? bktScore(b, F.seedOf) : null;
+      return { id: m.id, name: m.name, me: !!m.me, picked: count[m.id] || 0, seen: seen, points: sc ? sc.points : 0, inField: sc ? sc.inField : 0, exact: sc ? sc.exact : 0, near: sc ? sc.near : 0 };
+    });
+    var cmp = function (a, b) { return (b.points - a.points) || (b.exact - a.exact) || (b.inField - a.inField); };
+    rows.sort(function (a, b) { return cmp(a, b) || (b.picked - a.picked) || String(a.name).localeCompare(String(b.name)); });
+    var place = 0;
+    rows.forEach(function (r, i) { if (!i || cmp(rows[i - 1], r)) place = i + 1; r.place = place; });
+    return { rows: rows, real: real, projected: !real, ready: F.ready, size: size, max: size * (BKT_PTS.field + BKT_PTS.exact), lock: lock,
+      locked: lock != null && now >= lock, field: F, done: real,
+      winners: real ? rows.filter(function (r) { return r.place === 1 && r.seen; }).map(function (r) { return r.id; }) : null };
+  }
+  // a ballot to start from: the projected bracket's field and seeds (board.projected), or nothing
+  function bktStart(board) { var F = mmField(board), o = {}; if (!board.projected) return o; Object.keys(F.seedOf).forEach(function (t) { o[t] = F.seedOf[t]; }); return o; }
+
   /* March Madness fantasy ('mmff'): a five-man lineup each tournament round (two guards, two forwards, one of anyone),
      each player once all tournament, each locking at his own game's tip. A pick is "playerId@teamId" in slot
      "r<round>:<spot>". Points from the box scores, daily-fantasy style (MMFF_PTS).
@@ -1334,6 +1385,7 @@
     MM_PTS: MM_PTS, MM_FF: MM_FF, mmField: mmField, mmSlot: mmSlot, mmFeed: mmFeed, mmSlots: mmSlots, mmPick: mmPick, mmFill: mmFill, mmBracket: mmBracket,
     props: props, propsAnswer: propsAnswer, propsAuto: propsAuto, propsGame: propsGame, propsConf: propsConf,
     OSC_NOMS: OSC_NOMS, oscars: oscars, oscarsWin: oscarsWin,
+    BKT_PTS: BKT_PTS, bracketology: bracketology, bktBallot: bktBallot, bktScore: bktScore, bktStart: bktStart,
     MMFF_SLOTS: MMFF_SLOTS, mmffSlots: mmffSlots, MMFF_PTS: MMFF_PTS, MMFF_ROUND: MMFF_ROUND, mmffPoints: mmffPoints, mmff: mmff,
     oscRight: oscRight, CAL: CAL, day0: day0, shortDate: shortDate, UP_NEXT: UP_NEXT, upNextAt: upNextAt, SLAMS: SLAMS };
   if (typeof module === "object" && module.exports) module.exports = api;

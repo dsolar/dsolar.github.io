@@ -1280,6 +1280,8 @@ body{overflow-x:clip}
 .g-bracket .pl-save .btn.go:not(:disabled){background:var(--bk-hl);border-color:#E3CC1F;color:var(--bk-ink)}
 [data-theme=dark] .g-bracket{--bk-ink:#C9D6F2}
 [data-theme=dark] .g-bracket .pl-bkt.on .pl-tn b,[data-theme=dark] .g-bracket .pl-bkt.won .pl-tn b{color:#13234A}
+/* dark: --bk-ink turns light, so whatever sits on it (or on the yellow) takes the dark navy */
+[data-theme=dark] .g-bracket.pl .seg button[aria-selected="true"],[data-theme=dark] .g-bracket .pl-bkregs button[aria-pressed="true"],[data-theme=dark] .g-bracket .pl-save .btn.go:not(:disabled){color:#13234A}
 
 /* Survivor: one and done; the field gets crossed off in red */
 .g-surv{--sv-red:#E03A2F;--sv-coal:#16171B;--sv-bone:#F4F1EA}
@@ -1635,3 +1637,45 @@ html{overflow-x:clip}
 .wp-team .wp-seed,.wp-seed{display:inline-grid;width:auto;place-items:center;min-width:20px;height:20px;margin-right:2px;padding:0 4px;border-radius:10px;background:#7C4DDB;color:#fff;font:800 11.5px/1 var(--f-cond,"Barlow Condensed",sans-serif);vertical-align:1px}
 .wp-chip.out{opacity:.45}
 tr.wp-out td{color:var(--muted)}
+
+/* ---------- Bracketology: sixteen seed lines of team chips, colored against the projection (or the bracket) ---------- */
+.bkt .bd{display:flex;flex-direction:column;gap:2px;padding:6px 10px}
+.bkt-line{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line-2)}
+.bkt-line:first-child{border-top:0}
+.bkt-s{display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.bkt-s b{font:800 22px/1 var(--display,inherit)}
+.bkt-s small{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap}
+.bkt-line.bkt-off .bkt-s small{color:var(--loss);font-weight:700}
+.bkt-cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.bkt-c{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 6px 6px 8px;border:1px solid var(--line);border-left-width:4px;border-radius:8px;background:var(--surface)}
+.bkt-c .pl-tn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.bkt-c .pl-tn b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bkt-c .pl-tn small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bkt-c small em{font-style:normal;font-weight:700;color:var(--ink)}
+.bkt-c.out small em{color:var(--loss)}
+.bkt-c.exact{border-left-color:var(--win)}
+.bkt-c.near{border-left-color:#d9a400}
+.bkt-c.in{border-left-color:var(--line)}
+.bkt-c.out{border-left-color:var(--loss)}
+.bkt-btns{display:flex;gap:2px;flex:none}
+.bkt-btns button{width:26px;height:26px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2,var(--surface));color:var(--ink);font-size:11px;line-height:1;cursor:pointer;padding:0}
+.bkt-btns button:hover:not(:disabled){background:var(--surface-3)}
+.bkt-btns button:disabled{opacity:.35;cursor:default}
+.bkt-btns button:last-child{font-size:16px}
+.bkt-btns button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.bkt-out .mod-h{display:flex;align-items:center;gap:10px}
+.bkt-add{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.bkt-add select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.bkt-q{width:100%;max-width:340px;font:inherit;font-size:15px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);margin-bottom:8px}
+.bkt-ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.bkt-ol li{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;min-width:0}
+.bkt-ol li[hidden]{display:none}
+.bkt-ol .pl-tn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.bkt-ol .pl-tn b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bkt-ol .pl-tn small{font-size:11.5px;color:var(--muted)}
+.bkt-more{margin:10px 0 0}
+@media (max-width:560px){
+  .bkt-line{grid-template-columns:38px 1fr;gap:8px}
+  .bkt-s b{font-size:18px}
+  .bkt-cs{grid-template-columns:1fr}
+}

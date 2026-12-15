@@ -11,21 +11,21 @@
   const app = document.getElementById("app");
   const params = new URLSearchParams(location.search);
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const KIND = { nfl: "Survivor", nflpo: "Playoff bracket", cfpo: "Playoff bracket", nflff: "Playoff fantasy", bowls: "Bowl pick'em", survivor: "Survivor", five: "5 teams", squares: "Super Bowl squares", bracket: "Bracket", props: "Prop sheet", oscars: "Oscars ballot", mmff: "Tournament fantasy", calcutta: "Calcutta" };
-  const SPORT = { slam: "Tennis", nfl: "NFL", nflpo: "NFL", cfpo: "College football", nflff: "NFL", squares: "NFL", props: "NFL", bowls: "College football", survivor: "March Madness", five: "March Madness", bracket: "March Madness", oscars: "Oscars", mmff: "March Madness", calcutta: "March Madness" };
-  const kindName = (k) => k === "cfpo" ? "College Football Playoff bracket" : k === "squares" ? "Super Bowl squares" : k === "props" ? "Super Bowl prop sheet" : k === "oscars" ? "Oscars ballot" : k === "mmff" ? "March Madness fantasy" : k === "calcutta" ? "March Madness Calcutta" : `${SPORT[k] || ""} ${(KIND[k] || "").toLowerCase()}`.trim();
+  const KIND = { nfl: "Survivor", nflpo: "Playoff bracket", cfpo: "Playoff bracket", nflff: "Playoff fantasy", bowls: "Bowl pick'em", survivor: "Survivor", five: "5 teams", squares: "Super Bowl squares", bracket: "Bracket", props: "Prop sheet", oscars: "Oscars ballot", mmff: "Tournament fantasy", calcutta: "Calcutta", bracketology: "Bracketology" };
+  const SPORT = { slam: "Tennis", nfl: "NFL", nflpo: "NFL", cfpo: "College football", nflff: "NFL", squares: "NFL", props: "NFL", bowls: "College football", survivor: "March Madness", five: "March Madness", bracket: "March Madness", oscars: "Oscars", mmff: "March Madness", calcutta: "March Madness", bracketology: "March Madness" };
+  const kindName = (k) => k === "cfpo" ? "College Football Playoff bracket" : k === "squares" ? "Super Bowl squares" : k === "props" ? "Super Bowl prop sheet" : k === "oscars" ? "Oscars ballot" : k === "mmff" ? "March Madness fantasy" : k === "calcutta" ? "March Madness Calcutta" : k === "bracketology" ? "Bracketology" : `${SPORT[k] || ""} ${(KIND[k] || "").toLowerCase()}`.trim();
   const ET = { timeZone: "America/New_York" };
   /* Each game has its own address, /pools/<slug>/ (pages written by tools/pools_pages.py, each a copy of this page with
      <html data-game="kind">): the game's front page, and its pools' links (/pools/bowls/?p=CODE). Old /fantasy/pools/
      links still work and move to the game's address once the pool loads. */
-  const SLUG = { bowls: "bowls", cfpo: "cfp-bracket", nflpo: "nfl-bracket", nflff: "nfl-playoff-fantasy", squares: "squares", props: "props", oscars: "oscars", bracket: "march-madness", survivor: "march-madness-survivor", five: "five-teams", nfl: "nfl-survivor", mmff: "march-madness-fantasy", calcutta: "calcutta" };
+  const SLUG = { bowls: "bowls", cfpo: "cfp-bracket", nflpo: "nfl-bracket", nflff: "nfl-playoff-fantasy", squares: "squares", props: "props", oscars: "oscars", bracket: "march-madness", survivor: "march-madness-survivor", five: "five-teams", nfl: "nfl-survivor", mmff: "march-madness-fantasy", calcutta: "calcutta", bracketology: "bracketology" };
   const GAME = SLUG[document.documentElement.dataset.game] ? document.documentElement.dataset.game : null;
   const gameUrl = (kind) => (SLUG[kind] ? `/pools/${SLUG[kind]}/` : "/pools/");
   // the games practice mode can play (fantasy-kit/practice.js)
   const PRACTICE = new Set(["bowls", "cfpo", "nflpo", "nfl", "bracket", "survivor", "five", "squares", "props", "oscars"]);
   const poolUrl = (id, kind, join) => `${gameUrl(kind)}?${join ? "join" : "p"}=${encodeURIComponent(id)}`;
   // the games with a look of their own (the Oscars black tie, the bowls' stadium and tickets)
-  const themeOf = (kind) => ({ oscars: " osc-night", bowls: " g-bowls", cfpo: " g-bowls g-cfpo", nflpo: " g-nflpo", squares: " g-squares", props: " g-props", mmff: " g-mmff", calcutta: " g-cal", bracket: " g-bracket", nflff: " g-nflff", survivor: " g-surv", nfl: " g-surv", five: " g-five" })[kind] || "";
+  const themeOf = (kind) => ({ oscars: " osc-night", bowls: " g-bowls", cfpo: " g-bowls g-cfpo", nflpo: " g-nflpo", squares: " g-squares", props: " g-props", mmff: " g-mmff", calcutta: " g-cal", bracket: " g-bracket", bracketology: " g-bracket g-bkt", nflff: " g-nflff", survivor: " g-surv", nfl: " g-surv", five: " g-five" })[kind] || "";
   const dayName = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
   // ESPN parks a kickoff it hasn't timed yet at midnight Eastern: show the day and "time TBA" then
   const tbaTime = (t) => /^(00|24):00$/.test(new Date(t).toLocaleTimeString("en-GB", Object.assign({ hour: "2-digit", minute: "2-digit" }, ET)));
@@ -169,6 +169,12 @@
       <li>The owner can set a spending cap, pause, put a team up next, and enter or fix sales by hand for an auction run in a room or on a call.</li>
       <li>The most <b>won less spent</b> takes it. The site keeps the score but doesn't take or pay any money.</li>
       <li>Until Selection Sunday you can run a practice auction on the college hub's projected field. It clears when the real field comes out.</li></ul>`
+    : kind === "bracketology" ? `<ul class="pl-rules">
+      <li>Call the <b>whole tournament field</b> and every team's <b>seed line</b> before the bracket comes out, the way the bracketologists do.</li>
+      <li>Your ballot starts as the college hub's projected bracket. Move teams up or down a line, take out the ones you don't think get in, and add your bubble teams.</li>
+      <li>Scored the way the Bracket Matrix scores the pros: <b>3 points</b> for a team on its exact seed line, <b>2</b> for one line off, <b>1</b> for a team in the field on any line.</li>
+      <li>Ballots lock when the <b>selection show</b> starts, Selection Sunday, ${shortDate(CAL.selection)}, and everyone's shows then. Ties go to more exact seeds.</li>
+      <li>Until then the standings preview each ballot against the hub's projection as of that day.</li></ul>`
     : kind === "bracket" ? `<ul class="pl-rules">
       <li>Pick the winner of <b>all 63 games</b>, from the Round of 64 to the title game.</li>
       <li>A right pick scores by its round: <b>10, 20, 40, 80, 160, 320</b> points.</li>
@@ -187,7 +193,7 @@
       <li>The last one standing wins. If everyone left loses on the same day, or more than one survives the title game, the <b>higher combined seeds of their winning picks</b> wins. Still tied, they split it.</li></ul>`;
   const fail = (e) => { st.msg = e && e.message ? e.message : String(e || "Something went wrong."); st.busy = false; render(); };
   // picks the owner makes for a member go through mm_as, which runs the member's own save as them (and logs it)
-  const SAVES = new Set(["mm_pick", "mm_pick_nfl", "mm_pick_five", "mm_save_bowls", "mm_save_nflpo", "mm_save_cfpo", "mm_save_nflff", "mm_save_bracket", "mm_save_props", "mm_save_mmff"]);
+  const SAVES = new Set(["mm_pick", "mm_pick_nfl", "mm_pick_five", "mm_save_bowls", "mm_save_nflpo", "mm_save_cfpo", "mm_save_nflff", "mm_save_bracket", "mm_save_props", "mm_save_mmff", "mm_save_bkt"]);
   const srpc = (fn, args) => (st.as && SAVES.has(fn) ? C.rpc("mm_as", { p_pool: st.code, p_user: st.as, p_fn: fn, p_args: args }) : C.rpc(fn, args));
   const ok = (r) => { if (r && r.error) throw new Error(r.error); return r; };
 
@@ -229,6 +235,7 @@
     slam: ico('<circle cx="12" cy="12" r="8.5"/><path d="M5.2 6.6c3.2 2.4 3.2 8.4 0 10.8M18.8 6.6c-3.2 2.4-3.2 8.4 0 10.8"/>'),
     props: ico('<path d="M9 5h11M9 12h11M9 19h11"/><path d="m3 5 1.5 1.5L7 4M3 12l1.5 1.5L7 11M3 19l1.5 1.5L7 18"/>'),
     bracket: ico('<path d="M3 5h5v4H3M3 15h5v4H3M8 7h3v10H8M11 12h4M16 9h5v6h-5z"/>'),
+    bracketology: ico('<path d="M4 4h16M4 9h16M4 14h10M4 19h7"/><path d="m15 17 2 2 4-5"/>'),
     oscars: ico('<circle cx="12" cy="4.5" r="2.2"/><path d="M10.4 7.2h3.2l-.6 3.2 1 1.1-.6 5.5h-2.8l-.6-5.5 1-1.1z"/><path d="M8.5 17h7v2.4h-7zM7 19.4h10V22H7z"/>'),
     calcutta: ico('<path d="m14.5 4.5 5 5M12 7l5 5M10.5 8.5l5 5-3 3-5-5z"/><path d="M9 12 3.5 17.5a1.4 1.4 0 0 0 2 2L11 14M13 20h8"/>'),
     five: ico('<circle cx="6" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>'),
@@ -252,6 +259,7 @@
     { sport: "College football", key: "bowls", name: "Bowl pick'em", tag: "Every bowl and playoff game, each with a confidence number.", facts: ["Every bowl", "Confidence points", "Title game tiebreak"], soon: "Matchups Dec 6", open: CAL.bowlsSet, end: CAL.cfpTitle },
     { sport: "College football", key: "cfpo", name: "Playoff bracket", tag: "The 12-team bracket, byes and all. Points double every round.", facts: ["12 teams", "1-2-4-8 points", "Locks at the first round"], soon: "Practice now", open: CAL.bowlsSet, end: CAL.cfpTitle },
     { sport: "Oscars", key: "oscars", name: "Oscars ballot", tag: "Pick the winner in every category. Best Picture counts most.", facts: ["24 categories", "Locks at the show", "Runtime tiebreak"], soon: "Practice now", open: CAL.oscarNoms, end: CAL.oscars },
+    { sport: "March Madness", key: "bracketology", name: "Bracketology", tag: "Call the field and every seed before Selection Sunday. Scored like the pros.", facts: ["The whole field", "3-2-1 scoring", "Locks at the show"], soon: "Open now", open: "2026-12-15", end: CAL.selection },
     { sport: "March Madness", key: "bracket", name: "Bracket", tag: "All 63 games, the classic way. Points double every round.", facts: ["63 games", "10-20-40-80-160-320", "Title game tiebreak"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
     { sport: "March Madness", key: "mmff", name: "Tournament fantasy", tag: "A five-man lineup every round, and each player only once.", facts: ["5-man lineups", "Each player once", "6 rounds"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
     { sport: "March Madness", key: "survivor", name: "Survivor", tag: "One team a day. Lose and you're out.", facts: ["1 team a day", "Each team once", "No 1-2 seeds day 1"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
@@ -559,7 +567,7 @@
       `<div class="pl-share"><span class="pl-code" title="Pool code">${esc(p.id)}</span><button class="btn sm go" data-invite aria-expanded="${!!st.invite}">Invite people</button><a class="btn sm ghost" href="${gameUrl(p.kind)}" title="This game's page: how it works, and your other pools">${esc(kindName(p.kind))}</a></div>`, SPORT[p.kind], artOf(p.kind), " pl-in");   // pl-in: inside a pool the band is a slim header, so the picks start on the first screen
   }
   function projectedNote(b) {
-    if (!b.projected || b.pool.kind === "bracket" || b.pool.kind === "mmff" || b.pool.kind === "calcutta") return ""; // these say it in their own words
+    if (!b.projected || b.pool.kind === "bracket" || b.pool.kind === "mmff" || b.pool.kind === "calcutta" || b.pool.kind === "bracketology") return ""; // these say it in their own words
     return `<div class="pl-note"><b>Practice bracket.</b> These are the college hub's projected first-round games on this season's real dates. The real field comes out Selection Sunday, March 14, and replaces them; practice picks are cleared then.</div>`;
   }
   // the pot (from the buy-in and the members), each payout, who's paid, and past champions, under the standings
@@ -628,6 +636,7 @@
     if (b.pool.kind === "nflpo" || b.pool.kind === "cfpo") return !b.lock || Date.now() < Date.parse(b.lock);
     if (b.pool.kind === "squares") return !P.squares(b).locked;
     if (b.pool.kind === "calcutta") return false;   // nothing to pick on a deadline: the auction is live
+    if (b.pool.kind === "bracketology") return !b.bktLock || Date.now() < Date.parse(b.bktLock);
     return true;
   }
   async function pool() {
@@ -646,6 +655,7 @@
     if (!b || b.error) { app.innerHTML = `<div class="wrap page pl">${band("Pools", "")}<div class="card"><div class="bd"><p style="margin:0"><b>${esc((b && b.error) || "Couldn't load this pool.")}</b></p><p class="ps"><a href="/pools/">Back to your pools</a></p></div></div></div>`; return; }
     const tabs = b.pool.kind === "squares" ? [["picks", "Board"], ["standings", "Winners"], ["settings", "Settings"]]
       : b.pool.kind === "calcutta" ? [["picks", "Auction"], ["games", "Scores"], ["standings", "Standings"], ["settings", "Settings"]]
+      : b.pool.kind === "bracketology" ? [["picks", "Ballot"], ["standings", "Standings"], ["settings", "Settings"]]
       : [["picks", "Picks"], ["games", b.pool.kind === "nflff" || b.pool.kind === "mmff" ? "Lineups" : b.pool.kind === "props" ? "Answers" : b.pool.kind === "oscars" ? "Winners" : "Scores"], ["standings", "Standings"], ["settings", "Settings"]];
     if (st.tab === "rules") st.tab = "settings";
     if (st.as) { const i = tabs.findIndex((t) => t[0] === "settings"); if (i >= 0) tabs.splice(i, 1); if (st.tab === "settings") st.tab = "picks"; }
@@ -661,6 +671,7 @@
       : b.pool.kind === "calcutta" ? (st.tab === "picks" ? calRoom(b) : calTable(b))
       : b.pool.kind === "props" ? (st.tab === "picks" ? propsPicks(b) : st.tab === "games" ? propsAnswers(b) : propsTable(b))
       : b.pool.kind === "bracket" ? (st.tab === "picks" ? bkPicks(b) : bkTable(b))
+      : b.pool.kind === "bracketology" ? (st.tab === "picks" ? bktPicks(b) : bktTable(b))
       : b.pool.kind === "oscars" ? (st.tab === "picks" ? oscPicks(b) : oscTable(b))
       : b.pool.kind === "five" ? (st.tab === "picks" ? fivePicks(b) : fiveTable(b)) : (st.tab === "picks" ? survPicks(b) : survTable(b));
     const ex0 = b.pool.extra || {}, boss = b.members.find((m) => m.owner);
@@ -1441,6 +1452,65 @@
       ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}${lock ? " pl-click" : ""}"${lock ? ` data-bkview="${esc(r.id)}" tabindex="0" title="See ${esc(r.name)}'s bracket"` : ""}><td class="r num">${r.place}</td><td class="nm">${who(r)}${r.me && r.picked < 63 && !lock ? `<small class="ps"> ${r.picked} of 63 picked</small>` : ""}</td>${ptsCell(r.points, B.rows, "points", r.place)}<td class="r num ps">${r.max}</td>
         <td class="pl-bkchc">${r.champ ? `${logo(r.champ, 18)}<span>${name(r.champ)}</span>${B.out[r.champ] ? ` <small class="ps">out</small>` : ""}` : `<span class="ps">${!r.me && !lock ? "Shows at the first tip" : "None yet"}</span>`}</td><td class="r num ps pl-hide-s">${r.tb != null ? r.tb : ""}</td></tr>`).join("")}
       </tbody></table></div></div><p class="ps">Points by round: 10, 20, 40, 80, 160 and 320. Max is what an entry could still reach. Everyone's bracket shows at the first Round of 64 tip${lock ? "; tap a row to see one" : ""}.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</p>`;
+  }
+
+  // ---------- Bracketology ----------
+  /* Call the field and every seed line before the selection show (pools-core.js bracketology). The ballot is st.bkt,
+     team id -> seed, starting from what's saved or, the first time, the college hub's projected bracket. Teams move a
+     line at a time, come out of the field, or come in from the list of everyone else (the projection's teams first,
+     then the best by rating), at the seed picked above that list. */
+  const bktSort = (o) => Object.keys(o).sort().map((k) => [k, o[k]]);
+  function bktPicks(b) {
+    const BK = P.bracketology(b, Date.now()), uid = meId(b), locked = BK.locked || BK.real;
+    const saved = P.bktBallot(b, uid);
+    if (!BK.ready && !Object.keys(saved).length) return `<div class="pl-note">The college hub's projected bracket isn't posted yet. Your ballot starts from it, so check back in a day.</div>`;
+    const viewing = st.bktView && st.bktView !== uid ? st.bktView : null, edit = !locked && !viewing;
+    if (!st.bkt) st.bkt = Object.keys(saved).length ? Object.assign({}, saved) : P.bktStart(b);
+    const ballot = viewing ? P.bktBallot(b, viewing) : st.bkt;
+    const dirty = !viewing && JSON.stringify(bktSort(st.bkt)) !== JSON.stringify(bktSort(saved));
+    const F = BK.field, size = BK.size || 76, target = {};
+    Object.values(F.seedOf).forEach((x) => { target[x] = (target[x] || 0) + 1; });
+    const lines = {}; Object.keys(ballot).forEach((t) => { (lines[ballot[t]] = lines[ballot[t]] || []).push(t); });
+    const sc = BK.ready ? P.bktScore(ballot, F.seedOf) : null, n = Object.keys(ballot).length;
+    const vs = BK.real ? "the bracket" : "today's projection";
+    const chip = (t, x) => {
+      const real = F.seedOf[t], cls = !BK.ready ? "" : real == null ? " out" : real === x ? " exact" : Math.abs(real - x) === 1 ? " near" : " in";
+      // what the projection (or the bracket) says goes first, so a narrow chip cuts the conference instead; an exact match needs no note
+      const tag = real == null ? (BK.ready ? (BK.real ? "Not in the field" : "Not projected in") : "") : real === x ? "" : `${BK.real ? "Seeded" : "Projected"} ${real}`;
+      return `<span class="bkt-c${cls}">${logo(t, 22)}<span class="pl-tn"><b>${name(t)}</b><small>${tag ? `<em>${tag}</em>${team(t).conf ? ", " : ""}` : ""}${esc(team(t).conf || "")}</small></span>${edit
+        ? `<span class="bkt-btns"><button type="button" data-bktmv="${esc(t)}|-1" title="Up a seed line" aria-label="Move ${name(t)} up a seed line"${x <= 1 ? " disabled" : ""}>&#9650;</button><button type="button" data-bktmv="${esc(t)}|1" title="Down a seed line" aria-label="Move ${name(t)} down a seed line"${x >= 16 ? " disabled" : ""}>&#9660;</button><button type="button" data-bktrm="${esc(t)}" title="Out of the field" aria-label="Take ${name(t)} out of the field">&times;</button></span>` : ""}</span>`;
+    };
+    const rating = (t) => (team(t).bpi != null ? team(t).bpi : -99);
+    const body = Array.from({ length: 16 }, (_, i) => i + 1).map((x) => {
+      const ts = (lines[x] || []).slice().sort((a, c) => rating(c) - rating(a)), want = target[x] || 4;
+      const off = BK.ready && !BK.real && ts.length !== want ? ` bkt-off` : "";
+      return `<div class="bkt-line${off}"><div class="bkt-s"><b>${x}</b><small title="Teams on this line, and how many the projected bracket has">${ts.length}${BK.ready ? ` of ${want}` : ""}</small></div><div class="bkt-cs">${ts.map((t) => chip(t, x)).join("") || `<span class="ps">No one on this line yet</span>`}</div></div>`;
+    }).join("");
+    // everyone else: the projection's teams you've left out first, then the best by rating
+    const all = Object.keys(st.teams || {}), out = all.filter((t) => ballot[t] == null);
+    out.sort((a, c) => ((F.seedOf[c] != null) - (F.seedOf[a] != null)) || (rating(c) - rating(a)));
+    const addSeed = st.bktSeed || 11;
+    const pool = edit ? `<section class="card bkt-out"><div class="mod-h"><h2>Not on your ballot</h2><span class="grow"></span>
+        <label class="bkt-add">Add at seed <select data-bktseed>${Array.from({ length: 16 }, (_, i) => `<option${i + 1 === addSeed ? " selected" : ""}>${i + 1}</option>`).join("")}</select></label></div>
+      <div class="bd"><input type="search" class="bkt-q" data-bktq placeholder="Find a team" aria-label="Find a team">
+        <ul class="bkt-ol">${out.map((t, i) => `<li data-bktn="${esc(String(team(t).n || "").toLowerCase())}"${i >= 24 ? " hidden" : ""}>${logo(t, 20)}<span class="pl-tn"><b>${name(t)}</b><small>${esc(team(t).conf || "")}${F.seedOf[t] != null ? `, projected ${F.seedOf[t]}` : ""}</small></span><button type="button" class="btn sm" data-bktadd="${esc(t)}">Add</button></li>`).join("")}</ul>
+        <p class="ps bkt-more">The projection's teams first, then the best by the hub's rating. Search to find anyone else.</p></div></section>` : "";
+    const lockTxt = b.bktLock ? tipTime(b.bktLock) : `Selection Sunday, ${shortDate(CAL.selection)}`;
+    const note = viewing ? `<div class="pl-note pl-bkview"><span><b>${esc(nameOf(b, viewing))}'s ballot.</b></span><button type="button" class="btn sm" data-bktview="">Back to yours</button></div>` : "";
+    const bar = viewing ? "" : `<div class="card pl-bar pl-bbar"><div class="bd">
+      <div class="pl-bstat"><span><b>${n}</b> of ${size} teams</span>${sc ? `<span><b>${sc.points}</b> of ${BK.max} pts on ${vs}</span><span>${sc.exact} exact, ${sc.near} one line off, ${sc.inField} in the field</span>` : ""}</div>
+      <p class="pl-bhint">${edit ? `Move teams up or down a seed line, take out the ones you don't think get in, and add your bubble teams from the list below. Green is the projection's seed, yellow one line off, red not in its field. Ballots lock when the selection show starts, ${esc(lockTxt)}.` : locked ? `Ballots locked when the selection show started. Tap anyone in the standings to see theirs.` : ""}</p>
+      ${edit ? `<div class="pl-save"><button type="button" class="btn sm" data-bktreset title="Start over from the college hub's projected bracket as of today">Reset to today's projection</button><span class="ps">${dirty ? "Not saved yet." : Object.keys(saved).length ? "Saved." : "This is the projection. Make it yours, then save."}</span><button type="button" class="btn go" data-bktsave${dirty || !Object.keys(saved).length ? "" : " disabled"}>Save ballot</button></div>` : ""}</div></div>`;
+    const float = edit && dirty ? `<div class="pl-float"><span>${n} of ${size} teams</span><button type="button" class="btn go" data-bktsave>Save ballot</button></div>` : "";
+    return note + bar + `<div class="card bkt"><div class="bd">${body}</div></div>` + pool + float;
+  }
+  function bktTable(b) {
+    const BK = P.bracketology(b, Date.now()), lock = BK.locked || BK.real;
+    const head = BK.real ? "" : `<div class="pl-note"><b>${lock ? "The field is being announced." : "Preview."}</b> ${lock ? "Ballots are scored against the real bracket as soon as it's in." : `Scores are against the college hub's projected bracket as of today, and you can only see yours. Everyone's ballot shows when the selection show starts, ${esc(b.bktLock ? tipTime(b.bktLock) : shortDate(CAL.selection))}; the real bracket scores them.`}</div>`;
+    const cell = (r, v) => (r.seen ? v : `<span class="ps">${r.picked ? "Ballot in" : "No ballot"}</span>`);
+    return head + standTop(BK.rows.filter((r) => r.seen), "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st bkt-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Teams on their exact seed line">Exact</th><th class="r" title="Teams one seed line off">One off</th><th class="r" title="Teams in the field">In</th></tr></thead><tbody>
+      ${BK.rows.map((r) => `<tr class="${r.me ? "me" : ""}${lock && r.seen ? " pl-click" : ""}"${lock && r.seen ? ` data-bktview="${esc(r.id)}" tabindex="0" title="See ${esc(r.name)}'s ballot"` : ""}><td class="r num">${r.seen ? r.place : ""}</td><td class="nm">${who(r)}</td><td class="r num"><b>${cell(r, r.points)}</b></td><td class="r num">${r.seen ? r.exact : ""}</td><td class="r num">${r.seen ? r.near : ""}</td><td class="r num">${r.seen ? r.inField : ""}</td></tr>`).join("")}
+      </tbody></table></div></div><p class="ps">3 points for a team on its exact seed line, 2 for one line off, 1 for a team in the field on any line. ${BK.size || 76} teams make the field, so a perfect ballot is ${BK.max || 228}. Ties go to more exact seeds, then more teams in the field.</p>`;
   }
 
   // ---------- NFL playoff bracket ----------
@@ -2328,7 +2398,7 @@
     draw();
   });
   app.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-plhide],[data-plpush],[data-tab],[data-inv],[data-day],[data-week],[data-pick],[data-unpick],[data-npick],[data-nunpick],[data-five],[data-save5],[data-copy],[data-make],[data-sport],[data-panel],[data-pp],[data-ppans],[data-ppsave],[data-osc],[data-oscans],[data-oscsave],[data-oscfav],[data-oscmode],[data-oscstep],[data-oscgo],[data-oscview],[data-oscjump],[data-oscretry],[data-mfr],[data-mfslot],[data-mfadd],[data-mfclear],[data-mfsave],[data-pedadd],[data-peddel],[data-pedsave],[data-bk],[data-bkreg],[data-bkfill],[data-bkclear],[data-bkview],[data-bksave],[data-bteam],[data-bauto],[data-bfav],[data-bwmode],[data-bwstep],[data-bwgo],[data-saveretry],[data-bremind],[data-bsave],[data-kb],[data-ksave],[data-ffr],[data-ffslot],[data-ffpick],[data-ffsave],[data-sq],[data-sqdraw],[data-invite],[data-gsel],[data-leave],[data-rm],[data-ffcard],[data-luview],[data-champrm],[data-xferb],[data-as],[data-asdone],[data-planall],[data-ffstat],[data-ffview],[data-ffcol],[data-ffback]");
+    const t = e.target.closest("[data-plhide],[data-plpush],[data-tab],[data-inv],[data-day],[data-week],[data-pick],[data-unpick],[data-npick],[data-nunpick],[data-five],[data-save5],[data-copy],[data-make],[data-sport],[data-panel],[data-pp],[data-ppans],[data-ppsave],[data-osc],[data-oscans],[data-oscsave],[data-oscfav],[data-oscmode],[data-oscstep],[data-oscgo],[data-oscview],[data-oscjump],[data-oscretry],[data-mfr],[data-mfslot],[data-mfadd],[data-mfclear],[data-mfsave],[data-pedadd],[data-peddel],[data-pedsave],[data-bk],[data-bkreg],[data-bkfill],[data-bkclear],[data-bkview],[data-bksave],[data-bktmv],[data-bktrm],[data-bktadd],[data-bktreset],[data-bktsave],[data-bktview],[data-bteam],[data-bauto],[data-bfav],[data-bwmode],[data-bwstep],[data-bwgo],[data-saveretry],[data-bremind],[data-bsave],[data-kb],[data-ksave],[data-ffr],[data-ffslot],[data-ffpick],[data-ffsave],[data-sq],[data-sqdraw],[data-invite],[data-gsel],[data-leave],[data-rm],[data-ffcard],[data-luview],[data-champrm],[data-xferb],[data-as],[data-asdone],[data-planall],[data-ffstat],[data-ffview],[data-ffcol],[data-ffback]");
     if (!t || t.disabled) return;
     st.msg = "";
     if (t.hasAttribute("data-plpush")) {
@@ -2369,8 +2439,8 @@
     if (t.dataset.ffcol) { if (st.ffsortcol === t.dataset.ffcol) st.ffsortdir = -(st.ffsortdir || -1); else { st.ffsortcol = t.dataset.ffcol; st.ffsortdir = t.dataset.ffcol === "pass_int" || t.dataset.ffcol === "pts_allow" ? 1 : -1; } return draw(); }
     if (t.hasAttribute("data-ffback")) { st.ffslot = null; st.ffshut = true; return draw(); }
     if (t.hasAttribute("data-planall")) { st.planAll = !st.planAll; return draw(); }
-    if (t.dataset.as) { st.as = t.dataset.as; st.tab = "picks"; ["ffl", "ffr", "bd", "kb", "sel", "ffreach", "bk", "bkView", "pp", "osc", "mfl"].forEach((k) => { st[k] = null; }); await load(); window.scrollTo(0, 0); return render(); }
-    if (t.hasAttribute("data-asdone")) { st.as = null; st.tab = "settings"; ["ffl", "ffr", "bd", "kb", "sel", "ffreach", "bk", "bkView", "pp", "osc", "mfl"].forEach((k) => { st[k] = null; }); await load(); return render(); }
+    if (t.dataset.as) { st.as = t.dataset.as; st.tab = "picks"; ["ffl", "ffr", "bd", "kb", "sel", "ffreach", "bk", "bkView", "bkt", "bktView", "pp", "osc", "mfl"].forEach((k) => { st[k] = null; }); await load(); window.scrollTo(0, 0); return render(); }
+    if (t.hasAttribute("data-asdone")) { st.as = null; st.tab = "settings"; ["ffl", "ffr", "bd", "kb", "sel", "ffreach", "bk", "bkView", "bkt", "bktView", "pp", "osc", "mfl"].forEach((k) => { st[k] = null; }); await load(); return render(); }
     if (t.hasAttribute("data-xferb") && !st.xferArm) { st.xferArm = true; return draw(); }
     if (t.dataset.luview) { st.luview = t.dataset.luview; return draw(); }
     if (t.hasAttribute("data-leave") && !st.leave) { st.leave = true; return draw(); }
@@ -2442,6 +2512,12 @@
     if (t.hasAttribute("data-bkfill")) { const F = P.mmField(st.board), before = Object.keys(st.bk || {}).length; st.bk = P.mmFill(F, st.bk || {}, bkProb); st.msg = `Filled in ${Object.keys(st.bk).length - before} games with the college hub's favorites. Change any you like, then save.`; return draw(); }
     if (t.hasAttribute("data-bkclear")) { st.bk = {}; st.msg = "Cleared. Save to keep it that way."; return draw(); }
     if (t.dataset.bkview != null) { st.bkView = t.dataset.bkview || null; st.tab = "picks"; await render(); window.scrollTo(0, 0); return; }
+    // bracketology: a team up or down a line, out of the field, or in at the seed picked; start over from the projection
+    if (t.dataset.bktmv) { const [tm, d] = t.dataset.bktmv.split("|"), x = (st.bkt || {})[tm]; if (x != null) st.bkt = Object.assign({}, st.bkt, { [tm]: Math.max(1, Math.min(16, x + +d)) }); return draw(); }
+    if (t.dataset.bktrm) { const o = Object.assign({}, st.bkt); delete o[t.dataset.bktrm]; st.bkt = o; return draw(); }
+    if (t.dataset.bktadd) { st.bkt = Object.assign({}, st.bkt, { [t.dataset.bktadd]: st.bktSeed || 11 }); return draw(); }
+    if (t.hasAttribute("data-bktreset")) { st.bkt = P.bktStart(st.board); st.msg = "Back to the college hub's projection as of today. Save to keep it."; return draw(); }
+    if (t.dataset.bktview != null) { st.bktView = t.dataset.bktview || null; st.tab = "picks"; await render(); window.scrollTo(0, 0); return; }
     if (t.dataset.bteam) {
       // 2: a tap picks the team and numbers it at once: every number not set by hand is given out again by confidence
       const [gid, tm] = t.dataset.bteam.split("|"); const k = st.bd[gid] = st.bd[gid] || {}; const fresh = k.team !== tm; k.team = k.team === tm ? "" : tm;
@@ -2519,6 +2595,11 @@
         const r = ok(await srpc("mm_save_props", { p_pool: st.code, p_picks: picks, p_tb: st.osctb === "" || st.osctb == null ? null : +st.osctb }));
         st.msg = `Saved: ${r.saved} of ${cats.filter((c) => c.noms.length).length} picked.`; st.osc = null;
       }
+      else if (t.hasAttribute("data-bktsave")) {
+        const picks = {}; Object.keys(st.bkt || {}).forEach((tm) => { picks[tm] = String(st.bkt[tm]); });
+        const r = ok(await srpc("mm_save_bkt", { p_pool: st.code, p_picks: picks }));
+        st.msg = `Ballot saved: ${r.saved} teams.`; st.bkt = null;
+      }
       else if (t.hasAttribute("data-bksave")) {
         const r = ok(await srpc("mm_save_bracket", { p_pool: st.code, p_picks: st.bk || {}, p_tb: st.bktb === "" || st.bktb == null ? null : +st.bktb }));
         st.msg = `Saved: ${r.saved} of 63 picked.`; st.bk = null;
@@ -2557,6 +2638,7 @@
   app.addEventListener("change", (e) => {
     const t = e.target;
     if (t.hasAttribute("data-ffhide")) { st.ffhide = t.checked; render(); return; }
+    if (t.hasAttribute("data-bktseed")) { st.bktSeed = +t.value || 11; draw(); return; }
     if (t.hasAttribute("data-ffsort")) { st.ffsort = t.value; render(); return; }
     if (t.hasAttribute("data-luvs")) { st.luvs = t.value || null; render(); return; }
     if (t.hasAttribute("data-recap")) { const on = t.checked; C.rpc("mm_recap_set", { p_pool: st.code, p_on: on }).then(ok).then(() => { st.recap = on; st.msg = on ? "Weekly recap on. It comes Tuesday mornings." : "Weekly recap off."; render(); }).catch((e) => { t.checked = !on; fail(e); }); return; }
@@ -2580,6 +2662,12 @@
   app.addEventListener("toggle", (e) => { const c = e.target.classList; if (!c) return; if (c.contains("pl-bdone")) st.bshowDone = e.target.open; if (c.contains("pl-more")) st.moreOpen = e.target.open; }, true);
   app.addEventListener("input", (e) => {
     const t = e.target;
+    if (t.hasAttribute("data-bktq")) {
+      // filter the list in place, so typing keeps the keyboard up: with a search, every match; without, the first 24
+      const q = t.value.trim().toLowerCase();
+      document.querySelectorAll(".bkt-ol li").forEach((li, i) => { li.hidden = q ? !li.dataset.bktn.includes(q) : i >= 24; });
+      return;
+    }
     if (t.hasAttribute("data-mfq")) {
       // filter the list in place, so typing keeps the keyboard up
       st.mfq = t.value; const q = t.value.toLowerCase();
