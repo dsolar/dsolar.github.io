@@ -3139,7 +3139,7 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 @media (max-width:600px){
   .fk-mast.inline .wrap{gap:6px}
   .fk-mast.inline .fk-who{display:flex;align-items:center;gap:6px;margin-left:auto}
-  .fk-mast.inline [data-act="theme"],.fk-mast.inline .fh-theme,.fk-mast.inline button[data-theme]{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;font-size:0;background-repeat:no-repeat;background-position:center;background-size:16px;
+  .fk-mast.inline [data-act="theme"],.fk-mast.inline .fh-theme,.fk-mast.inline button[data-theme],.fk-mast.lgm button[data-theme]{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;font-size:0;background-repeat:no-repeat;background-position:center;background-size:16px;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F2F5F8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 3.5a8.5 8.5 0 0 1 0 17z' fill='%23F2F5F8'/%3E%3C/svg%3E")}
   .fk-mast.inline .ds-acct-btn{min-height:34px;padding:4px 9px;font-size:12.5px;white-space:nowrap}
   .fk-mast.inline .ds-acct-btn.out .ds-acct-av{display:none}
@@ -3896,8 +3896,8 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
   #fk-players table td.nm .pn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #fk-players table th:first-child,#fk-players table th:nth-child(2){background:var(--surface-2);z-index:5}
 }
-/* narrow phones (under 380px): the top line tightens so it still fits on one line */
-@media (max-width:380px){
+/* phones: the top line tightens so the player search, theme, menu and account still fit on one line */
+@media (max-width:440px){
   .fk-mast.inline .wrap{gap:4px;padding-left:10px;padding-right:10px}
   .fk-mast.inline .fk-who{gap:4px}
   .fk-mast.inline [data-act="theme"],.fk-mast.inline .fk-who [data-act="new"],.fk-mast.inline .ds-acct-btn.out{width:30px;min-width:30px;height:30px;min-height:30px}
@@ -4220,3 +4220,8 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .cf-menu label:hover{background:var(--brand-soft)}
 .cf-menu input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
 .cf-menu .btn{margin:4px 2px 2px;justify-self:start}
+/* the fade in front of a table's pinned action column takes the row's own color (a striped, hovered, yours or
+   picked row) instead of the plain card color, so no flat band shows between the stats and the button */
+table.t td.act::before,table.t th.act::before,table.t tr.me td.act::before{background:inherit;-webkit-mask-image:linear-gradient(90deg,transparent,#000 85%);mask-image:linear-gradient(90deg,transparent,#000 85%)}
+/* the phone's on-the-clock bar: the pick and what's open stay on one line, so the player's name sits where your eye expects */
+.turn-bar .tb-who small,.turn-bar .tb-who>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

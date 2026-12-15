@@ -2029,7 +2029,7 @@
       const a = draftCoachAdvice() || {}, p = q || (ok(a.fit) ? a.fit : null) || ctx.available.find(ok);
       // what you need to decide: the pick, the player, where he ranks, and what's still open on your roster
       const open = Object.entries(openSpots(mine)).map(([sl, k]) => `${sl}${k > 1 ? `×${k}` : ""}`).join(" ");
-      return `<div class="turn-bar show-m" role="status"><span class="ring" id="fk-ring3"><span id="fk-timer3"></span></span><span class="tb-who"><small>Your pick, ${esc(F.pickLabel(d, c.index))}${open ? ` · Need ${esc(open)}` : ""}</small>${p ? `<b data-player="${esc(p.id)}">${esc(p.n)}</b><span>${q ? "Top of your queue" : "Best fit"} · ${esc(S.positions(p).join(", "))} ${esc(p.t || "")} · #${p.rank}${p.prank ? `, ${esc(p.prank)}` : ""}</span>` : `<b>Pick a player</b>`}</span>${p ? `<button type="button" class="btn go" data-pick="${esc(p.id)}">Draft</button>` : ""}</div>`;
+      return `<div class="turn-bar show-m" role="status"><span class="ring" id="fk-ring3"><span id="fk-timer3"></span></span><span class="tb-who"><small>Your pick, ${esc(F.pickLabel(d, c.index))}${open ? `, need ${esc(open)}` : ""}</small>${p ? `<b data-player="${esc(p.id)}">${esc(p.n)}</b><span>${q ? "Top of your queue" : "Best fit"} · ${esc(S.positions(p).join(", "))} ${esc(p.t || "")} · #${p.rank}${p.prank ? `, ${esc(p.prank)}` : ""}</span>` : `<b>Pick a player</b>`}</span>${p ? `<button type="button" class="btn go" data-pick="${esc(p.id)}">Draft</button>` : ""}</div>`;
     }
     function draftCoachAdvice() {
       const E = FK.experience, d = D(), mine = me();
