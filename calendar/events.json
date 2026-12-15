@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T10:41:52Z",
+ "updated": "2026-12-15T07:57:26Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,33 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "espn-401910107",
-   "date": "2026-12-14",
-   "time": "19:30",
-   "title": "Celtics vs Wizards",
-   "cat": "sports",
-   "venue": "TD Garden",
-   "city": "Boston, MA",
-   "url": "https://www.espn.com/nba/game/_/gameId/401910107/wizards-celtics",
-   "source": "espn",
-   "score": 1
-  },
-  {
-   "id": "sg-18796822",
-   "date": "2026-12-14",
-   "time": "20:00",
-   "title": "moe.",
-   "cat": "music",
-   "venue": "Infinity Hall",
-   "city": "Norfolk, CT",
-   "url": "https://seatgeek.com/moe-tickets/norfolk-connecticut-infinity-hall-2026-12-14-8-pm/concert/18796822",
-   "source": "seatgeek",
-   "drive_hours": 2.5,
-   "act": "moe.",
-   "score": 3,
-   "why": "love"
-  },
   {
    "id": "tm-vvG17Z_GNZuBvC",
    "date": "2026-12-15",
@@ -859,7 +832,7 @@
    "id": "tm-rZ7HnEZ1A4v9FN",
    "date": "2026-12-29",
    "time": "20:00",
-   "title": "Night Zero: Dobbs’ Dead Phish MSG Run Pre-Party Featuring Cotter Ellis (Goose) Very Special Guests TBA",
+   "title": "Night Zero: Dobbs’ Dead Phish MSG Run Pre-Party Feat. Brian Murray & Jimmy Law (Dogs in a Pile), Cotter Ellis (Goose), and more.",
    "cat": "music",
    "venue": "Cutting Room",
    "city": "New York, NY",
@@ -1055,18 +1028,6 @@
    "sub": "New Year's Eve, with TAUK",
    "score": 2,
    "why": "like"
-  },
-  {
-   "id": "tm-vv177Z_fGkYu6kMr",
-   "date": "2026-12-31",
-   "time": "19:00",
-   "title": "Test - EventFlow 1",
-   "cat": "music",
-   "venue": "TD Garden",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/test-eventflow-1-boston-massachusetts-12-31-2026/event/0100654C0D1C6DDE",
-   "source": "ticketmaster",
-   "score": 0
   },
   {
    "id": "sg-18818160",
@@ -2757,6 +2718,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv177Z_bGkBLHUtb",
+   "date": "2027-01-28",
+   "time": "22:00",
+   "title": "Secret Society ( 18+ )",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/secret-society-18-boston-massachusetts-01-28-2027/event/0100658E9FF36A58",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "sg-19044690",
    "date": "2027-01-29",
    "time": "17:30",
@@ -3938,6 +3911,25 @@
    "score": 0
   },
   {
+   "id": "sg-19077974",
+   "date": "2027-02-12",
+   "time": "19:00",
+   "title": "Love's a Joke",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/loves-a-joke-tickets/comedy/2027-02-12-7-pm/19077974",
+   "source": "seatgeek",
+   "times": [
+    "19:00",
+    "21:30"
+   ],
+   "aka": [
+    "sg-19077975"
+   ],
+   "score": 1
+  },
+  {
    "id": "tm-vv1AvZkf_GkdvfdNf",
    "date": "2027-02-12",
    "time": "19:30",
@@ -4167,6 +4159,25 @@
     "2027-02-13-james-marriott-paradise-rock-club"
    ],
    "score": 0
+  },
+  {
+   "id": "sg-19077977",
+   "date": "2027-02-13",
+   "time": "18:30",
+   "title": "Love's a Joke",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/loves-a-joke-tickets/comedy/2027-02-13-6-30-pm/19077977",
+   "source": "seatgeek",
+   "times": [
+    "18:30",
+    "21:00"
+   ],
+   "aka": [
+    "sg-19077976"
+   ],
+   "score": 1
   },
   {
    "id": "tm-vv177Z_oGkl1L72o",
@@ -5194,6 +5205,13 @@
    "city": "Boston, MA",
    "url": "https://seatgeek.com/cactus-tate-tickets/comedy/2027-02-28-6-pm/18918425",
    "source": "seatgeek",
+   "times": [
+    "18:00",
+    "20:30"
+   ],
+   "aka": [
+    "sg-18918423"
+   ],
    "score": 1
   },
   {
@@ -5379,6 +5397,18 @@
     "2027-03-04-brit-floyd-mgm-music-hall-at-fe"
    ],
    "score": 0
+  },
+  {
+   "id": "tm-vv177Z_bGknqkhjS",
+   "date": "2027-03-04",
+   "time": "19:30",
+   "title": "Tracy Morgan",
+   "cat": "comedy",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/tracy-morgan-boston-massachusetts-03-04-2027/event/0100658A9D19B733",
+   "source": "ticketmaster",
+   "score": 1
   },
   {
    "id": "tm-Z7r9jZ1AA70bv",
@@ -6187,6 +6217,18 @@
    "url": "https://www.espn.com/nba/game/_/gameId/401910713/thunder-celtics",
    "source": "espn",
    "score": 1
+  },
+  {
+   "id": "tm-vv177Z_bGkBDEQjn",
+   "date": "2027-03-12",
+   "time": "19:30",
+   "title": "Mike Rice",
+   "cat": "comedy",
+   "venue": "Arts at the Armory",
+   "city": "Somerville, MA",
+   "url": "https://www.ticketmaster.com/mike-rice-somerville-massachusetts-03-12-2027/event/0100658EBB9DA72A",
+   "source": "ticketmaster",
+   "score": 0
   },
   {
    "id": "tm-vv1AvZkf0GkdknLtE",
@@ -6998,6 +7040,25 @@
    "source": "ticketmaster",
    "aka": [
     "sg-19025834"
+   ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkp6Gkdhsjni",
+   "date": "2027-03-21",
+   "time": "19:00",
+   "title": "Dei V: Flavorz Pack Tour",
+   "cat": "music",
+   "venue": "Citizens House of Blues Boston",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/dei-v-flavorz-pack-tour-boston-massachusetts-03-21-2027/event/01006587DBC5CAAC",
+   "source": "ticketmaster",
+   "times": [
+    "19:00",
+    "20:00"
+   ],
+   "aka": [
+    "sg-19079375"
    ],
    "score": 0
   },
@@ -9887,6 +9948,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv177Z_bGklapkV7",
+   "date": "2027-05-02",
+   "time": "20:00",
+   "title": "CROWDED HOUSE - The Far Beyond Tour 2027",
+   "cat": "music",
+   "venue": "Boch Center Shubert Theatre",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/crowded-house-the-far-beyond-tour-boston-massachusetts-05-02-2027/event/0100658AC9586D04",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "sg-19000876",
    "date": "2027-05-02",
    "time": "20:00",
@@ -10310,6 +10383,18 @@
    "aka": [
     "sg-18998377"
    ],
+   "score": 0
+  },
+  {
+   "id": "sg-18827299",
+   "date": "2027-05-11",
+   "time": "19:00",
+   "title": "John Michael Howell",
+   "cat": "music",
+   "venue": "Royale - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/john-michael-howell-tickets/boston-massachusetts-royale-boston-2027-05-11-7-pm/concert/18827299",
+   "source": "seatgeek",
    "score": 0
   },
   {
@@ -11045,6 +11130,18 @@
    "url": "https://seatgeek.com/natalie-cuomo-tickets/comedy/2027-06-04-7-pm/18918437",
    "source": "seatgeek",
    "score": 1
+  },
+  {
+   "id": "tm-vv177Z_bGkVy2XLK",
+   "date": "2027-06-05",
+   "time": "19:00",
+   "title": "Matt Friend",
+   "cat": "comedy",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/matt-friend-boston-massachusetts-06-05-2027/event/0100658D393FE7D3",
+   "source": "ticketmaster",
+   "score": 1
   }
  ],
  "movies": [
@@ -11122,8 +11219,8 @@
  "sources": {
   "picks": 1,
   "venues": 1,
-  "espn": 56,
-  "ticketmaster": 497,
-  "seatgeek": 191
+  "espn": 55,
+  "ticketmaster": 502,
+  "seatgeek": 193
  }
 }
