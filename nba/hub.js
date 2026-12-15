@@ -1850,8 +1850,98 @@
       const floorOf = () => mode === "buy" ? -15e6 : target ? -Infinity : 1e6;
       const dbg = H._dealDbg = { combos: 0, sal: 0, floors: 0 };
       const headOf = c => { if (target) { const o = c.moves.filter(m => m.kind === "p" && m.from === A).map(m => W.P[m.id]).sort((x, y) => H.tradeValue(y) - H.tradeValue(x))[0]; return o ? o.id : "picks"; } const best = (dir) => c.moves.filter(m => m.kind === "p" && m[dir] === A).map(m => W.P[m.id]).sort((x, y) => H.tradeValue(y) - H.tradeValue(x))[0]; const h = best("to") || best("from"); return c.team + ":" + (h ? h.id : ""); };
+      // ---------- getting one player: every kind of construction, from deals his team jumps at to long shots ----------
+      // Kinds: picks (the least salary that works, picks for the value), players (players carry it), a swap (a
+      // first-round swap closes the gap) and a bad contract (A takes back one of his team's deals it would rather
+      // shed, the way the Pelicans took Terance Mann's from the Nets for Trey Murphy in Dec. 2026). Each package
+      // is tried alone and with A's picks added a step at a time (best seconds first, then its cheapest first, or a
+      // swap), so the same players show up at several prices. How readily his team says yes is its gain on the deal
+      // over what he's worth to it: an easy yes, a likely yes, a coin flip or a long shot.
+      const scaleB = target ? Math.max(5e6, Math.abs(H.teamPV(target, target.t))) : 1;
+      const accTier = acc => acc >= 0.6 ? 0 : acc >= 0.2 ? 1 : acc >= -0.1 ? 2 : 3;
+      const getCands = [];
+      const perTeamGet = B => {
+        if (B !== target.t) return;
+        const coreB = core(B), rB = roster(B), rA = roster(A);
+        if (!rB.includes(target)) return;                      // can't be traded within six weeks
+        const poolA = rA.filter(q => !coreA.has(q.id) && !(keepYoung && isYoung(q))).sort((a, b) => H.salary(b, 0) - H.salary(a, 0)).slice(0, 13);
+        const others = rB.filter(q => q !== target && !coreB.has(q.id));
+        // his team's contracts it would rather be rid of: worth less than nothing to it, with money past this season
+        const bad = others.filter(q => H.teamPV(q, B) < -1.5e6 && H.salary(q, 1) > 0).sort((a, b) => H.teamPV(a, B) - H.teamPV(b, B)).slice(0, 3);
+        // salary his team would throw in: contracts worth about nothing to it either way, never its young players
+        const filler = others.filter(q => !bad.includes(q) && !isYoung(q) && Math.abs(H.teamPV(q, B)) < 3e6).sort((a, b) => H.salary(b, 0) - H.salary(a, 0)).slice(0, 3);
+        const inSets = [[target]].concat(bad.map(q => [target, q]), filler.map(q => [target, q]));
+        const outSets = [[]].concat(combos(poolA, 3));
+        // A's pick steps: its best seconds by what they're worth to his team, then its cheapest firsts; swaps on their own
+        const pk = picks(A).filter(x => x.r === 2 || !noFirsts).map(x => ({ m: { kind: "k", id: x.id, from: A, to: B }, r: x.r })).map(x => Object.assign(x, { v: dv(B, x.m) })).filter(x => x.v > 0.5e6);
+        const seconds = pk.filter(x => x.r === 2).sort((a, b) => b.v - a.v).slice(0, 3).map(x => x.m), firsts = pk.filter(x => x.r === 1).sort((a, b) => a.v - b.v).slice(0, 2).map(x => x.m);
+        const swaps = noFirsts ? [] : [2027, 2028, 2029, 2030, 2031, 2032].map(y => ({ kind: "s", id: `${y}-1-${A}`, from: A, to: B })).filter(m => H.swapOf(m).ok).map(m => ({ m, v: dv(B, m) })).filter(x => x.v > 1e6).sort((a, b) => a.v - b.v).slice(0, 1).map(x => x.m);
+        const stepList = [[]];
+        for (let k = 1; k <= seconds.length; k++) stepList.push(seconds.slice(0, k));
+        if (firsts[0]) for (let k = 0; k <= Math.min(2, seconds.length); k++) stepList.push([firsts[0]].concat(seconds.slice(0, k)));
+        if (firsts.length > 1) stepList.push(firsts.slice(0, 2));
+        for (const sw of swaps) for (let k = 0; k <= Math.min(2, seconds.length); k++) stepList.push([sw].concat(seconds.slice(0, k)));
+        const seen = new Set();
+        for (const outA of outSets) for (const inA of inSets) {
+          dbg.combos++;
+          if (outA.length + inA.length > 5 || !salOK(outA, inA, B)) continue;
+          if (lim < Infinity && H.payroll(A, 0) - sum(outA.map(q => H.salary(q, 0))) + sum(inA.map(q => H.salary(q, 0) + H.kicker(q))) > lim) continue;
+          const base = mv(outA, A, B).concat(mv(inA, B, A));
+          if (!rosterOK(base)) continue;
+          if (inA.some(q => (q.noBack || []).some(x => x.team === A)) || outA.some(q => (q.noBack || []).some(x => x.team === B))) continue;
+          dbg.sal++;
+          const badIn = inA.find(q => bad.includes(q));
+          for (const st of stepList) {
+            const moves = base.concat(st);
+            if (st.length && !stepienOK(A, moves)) continue;
+            const key = moves.map(m => m.id).sort().join();
+            if (seen.has(key)) continue; seen.add(key);
+            const uA = util(A, moves), uB = util(B, moves), acc = uB.u / scaleB;
+            if (acc < -0.4) continue;
+            // what kind of deal it is: a bad contract taken back, a swap, or picks or players by which carries more value to his team
+            const pv = sum(moves.filter(m => m.to === B && m.kind === "p").map(m => Math.max(0, dv(B, m)))), kv = sum(moves.filter(m => m.to === B && m.kind !== "p").map(m => dv(B, m)));
+            const kind = badIn ? "bad" : st.some(m => m.kind === "s") ? "swap" : kv > pv ? "picks" : "players";
+            getCands.push({ team: B, moves, uA, uB, acc, tier: accTier(acc), kind, pkg: outA.map(q => q.id).sort().join() + "|" + inA.map(q => q.id).sort().join(), score: uA.u });
+          }
+        }
+      };
+      const finishGet = () => {
+        // a shortlist: in each acceptability tier and kind, the cheapest few for A, each a different player package
+        const cell = {};
+        getCands.sort((x, y) => y.uA.u - x.uA.u);
+        const short = [];
+        for (const c of getCands) {
+          const k = c.tier + c.kind, l = cell[k] || (cell[k] = []);
+          if (l.length >= 3 || l.some(o => o.pkg === c.pkg)) continue;
+          l.push(c); short.push(c);
+        }
+        // the full season simulation on the shortlist (as on the trade card), then the tiers again
+        const out = [];
+        for (const c of short) {
+          const sm = H.tradeSummary({ teams: [A, c.team], moves: c.moves });
+          const re = (team, u) => { const dw = sm[team].winsAfter - sm[team].winsBefore; return Object.assign({}, u, { dw, u: u.value + H.teamCtx(team).winW * dw + u.tax, gross: (u.ag || 0) + Math.abs(H.teamCtx(team).winW * dw) + Math.abs(u.tax) }); };
+          const uA = re(A, c.uA), uB = re(c.team, c.uB), acc = uB.u / scaleB;
+          if (acc < -0.4) continue;
+          const chk = H.checkTrade({ teams: [A, c.team], moves: c.moves });
+          if (!chk.ok || [A, c.team].some(x => chk.teams[x].waive > 0)) continue;
+          if (lim < Infinity && chk.teams[A].P2 > lim) continue;
+          const solA = chk.teams[A].sol || {}, how = (solA.subs || []).some(x => x.tpe) ? "tpe" : solA.room ? "room" : "match";
+          const after = [A, c.team].map(x => chk.teams[x].after).filter(Boolean).sort().pop() || null;
+          out.push(Object.assign({}, c, { uA, uB, acc, tier: accTier(acc), how, after, tierA: ctxA.tier, tierB: H.teamCtx(c.team).tier, score: uA.u }));
+        }
+        // most acceptable first; in a tier, two of each kind at most, cheapest for A first, each package once
+        out.sort((x, y) => (x.tier - y.tier) || (y.uA.u - x.uA.u));
+        const fin = [], n = {}, pk = new Set();
+        for (const c of out) {
+          const k = c.tier + c.kind;
+          if ((n[k] || 0) >= 2 || pk.has(c.tier + c.pkg)) continue;
+          n[k] = (n[k] || 0) + 1; pk.add(c.tier + c.pkg); fin.push(c);
+        }
+        return fin;
+      };
       const perTeam = B => {
-        if (B === A || (target && B !== target.t)) return;
+        if (target) return perTeamGet(B);
+        if (B === A) return;
         const ctxB = H.teamCtx(B), coreB = core(B), rB = roster(B), rA = roster(A);
         if (mode === "sell" && ctxB.tier === "rebuild") return;      // sellers sell to teams trying to win
         if (mode === "buy" && ctxB.tier === "contend") return;       // buyers buy from teams that aren't
@@ -1969,6 +2059,7 @@
         }
       };
       const finish = () => {
+      if (target) return finishGet();
       cands.sort((x, y) => y.score - x.score);
       // the quick wins estimate finds candidates; the shortlist gets the full season simulation (the trade card's), and
       // the floors and the contender rule apply again on those wins

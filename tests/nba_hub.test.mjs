@@ -616,26 +616,30 @@ test('on-court value: the trade-only star premium raises a star\'s trade value a
   H.set('starPrem', 0);
 });
 
-test('trade finder, get a player: several legal ways to get him, one per outgoing headliner, each one his team takes', () => {
+test('trade finder, get a player: kinds of construction from easy yes to long shot, each legal', () => {
   // a role player on a cheap deal, wanted by a team with a trade exception
   const A = H.codes.find(c => (H.W.T[c].tpes || []).some(x => x.amt >= 10e6));
   const want = Object.values(H.W.P).filter(p => p.t !== A && !p.two && H.salary(p, 0) > 3e6 && H.salary(p, 0) < 9e6 && H.mpgAt(p, 0) >= 15 && !(p.injury && p.injury.season))
     .sort((a, b) => H.tradeValue(b) - H.tradeValue(a));
   let list = [], p = null;
-  for (const q of want.slice(0, 12)) { list = H.findDeals({ team: A, mode: 'get', player: q.id }); if (list.length >= 2) { p = q; break; } }
-  assert.ok(p, 'some role player has at least two constructions for ' + A);
-  const heads = new Set();
+  for (const q of want.slice(0, 12)) { list = H.findDeals({ team: A, mode: 'get', player: q.id }); if (new Set(list.map(d => d.tier)).size >= 2 && new Set(list.map(d => d.kind)).size >= 2) { p = q; break; } }
+  assert.ok(p, 'some role player has deals at two levels and of two kinds for ' + A);
   for (const d of list) {
     assert.equal(d.team, p.t, 'every deal is with his team');
     assert.ok(d.moves.some(m => m.kind === 'p' && m.id === p.id && m.from === p.t && m.to === A), 'he goes to ' + A);
     assert.ok(H.checkTrade({ teams: [A, p.t], moves: d.moves }).ok, 'legal');
-    assert.ok(d.uB.u >= 1e6, 'his team comes out ahead');
+    assert.ok(['picks', 'players', 'swap', 'bad'].includes(d.kind) && [0, 1, 2, 3].includes(d.tier));
     assert.ok(['tpe', 'room', 'match'].includes(d.how));
-    const out = d.moves.filter(m => m.kind === 'p' && m.from === A).map(m => H.W.P[m.id]).sort((x, y) => H.tradeValue(y) - H.tradeValue(x))[0];
-    const hk = out ? out.id : 'picks';
-    assert.ok(!heads.has(hk), 'one deal per outgoing headliner'); heads.add(hk);
+    if (d.kind === 'swap') assert.ok(d.moves.some(m => m.kind === 's' && m.from === A));
   }
-  for (let i = 1; i < list.length; i++) assert.ok(list[i - 1].uA.u >= list[i].uA.u - 1, 'cheapest for the buyer first');
+  for (let i = 1; i < list.length; i++) {
+    const a = list[i - 1], b = list[i];
+    assert.ok(a.tier < b.tier || (a.tier === b.tier && a.uA.u >= b.uA.u - 1), 'most acceptable first, then cheapest for the buyer');
+  }
+  // the most acceptable group is one his team comes out well ahead on; the least, one it would want more for
+  assert.ok(list[0].uB.u > 0);
+  // his team throws in salary, never its young players
+  for (const d of list) for (const m of d.moves) if (m.kind === 'p' && m.from === p.t && m.id !== p.id && !(d.kind === 'bad')) assert.ok(!(H.W.P[m.id].age <= 24), H.W.P[m.id].n);
   assert.deepEqual(H.findDeals({ team: p.t, mode: 'get', player: p.id }), [], 'his own team can\'t trade for him');
 });
 

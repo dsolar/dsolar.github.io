@@ -2238,9 +2238,20 @@
     }
     // nobody meets the price (a contender's star): the closest offers, with how far short each one falls
     var star = list.closest && H.W.P[list.player], lead = "";
-    if (want) lead = '<p class="note dclose">' + list.length + " way" + (list.length === 1 ? "" : "s") + " the " + esc(team(A).short) + " could get " + esc(want.n) + ", the cheapest for them first. Each one is legal, and his team comes out ahead on it by its own goals. Net is what the deal is worth to the " + esc(team(A).short) + " by theirs: below zero, they're paying more than he's worth to them.</p>";
+    // getting a player: the deals grouped by how readily his team says yes, with a filter by kind of construction
+    var KIND = { picks: "Picks", players: "Players", swap: "Pick swap", bad: "Takes a bad contract" }, TIERS = [["Easy yes", "come out well ahead"], ["Likely yes", "come out ahead"], ["Coin flip", "come out about even"], ["Long shot", "would want a bit more"]];
+    var fk = want && KIND[state.q.fkind] ? state.q.fkind : "", all0 = list;
+    if (want) {
+      var cnt = {}; list.forEach(function (d) { cnt[d.kind] = (cnt[d.kind] || 0) + 1; });
+      lead = '<p class="note dclose">' + list.length + " ways the " + esc(team(A).short) + " could get " + esc(want.n) + ", from deals the " + esc(team(want.t).short) + " would jump at to long shots. In each group, the cheapest for the " + esc(team(A).short) + " first. Every one is legal. Net is what a deal is worth to the " + esc(team(A).short) + " by their own goals.</p>" +
+        '<div class="chips fkinds"><a href="' + href("trade", Object.assign({}, state.q, { fkind: null })) + '"' + (!fk ? ' aria-current="true"' : "") + ">All " + list.length + "</a>" + Object.keys(KIND).filter(function (k) { return cnt[k]; }).map(function (k) { return '<a href="' + href("trade", Object.assign({}, state.q, { fkind: k })) + '"' + (fk === k ? ' aria-current="true"' : "") + ">" + KIND[k] + " " + cnt[k] + "</a>"; }).join("") + "</div>";
+      if (fk) list = list.filter(function (d) { return d.kind === fk; });
+    }
     if (star) lead = '<p class="note dclose"><b>No team can put together a deal the ' + esc(team(A).short) + " would take for " + esc(star.n) + ".</b> These are the closest: the most each team could send and still come out ahead itself, best for the " + esc(team(A).short) + " first.</p>";
+    var lastTier = -1;
     return lead + '<div class="dlist">' + list.map(function (d) {
+      var head = "";
+      if (want && d.tier !== lastTier) { lastTier = d.tier; head = '<h4 class="dtier t' + d.tier + '">' + TIERS[d.tier][0] + " <small>The " + esc(team(want.t).short) + " " + TIERS[d.tier][1] + ", by their own goals</small></h4>"; }
       var B = d.team, hq = { ta: A, tb: B, a: d.moves.filter(function (m) { return m.from === A; }).map(function (m) { return m.kind + ":" + m.id; }).join(","), b: d.moves.filter(function (m) { return m.from === B; }).map(function (m) { return m.kind + ":" + m.id; }).join(",") };
       var side = function (c, u) {
         var ctx = H.teamCtx(c), g = grade(u.u, u.gross), bits = [];
@@ -2251,7 +2262,7 @@
       };
       var sends = d.moves.some(function (m) { return m.kind === "p" && m.from === A; });
       var HOW = { tpe: sends ? ["Matching plus an exception", "Part of the incoming salary goes into a trade exception; the rest is matched by the players going out"] : ["Into a trade exception", "The incoming salary goes into a trade exception, so nothing has to match it"], room: ["Into cap room", "Absorbed in cap room"], match: ["Salaries match", "Outgoing salary covers what comes back under the matching rules"] };
-      return '<article class="dcardf">' + side(A, d.uA) + '<span class="dswap" aria-hidden="true">⇄</span>' + side(B, d.uB) + '<div class="dact">' + (want && HOW[d.how] ? '<span class="dhow" title="' + HOW[d.how][1] + '">' + HOW[d.how][0] + '</span><span class="dnet ' + (d.uA.u >= 0 ? "pos" : "neg") + '" title="What the deal is worth to the ' + esc(team(A).short) + ' by their own goals: players and picks, wins this season and tax">Net ' + signed(d.uA.u) + "</span>" : "") + (d.after ? '<span class="dafter">Works from ' + esc(fmtShort(d.after)) + "</span>" : "") +
+      return head + '<article class="dcardf">' + side(A, d.uA) + '<span class="dswap" aria-hidden="true">⇄</span>' + side(B, d.uB) + '<div class="dact">' + (want ? '<span class="dkind k-' + d.kind + '">' + KIND[d.kind] + "</span>" : "") + (want && HOW[d.how] ? '<span class="dhow" title="' + HOW[d.how][1] + '">' + HOW[d.how][0] + '</span><span class="dnet ' + (d.uA.u >= 0 ? "pos" : "neg") + '" title="What the deal is worth to the ' + esc(team(A).short) + ' by their own goals: players and picks, wins this season and tax">Net ' + signed(d.uA.u) + "</span>" : "") + (d.after ? '<span class="dafter">Works from ' + esc(fmtShort(d.after)) + "</span>" : "") +
         (star ? d.short > 0 ? '<span class="dshort" title="How far the ' + esc(team(A).short) + ' are from coming out ahead, by their own goals">' + money(d.short) + " short</span>"
           : '<span class="dshort" title="The value works, but a contender doesn\'t make itself worse this season">' + "Costs " + f1(Math.abs(d.uA.dw)) + " wins</span>" : "") +
         '<a class="btn" href="' + href("trade", hq) + '">Load</a></div></article>';

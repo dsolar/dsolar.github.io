@@ -591,6 +591,13 @@ table.sz{width:100%;font-size:13px}
 .dshort{font:700 11.5px var(--cond);color:#A32018;background:#FBE1DE;border-radius:6px;padding:2px 6px;white-space:nowrap}
 .dhow{font:700 11.5px var(--cond);color:#1F4E79;background:#DCE8F5;border-radius:6px;padding:2px 6px;text-align:center;line-height:1.25}
 .dnet{font:700 11.5px var(--cond);border-radius:6px;padding:2px 6px;white-space:nowrap;background:#F1F3F6}
+.dkind{font:700 11.5px var(--cond);border-radius:6px;padding:2px 6px;text-align:center;line-height:1.25;background:#ECE7F7;color:#4B2E83}
+.dkind.k-picks{background:#E2F0E6;color:#1B5E31}.dkind.k-swap{background:#FFF1D6;color:#7A4B00}.dkind.k-bad{background:#FBE1DE;color:#8E1F17}
+.dtier{flex-wrap:wrap;white-space:nowrap;row-gap:0;margin:14px 0 2px;font:800 15px var(--cond);letter-spacing:.02em;color:var(--ink,#0B2340);display:flex;align-items:baseline;gap:8px}
+.dtier small{white-space:normal;font:500 12.5px var(--sans,inherit);color:#5D6878;letter-spacing:0}
+.dtier.t0::before,.dtier.t1::before,.dtier.t2::before,.dtier.t3::before{content:"";width:10px;height:10px;border-radius:50%;align-self:center}
+.dtier.t0::before{background:#1F8A4C}.dtier.t1::before{background:#7BBF5A}.dtier.t2::before{background:#E3A82B}.dtier.t3::before{background:#C9472F}
+.fkinds{margin:4px 0 6px}
 .dclose{margin:0 0 10px}
 .dlbl{font:700 10.5px var(--cond);color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-bottom:-2px}
 .grade.sm{width:28px;height:28px;font-size:14px;border-radius:8px;margin-left:6px;box-shadow:none}
