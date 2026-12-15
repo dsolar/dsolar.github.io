@@ -2183,8 +2183,13 @@
   // Trade finder: start from a team (win-win, buyer or seller) or from one player, get legal deals from around the league
   var dealCache = {};
   var TIER = { contend: "Contender", middle: "In the middle", rebuild: "Rebuilding" };
+  // the finder's payroll line (this season, after the trade) and where the team stands now
+  function capPick(q, c) {
+    return '<label title="Payroll this season, after the trade. The tax on each card counts every season the contracts run">This season\'s payroll<select data-q="fcap">' + [["", "Any"], ["tax", "Under the tax"], ["a1", "Under the first apron"], ["a2", "Under the second apron"]].map(function (o) { return '<option value="' + o[0] + '"' + ((q.fcap || "") === o[0] ? " selected" : "") + ">" + o[1] + (o[0] && c ? " (" + money(CBA.levelAmt(o[0], 0)) + ")" : "") + "</option>"; }).join("") + "</select></label>";
+  }
+  function payNote(c) { return '<p class="note fpay">' + esc(team(c).short) + " payroll now " + money(H.payroll(c, 0)) + ": " + esc(CBA.STATUS_NAME[CBA.status(H.payroll(c, 0), 0)].toLowerCase()) + ". Tax line " + money(CBA.tax(0)) + ", first apron " + money(CBA.a1(0)) + ", second apron " + money(CBA.a2(0)) + ".</p>"; }
   function finderPanel() {
-    var q = state.q, by = q.fby === "player" ? "player" : q.fby === "get" ? "get" : "team", mode = by === "get" ? "get" : { buy: 1, sell: 1 }[q.fmode] ? q.fmode : "win";
+    var q = state.q, by = q.fby === "player" ? "player" : q.fby === "get" ? "get" : "team", mode = by === "get" ? "get" : by === "player" ? "give" : { buy: 1, sell: 1 }[q.fmode] ? q.fmode : "win";
     var target = q.find && H.W.P[q.find] ? H.W.P[q.find] : null, ft = H.teams[q.fteam] ? q.fteam : "";
     var open = !!(target || ft || q.fby);
     if (by === "get" && target && target.t === ft) target = null;      // (his own team can't trade for him)
@@ -2192,30 +2197,27 @@
     var html = '<details class="panel finder"' + (open ? " open" : "") + '><summary><h3 style="display:inline">Trade finder <small>legal deals from around the league, for a team or a player</small></h3></summary><div class="fbody">';
     html += '<div class="fctl"><div class="seg">' + '<a href="' + link({ fby: "team", find: null }) + '"' + (by === "team" ? ' aria-current="page"' : "") + ">Start from a team</a>" + '<a href="' + link({ fby: "player", fteam: null }) + '"' + (by === "player" ? ' aria-current="page"' : "") + ">Sell a player</a>" + '<a href="' + link({ fby: "get", fmode: null }) + '"' + (by === "get" ? ' aria-current="page"' : "") + ">Get a player</a></div>";
     var modes = by === "team" ? [["win", "Win-win", "Both teams come out ahead by their own goals"], ["buy", "Buyer", "Add win-now players for picks and young players"], ["sell", "Seller", "Move veterans for picks and young players"]]
-      : by === "get" ? [] : [["win", "Win-win", "Deals both teams like"], ["sell", "Picks and youth back", "His team gets picks and young players"]];
-    if (by === "player" && mode === "buy") mode = "win";
+      : [];
     if (modes.length) html += '<div class="chips fmodes">' + modes.map(function (m) { return '<a href="' + link({ fmode: m[0] === "win" ? null : m[0] }) + '"' + (m[0] === mode ? ' aria-current="true"' : "") + ' title="' + esc(m[2]) + '">' + m[1] + "</a>"; }).join("") + "</div>";
     html += "</div>";
     if (by === "team") {
       html += '<div class="controls"><label>Team<select data-q="fteam"><option value="">Pick a team</option>' + H.codes.slice().sort(function (a, b) { return team(a).name.localeCompare(team(b).name); }).map(function (c) { return '<option value="' + c + '"' + (c === ft ? " selected" : "") + ">" + esc(team(c).name) + " (" + TIER[H.teamCtx(c).tier].toLowerCase() + ")</option>"; }).join("") + "</select></label></div>";
     } else if (by === "get") {
       // your team, then anyone on another team
-      var others = H.players().filter(function (p) { return p.t !== ft; }).sort(function (a, b) { return a.n.localeCompare(b.n); });
-      html += '<div class="controls"><label>Your team<select data-q="fteam"><option value="">Pick a team</option>' + H.codes.slice().sort(function (a, b) { return team(a).name.localeCompare(team(b).name); }).map(function (c) { return '<option value="' + c + '"' + (c === ft ? " selected" : "") + ">" + esc(team(c).name) + "</option>"; }).join("") + "</select></label>" +
-        '<label>Player you want<input list="fplayers" data-findget value="' + esc(target ? target.n : "") + '" placeholder="Type a name"></label><datalist id="fplayers">' + others.map(function (p) { return '<option value="' + esc(p.n) + '">' + esc(team(p.t).short) + "</option>"; }).join("") + "</datalist>" +
+        html += '<div class="controls"><label>Your team<select data-q="fteam"><option value="">Pick a team</option>' + H.codes.slice().sort(function (a, b) { return team(a).name.localeCompare(team(b).name); }).map(function (c) { return '<option value="' + c + '"' + (c === ft ? " selected" : "") + ">" + esc(team(c).name) + "</option>"; }).join("") + "</select></label>" +
+        '<div class="fpick"><span class="flbl">Player you want</span>' + playerPick("get", target, ft) + "</div>" +
         // the buyer's limits
-        '<label title="Payroll this season, after the trade. The tax on each card counts every season the contracts run">This season\'s payroll<select data-q="fcap">' + [["", "Any"], ["tax", "Under the tax"], ["a1", "Under the first apron"], ["a2", "Under the second apron"]].map(function (o) { return '<option value="' + o[0] + '"' + ((q.fcap || "") === o[0] ? " selected" : "") + ">" + o[1] + (o[0] && ft ? " (" + money(CBA.levelAmt(o[0], 0)) + ")" : "") + "</option>"; }).join("") + "</select></label>" +
+        capPick(q, ft) +
         '<label class="chk"><input type="checkbox" data-q="fnf" value="1"' + (q.fnf ? " checked" : "") + "> Keep my firsts</label>" +
         '<label class="chk" title="Players 24 and under, and anyone still on his rookie deal"><input type="checkbox" data-q="fky" value="1"' + (q.fky ? " checked" : "") + "> Keep my young players</label></div>" +
-        (ft ? '<p class="note fpay">' + esc(team(ft).short) + " payroll now " + money(H.payroll(ft, 0)) + ": " + esc(CBA.STATUS_NAME[CBA.status(H.payroll(ft, 0), 0)].toLowerCase()) + ". Tax line " + money(CBA.tax(0)) + ", first apron " + money(CBA.a1(0)) + ", second apron " + money(CBA.a2(0)) + ".</p>" : "");
+        (ft ? payNote(ft) : "");
     } else {
-      var all = H.players().slice().sort(function (a, b) { return a.n.localeCompare(b.n); });
-      html += '<div class="controls"><label>Player<input list="fplayers" data-find value="' + esc(target ? target.n : "") + '" placeholder="Type a name"></label><datalist id="fplayers">' + all.map(function (p) { return '<option value="' + esc(p.n) + '">' + esc(team(p.t).short) + "</option>"; }).join("") + "</datalist></div>";
+      html += '<div class="controls"><div class="fpick"><span class="flbl">Player to trade</span>' + playerPick("player", target, "") + "</div>" + capPick(q, target ? target.t : "") + "</div>" + (target ? payNote(target.t) : "");
     }
     var team0 = by === "team" ? ft : by === "get" ? (ft && target ? ft : "") : target ? target.t : "";
     if (by === "get" && !team0) html += '<p class="note">' + (ft ? "Now the player you want: the finder builds every way the " + esc(team(ft).short) + " could get him (matching salaries, a trade exception, cap room, picks to close the gap), the cheapest first." : "Pick your team and the player you want.") + "</p>";
     if (team0) {
-      var key = team0 + "|" + mode + "|" + (by !== "team" && target ? target.id : "") + "|" + H.cfg.salW + (by === "get" ? "|" + ({ tax: 1, a1: 1, a2: 1 }[q.fcap] ? q.fcap : "") + "|" + (q.fnf ? 1 : "") + "|" + (q.fky ? 1 : "") : "");
+      var key = team0 + "|" + mode + "|" + (by !== "team" && target ? target.id : "") + "|" + H.cfg.salW + (by !== "team" ? "|" + ({ tax: 1, a1: 1, a2: 1 }[q.fcap] ? q.fcap : "") + "|" + (by === "get" && q.fnf ? 1 : "") + "|" + (by === "get" && q.fky ? 1 : "") : "");
       html += '<div class="fres" data-dealkey="' + esc(key) + '">' + (dealCache[key] ? dealList(dealCache[key], team0) : '<p class="note">Searching every team\'s roster and picks…</p>') + "</div>";
       html += '<p class="note">' + "The " + esc(team(team0).short) + " are " + (H.teamCtx(team0).tier === "contend" ? "a " : "") + TIER[H.teamCtx(team0).tier].toLowerCase() + " (" + pct(H.teamCtx(team0).po) + " to make the playoffs). Contenders count wins this season; rebuilding teams count picks and young players for more and veterans for less. Value averages the production and market views, with salary at its weight on the Trade Value tab. Every deal passes the cap rules.</p>";
     }
@@ -2230,11 +2232,12 @@
     }).join("");
   }
   function dealList(list, A) {
-    var want = list.get && H.W.P[list.get];
+    var want = (list.get || list.give) && H.W.P[list.get || list.give], selling = !!list.give;
     if (!list.length && want) {
       var soon = [want.tradeOk, want.noTrade].filter(function (d) { return d && H.asOf < d; }).sort().pop();
       // why: the cap rules on him alone, else his team wants more than any package that fits
       var alone = H.checkTrade({ teams: [A, want.t], moves: [{ kind: "p", id: want.id, from: want.t, to: A }] }), msg = alone.teams[A].msgs[0];
+      if (selling) return '<p class="note">' + (soon ? esc(want.n) + " can't be traded until " + esc(fmtShort(soon)) + "." : "No team turned up that could legally take " + esc(want.n) + " and come close to wanting him.") + (list.limits ? " Your payroll line rules out some deals: try loosening it." : "") + "</p>";
       return '<p class="note">' + (soon ? esc(want.n) + " can't be traded until " + esc(fmtShort(soon)) + "." : "No legal deal turned up that the " + esc(team(want.t).short) + " would take for " + esc(want.n) + "." + (msg ? " The cap rules are the problem: " + esc(msg) : " None of the packages that fit under the cap rules is worth enough to them.")) + (list.limits ? " Your limits rule out some deals: try loosening them." : "") + "</p>";
     }
     if (!list.length) {
@@ -2245,11 +2248,12 @@
     // nobody meets the price (a contender's star): the closest offers, with how far short each one falls
     var star = list.closest && H.W.P[list.player], lead = "";
     // getting a player: the deals grouped by how readily his team says yes, with a filter by kind of construction
-    var KIND = { picks: "Picks", players: "Players", swap: "Pick swap", bad: "Takes a bad contract" }, TIERS = [["Easy yes", "come out well ahead"], ["Likely yes", "come out ahead"], ["Coin flip", "come out about even"], ["Long shot", "would want a bit more"]];
+    var KIND = { picks: "Picks", players: "Players", swap: "Pick swap", bad: "Takes a bad contract", dump: "Sheds a bad contract" }, TIERS = [["Easy yes", "come out well ahead"], ["Likely yes", "come out ahead"], ["Coin flip", "come out about even"], ["Long shot", "would want a bit more"]];
     var fk = want && KIND[state.q.fkind] ? state.q.fkind : "", all0 = list;
     if (want) {
       var cnt = {}; list.forEach(function (d) { cnt[d.kind] = (cnt[d.kind] || 0) + 1; });
-      lead = '<p class="note dclose">' + list.length + " ways the " + esc(team(A).short) + " could get " + esc(want.n) + ", from deals the " + esc(team(want.t).short) + " would jump at to long shots. In each group, the cheapest for the " + esc(team(A).short) + " first. Every one is legal. Net is what a deal is worth to the " + esc(team(A).short) + " by their own goals.</p>" +
+      lead = '<p class="note dclose">' + (selling ? list.length + " ways the " + esc(team(A).short) + " could trade " + esc(want.n) + ", from deals the buying team would jump at to long shots. In each group, the best return for the " + esc(team(A).short) + " first, a different buyer each time."
+        : list.length + " ways the " + esc(team(A).short) + " could get " + esc(want.n) + ", from deals the " + esc(team(want.t).short) + " would jump at to long shots. In each group, the cheapest for the " + esc(team(A).short) + " first.") + " Every one is legal. Net is what a deal is worth to the " + esc(team(A).short) + " by their own goals.</p>" +
         '<div class="chips fkinds"><a href="' + href("trade", Object.assign({}, state.q, { fkind: null })) + '"' + (!fk ? ' aria-current="true"' : "") + ">All " + list.length + "</a>" + Object.keys(KIND).filter(function (k) { return cnt[k]; }).map(function (k) { return '<a href="' + href("trade", Object.assign({}, state.q, { fkind: k })) + '"' + (fk === k ? ' aria-current="true"' : "") + ">" + KIND[k] + " " + cnt[k] + "</a>"; }).join("") + "</div>";
       if (fk) list = list.filter(function (d) { return d.kind === fk; });
     }
@@ -2257,7 +2261,7 @@
     var lastTier = -1;
     return lead + '<div class="dlist">' + list.map(function (d) {
       var head = "";
-      if (want && d.tier !== lastTier) { lastTier = d.tier; head = '<h4 class="dtier t' + d.tier + '">' + TIERS[d.tier][0] + " <small>The " + esc(team(want.t).short) + " " + TIERS[d.tier][1] + ", by their own goals</small></h4>"; }
+      if (want && d.tier !== lastTier) { lastTier = d.tier; head = '<h4 class="dtier t' + d.tier + '">' + TIERS[d.tier][0] + " <small>" + (selling ? "The buyer " + TIERS[d.tier][1].replace(/^come /, "comes ") + ", by its own goals" : "The " + esc(team(want.t).short) + " " + TIERS[d.tier][1] + ", by their own goals") + "</small></h4>"; }
       var B = d.team, hq = { ta: A, tb: B, a: d.moves.filter(function (m) { return m.from === A; }).map(function (m) { return m.kind + ":" + m.id; }).join(","), b: d.moves.filter(function (m) { return m.from === B; }).map(function (m) { return m.kind + ":" + m.id; }).join(",") };
       var side = function (c, u) {
         var ctx = H.teamCtx(c), g = grade(u.u, u.gross), bits = [];
@@ -2283,7 +2287,7 @@
     fillDeals.busy = k;
     var ask = { team: parts[0], mode: parts[1], player: parts[2] || null, under: parts[4] || null, noFirsts: parts[5] === "1", keepYoung: parts[6] === "1" };
     H.findDeals(ask, true).then(function (list) {
-      if (ask.mode === "get") { list.get = ask.player; list.limits = !!(ask.under || ask.noFirsts || ask.keepYoung); return list; }
+      if (ask.mode === "get" || ask.mode === "give") { list[ask.mode] = ask.player; list.limits = !!(ask.under || ask.noFirsts || ask.keepYoung); return list; }
       // a star nobody can pay for: show the closest offers instead of an empty list
       if (list.length || !ask.player) return list;
       return H.findDeals(Object.assign({ closest: true }, ask), true).then(function (near) { near.closest = true; near.player = ask.player; return near; });
@@ -2293,18 +2297,59 @@
       if (now) now.innerHTML = dealList(dealCache[k], parts[0]);
     });
   }
+  // The finder's player picker: a search box with the best few matches (face, team, position, salary), arrow keys
+  // and Enter, or a team to browse; a chosen player shows as a chip with a way to change him
+  function playerPick(mode, target, notTeam) {
+    if (target) return '<div class="ppick on">' + face(target, 30) + '<span class="pptn"><b>' + esc(target.n) + "</b><small>" + esc(team(target.t).short) + ", " + esc(posOf(target)) + ", " + money(H.salary(target, 0)) + '</small></span><button type="button" class="btn sm" data-ppclear>Change</button></div>';
+    return '<div class="ppick" data-ppmode="' + mode + '" data-ppnot="' + esc(notTeam || "") + '"><input type="search" data-ppq placeholder="Search a player" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ppsug" aria-label="Search a player">' +
+      '<select data-ppteam aria-label="Or browse a team\'s roster"><option value="">Or browse a team</option>' + H.codes.filter(function (c) { return c !== notTeam; }).sort(function (a, b) { return team(a).name.localeCompare(team(b).name); }).map(function (c) { return '<option value="' + c + '">' + esc(team(c).name) + "</option>"; }).join("") + "</select>" +
+      '<div class="ppsug" id="ppsug" role="listbox" hidden></div></div>';
+  }
+  var ppNorm = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
+  function ppShow(box, list, empty) {
+    var sug = box.querySelector(".ppsug"), q = box.querySelector("[data-ppq]");
+    sug.hidden = false; q.setAttribute("aria-expanded", "true");
+    sug.innerHTML = list.length ? list.map(function (p, i) { return '<button type="button" role="option" class="ppopt' + (i ? "" : " act") + '" data-pppick="' + esc(p.id) + '">' + face(p, 26) + '<span class="pptn"><b>' + esc(p.n) + "</b><small>" + esc(team(p.t).short) + ", " + esc(posOf(p)) + ", " + p.age + ", " + money(H.salary(p, 0)) + "</small></span></button>"; }).join("") : '<p class="note">' + empty + "</p>";
+  }
+  function ppHide(box) { var sug = box.querySelector(".ppsug"); if (sug) { sug.hidden = true; sug.innerHTML = ""; } var q = box.querySelector("[data-ppq]"); if (q) q.setAttribute("aria-expanded", "false"); }
+  view.addEventListener("input", function (e) {
+    var q = e.target.closest("[data-ppq]");
+    if (!q) return;
+    var box = q.closest(".ppick"), v = ppNorm(q.value.trim()), not = box.dataset.ppnot;
+    if (v.length < 2) return ppHide(box);
+    // starts the name first, then starts any word of it, then anywhere; ties by trade value
+    var rank = function (p) { var n = ppNorm(p.n); return n.indexOf(v) === 0 ? 0 : n.split(/[\s.'-]+/).some(function (w) { return w.indexOf(v) === 0; }) ? 1 : n.indexOf(v) >= 0 ? 2 : 9; };
+    var list = H.players().filter(function (p) { return p.t !== not && H.salary(p, 0) > 0; }).map(function (p) { return { p: p, r: rank(p) }; }).filter(function (x) { return x.r < 9; })
+      .sort(function (a, b) { return (a.r - b.r) || (H.tradeValue(b.p) - H.tradeValue(a.p)); }).slice(0, 8).map(function (x) { return x.p; });
+    ppShow(box, list, "No player by that name.");
+  });
+  view.addEventListener("keydown", function (e) {
+    var q = e.target.closest("[data-ppq]");
+    if (!q) return;
+    var box = q.closest(".ppick"), opts = [].slice.call(box.querySelectorAll(".ppopt")), i = opts.findIndex(function (o) { return o.classList.contains("act"); });
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!opts.length) return;
+      e.preventDefault();
+      if (i >= 0) opts[i].classList.remove("act");
+      i = e.key === "ArrowDown" ? Math.min(opts.length - 1, i + 1) : Math.max(0, i - 1);
+      opts[i].classList.add("act"); opts[i].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter" && opts.length) { e.preventDefault(); (opts[i >= 0 ? i : 0]).click(); }
+    else if (e.key === "Escape") ppHide(box);
+  });
   view.addEventListener("change", function (e) {
-    var fg = e.target.closest("[data-findget]");
-    if (fg) {
-      var pg = H.players().find(function (x) { return x.n.toLowerCase() === fg.value.trim().toLowerCase(); });
-      if (pg) location.hash = href("trade", Object.assign({}, state.route === "trade" ? state.q : {}, { find: pg.id, fby: "get" }));
-      return;
-    }
-    var f = e.target.closest("[data-find]");
-    if (!f) return;
-    var p = H.players().find(function (x) { return x.n.toLowerCase() === f.value.trim().toLowerCase(); });
-    if (!p) return;
-    var q = Object.assign({}, state.route === "trade" ? state.q : {}, { find: p.id, fby: "player" });
+    var t = e.target.closest("[data-ppteam]");
+    if (!t) return;
+    var box = t.closest(".ppick");
+    if (!t.value) return ppHide(box);
+    ppShow(box, H.players().filter(function (p) { return p.t === t.value && !p.two && H.salary(p, 0) > 0; }).sort(function (a, b) { return H.salary(b, 0) - H.salary(a, 0); }), "No one on the roster.");
+  });
+  view.addEventListener("click", function (e) {
+    var pk = e.target.closest("[data-pppick]"), cl = e.target.closest("[data-ppclear]");
+    if (!pk && !cl) return;
+    var q = Object.assign({}, state.route === "trade" ? state.q : {});
+    if (cl) { q.find = null; location.hash = href("trade", q); return; }
+    var box = pk.closest(".ppick");
+    q.find = pk.dataset.pppick; q.fby = box.dataset.ppmode;
     location.hash = href("trade", q);
   });
   // The salary math, team by team: what goes out, what comes back, what the rules allow, and how it gets done

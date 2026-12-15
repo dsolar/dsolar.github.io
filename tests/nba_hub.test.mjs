@@ -678,3 +678,19 @@ test('cap lines: going into the tax costs the payout share (and a repeater year)
   const e = H.lineEffect(a1, [CB.a1(0) - H.payroll(a1, 0) + 1e6, 0]);
   assert.ok(e.notes.some(n => n.k === 'overa1'), 'crossing the first apron is noted');
 });
+
+test('trade finder, sell a player: buyers across the league at every level, each legal, a different buyer in a group and kind', () => {
+  const A = H.codes.find(c => H.teamCtx(c).tier === 'contend');
+  const p = Object.values(H.W.P).filter(q => q.t === A && !q.two && H.salary(q, 0) > 6e6 && H.salary(q, 0) < 20e6 && !(q.injury && q.injury.season)).sort((a, b) => H.tradeValue(b) - H.tradeValue(a))[0];
+  const list = H.findDeals({ team: A, mode: 'give', player: p.id });
+  assert.ok(list.length >= 3, A + ' can trade ' + p.n);
+  assert.ok(new Set(list.map(d => d.team)).size >= 2, 'more than one buyer');
+  const seen = new Set();
+  for (const d of list) {
+    assert.ok(d.moves.some(m => m.kind === 'p' && m.id === p.id && m.from === A && m.to === d.team), 'he goes to the buyer');
+    assert.ok(H.checkTrade({ teams: [A, d.team], moves: d.moves }).ok, 'legal');
+    for (const m of d.moves) if (m.kind !== 'p') assert.equal(m.from, d.team, 'picks come from the buyer');
+    const k = d.tier + d.kind + d.team; assert.ok(!seen.has(k), 'one deal per buyer in a group and kind'); seen.add(k);
+  }
+  for (let i = 1; i < list.length; i++) assert.ok(list[i - 1].tier <= list[i].tier, 'most acceptable first');
+});

@@ -592,7 +592,7 @@ table.sz{width:100%;font-size:13px}
 .dhow{font:700 11.5px var(--cond);color:#1F4E79;background:#DCE8F5;border-radius:6px;padding:2px 6px;text-align:center;line-height:1.25}
 .dnet{font:700 11.5px var(--cond);border-radius:6px;padding:2px 6px;white-space:nowrap;background:#F1F3F6}
 .dkind{font:700 11.5px var(--cond);border-radius:6px;padding:2px 6px;text-align:center;line-height:1.25;background:#ECE7F7;color:#4B2E83}
-.dkind.k-picks{background:#E2F0E6;color:#1B5E31}.dkind.k-swap{background:#FFF1D6;color:#7A4B00}.dkind.k-bad{background:#FBE1DE;color:#8E1F17}
+.dkind.k-dump{background:#F3E4F7;color:#6B2A7A}.dkind.k-picks{background:#E2F0E6;color:#1B5E31}.dkind.k-swap{background:#FFF1D6;color:#7A4B00}.dkind.k-bad{background:#FBE1DE;color:#8E1F17}
 .dtier{flex-wrap:wrap;white-space:nowrap;row-gap:0;margin:14px 0 2px;font:800 15px var(--cond);letter-spacing:.02em;color:var(--ink,#0B2340);display:flex;align-items:baseline;gap:8px}
 .dtier small{white-space:normal;font:500 12.5px var(--sans,inherit);color:#5D6878;letter-spacing:0}
 .dtier.t0::before,.dtier.t1::before,.dtier.t2::before,.dtier.t3::before{content:"";width:10px;height:10px;border-radius:50%;align-self:center}
@@ -1127,3 +1127,19 @@ table.tfeed tr.stale td{color:var(--red)}
 .tb-gchips .tb-gt em{color:var(--ink);font-weight:800}
 .tb-gchips .tb-gt b{font-size:20px}
 .tb-none{margin:4px 2px;padding:14px;border:1.5px dashed var(--rule);border-radius:10px;color:var(--muted);font-size:13px;line-height:1.4;text-align:center}
+
+/* trade finder: the player picker (search box with suggestions, or a team to browse; a chosen player as a chip) */
+.fpick{display:flex;flex-direction:column;gap:4px;flex:1 1 320px;min-width:0}
+.flbl{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+.ppick{position:relative;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ppick input[type=search]{flex:1 1 180px;min-width:0;font:inherit;font-size:14px;padding:7px 10px;border:1px solid #CBD3DE;border-radius:8px;background:#fff}
+.ppick select{flex:0 1 170px;min-width:0}
+.ppsug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:30;background:#fff;border:1px solid #CBD3DE;border-radius:10px;box-shadow:0 8px 24px rgba(11,35,64,.14);max-height:340px;overflow:auto;padding:4px}
+.ppsug .note{margin:6px 8px}
+.ppopt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:7px;cursor:pointer;font:inherit;color:inherit}
+.ppopt.act,.ppopt:hover{background:#EEF3FA}
+.ppopt:focus-visible{outline:2px solid #1F4E79;outline-offset:-2px}
+.pptn{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.pptn b{font-size:14px}.pptn small{font-size:12px;color:#5D6878}
+.ppick.on{border:1px solid #CBD3DE;border-radius:10px;padding:6px 8px;background:#fff;flex-wrap:nowrap}
+.ppick.on .btn{margin-left:auto}
