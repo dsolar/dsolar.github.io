@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-15T02:52:21Z",
+ "updated": "2026-12-15T04:52:22Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -115,7 +115,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 7.8,
-     "next_proj": 21.76,
+     "next_proj": 21.75,
      "in_best": true
     },
     {
@@ -754,7 +754,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 38.5,
-     "next_proj": 17.34,
+     "next_proj": 17.35,
      "in_best": true
     },
     {
@@ -839,7 +839,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 11.5,
-     "next_proj": 15.34,
+     "next_proj": 15.33,
      "in_best": true
     },
     {
@@ -1135,7 +1135,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 13.8,
-     "next_proj": 16.17,
+     "next_proj": 16.16,
      "in_best": true
     },
     {
@@ -1179,7 +1179,7 @@
      "date": "2026-12-13",
      "final": true,
      "actual": 25.2,
-     "next_proj": 18.18
+     "next_proj": 18.19
     },
     {
      "slot": "BN",
@@ -3103,7 +3103,7 @@
     "nfl": "NO",
     "proj": 11.39,
     "rank": "WR19",
-    "next_proj": 11.41,
+    "next_proj": 11.43,
     "avg": 12.5,
     "g": 12,
     "last": 1.4
@@ -3168,7 +3168,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-15T02:52:24Z",
+  "updated": "2026-12-15T04:52:26Z",
   "players": 3045,
   "unmatched": []
  }
