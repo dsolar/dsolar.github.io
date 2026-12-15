@@ -24,7 +24,7 @@
   route();
 
   Promise.all([
-    fetch("season.json?v=20261214a", { cache: "no-store" }).then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); }),
+    fetch("season.json?v=20261215a", { cache: "no-store" }).then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); }),
     fetch("archive.json", { cache: "force-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
   ]).then(function (res) {
     render(res[0]); if (res[1]) drafts(res[1]);
@@ -79,7 +79,7 @@
     var second = racers[1] ? racers[1].pts : 0;
     $("chase-title").textContent = round === 1 ? "Round 1: four teams, two spots" : "The championship";
     var byProj = racers.filter(function (r) { return r.proj != null; }).slice().sort(function (a, b) { return b.proj - a.proj; });
-    $("chase-note").textContent = (played.length ? "Week " + played.join(" and ") + " of the two-week round is in progress. " : "") + (byProj.length >= 2 ? "On ESPN's projections, " + byProj[0].t.name + " and " + byProj[1].t.name + " would hold the two spots after this week." : "");
+    $("chase-note").textContent = (d.chase.projNote ? d.chase.projNote + " " : (played.length ? "Week " + played.join(" and ") + " of the two-week round is in progress. " : "")) + (byProj.length >= 2 ? "On those projections, " + byProj[0].t.name + " and " + byProj[1].t.name + " advance." : "");
     $("race").innerHTML = racers.map(function (r, i) {
       var behind = i >= 2 ? "<small>" + fmt(second - r.pts, 1) + " behind 2nd</small>" : "<small>" + (i === 0 ? "Leads the round" : "Holding the last spot") + "</small>";
       return "<li class=\"" + (i === 2 ? "cut " : "") + (r.t.id === mine ? "mine" : "") + "\"><span class=\"seed\">" + r.t.seed + "</span>" +
