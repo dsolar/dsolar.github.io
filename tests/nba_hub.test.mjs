@@ -694,3 +694,20 @@ test('trade finder, sell a player: buyers across the league at every level, each
   }
   for (let i = 1; i < list.length; i++) assert.ok(list[i - 1].tier <= list[i].tier, 'most acceptable first');
 });
+
+test('trade finder, start from a team: each goal searches its own way, and win now adds wins this season', () => {
+  const A = H.codes.find(c => H.teamCtx(c).tier === 'contend');
+  const win = H.findDeals({ team: A, mode: 'goal', goal: 'win' });
+  assert.ok(win.length >= 2, A + ' has win-now deals');
+  for (const d of win) {
+    assert.equal(d.dir, 'get');
+    assert.ok(d.uA.dw > 0, 'adds wins');
+    assert.ok(H.checkTrade({ teams: [A, d.team], moves: d.moves }).ok, 'legal');
+  }
+  for (const d of H.findDeals({ team: A, mode: 'goal', goal: 'picks' })) assert.equal(d.dir, 'give');
+  const CB = require('../nba/lib/cba.js');
+  const over = H.codes.find(c => H.payroll(c, 0) > CB.tax(0) + 2e6);
+  for (const d of H.findDeals({ team: over, mode: 'goal', goal: 'tax' })) assert.ok(H.checkTrade({ teams: [over, d.team], moves: d.moves }).teams[over].P2 <= CB.tax(0), 'ends under the tax');
+  const under = H.codes.find(c => H.payroll(c, 0) < CB.tax(0));
+  assert.deepEqual(H.findDeals({ team: under, mode: 'goal', goal: 'tax' }), [], 'already under: nothing to do');
+});
