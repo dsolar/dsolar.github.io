@@ -148,12 +148,14 @@
         <label>Your entry's name <small class="ps">optional</small><input name="entry" maxlength="28"></label>
         <button class="btn go">Join</button></div></form>`;
     const panel = st.panel || (st.make ? "make" : null);
-    const yours = st.user ? `<section class="card pl-yours"><div class="pl-yours-h"><h2>Your wins pools</h2><div class="pl-yours-act">
-        <button type="button" class="btn sm${panel === "make" ? " on" : ""}" data-panel="make" aria-expanded="${panel === "make"}">+ Make a pool</button><button type="button" class="btn sm${panel === "join" ? " on" : ""}" data-panel="join" aria-expanded="${panel === "join"}">Join with a code</button></div></div>
+    const yours = st.user ? `<section class="card pl-yours"><div class="pl-yours-h"><h2>Your wins pools</h2></div>
       ${panel === "make" ? makeForm : panel === "join" ? joinForm : ""}<p class="pl-msg" role="status">${esc(st.msg)}</p>
       ${(mine || []).length ? `<ul class="pl-list">${mine.map(row).join("")}</ul>` : `<div class="pl-empty"><b>No wins pools yet.</b> Make one and send the code, or join a friend's.</div>`}</section>` : signinCard("Sign in to make or join a wins pool");
-    app.innerHTML = `<div class="wrap page pl g-wins">${band("Wins pool", "Draft real teams, players at a tennis Grand Slam, or the March Madness field, with your friends. Most combined wins from draft day forward takes it.", `<div class="pl-share"><a class="btn sm ghost" href="/pools/">All pools</a></div>`)}
-      ${yours}<div class="card"><div class="mod-h"><h2>How it works</h2></div><div class="bd">${RULES()}</div></div></div>`;
+    app.innerHTML = `<div class="wrap page pl g-wins">${band("Wins pool", "Draft real teams, players at a tennis Grand Slam, or the March Madness field, with your friends. Most combined wins from draft day forward takes it.", `<div class="pl-share">${st.user ? `<button type="button" class="btn go" data-panel="make" aria-expanded="${panel === "make"}">Make a pool</button><button type="button" class="btn" data-panel="join" aria-expanded="${panel === "join"}">Join with a code</button>` : `<a class="btn go" href="#pl-signin">Sign in to make a pool</a>`}</div>`, "NBA, NFL and more")}
+      <div class="pl-gbody${st.user ? " in" : ""}"><div class="pl-gmain">
+        <section class="card pl-ghow"><div class="mod-h"><h2>How it works</h2></div><div class="bd">${RULES()}</div></section>
+        <div class="pl-try"><a class="pl-all" href="/pools/">Every pool, every sport</a></div></div>
+        <aside class="pl-gside">${yours}</aside></div></div>`;
   }
   const logoMark = () => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20v-5h3v5M10.5 20V10h3v10M15 20V5h3v15"/></svg>`;
 

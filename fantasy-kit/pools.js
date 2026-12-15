@@ -379,12 +379,13 @@
     const yours = st.user ? `<section class="card pl-yours"><div class="pl-yours-h"><h2>Your pools</h2></div>
       ${panel === "make" ? makeForm : panel === "join" ? joinForm : ""}<p class="pl-msg" role="status">${esc(st.msg)}</p>${invitesHtml(invs)}
       ${list ? `<ul class="pl-list">${list}</ul>` : `<div class="pl-empty"><b>You're not in one yet.</b> Make one and send the link, or join a friend's with their code.</div>`}</section>` : signinCard("Sign in to make or join a pool");
-    const facts = (gm.facts || []).length ? `<p class="statline pl-gfacts">${gm.facts.map((f) => `<span>${esc(f)}</span>`).join("")}${when ? `<span><b>${esc(when)}</b></span>` : ""}</p>` : "";
+    const facts = (gm.facts || []).length ? `<p class="statline pl-gfacts">${gm.facts.map((f) => `<span>${esc(f)}</span>`).join("")}${when ? `<span class="pl-gwhen${live ? " on" : ""}">${esc(when)}</span>` : ""}</p>` : "";
     app.innerHTML = `<div class="wrap page pl pl-game${themeOf(kind)}">${band(esc(gm.name), esc(gm.tag), acts, SPORT[kind] || "Pools", artOf(kind))}
       ${nx ? `<div class="pl-note">${esc(nx.text)}</div>` : ""}${facts}
-      ${yours}
-      <section class="card pl-ghow"><div class="mod-h"><h2>How it works</h2></div><div class="bd">${rulesHtml(kind)}</div></section>
-      <p class="ps">${PRACTICE.has(kind) ? `<a href="${gameUrl(kind)}?practice=1">Try it first: practice on last season with bot friends</a> &middot; ` : ""}<a href="/pools/">Every pool, every sport</a></p></div>`;
+      <div class="pl-gbody${st.user ? " in" : ""}"><div class="pl-gmain">
+        <section class="card pl-ghow"><div class="mod-h"><h2>How it works</h2></div><div class="bd">${rulesHtml(kind)}</div></section>
+        <div class="pl-try">${PRACTICE.has(kind) ? `<a class="btn" href="${gameUrl(kind)}?practice=1">Try it first with bot friends</a><span class="ps">A practice pool on last season, nothing saved.</span>` : ""}<a class="pl-all" href="/pools/">Every pool, every sport</a></div></div>
+        <aside class="pl-gside">${yours}</aside></div></div>`;
   }
   // Pools you've hidden: last season's bracket that you don't want in "Your pools" any more. Kept in this browser
   // and, signed in, in your account (assets/account.js syncs "ds-hidden"), so it holds on every device. Stored
