@@ -1256,7 +1256,7 @@
       const ks = [...f.querySelectorAll("input[name=k]:checked")].map((x) => x.value), plan = Z.keeperPlan(L, teamId, ks);
       f.querySelectorAll("[data-kp]").forEach((el) => { const r = plan.rows.find((x) => x.pid === el.dataset.kp); el.innerHTML = r && r.round != null ? `<span class="tag${r.moved ? " loss" : " win"}">${auction ? `$${r.cost.price}` : `Rd ${r.round}`}</span>` : ""; el.title = r && r.moved ? `Moves up from round ${r.cost.round}` : ""; });
       const moved = plan.rows.filter((x) => x.moved);
-      $(".kp-why", f).innerHTML = !plan.ok ? `<b class="loss">${esc(plan.why)}.</b>` : `${ks.length} of ${max} keepers.${moved.length ? ` ${moved.map((x) => `${esc((lctx().byId[x.pid] || {}).n || "")} moves up to round ${x.round}`).join("; ")}.` : ""}`;
+      $(".kp-why", f).innerHTML = !plan.ok ? `<b class="loss">${esc(plan.why)}.</b>` : `${ks.length} of ${max} keepers.${moved.length ? ` ${moved.map((x) => `${esc((lctx().byId[x.pid] || {}).n || "")} ${x.round < x.cost.round ? "moves up" : "slides"} to round ${x.round}${x.round < x.cost.round ? " (another keeper has his round)" : ""}`).join("; ")}.` : ""}`;
       const go = f.querySelector(".btn.go"); if (go) go.disabled = !plan.ok;
     };
     f.addEventListener("change", draw); draw();

@@ -85,11 +85,16 @@ test('next season: worst team picks first, keepers already on the board, rules c
   assert.equal(Z.summary(L).standings.find((r) => r.team === r1[first - 1]).place, 1, 'the champion picks last');
   // team 0's two keepers sit on its own picks
   const mine = D2.board.map((pk, k) => [pk, k]).filter(([pk]) => pk && pk.keeper);
+  // each lands where the keeper screen said (Z.keeperPlan): at his cost or later, unless another keeper took every pick
+  // from his round on (two costing the last round: one moves up a round)
+  const plan = Z.keeperPlan(L, 0, pick);
+  assert.ok(plan.ok);
   for (const pid of pick) {
-    const at = mine.find(([pk]) => pk.pid === pid);
+    const at = mine.find(([pk]) => pk.pid === pid), want = plan.rows.find((x) => x.pid === pid);
     assert.ok(at, 'kept');
     assert.equal(at[0].team, 0);
-    assert.ok(F.slotInfo(D2, at[1]).round >= Z.keeperCost(L, pid).round, 'no earlier than his cost');
+    assert.equal(F.slotInfo(D2, at[1]).round, want.round, 'lands where the screen said');
+    if (!want.moved) assert.ok(want.round >= Z.keeperCost(L, pid).round, 'no earlier than his cost');
   }
   // every other team keeps its best values on its own
   for (const t of L.teams.slice(1)) assert.equal(mine.filter(([pk]) => pk.team === t.id).length, Z.autoKeepers(L, ctx, t.id).length);
@@ -307,4 +312,22 @@ test('next season drafts worst to first by where teams finished: the playoffs se
   // a commissioner's order (a lottery, say) still wins
   L.nextOrder = byPlace.slice();
   assert.deepEqual(Z.nextDraft(L, ctx, sport, {}, { now: Date.UTC(2027, 7, 1), seed: 0.4 }).order.slice(0, n), byPlace);
+});
+
+test('two keepers costing the last round: the screen says one moves up, and the draft puts him there', () => {
+  const s = finished('nfl', { format: 'h2h', weeks: 3, playoffTeams: 2, keepers: 2 });
+  const { L, ctx, sport } = s;
+  const last = L.draft.rounds;
+  const two = Z.keeperOptions(L, ctx, 0).filter((o) => !o.no && Z.keeperCost(L, o.pid).round === last).slice(0, 2).map((o) => o.pid);
+  const pickups = two.length === 2 ? two : ctx.free.slice(0, 2).map((p) => p.id);
+  // (pickups cost the last round too; add them to the roster if the season didn't leave two last-rounders)
+  if (two.length < 2) for (const pid of pickups) if (!L.rosters[0].includes(pid)) L.rosters[0].push(pid);
+  const plan = Z.keeperPlan(L, 0, pickups);
+  assert.ok(plan.ok);
+  const rounds = plan.rows.map((x) => x.round).sort((a, b) => a - b);
+  assert.deepEqual(rounds, [last - 1, last]);
+  assert.equal(plan.rows.filter((x) => x.moved).length, 1);
+  const D2 = Z.nextDraft(L, ctx, sport, { 0: pickups }, { now: Date.UTC(2027, 7, 1), seed: 0.5 });
+  const got = D2.board.map((pk, k) => [pk, k]).filter(([pk]) => pk && pk.keeper && pk.team === 0).map(([, k]) => F.slotInfo(D2, k).round).sort((a, b) => a - b);
+  assert.deepEqual(got, rounds);
 });

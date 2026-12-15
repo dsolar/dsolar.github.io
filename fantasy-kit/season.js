@@ -778,9 +778,27 @@
       if (spent + Math.max(0, open) * min > A.budget) return { ok: false, why: `Those keepers cost $${spent} of the $${A.budget} budget, which leaves too little to fill ${open} more spot${open === 1 ? "" : "s"} at $${min}`, rows };
     }
     const rule = L.settings.keeperRule;
-    if (!rule || rule.sameRound !== "up") { rows.forEach((x) => (x.round = x.cost.round)); return { ok: true, rows }; }
     // the picks a team holds in a round: its own unless traded away, plus any it traded for
     const held = (r) => L.teams.filter((t) => G.pickOwner(L, `${r}:${t.id}`) === teamId).length;
+    if (!rule || rule.sameRound !== "up") {
+      if (A || rule) { rows.forEach((x) => (x.round = x.cost.round)); return { ok: true, rows }; }
+      // the plain round cost: where each keeper actually lands, the way the next draft places him (draft.js keep()): his
+      // team's first open pick from his round on, and when nothing is open from there (two keepers costing the last
+      // round, say) its latest open pick before it. Without this the screen said "Rd 16" for both and the draft quietly
+      // put one in round 15.
+      const pros = L.settings.prospects, last = ((L.draft && L.draft.rounds) || 15) - (pros ? pros.rounds : 0), used = {};
+      const take = (r) => { used[r] = (used[r] || 0) + 1; return r; };
+      const open = (r) => (used[r] || 0) < held(r);
+      for (const x of rows.slice().sort((a, b) => (a.cost.round ?? last) - (b.cost.round ?? last))) {
+        if (x.cost.round == null) { x.round = null; continue; }
+        let r = null;
+        for (let k = Math.min(x.cost.round, last); k <= last && r == null; k++) if (open(k)) r = take(k);
+        for (let k = Math.min(x.cost.round, last) - 1; k >= 1 && r == null; k--) if (open(k)) r = take(k);
+        if (r == null) return { ok: false, why: "There's no pick left for this keeper", rows };
+        x.round = r; x.moved = r !== x.cost.round;
+      }
+      return { ok: true, rows };
+    }
     const used = {};
     for (const x of rows.slice().sort((a, b) => a.cost.round - b.cost.round)) {
       let r = x.cost.round;

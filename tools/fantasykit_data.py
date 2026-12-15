@@ -1488,11 +1488,28 @@ def mlb_prospects():
         out["lv"] = "/".join(dict.fromkeys(lv))
         return out, mlbam
 
+    # FanGraphs sometimes refuses the minor league leaderboards (a 403 from the job) while The Board answers. Then keep
+    # each prospect's MLB id and line from the last good file rather than writing a file with no stats at all (Dec. 15,
+    # 2026: one refused pull left every Draft Lab prospect without a line, and the next pull kept it that way)
+    old = {}
+    if not any(lines[st] for st in lines):
+        try:
+            with open(os.path.join(OUT, "prospects-mlb.json"), encoding="utf-8") as f:
+                for q in json.load(f).get("players", []):
+                    if q.get("line") or q.get("mlbam"):
+                        old[(q.get("n"), q.get("t"))] = q
+            print(f"Minor league lines: none came back, keeping {len(old)} from the last good file")
+        except Exception as e:
+            print(f"Minor league lines: none came back, and no earlier file to keep ({type(e).__name__})")
     out = []
     for r in keep:
         mid = r.get("minorMasterId")
         pit = str(r.get("Position") or r.get("positionDB") or "").upper() in PITCH
         st, mlbam = line(mid, "pit" if pit else "bat")
+        if st is None and old:
+            prev = old.get((fix_name(r.get("playerName") or ""), r.get("Team") or ""))
+            if prev:
+                st, mlbam = prev.get("line"), prev.get("mlbam")
         out.append({"rank": int(r["cOVR"]) if str(r.get("cOVR") or "").isdigit() else None, "org": int(r["cORG"]) if str(r.get("cORG") or "").isdigit() else None,
                     "n": fix_name(r.get("playerName") or ""), "t": r.get("Team") or "", "pos": r.get("Position") or r.get("positionDB") or "",
                     "age": birth_age(r.get("BirthDate")) or (round(float(r["Age"]), 1) if r.get("Age") else None),
