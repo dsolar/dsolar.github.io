@@ -36,7 +36,9 @@ window.__fgProgress = "starting";
     roster: ["type", "role", "position", "player", "playerid", "mlbamid", "age", "bats", "throws", "position1", "servicetime", "options", "roster40", "eta",
       "projectedlevel", "acquired", "injurynotes", "dbTeam", "draftyear", "draftround", "isNRI"],
     board: ["PlayerId", "UPID", "playerName", "playerTeamId", "Position", "positionDB", "Age", "cFV", "FV_Current", "cETA", "ETA_Current", "cRisk", "cOVR",
-      "Ovr_Rank", "cORG", "Org_Rank", "mlevel", "llevel", "TLDR", "cSeason", "Season"],
+      "Ovr_Rank", "cORG", "Org_Rank", "mlevel", "llevel", "TLDR", "cSeason", "Season", "minorMasterId", "Team", "BirthDate"],
+    minors: ["minormasterid", "xMLBAMID", "TeamName", "level", "G", "PA", "HR", "R", "RBI", "SB", "AVG", "OBP", "SLG", "wRC+", "GS", "W", "SV", "SO", "IP",
+      "ERA", "WHIP", "K%", "BB%"],
     fa: ["playerId", "playerName", "position", "age", "war_prev", "war_proj", "team_prev", "free_agent_status", "qo", "qo_accepted", "med_years", "med_aav",
       "servicetime", "team_new", "team_new_shortname", "contract_years", "ContractTotal", "YearsTotal", "aav", "option_type", "option_status", "option_holder",
       "ContractType", "Bats", "Throws"],
@@ -85,6 +87,27 @@ window.__fgProgress = "starting";
     }
     await wait(1200); // polite: one request a second or so
   }
+  // this calendar year's minor league lines, for the Draft Lab prospect pool (tools/fantasykit_data.py mlb_prospects,
+  // FG_MINORS). FanGraphs serves them 200 rows a page (Dec. 2026), so every page, kept together under the path without paging
+  const cy = now.getFullYear();
+  for (const st of ["bat", "pit"]) {
+    const p = `/api/leaders/minor-league/data?pos=all&level=0&lg=2,4,5,6,7,8,9,10,11,14,12,13,15,16,17,18,30,32&stats=${st}&qual=0&type=0&team=&season=${cy}&seasonEnd=${cy}&org=&ind=0&splitTeam=false`;
+    const rows = [];
+    try {
+      for (let pg = 1; pg <= 60; pg++) {
+        window.__fgProgress = `minor league ${st}, page ${pg}`;
+        const r = await fetch(`${p}&pageitems=200&pagenum=${pg}`, { cache: "no-store", credentials: "include", headers: { Accept: "application/json" }, signal: AbortSignal.timeout(60000) });
+        if (r.status === 429) { await wait(20000); pg--; continue; }
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const d = await r.json(), a = Array.isArray(d) ? d : (d && d.data) || [];
+        rows.push(...a.map((x) => pick(x, K.minors)));
+        if (!a.length || Array.isArray(d) || rows.length >= (d.totalCount || 0)) break;
+        await wait(1200);
+      }
+      got[p] = JSON.stringify(rows);
+    } catch (e) { failed[p] = String(e && e.message || e); }
+  }
+
   const n = Object.keys(got).length;
   if (n < 40) throw new Error(`only ${n} of ${paths.length} pages came back; first failure: ${Object.entries(failed)[0]}`);
 

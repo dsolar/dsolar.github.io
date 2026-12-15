@@ -35,6 +35,7 @@ import re
 import subprocess
 import sys
 import unicodedata
+import time
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
@@ -1421,6 +1422,66 @@ FG_MINORS = ("https://www.fangraphs.com/api/leaders/minor-league/data?pos=all&le
              "&stats={st}&qual=0&type=0&team=&season={y}&seasonEnd={y}&org=&ind=0&splitTeam=false")
 PITCH = {"P", "SP", "RP", "RHP", "LHP", "SIRP", "MIRP"}
 
+# FanGraphs answers this job with a Cloudflare check some days. The weekly browser pull (tools/fangraphs_pull.js) fetches
+# The Board and both minor league leaderboards too and leaves them in Supabase (fg_get); a refused request reads its page
+# from there instead. Keyed by path, as the browser fetched it.
+FG_DROP_RPC = "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/fg_get"
+FG_DROP_KEY = "sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4"  # the site's public key; fg_get only returns the newest drop
+_fg_drop = None
+
+
+def fg_drop():
+    global _fg_drop
+    if _fg_drop is None:
+        import base64, gzip
+        _fg_drop = {}
+        try:
+            req = urllib.request.Request(FG_DROP_RPC, data=b"{}", method="POST", headers={"apikey": FG_DROP_KEY, "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=60) as res:
+                d = json.load(res)
+            if d and d.get("parts"):
+                body = json.loads(gzip.decompress(base64.b64decode("".join(d["parts"]))))
+                _fg_drop = body.get("got") or {}
+                print(f"FanGraphs browser drop {d.get('batch')}: {len(_fg_drop)} pages, pulled {body.get('pulled')}")
+        except Exception as e:
+            print(f"FanGraphs browser drop: {type(e).__name__}: {e}")
+    return _fg_drop
+
+
+def fg_minors(st, y):
+    """One season's minor league leaderboard, every page (FanGraphs serves 200 rows a page since Dec. 2026; before, the
+    whole list in one answer), or the browser drop's copy when FanGraphs refuses the job."""
+    base = FG_MINORS.format(st=st, y=y)
+    try:
+        rows, pg = [], 1
+        while True:
+            d = get(f"{base}&pageitems=200&pagenum={pg}")
+            a = d if isinstance(d, list) else d.get("data", [])
+            rows += a
+            total = None if isinstance(d, list) else d.get("totalCount")
+            if not a or total is None or len(rows) >= total or pg >= 60:
+                return rows
+            pg += 1
+            time.sleep(1)
+    except Exception as e:
+        path = base.split("fangraphs.com", 1)[1]
+        if path in fg_drop():
+            print(f"  minor league {st}: {type(e).__name__} live, using the browser drop")
+            return json.loads(fg_drop()[path])
+        raise
+
+
+def fg_get(url):
+    """A FanGraphs API page: live, or the browser drop's copy when FanGraphs refuses the job."""
+    try:
+        return get(url)
+    except Exception as e:
+        path = url.split("fangraphs.com", 1)[1]
+        if path in fg_drop():
+            print(f"  {path[:70]}: {type(e).__name__} live, using the browser drop")
+            return json.loads(fg_drop()[path])
+        raise
+
 
 def birth_age(b):
     """an age from a birth date in either YYYY-MM-DD or M/D/YYYY"""
@@ -1441,7 +1502,7 @@ def mlb_prospects():
     rows, which = None, None
     for d, season in ((f"{y + 1}prospect", y + 1), (f"{y}updated", y), (f"{y}prospect", y)):
         try:
-            got = get(FG_BOARD.format(d=d, y=season))
+            got = fg_get(FG_BOARD.format(d=d, y=season))
         except Exception as e:
             print(f"Prospects {d}: {type(e).__name__}: {e}")
             continue
@@ -1460,8 +1521,8 @@ def mlb_prospects():
     lines = {}
     for st in ("bat", "pit"):
         try:
-            got = get(FG_MINORS.format(st=st, y=y))
-            got = got if isinstance(got, list) else got.get("data", [])
+            got = fg_minors(st, y)
+            print(f"Minor league {st}: {len(got)} players")
         except Exception as e:
             print(f"Minor league {st}: {type(e).__name__}: {e}")
             got = []
@@ -1492,7 +1553,8 @@ def mlb_prospects():
     # each prospect's MLB id and line from the last good file rather than writing a file with no stats at all (Dec. 15,
     # 2026: one refused pull left every Draft Lab prospect without a line, and the next pull kept it that way)
     old = {}
-    if not any(lines[st] for st in lines):
+    # (a real season has thousands of players; a short answer, like one page of 200, counts as none)
+    if sum(len(lines[st]) for st in lines) < 1000:
         try:
             with open(os.path.join(OUT, "prospects-mlb.json"), encoding="utf-8") as f:
                 for q in json.load(f).get("players", []):
