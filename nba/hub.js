@@ -1772,8 +1772,16 @@
     };
     // opts: { team, mode: "win" | "buy" | "sell", player (optional: a player on team who must go out) }
     H.findDeals = (opts, async) => {
-      const A = opts.team, mode = opts.mode || "win", forced = opts.player && W.P[opts.player] && W.P[opts.player].t === A ? W.P[opts.player] : null;
-      if (!W.T[A]) return async ? Promise.resolve([]) : [];
+      const A = opts.team, mode = opts.mode || "win", forced = mode !== "get" && opts.player && W.P[opts.player] && W.P[opts.player].t === A ? W.P[opts.player] : null;
+      // get: team A wants one player from another team. Every way it could put the deal together (salary matching with
+      // different players, a trade exception, cap room, picks as the sweetener), the cheapest for A first, one per
+      // outgoing headliner, each one his team would take
+      const target = mode === "get" && opts.player && W.P[opts.player] && W.P[opts.player].t !== A ? W.P[opts.player] : null;
+      if (!W.T[A] || (mode === "get" && !target)) return async ? Promise.resolve([]) : [];
+      // the buyer's limits, getting a player: its payroll this season after the deal at most a line (under: "tax", "a1"
+      // or "a2"), none of its first-round picks or swaps (noFirsts), none of its young players (keepYoung)
+      const lim = target && { tax: 1, a1: 1, a2: 1 }[opts.under] ? CBA.levelAmt(opts.under, 0) : Infinity;
+      const noFirsts = !!(target && opts.noFirsts), keepYoung = !!(target && opts.keepYoung);
       // closest: for a player nobody can meet the price on (a contender's star), the best offer each team could make
       // and still come out ahead itself. His team says no to all of them; the list shows how far short the league is.
       const closest = !!(opts.closest && forced);
@@ -1787,13 +1795,15 @@
       // a team's core: its three best players by rating (an injured star is still core) and its three biggest contributors now
       // (plus young players a team just paid like cornerstones: 27 or under on 25% of the cap or more)
       const core = c => { const r = roster(c); return new Set(r.slice().sort((a, b) => H.rating(b, 0) - H.rating(a, 0)).slice(0, 3).concat(r.slice().sort((a, b) => contrib(b) - contrib(a)).slice(0, 3), r.filter(q => q.age <= 27 && Math.max(H.salary(q, 0), H.salary(q, 1)) >= 0.25 * CBA.cap(0))).map(q => q.id)); };
-      const picks = c => H.picksOf(c).filter(pk => !pk.locked && !pk.frozen && (pk.r === 1 ? pk.y <= 2032 : pk.y <= 2028));
+      // (getting a player, the buyer's seconds through 2032 too: a role player is usually bought with a few of them)
+      const picks = c => H.picksOf(c).filter(pk => !pk.locked && !pk.frozen && (pk.r === 1 || target && c === A ? pk.y <= 2032 : pk.y <= 2028));
       const salOK = (outA, inA, B) => {           // quick salary check for both sides (the full rules run on the shortlist)
         const S = sum(outA.map(q => H.salary(q, 0))), T = sum(inA.map(q => H.salary(q, 0)));
         const kA = sum(outA.map(q => H.kicker(q))), kB = sum(inA.map(q => H.kicker(q)));
         const payB = H.payroll(B, 0), postB = payB - T + S + kA, postA = payA - S + T + kB;
         const okB = !outA.length && !inA.length ? false : (postB <= CBA.cap(0) || S + kA <= (T > 0 ? CBA.matchMax(T, 0, CBA.status(postB, 0)) : 0) || S === 0);
-        const okA = postA <= CBA.cap(0) || T + kB <= (S > 0 ? CBA.matchMax(S, 0, CBA.status(postA, 0)) : 0) || T === 0;
+        const okA = postA <= CBA.cap(0) || T + kB <= (S > 0 ? CBA.matchMax(S, 0, CBA.status(postA, 0)) : 0) || T === 0
+          || (S === 0 && (W.T[A].tpes || []).some(x => x.amt >= T + kB));   // (a trade exception takes salary back with nothing out)
         return okA && okB;
       };
       const combos = (pool, max) => {
@@ -1808,7 +1818,8 @@
       const rosterOK = moves => {
         const d = {};
         for (const m of moves) if (m.kind === "p") { d[m.from] = (d[m.from] || 0) - 1; d[m.to] = (d[m.to] || 0) + 1; }
-        return Object.keys(d).every(c => nRoster[c] + d[c] <= 15 && nRoster[c] + d[c] >= 13);
+        // (getting a player, the buyer can drop to 12: it signs a minimum player to fill the spot)
+        return Object.keys(d).every(c => nRoster[c] + d[c] <= 15 && nRoster[c] + d[c] >= (target && c === A ? 12 : 13));
       };
       // Stepien rule: never leave a team without a first-round pick in back-to-back future drafts
       const stepMemo = {};
@@ -1833,21 +1844,29 @@
       };
       const cands = [];
       const coreA = core(A);
+      // the most team A will give up beyond what it gets, by its own goals: buying, up to $15M. Getting a player it asked
+      // for, no limit: it wants him, his team has to come out ahead, and the list shows what that costs, cheapest
+      // first, each deal with its overpay on it
+      const floorOf = () => mode === "buy" ? -15e6 : target ? -Infinity : 1e6;
       const dbg = H._dealDbg = { combos: 0, sal: 0, floors: 0 };
-      const headOf = c => { const best = (dir) => c.moves.filter(m => m.kind === "p" && m[dir] === A).map(m => W.P[m.id]).sort((x, y) => H.tradeValue(y) - H.tradeValue(x))[0]; const h = best("to") || best("from"); return c.team + ":" + (h ? h.id : ""); };
+      const headOf = c => { if (target) { const o = c.moves.filter(m => m.kind === "p" && m.from === A).map(m => W.P[m.id]).sort((x, y) => H.tradeValue(y) - H.tradeValue(x))[0]; return o ? o.id : "picks"; } const best = (dir) => c.moves.filter(m => m.kind === "p" && m[dir] === A).map(m => W.P[m.id]).sort((x, y) => H.tradeValue(y) - H.tradeValue(x))[0]; const h = best("to") || best("from"); return c.team + ":" + (h ? h.id : ""); };
       const perTeam = B => {
-        if (B === A) return;
+        if (B === A || (target && B !== target.t)) return;
         const ctxB = H.teamCtx(B), coreB = core(B), rB = roster(B), rA = roster(A);
         if (mode === "sell" && ctxB.tier === "rebuild") return;      // sellers sell to teams trying to win
         if (mode === "buy" && ctxB.tier === "contend") return;       // buyers buy from teams that aren't
+        if (target && !rB.includes(target)) return;              // can't be traded within six weeks
         // what A puts on the table
         let outSets;
-        if (forced) outSets = [[forced]].concat(rA.filter(q => q.id !== forced.id && !coreA.has(q.id) && !(isYoung(q) && ctxA.tier !== "contend")).sort((a, b) => H.salary(a, 0) - H.salary(b, 0)).slice(0, 6).map(q => [forced, q]));
+        // (all of A's players outside its core, cheap ones included: a team over the apron can only match salary one for one)
+        if (target) outSets = [[]].concat(combos(rA.filter(q => !coreA.has(q.id) && !(keepYoung && isYoung(q))).sort((a, b) => H.salary(b, 0) - H.salary(a, 0)).slice(0, 13), 3));
+        else if (forced) outSets = [[forced]].concat(rA.filter(q => q.id !== forced.id && !coreA.has(q.id) && !(isYoung(q) && ctxA.tier !== "contend")).sort((a, b) => H.salary(a, 0) - H.salary(b, 0)).slice(0, 6).map(q => [forced, q]));
         else if (mode === "sell") outSets = rA.filter(q => q.age >= 27 && H.rating(q, 0) >= 0 && H.mpgAt(q, 0) >= 15).map(q => [q]);
         else outSets = combos(rA.filter(q => !coreA.has(q.id)).sort((a, b) => H.salary(b, 0) - H.salary(a, 0)).slice(0, 9), 2);
         // what B could send
         let inPool;
-        if (mode === "buy") inPool = rB.filter(q => H.rating(q, 0) >= 0.8 && H.mpgAt(q, 0) >= 18 && !isYoung(q)).sort((a, b) => contrib(b) - contrib(a)).slice(0, 5);
+        if (target) inPool = null;
+        else if (mode === "buy") inPool = rB.filter(q => H.rating(q, 0) >= 0.8 && H.mpgAt(q, 0) >= 18 && !isYoung(q)).sort((a, b) => contrib(b) - contrib(a)).slice(0, 5);
         else if (mode === "sell") {
           const nc = rB.filter(q => !coreB.has(q.id));
           const filler = nc.slice().sort((a, b) => H.salary(b, 0) - H.salary(a, 0)).slice(0, 6), young = nc.filter(q => isYoung(q) && !filler.includes(q)).sort((a, b) => blendV(b) - blendV(a)).slice(0, 4);
@@ -1860,17 +1879,20 @@
           const pool = rB.filter(q => H.mpgAt(q, 0) >= 10 && !(coreB.has(q.id) && q.age <= 27)), big = pool.slice().sort((a, b) => H.salary(b, 0) - H.salary(a, 0)).slice(0, 7);
           inPool = big.concat(pool.filter(q => !big.includes(q)).sort((a, b) => H.teamPV(b, A) - H.teamPV(a, A)).slice(0, 6));
         }
-        const inSets = mode === "sell" ? combos(inPool, 3) : combos(inPool, 2);
+        // (getting a player: him alone, or him with one of his team's spare salaries, which can make the money work)
+        const inSets = target ? [[target]].concat(rB.filter(q => q !== target && !coreB.has(q.id)).sort((a, b) => H.salary(b, 0) - H.salary(a, 0)).slice(0, 4).map(q => [target, q]))
+          : mode === "sell" ? combos(inPool, 3) : combos(inPool, 2);
         const best = [];
         for (const outA of outSets) for (const inA of inSets) {
           dbg.combos++;
           if (!salOK(outA, inA, B)) continue;
+          if (lim < Infinity && H.payroll(A, 0) - sum(outA.map(q => H.salary(q, 0))) + sum(inA.map(q => H.salary(q, 0) + H.kicker(q))) > lim) continue;
           if (outA.length + inA.length > 5) continue;
           dbg.sal++;
           let moves = mv(outA, A, B).concat(mv(inA, B, A));
           if (!rosterOK(moves)) continue;
           // a team trying to win now doesn't trade for a player who's out for the season (a rebuilding team might, as salary)
-          if ((ctxA.tier !== "rebuild" && inA.some(q => q.injury && q.injury.season)) || (ctxB.tier !== "rebuild" && outA.some(q => q.injury && q.injury.season))) continue;
+          if ((ctxA.tier !== "rebuild" && inA.some(q => q !== target && q.injury && q.injury.season)) || (ctxB.tier !== "rebuild" && outA.some(q => q.injury && q.injury.season))) continue;
           if (inA.some(q => (q.noBack || []).some(x => x.team === A)) || outA.some(q => (q.noBack || []).some(x => x.team === B))) continue;
           let uA = util(A, moves), uB = util(B, moves);
           // sweeteners: the side short of what it needs adds picks (and, buying, a young player) until it's there
@@ -1880,16 +1902,20 @@
               .concat([2027, 2028, 2029, 2030, 2031, 2032].map(y => ({ m: { kind: "s", id: `${y}-1-${payer}`, from: payer, to: other } })).filter(x => H.swapOf(x.m).ok))
               .map(x => Object.assign(x, { v: dv(other, x.m) })).filter(x => x.v > 1e6));
             const hasSwap = moves.some(m => m.kind === "s");       // one swap a deal at most: they're a garnish, not the meal
-            const pool = pk0.filter(x => !moves.some(m => m.id === x.m.id) && !(x.m.kind === "s" && (hasSwap || !H.swapOf(x.m, moves).ok)))
+            const pool = pk0.filter(x => !moves.some(m => m.id === x.m.id) && !(x.m.kind === "s" && (hasSwap || !H.swapOf(x.m, moves).ok))
+              && !(noFirsts && payer === A && (x.m.kind === "s" || (H.pickById(x.m.id) || {}).r === 1)))
               .concat(mode === "buy" && payer === A ? rA.filter(q => isYoung(q) && !coreA.has(q.id) && !outA.includes(q)).map(q => ({ m: { kind: "p", id: q.id, from: A, to: other } })).map(x => Object.assign(x, { v: dv(other, x.m) })).filter(x => x.v > 1e6) : [])
               .sort((x, y) => x.v - y.v);
             let added = 0;
-            // picks first; a swap only when picks alone can't close the gap (the second pass), and never more than one
-            for (const swaps of [false, true]) while (need() > 0 && added < max && pool.length) {
+            // picks first; a swap only when picks alone can't close the gap (the second pass), and never more than one.
+            // Getting a player, seconds before firsts: the buyer tries to close the gap with seconds alone, then opens up its firsts
+            const r2 = y => y.m.kind === "k" && (H.pickById(y.m.id) || {}).r === 2;
+            for (const phase of target && payer === A ? ["2nd", "pick", "swap"] : ["pick", "swap"]) while (need() > 0 && added < max && pool.length) {
+              const swaps = phase === "swap";
               // the smallest piece that covers the gap, else the biggest one: checked lazily, since the rules are the slow part
               const gap = need(), ok = y => { const t = moves.concat([y.m]); return rosterOK(t) && stepienOK(payer, t); };
               let x = null;
-              const live = !swaps || moves.some(m => m.kind === "s") ? pool.filter(y => y.m.kind !== "s") : pool.filter(y => y.m.kind === "s");
+              const live = phase === "2nd" ? pool.filter(r2) : !swaps || moves.some(m => m.kind === "s") ? pool.filter(y => y.m.kind !== "s") : pool.filter(y => y.m.kind === "s");
               for (const y of live) if (y.v >= gap && ok(y)) { x = y; break; }
               if (!x) for (let k = live.length - 1; k >= 0; k--) if (live[k].v < gap && ok(live[k])) { x = live[k]; break; }
               if (!x) break;
@@ -1897,7 +1923,7 @@
               uA = util(A, moves); uB = util(B, moves);
             }
           };
-          const floorB = 1e6, floorA = mode === "buy" ? -15e6 : 1e6;
+          const floorB = 1e6, floorA = floorOf();
           if (uB.u < floorB) sweeten(A, B, () => floorB - uB.u);
           if (closest) {
             // the other team adds up to five picks, then takes back what would leave it behind on the deal
@@ -1905,6 +1931,7 @@
             if (uA.u < floorA) sweeten(B, A, () => floorA - uA.u, 5);
             while (uB.u < floorB && moves.length > base) { moves = moves.slice(0, -1); uA = util(A, moves); uB = util(B, moves); }
           }
+          else if (target) { /* A pays what it takes: nothing more to add */ }
           else if (mode === "sell" || mode === "win") {
             if (uA.u < floorA) sweeten(B, A, () => floorA - uA.u);
             // a seller asks for more while the buyer still comes out ahead
@@ -1927,14 +1954,14 @@
           if (mode === "sell" && uB.dw < 0) continue;
           dbg.floors++;
           if (mode === "buy" && uA.dw < 0.5) continue;
-          const score = closest ? uA.u : mode === "buy" ? uA.dw * 10e6 + uA.u : mode === "sell" ? uA.value : Math.min(uA.u, uB.u) * dealWeight(moves);
+          const score = target ? uA.u : closest ? uA.u : mode === "buy" ? uA.dw * 10e6 + uA.u : mode === "sell" ? uA.value : Math.min(uA.u, uB.u) * dealWeight(moves);
           best.push({ team: B, moves, uA, uB, score });
         }
         best.sort((x, y) => y.score - x.score);
         let kept = 0;
         const perHead = {};
         for (const c of best) {
-          if (kept >= (closest ? 1 : 5)) break;      // five a team, two a headliner: some fall out later on the full rules
+          if (kept >= (closest ? 1 : target ? 40 : 5)) break;      // five a team, two a headliner: some fall out later on the full rules
           if (!closest && (perHead[headOf(c)] || 0) >= 2) continue;
           if (cands.some(o => o.team === B && o.moves.filter(m => m.kind === "p").map(m => m.id).sort().join() === c.moves.filter(m => m.kind === "p").map(m => m.id).sort().join())) continue;
           perHead[headOf(c)] = (perHead[headOf(c)] || 0) + 1;
@@ -1945,7 +1972,7 @@
       cands.sort((x, y) => y.score - x.score);
       // the quick wins estimate finds candidates; the shortlist gets the full season simulation (the trade card's), and
       // the floors and the contender rule apply again on those wins
-      const fl = { A: mode === "buy" ? -15e6 : 1e6, B: 1e6 };
+      const fl = { A: floorOf(), B: 1e6 };
       const rescored = [];
       for (const c of cands.slice(0, 48)) {
         const sm = H.tradeSummary({ teams: [A, c.team], moves: c.moves });
@@ -1955,7 +1982,7 @@
         if (mode === "win" && ((!closest && ctxA.tier === "contend" && uA.dw < -0.3) || (tierB === "contend" && uB.dw < -0.3))) continue;
         if (mode === "sell" && uB.dw < 0) continue;
         if (mode === "buy" && uA.dw < 0.5) continue;
-        rescored.push(Object.assign({}, c, { uA, uB, score: closest ? uA.u : mode === "buy" ? uA.dw * 10e6 + uA.u : mode === "sell" ? uA.value : Math.min(uA.u, uB.u) * dealWeight(c.moves) }, closest ? { short: Math.max(0, fl.A - uA.u) } : {}));
+        rescored.push(Object.assign({}, c, { uA, uB, score: target ? uA.u : closest ? uA.u : mode === "buy" ? uA.dw * 10e6 + uA.u : mode === "sell" ? uA.value : Math.min(uA.u, uB.u) * dealWeight(c.moves) }, closest ? { short: Math.max(0, fl.A - uA.u) } : {}));
       }
       rescored.sort((x, y) => y.score - x.score);
       const out = [];
@@ -1964,16 +1991,19 @@
       // headliner is the best player the team gets, or the best one it sends when it only gets picks back.
       const heads = new Set(), perPartner = {};
       for (const c of rescored) {
-        if (out.length >= (closest ? 6 : 12)) break;
+        if (out.length >= (closest ? 6 : target ? 8 : 12)) break;
         const hk = headOf(c);
-        if (!closest && (heads.has(hk) || (perPartner[c.team] || 0) >= 3)) continue;
+        if (!closest && (heads.has(hk) || (!target && (perPartner[c.team] || 0) >= 3))) continue;
         // the full rules; the only thing allowed to bend is a date (Dec. 15, the two-month aggregation wait)
         const chk = H.checkTrade({ teams: [A, c.team], moves: c.moves });
         const waive = [A, c.team].some(x => chk.teams[x].waive > 0);
+        if (lim < Infinity && chk.teams[A].P2 > lim) continue;
         if (!chk.ok || waive) { (dbg.fails = dbg.fails || []).push([A, c.team].map(x => chk.teams[x].msgs.join("; ")).join(" || ")); continue; }
         const after = [A, c.team].map(x => chk.teams[x].after).filter(Boolean).sort().pop() || null;
         heads.add(hk); perPartner[c.team] = (perPartner[c.team] || 0) + 1;
-        out.push(Object.assign({ tierA: ctxA.tier, tierB: H.teamCtx(c.team).tier, after }, c));
+        // how A makes the money work: a trade exception, cap room, or matching salaries
+        const solA = chk.teams[A].sol || {}, how = (solA.subs || []).some(x => x.tpe) ? "tpe" : solA.room ? "room" : "match";
+        out.push(Object.assign({ tierA: ctxA.tier, tierB: H.teamCtx(c.team).tier, after, how }, c));
       }
       return out;
       };

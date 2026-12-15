@@ -615,3 +615,42 @@ test('on-court value: the trade-only star premium raises a star\'s trade value a
   assert.ok(H.tradeValue(w) > t0, 'trade value up');
   H.set('starPrem', 0);
 });
+
+test('trade finder, get a player: several legal ways to get him, one per outgoing headliner, each one his team takes', () => {
+  // a role player on a cheap deal, wanted by a team with a trade exception
+  const A = H.codes.find(c => (H.W.T[c].tpes || []).some(x => x.amt >= 10e6));
+  const want = Object.values(H.W.P).filter(p => p.t !== A && !p.two && H.salary(p, 0) > 3e6 && H.salary(p, 0) < 9e6 && H.mpgAt(p, 0) >= 15 && !(p.injury && p.injury.season))
+    .sort((a, b) => H.tradeValue(b) - H.tradeValue(a));
+  let list = [], p = null;
+  for (const q of want.slice(0, 12)) { list = H.findDeals({ team: A, mode: 'get', player: q.id }); if (list.length >= 2) { p = q; break; } }
+  assert.ok(p, 'some role player has at least two constructions for ' + A);
+  const heads = new Set();
+  for (const d of list) {
+    assert.equal(d.team, p.t, 'every deal is with his team');
+    assert.ok(d.moves.some(m => m.kind === 'p' && m.id === p.id && m.from === p.t && m.to === A), 'he goes to ' + A);
+    assert.ok(H.checkTrade({ teams: [A, p.t], moves: d.moves }).ok, 'legal');
+    assert.ok(d.uB.u >= 1e6, 'his team comes out ahead');
+    assert.ok(['tpe', 'room', 'match'].includes(d.how));
+    const out = d.moves.filter(m => m.kind === 'p' && m.from === A).map(m => H.W.P[m.id]).sort((x, y) => H.tradeValue(y) - H.tradeValue(x))[0];
+    const hk = out ? out.id : 'picks';
+    assert.ok(!heads.has(hk), 'one deal per outgoing headliner'); heads.add(hk);
+  }
+  for (let i = 1; i < list.length; i++) assert.ok(list[i - 1].uA.u >= list[i].uA.u - 1, 'cheapest for the buyer first');
+  assert.deepEqual(H.findDeals({ team: p.t, mode: 'get', player: p.id }), [], 'his own team can\'t trade for him');
+});
+
+test('trade finder, get a player: the buyer\'s limits (payroll line, keep firsts, keep young players) hold on every deal', () => {
+  const A = H.codes.find(c => (H.W.T[c].tpes || []).some(x => x.amt >= 10e6));
+  const want = Object.values(H.W.P).filter(p => p.t !== A && !p.two && H.salary(p, 0) > 3e6 && H.salary(p, 0) < 9e6 && H.mpgAt(p, 0) >= 15 && !(p.injury && p.injury.season))
+    .sort((a, b) => H.tradeValue(b) - H.tradeValue(a));
+  const p = want.find(q => H.findDeals({ team: A, mode: 'get', player: q.id }).length >= 2);
+  assert.ok(p);
+  const young = q => q.age <= 24 || !!(q.c && q.c.rk && (q.yos ?? 9) <= 3);
+  for (const under of ['tax', 'a1', 'a2']) for (const d of H.findDeals({ team: A, mode: 'get', player: p.id, under }))
+    assert.ok(H.checkTrade({ teams: [A, p.t], moves: d.moves }).teams[A].P2 <= require('../nba/lib/cba.js').levelAmt(under, 0), under);
+  for (const d of H.findDeals({ team: A, mode: 'get', player: p.id, noFirsts: true, keepYoung: true })) for (const m of d.moves) {
+    if (m.from !== A) continue;
+    assert.ok(m.kind !== 's' && !(m.kind === 'k' && H.pickById(m.id).r === 1), 'no firsts or swaps');
+    if (m.kind === 'p') assert.ok(!young(H.W.P[m.id]), 'no young players: ' + H.W.P[m.id].n);
+  }
+});
