@@ -15,7 +15,7 @@ const Mo = require('../nba/lib/model.js');
 
 const inputs = { data: read('celtics/data.json'), stats: opt('hardcap/stats.json') || {}, fixes: opt('hardcap/contracts.json'), live: opt('celtics/live.json'),
   board: opt('draft/nba.json') || {}, picks: read('nba/data/picks.json'), teams: opt('tools/draft_teams.json'),
-  tpes: read('nba/data/tpes.json'), exceptions: read('nba/data/exceptions.json'), dead: read('nba/data/dead.json'), darko: opt('nba/data/darko.json'), taxhist: opt('nba/data/taxhist.json'), ratings: opt('nba/data/ratings.json'), lineups: opt('nba/data/lineups.json'), frozen: opt('nba/data/frozen.json'), moves: opt('nba/data/moves.json'), trades: opt('nba/data/trades.json'), board2028: opt('draft/nba2028.json'), ringer: opt('nba/data/ringer100.json') };
+  tpes: read('nba/data/tpes.json'), exceptions: read('nba/data/exceptions.json'), dead: read('nba/data/dead.json'), darko: opt('nba/data/darko.json'), taxhist: opt('nba/data/taxhist.json'), ratings: opt('nba/data/ratings.json'), lineups: opt('nba/data/lineups.json'), frozen: opt('nba/data/frozen.json'), moves: opt('nba/data/moves.json'), trades: opt('nba/data/trades.json'), board2028: opt('draft/nba2028.json'), ringer: opt('nba/data/ringer100.json'), valueModel: opt('nba/data/value_model.json') };
 const H = Hub.build(inputs, { sims: 300, futureSims: 100 });
 
 test('shared library: name matching runs initials together', () => {
@@ -71,7 +71,8 @@ test('surplus: value minus salary at the salary weight, discounted; the market v
   const p = H.players().sort((a, b) => H.salary(b, 0) - H.salary(a, 0))[0];
   const s = H.surplus(p, 'prod');
   assert.ok(s.rows.length >= 1);
-  for (const r of s.rows) { assert.ok(Math.abs(r.cost - r.sal * Math.min(1, (H.cfg.salW ?? 1) + 0.1 * Math.max(0, r.j - 1))) < 1); assert.ok(Math.abs(r.surplus - (r.value - r.cost)) < 1); }
+  // (a positive surplus can trade at a role player's discount, so it may come in under value minus cost, never over)
+  for (const r of s.rows) { assert.ok(Math.abs(r.cost - r.sal * Math.min(1, (H.cfg.salW ?? 1) + 0.1 * Math.max(0, r.j - 1))) < 1); assert.ok(r.surplus <= r.value - r.cost + 1); if (r.value <= r.cost) assert.ok(Math.abs(r.surplus - (r.value - r.cost)) < 1); }
   const m = H.surplus(p, 'market');
   for (const r of m.rows) assert.ok(r.value <= H.CBA.maxSal(p.yos + r.j, r.j) * (r.part || 1) + 1);
 });
@@ -97,7 +98,7 @@ test('trades: matching rules apply and value moves both ways', () => {
 });
 
 test('market pricing (the option): role players the max does not hold down produce about what they would get', () => {
-  const Hm = Hub.build(inputs, { sims: 50, futureSims: 20, anchor: 'market' });
+  const Hm = Hub.build(inputs, { sims: 50, futureSims: 20, anchor: 'market', value: 'legacy' });
   let v = 0, m = 0;
   for (const p of Hm.players()) {
     const mk = Hm.marketAt(p, 0);
@@ -108,7 +109,7 @@ test('market pricing (the option): role players the max does not hold down produ
 });
 
 test('payroll pricing still scales the league to what it is paid', () => {
-  const Hp = Hub.build(inputs, { sims: 50, futureSims: 20, anchor: 'payroll' });
+  const Hp = Hub.build(inputs, { sims: 50, futureSims: 20, anchor: 'payroll', value: 'legacy' });
   let v = 0, pay = 0;
   for (const p of Hp.players()) { v += Math.max(0, Hp.prodAt(p, 0)); pay += Hp.salary(p, 0); }
   assert.ok(Math.abs(v / pay - 1) < 0.08, 'value/pay ' + (v / pay).toFixed(3));
@@ -149,14 +150,14 @@ test('cash moves count against the cash limit', () => {
   assert.ok(!big.teams.BOS.ok);
 });
 
-test('valuation: stars outrank cheap role players, and the star premium setting moves them', () => {
-  const rank = n => H.valueBoard('prod').findIndex(x => x.p.n === n);
+test('valuation: stars outrank cheap role players, and (legacy) the star premium setting moves them', () => {
   const star = H.valueBoard('prod')[0];
   assert.ok(H.rating(star.p, 0) > 3, 'top value is a star: ' + star.p.n);
-  const before = H.surplus(star.p, 'prod').pv;
-  H.set('convex', 1.0);
-  assert.ok(H.surplus(star.p, 'prod').pv < before);
-  H.set('convex', 1.5);
+  const Hl = Hub.build(inputs, { sims: 20, futureSims: 10, value: 'legacy' });
+  const s2 = Hl.valueBoard('prod')[0];
+  const before = Hl.surplus(s2.p, 'prod').pv;
+  Hl.set('convex', 1.0);
+  assert.ok(Hl.surplus(s2.p, 'prod').pv < before);
 });
 
 test('dead money counts in payroll; cap holds lower next summer\'s room', () => {
@@ -323,9 +324,12 @@ test('default pricing: max stars mostly come out ahead, and nobody is worth more
   const ps = H.players().filter(p => !p.two && H.salary(p, 0) > 0);
   const top = ps.slice().sort((a, b) => H.rating(b, 0) - H.rating(a, 0)).slice(0, 25);
   const ahead = top.filter(p => H.surplus(p).rows.reduce((a, r) => a + r.value - r.sal, 0) > 0).length;
-  // live DARKO ratings move all season, and a couple of stars always sit within a few million of even, so ask for a clear
-  // majority rather than an exact count (16 of 25 in late November 2026, with Towns at -$0.2M)
-  assert.ok(ahead >= 15, 'stars ahead ' + ahead);
+  // On-court value (Dec. 2026) prices a win at what the league pays for one, so a star on a max deal is paid about what he's
+  // worth: 10 of the top 25 came out ahead over their deals in mid-December 2026 (the old convex pricing had 16). Ask for a
+  // healthy share, and that most of the very best (the top five by value; Tatum on his supermax sits right at even) come out ahead.
+  assert.ok(ahead >= 7, 'stars ahead ' + ahead);
+  const best = ps.slice().sort((a, b) => H.prodAt(b, 0) - H.prodAt(a, 0)).slice(0, 5);
+  assert.ok(best.filter(p => H.prodAt(p, 0) > H.salary(p, 0)).length >= 4, 'the top five mostly worth more than they are paid');
   assert.ok(Math.max(...ps.map(p => H.prodAt(p, 0))) < 1.1 * 165e6 * 1.05, 'top value under ~a cap');
 });
 
@@ -566,4 +570,48 @@ test('trade finder: one deal per headliner and three per partner at most', () =>
     for (const [t, n] of Object.entries(per)) assert.ok(n <= 3, A + ' lists ' + t + ' ' + n + ' times');
     for (const c of out) assert.ok(H.checkTrade({ teams: [A, c.team], moves: c.moves }).ok, 'every listed deal is legal');
   }
+});
+
+test('on-court value: wins over replacement at the league price of a win, games and survival fit to history', () => {
+  assert.ok(inputs.valueModel && H.warOn(), 'the value model is loaded and on by default');
+  const w = H.findPlayer('victor-wembanyama'), cur = H.findPlayer('stephen-curry');
+  // the league's price of a win comes from this season's payroll: about $5-6M
+  assert.ok(H.perWin() > 4e6 && H.perWin() < 7e6, 'per win ' + H.perWin());
+  // the best player in the league: Front Office Dashboard's scale ($63M), not the old $139M
+  const v = H.prodAt(w, 0);
+  assert.ok(v > 55e6 && v < 100e6, 'Wembanyama ' + v);
+  // nobody is projected for more games than the model's ceiling (92%), and a 38-year-old's year four is a long shot
+  for (const p of H.players().slice(0, 120)) { const x = H.warAt(p, 1); assert.ok(x.games <= 82 * 0.92 + 0.01, p.id); }
+  assert.ok(H.vmIn(cur).s[4] < H.vmIn(w).s[4], 'survival falls with age');
+  // value is linear in wins: the same player with a point more impact (your own read) gains about 2.75 x minutes share of a win
+  const base = H.warAt(w, 1).war; H.setAdj(w.id, 1); const up = H.warAt(w, 1).war; H.setAdj(w.id, 0);
+  assert.ok(up > base && up - base < 3, 'a point of impact ' + (up - base));
+  // the market view is a salary forecast (never past the max); trade value averages on-court value with the market's
+  // read (near the max, on-court value stands in for it), or uses on-court value alone with tradeMix "court"
+  for (let j = 0; j < 3; j++) assert.ok(H.marketVal(w, j) <= H.CBA.maxSal((w.yos ?? 3) + j, j) + 1);
+  const tp = H.tradeParts(w), sp = H.surplus(w, 'prod'), st = H.surplus(w, 'tmarket');
+  assert.ok(Math.abs(tp.total - ((sp.pv + st.pv) / 2 + tp.bird)) < 1);
+  H.set('tradeMix', 'court');
+  const tc = H.tradeParts(w);
+  assert.ok(Math.abs(tc.total - (sp.pv + tc.bird)) < 1);
+  H.set('tradeMix', 'blend');
+});
+
+test('on-court value: the legacy model is one setting away', () => {
+  const Hl = Hub.build(inputs, { sims: 20, futureSims: 10, value: 'legacy' });
+  assert.ok(!Hl.warOn());
+  const w = Hl.findPlayer('victor-wembanyama');
+  assert.ok(Hl.prodAt(w, 0) > 100e6, 'legacy prices a star past $100M');
+  // and with no model file the hub falls back to legacy on its own
+  const Hn = Hub.build(Object.assign({}, inputs, { valueModel: null }), { sims: 20, futureSims: 10 });
+  assert.ok(!Hn.warOn());
+});
+
+test('on-court value: the trade-only star premium raises a star\'s trade value and leaves his on-court value alone', () => {
+  const w = H.findPlayer('victor-wembanyama');
+  const v0 = H.prodAt(w, 1), t0 = H.tradeValue(w);
+  H.set('starPrem', 0.1);
+  assert.ok(Math.abs(H.prodAt(w, 1) - v0) < 1, 'value unchanged');
+  assert.ok(H.tradeValue(w) > t0, 'trade value up');
+  H.set('starPrem', 0);
 });
