@@ -1463,6 +1463,43 @@
       }
       return { v, rows };
     };
+    // Crossing a line costs more than the money over it, and getting back under is worth as much (Dec. 2026: Boston's
+    // Feb. 2026 deal of Anfernee Simons for Nikola Vucevic got it under the first apron and, with smaller moves, under
+    // the tax, for that reason). This season only; the bill itself is in H.taxValue.
+    // - The tax line: a taxpayer gives up its share of the payout (half the league's tax split among the teams under
+    //   the line, projected from every payroll; $4.9M each for 2025-26, $13.8M as projected before that deadline), and
+    //   paying this season can make next season a repeater year, whose extra rates on next season's projected bill
+    //   count at the weight later seasons get.
+    // - The aprons: what's lost in flexibility. The first apron takes away aggregating salary into more than goes out,
+    //   using older trade exceptions and the full mid-level; the second, aggregation altogether, cash in trades, and in
+    //   time a frozen first. No market price for these, so a judgment: $4M and $12M.
+    const APRON_V = { a1: 4e6, a2: 12e6 };
+    H.taxPayout = () => cache("taxpayout", () => {
+      let tot = 0, under = 0;
+      for (const c of codes) { const b = CBA.taxBill(H.payroll(c, 0), 0, H.tools(c, 0).rep); if (b > 0) tot += b; else under++; }
+      return under ? 0.5 * tot / under : 0;
+    });
+    H.lineEffect = (c, d) => {                       // d: payroll change by season
+      const pb = H.payroll(c, 0), pa = pb + ((d && d[0]) || 0), notes = [];
+      let v = 0;
+      const cross = line => pb <= line && pa > line ? 1 : pb > line && pa <= line ? -1 : 0;
+      const x = cross(CBA.tax(0));
+      if (x) {
+        const share = H.taxPayout();
+        // next season a repeater year or not, by whether this one is a tax year
+        const p1 = H.payroll(c, 1) + ((d && d[1]) || 0);
+        const repIf = over => L.repeater(W, c, 1, j => j === 0 ? (over ? CBA.tax(0) + 1 : 0) : H.payroll(c, j));
+        const repCost = repIf(true) && !repIf(false) && p1 > CBA.tax(1) ? (CBA.taxBill(p1, 1, true) - CBA.taxBill(p1, 1, false)) * TAX_W[1] : 0;
+        const cost = share + repCost;
+        v -= x * cost;
+        notes.push({ k: x > 0 ? "intotax" : "undertax", v: -x * cost, share, repCost });
+      }
+      for (const lvl of ["a1", "a2"]) {
+        const y = cross(CBA.levelAmt(lvl, 0));
+        if (y) { v -= y * APRON_V[lvl]; notes.push({ k: (y > 0 ? "over" : "under") + lvl, v: -y * APRON_V[lvl] }); }
+      }
+      return { v, notes };
+    };
     // A first-round pick that changes hands takes its rookie-scale salary with it. The season after its draft the pick
     // is a player on the projected payroll of whoever holds it today (H.rookies), so a team sending it out sheds that
     // salary and the team getting it adds it. Without this a traded lottery pick stayed on the sender's future
@@ -1510,7 +1547,8 @@
           dPay.push(pa - pb); dTax.push(CBA.taxBill(pb, j, rep) - CBA.taxBill(pa, j, rep));
         }
         const tv = H.taxValue(c, dPay), taxSave = tv.v, taxRows = tv.rows;
-        Object.assign(out[c], { taxBefore: CBA.taxBill(H.payroll(c, 0), 0, rep), taxAfter: CBA.taxBill(payJ(0), 0, rep), taxSave, taxRows, dPay, dTax });
+        const le = H.lineEffect(c, dPay);
+        Object.assign(out[c], { taxBefore: CBA.taxBill(H.payroll(c, 0), 0, rep), taxAfter: CBA.taxBill(payJ(0), 0, rep), taxSave, taxRows, dPay, dTax, line: le.v, lines: le.notes });
       }
       return out;
     };
@@ -1732,8 +1770,8 @@
       const ctx = H.teamCtx(c);
       let value = 0, ag = 0;
       for (const m of tr.moves) { if (m.to === c) { const v = H.dealValue(c, m); value += v; ag += Math.abs(v); } if (m.from === c) { const v = H.dealValue(c, m); value -= v; ag += Math.abs(v); } }
-      const s = sum[c], dw = s.winsAfter - s.winsBefore, wins = ctx.winW * dw, tax = s.taxSave || 0;
-      return { total: value + wins + tax, value, wins, dw, tax, tier: ctx.tier, gross: ag + Math.abs(wins) + Math.abs(tax) };
+      const s = sum[c], dw = s.winsAfter - s.winsBefore, wins = ctx.winW * dw, tax = s.taxSave || 0, line = s.line || 0;
+      return { total: value + wins + tax + line, value, wins, dw, tax, line, lines: s.lines || [], tier: ctx.tier, gross: ag + Math.abs(wins) + Math.abs(tax) + Math.abs(line) };
     };
     // The letter grade. Two readings, and the deal gets whichever is further from even:
     // - absolute: dollars won, bands set against Kevin Pelton's grades of the 2025-26 deadline deals (at half these widths
@@ -1767,8 +1805,8 @@
       // luxury tax saved (a dump) or added, every season the contracts run, valued as on the trade card
       const d = [];
       for (let j = 0; j < YEARS; j++) { d.push(0); for (const m of moves) { if (m.kind === "p") { const q = W.P[m.id], sj = H.salary(q, j) + (j === 0 && m.to === c ? H.kicker(q) : 0); if (m.to === c) d[j] += sj; if (m.from === c) d[j] -= sj; } else if (m.kind === "k") { const sj = H.pickSalary(m, j); if (m.to === c) d[j] += sj; if (m.from === c) d[j] -= sj; } } }
-      const tax = H.taxValue(c, d).v;
-      return { u: u + H.teamCtx(c).winW * dw + tax, dw, value: u, tax, ag, gross: ag + Math.abs(H.teamCtx(c).winW * dw) + Math.abs(tax) };
+      const tax = H.taxValue(c, d).v, le = H.lineEffect(c, d);
+      return { u: u + H.teamCtx(c).winW * dw + tax + le.v, dw, value: u, tax, line: le.v, lines: le.notes, ag, gross: ag + Math.abs(H.teamCtx(c).winW * dw) + Math.abs(tax) + Math.abs(le.v) };
     };
     // opts: { team, mode: "win" | "buy" | "sell", player (optional: a player on team who must go out) }
     H.findDeals = (opts, async) => {
@@ -1919,7 +1957,7 @@
         const out = [];
         for (const c of short) {
           const sm = H.tradeSummary({ teams: [A, c.team], moves: c.moves });
-          const re = (team, u) => { const dw = sm[team].winsAfter - sm[team].winsBefore; return Object.assign({}, u, { dw, u: u.value + H.teamCtx(team).winW * dw + u.tax, gross: (u.ag || 0) + Math.abs(H.teamCtx(team).winW * dw) + Math.abs(u.tax) }); };
+          const re = (team, u) => { const dw = sm[team].winsAfter - sm[team].winsBefore; return Object.assign({}, u, { dw, u: u.value + H.teamCtx(team).winW * dw + u.tax + (u.line || 0), gross: (u.ag || 0) + Math.abs(H.teamCtx(team).winW * dw) + Math.abs(u.tax) + Math.abs(u.line || 0) }); };
           const uA = re(A, c.uA), uB = re(c.team, c.uB), acc = uB.u / scaleB;
           if (acc < -0.4) continue;
           const chk = H.checkTrade({ teams: [A, c.team], moves: c.moves });
@@ -2067,7 +2105,7 @@
       const rescored = [];
       for (const c of cands.slice(0, 48)) {
         const sm = H.tradeSummary({ teams: [A, c.team], moves: c.moves });
-        const re = (team, u) => { const dw = sm[team].winsAfter - sm[team].winsBefore; return Object.assign({}, u, { dw, u: u.value + H.teamCtx(team).winW * dw + u.tax, gross: (u.ag || 0) + Math.abs(H.teamCtx(team).winW * dw) + Math.abs(u.tax) }); };
+        const re = (team, u) => { const dw = sm[team].winsAfter - sm[team].winsBefore; return Object.assign({}, u, { dw, u: u.value + H.teamCtx(team).winW * dw + u.tax + (u.line || 0), gross: (u.ag || 0) + Math.abs(H.teamCtx(team).winW * dw) + Math.abs(u.tax) + Math.abs(u.line || 0) }); };
         const uA = re(A, c.uA), uB = re(c.team, c.uB), tierB = H.teamCtx(c.team).tier;
         if ((!closest && uA.u < fl.A) || uB.u < fl.B) continue;
         if (mode === "win" && ((!closest && ctxA.tier === "contend" && uA.dw < -0.3) || (tierB === "contend" && uB.dw < -0.3))) continue;

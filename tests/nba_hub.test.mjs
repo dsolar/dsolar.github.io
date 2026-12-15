@@ -658,3 +658,23 @@ test('trade finder, get a player: the buyer\'s limits (payroll line, keep firsts
     if (m.kind === 'p') assert.ok(!young(H.W.P[m.id]), 'no young players: ' + H.W.P[m.id].n);
   }
 });
+
+test('cap lines: going into the tax costs the payout share (and a repeater year), getting under earns it, aprons count too', () => {
+  const CB = require('../nba/lib/cba.js'), share = H.taxPayout();
+  assert.ok(share > 0, 'some team pays tax, so there is a payout');
+  const under = H.codes.find(c => { const p = H.payroll(c, 0); return p < CB.tax(0) - 1e6 && p > CB.tax(0) - 10e6; });
+  if (under) {
+    const gap = CB.tax(0) - H.payroll(under, 0), into = H.lineEffect(under, [gap + 1e6, 0]);
+    assert.ok(into.v <= -share + 1, 'into the tax costs at least the payout share');
+    assert.equal(into.notes[0].k, 'intotax');
+    assert.equal(H.lineEffect(under, [gap - 0.5e6, 0]).v, 0, 'staying under costs nothing extra');
+  }
+  const over = H.codes.find(c => { const p = H.payroll(c, 0); return p > CB.tax(0) + 1e6 && p < CB.a1(0); });
+  if (over) {
+    const out = H.lineEffect(over, [CB.tax(0) - H.payroll(over, 0) - 1e6, 0]);
+    assert.ok(out.v >= share - 1 && out.notes.some(n => n.k === 'undertax'), 'getting under earns the share back');
+  }
+  const a1 = H.codes.find(c => { const p = H.payroll(c, 0); return p > CB.tax(0) && p < CB.a1(0); }) || under;
+  const e = H.lineEffect(a1, [CB.a1(0) - H.payroll(a1, 0) + 1e6, 0]);
+  assert.ok(e.notes.some(n => n.k === 'overa1'), 'crossing the first apron is noted');
+});
