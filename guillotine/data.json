@@ -4,7 +4,7 @@
  "week": 14,
  "first_week": 1,
  "total_teams": 15,
- "updated": "2026-12-14T23:07:20Z",
+ "updated": "2026-12-15T00:07:18Z",
  "source": "Yahoo Fantasy",
  "teams": [
   {
@@ -650,7 +650,7 @@
    "name": "Drake Mayezini",
    "manager": "Scott",
    "faab": 0,
-   "proj": 152.09,
+   "proj": 152.11,
    "points": 144.12,
    "scores": [
     95.18,
@@ -3168,7 +3168,7 @@
  "next_byes": [],
  "proj_source": {
   "name": "Sleeper",
-  "updated": "2026-12-14T23:07:23Z",
+  "updated": "2026-12-15T00:07:19Z",
   "players": 3045,
   "unmatched": []
  }
