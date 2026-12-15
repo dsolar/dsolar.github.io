@@ -1,8 +1,8 @@
 {
- "built": "2026-12-14",
+ "built": "2026-12-15",
  "sports": {
   "mlb": {
-   "registry": 12357,
+   "registry": 12371,
    "shown": 851,
    "found": 824,
    "missing": [
@@ -89,9 +89,9 @@
    "fixed": 1
   },
   "nba": {
-   "registry": 1194,
-   "shown": 1244,
-   "found": 1155,
+   "registry": 1193,
+   "shown": 1247,
+   "found": 1157,
    "missing": [
     "Nikola Milutinov"
    ],
@@ -142,6 +142,7 @@
     "Joe Kleine",
     "John Salley",
     "John Starks",
+    "John Ukomadu",
     "Johnny Davis",
     "Johnny Newman",
     "Julian Wright",
@@ -189,9 +190,9 @@
    "fixed": 1
   },
   "nfl": {
-   "registry": 7391,
-   "shown": 1130,
-   "found": 1044,
+   "registry": 7389,
+   "shown": 1124,
+   "found": 1038,
    "missing": [
     "Derek M. Smith",
     "Maceo Beard"
