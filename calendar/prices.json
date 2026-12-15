@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T05:44:08Z",
+ "updated": "2026-12-15T23:26:41Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -342,6 +342,10 @@
     [
      "2026-12-14",
      56
+    ],
+    [
+     "2026-12-15",
+     56
     ]
    ],
    "sg": null,
@@ -602,6 +606,10 @@
     [
      "2026-12-14",
      22
+    ],
+    [
+     "2026-12-15",
+     22
     ]
    ],
    "sg": null,
@@ -768,6 +776,10 @@
     [
      "2026-12-14",
      44
+    ],
+    [
+     "2026-12-15",
+     44
     ]
    ],
    "sg": null,
@@ -904,6 +916,10 @@
     [
      "2026-12-14",
      44
+    ],
+    [
+     "2026-12-15",
+     44
     ]
    ],
    "sg": null,
@@ -992,16 +1008,6 @@
    "date": "2027-03-14",
    "venue": "MGM Music Hall at Fenway",
    "url": "https://www.ticketmaster.com/dropkick-murphys-boston-massachusetts-03-14-2027/event/01006537BF0F93CE",
-   "src": null,
-   "low": null
-  },
-  "sg-18796822": {
-   "history": [],
-   "sg": 18796822,
-   "title": "moe.",
-   "date": "2026-12-14",
-   "venue": "Infinity Hall",
-   "url": "https://seatgeek.com/moe-tickets/norfolk-connecticut-infinity-hall-2026-12-14-8-pm/concert/18796822",
    "src": null,
    "low": null
   },
@@ -1116,10 +1122,14 @@
     [
      "2026-12-14",
      34
+    ],
+    [
+     "2026-12-15",
+     34
     ]
    ],
    "sg": null,
-   "title": "Night Zero: Dobbs’ Dead Phish MSG Run Pre-Party Featuring Cotter Ellis (Goose) Very Special Guests TBA",
+   "title": "Night Zero: Dobbs’ Dead Phish MSG Run Pre-Party Feat. Brian Murray & Jimmy Law (Dogs in a Pile), Cotter Ellis (Goose), and more.",
    "date": "2026-12-29",
    "venue": "Cutting Room",
    "url": "https://www.ticketweb.com/event/night-zero-dobbs-dead-phish-cutting-room-tickets/15057223",
@@ -1174,16 +1184,6 @@
    "date": "2027-05-27",
    "venue": "Albany Med Health System at SPAC",
    "url": "https://www.ticketmaster.com/kings-of-leon-saratoga-springs-new-york-05-27-2027/event/00006562CFD8B5A3",
-   "src": null,
-   "low": null
-  },
-  "espn-401910107": {
-   "history": [],
-   "sg": 18495299,
-   "title": "Celtics vs Wizards",
-   "date": "2026-12-14",
-   "venue": "TD Garden",
-   "url": "https://www.espn.com/nba/game/_/gameId/401910107/wizards-celtics",
    "src": null,
    "low": null
   },
@@ -1264,6 +1264,10 @@
     [
      "2026-12-14",
      28
+    ],
+    [
+     "2026-12-15",
+     28
     ]
    ],
    "sg": null,
@@ -1331,6 +1335,10 @@
     ],
     [
      "2026-12-14",
+     43
+    ],
+    [
+     "2026-12-15",
      43
     ]
    ],
@@ -1454,6 +1462,10 @@
     [
      "2026-12-14",
      44
+    ],
+    [
+     "2026-12-15",
+     44
     ]
    ],
    "sg": null,
@@ -1505,6 +1517,10 @@
     ],
     [
      "2026-12-14",
+     44
+    ],
+    [
+     "2026-12-15",
      44
     ]
    ],
