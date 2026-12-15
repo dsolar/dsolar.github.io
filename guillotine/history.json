@@ -9632,7 +9632,28 @@
      }
     ]
    },
-   "frozen": true
+   "frozen": true,
+   "cut_team": "Drake Mayezini",
+   "cut_score": 144.12,
+   "scores": {
+    "Tai Streetz Lata?": 170.62,
+    "Drake Mayezini": 144.12
+   },
+   "next_team": "Tai Streetz Lata?",
+   "next_score": 170.62
+  },
+  "15": {
+   "teams": {
+    "Tai Streetz Lata?": {
+     "chop": 0,
+     "win": 1,
+     "expected": 159.5,
+     "surv": [],
+     "faab": 0
+    }
+   },
+   "cut_line": null,
+   "taken": "2026-12-15T09:47:17Z"
   }
  },
  "last_seen": {
