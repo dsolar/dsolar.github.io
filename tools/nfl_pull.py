@@ -194,6 +194,10 @@ def main():
         if tm not in TEAMS:
             continue
         c = contract_for(gid, tm)
+        # a practice-squad player's listed deal from another team is stale (a cut veteran's old contract): practice
+        # squad pay isn't on the cap file, so drop it rather than charge his new team the old deal
+        if c and r["status"] == "DEV" and tm not in [NICK.get(x.strip(), x.strip()) for x in str(c["team"] or "").split("/")]:
+            c = None
         pid = r.get("pfr_id") or snaps_by_name.get((nkey(r["full_name"]), tm))
         sn = snaps.get(pid) if pid else None
         tg = team_g.get(tm)
@@ -206,9 +210,6 @@ def main():
         }
         if sn and tg:
             p["snaps"] = [round(sn[0] / tg[0], 3) if tg[0] else 0, round(sn[1] / tg[1], 3) if tg[1] else 0, round(sn[2] / tg[2], 3) if tg[2] else 0, sn[3]]
-        # a practice-squad player's last contract with another club ended when that club let him go: not on this team's books
-        if c and r["status"] == "DEV" and tm not in str(NICK.get(c["team"], c["team"])).split("/"):
-            c = None
         if c:
             rws = rows_of(c, tm)
             if not rws.get(str(SEASON)) and (c["year_signed"] or 0) >= SEASON - 1 and (c["value"] or 0) > 0:
