@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T10:42:04Z",
+ "updated": "2026-12-16T20:02:20Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -59,9 +59,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/patrice-roberts-i-am-woman-boston-massachusetts-12-17-2026/event/0100643491B6674D",
    "source": "ticketmaster",
-   "aka": [
-    "sg-18304585"
-   ],
    "score": 0
   },
   {
@@ -459,6 +456,18 @@
    "aka": [
     "sg-18399917"
    ],
+   "score": 0
+  },
+  {
+   "id": "sg-19085542",
+   "date": "2026-12-19",
+   "time": "21:30",
+   "title": "All Black Affair",
+   "cat": "music",
+   "venue": "Royale - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/all-black-affair-tickets/boston-massachusetts-royale-boston-2026-12-19-9-30-pm/concert/19085542",
+   "source": "seatgeek",
    "score": 0
   },
   {
@@ -1103,11 +1112,11 @@
    "id": "tm-vv177Z_4GkS2qhho",
    "date": "2026-12-31",
    "time": "22:00",
-   "title": "Gimme Gimme Disco (21+)",
+   "title": "Gimme Gimme Disco: New Year's Eve Celebration! (21+)",
    "cat": "music",
    "venue": "Brighton Music Hall presented by Citizens",
    "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/gimme-gimme-disco-21-boston-massachusetts-12-31-2026/event/0100655CCF75B6D1",
+   "url": "https://www.ticketmaster.com/gimme-gimme-disco-new-years-eve-boston-massachusetts-12-31-2026/event/0100655CCF75B6D1",
    "source": "ticketmaster",
    "score": 0
   },
@@ -1820,6 +1829,18 @@
    "score": 0
   },
   {
+   "id": "sg-19087163",
+   "date": "2027-01-15",
+   "time": "21:30",
+   "title": "Dirty Disney!",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/dirty-disney-tickets/comedy/2027-01-15-9-30-pm/19087163",
+   "source": "seatgeek",
+   "score": 1
+  },
+  {
    "id": "tm-vv1AvZkpeGkdZABWG",
    "date": "2027-01-16",
    "time": "14:00",
@@ -1958,6 +1979,26 @@
    "score": 1
   },
   {
+   "id": "tm-vv177Z_bGkD8Tqku",
+   "date": "2027-01-16",
+   "time": "19:30",
+   "title": "Yo Quiero Bailar Fest ( 21+ )",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/yo-quiero-bailar-fest-21-boston-massachusetts-01-16-2027/event/0100658ED0FDD18D",
+   "source": "ticketmaster",
+   "times": [
+    "19:30",
+    "21:30"
+   ],
+   "aka": [
+    "sg-18970686",
+    "sg-19089157"
+   ],
+   "score": 0
+  },
+  {
    "id": "tm-G5vVZ_4hZiNpD",
    "date": "2027-01-16",
    "time": "20:00",
@@ -2000,14 +2041,14 @@
    "score": 1
   },
   {
-   "id": "tm-vv177Z_bGkD8Tqku",
+   "id": "tm-1AtZkp8GkdyloZi",
    "date": "2027-01-16",
-   "time": "21:30",
-   "title": "Yo Quiero Bailar Fest ( 21+ )",
+   "time": "22:00",
+   "title": "James Hype",
    "cat": "music",
-   "venue": "Big Night Live",
+   "venue": "Royale Boston",
    "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/yo-quiero-bailar-fest-21-boston-massachusetts-01-16-2027/event/0100658ED0FDD18D",
+   "url": "https://www.ticketweb.com/event/james-hype-royale-boston-tickets/15120553?REFERRAL_ID=tmfeed",
    "source": "ticketmaster",
    "score": 0
   },
@@ -2032,6 +2073,18 @@
    "venue": "Charles Playhouse",
    "city": "Boston, MA",
    "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-01-17-2-pm/19010895",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
+   "id": "sg-18997707",
+   "date": "2027-01-17",
+   "time": "19:00",
+   "title": "Trevor Hall",
+   "cat": "music",
+   "venue": "The Cabot",
+   "city": "Beverly, MA",
+   "url": "https://seatgeek.com/trevor-hall-tickets/beverly-massachusetts-the-cabot-2027-01-17-7-pm/concert/18997707",
    "source": "seatgeek",
    "score": 0
   },
@@ -2095,6 +2148,18 @@
    "act": "Guster",
    "score": 2,
    "why": "big"
+  },
+  {
+   "id": "sg-19087171",
+   "date": "2027-01-20",
+   "time": "19:00",
+   "title": "Nate Jackson",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/nate-jackson-tickets/comedy/2027-01-20-7-pm/19087171",
+   "source": "seatgeek",
+   "score": 1
   },
   {
    "id": "espn-401910377",
@@ -2365,6 +2430,18 @@
    "score": 0
   },
   {
+   "id": "sg-19087167",
+   "date": "2027-01-23",
+   "time": "18:30",
+   "title": "Ify Nwadiwe",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/ify-nwadiwe-tickets/comedy/2027-01-23-6-30-pm/19087167",
+   "source": "seatgeek",
+   "score": 1
+  },
+  {
    "id": "tm-vvG17Z_1RS_o6I",
    "date": "2027-01-23",
    "time": "19:00",
@@ -2416,6 +2493,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/emo-night-brooklyn-18-boston-massachusetts-01-23-2027/event/0100658BCDB880AA",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19084738"
+   ],
    "score": 0
   },
   {
@@ -2449,15 +2529,19 @@
    "score": 0
   },
   {
-   "id": "sg-18694517",
+   "id": "tm-1AtZkp8GkdHvvvL",
    "date": "2027-01-23",
    "time": "22:00",
-   "title": "AYYBO ",
+   "title": "Ayybo",
    "cat": "music",
-   "venue": "Royale - Boston",
+   "venue": "Royale Boston",
    "city": "Boston, MA",
-   "url": "https://seatgeek.com/ayybo-tickets/boston-massachusetts-royale-boston-2027-01-23-10-pm/concert/18694517",
-   "source": "seatgeek",
+   "url": "https://www.ticketweb.com/event/ayybo-royale-boston-tickets/15120593?REFERRAL_ID=tmfeed",
+   "source": "ticketmaster",
+   "aka": [
+    "tm-Z7r9jZ1AA78Zs",
+    "sg-18694517"
+   ],
    "score": 0
   },
   {
@@ -3357,6 +3441,18 @@
    "score": 0
   },
   {
+   "id": "sg-19087165",
+   "date": "2027-02-05",
+   "time": "21:30",
+   "title": "Dirty Disney!",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/dirty-disney-tickets/comedy/2027-02-05-9-30-pm/19087165",
+   "source": "seatgeek",
+   "score": 1
+  },
+  {
    "id": "tm-Z7r9jZ1AAkAuO",
    "date": "2027-02-06",
    "time": "13:30",
@@ -3596,6 +3692,18 @@
    "url": "https://seatgeek.com/symphony-by-the-sea-tickets/beverly-massachusetts-the-cabot-2027-02-07-3-pm/concert/18825240",
    "source": "seatgeek",
    "score": 0
+  },
+  {
+   "id": "sg-19087169",
+   "date": "2027-02-07",
+   "time": "18:00",
+   "title": "Kev Adams",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/kev-adams-tickets/comedy/2027-02-07-6-pm/19087169",
+   "source": "seatgeek",
+   "score": 1
   },
   {
    "id": "tm-vv1F7Z_bxAGNZdG6A",
@@ -3897,15 +4005,22 @@
    "score": 0
   },
   {
-   "id": "sg-18748421",
+   "id": "tm-1AtZkp8GkdHvvvz",
    "date": "2027-02-12",
    "time": "19:00",
-   "title": "Liquid Stranger with Sully, Twopercent, Chozen Dee",
+   "title": "Liquid Stranger",
    "cat": "music",
-   "venue": "Royale - Boston",
+   "venue": "Royale Boston",
    "city": "Boston, MA",
-   "url": "https://seatgeek.com/liquid-stranger-tickets/boston-massachusetts-royale-boston-2027-02-12-7-pm/concert/18748421",
-   "source": "seatgeek",
+   "url": "https://www.ticketweb.com/event/liquid-stranger-royale-boston-tickets/15120613?REFERRAL_ID=tmfeed",
+   "source": "ticketmaster",
+   "times": [
+    "19:00",
+    "22:00"
+   ],
+   "aka": [
+    "sg-18748421"
+   ],
    "score": 0
   },
   {
@@ -5036,6 +5151,18 @@
    "score": 1
   },
   {
+   "id": "sg-19087158",
+   "date": "2027-02-27",
+   "time": "18:30",
+   "title": "Steve Byrne",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/steve-byrne-tickets/comedy/2027-02-27-6-30-pm/19087158",
+   "source": "seatgeek",
+   "score": 1
+  },
+  {
    "id": "tm-vv177Z_4GkRvcrBj",
    "date": "2027-02-27",
    "time": "19:00",
@@ -5552,15 +5679,18 @@
    "score": 0
   },
   {
-   "id": "sg-18889432",
+   "id": "tm-1AtZkp8GkdWGveY",
    "date": "2027-03-05",
    "time": "22:00",
-   "title": "Jkyl x Hyde",
+   "title": "Jkyl&Hyde",
    "cat": "music",
-   "venue": "Royale - Boston",
+   "venue": "Royale Boston",
    "city": "Boston, MA",
-   "url": "https://seatgeek.com/jkyl-x-hyde-tickets/boston-massachusetts-royale-boston-2027-03-05-10-pm/concert/18889432",
-   "source": "seatgeek",
+   "url": "https://www.ticketweb.com/event/jkylhyde-royale-boston-tickets/15120623?REFERRAL_ID=tmfeed",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18889432"
+   ],
    "score": 0
   },
   {
@@ -5755,6 +5885,18 @@
    ],
    "score": 2,
    "why": "big"
+  },
+  {
+   "id": "tm-vv177Z_bGkR3LzW0",
+   "date": "2027-03-07",
+   "time": "18:30",
+   "title": "Kami Kehoe: Love Is A Weapon Tour 2027",
+   "cat": "music",
+   "venue": "Brighton Music Hall presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/kami-kehoe-love-is-a-weapon-boston-massachusetts-03-07-2027/event/0100658BD27F8F64",
+   "source": "ticketmaster",
+   "score": 0
   },
   {
    "id": "tm-vv1AvZkf-GkeUK-AZ",
@@ -6157,6 +6299,30 @@
    "score": 0
   },
   {
+   "id": "tm-vv1k7Z_b0dG7mZNK",
+   "date": "2027-03-12",
+   "time": "18:29",
+   "title": "Dark Star Orchestra",
+   "cat": "music",
+   "venue": "State Theatre",
+   "city": "Portland, ME",
+   "url": "https://www.ticketmaster.com/dark-star-orchestra-portland-maine-03-12-2027/event/0100658903B808D3",
+   "source": "ticketmaster",
+   "drive_hours": 2.25,
+   "act": "Dark Star Orchestra",
+   "aka": [
+    "tm-vv1avZkpavp88Ze55",
+    "sg-19084192",
+    "sg-19084189"
+   ],
+   "times": [
+    "18:29",
+    "19:30"
+   ],
+   "score": 3,
+   "why": "love"
+  },
+  {
    "id": "tm-vv1AvZkfSGkdTtSc_",
    "date": "2027-03-12",
    "time": "19:00",
@@ -6218,24 +6384,6 @@
    "url": "https://www.espn.com/nba/game/_/gameId/401910713/thunder-celtics",
    "source": "espn",
    "score": 1
-  },
-  {
-   "id": "tm-vv1k7Z_b0dG7mZNK",
-   "date": "2027-03-12",
-   "time": "19:30",
-   "title": "Dark Star Orchestra",
-   "cat": "music",
-   "venue": "State Theatre",
-   "city": "Portland, ME",
-   "url": "https://www.ticketmaster.com/dark-star-orchestra-portland-maine-03-12-2027/event/0100658903B808D3",
-   "source": "ticketmaster",
-   "drive_hours": 2.25,
-   "act": "Dark Star Orchestra",
-   "aka": [
-    "tm-vv1avZkpavp88Ze55"
-   ],
-   "score": 3,
-   "why": "love"
   },
   {
    "id": "tm-vv177Z_bGkBDEQjn",
@@ -6386,6 +6534,9 @@
    "source": "ticketmaster",
    "drive_hours": 2.25,
    "act": "Dark Star Orchestra",
+   "aka": [
+    "sg-19084188"
+   ],
    "score": 3,
    "why": "love"
   },
@@ -7384,6 +7535,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/jigitz-x-oskar-med-k-boston-massachusetts-03-26-2027/event/0100658D16EAB492",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19089423"
+   ],
    "score": 0
   },
   {
@@ -7904,15 +8058,18 @@
    "score": 0
   },
   {
-   "id": "sg-18689170",
+   "id": "tm-1AtZkp8GkdWGvd6",
    "date": "2027-04-03",
    "time": "22:00",
    "title": "Cyclops",
    "cat": "music",
-   "venue": "Royale - Boston",
+   "venue": "Royale Boston",
    "city": "Boston, MA",
-   "url": "https://seatgeek.com/cyclops-tickets/boston-massachusetts-royale-boston-2027-04-03-10-pm/concert/18689170",
-   "source": "seatgeek",
+   "url": "https://www.ticketweb.com/event/cyclops-royale-boston-tickets/15120633?REFERRAL_ID=tmfeed",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18689170"
+   ],
    "score": 0
   },
   {
@@ -8156,6 +8313,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/dara-o-briain-recreation-boston-massachusetts-04-07-2027/event/0100658AB90F3468",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19084392"
+   ],
    "score": 1
   },
   {
@@ -8271,6 +8431,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/yasuharu-takanashi-far-east-groove-gate-boston-massachusetts-04-08-2027/event/0100658A8EAB7D32",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19084544"
+   ],
    "score": 0
   },
   {
@@ -9201,6 +9364,18 @@
    "score": 0
   },
   {
+   "id": "sg-19087694",
+   "date": "2027-04-19",
+   "time": "20:00",
+   "title": "Gwenifer Raymond",
+   "cat": "music",
+   "venue": "The Sinclair - Cambridge",
+   "city": "Cambridge, MA",
+   "url": "https://seatgeek.com/gwenifer-raymond-tickets/cambridge-massachusetts-the-sinclair-cambridge-2027-04-19-8-pm/concert/19087694",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-vv1A8vPbyGA2OURp",
    "date": "2027-04-20",
    "time": "19:00",
@@ -9529,6 +9704,10 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/pink-talking-fish-steely-dead-present-boston-massachusetts-04-24-2027/event/0100658BBDC84B9C",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19084391",
+    "sg-19084391"
+   ],
    "score": 0
   },
   {
@@ -10288,6 +10467,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/the-green-titles-tour-2027-18-boston-massachusetts-05-06-2027/event/0100658ABDBD47CA",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19084563"
+   ],
    "score": 0
   },
   {
@@ -10525,6 +10707,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/all-them-witches-18-boston-massachusetts-05-12-2027/event/0100658AC8AD6A7E",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19084562"
+   ],
    "score": 0
   },
   {
@@ -10606,6 +10791,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/korpiklaani-18-boston-massachusetts-05-14-2027/event/0100658ED96CE23E",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19084742"
+   ],
    "score": 0
   },
   {
@@ -11399,7 +11587,7 @@
   "picks": 1,
   "venues": 1,
   "espn": 54,
-  "ticketmaster": 518,
-  "seatgeek": 190
+  "ticketmaster": 524,
+  "seatgeek": 195
  }
 }
