@@ -1,5 +1,5 @@
 {
- "built": "2026-12-15",
+ "built": "2026-12-16",
  "sports": {
   "mlb": {
    "registry": 12371,
@@ -190,7 +190,7 @@
    "fixed": 1
   },
   "nfl": {
-   "registry": 7389,
+   "registry": 7390,
    "shown": 1124,
    "found": 1038,
    "missing": [
