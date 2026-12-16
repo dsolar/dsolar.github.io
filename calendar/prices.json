@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T23:26:41Z",
+ "updated": "2026-12-16T11:48:17Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -10,16 +10,6 @@
    "title": "Mark Normand",
    "date": "2026-12-19",
    "venue": "Great Cedar Showroom at Foxwoods",
-   "low": null,
-   "src": null
-  },
-  "sg-18349689": {
-   "sg": 18349689,
-   "history": [],
-   "url": "https://seatgeek.com/weird-phishes-tickets/cambridge-massachusetts-the-sinclair-cambridge-2026-12-18-8-pm/concert/18349689",
-   "title": "Weird Phishes",
-   "date": "2026-12-18",
-   "venue": "The Sinclair - Cambridge",
    "low": null,
    "src": null
   },
@@ -346,6 +336,10 @@
     [
      "2026-12-15",
      56
+    ],
+    [
+     "2026-12-16",
+     56
     ]
    ],
    "sg": null,
@@ -610,6 +604,10 @@
     [
      "2026-12-15",
      22
+    ],
+    [
+     "2026-12-16",
+     22
     ]
    ],
    "sg": null,
@@ -780,6 +778,10 @@
     [
      "2026-12-15",
      44
+    ],
+    [
+     "2026-12-16",
+     44
     ]
    ],
    "sg": null,
@@ -920,6 +922,10 @@
     [
      "2026-12-15",
      44
+    ],
+    [
+     "2026-12-16",
+     44
     ]
    ],
    "sg": null,
@@ -1008,16 +1014,6 @@
    "date": "2027-03-14",
    "venue": "MGM Music Hall at Fenway",
    "url": "https://www.ticketmaster.com/dropkick-murphys-boston-massachusetts-03-14-2027/event/01006537BF0F93CE",
-   "src": null,
-   "low": null
-  },
-  "sg-18796829": {
-   "history": [],
-   "sg": 18796829,
-   "title": "moe.",
-   "date": "2026-12-15",
-   "venue": "Infinity Hall",
-   "url": "https://seatgeek.com/moe-tickets/norfolk-connecticut-infinity-hall-2026-12-15-8-pm/concert/18796829",
    "src": null,
    "low": null
   },
@@ -1126,6 +1122,10 @@
     [
      "2026-12-15",
      34
+    ],
+    [
+     "2026-12-16",
+     34
     ]
    ],
    "sg": null,
@@ -1197,16 +1197,6 @@
    "src": null,
    "low": null
   },
-  "espn-401892931": {
-   "history": [],
-   "sg": 18378528,
-   "title": "Bruins vs Panthers",
-   "date": "2026-12-15",
-   "venue": "TD Garden",
-   "url": "https://www.espn.com/nhl/game/_/gameId/401892931/panthers-bruins",
-   "src": null,
-   "low": null
-  },
   "tm-rZ7HnEZ1A4vg-d": {
    "history": [
     [
@@ -1267,6 +1257,10 @@
     ],
     [
      "2026-12-15",
+     28
+    ],
+    [
+     "2026-12-16",
      28
     ]
    ],
@@ -1339,6 +1333,10 @@
     ],
     [
      "2026-12-15",
+     43
+    ],
+    [
+     "2026-12-16",
      43
     ]
    ],
@@ -1466,6 +1464,10 @@
     [
      "2026-12-15",
      44
+    ],
+    [
+     "2026-12-16",
+     44
     ]
    ],
    "sg": null,
@@ -1521,6 +1523,10 @@
     ],
     [
      "2026-12-15",
+     44
+    ],
+    [
+     "2026-12-16",
      44
     ]
    ],
@@ -1662,6 +1668,26 @@
    "url": "https://seatgeek.com/guster-tickets/stowe-vermont-spruce-peak-performing-arts-center-2027-01-20-5-pm/concert/19048495",
    "src": null,
    "low": null
+  },
+  "espn-401893032": {
+   "history": [],
+   "sg": 18378535,
+   "title": "Bruins vs Oilers",
+   "date": "2026-12-30",
+   "venue": "TD Garden",
+   "url": "https://www.espn.com/nhl/game/_/gameId/401893032/oilers-bruins",
+   "src": null,
+   "low": null
+  },
+  "tm-Z7r9jZ1A7JZ1d": {
+   "history": [],
+   "sg": 18349689,
+   "title": "Weird Phishes (18 and Over)",
+   "date": "2026-12-18",
+   "venue": "The Sinclair Music Hall",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7JZ1d",
+   "src": null,
+   "low": null
   }
  },
  "misses": {
@@ -1682,7 +1708,9 @@
   "tm-rZ7HnEZ1A4vg-d": "2026-12-14",
   "tm-rZ7HnEZ1A4eZvd": "2026-12-14",
   "tm-rZ7HnEZ1Af89G0": "2026-12-14",
-  "tm-rZ7HnEZ1A4e3AK": "2026-12-14"
+  "tm-rZ7HnEZ1A4e3AK": "2026-12-14",
+  "tm-vv1k7Z_b0dG7mZNK": "2026-12-16",
+  "tm-vv1k7Z_b0dG7mOND": "2026-12-16"
  },
  "drops": []
 }
