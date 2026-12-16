@@ -68,7 +68,9 @@ test('a keeper league: protections hold, nobody loses more than the limit, and t
   const pool = Z.expansionPool(k.L, k.ctx);
   const target = pool.find((x) => x.from === 1);
   assert.equal(Z.expansionList(k.L, 0, [target.pid]).ok, true);
-  const r = Z.expansionRun(k.L, k.ctx, 9, k.end);
+  // seed 1 draws the first new team to pick first, so its list's man can't go to the other new team on pick 1 (seed 9
+  // put the other team first, and it failed whenever team 1's best player was also the top of the whole pool)
+  const r = Z.expansionRun(k.L, k.ctx, 1, k.end);
   assert.equal(r.ok, true);
   assert.equal(r.picks.length, 6);
   assert.ok(r.picks.some((x) => x.pid === target.pid && x.team === 0 && x.list), 'the ranked list got its man');
