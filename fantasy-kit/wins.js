@@ -211,7 +211,7 @@
       const btn = (x, k) => { const tk = x[k]; return tk ? `<span class="wp-side took${tk.user === mine ? " me" : ""}" title="${esc(nameOf(b, tk.user))} has the ${k === "o" ? "over" : "under"}">${k === "o" ? "O" : "U"} <small>${esc(nameOf(b, tk.user))}</small></span>` : `<button type="button" class="wp-side" data-pick="${esc(x.team)}" data-side="${k}"${can ? "" : " disabled"}>${k === "o" ? "Over" : "Under"}</button>`; };
       return `<div class="card"><div class="mod-h"><h2>Pick a team and a side</h2><span class="ps">${left} of ${sd.length * 2} sides left, highest line first</span></div><div class="wp-grid ou">${sd.map((x) => `<div class="wp-ou${x.o && x.u ? " gone" : ""}" title="${esc(W.teamFull(p.sport, x.team))}">${logo(p.sport, x.team, 28)}<span class="wp-ou-t"><b>${esc(W.teamName(p.sport, x.team))}</b><small>${rec(x)} &middot; line <b>${x.line}</b></small></span><span class="wp-ou-b">${btn(x, "o")}${btn(x, "u")}</span></div>`).join("")}</div></div>`; };
     const short = (id) => { const pl = W.player(id); return pl && pl.n ? `${pl.n.trim()[0]}. ${pl.s || pl.n}` : W.teamFull(p.sport, id); };
-    const tour = st.tour || "", sub = (t) => { const pl = W.player(t.team) || {}; return `${pl.t === "W" ? "Women" : "Men"}${pl.rk ? ` &middot; #${pl.rk}` : ""}${t.w || t.l ? ` &middot; ${rec(t)}${t.l ? ", out" : ""}` : ""}`; };
+    const tour = st.tour || "", sub = (t) => { const pl = W.player(t.team) || {}; return `${pl.t === "W" ? "Women" : "Men"}${pl.rk ? ` &middot; #${pl.rk}` : ""}${pl.x ? " &middot; not in the draw" : t.w || t.l ? ` &middot; ${rec(t)}${t.l ? ", out" : ""}` : ""}`; };
     const players = () => { const list = av.filter((t) => !tour || (W.player(t.team) || {}).t === tour);
       return `<div class="card"><div class="mod-h"><h2>Players left</h2><span class="ps">${av.length} of ${d.teams.length}, still in first, then by ranking</span></div>
         <div class="bd wp-find"><div class="seg sm" role="group" aria-label="Draw">${[["", "All"], ["M", "Men"], ["W", "Women"]].map(([k, n]) => `<button type="button" data-tour="${k}" aria-pressed="${tour === k}">${n}</button>`).join("")}</div>
@@ -250,7 +250,7 @@
     const M = mm(p.sport);
     const body = rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="c num">${r.rank}</td><td class="nm"><b>${esc(r.name)}</b></td>${M ? `<td class="r num"><b>${r.pts}</b></td><td class="r num ps">${r.w}</td><td class="r num ps">${r.teams.length - r.l}</td>` : `<td class="r num"><b>${r.w}</b></td><td class="r num ps">${r.l}</td>`}
       <td class="wp-tms">${r.teams.map((t) => M ? `<span class="wp-chip${t.l ? " out" : ""}" title="${esc(W.teamFull(p.sport, t.team))}: ${t.w} ${t.w === 1 ? "win" : "wins"}, ${t.pts} pts${t.l ? ", out" : ""}, pick ${t.n}">${logo(p.sport, t.team, 18)}<i>${esc(lab(p.sport, t.team))}</i><b>${t.pts}</b></span>`
-        : `<span class="wp-chip" title="${esc(W.teamFull(p.sport, t.team))}: ${t.w}-${t.l} since the draft, pick ${t.n}">${logo(p.sport, t.team, 18)}<i>${esc(lab(p.sport, t.team))}</i><b>${t.w}</b><small>-${t.l}</small></span>`).join("")}</td></tr>`).join("");
+        : `<span class="wp-chip${(W.player(t.team) || {}).x ? " out" : ""}" title="${esc(W.teamFull(p.sport, t.team))}: ${(W.player(t.team) || {}).x ? "not in the draw" : `${t.w}-${t.l} since the draft`}, pick ${t.n}">${logo(p.sport, t.team, 18)}<i>${esc(lab(p.sport, t.team))}</i><b>${t.w}</b><small>-${t.l}</small></span>`).join("")}</td></tr>`).join("");
     const lead = rows[0] && (M ? rows[0].pts : rows[0].w) > 0 ? rows.filter((r) => r.rank === 1).map((r) => r.name) : [];
     const note = !R.by ? `<div class="pl-note">The standings didn't load, so wins aren't showing. Refresh in a minute.</div>` : "";
     return `${note}<div class="card"><div class="table-wrap"><table class="t pl-st wp-st"><thead><tr><th class="c">#</th><th>Entry</th>${M ? `<th class="r" title="Points: 1, 2, 4, 8, 16, 32 a win by round">Pts</th><th class="r" title="Wins">W</th><th class="r" title="Teams still alive">Alive</th><th>Teams, by points</th>` : `<th class="r" title="Combined wins since the draft">W</th><th class="r" title="Combined losses since the draft">L</th><th>${tn(p.sport) ? "Players" : "Teams"}, by wins since the draft</th>`}</tr></thead><tbody>${body}</tbody></table></div></div>
@@ -332,7 +332,7 @@
       const ou = b.pool.mode === "ou", pj = ou ? st.proj && st.proj[b.pool.sport] : null, lines = ou ? W.lines(pj && pj.by) : null;
       if (ou && !lines) { st.msg = "The win projections didn't load. Refresh and try again."; return render(); }
       if (!confirm(`Start the draft? The order is shuffled, ${ou ? "the lines are set, " : ""}and nobody else can join after this.`)) return;
-      return call("wn_start", Object.assign({ p_pool: st.code, p_teams: Object.keys(W.TEAMS[b.pool.sport]), p_base: R.by, p_season: String(R.season || "") }, ou ? { p_lines: lines } : null), () => { st.tab = "draft"; st.invite = false; });
+      return call("wn_start", Object.assign({ p_pool: st.code, p_teams: W.draftable(b.pool.sport), p_base: R.by, p_season: String(R.season || "") }, ou ? { p_lines: lines } : null), () => { st.tab = "draft"; st.invite = false; });
     }
     if (d.pick) {
       const c = W.onClock(b); if (!c) return;

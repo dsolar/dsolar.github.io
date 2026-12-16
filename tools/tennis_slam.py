@@ -131,6 +131,13 @@ def build(slam, ranks, event):
             if (r.get("rk") or 999) <= 128:
                 players[pid] = {"n": r["n"], "s": r.get("s") or short(r["n"]), "t": pid[0].upper(), "rk": r["rk"], "c": r.get("c")}
                 records[pid] = {"w": 0, "l": 0}
+    else:
+        # once the draw is out, the top 128 who aren't in it stay in the file flagged x (out of the draw): a pool that
+        # drafted before the draw still shows their names, and nobody can draft them now
+        for pid, r in ranks.items():
+            if pid not in players and (r.get("rk") or 999) <= 128:
+                players[pid] = {"n": r["n"], "s": r.get("s") or short(r["n"]), "t": pid[0].upper(), "rk": r["rk"], "c": r.get("c"), "x": 1}
+                records[pid] = {"w": 0, "l": 0}
     return players, records, draw, done
 
 

@@ -100,6 +100,8 @@
     return data.slam;
   }
   var player = function (id) { return PLAYERS[id] || null; };
+  // the players a new tennis draft can pick: everyone in the file but the ranked players who missed the draw (x)
+  var draftable = function (sport) { return Object.keys(TEAMS[sport] || {}).filter(function (id) { return sport !== "tennis" || !(PLAYERS[id] && PLAYERS[id].x); }); };
   var unit = function (sport, n) { return (sport === "tennis" ? "player" : "team") + (n === 1 ? "" : "s"); };
   // the hubs' codes that ESPN spells another way, for its logo server
   var ESPN = { nba: { BRK: "bkn", CHO: "cha", PHO: "phx", GSW: "gs", NOP: "no", NYK: "ny", SAS: "sa", UTA: "utah", WAS: "wsh" }, nfl: { WAS: "wsh" } };
@@ -209,7 +211,7 @@
     }
     if (board.pool.sport === "tennis") {
       // still in first (no loss yet), then most wins, then the best ranked
-      return d.teams.filter(function (t) { return !taken[t]; }).map(function (t) { var r = (recs && recs[t]) || (d.base && d.base[t]) || { w: 0, l: 0 }, pl = PLAYERS[t] || {}; return { team: t, w: r.w, l: r.l, pct: pct(r), rk: pl.rk || null, tour: pl.t || "" }; })
+      return d.teams.filter(function (t) { return !taken[t] && !(PLAYERS[t] && PLAYERS[t].x); }).map(function (t) { var r = (recs && recs[t]) || (d.base && d.base[t]) || { w: 0, l: 0 }, pl = PLAYERS[t] || {}; return { team: t, w: r.w, l: r.l, pct: pct(r), rk: pl.rk || null, tour: pl.t || "" }; })
         .sort(function (a, b) { return (a.l > 0) - (b.l > 0) || b.w - a.w || (a.rk || 999) - (b.rk || 999) || (a.team < b.team ? -1 : 1); });
     }
     return d.teams.filter(function (t) { return !taken[t]; }).map(function (t) { var r = (recs && recs[t]) || (d.base && d.base[t]) || { w: 0, l: 0 }; return { team: t, w: r.w, l: r.l, pct: pct(r) }; })
@@ -286,7 +288,7 @@
     });
     return n ? Object.assign({}, data, { games: games, live: n }) : data;
   }
-  var api = { TEAMS: TEAMS, SPORTS: SPORTS, MM_PTS: MM_PTS, useSlam: useSlam, useField: useField, lot: lot, player: player, unit: unit, logo: logo, teamName: teamName, teamFull: teamFull, records: records, nflLive: nflLive, turn: turn, total: total, onClock: onClock,
+  var api = { TEAMS: TEAMS, SPORTS: SPORTS, MM_PTS: MM_PTS, useSlam: useSlam, useField: useField, lot: lot, player: player, draftable: draftable, unit: unit, logo: logo, teamName: teamName, teamFull: teamFull, records: records, nflLive: nflLive, turn: turn, total: total, onClock: onClock,
     maxPer: maxPer, since: since, table: table, available: available, status: status,
     isOu: isOu, projections: projections, lines: lines, final: final, margin: margin, tableOu: tableOu, sides: sides };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

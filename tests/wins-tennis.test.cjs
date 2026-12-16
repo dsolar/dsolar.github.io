@@ -118,3 +118,16 @@ test("the database change keeps NBA and NFL pools as they were and adds tennis",
   assert.match(sql, /p\.sport = 'tennis' and t !~ '\^\[mw\]\[0-9\]\{1,9\}\$'/);
   assert.match(sql, /A tennis pool is most wins only\./);
 });
+
+test("after the draw, ranked players who missed it keep their names but can't be drafted", () => {
+  const data = JSON.parse(JSON.stringify(USO));
+  data.players.m999999 = { n: "Missed Draw", s: "Draw", t: "M", rk: 3, c: null, x: 1 };
+  data.records.m999999 = { w: 0, l: 0 };
+  W.useSlam(data);
+  assert.ok(!W.draftable("tennis").includes("m999999"));
+  assert.equal(W.draftable("tennis").length, Object.keys(USO.players).length);
+  assert.equal(W.teamFull("tennis", "m999999"), "Missed Draw");
+  const ids = Object.keys(data.players);
+  const board = { pool: { sport: "tennis", per: 2, draft: { order: ["a", "b"], teams: ids, base: {} } }, members: [{ id: "a", name: "Ann" }, { id: "b", name: "Bob" }], picks: [] };
+  assert.ok(!W.available(board, W.records("tennis", data)).some((t) => t.team === "m999999"));
+});
