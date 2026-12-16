@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T07:57:26Z",
+ "updated": "2026-12-16T04:52:19Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -23,9 +23,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/senses-fail-presents-still-searching-boston-massachusetts-12-15-2026/event/010064C8C037A04E",
    "source": "ticketmaster",
-   "aka": [
-    "sg-18327097"
-   ],
    "score": 0
   },
   {
@@ -36,24 +33,9 @@
    "cat": "sports",
    "venue": "TD Garden",
    "city": "Boston, MA",
-   "url": "https://www.espn.com/nhl/game/_/gameId/401892931/panthers-bruins",
+   "url": "https://www.espn.com/nhl/game/_/gameId/401892931",
    "source": "espn",
    "score": 1
-  },
-  {
-   "id": "sg-18796829",
-   "date": "2026-12-15",
-   "time": "20:00",
-   "title": "moe.",
-   "cat": "music",
-   "venue": "Infinity Hall",
-   "city": "Norfolk, CT",
-   "url": "https://seatgeek.com/moe-tickets/norfolk-connecticut-infinity-hall-2026-12-15-8-pm/concert/18796829",
-   "source": "seatgeek",
-   "drive_hours": 2.5,
-   "act": "moe.",
-   "score": 3,
-   "why": "love"
   },
   {
    "id": "espn-401910117",
@@ -263,17 +245,18 @@
    "score": 0
   },
   {
-   "id": "sg-18349689",
+   "id": "tm-Z7r9jZ1A7JZ1d",
    "date": "2026-12-18",
    "time": "20:00",
-   "title": "Weird Phishes",
+   "title": "Weird Phishes (18 and Over)",
    "cat": "music",
-   "venue": "The Sinclair - Cambridge",
+   "venue": "The Sinclair Music Hall",
    "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/weird-phishes-tickets/cambridge-massachusetts-the-sinclair-cambridge-2026-12-18-8-pm/concert/18349689",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7JZ1d",
+   "source": "ticketmaster",
    "act": "Weird Phishes",
    "aka": [
+    "sg-18349689",
     "sg-18349689",
     "2026-12-18-weird-phishes-the-sinclair"
    ],
@@ -778,7 +761,7 @@
    "id": "sg-18825230",
    "date": "2026-12-27",
    "time": "19:00",
-   "title": "The Grateful Ball",
+   "title": "The Grateful Ball - Zach Nugent's Dead Set",
    "cat": "music",
    "venue": "The Cabot",
    "city": "Beverly, MA",
@@ -2041,6 +2024,18 @@
    "score": 1
   },
   {
+   "id": "tm-vv177Z_bGkD8Tqku",
+   "date": "2027-01-16",
+   "time": "21:30",
+   "title": "Yo Quiero Bailar Fest ( 21+ )",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/yo-quiero-bailar-fest-21-boston-massachusetts-01-16-2027/event/0100658ED0FDD18D",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZkpeGkdZ6QW0",
    "date": "2027-01-17",
    "time": "14:00",
@@ -2434,6 +2429,18 @@
    "url": "https://www.espn.com/nba/game/_/gameId/401910402/hornets-celtics",
    "source": "espn",
    "score": 1
+  },
+  {
+   "id": "tm-vv177Z_bGkRumFen",
+   "date": "2027-01-23",
+   "time": "20:00",
+   "title": "Emo Night Brooklyn (18+)",
+   "cat": "music",
+   "venue": "Brighton Music Hall presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/emo-night-brooklyn-18-boston-massachusetts-01-23-2027/event/0100658BCDB880AA",
+   "source": "ticketmaster",
+   "score": 0
   },
   {
    "id": "tm-vv177Z_pGkcoroIO",
@@ -3256,6 +3263,18 @@
    "score": 0
   },
   {
+   "id": "tm-Z7r9jZ1AAkAG9",
+   "date": "2027-02-05",
+   "time": "16:30",
+   "title": "Something In The Way Festival 2027",
+   "cat": "music",
+   "venue": "Roadrunner-Boston",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAkAG9",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZk4eGkdmSNz4",
    "date": "2027-02-05",
    "time": "19:00",
@@ -3362,15 +3381,18 @@
    "score": 0
   },
   {
-   "id": "sg-18830711",
+   "id": "tm-Z7r9jZ1AAkAuO",
    "date": "2027-02-06",
    "time": "13:30",
-   "title": "Something In The Way Fest (Saturday Pass)",
+   "title": "Something In The Way Festival w/ Meat Puppets",
    "cat": "music",
-   "venue": "Roadrunner - Boston",
+   "venue": "Roadrunner-Boston",
    "city": "Boston, MA",
-   "url": "https://seatgeek.com/something-in-the-way-music-festival-tickets/boston-massachusetts-roadrunner-boston-2027-02-06-1-30-pm/music-festival/18830711",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAkAuO",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18830711"
+   ],
    "score": 0
   },
   {
@@ -3914,7 +3936,7 @@
    "id": "sg-19077974",
    "date": "2027-02-12",
    "time": "19:00",
-   "title": "Love's a Joke",
+   "title": "Loves a Joke",
    "cat": "comedy",
    "venue": "Laugh Boston",
    "city": "Boston, MA",
@@ -4164,7 +4186,7 @@
    "id": "sg-19077977",
    "date": "2027-02-13",
    "time": "18:30",
-   "title": "Love's a Joke",
+   "title": "Loves a Joke",
    "cat": "comedy",
    "venue": "Laugh Boston",
    "city": "Boston, MA",
@@ -5408,6 +5430,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/tracy-morgan-boston-massachusetts-03-04-2027/event/0100658A9D19B733",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19080671"
+   ],
    "score": 1
   },
   {
@@ -6219,6 +6244,24 @@
    "score": 1
   },
   {
+   "id": "tm-vv1k7Z_b0dG7mZNK",
+   "date": "2027-03-12",
+   "time": "19:30",
+   "title": "Dark Star Orchestra",
+   "cat": "music",
+   "venue": "State Theatre",
+   "city": "Portland, ME",
+   "url": "https://www.ticketmaster.com/dark-star-orchestra-portland-maine-03-12-2027/event/0100658903B808D3",
+   "source": "ticketmaster",
+   "drive_hours": 2.25,
+   "act": "Dark Star Orchestra",
+   "aka": [
+    "tm-vv1avZkpavp88Ze55"
+   ],
+   "score": 3,
+   "why": "love"
+  },
+  {
    "id": "tm-vv177Z_bGkBDEQjn",
    "date": "2027-03-12",
    "time": "19:30",
@@ -6228,6 +6271,9 @@
    "city": "Somerville, MA",
    "url": "https://www.ticketmaster.com/mike-rice-somerville-massachusetts-03-12-2027/event/0100658EBB9DA72A",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19082348"
+   ],
    "score": 0
   },
   {
@@ -6351,6 +6397,21 @@
     "sg-18687263"
    ],
    "score": 0
+  },
+  {
+   "id": "tm-vv1k7Z_b0dG7mOND",
+   "date": "2027-03-13",
+   "time": "19:30",
+   "title": "Dark Star Orchestra",
+   "cat": "music",
+   "venue": "State Theatre",
+   "city": "Portland, ME",
+   "url": "https://www.ticketmaster.com/dark-star-orchestra-portland-maine-03-13-2027/event/0100658903BA08FB",
+   "source": "ticketmaster",
+   "drive_hours": 2.25,
+   "act": "Dark Star Orchestra",
+   "score": 3,
+   "why": "love"
   },
   {
    "id": "tm-Z7r9jZ1AA7E4N",
@@ -7338,6 +7399,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv177Z_bGkVpBl33",
+   "date": "2027-03-26",
+   "time": "20:00",
+   "title": "jigitz x oskar med k",
+   "cat": "music",
+   "venue": "MGM Music Hall at Fenway",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/jigitz-x-oskar-med-k-boston-massachusetts-03-26-2027/event/0100658D16EAB492",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "tm-vvG17Z_CxQDi4_",
    "date": "2027-03-27",
    "time": "19:00",
@@ -8008,6 +8081,21 @@
    "score": 0
   },
   {
+   "id": "tm-vv177Z_bGkle-gr4",
+   "date": "2027-04-05",
+   "time": "19:00",
+   "title": "Spencer Sutherland: Lé Lovesick Tour",
+   "cat": "music",
+   "venue": "Paradise Rock Club presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/spencer-sutherland-le-lovesick-tour-boston-massachusetts-04-05-2027/event/0100658AC2875795",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-19083479"
+   ],
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZk4PGkd6NZgE",
    "date": "2027-04-05",
    "time": "20:00",
@@ -8081,6 +8169,18 @@
     "sg-18612664"
    ],
    "score": 0
+  },
+  {
+   "id": "tm-vv177Z_bGknydSoI",
+   "date": "2027-04-07",
+   "time": "19:30",
+   "title": "Dara Ó Briain: Re:Creation",
+   "cat": "comedy",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/dara-o-briain-recreation-boston-massachusetts-04-07-2027/event/0100658AB90F3468",
+   "source": "ticketmaster",
+   "score": 1
   },
   {
    "id": "tm-vv177ZbVGkMc0qfX",
@@ -9444,6 +9544,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv177Z_bGkmWw7mj",
+   "date": "2027-04-24",
+   "time": "20:00",
+   "title": "Pink Talking Fish & Steely Dead Present: ANIMALS IN AJA",
+   "cat": "music",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/pink-talking-fish-steely-dead-present-boston-massachusetts-04-24-2027/event/0100658BBDC84B9C",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "tm-Z7r9jZ1AAA67F",
    "date": "2027-04-24",
    "time": "20:00",
@@ -9703,6 +9815,21 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZkp7GkdNlVae",
+   "date": "2027-04-29",
+   "time": "19:30",
+   "title": "Judas Priest: Only The Strong Survive Tour",
+   "cat": "music",
+   "venue": "MGM Music Hall at Fenway",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/judas-priest-only-the-strong-survive-boston-massachusetts-04-29-2027/event/01006584E3AF4242",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-19083242"
+   ],
+   "score": 0
+  },
+  {
    "id": "sg-19044192",
    "date": "2027-04-29",
    "time": "19:30",
@@ -9957,6 +10084,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/crowded-house-the-far-beyond-tour-boston-massachusetts-05-02-2027/event/0100658AC9586D04",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19080792"
+   ],
    "score": 0
   },
   {
@@ -10170,6 +10300,18 @@
    "aka": [
     "sg-18760826"
    ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv177Z_bGknWRfL1",
+   "date": "2027-05-06",
+   "time": "19:00",
+   "title": "The Green - TITLES Tour 2027 (18+)",
+   "cat": "music",
+   "venue": "Paradise Rock Club presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/the-green-titles-tour-2027-18-boston-massachusetts-05-06-2027/event/0100658ABDBD47CA",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -10388,13 +10530,25 @@
   {
    "id": "sg-18827299",
    "date": "2027-05-11",
-   "time": "19:00",
+   "time": "20:00",
    "title": "John Michael Howell",
    "cat": "music",
    "venue": "Royale - Boston",
    "city": "Boston, MA",
-   "url": "https://seatgeek.com/john-michael-howell-tickets/boston-massachusetts-royale-boston-2027-05-11-7-pm/concert/18827299",
+   "url": "https://seatgeek.com/john-michael-howell-tickets/boston-massachusetts-royale-boston-2027-05-11-8-pm/concert/18827299",
    "source": "seatgeek",
+   "score": 0
+  },
+  {
+   "id": "tm-vv177Z_bGklFlptX",
+   "date": "2027-05-12",
+   "time": "19:00",
+   "title": "All Them Witches (18+)",
+   "cat": "music",
+   "venue": "Paradise Rock Club presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/all-them-witches-18-boston-massachusetts-05-12-2027/event/0100658AC8AD6A7E",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -10464,6 +10618,18 @@
    "city": "Cambridge, MA",
    "url": "https://seatgeek.com/macseal-tickets/cambridge-massachusetts-the-sinclair-cambridge-2027-05-13-8-pm/concert/19048425",
    "source": "seatgeek",
+   "score": 0
+  },
+  {
+   "id": "tm-vv177Z_bGkD_hCFX",
+   "date": "2027-05-14",
+   "time": "18:00",
+   "title": "Korpiklaani (18+)",
+   "cat": "music",
+   "venue": "Brighton Music Hall presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/korpiklaani-18-boston-massachusetts-05-14-2027/event/0100658ED96CE23E",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -10730,6 +10896,25 @@
    "score": 1
   },
   {
+   "id": "tm-vv177Z_bGkRub6T1",
+   "date": "2027-05-22",
+   "time": "18:30",
+   "title": "TX2",
+   "cat": "music",
+   "venue": "Paradise Rock Club presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/tx2-boston-massachusetts-05-22-2027/event/0100658BCD607FCA",
+   "source": "ticketmaster",
+   "times": [
+    "18:30",
+    "19:30"
+   ],
+   "aka": [
+    "sg-19083943"
+   ],
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZk4yGkdKBlWV",
    "date": "2027-05-22",
    "time": "19:00",
@@ -10905,6 +11090,21 @@
    ],
    "score": 2,
    "why": "big"
+  },
+  {
+   "id": "tm-vv1a8vPOS0k7kv5",
+   "date": "2027-05-28",
+   "time": "19:00",
+   "title": "Mayday Parade",
+   "cat": "music",
+   "venue": "MGM Music Hall at Fenway",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/mayday-parade-boston-massachusetts-05-28-2027/event/010065833906106A",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-19083693"
+   ],
+   "score": 0
   },
   {
    "id": "tm-vv1A8vPv_GAG5v9d",
@@ -11141,6 +11341,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/matt-friend-boston-massachusetts-06-05-2027/event/0100658D393FE7D3",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19080672"
+   ],
    "score": 1
   }
  ],
@@ -11220,7 +11423,7 @@
   "picks": 1,
   "venues": 1,
   "espn": 55,
-  "ticketmaster": 502,
-  "seatgeek": 193
+  "ticketmaster": 519,
+  "seatgeek": 190
  }
 }
