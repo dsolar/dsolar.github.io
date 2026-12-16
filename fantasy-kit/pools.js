@@ -939,7 +939,7 @@
     if (live.length) cells.push(`<div class="bw-lv-c bw-lv-live"><span class="bw-kick"><i class="bw-dot"></i>Live now</span><ul>${live.map(liveRow).join("")}</ul></div>`);
     if (next) { const k = mine(next); cells.push(`<div class="bw-lv-c"><span class="bw-kick">Next kickoff</span><b class="bw-lv-big">${esc(next.label.replace(/ Presented by .*| Game$/, ""))}</b><small class="ps">${esc(tipTime(next.kickoff))}. ${nm(next.a, next.an)} vs. ${nm(next.b, next.bn)}. ${k.team ? `Your pick: <b>${nm(k.team)}</b>${k.pts ? ` for ${k.pts}` : ""}` : Date.parse(next.kickoff) > now ? "You haven't picked it." : ""}</small></div>`); }
     if (doneToday.length) cells.push(`<div class="bw-lv-c"><span class="bw-kick">Today so far</span><b class="bw-lv-big">${right.length} of ${doneToday.length} right, +${gained}</b><small class="ps">${row ? `${ord(row.place)} of ${B.rows.length} with ${row.points}` : ""}</small></div>`);
-    else if (last) { const k = mine(last); cells.push(`<div class="bw-lv-c"><span class="bw-kick">Last final</span><b class="bw-lv-big">${nm(last.w, last.w === last.a ? last.an : last.bn)} won</b><small class="ps">${esc(last.label.replace(/ Presented by .*| Game$/, ""))}, ${Math.max(last.ap || 0, last.bp || 0)}-${Math.min(last.ap || 0, last.bp || 0)}. ${k.team ? (k.team === last.w ? `You had it: +${k.pts || 0}` : "You missed it.") : ""}</small></div>`); }
+    else if (last) { const k = mine(last); cells.push(`<div class="bw-lv-c"><span class="bw-kick">Last final</span><b class="bw-lv-big">${nm(last.w, last.w === last.a ? last.an : last.bn)} won</b><small class="ps">${esc(last.label.replace(/ Presented by .*| Game$/, ""))}, ${Math.max(last.ap || 0, last.bp || 0)}-${Math.min(last.ap || 0, last.bp || 0)}. ${k.team ? (k.team === last.w ? `You had it: +${k.pts || 0}` : `You had ${nm(k.team, k.team === last.a ? last.an : last.bn)}, so no points.`) : "You didn't pick it."}</small></div>`); }
     return cells.length ? `<div class="card bw-live"><div class="bd">${cells.join("")}</div></div>` : "";
   }
   // one game at a time, in kickoff order: tap a team and the next open game comes up
@@ -987,6 +987,9 @@
     const isOpen = (g) => now < Date.parse(g.kickoff);
     const anyOpen = games.some(isOpen);
     const toPick = games.filter((g) => isOpen(g) && g.a && g.b && !(st.bd[g.id] || {}).team).length, later = games.filter((g) => isOpen(g) && !(g.a && g.b)).length;
+    // games that kicked off before you picked them (you joined late) can't be picked or numbered, so the counts leave
+    // them out; their numbers are the smallest ones, which the auto-numbering never hands out
+    const missed = games.filter((g) => !isOpen(g) && g.a && g.b && !(st.bd[g.id] || {}).team).length;
     // 5: what the line next to Save says
     const toPickAny = games.some((g) => isOpen(g) && g.a && g.b);
     if (!st.bwMode) { let m = null; try { m = localStorage.getItem("pl-bw-mode"); } catch (e) { /* private mode */ } st.bwMode = m || (window.innerWidth < 700 && toPick > 0 ? "step" : "list"); }
@@ -995,9 +998,9 @@
     const tied = row && B.rows.filter((r) => r.place === row.place).length > 1;
     const place = row && (row.right || row.wrong) ? `<span><b>${row.points}</b> points, ${row.right}-${row.wrong}, ${tied ? "tied for " : ""}${ord(row.place)} of ${B.rows.length}</span>` : "";
     const bar = `<div class="card pl-bar pl-bbar"><div class="bd">
-      <div class="bw-bar-top"><div class="pl-bstat"><span><b>${picked}</b> of ${n - games.filter((g) => !(g.a && g.b)).length} picked${games.some((g) => !(g.a && g.b)) ? `<small class="ps"> + ${games.filter((g) => !(g.a && g.b)).length} to come</small>` : ""}</span><span><b>${numbered}</b> of ${n} numbered</span>${place}</div>
+      <div class="bw-bar-top"><div class="pl-bstat"><span><b>${picked}</b> of ${n - later - missed} picked${later ? `<small class="ps"> + ${later} to come</small>` : ""}</span><span><b>${numbered}</b> of ${n - missed} numbered</span>${place}</div>
       ${toPickAny ? `<div class="seg bw-mode" role="tablist" aria-label="How to pick"><button type="button" role="tab" data-bwmode="step" aria-selected="${mode === "step"}">One at a time</button><button type="button" role="tab" data-bwmode="list" aria-selected="${mode === "list"}">Full list</button></div>` : ""}</div>
-      ${toPick ? `<p class="pl-bhint">Tap the team you think wins. Each pick gets a number right away, the biggest going to your surest picks; change any number with its menu.</p>` : ""}
+      ${toPick && !picked ? `<p class="pl-bhint">Tap the team you think wins. Each pick gets a number right away, the biggest going to your surest picks; change any number with its menu.</p>` : ""}
       ${later ? `<p class="pl-bhint">${later} playoff ${later === 1 ? "game fills" : "games fill"} in as teams advance, and the biggest numbers are held for ${later === 1 ? "it" : "them"}. Come back to pick ${later === 1 ? "it" : "them"} then; ${st.remind ? "you'll get an email about 3 hours before each one is due" : `<a href="#" data-bremind>email me before they're due</a>`}.</p>` : ""}
       ${anyOpen ? `<label class="pl-tb">Title game total points<input type="number" inputmode="numeric" min="0" max="200" data-btb value="${esc(st.btb || "")}" placeholder="e.g. 48"${tbLocked ? " disabled" : ""}></label>
       <div class="pl-save">${toPick ? `<button type="button" class="btn sm" data-bfav title="Pick the team the college hub favors in every game you haven't picked">Pick the favorites</button>` : ""}<button type="button" class="btn sm" data-bauto title="Give the biggest numbers to your surest picks">Number by confidence</button><span class="ps pl-savest" data-savestate="${esc(st.saveState || "")}" role="status">${bowlSave.html()}</span></div>` : `<p class="pl-bhint">Every game has kicked off, so picks are locked.${st.btb ? ` Your title game guess: <b>${esc(st.btb)}</b> points.` : ""}</p>`}</div></div>`;

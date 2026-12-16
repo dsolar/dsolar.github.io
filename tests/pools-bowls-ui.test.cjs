@@ -127,7 +127,7 @@ test("a game being played stays at the top of the list, out of the fold; a tap r
     app.querySelector('[data-bteam="g3|A3"]').click(); await pause(30);
     assert.equal(calls, 0, "picking a team is drawn from the board in hand");
     // the playoff game still waiting on its teams is counted apart from the games you can pick now
-    assert.match(app.textContent, /1 of 5 picked \+ 1 to come/);
+    assert.match(app.textContent, /1 of 2 picked \+ 1 to come/);
     assert.deepEqual(errs, []);
   } finally { w.close(); }
 });
