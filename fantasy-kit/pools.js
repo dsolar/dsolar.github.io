@@ -1539,6 +1539,9 @@
     const r1 = (b.games || []).filter((g) => g.round === 1), tbd = r1.length && r1.every((g) => /T05:00:00/.test(new Date(g.kickoff).toISOString()));
     return tbd ? `at the first Wild Card kickoff, ${dayOf(b.lock).replace(/^\w+, /, "")} weekend` : tipTime(b.lock);
   };
+  // on a phone the bracket's Save sits at the very bottom, a long scroll from the picks: with changes to save, a bar
+  // holds the count and the same Save button at the foot of the screen
+  const kfloat = (on, n, of) => (on ? `<div class="pl-kfloat"><span><b>${n}</b> of ${of} picked, not saved</span><button type="button" class="btn go sm" data-ksave>Save bracket</button></div>` : "");
   function brPicks(b) {
     const field = b.field || [], now = Date.now(), locked = b.lock && now >= Date.parse(b.lock);
     if (field.length < 14) return `<div class="card"><div class="bd ps">The playoff field isn't set yet.</div></div>`;
@@ -1547,7 +1550,10 @@
     const br = P.bracket(field, st.kb), seedOf = {}; field.forEach((f) => { seedOf[f.team] = f.seed; });
     const won = {}, lost = {}; (b.games || []).forEach((g) => { if (g.final && g.w) { won[g.round + g.w] = true; lost[g.w === g.a ? g.b : g.a] = true; } });
     const roundOf = (slot) => (slot === "sb" ? 4 : /cf$/.test(slot) ? 3 : /dv/.test(slot) ? 2 : 1);
-    const dirty = JSON.stringify(P.bracketPicks(field, st.kb)) !== JSON.stringify(P.bracketPicks(field, mine)) || String(st.ktb || "") !== String(myTb(b) || "");
+    // picks saved on last week's seeds that no longer fit (a team moved seeds or fell out of the field) drop out of the
+    // bracket; say so, and keep Save on so the fixed bracket goes back to the server
+    const stale = Object.keys(mine).length - Object.keys(P.bracketPicks(field, mine)).length;
+    const dirty = stale > 0 || JSON.stringify(P.bracketPicks(field, st.kb)) !== JSON.stringify(P.bracketPicks(field, mine)) || String(st.ktb || "") !== String(myTb(b) || "");
     const total = Object.keys(P.bracketPicks(field, st.kb)).length;
     const team = (g, t) => {
       if (!t) return `<span class="pl-kt tbd">TBD</span>`;
@@ -1560,8 +1566,9 @@
     const sb = `<div class="card pl-ksb"><div class="mod-h"><h2>Super Bowl</h2></div><div class="bd">${game(br.sb)}
       <label class="pl-tb">Super Bowl total points<input type="number" inputmode="numeric" min="0" max="200" data-ktb value="${esc(st.ktb || "")}" placeholder="e.g. 47"${locked ? " disabled" : ""}></label>
       ${locked ? "" : `<div class="pl-save"><span class="ps">${total} of 13 picked. ${dirty ? "Not saved yet." : "Saved."} Locks ${lockText(b)}.</span><button type="button" class="btn go" data-ksave${dirty ? "" : " disabled"}>Save bracket</button></div>`}</div></div>`;
-    const note = !locked ? `<div class="pl-note"><b>${(b.games || []).some((g) => g.round === 1 && g.a) ? "The field is set." : "Practice bracket."}</b> ${(b.games || []).some((g) => g.round === 1 && g.a) ? "Pick away before the first Wild Card kickoff." : "These are the seeds if the season ended today. They update with the standings until week 18 is over, so check your bracket again before it locks."}</div>` : "";
-    return note + `<div class="pl-kwrap">${conf("AFC")}${conf("NFC")}</div>` + sb;
+    const moved = !locked && stale > 0 ? `<div class="pl-note pl-warn"><b>The seeds moved.</b> ${stale} of your picks ${stale === 1 ? "no longer fits" : "no longer fit"} the bracket and came off. Fill ${stale === 1 ? "that spot" : "those spots"} in and save again.</div>` : "";
+    const note = moved + (!locked ? `<div class="pl-note"><b>${(b.games || []).some((g) => g.round === 1 && g.a) ? "The field is set." : "Practice bracket."}</b> ${(b.games || []).some((g) => g.round === 1 && g.a) ? "Pick away before the first Wild Card kickoff." : "These are the seeds if the season ended today. They update with the standings until week 18 is over, so check your bracket again before it locks."}</div>` : "");
+    return note + `<div class="pl-kwrap">${conf("AFC")}${conf("NFC")}</div>` + sb + kfloat(!locked && dirty, total, 13);
   }
   function brTable(b) {
     const R = P.nflpo(b, Date.now()), locked = b.lock && Date.now() >= Date.parse(b.lock);
@@ -1597,7 +1604,7 @@
       <label class="pl-tb">Title game total points<input type="number" inputmode="numeric" min="0" max="200" data-ktb value="${esc(st.ktb || "")}" placeholder="e.g. 52"${locked ? " disabled" : ""}></label>
       ${locked ? "" : `<div class="pl-save"><span class="ps">${total} of 11 picked. ${dirty ? "Not saved yet." : "Saved."} ${b.lock ? `Locks ${lockText(b)}.` : `Locks at the first kickoff, ${shortDate(CAL.cfpR1)}.`}</span><button type="button" class="btn go" data-ksave${dirty ? "" : " disabled"}>Save bracket</button></div>`}</div></div>`;
     const note = !locked ? `<div class="pl-note"><b>${b.official ? "The field is set." : "Practice bracket."}</b> ${b.official ? "These are the committee's seeds. Pick away before the first kickoff." : `This is the college hub's projected field. The committee sets the real one ${shortDate(CAL.bowlsSet)}; check your bracket then, since the seeds may change.`}</div>` : "";
-    return note + `<div class="pl-kwrap">${half(0)}${half(1)}</div>` + ch;
+    return note + `<div class="pl-kwrap">${half(0)}${half(1)}</div>` + ch + kfloat(!locked && dirty, total, 11);
   }
   function cfpTable(b) {
     const R = P.cfpo(b, Date.now()), locked = b.lock && Date.now() >= Date.parse(b.lock);
