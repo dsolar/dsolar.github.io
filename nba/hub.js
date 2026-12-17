@@ -1168,29 +1168,42 @@
     };
     // Groups (better-of picks) and swaps: play out where the picks land many times and count who ends up with what
     const sampler = dist => { const cum = []; let t = 0; for (const [sl, p] of dist) { t += p; cum.push([sl, t]); } return u => { u *= t; for (const [sl, c] of cum) if (u <= c) return sl; return cum.length ? cum[cum.length - 1][0] : 15; }; };
-    const slotVal = (slot, round, mode) => { const sl = slot + (round === 2 ? 30 : 0); return mode === "market" ? MARKET_PICK(sl, round) : pickCurve(sl); };
+    // How strong a draft class is, as a multiple of an average class's worth at each pick: "top" at No. 1, easing to
+    // "deep" by No. 14 and holding there through the second round. A No. 1 in Wembanyama's class and a No. 1 in
+    // Risacher's aren't the same pick. Set by hand from where scouts stand (Dec. 2026) and kept modest, since a class's
+    // reputation a year or two out is only part of how it turns out. Later drafts: average.
+    // 2027: a consensus down class. ESPN: "one of the weakest high school classes I've seen in a long time ... There
+    //   might not be a single All-Star in this group, and after the first few prospects, I'm not sure how many NBA
+    //   starters I see"; SI: "significantly weaker than the last two classes". Weak at the top and thin after it.
+    // 2028: "looking a bit stronger at the top" (ESPN, Aug. 2026), with Boumtje Boumtje the early No. 1. Two years out,
+    //   so only a nudge.
+    const CLASS = { 2027: { top: 0.8, deep: 0.92 }, 2028: { top: 1.08, deep: 1.0 } };
+    H.CLASS = CLASS;
+    const classMul = (y, sl) => { const c = cfg.classAdj === false ? null : CLASS[y]; if (!c) return 1; const w = clamp((sl - 1) / 13, 0, 1); return c.top + (c.deep - c.top) * w; };
+    H.classMul = classMul;
+    const slotVal = (slot, round, mode, y) => { const sl = slot + (round === 2 ? 30 : 0); return (mode === "market" ? MARKET_PICK(sl, round) : pickCurve(sl)) * classMul(y, sl); };
     // a first-round pick's worth from its odds at each slot (slots[1..30]), before protections or who holds it
-    H.slotWorth = (slots, mode) => { let v = 0; for (let k = 1; k <= 30; k++) v += (slots[k] || 0) * slotVal(k, 1, mode || cfg.mode); return v; };
+    H.slotWorth = (slots, mode) => { let v = 0; for (let k = 1; k <= 30; k++) v += (slots[k] || 0) * slotVal(k, 1, mode || cfg.mode, 2027); return v; };
     const yearAdj = (yrs, mode) => mode === "market" ? Math.pow(0.93, yrs) : Math.pow(CBA.D().growth, yrs) * discAt(yrs);
     H.groupOf = pk => pk.group ? W.pickGroups.find(g => g.id === pk.group) : null;
-    H.groupValues = (g, mode) => cache("gv" + g.id + mode + cfg.disc, () => {
+    H.groupValues = (g, mode) => cache("gv" + g.id + mode + cfg.disc + cfg.classAdj, () => {
       const picks = g.picks.map(id => W.picks.find(x => x.id === id));
       const samp = picks.map(p => sampler(H.slotDist(p.from, p.y, p.r)));
       const rng = Mo.rng(g.id.length * 7919 + picks[0].y), N = 3000, got = {};
       for (let k = 0; k < N; k++) {
         const slots = {}; picks.forEach((p, j) => { slots[p.id] = samp[j](rng()); });
         const a = assignGroup(g, slots);
-        for (const id in a) got[a[id]] = (got[a[id]] || 0) + slotVal(slots[id], picks[0].r, mode) / N;
+        for (const id in a) got[a[id]] = (got[a[id]] || 0) + slotVal(slots[id], picks[0].r, mode, picks[0].y) / N;
       }
       const adj = yearAdj(picks[0].y - 2027, mode);
       for (const k in got) got[k] *= adj;
       return got;
     });
-    H.swapValue = (sw, mode) => cache("sw" + sw.id + (mode || cfg.mode) + cfg.disc, () => {
+    H.swapValue = (sw, mode) => cache("sw" + sw.id + (mode || cfg.mode) + cfg.disc + cfg.classAdj, () => {
       mode = mode || cfg.mode;
       const a = sampler(H.slotDist(sw.from, sw.y, sw.r)), b = sampler(H.slotDist(sw.holder, sw.y, sw.r));
       const rng = Mo.rng(sw.id.length * 31 + sw.y), N = 3000; let v = 0;
-      for (let k = 0; k < N; k++) v += Math.max(0, slotVal(a(rng()), sw.r, mode) - slotVal(b(rng()), sw.r, mode)) / N;
+      for (let k = 0; k < N; k++) v += Math.max(0, slotVal(a(rng()), sw.r, mode, sw.y) - slotVal(b(rng()), sw.r, mode, sw.y)) / N;
       return v * yearAdj(sw.y - 2027, mode);
     });
     H.swapsOf = code => W.swaps.filter(s => s.holder === code);
@@ -1200,24 +1213,24 @@
     // - swap: the team owed the pick may trade the first it holds that year (its own, after any swap already owed on
     //   it) for this one, or for another listed pick that lands in its range, whichever is best. Worth the step up,
     //   only when there is one; played out many times, since it depends on where three or four picks land together.
-    H.fallback = pk => cache("fb" + (pk ? pk.id : "") + cfg.disc, () => {
+    H.fallback = pk => cache("fb" + (pk ? pk.id : "") + cfg.disc + cfg.classAdj, () => {
       const fb = pk && !pk.newProt && pk.prot && pk.fb, out = { kind: fb ? fb.kind : "none", p: 0, prod: 0, market: 0 };
       if (!fb || fb.kind === "none") return out;
       const MODES = ["prod", "market"], dist = H.slotDist(pk.from, pk.y, pk.r), inR = s => s >= pk.prot.lo && s <= pk.prot.hi;
       out.p = sum(dist.filter(([s]) => inR(s)).map(x => x[1]));
       if (fb.kind === "second") {
-        for (const m of MODES) out[m] = sum(dist.filter(([s]) => inR(s)).map(([s, p]) => p * slotVal(s, 2, m))) * yearAdj(pk.y - 2027, m);
+        for (const m of MODES) out[m] = sum(dist.filter(([s]) => inR(s)).map(([s, p]) => p * slotVal(s, 2, m, pk.y))) * yearAdj(pk.y - 2027, m);
       } else if (fb.kind === "roll") {
         let left = out.p; out.steps = [];
         for (const st of fb.years) {
           const d = H.slotDist(pk.from, st.y, 1), keep = s => st.hi != null && s >= st.lo && s <= st.hi;
           const conv = sum(d.filter(([s]) => !keep(s)).map(x => x[1]));
-          for (const m of MODES) out[m] += left * sum(d.filter(([s]) => !keep(s)).map(([s, p]) => p * slotVal(s, 1, m))) * yearAdj(st.y - 2027, m);
+          for (const m of MODES) out[m] += left * sum(d.filter(([s]) => !keep(s)).map(([s, p]) => p * slotVal(s, 1, m, st.y))) * yearAdj(st.y - 2027, m);
           out.steps.push({ y: st.y, p: left * conv, prot: st.hi != null ? st.hi : 0 });
           left *= 1 - conv;
         }
         const last = fb.years[fb.years.length - 1].y;
-        for (const m of MODES) out[m] += left * slotVal(15, 2, m) * yearAdj(last - 2027, m);
+        for (const m of MODES) out[m] += left * slotVal(15, 2, m, last) * yearAdj(last - 2027, m);
       } else if (fb.kind === "picks") {
         // other teams' picks in its place (two seconds, say): what they're worth, times the odds the protection holds
         const ps = fb.ids.map(id => W.picks.find(q => q.id === id)).filter(Boolean);
@@ -1237,7 +1250,7 @@
           for (const g of gets) { const b = g.s(rng()); if (b >= g.lo && b <= g.hi && b < best) best = b; }
           if (best >= held) continue;
           n++; got += best; gave += held;
-          for (const m of MODES) out[m] += (slotVal(best, pk.r, m) - slotVal(held, pk.r, m)) / N;
+          for (const m of MODES) out[m] += (slotVal(best, pk.r, m, pk.y) - slotVal(held, pk.r, m, pk.y)) / N;
         }
         for (const m of MODES) out[m] *= yearAdj(pk.y - 2027, m);
         out.pSwap = n / N; out.own = own; out.slot = n ? got / n : null; out.gives = n ? gave / n : null;
@@ -1258,14 +1271,14 @@
     // Where a pick could land, not just its average: the middle 80% of its slots (10th to 90th percentile, where it
     // conveys) as overall pick numbers, and what a pick at each end is worth. A No. 1 and a No. 14 are worlds apart, so
     // an average of 7.4 hides most of what matters. Group picks (best-of, least-of) settle by their group's terms: none.
-    H.pickRange = pk => cache("prange" + (pk ? pk.id : "") + cfg.mode + cfg.disc, () => {
+    H.pickRange = pk => cache("prange" + (pk ? pk.id : "") + cfg.mode + cfg.disc + cfg.classAdj, () => {
       if (!pk || pk.group || pk.owner === "OUT" || (pk.fb && pk.fb.kind === "swap")) return null;
       const info = H.pickInfo(pk), keep = s => pk.prot && s >= pk.prot.lo && s <= pk.prot.hi;
       const d = (info.dist || []).filter(([s]) => !keep(s)), tot = sum(d.map(x => x[1]));
       if (!d.length || !(tot > 0)) return null;
       const at = q => { let c = 0; for (const [s, p] of d) { c += p / tot; if (c >= q) return s; } return d[d.length - 1][0]; };
       const off = pk.r === 2 ? 30 : 0, adj = yearAdj(pk.y - 2027, cfg.mode), lo = at(0.1), hi = at(0.9);
-      return { lo: lo + off, mid: at(0.5) + off, hi: hi + off, vHi: slotVal(lo, pk.r, cfg.mode) * adj, vLo: slotVal(hi, pk.r, cfg.mode) * adj, conveys: info.conveys };
+      return { lo: lo + off, mid: at(0.5) + off, hi: hi + off, vHi: slotVal(lo, pk.r, cfg.mode, pk.y) * adj, vLo: slotVal(hi, pk.r, cfg.mode, pk.y) * adj, conveys: info.conveys };
     });
     // What happens when a protected pick doesn't convey, in a sentence (for hovers)
     H.pickFallbackText = pk => {
@@ -1282,9 +1295,9 @@
     };
     H.pickValue = (pk, mode) => {
       mode = mode || cfg.mode;
-      if (pk && pk.newProt) return cache("pvp" + pk.id + mode + cfg.disc, () => {
+      if (pk && pk.newProt) return cache("pvp" + pk.id + mode + cfg.disc + cfg.classAdj, () => {
         const info = H.pickInfo(pk), yrs = pk.y - 2027;
-        let fb = 0; for (const [sl, p] of info.dist) if (sl <= pk.newProt) fb += p * slotVal(sl, 2, mode);
+        let fb = 0; for (const [sl, p] of info.dist) if (sl <= pk.newProt) fb += p * slotVal(sl, 2, mode, pk.y);
         return H.pickValue0(pk, mode) + fb * yearAdj(yrs, mode);
       });
       const g = H.groupOf(pk);
@@ -1298,13 +1311,13 @@
     };
     H.pickValue0 = (pk, mode) => {
       mode = mode || cfg.mode;
-      return cache("pv" + pk.id + mode + cfg.disc, () => {
+      return cache("pv" + pk.id + mode + cfg.disc + cfg.classAdj, () => {
         const info = H.pickInfo(pk), yrs = pk.y - 2027;
         let v = 0;
         for (const [s, p] of info.dist) {
           if (pk.prot && s >= pk.prot.lo && s <= pk.prot.hi) continue;      // stays with the original team
           const slot = s + (pk.r === 2 ? 30 : 0);
-          v += p * (mode === "market" ? MARKET_PICK(slot, pk.r) : pickCurve(slot));
+          v += p * (mode === "market" ? MARKET_PICK(slot, pk.r) : pickCurve(slot)) * classMul(pk.y, slot);
         }
         const grow = Math.pow(CBA.D().growth, yrs);
         return mode === "market" ? v * Math.pow(0.93, yrs) : v * grow * discAt(yrs);

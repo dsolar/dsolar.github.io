@@ -807,3 +807,11 @@ test('trades count salary at 65%, contract surplus in full', () => {
   assert.ok(full > atFull + 10e6, p.n + ': ' + full + ' vs ' + atFull);
   assert.ok(H.surplus(p, 'prod').pv < full, 'contract surplus still counts every dollar');
 });
+
+test('draft class strength: a 2027 No. 1 counts less than an average No. 1, a 2028 No. 1 a bit more, later drafts as average', () => {
+  assert.ok(H.classMul(2027, 1) < H.classMul(2027, 14) && H.classMul(2027, 14) < 1);
+  assert.ok(H.classMul(2028, 1) > 1 && H.classMul(2029, 1) === 1 && H.classMul(2031, 40) === 1);
+  const pk = H.pickById('2027-1-' + H.codes.slice().sort((a, b) => H.pickInfo(H.pickById('2027-1-' + a)).avg - H.pickInfo(H.pickById('2027-1-' + b)).avg)[0]);
+  const on = H.pickValue(pk); H.set('classAdj', false); const off = H.pickValue(pk); H.set('classAdj', true);
+  assert.ok(on < off * 0.9 && on > off * 0.75, pk.id + ': ' + on + ' vs ' + off);
+});

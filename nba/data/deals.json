@@ -402,8 +402,8 @@
        {
         "season": "2027-28",
         "clears": -43817347,
-        "payBefore": 160749595,
-        "payAfter": 204566942,
+        "payBefore": 160556595,
+        "payAfter": 204373942,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -418,8 +418,8 @@
        {
         "season": "2028-29",
         "clears": -39043323,
-        "payBefore": 126057396,
-        "payAfter": 165100719,
+        "payBefore": 125854396,
+        "payAfter": 164897719,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -616,11 +616,11 @@
     "teams": {
      "NOP": {
       "letter": "B",
-      "total": 4.4,
-      "value": 4.4,
+      "total": 5.1,
+      "value": 4,
       "wins": 0,
       "dw": 0.8,
-      "tax": 0,
+      "tax": 1.1,
       "line": 0,
       "tier": "rebuild",
       "before": "under the tax",
@@ -636,7 +636,7 @@
         "thru": "through 2028-29",
         "court0": 17045296,
         "sal0": 18329268,
-        "surplus": 17.7
+        "surplus": 17.3
        },
        {
         "dir": "out",
@@ -658,7 +658,7 @@
         "thru": "expiring",
         "court0": 22988810,
         "sal0": 27701736,
-        "surplus": -3
+        "surplus": -2.2
        },
        {
         "dir": "in",
@@ -669,7 +669,7 @@
         "thru": "through 2027-28",
         "court0": 2392387,
         "sal0": 10522358,
-        "surplus": -10.8
+        "surplus": -11.6
        },
        {
         "dir": "in",
@@ -677,7 +677,7 @@
         "name": "2027 1st (Knicks), top-16 protected",
         "sal": null,
         "thru": null,
-        "surplus": 9.5
+        "surplus": 8.8
        },
        {
         "dir": "in",
@@ -693,7 +693,7 @@
         "name": "2027 2nd (Lakers)",
         "sal": null,
         "thru": null,
-        "surplus": 2
+        "surplus": 1.8
        },
        {
         "dir": "in",
@@ -723,12 +723,12 @@
        },
        {
         "season": "2027-28",
-        "clears": 9052000,
-        "payBefore": 198242845,
-        "payAfter": 189190845,
-        "taxBefore": 0,
+        "clears": 9201000,
+        "payBefore": 217769845,
+        "payAfter": 208568845,
+        "taxBefore": 4967768,
         "taxAfter": 0,
-        "lineBefore": "cap",
+        "lineBefore": "tax",
         "lineAfter": "cap",
         "lines": {
          "cap": 176508000,
@@ -739,9 +739,9 @@
        },
        {
         "season": "2028-29",
-        "clears": 26855000,
-        "payBefore": 197360105,
-        "payAfter": 170505105,
+        "clears": 27011000,
+        "payBefore": 207140105,
+        "payAfter": 180129105,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -755,12 +755,12 @@
        },
        {
         "season": "2029-30",
-        "clears": -9060000,
-        "payBefore": 195873610,
-        "payAfter": 204933610,
+        "clears": -8896000,
+        "payBefore": 205887610,
+        "payAfter": 214783610,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "room",
+        "lineBefore": "cap",
         "lineAfter": "cap",
         "lines": {
          "cap": 202084000,
@@ -771,13 +771,13 @@
        },
        {
         "season": "2030-31",
-        "clears": -12771000,
-        "payBefore": 198294248,
-        "payAfter": 211065248,
+        "clears": -12476000,
+        "payBefore": 211075548,
+        "payAfter": 223551548,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
-        "lineAfter": "room",
+        "lineAfter": "cap",
         "lines": {
          "cap": 216230000,
          "tax": 262720000,
@@ -894,8 +894,8 @@
      },
      "BRK": {
       "letter": "B",
-      "total": -1.5,
-      "value": -1.5,
+      "total": -0.7,
+      "value": -0.7,
       "wins": 0,
       "dw": -0.6,
       "tax": 0,
@@ -955,7 +955,7 @@
         "name": "2027 1st (Knicks), top-16 protected",
         "sal": null,
         "thru": null,
-        "surplus": 9.5
+        "surplus": 8.8
        },
        {
         "dir": "out",
@@ -971,7 +971,7 @@
         "name": "2027 2nd (Lakers)",
         "sal": null,
         "thru": null,
-        "surplus": 2
+        "surplus": 1.8
        },
        {
         "dir": "out",
@@ -1001,8 +1001,8 @@
        },
        {
         "season": "2027-28",
-        "clears": -9052000,
-        "payBefore": 157978158,
+        "clears": -9201000,
+        "payBefore": 157829158,
         "payAfter": 167030158,
         "taxBefore": 0,
         "taxAfter": 0,
@@ -1017,8 +1017,8 @@
        },
        {
         "season": "2028-29",
-        "clears": -26855000,
-        "payBefore": 176934425,
+        "clears": -27011000,
+        "payBefore": 176778425,
         "payAfter": 203789425,
         "taxBefore": 0,
         "taxAfter": 0,
@@ -1033,9 +1033,9 @@
        },
        {
         "season": "2029-30",
-        "clears": 9060000,
-        "payBefore": 216463671,
-        "payAfter": 207403671,
+        "clears": 8896000,
+        "payBefore": 218994671,
+        "payAfter": 210098671,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -1049,9 +1049,9 @@
        },
        {
         "season": "2030-31",
-        "clears": 12771000,
-        "payBefore": 234306463,
-        "payAfter": 221535463,
+        "clears": 12476000,
+        "payBefore": 235714463,
+        "payAfter": 223238463,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -1421,7 +1421,7 @@
       "value": 8.6,
       "wins": 0,
       "dw": 0,
-      "tax": -5,
+      "tax": -4.9,
       "line": 0,
       "tier": "rebuild",
       "before": "under the tax",
@@ -1487,10 +1487,10 @@
        {
         "season": "2027-28",
         "clears": -5248496,
-        "payBefore": 217215282,
-        "payAfter": 222463778,
-        "taxBefore": 4135923,
-        "taxAfter": 12388112,
+        "payBefore": 217066282,
+        "payAfter": 222314778,
+        "taxBefore": 3912423,
+        "taxAfter": 12127362,
         "lineBefore": "tax",
         "lineAfter": "tax",
         "lines": {
@@ -1675,7 +1675,7 @@
         "name": "2028 2nd (Jazz)",
         "sal": null,
         "thru": null,
-        "surplus": 2.3
+        "surplus": 2.4
        },
        {
         "dir": "out",
@@ -1683,7 +1683,7 @@
         "name": "2030 2nd (Timberwolves)",
         "sal": null,
         "thru": null,
-        "surplus": 1.8
+        "surplus": 1.7
        }
       ],
       "years": [
