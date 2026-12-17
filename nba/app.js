@@ -267,7 +267,8 @@
     var have = WIN.filter(function (w) { return all.some(function (x) { return winOf(x) === w; }); });
     var pick = state.q.d || "", hit = all.filter(function (x) { return x.id === pick; })[0];
     var win = hit ? winOf(hit) : have.indexOf(state.q.w) >= 0 ? state.q.w : have[0];
-    var deals = all.filter(function (x) { return winOf(x) === win; }), past = win !== "2026-27 season";
+    // past: graded against the league of its day (the picks as they projected then); that: the season it's about is over
+    var deals = all.filter(function (x) { return winOf(x) === win; }), past = win !== "2026-27 season", that = win === "2026 deadline";
     // one trade at a time, picked from a strip of trade icons (the teams' logos and the date); newest first
     var d = hit || deals[0];
     var gl = function (L) { return "g" + L.charAt(0); };
@@ -287,7 +288,9 @@
       var up = { room: ["cap", "room under the cap"], cap: ["tax", "under the tax"], tax: ["a1", "under the 1st apron"], a1: ["a2", "under the 2nd apron"] }[k];
       return M$(L[up[0]] - p) + " " + up[1];
     };
-    var LEDE = { "2026 deadline": "The 2026 trade deadline (Jan. 7 to Feb. 5, 2026), graded as the league stood the day of each deal: players by their play to that point, picks by where teams then projected to finish, 2025-26 payrolls and tax lines. What happened after doesn't count, so a pick that got lucky in the lottery doesn't make the trade look smarter than it was." };
+    var LEDE = { "2026 draft": "Draft-night trades in June 2026, graded the night of the draft: each pick by what its slot is worth (the player taken stands for it), players by the season just finished, payrolls as they stood before free agency.",
+      "2026 offseason": "Trades from the end of June 2026 to camp, each graded as the league stood that day: rosters before the signings and trades that came after, players by the season just finished, no games yet. A sign-and-trade counts no savings for the team sending the player, which could only have let him walk.",
+      "2026 deadline": "The 2026 trade deadline (Jan. 7 to Feb. 5, 2026), graded as the league stood the day of each deal: players by their play to that point, picks by where teams then projected to finish, 2025-26 payrolls and tax lines. What happened after doesn't count, so a pick that got lucky in the lottery doesn't make the trade look smarter than it was." };
     var html = '<div class="dl"><h2 class="sec">Trade Grades</h2>' + (have.length > 1 ? '<nav class="dl-win" aria-label="When">' + have.map(function (w) { return '<a href="' + href("deals", { w: w }) + '"' + (w === win ? ' aria-current="true"' : "") + ">" + esc(w) + "</a>"; }).join("") + "</nav>" : "") +
       '<p class="lede">' + (LEDE[win] || "Every trade this season, graded by the Trade Builder\'s engine the day it happened. Grades don\'t change after the fact.") + "</p>";
     html += '<nav class="dl-pick" aria-label="Trades">' + deals.map(function (x) {
@@ -304,7 +307,7 @@
     // the scorecard
     html += '<div class="tgx-score n' + T.length + '">' + T.map(function (c) {
       var t = G[c], wins = (t.dw > 0 ? "+" : t.dw < 0 ? "−" : "±") + Math.abs(t.dw).toFixed(1) + " wins", odds = t.odds ? oddsTxt({ titleBefore: t.odds.title[0], titleAfter: t.odds.title[1], poBefore: t.odds.po[0], poAfter: t.odds.po[1] }).replace(/^, /, "; ") : "";
-      return '<div class="tgx-card" style="--tc:' + esc(team(c).color) + '"><span class="grade ' + gl(t.letter) + '">' + esc(t.letter) + '</span><div class="tgx-cn"><a class="dl-tn" href="' + href("team/" + c, {}) + '">' + logo(c, 30) + "<b>" + esc(team(c).name) + '</b></a><span class="dl-w' + (t.dw > 0 ? " up" : t.dw < 0 ? " dn" : "") + '">' + wins + (past ? " that season" : " this season") + odds + "</span>" +
+      return '<div class="tgx-card" style="--tc:' + esc(team(c).color) + '"><span class="grade ' + gl(t.letter) + '">' + esc(t.letter) + '</span><div class="tgx-cn"><a class="dl-tn" href="' + href("team/" + c, {}) + '">' + logo(c, 30) + "<b>" + esc(team(c).name) + '</b></a><span class="dl-w' + (t.dw > 0 ? " up" : t.dw < 0 ? " dn" : "") + '">' + wins + (that ? " that season" : " this season") + odds + "</span>" +
         (t.keys && t.keys.length ? '<div class="dl-keys">' + t.keys.map(function (k) { return "<span>" + esc(k) + "</span>"; }).join("") + "</div>" : "") + "</div></div>";
     }).join("") + "</div>";
     // the deal: every piece once, under the team that gets it, with what it's worth to them (and to the team that sent it)
@@ -312,7 +315,7 @@
     html += sec("The deal", cols(function (c) {
       var rows = Object.keys(mv).map(function (k) { return mv[k]; }).filter(function (o) { return o.m.to === c && o.rx; });
       var tot = rows.reduce(function (a, o) { return a + o.rx.surplus; }, 0);
-      return '<table class="dl-tab tgx-deal"><thead><tr><th>Gets</th><th class="n" title="What he adds on the court the rest of the season, in dollars (wins at the price of a win)">On court<small>' + (past ? "that season" : "this season") + '</small></th><th class="n" title="What he\'s paid the rest of the season">Salary<small>' + (past ? "that season" : "this season") + '</small></th><th class="n" title="What it\'s worth to ' + esc(team(c).name) + ' over what it costs, every season of the deal, in $M">Surplus<small>whole deal</small></th></tr></thead><tbody>' + rows.map(function (o) {
+      return '<table class="dl-tab tgx-deal"><thead><tr><th>Gets</th><th class="n" title="What he adds on the court the rest of the season, in dollars (wins at the price of a win)">On court<small>' + (that ? "that season" : "this season") + '</small></th><th class="n" title="What he\'s paid the rest of the season">Salary<small>' + (that ? "that season" : "this season") + '</small></th><th class="n" title="What it\'s worth to ' + esc(team(c).name) + ' over what it costs, every season of the deal, in $M">Surplus<small>whole deal</small></th></tr></thead><tbody>' + rows.map(function (o) {
         var x = o.rx, gpk = o.m.kind === "k" && !past ? H.pickById(o.m.id) : null, rg = gpk && H.pickRange ? H.pickRange(gpk) : null, pj = x.proj;
         // an earlier season's pick: where it projected the day of the trade (and where it landed, from the deal's notes)
         var rgs = past ? (pj && pj.mid ? "projected No. " + pj.mid + " (" + pj.lo + "–" + pj.hi + ")" + (pj.conveys < 0.995 ? ", " + Math.round(pj.conveys * 100) + "% to convey" : "") + (d.landed && d.landed[o.m.id] ? "; " + esc(d.landed[o.m.id]) : "") + " · " : "") :

@@ -1663,13 +1663,19 @@
     // dump: the deal is itself the salary dump (it takes back under a quarter of what it sends). Then the tax it saves
     // counts in full: the cap below (what shedding the salary some other way would cost) is for a deal that happens to
     // save tax, and for a dump that other way is this deal (Boston's 2026 deadline dumps were capped to a sliver).
+    // The payroll a season's tax is figured on: this season's and next season's rosters as projected, and from two
+    // seasons out only salary already committed (signed contracts and dead money). The projection fills later rosters
+    // with re-signings and free agents at market prices, and a team projected past the second apron there pays the top
+    // rates on every dollar a deal adds (Dec. 2026: Charlotte, projected at $294M for 2029-30, was charged $163M of tax
+    // for Naz Reid's option year in the LaMelo Ball trade).
+    H.taxBase = (c, j) => j <= 1 ? H.payroll(c, j) : sum(Object.values(W.P).filter(p => p.t === c && !p.two).map(p => H.salary(p, j))) + H.dead(c, j);
     H.taxValue = (c, d, dump) => {                   // d: payroll change by season
       const rep = H.tools(c, 0).rep, rows = [];
       let v = 0;
       for (let j = 0; j < YEARS; j++) {
         const dj = d[j] || 0;
         if (!dj) { rows.push({ j, bill: 0, counted: 0 }); continue; }
-        const pb = H.payroll(c, j), pa = pb + dj, line = CBA.tax(j);
+        const pb = H.taxBase(c, j), pa = pb + dj, line = CBA.tax(j);
         const bill = CBA.taxBill(pb, j, rep) - CBA.taxBill(pa, j, rep);       // positive: saved
         let counted;
         if (bill > 0) { const shed = Math.max(0, pb - line) - Math.max(0, pa - line); counted = (dump && j === 0 ? bill : Math.min(bill, (j === 0 ? 0.6 : 0.4) * shed)) * SAVE_U[j]; }
@@ -1774,8 +1780,8 @@
         // every season the contracts run: salary change and tax, later seasons counting less (more can change)
         const dPay = [], dTax = [];
         for (let j = 0; j < YEARS; j++) {
-          const pb = H.payroll(c, j), pa = payJ(j);
-          dPay.push(pa - pb); dTax.push(CBA.taxBill(pb, j, rep) - CBA.taxBill(pa, j, rep));
+          const pb = H.payroll(c, j), pa = payJ(j), tb = H.taxBase(c, j);
+          dPay.push(pa - pb); dTax.push(CBA.taxBill(tb, j, rep) - CBA.taxBill(tb + pa - pb, j, rep));
         }
         const dump = out[c].salOut > 0 && out[c].salIn <= 0.25 * out[c].salOut;
         const tv = H.taxValue(c, dPay, dump), taxSave = tv.v, taxRows = tv.rows;

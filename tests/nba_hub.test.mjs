@@ -744,7 +744,7 @@ test('real trades, graded: every deal in nba/data/deals.json has a letter, the p
       assert.match(t.letter, /^[A-DF][+-]?$/, `${d.id} ${c} letter`);
       // an earlier season's deal (graded by tools/nba_asof.mjs): that season's years, no rotation or read kept, and a
       // salary dump can leave one side with only cash coming back
-      if (d.asof) { assert.ok(t.pieces.length && t.years.length && t.years[0].season === '2025-26' && d.window, `${d.id} ${c} earlier season`); continue; }
+      if (d.asof) { assert.ok(t.pieces.length && t.years.length && t.years[0].season === (d.window === '2026 deadline' ? '2025-26' : '2026-27') && d.window, `${d.id} ${c} earlier season`); continue; }
       assert.ok(t.pieces.some((x) => x.dir === 'in') && t.pieces.some((x) => x.dir === 'out'), `${d.id} ${c} pieces both ways`);
       assert.ok(t.years.length && t.years[0].season === '2026-27', `${d.id} ${c} seasons`);
       assert.ok(t.rotation.after.length >= 7, `${d.id} ${c} rotation`);
@@ -783,6 +783,17 @@ test('the 2026 deadline, graded as it stood: every deal there, picks as they pro
   // last season's moves don't touch today's rosters or pick ledger: Zubac is a Pacer, and Indiana's 2029 first is the Clippers'
   assert.equal(H.W.P['ivica-zubac'] && H.W.P['ivica-zubac'].t, 'IND');
   const p29 = H.W.picks.find((x) => x.id === '2029-1-IND'); if (p29) assert.equal(p29.owner, 'LAC');
+});
+
+test('the 2026 draft and offseason, graded the day of each trade: swaps named, and a sign-and-trade saves its sender nothing', () => {
+  const book = JSON.parse(readFileSync(new URL('../nba/data/deals.json', import.meta.url), 'utf8'));
+  const summer = book.deals.filter((d) => d.window === '2026 offseason' || d.window === '2026 draft');
+  assert.ok(summer.length >= 20 && summer.every((d) => d.asof === d.date && d.date >= '2026-06-20' && d.date <= '2026-10-01'));
+  // every piece has a readable name (no raw pick ids like 2030-1-MIA)
+  for (const d of summer) for (const t of Object.values(d.graded.teams)) for (const x of t.pieces) assert.ok(!/^\d{4}-[12]-[A-Z]{3}$/.test(x.name), d.id + ' ' + x.name);
+  // Denver sent Peyton Watson in a sign-and-trade: no tax or cap-line savings for it
+  const w = summer.find((d) => d.id === 'cle-five-team-2026-08-20');
+  if (w) assert.ok(w.graded.teams.DEN.tax === 0 && w.graded.teams.DEN.line === 0);
 });
 
 test('picks traded in graded deals move even before the ledger source catches up', () => {

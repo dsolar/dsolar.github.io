@@ -68,7 +68,7 @@ export function gradeDeal(H, deal, opts = {}) {
   for (const m of deal.moves) if (m.kind === "k") { const pk = H.pickById(m.id); if (!pk) throw new Error(`${deal.id}: no pick ${m.id}`); pk.owner = m.from; }
   for (const m of deal.moves) if (m.kind === "p" && !H.W.P[m.id]) throw new Error(`${deal.id}: no player ${m.id}`);
   if (process.env.DEBUG) console.log(deal.id, deal.moves.filter((m) => m.kind === "p").map((m) => `${m.id}:${H.W.P[m.id].t}`).join(" "));
-  const tr = { teams: deal.teams, moves: deal.moves.map(({ kind, id, from, to, amt }) => ({ kind, id, from, to, amt: amt || 0 })) };
+  const tr = { teams: deal.teams, moves: deal.moves.map(({ kind, id, from, to, amt, label }) => ({ kind, id, from, to, amt: amt || 0, ...(label ? { label } : {}) })) };
   const chk = H.checkTrade(tr), sum = H.tradeSummary(tr);
   if (process.env.DEBUG > 1) { console.log(JSON.stringify(Object.fromEntries(Object.entries(chk.teams).map(([k, v]) => [k, v.msgs])))); for (const c of deal.teams) console.log(c, JSON.stringify({ wb: sum[c].winsBefore, wa: sum[c].winsAfter, salIn: sum[c].salIn, salOut: sum[c].salOut, pay: H.payroll(c, 0) })); for (const m of deal.moves) if (m.kind === "p") console.log(m.id, H.salary(H.W.P[m.id], 0), H.W.P[m.id].two, H.W.P[m.id].t); }
   const nick = (c) => ((H.W.T[c] && H.W.T[c].name) || c).split(" ").pop();
@@ -107,7 +107,7 @@ export function gradeDeal(H, deal, opts = {}) {
       // the line each payroll sits at that season, and that season's lines, so the page can say how far over or under
       const lineAt = (p) => p > CBA.a2(j) ? "a2" : p > CBA.a1(j) ? "a1" : p > CBA.tax(j) ? "tax" : p > CBA.cap(j) ? "cap" : "room";
       years.push({ season: `${base + j}-${String((base + 1 + j) % 100).padStart(2, "0")}`, clears: Math.round(-d), payBefore: Math.round(pb), payAfter: Math.round(pb + d),
-        taxBefore: Math.round(CBA.taxBill(pb, j, rep)), taxAfter: Math.round(CBA.taxBill(pb + d, j, rep)), lineBefore: lineAt(pb), lineAfter: lineAt(pb + d),
+        taxBefore: Math.round(CBA.taxBill(H.taxBase(c, j), j, rep)), taxAfter: Math.round(CBA.taxBill(H.taxBase(c, j) + d, j, rep)), lineBefore: lineAt(pb), lineAfter: lineAt(pb + d),
         lines: { cap: Math.round(CBA.cap(j)), tax: Math.round(CBA.tax(j)), a1: Math.round(CBA.a1(j)), a2: Math.round(CBA.a2(j)) } });
     }
     // a few short points: the cap lines, this season's tax, wins, picks out
