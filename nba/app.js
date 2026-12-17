@@ -245,8 +245,10 @@
       var rows = Object.keys(mv).map(function (k) { return mv[k]; }).filter(function (o) { return o.m.to === c && o.rx; });
       var tot = rows.reduce(function (a, o) { return a + o.rx.surplus; }, 0);
       return '<table class="dl-tab tgx-deal"><thead><tr><th>Gets</th><th class="n">Salary</th><th class="n" title="What it\'s worth to ' + esc(team(c).name) + ' over what it costs, in $M">Value</th></tr></thead><tbody>' + rows.map(function (o) {
-        var x = o.rx;
-        return '<tr><td class="nm">' + who(x.id, x.name) + "<small>" + (x.thru ? esc(x.thru) + " · " : "") + "from " + esc(nick(o.m.from)) + (o.tx ? ", worth " + (o.tx.surplus < 0 ? "−" : "") + Math.abs(o.tx.surplus).toFixed(1) + " to them" : "") + '</small></td><td class="n">' + (x.sal != null ? M$(x.sal) : '<span class="faint">pick</span>') + '</td><td class="n">' + vb(x.surplus) + "</td></tr>";
+        var x = o.rx, rg = o.m.kind === "k" && H.pickRange ? H.pickRange(H.pickById(o.m.id)) : null;
+        var gpk = o.m.kind === "k" ? H.pickById(o.m.id) : null;
+        var rgs = rg ? "now projects No. " + rg.mid + " (" + rg.lo + "–" + rg.hi + "), worth " + M$(rg.vLo) + "–" + M$(rg.vHi) + (rg.conveys < 0.995 ? ", conveys " + Math.round(rg.conveys * 100) + "%" : "") + " · " : gpk && gpk.group ? '<span title="' + esc(gpk.note || "") + '">one of a group of picks, settled by its terms</span> · ' : "";
+        return '<tr><td class="nm">' + who(x.id, x.name) + "<small>" + rgs + (x.thru ? esc(x.thru) + " · " : "") + "from " + esc(nick(o.m.from)) + (o.tx ? ", worth " + (o.tx.surplus < 0 ? "−" : "") + Math.abs(o.tx.surplus).toFixed(1) + " to them" : "") + '</small></td><td class="n">' + (x.sal != null ? M$(x.sal) : '<span class="faint">pick</span>') + '</td><td class="n">' + vb(x.surplus) + "</td></tr>";
       }).join("") + '<tr class="tot"><td>Value in</td><td></td><td class="n">' + vb(tot) + "</td></tr></tbody></table>";
     }), "value in $M, to the team getting it");
     // the money, season by season
@@ -946,7 +948,7 @@
     html += tablePanel(all.length + " picks", "<th>Pick</th><th>From</th><th>Owner</th><th>Protection</th><th>Proj. slot</th><th>Conveys</th><th>Value</th><th>Notes</th>", all.map(function (pk) {
       var info = H.pickInfo(pk);
       return "<tr><td>" + pk.y + " " + (pk.r === 1 ? "1st" : "2nd") + "</td><td>" + tcell(pk.from) + "</td><td>" + (pk.owner === "OUT" ? "Forfeited" : tcell(pk.owner)) + "</td><td>" +
-        (pk.prot || pk.group ? '<b class="' + (pk.prot ? "tip" : "") + '" title="' + esc(pk.prot ? H.pickFallbackText(pk) : pk.note || "") + '">' + esc(protText(pk)) + "</b>" : '<span class="note">Unprotected</span>') + "</td><td>" + ((pk.y === 2027 || pk.y === 2028) && pk.r === 1 && info.avg ? '<a href="' + boardHref("at=" + Math.round(info.avg), pk.y === 2027 ? "nba" : "nba2028") + '" title="Who\'s ranked there on the Big Board">' + f1(info.avg) + "</a>" : f1(info.avg)) + "</td><td>" + convCell(pk) + "</td><td>" + money(H.pickValue(pk, H.cfg.mode)) + '</td><td class="note" style="text-align:left;white-space:normal">' + esc(pk.note || "") + "</td></tr>";
+        (pk.prot || pk.group ? '<b class="' + (pk.prot ? "tip" : "") + '" title="' + esc(pk.prot ? H.pickFallbackText(pk) : pk.note || "") + '">' + esc(protText(pk)) + "</b>" : '<span class="note">Unprotected</span>') + "</td><td>" + ((pk.y === 2027 || pk.y === 2028) && pk.r === 1 && info.avg ? '<a href="' + boardHref("at=" + Math.round(info.avg), pk.y === 2027 ? "nba" : "nba2028") + '" title="Who\'s ranked there on the Big Board">' + f1(info.avg) + "</a>" : f1(info.avg)) + rangeNote(pk) + "</td><td>" + convCell(pk) + "</td><td>" + money(H.pickValue(pk, H.cfg.mode)) + rangeVal(pk) + '</td><td class="note" style="text-align:left;white-space:normal">' + esc(pk.note || "") + "</td></tr>";
     }).join(""), "Conveys: share of simulations where the protection doesn't hold. A pick that stays home still counts for what it turns into: a later year's pick, a second-rounder or a swap", "tpicks");
     var sw = (H.W.swaps || []).filter(function (s) { return (!yr || String(s.y) === yr) && (!tm || s.from === tm || s.holder === tm); });
     if (sw.length) html += tablePanel("Swap rights", "<th>Pick</th><th>Holder</th><th>Swaps with</th><th>Value</th><th>Notes</th>", sw.map(function (s) {
@@ -992,7 +994,7 @@
     var own = H.picksOf(code), owed = H.picksOwed(code), swaps = H.swapsOf(code);
     var row = function (pk, mine) {
       var info = H.pickInfo(pk);
-      return "<tr><td>" + logo(pk.from, 16) + " " + esc(H.pickName(pk)) + "</td><td>" + (mine ? "" : logo(pk.owner === "OUT" ? pk.from : pk.owner, 16) + " " + esc(pk.owner === "OUT" ? "Forfeited" : team(pk.owner).short)) + "</td><td>" + f1(info.avg) + "</td><td>" + convCell(pk) +
+      return "<tr><td>" + logo(pk.from, 16) + " " + esc(H.pickName(pk)) + "</td><td>" + (mine ? "" : logo(pk.owner === "OUT" ? pk.from : pk.owner, 16) + " " + esc(pk.owner === "OUT" ? "Forfeited" : team(pk.owner).short)) + "</td><td>" + f1(info.avg) + rangeNote(pk) + "</td><td>" + convCell(pk) +
         "</td><td>" + money(H.pickValue(pk, "prod")) + "</td><td>" + money(H.pickValue(pk, "market")) + '</td><td class="note" style="text-align:left;white-space:normal">' + esc(pk.note || "") + "</td></tr>";
     };
     // a more/less favorable group is one pick for this team, whichever pick it turns out to be: one row, with this
@@ -1837,7 +1839,7 @@
         .map(function (pk) { return { pk: pk, v: H.pickValue(pk) }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 150);
       html += tablePanel("Draft picks", "<th>Pick</th><th>Owner</th><th>Proj. slot</th><th>Conveys</th><th>Value</th><th>Notes</th>", picks.map(function (x, k) {
         var info = H.pickInfo(x.pk);
-        return "<tr><td>" + (k + 1) + ". " + logo(x.pk.from, 16) + " " + esc(H.pickName(x.pk)) + "</td><td>" + logo(x.pk.owner, 16) + " " + esc(team(x.pk.owner).short) + "</td><td>" + f1(info.avg) + "</td><td>" + convCell(x.pk) + "</td><td><b>" + money(x.v) + '</b></td><td class="note" style="text-align:left;white-space:normal">' + esc(x.pk.note || "") + "</td></tr>";
+        return "<tr><td>" + (k + 1) + ". " + logo(x.pk.from, 16) + " " + esc(H.pickName(x.pk)) + "</td><td>" + logo(x.pk.owner, 16) + " " + esc(team(x.pk.owner).short) + "</td><td>" + f1(info.avg) + rangeNote(x.pk) + "</td><td>" + convCell(x.pk) + "</td><td><b>" + money(x.v) + "</b>" + rangeVal(x.pk) + '</td><td class="note" style="text-align:left;white-space:normal">' + esc(x.pk.note || "") + "</td></tr>";
       }).join(""), tm ? "" : "Second-rounders after 2028 left off; pick a team to see all of its picks");
       view.innerHTML = html;
       return;
@@ -1903,6 +1905,9 @@
   function pickOf(id) { return H.pickById(id); }
   // A pick's odds in a few words ("conveys 81%, else a 2nd"; "9% an extra pick, 91% a swap up to about No. 7")
   function pickSub(pk) { var t = pk.prot ? H.pickTerms(pk) : ""; return "Projected slot " + f1(H.pickInfo(pk).avg) + (t ? " · " + esc(t) : ""); }
+  // a pick's likely landing spots and what each end is worth (the average alone hides a No. 1 and a No. 14 alike)
+  function rangeNote(pk) { var r = H.pickRange && H.pickRange(pk); return r && r.hi > r.lo ? '<small class="note pr-r" title="The middle 80% of where it lands, where it conveys">' + r.lo + "–" + r.hi + "</small>" : ""; }
+  function rangeVal(pk) { var r = H.pickRange && H.pickRange(pk); return r && r.hi > r.lo ? '<small class="note pr-r" title="Worth at each end of that range">' + money(r.vLo) + "–" + money(r.vHi) + "</small>" : ""; }
   function convCell(pk) {
     // no protection: it conveys every time (a group's pick goes to whoever the group's terms hand it, so no one share)
     if (!pk.prot) return pk.group ? '<small class="note" title="Who gets it depends on where every pick in its group lands: see Notes">by group</small>' : pk.owner === "OUT" ? "" : "100%";

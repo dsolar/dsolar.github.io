@@ -1233,6 +1233,18 @@
       if (f.kind === "picks") return "conveys " + pc(info.conveys) + ", else " + (f.ids.length === 2 ? "two 2nds" : f.ids.length + " picks");
       return "conveys " + pc(info.conveys);
     };
+    // Where a pick could land, not just its average: the middle 80% of its slots (10th to 90th percentile, where it
+    // conveys) as overall pick numbers, and what a pick at each end is worth. A No. 1 and a No. 14 are worlds apart, so
+    // an average of 7.4 hides most of what matters. Group picks (best-of, least-of) settle by their group's terms: none.
+    H.pickRange = pk => cache("prange" + (pk ? pk.id : "") + cfg.mode + cfg.disc, () => {
+      if (!pk || pk.group || pk.owner === "OUT" || (pk.fb && pk.fb.kind === "swap")) return null;
+      const info = H.pickInfo(pk), keep = s => pk.prot && s >= pk.prot.lo && s <= pk.prot.hi;
+      const d = (info.dist || []).filter(([s]) => !keep(s)), tot = sum(d.map(x => x[1]));
+      if (!d.length || !(tot > 0)) return null;
+      const at = q => { let c = 0; for (const [s, p] of d) { c += p / tot; if (c >= q) return s; } return d[d.length - 1][0]; };
+      const off = pk.r === 2 ? 30 : 0, adj = yearAdj(pk.y - 2027, cfg.mode), lo = at(0.1), hi = at(0.9);
+      return { lo: lo + off, mid: at(0.5) + off, hi: hi + off, vHi: slotVal(lo, pk.r, cfg.mode) * adj, vLo: slotVal(hi, pk.r, cfg.mode) * adj, conveys: info.conveys };
+    });
     // What happens when a protected pick doesn't convey, in a sentence (for hovers)
     H.pickFallbackText = pk => {
       if (!pk || !pk.prot) return "";
