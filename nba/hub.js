@@ -584,9 +584,16 @@
       const war = WPP * posPart(r - REPL, sig) * H.mpgAt(p, i) * 82 * av / 3936;
       return { r, s, av, games: 82 * av, war };
     };
+    // Regular season and playoffs: a season's value is mostly its wins, but a share is what a player brings in the
+    // playoffs (PLAYOFF_SHARE), and there the games he sat in the regular season don't matter, only whether he's there.
+    // Older players miss more games, and part of that is planned rest, not injury: none at 30, rising to half of what
+    // they miss by 35. So a 38-year-old who plays 52 games counts as there for about 70% of the playoffs, not 63%.
+    // Wins shown are still regular-season wins; this is in value only.
+    const PLAYOFF_SHARE = 0.3;
+    H.playoffAvail = (p, i, av) => { const a = (p.age || 27) + i, rest = clamp((a - 30) / 10, 0, 0.5); return Math.min(0.95, av + rest * (1 - av)); };
     const prodWar = (p, i) => cache("pw" + p.id + "|" + i + adjKey(), () => {
-      const w = H.warAt(p, i);
-      return w.s * (CBA.minSal((p.yos ?? 3) + i, i) + w.war * perWin() * CBA.cap(i) / CBA.cap(0));
+      const w = H.warAt(p, i), k = w.av > 0 ? ((1 - PLAYOFF_SHARE) * w.av + PLAYOFF_SHARE * H.playoffAvail(p, i, w.av)) / w.av : 1;
+      return w.s * (CBA.minSal((p.yos ?? 3) + i, i) + w.war * k * perWin() * CBA.cap(i) / CBA.cap(0));
     });
     const warOn = () => VM && cfg.value !== "legacy";
     const prodAt = (p, i) => warOn() ? prodWar(p, i) : prodLegacy(p, i);

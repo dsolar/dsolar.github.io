@@ -1298,3 +1298,6 @@ table.tfeed tr.stale td{color:var(--red)}
 .tgx-deal thead th small{display:block;font-size:10.5px;font-weight:600;color:var(--faint);text-transform:none;letter-spacing:0}
 .tt-th{color:inherit;text-decoration:none;white-space:nowrap}.tt-th:hover{text-decoration:underline}.tt-th.on{color:var(--ink,inherit);font-weight:700}
 .tt-flip{font-size:12.5px;margin-left:10px;text-decoration:none;white-space:nowrap}
+.tt-bar .seg+.seg{margin-left:auto}
+td.tt-sur{font-weight:700}td.tt-sur.pos{color:var(--good,#1a7f37)}td.tt-sur.neg{color:var(--bad,#b42318)}
+.only-m{display:none}@media (max-width:640px){.only-m{display:inline}}
