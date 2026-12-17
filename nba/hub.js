@@ -525,6 +525,7 @@
     // which all stay in place for cfg.value "legacy". Your own adjustments (H.adj) still add to his impact.
     const VM = inp.valueModel && inp.valueModel.fit ? inp.valueModel : null;
     const REPL = -2.0, WPP = 2.75;
+    H.REPL = REPL;
     const vmDot = (a, b) => a.reduce((s, x, k) => s + x * b[k], 0);
     const normPdf = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
     // expected value of max(0, X) for X ~ N(mu, sig): a player projected near replacement still has an upside
@@ -598,6 +599,14 @@
     H.playoffMpg = (p, i, r) => { const m = H.mpgAt(p, i); if (!(m > 0)) return 0; return r >= 0 ? m + clamp(r / 3, 0, 1) * Math.max(0, 37 - m) : m * (1 - 0.15 * clamp(-r / 2, 0, 1)); };
     // a season's value multiplier for the playoffs: share phi of it at playoff availability and playoff minutes
     H.playoffK = (p, i, w, phi) => { if (!(w.av > 0)) return 1; const m = H.mpgAt(p, i), pm = m > 0 ? H.playoffMpg(p, i, w.r) / m : 1; return ((1 - phi) * w.av + phi * H.playoffAvail(p, i, w.av) * pm) / w.av; };
+    // a season's value, piece by piece, for the player card: wins at the price of a win, the playoff share's extra, and
+    // a replacement's pay (production starts there), all for a full season
+    H.valueSteps = (p, i) => {
+      const w = H.warAt(p, i); if (!w) return null;
+      const pw = perWin() * CBA.cap(i) / CBA.cap(0), k = H.playoffK(p, i, w, PLAYOFF_SHARE), base = CBA.minSal((p.yos ?? 3) + i, i);
+      return { r: w.r, mpg: H.mpgAt(p, i), pmpg: H.playoffMpg(p, i, w.r), games: w.games, av: w.av, pav: H.playoffAvail(p, i, w.av), wins: w.war, perWin: pw,
+        reg: w.war * pw, playoff: w.war * pw * (k - 1), base, still: w.s, total: w.s * (base + w.war * pw * k), share: PLAYOFF_SHARE };
+    };
     const prodWar = (p, i) => cache("pw" + p.id + "|" + i + adjKey(), () => {
       const w = H.warAt(p, i), k = H.playoffK(p, i, w, PLAYOFF_SHARE);
       return w.s * (CBA.minSal((p.yos ?? 3) + i, i) + w.war * k * perWin() * CBA.cap(i) / CBA.cap(0));

@@ -1194,6 +1194,19 @@
     var story = [p.note ? esc(p.note) : "", p.form && Math.abs(p.form) >= 0.05 ? "This season's play has moved his rating " + (p.form > 0 ? "up " : "down ") + f1(Math.abs(p.form)) + "." : ""].filter(Boolean).join(" ");
     if (story) ct += '<p class="note">' + story + "</p>";
 
+    // this season, step by step: how his value is built (a full season, before the games he'll miss to injury)
+    var vs = H.warOn() && H.vmIn(p) && H.valueSteps ? H.valueSteps(p, 0) : null;
+    if (vs) {
+      var stp = function (lbl, v, note) { return '<div class="vstep"><span>' + lbl + "</span><b>" + v + "</b>" + (note ? "<small>" + note + "</small>" : "") + "</div>"; };
+      ct += '<h4 class="card-sec">This season, step by step</h4><div class="vsteps">' +
+        stp("Impact", (vs.r >= 0 ? "+" : "−") + Math.abs(vs.r).toFixed(1), "per 100 possessions; replacement level is " + (H.REPL < 0 ? "−" : "") + Math.abs(H.REPL).toFixed(0)) +
+        stp("Minutes", f1(vs.mpg), "a game; about " + Math.round(vs.pmpg) + " in the playoffs") +
+        stp("Games", Math.round(vs.games), "of 82; there for about " + Math.round(vs.pav * 100) + "% of the playoffs") +
+        stp("Wins added", f1(vs.wins), "× " + money(vs.perWin) + " a win = " + money(vs.reg)) +
+        stp("Playoffs", signed(vs.playoff), Math.round(vs.share * 100) + "% of a season, at playoff minutes and availability") +
+        stp("Replacement's pay", money(vs.base), "where on-court value starts") +
+        stp("Value", money(vs.total), "a full season" + (vs.still < 0.995 ? ", at " + Math.round(vs.still * 100) + "% odds he's playing" : "")) + "</div>";
+    }
     var wcols = s.rows.some(function (x) { return x.games != null; });
     ct += '<div class="scroll"><table class="t"><thead><tr><th>Season</th><th>Age</th><th' + (wcols ? ' title="The impact his value is built on: today\'s DARKO (nudged toward LEBRON and BPM), then its projection"' : "") + '>Impact</th>' + (wcols ? '<th title="Games he\'s projected to play">Games</th><th title="Wins over a replacement player">Wins</th><th title="Chance he\'s still playing real minutes">Playing</th>' : "") + '<th>Value</th><th>Salary</th><th title="This contract: value minus every dollar of salary">Surplus</th><th title="This contract at the trade-market weight (before RFA, Bird rights and draft slot)">Trade wt.</th></tr></thead><tbody>';
     s.rows.forEach(function (x) {

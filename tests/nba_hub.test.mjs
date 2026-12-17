@@ -877,3 +877,11 @@ test('grades: B is within $5M of even, so a team that comes out behind reads low
   assert.equal(H.gradeLetter(-5.5e6, 45e6), 'B-');
   assert.equal(H.gradeLetter(7.8e6, 60e6), 'B+');
 });
+
+test("a player card's value steps add up to his full-season value", () => {
+  const p = H.players().filter(q => H.vmIn(q)).sort((a, b) => H.rating(b, 0) - H.rating(a, 0))[10];
+  const v = H.valueSteps(p, 0);
+  assert.ok(Math.abs(v.still * (v.base + v.reg + v.playoff) - v.total) < 1);
+  const row = H.surplus(p, 'prod').rows[0];
+  assert.ok(Math.abs(row.value / row.part / (1 - H.outShare(p)) - v.total) < 1e5, p.n);
+});
