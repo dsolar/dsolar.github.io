@@ -1,5 +1,5 @@
 {
- "built": "2026-12-16",
+ "built": "2026-12-17",
  "sports": {
   "mlb": {
    "registry": 12371,
@@ -90,8 +90,8 @@
   },
   "nba": {
    "registry": 1193,
-   "shown": 1247,
-   "found": 1157,
+   "shown": 1248,
+   "found": 1158,
    "missing": [
     "Nikola Milutinov"
    ],
@@ -190,7 +190,7 @@
    "fixed": 1
   },
   "nfl": {
-   "registry": 7391,
+   "registry": 7390,
    "shown": 1124,
    "found": 1038,
    "missing": [
