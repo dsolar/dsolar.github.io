@@ -169,17 +169,43 @@
     var all = H.tradeTargets(), q = state.q, f = q.f || "", srt = q.s || "impact";
     var WHY = { vet: ["Veteran on a rebuilding team", "Vet, rebuilding team"], expiring: ["Expiring contract", "Expiring"], dump: ["Salary relief", "Relief"] };
     var list = all.filter(function (x) { return !f || x.why.indexOf(f) >= 0; });
-    var key = { impact: function (x) { return -(x.r + 2) * x.mpg; }, fit: function (x) { return -x.bestV; }, gain: function (x) { return -x.gain; }, salary: function (x) { return -x.sal; }, age: function (x) { return x.age; } }[srt] || function (x) { return -(x.r + 2) * x.mpg; };
-    list = list.slice().sort(function (a, b) { return key(a) - key(b); });
+    // each sort: label, key (bigger first by default) and whether it reads smallest-first by default; a second click flips it
+    var SORTS = {
+      impact: ["Impact", function (x) { return (x.r + 2) * x.mpg; }],
+      fit: ["Worth to the best fit", function (x) { return x.bestV; }],
+      gain: ["Value a move creates", function (x) { return x.gain; }],
+      own: ["Worth to his team (worst first)", function (x) { return x.own; }, 1],
+      salary: ["Salary", function (x) { return x.sal; }],
+      years: ["Years left (shortest first)", function (x) { return x.thru; }, 1],
+      rating: ["Rating", function (x) { return x.r; }],
+      mpg: ["Minutes", function (x) { return x.mpg; }],
+      age: ["Age (youngest first)", function (x) { return x.age; }, 1],
+      team: ["Team", function (x) { return team(x.t).name; }, 1],
+      best: ["Best-fit team", function (x) { return team(x.best).name; }, 1],
+      name: ["Name", function (x) { var p = H.W.P[x.id]; return p ? (p.name || "").split(" ").slice(1).join(" ") + " " + p.name : ""; }, 1]
+    };
+    if (!SORTS[srt]) srt = "impact";
+    var asc = !!SORTS[srt][2] !== (q.o === "r");
+    var kf = SORTS[srt][1];
+    list = list.slice().sort(function (a, b) {
+      var A = kf(a), B = kf(b), c = typeof A === "string" ? A.localeCompare(B) : A - B;
+      return (asc ? c : -c) || ((b.r + 2) * b.mpg - (a.r + 2) * a.mpg);
+    });
+    var qs = function (o) { return Object.assign({}, f ? { f: f } : {}, o); };
+    // a sortable header: links to its sort, or flips the order when it's already the sort
+    var th = function (k, label, cls, tip) {
+      var on = k === srt, o = on && q.o !== "r" ? { o: "r" } : {};
+      return '<th' + (cls ? ' class="' + cls + '"' : "") + (on ? ' aria-sort="' + (asc ? "ascending" : "descending") + '"' : "") + (tip ? ' title="' + tip + '"' : "") + '><a class="tt-th' + (on ? " on" : "") + '" href="' + href("targets", qs(Object.assign(k !== "impact" ? { s: k } : {}, o))) + '">' + label + "</a></th>";
+    };
     var M$ = function (x) { return "$" + (Math.abs(x) / 1e6).toFixed(1).replace(/\.0$/, "") + "M"; };
     var vb = function (x) { var r = Math.round(x / 1e5) / 10; return '<span class="vb ' + (r > 0 ? "pos" : r < 0 ? "neg" : "") + '">' + (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1) + "</span>"; };
     var TIER = { rebuild: "rebuilding", middle: "in the middle", contend: "contending" };
     var day = function (iso) { return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
     var html = '<h2 class="sec">Trade Targets</h2><p class="lede">Players worth more somewhere else: veterans on rebuilding teams, expiring contracts on teams out of the race, and salary that would get a team under a tax or apron line. Each is valued the way the Trade Builder values him, to his own team and to the contender he fits best.</p>';
     html += '<div class="tt-bar"><nav class="seg" aria-label="Show">' + [["", "All", all.length]].concat(Object.keys(WHY).map(function (k) { return [k, WHY[k][0], all.filter(function (x) { return x.why.indexOf(k) >= 0; }).length]; })).map(function (o) {
-      return '<a href="' + href("targets", Object.assign({}, o[0] ? { f: o[0] } : {}, srt !== "impact" ? { s: srt } : {})) + '"' + (f === o[0] ? ' aria-current="page"' : "") + ">" + o[1] + " <small>" + o[2] + "</small></a>";
-    }).join("") + '</nav><label class="tt-sort">Sort by <select data-ttsort>' + [["impact", "Impact"], ["fit", "Worth to the best fit"], ["gain", "Value a move creates"], ["salary", "Salary"], ["age", "Age"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === srt ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label></div>";
-    html += tablePanel(list.length + " players", '<th>Player</th><th>Team</th><th>Salary</th><th class="hide-m">Impact</th><th class="hide-m" title="What he\'s worth to his own team over what he costs, in $M">To his team</th><th title="The contender he fits best (what its rotation lacks, its timeline) and what he\'s worth to them, in $M">Best fit</th><th></th>', list.map(function (x) {
+      return '<a href="' + href("targets", Object.assign({}, o[0] ? { f: o[0] } : {}, srt !== "impact" ? { s: srt } : {}, q.o === "r" ? { o: "r" } : {})) + '"' + (f === o[0] ? ' aria-current="page"' : "") + ">" + o[1] + " <small>" + o[2] + "</small></a>";
+    }).join("") + '</nav><label class="tt-sort">Sort by <select data-ttsort>' + Object.keys(SORTS).map(function (k) { return '<option value="' + k + '"' + (k === srt ? " selected" : "") + ">" + SORTS[k][0] + "</option>"; }).join("") + '</select></label><a class="tt-flip" href="' + href("targets", qs(Object.assign(srt !== "impact" ? { s: srt } : {}, q.o === "r" ? {} : { o: "r" }))) + '" title="Reverse the order">' + (asc ? "▲ Low to high" : "▼ High to low") + "</a></div>";
+    html += tablePanel(list.length + " players", th("name", "Player") + th("team", "Team") + th("salary", "Salary") + th("impact", "Impact", "hide-m") + th("own", "To his team", "hide-m", "What he\'s worth to his own team over what he costs, in $M") + th("fit", "Best fit", "", "The contender he fits best (what its rotation lacks, its timeline) and what he\'s worth to them, in $M") + th("gain", "Move adds", "hide-m", "What he\'s worth to the best fit minus what he\'s worth where he is, in $M") + "<th></th>", list.map(function (x) {
       var p = H.W.P[x.id], tags = x.why.map(function (k) {
         if (k === "dump") return '<span class="pill" title="Moving his ' + M$(x.sal) + " gets " + esc(team(x.t).name) + " under the " + x.line + " (with " + M$(x.under) + ' to spare)">Clears the ' + esc(x.line) + "</span>";
         return '<span class="pill">' + WHY[k][1] + "</span>";
@@ -187,12 +213,12 @@
       if (x.tradeOk) tags.push('<span class="pill warn">Tradable ' + day(x.tradeOk) + "</span>");
       else if (x.aggOk) tags.push('<span class="pill" title="Acquired by trade: he can be traded alone now, but not combined with other salaries until then">Alone until ' + day(x.aggOk) + "</span>");
       var fills = x.fills.length ? '<small class="tt-fill">adds ' + x.fills.map(function (k) { return H.FIT_NAME[k]; }).join(", ") + "</small>" : "";
-      return '<tr><td class="l">' + pname(p, 24) + '<small class="tt-sub">' + esc(posOf(p)) + " · " + x.age + '</small><div class="tt-why">' + tags.join(" ") + "</div></td><td>" + tcell(x.t) + '<small class="tt-sub">' + TIER[x.tier] + "</small></td><td>" + M$(x.sal) + '<small class="tt-sub">' + (x.thru <= 0 ? "expiring" : "through " + sname(x.thru)) + "</small></td><td class=\"hide-m\">" + rchip(x.r) + "</td><td class=\"hide-m\">" + vb(x.own) + "</td><td>" + tcell(x.best) + " " + vb(x.bestV) + fills + '</td><td><a class="btn sm" href="' + href("trade", { ta: x.t, tb: x.best, a: "p:" + x.id }) + '">Build trade</a></td></tr>';
+      return '<tr><td class="l">' + pname(p, 24) + '<small class="tt-sub">' + esc(posOf(p)) + " · " + x.age + '</small><div class="tt-why">' + tags.join(" ") + "</div></td><td>" + tcell(x.t) + '<small class="tt-sub">' + TIER[x.tier] + "</small></td><td>" + M$(x.sal) + '<small class="tt-sub">' + (x.thru <= 0 ? "expiring" : "through " + sname(x.thru)) + "</small></td><td class=\"hide-m\">" + rchip(x.r) + "</td><td class=\"hide-m\">" + vb(x.own) + "</td><td>" + tcell(x.best) + " " + vb(x.bestV) + fills + '</td><td class="hide-m">' + vb(x.gain) + '</td><td><a class="btn sm" href="' + href("trade", { ta: x.t, tb: x.best, a: "p:" + x.id }) + '">Build trade</a></td></tr>';
     }).join(""), "Value is the Trade Builder's: on-court value over salary, counted in full, for each team's timeline and needs");
     html += '<p class="note">A negative number means a team would want something attached to take him on: salary counts in full, so most big contracts read as costs and the bigger gap is between teams. "Value a move creates" is what he\'s worth to the best fit minus what he\'s worth where he is. Best fit looks at the contenders (the middle of the league too for players 25 and under) and weighs age, timeline and what each rotation lacks.</p>';
     view.innerHTML = html;
     var sel = view.querySelector("[data-ttsort]");
-    if (sel) sel.addEventListener("change", function () { location.hash = href("targets", Object.assign({}, f ? { f: f } : {}, sel.value !== "impact" ? { s: sel.value } : {})); });
+    if (sel) sel.addEventListener("change", function () { location.hash = href("targets", qs(sel.value !== "impact" ? { s: sel.value } : {})); });
   }
 
   function dealsPage() {
