@@ -31,8 +31,9 @@ test("signed out in late November: organized by sport, in-season sports first; U
     assert.deepEqual([...app.querySelectorAll(".pl-sbar button")].map((b) => b.textContent.trim()), ["All sports", "NFL", "NBA", "NCAAF", "NCAAB", "Tennis", "Oscars"]);
     assert.deepEqual([...app.querySelectorAll(".pl-door")].map((d) => d.id), ["sp-nfl", "sp-nba", "sp-cfb", "sp-cbb", "sp-ten", "sp-osc"], "what's in season first, then by what opens soonest (Bracketology opens Dec 15)");
     const nfl = app.querySelector("#sp-nfl").textContent;
-    assert.match(nfl, /Super Bowl squares\s*Fill it now/, "squares says Fill it now, not Live now");
-    assert.match(app.querySelector("#sp-cfb .pl-door-st").textContent, /Matchups Dec 6/);
+    // one plain status per card (Dec. 17 "cleaner cards"): live, or the date it opens; practice has its own link
+    assert.match(nfl, /Opens Jan 10\s*Super Bowl squares/, "squares says when it opens, not Live now");
+    assert.match(app.querySelector("#sp-cfb .pl-door-st").textContent, /Dec 6/);
     assert.ok(app.querySelector("#sp-nfl").classList.contains("wide"), "six NFL games run the full width");
     assert.deepEqual(errs, []);
   } finally { w.close(); }
