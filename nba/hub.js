@@ -34,9 +34,12 @@
     disc: 0,             // yearly discount on surplus. Off by default so values and contracts read in real dollars (set it on
                          // the page, 7% is about the cap's growth, to see today's cap dollars)
     anchor: "payroll",   // price of production: "payroll" (the league's production adds up to its payroll) or "market" (what teams pay players the max doesn't hold down)
-    starPrem: 0,         // with on-court value on: trade value's premium per point of impact past +3 (prodT). Off by default:
-                         // on the 2026 star trades it barely helped (Jaylen Brown, at +1.8, still came out $25M short of the
-                         // picks Philly paid; Kawhi needed 0.3 to close a third of his gap, which put Wembanyama at $790M)
+    winPrice: 1.15,      // the price of a win as a multiple of the league's spending above replacement per marginal win. Dec. 2026:
+                         // veterans paid $5M to the max earn about 87% of the production this prices them at, so free agency pays
+                         // about 1.15x; outside models run $4.5M (spending above replacement) to $7.7M (what the market paid)
+    starPrem: 0.1,       // star scarcity (Dec. 2026, kept small): the league's top 15 by rating almost never become available,
+                         // so trades pay a little extra: +10% for No. 1, tapering to nothing past No. 15 (prodT). The old
+                         // per-point premium (0.3 a point past +3) put Wembanyama at $790M
     tradeMix: "blend",   // with on-court value on: trade value averages it with the market view ("blend") or uses it alone ("court")
     value: "war",        // how production is priced: "war" (wins over replacement at the league's price of a win, fit to
                          // history: nba/data/value_model.json) or "legacy" (impact^convex scaled to payroll, before Dec. 2026)
@@ -45,14 +48,10 @@
     blend: 2500,         // minutes of this season's BPM it takes to move a rating halfway
     growth: 0.5,         // share of a young player's projected improvement that counts in his value
     lean: 1,             // how strongly a team's situation tilts values (age, picks, this season for rebuilders); 0 = no tilt
-    salW: 0.5,           // what a dollar of salary costs a team in value. Teams must spend to the salary floor and unused
-                         // cap room disappears, so salary isn't a dollar-for-dollar cost. On the 2025-26 deadline and 2026
-                         // summer trades (players only; the picks aren't in the data) 50% and 75% fit about equally well.
-                         // It was 75% until Dec. 2026. At 75% a fairly paid star was worth about nothing (Derrick White
-                         // $1M, Markkanen and Jaylen Brown under zero, a third of the Ringer's top 70 negative), which
-                         // isn't how teams trade. The one deal with every pick in the ledger points the same way: Philadelphia
-                         // paid $49M of picks for Jaylen Brown over Paul George; that gap is $31M at 75% and $53M at 50%.
-                         // 1.0 is face value.
+    salW: 1,             // what a dollar of salary costs a team in value. Dec. 2026: in full, as every public surplus model
+                         // counts it (production starts at the replacement's pay, so the replacement nets out). Was 50% (and
+                         // 75% before that), which halved the overpaid part of big deals too: De'Aaron Fox and Jaylen Brown
+                         // read as positive.
     gapFade: 1,          // market view: what is left each season of a veteran's scoring and minutes above what his rating implies (M.statLine); 1 = his role holds
     paid: 0.8,           // market view: share of the gap between a player's salary and the fitted price that counts as evidence (see paidUp)
     ringerOut: true,     // a player with under 10 games this season isn't marked down for missing an in-season Top 100
@@ -532,7 +531,7 @@
       let pay = 0;
       for (const p of Object.values(W.P)) if (!p.two) pay += CBA.salaryIn(p, 0, dec) || 0;
       const replWins = 41 + WPP * 5 * REPL, marg = 1230 - 30 * replWins;              // wins above 30 replacement teams
-      return Math.max(1e6, (pay - 30 * 15 * CBA.minSal(2, 0)) / marg);
+      return Math.max(1e6, (cfg.winPrice ?? 1) * (pay - 30 * 15 * CBA.minSal(2, 0)) / marg);
     });
     H.perWin = perWin;
     H.warAt = (p, i) => {
@@ -602,9 +601,20 @@
     function prodT(p, i) {
       const v = prodAt(p, i);
       if (!warOn() || !(cfg.starPrem > 0)) return v;
-      const r = H.warAt(p, i).r;
-      return v * (1 + cfg.starPrem * Math.max(0, r - 3));
+      const k = starRank()[p.id];
+      return k ? v * (1 + cfg.starPrem * (16 - k) / 15) : v;
     }
+    // the league's top 15 by this season's rating (players on standard deals)
+    const starRank = () => cache("starRank", () => {
+      const out = {};
+      Object.values(W.P).filter(p => !p.two && H.salary(p, 0) > 0).sort((a, b) => H.rating(b, 0) - H.rating(a, 0)).slice(0, 15).forEach((p, k) => { out[p.id] = k + 1; });
+      return out;
+    });
+    // what a season's salary costs in value: the part over the minimum (the replacement's pay), at the salary weight
+    // Production already starts at the replacement's pay (prodWar: the minimum plus wins over replacement at the price of
+    // a win), so a full salary against it is the same as salary over the minimum against wins over replacement: the
+    // replacement nets out. The cost is the whole salary.
+    const overMin = (sal) => sal;
     H.prodT = prodT;
     // A new deal for a player whose contract ends: what the market pays, for as long as the market would go
     H.newDeal = (p, start) => {
@@ -1038,10 +1048,10 @@
           const opt = p.c.opt && p.c.opt[j] ? p.c.opt[j] : "";
           // a salary dollar counts at the salary weight this season and next, then 10 points more each season after:
           // money further out eats flexibility a team would otherwise have (cap room, the aprons, extensions)
-          const cost = sal * Math.min(1, (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1));
+          const cost = overMin(sal, j) * Math.min(1, (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1));
           const sur = traded(v - cost, p);
           const wa = warOn() && H.vmIn(p) ? H.warAt(p, j) : null;   // on-court value: his projected impact, games and wins
-          rows.push({ j, season: CBA.seasonName(j), r: wa ? wa.r : H.rating(p, j), games: wa ? wa.games : null, wins: wa ? wa.war : null, still: wa ? wa.s : null, value: v * part, sal: sal * part, cost: cost * part, surplus: sur * part, pv: sur * part * discAt(j), opt, part });
+          rows.push({ j, season: CBA.seasonName(j), r: wa ? wa.r : H.rating(p, j), games: wa ? wa.games : null, wins: wa ? wa.war : null, still: wa ? wa.s : null, value: v * part, sal: sal * part, over: overMin(sal, j) * part, cost: cost * part, surplus: sur * part, pv: sur * part * discAt(j), opt, part });
         }
         let pv = sum(rows.map(r => r.pv));
         // Restricted free agency after a first-round rookie deal: his team can match any offer, and a rookie-scale
@@ -1054,7 +1064,7 @@
           for (let j = e + 1; j <= Math.min(5, 7 - (p.yos || 0)); j++) {
             const v = mode === "market" ? marketVal(p, j) : mode === "tmarket" ? marketValT(p, j) : mode === "tprod" ? prodT(p, j) : prodAt(p, j);
             const pay = Math.min(0.25 * CBA.cap(j), Math.max(CBA.minSal((p.yos ?? 3) + j, j), marketAt(p, j)));
-            const cost = pay * Math.min(1, (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1));
+            const cost = overMin(pay, j) * Math.min(1, (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1));
             rights += 0.75 * traded(Math.max(0, v - cost), p) * discAt(j);
           }
           pv += rights;
@@ -1694,7 +1704,7 @@
     // gone either way. Tax is counted on its own in the grade, so a taxpaying team isn't charged twice.
     H.salWeight = (c, j) => {
       const room = CBA.tax(j) - H.payroll(c, Math.min(j, YEARS - 1));
-      let w = (cfg.salW ?? 0.5) + 0.1 * Math.max(0, j - 1) - (room >= 20e6 ? 0.15 : room >= 0 ? 0.05 : 0);
+      let w = (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1) - (room >= 20e6 ? 0.15 : room >= 0 ? 0.05 : 0);
       if (j === 0 && H.teamCtx(c).tier === "rebuild") w -= 0.1;
       return clamp(w, 0.15, 1);
     };
@@ -1710,7 +1720,7 @@
       let pv = 0;
       sp.rows.forEach((r, k) => {
         const m = sm.rows[k] || r, v = (r.value + m.value) / 2, sw = r.j === 0 && ctx.tier === "rebuild" ? tilt(0.4) : 1;
-        pv += traded(sw * mul * v - H.salWeight(c, r.j) * r.sal, p) * discAt(r.j);
+        pv += traded(sw * mul * v - H.salWeight(c, r.j) * (r.over ?? r.sal), p) * discAt(r.j);
       });
       if (sp.prior && sm.prior) {
         const w = sp.prior.w, slotV = (sp.prior.value + sm.prior.value) / 2;
@@ -1739,8 +1749,8 @@
         const pr = prodAt(p, j), mk = marketAt(p, j);
         if (pr <= CBA.minSal((p.yos ?? 3) + j, j) * 1.5) continue;
         const over = overCap || H.payroll(c, j) > CBA.cap(j);
-        const val = warOn() ? (cfg.tradeMix === "court" ? prodT(p, j) : (prodT(p, j) + marketValT(p, j)) / 2) : (pr + marketVal(p, j)) / 2, w = Math.min(1, (cfg.salW ?? 0.5) + 0.1 * Math.max(0, j - 1));
-        const gap = Math.max(0, val - mk), full = Math.max(0, val - w * mk);
+        const val = warOn() ? (cfg.tradeMix === "court" ? prodT(p, j) : (prodT(p, j) + marketValT(p, j)) / 2) : (pr + marketVal(p, j)) / 2, w = Math.min(1, (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1));
+        const gap = Math.max(0, val - mk), full = Math.max(0, val - w * overMin(mk, j));
         // (the odds he's still playing: the right to re-sign a 38-year-old isn't worth three seasons of him. In full
         // through 35, nothing from 39. It had Kawhi Leonard's rights at $11M for his seasons at 38, 39 and 40.)
         const plays = clamp((39 - ((p.age || 27) + j)) / 4, 0, 1);
