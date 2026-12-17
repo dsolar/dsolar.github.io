@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T10:05:34Z",
+ "updated": "2026-12-17T17:57:31Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -1397,16 +1397,6 @@
    "src": null,
    "low": null
   },
-  "tm-vv1AvZk4zGkdLccUi": {
-   "history": [],
-   "sg": 18995977,
-   "title": "Gianmarco Soresi: The Misery Loves Tour",
-   "date": "2027-03-07",
-   "venue": "The Wilbur",
-   "url": "https://www.ticketmaster.com/gianmarco-soresi-the-misery-loves-tour-boston-massachusetts-03-07-2027/event/01006578DFB6DDAC",
-   "src": null,
-   "low": null
-  },
   "tm-vv177Z_4GkU1H9rv": {
    "history": [],
    "sg": 18728724,
@@ -1712,6 +1702,16 @@
    "date": "2026-12-18",
    "venue": "The Sinclair Music Hall",
    "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7JZ1d",
+   "src": null,
+   "low": null
+  },
+  "tm-vv177Z_bGkTxum7q": {
+   "history": [],
+   "sg": 18995977,
+   "title": "Gianmarco Soresi: The Misery Loves Tour",
+   "date": "2027-03-07",
+   "venue": "The Wilbur",
+   "url": "https://www.ticketmaster.com/gianmarco-soresi-the-misery-loves-tour-boston-massachusetts-03-07-2027/event/0100658FE236E11D",
    "src": null,
    "low": null
   }
