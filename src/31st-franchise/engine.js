@@ -337,8 +337,10 @@ function newDraft(mode, human, rng, opts){
   const D={mode,codes,first,order,turn:0,teams,log:[],fa:{},exposed:[],protExtra:[],shields:[],
     rules:{shield,perFranchise:shield&&codes.length===2}};
   wildcardExposure(D,rng);
-  D.sideDumps=chooseSideDumps(D,rng);
+  // Shields are decided first, so a deep team with an expiring bad contract (Memphis with Jerami Grant) can keep its
+  // depth instead; the rotating dumps then come from teams that didn't shield
   if(shield) shieldTeams(D,rng);
+  D.sideDumps=chooseSideDumps(D,rng);
   D.offers=genOffers(D,rng);
   return D;
 }
@@ -515,22 +517,43 @@ function chooseSideDumps(D,rng){
 // At the Board of Governors meeting the league proposed letting any team send three future second-round picks to an
 // expansion team to protect its entire roster (ESPN, Shams Charania). The seconds come from drafts well into the 2030s,
 // unconditional, so every team can pay; here it's each team's own 2033, 2034 and 2035 seconds.
-// Who shields: a team weighs what it would lose (its best value players left exposed) against three far-off seconds.
-// Teams hoping to unload a bad contract never shield. With two expansion teams the packages alternate, starting with
-// the team that picks second.
+// Who shields: a team weighs what it would lose (value contracts, young upside, cheap rotation depth, all worth more
+// to a team over the tax or aprons) against three far-off seconds. With two expansion teams the packages alternate,
+// starting with the team that picks second.
 const SHIELD_YEARS=[2033,2034,2035];
-const SHIELD_MAX=10;   // leaves 20 NBA teams to draft from, enough to fill 14 spots under the cap
+const SHIELD_MAX=12;   // leaves 18 NBA teams to draft from, enough to fill 14 spots under the cap
+// 2027-28 tax line and aprons, at the same ratios to the cap as 2026-27
+const TAX_LINE=Math.round(LEAGUE_CAP*1.219*10)/10, APRON1=Math.round(LEAGUE_CAP*1.271*10)/10, APRON2=Math.round(LEAGUE_CAP*1.348*10)/10;
+const nbaPayroll=t=>PLAYERS.filter(p=>p.t===t&&p.st!=="ufa").reduce((s,p)=>s+(p.s||0),0);
+// What one exposed player is worth to his team: contract value, plus upside for young players, plus the cost of
+// replacing a cheap rotation player, which is steeper over the tax, steeper over the first apron (no full MLE, no
+// taking back extra salary in trades) and steepest over the second (no MLE at all, no aggregating salaries)
+function keepValue(p,pay){
+  let v=Math.max(0,surplus(p));
+  if(p.age<=24&&(p.potr||0)>=74) v+=4;
+  if(ovr(p)>=70&&p.s<=10) v+=3+(pay>=APRON2?5:pay>=APRON1?3:pay>=TAX_LINE?1.5:0);
+  return v;
+}
 function shieldRisk(D,t){
-  const vals=poolOf(D).filter(p=>p.t===t&&p.st!=="tw"&&p.st!=="ufa")
-    .map(p=>Math.max(0,surplus(p))+(p.age<=24&&(p.potr||0)>=76?4:0)).sort((a,b)=>b-a);
-  // with two expansion teams picking, an unshielded team can lose two players
-  return (vals[0]||0)+(D.rules&&D.rules.perFranchise?0.6*(vals[1]||0):0);
+  const pay=nbaPayroll(t);
+  const vals=poolOf(D).filter(p=>p.t===t&&p.st!=="tw"&&p.st!=="ufa").map(p=>keepValue(p,pay)).sort((a,b)=>b-a);
+  // Depth: the more useful players a team leaves exposed, the surer it is to lose a good one, and with two expansion
+  // teams picking it can lose two
+  const two=D.rules&&D.rules.perFranchise;
+  return (vals[0]||0)+(two?0.7:0.5)*(vals[1]||0)+0.25*(vals[2]||0);
 }
 const shieldOdds=risk=>Math.max(0,Math.min(1,(risk-4)/12));
+// A team with a bad contract on the dump list usually wants you to take it. If the deal runs out after one season,
+// though, it can just ride it out, so a deep team (Boston with Paul George) may shield instead. Longer dumps never shield.
 function shieldTeams(D,rng){
-  const dumpers=new Set(CORE_DUMPS.concat(D.exposed||[],D.sideDumps||[]).map(k=>k.split("|")[0]));
-  const cands=Object.keys(TEAMS).filter(t=>!dumpers.has(t)).map(t=>({t,risk:shieldRisk(D,t),roll:rng()}))
-    .filter(x=>x.roll<shieldOdds(x.risk)).sort((a,b)=>b.risk-a.risk).slice(0,SHIELD_MAX);
+  // The rotating dumps aren't set yet: a team on that list just decides like anyone else, and if it shields, its
+  // contract drops out of the rotation for this draft
+  const dumps=CORE_DUMPS.concat(D.exposed||[]).map(k=>PBYKEY.get(k)).filter(Boolean);
+  const cands=Object.keys(TEAMS).map(t=>{
+    const mine=dumps.filter(p=>p.t===t), risk=shieldRisk(D,t);
+    if(mine.some(p=>yearsLeft(p)>1)) return null;
+    return {t,risk,odds:mine.length?shieldOdds(risk-12):shieldOdds(risk),roll:rng()};
+  }).filter(x=>x&&x.roll<x.odds).sort((a,b)=>b.risk-a.risk).slice(0,SHIELD_MAX);
   const to=D.codes.length===2?[D.codes.find(c=>c!==D.first),D.first]:[D.codes[0]];
   cands.forEach((x,i)=>{
     const code=to[i%to.length], picks=SHIELD_YEARS.map(y=>Object.assign(pickAsset(x.t,y,2,x.t),{shield:true}));
