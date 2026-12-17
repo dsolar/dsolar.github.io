@@ -871,3 +871,9 @@ test('this season is priced by title and playoff odds: a win is worth more to a 
   const sum = H.tradeSummary({ teams: [top, reb || byTitle[1]], moves: [] });
   assert.equal(sum[top].titleAfter, sum[top].titleBefore);
 });
+
+test('grades: B is within $5M of even, so a team that comes out behind reads lower than one that comes out ahead', () => {
+  assert.equal(H.gradeLetter(0.2e6, 45e6), 'B');
+  assert.equal(H.gradeLetter(-5.5e6, 45e6), 'B-');
+  assert.equal(H.gradeLetter(7.8e6, 60e6), 'B+');
+});

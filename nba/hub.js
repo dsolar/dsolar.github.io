@@ -927,6 +927,14 @@
     // now. Fit to the simulations: about 0.16 x title^0.7 a win (the better a team, the more a win buys) and about
     // 0.27 x playoffs x (1 - playoffs) (most on the line)
     H.oddsSlope = c => { const o = H.oddsBase()[c] || { title: 0, playoffs: 0 }; return { t: 0.16 * Math.pow(o.title, 0.7), p: 0.27 * o.playoffs * (1 - o.playoffs) }; };
+    // the same, for any number of wins: title and playoff odds move along an S-curve (in log-odds), so they flatten
+    // near the top instead of running past it. Fit to the simulations: a win moves a team's title log-odds about 0.36
+    // near 30%, up to about 0.6 for long shots, and its playoff log-odds about 0.28.
+    H.oddsShift = (c, dw) => {
+      const o = H.oddsBase()[c] || { title: 0, playoffs: 0 }, lg = x => Math.log(x / (1 - x)), sg = x => 1 / (1 + Math.exp(-x));
+      const T = clamp(o.title, 1e-4, 0.999), P = clamp(o.playoffs, 1e-4, 0.9999), kt = 0.4;
+      return { dT: sg(lg(T) + kt * dw) - T, dP: sg(lg(P) + 0.28 * dw) - P };
+    };
     // Full draft order for one simulated season: the lottery for the 16 lottery teams, then everyone else by record;
     // the second round worst to best
     const LOTTO_BANS = (inp.lottoBans) || { no1: ["WAS"], noTop5: ["UTA"] };
@@ -1683,7 +1691,7 @@
         const wLeft = 82 - W.T[c].w - W.T[c].l;
         out[c].winsBefore = W.T[c].w + Mo.expWins(nets[c], opp(nets), wLeft);
         out[c].winsAfter = W.T[c].w + Mo.expWins(after[c], opp(after), wLeft);
-        if (quick) { const sl = H.oddsSlope(c), b = H.oddsBase()[c], dw = out[c].winsAfter - out[c].winsBefore; Object.assign(out[c], { titleBefore: b.title, titleAfter: b.title + sl.t * dw, poBefore: b.playoffs, poAfter: b.playoffs + sl.p * dw }); }
+        if (quick) { const b = H.oddsBase()[c], sh = H.oddsShift(c, out[c].winsAfter - out[c].winsBefore); Object.assign(out[c], { titleBefore: b.title, titleAfter: b.title + sh.dT, poBefore: b.playoffs, poAfter: b.playoffs + sh.dP }); }
         else Object.assign(out[c], { titleBefore: oddsB[c].title, titleAfter: oddsA[c].title, poBefore: oddsB[c].playoffs, poAfter: oddsA[c].playoffs });
         // luxury tax: this season's bill before and after (the tax is figured on salaries at season's end), and next
         // season's at half weight since a team has a summer to adjust
@@ -1963,14 +1971,37 @@
         // name a team that valued him far below others (Curry to Toronto at -$45M when Atlanta was at -$28M).
         // (and the runner-up: a team with room under the tax next season can top the list for a lot of players, and it
         // can only make one or two of those deals)
-        let best = null, bv = -Infinity, next = null, nv = -Infinity;
-        for (const c of (age <= 25 ? middle : contenders)) { if (c === p.t) continue; const v = H.teamPV(p, c); if (v > bv + 1e-6) { next = best; nv = bv; bv = v; best = c; } else if (v > nv + 1e-6) { next = c; nv = v; } }
+        // and this season: what he does for its title and playoff odds, priced as the grades price it (the finder's quick
+        // estimate of the wins he adds), so an older star counts for the run he'd help make, not only his contract.
+        // His own team counts what it would lose this season the same way.
+        // (the wins come from the trade card's depth-chart estimate, so he takes someone's minutes rather than adding his
+        // whole contribution; it runs for the four teams that look best on a quick read)
+        const nowFor = (c, exact) => {
+          let dw;
+          if (c === p.t) dw = winsFor(c, [{ kind: "p", id: p.id, from: "", to: c }]);
+          else if (exact) {
+            // a real deal sends salary back: at least 80% of his, from players outside the buyer's top three, those who add
+            // the least per dollar first, so the wins are net of the minutes that leave
+            const top3 = new Set(Object.values(W.P).filter(q => q.t === c && !q.two).sort((a, b) => H.rating(b, 0) - H.rating(a, 0)).slice(0, 3).map(q => q.id));
+            const outs = Object.values(W.P).filter(q => q.t === c && !q.two && H.salary(q, 0) > 0 && !top3.has(q.id)).sort((a, b) => contrib(a) / H.salary(a, 0) - contrib(b) / H.salary(b, 0));
+            const back = []; let sb = 0; for (const q of outs) { if (sb >= 0.8 * sal) break; back.push(q); sb += H.salary(q, 0); }
+            const moves = [{ kind: "p", id: p.id, from: p.t, to: c }].concat(back.map(q => ({ kind: "p", id: q.id, from: c, to: p.t })));
+            const sm = H.tradeSummary({ teams: [c, p.t], moves }, { quick: true }); dw = sm[c].winsAfter - sm[c].winsBefore;
+          }
+          else dw = 0.5 * winsFor(c, [{ kind: "p", id: p.id, from: p.t, to: c }]);
+          const sh = H.oddsShift(c, dw); return { dw, dT: sh.dT, wn: H.winNow(c, dw, sh.dT, sh.dP) };
+        };
+        const ownNow = nowFor(p.t);
+        const pool = (age <= 25 ? middle : contenders).filter(c => c !== p.t).map(c => ({ c, con: H.teamPV(p, c) })).map(x => Object.assign(x, { q: x.con + nowFor(x.c).wn })).sort((a, b) => b.q - a.q).slice(0, 4);
+        let best = null, bv = -Infinity, next = null, nv = -Infinity, bestNow = null;
+        for (const x of pool) { const now = nowFor(x.c, true), v = x.con + now.wn; if (v > bv + 1e-6) { next = best; nv = bv; bv = v; best = x.c; bestNow = now; } else if (v > nv + 1e-6) { next = x.c; nv = v; } }
         if (!best) continue;
         const why = [];
         if (vet) why.push("vet");
         if (expiring) why.push("expiring");
         if (dump) why.push("dump");
-        out.push({ id: p.id, t: p.t, tier: ctx.tier, age, sal, thru: H.lastYear(p), own, best, bestV: bv, gain: bv - own, why, next, nextV: next ? nv : null,
+        out.push({ id: p.id, t: p.t, tier: ctx.tier, age, sal, thru: H.lastYear(p), own: own + ownNow.wn, ownCon: own, best, bestV: bv, gain: bv - own - ownNow.wn, why, next, nextV: next ? nv : null,
+          now: bestNow ? { wn: bestNow.wn, dw: bestNow.dw, dT: bestNow.dT } : null,
           line: line ? line[1] : null, under: line ? CBA[line[0]](0) - (pay - sal) : null, fills: H.fit(p, best).fills,
           tradeOk: p.tradeOk && p.tradeOk > asOf ? p.tradeOk : null, aggOk: p.aggOk || null, r: H.rating(p, 0), mpg: H.mpgAt(p, 0) });
       }
@@ -2033,7 +2064,8 @@
     // B is 5; each positive cut cleared steps up toward A+, each negative cut passed steps down toward F
     const bandIdx = (x, up, down) => { let i = 5; if (x >= 0) { for (const k of up) if (x >= k) i++; } else { for (const k of down) if (x < -k) i--; } return i; };
     H.gradeLetter = (total, gross) => {
-      const abs = bandIdx(total / 1e6, [16, 40, 70, 120], [16, 35, 60, 90, 130]);
+      // (B is within $5M of even: Dec. 2026, at $16M a team that came out $5M behind graded the same B as one $0.2M ahead)
+      const abs = bandIdx(total / 1e6, [5, 40, 70, 120], [5, 35, 60, 90, 130]);
       const r = total / Math.max(gross || 0, 15e6);
       const rel = bandIdx(r, [0.15, 0.3, 0.45, 0.65], [0.15, 0.3, 0.45, 0.65, 0.85]);
       // the relative reading tops out at A and bottoms out at C: a small deal can be a clear win, but not a disaster
@@ -2054,7 +2086,7 @@
       const d = [];
       for (let j = 0; j < YEARS; j++) { d.push(0); for (const m of moves) { if (m.kind === "p") { const q = W.P[m.id], sj = H.salary(q, j) + (j === 0 && m.to === c ? H.kicker(q) : 0); if (m.to === c) d[j] += sj; if (m.from === c) d[j] -= sj; } else if (m.kind === "k") { const sj = H.pickSalary(m, j); if (m.to === c) d[j] += sj; if (m.from === c) d[j] -= sj; } } }
       const tax = H.taxValue(c, d).v, le = H.lineEffect(c, d);
-      const sl = H.oddsSlope(c), wn = H.winNow(c, dw, sl.t * dw, sl.p * dw);
+      const sh = H.oddsShift(c, dw), wn = H.winNow(c, dw, sh.dT, sh.dP);
       return { u: u + wn + tax + le.v, dw, wn, value: u, tax, line: le.v, lines: le.notes, ag, gross: ag + Math.abs(wn) + Math.abs(tax) + Math.abs(le.v) };
     };
     // opts: { team, mode: "win" | "buy" | "sell", player (optional: a player on team who must go out) }

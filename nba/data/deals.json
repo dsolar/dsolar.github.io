@@ -313,7 +313,7 @@
       "legal": true
      },
      "LAC": {
-      "letter": "B",
+      "letter": "B-",
       "total": -6.5,
       "value": 14.2,
       "wins": 0,
@@ -645,7 +645,7 @@
     "legal": true,
     "teams": {
      "NOP": {
-      "letter": "B",
+      "letter": "B+",
       "total": 7.8,
       "value": 7.8,
       "wins": 0,
@@ -1476,7 +1476,7 @@
       "legal": true
      },
      "NOP": {
-      "letter": "B",
+      "letter": "B-",
       "total": -5.5,
       "value": 3.9,
       "wins": 0,
