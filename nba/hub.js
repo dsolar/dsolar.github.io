@@ -2441,6 +2441,41 @@
         if (p && (!p.oo || p.oo[1] < v[1])) p.oo = v;
       }
     }
+    // Second-rounders that turn on whether a first conveys somewhere else. Whoever's likelier to get it holds it, worked
+    // out the first time anything asks who owns it (it takes the season projections, which a page may not need), and
+    // the note gives the odds.
+    H.assignGroup = assignGroup;
+    const condShare = (gid, id, team, N) => {
+      const g = W.pickGroups.find(x => x.id === gid); if (!g) return null;
+      const samp = g.picks.map(i => { const q = W.picks.find(x => x.id === i); return sampler(H.slotDist(q.from, q.y, q.r)); });
+      const rng = Mo.rng(gid.length * 97), hits = [];
+      let n = 0; for (let k = 0; k < N; k++) { const slots = {}; g.picks.forEach((i, j) => { slots[i] = samp[j](rng()); }); if (assignGroup(g, slots)[id] === team) n++; }
+      return n / N;
+    };
+    const COND2 = [
+      { id: "2029-2-DEN", when: /If Denver has conveyed a first potential 1st round pick to Oklahoma City by 2029/, yes: "CHO", no: "OKC",
+        why: "Charlotte gets it if Denver's first owed to Oklahoma City (its 2027 first, top-5 protected, rolling to 2028) has conveyed by 2029; Oklahoma City if not",
+        p: () => { const c = H.pickInfo(W.picks.find(x => x.id === "2027-1-DEN")).conveys; return 1 - (1 - c) * (1 - c); } },
+      { id: "2029-2-MIN", when: /If Minnesota conveys a 1st round pick to Utah in 2029/, yes: "CHO", no: "UTA",
+        why: "Charlotte gets it if Minnesota's 2029 first goes to Utah; Utah gets it if not (Minnesota's first goes to Utah only if it's one of Utah's best two of its own, Cleveland's and Minnesota's, and lands 6-30)",
+        p: () => { const pk0 = W.picks.find(x => x.id === "2029-1-MIN"); return pk0 && pk0.group ? condShare(pk0.group, "2029-1-MIN", "UTA", 2000) ?? 0.5 : 0.5; } },
+    ];
+    for (const c of COND2) {
+      const p = W.picks.find(x => x.id === c.id);
+      if (!p || !c.when.test(p.terms || "")) continue;          // the terms changed: leave the plain reading
+      let own = null, busy = false;
+      p.note = c.why; p.locked = true; p.cond = c;
+      Object.defineProperty(p, "owner", { configurable: true, enumerable: true,
+        get() {
+          if (own) return own;
+          if (busy) return c.yes;
+          busy = true;
+          const q = c.p(); own = q >= 0.5 ? c.yes : c.no;
+          p.note = c.why + " (" + Math.round(100 * Math.max(q, 1 - q)) + "% the " + ((W.T[own] && W.T[own].name) || own).split(" ").pop() + ", as things project now)";
+          busy = false; return own;
+        },
+        set(v) { own = v; } });
+    }
     built = true;
     return H;
   }
@@ -2576,6 +2611,19 @@
         if (s.CHO > s[m]) { r[m] = "CHO"; r.CHO = "MIN"; } return r; } },
     { y: 2030, picks: ["WAS", "PHO", "MEM"], to: ["WAS"], note: "Washington gets the better of its own and Phoenix's firsts; Memphis can swap its own for the other, and Phoenix gets the one left", on: "PHO", when: /Washington will receive the more favorable of its 2030 1st round pick and Phoenix's 2030 1st round pick; Memphis will receive the more favorable of/,
       fn: s => { const [a, rest] = byBest(s, ["WAS", "PHO"]), [x, y] = byBest(s, ["MEM", rest]); return { [a]: "WAS", [x]: "MEM", [y]: "PHO" }; } },
+    // Second-rounders (r: 2; slots are 1-30 within the round, so 56-60 is 26-30)
+    // 2028: Utah gets the worst of four: Detroit's (only at 31-55; at 56-60 it goes to Philadelphia), the worse of
+    // Charlotte's and the Clippers', Miami's (conveyable if Dallas' 2027 first goes to Charlotte, which it does unless
+    // it lands top two) and New York's. Charlotte holds the rest.
+    { y: 2028, r: 2, picks: ["DET", "CHO", "LAC", "MIA", "NYK"], to: ["CHO"], note: "Utah gets the worst of Detroit's (at 31-55; Philadelphia gets it at 56-60), the worse of Charlotte's and the Clippers', Miami's and New York's 2nds; Charlotte gets the rest", on: "LAC", when: /Utah will receive the least \/ less favorable of \(i\) Detroit's 2028 2nd round pick/,
+      fn: s => { const r = {}, pool = [];
+        if (s.DET >= 26) r.DET = "PHI"; else pool.push("DET");
+        const [b, w] = byBest(s, ["CHO", "LAC"]); r[b] = "CHO"; pool.push(w, "MIA", "NYK");
+        const o = byBest(s, pool), last = o[o.length - 1]; for (const c of pool) r[c] = c === last ? "UTA" : "CHO"; return r; } },
+    // 2031: Oklahoma City gets the better of Atlanta's and Houston's 2nds, Houston the other; at 56-60 Houston's goes to
+    // Boston and Oklahoma City takes Atlanta's
+    { y: 2031, r: 2, picks: ["ATL", "HOU"], to: ["OKC"], dropProt: true, note: "Oklahoma City gets the better of Atlanta's and Houston's 2nds and Houston the other; if Houston's lands 56-60 it goes to Boston and Oklahoma City gets Atlanta's", on: "ATL", when: /Oklahoma City will receive the more favorable of Atlanta's 2031 2nd round pick and Houston's 2031 2nd round pick protected for selections 56-60/,
+      fn: s => { if (s.HOU >= 26) return { HOU: "BOS", ATL: "OKC" }; const [a, b] = byBest(s, ["ATL", "HOU"]); return { [a]: "OKC", [b]: "HOU" }; } },
     // 2027, from the draft board's rule list: Oklahoma City swaps the worse of its pick and Denver's (if that conveys)
     // for the Clippers' if that's better, then the Clippers swap what they hold for Toronto's if that's better
     { y: 2027, picks: ["OKC", "DEN", "LAC", "TOR"], to: ["OKC"], on: "LAC", when: /^okc2027$/,
@@ -2591,11 +2639,12 @@
     for (const p of W.picks) { const m = /^swap2027:([A-Z]{3})$/.exec(p.terms || ""); if (m && W.T[m[1]]) { const h = m[1], o = p.from; list.push({ y: 2027, picks: [h, o], to: [h], on: o, when: /^swap2027:/, fn: s => { const [a, b] = byBest(s, [h, o]); return { [a]: h, [b]: o }; } }); } }
     W.tangled = [];
     for (const t of list) {
-      const ids = t.picks.map(c => `${t.y}-1-${c}`), ps = ids.map(pk);
+      const rd = t.r || 1, ids = t.picks.map(c => `${t.y}-${rd}-${c}`), ps = ids.map(pk);
       if (ps.some(p => !p || p.owner === "OUT")) continue;
-      const says = (c, re) => { const p = pk(`${t.y}-1-${c}`); return !!p && re.test(p.terms || ""); };
+      const says = (c, re) => { const p = pk(`${t.y}-${rd}-${c}`); return !!p && re.test(p.terms || ""); };
       if (!says(t.on, t.when) || (t.when2 && !says(t.on2, t.when2))) continue;
-      const id = `t${t.y}-${t.picks.join("-")}`, keep = Object.assign({}, t.keep);
+      const id = `t${t.y}${rd === 2 ? "r2" : ""}-${t.picks.join("-")}`, keep = Object.assign({}, t.keep);
+      if (t.dropProt) for (const p of ps) { delete p.prot; delete p.fb; }
       for (const p of ps) if (p.prot && p.prot.lo === 1) keep[p.from] = p.prot.hi;      // top-N protections the rule reads
       W.pickGroups = W.pickGroups.filter(g => !g.picks.some(x => ids.includes(x)));     // the plain better-of reading it replaces
       for (const [a, b] of t.dropSwaps || []) { W.swaps = W.swaps.filter(x => !(x.y === t.y && x.r === 1 && x.from === a && x.holder === b)); const p = pk(`${t.y}-1-${a}`); if (p) delete p.swapBy; }

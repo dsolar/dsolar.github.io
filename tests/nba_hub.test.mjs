@@ -832,3 +832,19 @@ test("Trade Targets, buyer's view: every player is worth more to the buyer than 
   }
   for (let k = 1; k < list.length; k++) assert.ok(list[k - 1].bestV >= list[k].bestV);
 });
+
+test('second-round tangles: 2028 Utah gets the worst of four and Charlotte the rest, 2031 Oklahoma City the better of two, 2029 conditional 2nds go to the likelier team', () => {
+  const g = H.groupOf(H.pickById('2028-2-LAC'));
+  if (g) {
+    const own = H.assignGroup(g, { '2028-2-DET': 10, '2028-2-CHO': 5, '2028-2-LAC': 20, '2028-2-MIA': 15, '2028-2-NYK': 25 });
+    assert.equal(own['2028-2-NYK'], 'UTA'); assert.equal(own['2028-2-CHO'], 'CHO'); assert.equal(own['2028-2-LAC'], 'CHO'); assert.equal(own['2028-2-DET'], 'CHO');
+    const own2 = H.assignGroup(g, { '2028-2-DET': 28, '2028-2-CHO': 5, '2028-2-LAC': 20, '2028-2-MIA': 15, '2028-2-NYK': 3 });
+    assert.equal(own2['2028-2-DET'], 'PHI'); assert.equal(own2['2028-2-LAC'], 'UTA');
+  }
+  const h = H.groupOf(H.pickById('2031-2-HOU'));
+  if (h) {
+    assert.deepEqual(H.assignGroup(h, { '2031-2-ATL': 10, '2031-2-HOU': 5 }), { '2031-2-ATL': 'HOU', '2031-2-HOU': 'OKC' });
+    assert.deepEqual(H.assignGroup(h, { '2031-2-ATL': 10, '2031-2-HOU': 27 }), { '2031-2-ATL': 'OKC', '2031-2-HOU': 'BOS' });
+  }
+  for (const id of ['2029-2-DEN', '2029-2-MIN']) { const p = H.pickById(id); if (p && p.cond) { assert.ok([p.cond.yes, p.cond.no].includes(p.owner)); assert.match(p.note, /%/); } }
+});
