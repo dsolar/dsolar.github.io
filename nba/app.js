@@ -291,7 +291,7 @@
     var nick = function (c) { return team(c).short || c; };
     var cols = function (fn) { return '<div class="tgx-cols n' + T.length + '">' + T.map(function (c) { return '<div class="tgx-col" style="--tc:' + esc(team(c).color) + '"><div class="tgx-who">' + logo(c, 18) + "<b>" + esc(nick(c)) + "</b></div>" + fn(c, G[c]) + "</div>"; }).join("") + "</div>"; };
     var sec = function (title, body, sub) { return '<section class="tgx-sec"><h4 class="tgx-h">' + title + (sub ? " <small>" + sub + "</small>" : "") + "</h4>" + body + "</section>"; };
-    html += '<article class="tgd"><header class="tgx-head"><div><time datetime="' + esc(d.date) + '">' + esc(day(d.date)) + "</time><h3>" + esc(d.title) + "</h3></div>" + (d.src ? '<a class="dl-src" href="' + esc(d.src) + '" target="_blank" rel="noopener">Source</a>' : "") + "</header>";
+    html += '<article class="tgd"><header class="tgx-head"><div><time datetime="' + esc(d.date) + '">' + esc(day(d.date)) + "</time><h3>" + esc(d.title) + "</h3>" + (d.auto ? '<span class="pill" title="' + esc(d.note || "Found by the hub on its own from the roster feed and the pick ledger") + '">Found automatically</span>' : "") + "</div>" + (d.src ? '<a class="dl-src" href="' + esc(d.src) + '" target="_blank" rel="noopener">Source</a>' : "") + "</header>";
     // the scorecard
     html += '<div class="tgx-score n' + T.length + '">' + T.map(function (c) {
       var t = G[c], wins = (t.dw > 0 ? "+" : t.dw < 0 ? "−" : "±") + Math.abs(t.dw).toFixed(1) + " wins", odds = t.odds ? oddsTxt({ titleBefore: t.odds.title[0], titleAfter: t.odds.title[1], poBefore: t.odds.po[0], poAfter: t.odds.po[1] }).replace(/^, /, "; ") : "";
