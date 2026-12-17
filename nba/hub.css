@@ -1206,3 +1206,5 @@ table.tfeed tr.stale td{color:var(--red)}
 .dl-gr tr.tot td{font-weight:800;border-bottom:0}
 .dl-tab td .pl{cursor:pointer}.dl-tab td .pl .nm,.dl-rot .pl .nm{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 .dl-read{border-top:1px solid var(--rule);padding-top:12px;margin-top:16px}
+
+.dl-tab tr.tot td{font-weight:800;border-bottom:0;padding-top:8px}

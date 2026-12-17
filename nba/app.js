@@ -202,11 +202,14 @@
           "<div><dt>Tax " + (y0.taxAfter > y0.taxBefore ? "added" : "saved") + "</dt><dd>" + (y0.taxAfter === y0.taxBefore ? "None" : M$(Math.abs(y0.taxBefore - y0.taxAfter))) + "</dd></div></dl>";
         // the pieces: salary (money) and value (chips)
         var row = function (x) {
-          var v = x.dir === "in" ? x.surplus : -x.surplus;
+          var v = x.surplus;                                           // the piece's own value to this team, either way
           return '<tr><td class="nm">' + who(x.id, x.name) + (x.thru ? "<small>" + esc(x.thru) + "</small>" : "") + '</td><td class="n">' + (x.sal != null ? M$(x.sal) : '<span class="faint">pick</span>') + '</td><td class="n">' + vb(v) + "</td></tr>";
         };
         var grp = function (dir, lbl) { var xs = t.pieces.filter(function (x) { return x.dir === dir; }); return xs.length ? '<tr class="grp"><th colspan="3">' + lbl + "</th></tr>" + xs.map(row).join("") : ""; };
-        html += '<h4 class="dl-k">The pieces</h4><table class="dl-tab"><thead><tr><th></th><th class="n">Salary</th><th class="n" title="What the piece is worth to this team over what it costs, in $M; for a piece sent away, what the team gives up (negative) or sheds (positive)">Value</th></tr></thead><tbody>' + grp("in", "Gets") + grp("out", "Sends") + "</tbody></table>";
+        // value in, minus value out: a bad contract sent away (negative value) adds to the net
+        var vin = 0, vout = 0; t.pieces.forEach(function (x) { if (x.dir === "in") vin += x.surplus; else vout += x.surplus; });
+        html += '<h4 class="dl-k">The pieces</h4><table class="dl-tab"><thead><tr><th></th><th class="n">Salary</th><th class="n" title="What each piece is worth to this team over what it costs, in $M">Value</th></tr></thead><tbody>' + grp("in", "Gets") + grp("out", "Sends") +
+          '<tr class="tot"><td>Net: value in ' + (vin < 0 ? "−" : "") + Math.abs(vin).toFixed(1) + ", value out " + (vout < 0 ? "−" : "") + Math.abs(vout).toFixed(1) + '</td><td></td><td class="n">' + vb(vin - vout) + "</td></tr></tbody></table>";
         // payroll by season: how much it clears, and the tax bill
         if (t.years && t.years.length) html += '<h4 class="dl-k">Payroll by season</h4><table class="dl-tab dl-yrs"><thead><tr><th></th><th class="n">Payroll</th><th class="n">Tax bill</th></tr></thead><tbody>' + t.years.map(function (y) {
           var cl = y.clears, tx = y.taxBefore === y.taxAfter ? (y.taxBefore ? M$(y.taxBefore) : '<span class="faint">none</span>') : M$(y.taxBefore) + " → " + M$(y.taxAfter);
