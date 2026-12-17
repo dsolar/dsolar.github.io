@@ -630,7 +630,7 @@ test('trade finder, get a player: kinds of construction from easy yes to long sh
     assert.equal(d.team, p.t, 'every deal is with his team');
     assert.ok(d.moves.some(m => m.kind === 'p' && m.id === p.id && m.from === p.t && m.to === A), 'he goes to ' + A);
     assert.ok(H.checkTrade({ teams: [A, p.t], moves: d.moves }).ok, 'legal');
-    assert.ok(['picks', 'players', 'swap', 'bad'].includes(d.kind) && [0, 1, 2, 3].includes(d.tier));
+    assert.ok(['picks', 'players', 'swap', 'bad', 'core'].includes(d.kind) && [0, 1, 2, 3].includes(d.tier));
     assert.ok(['tpe', 'room', 'match'].includes(d.how));
     if (d.kind === 'swap') assert.ok(d.moves.some(m => m.kind === 's' && m.from === A));
   }

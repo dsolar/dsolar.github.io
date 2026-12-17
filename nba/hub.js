@@ -2164,6 +2164,11 @@
         const filler = others.filter(q => !bad.includes(q) && !isYoung(q) && Math.abs(H.teamPV(q, seller)) < 3e6).sort((a, b) => H.salary(b, 0) - H.salary(a, 0)).slice(0, target ? 3 : 2);
         const sellSets = [[one]].concat(bad.map(q => [one, q]), filler.map(q => [one, q]));
         const buySets = [[]].concat(combos(poolBuy, 3));
+        // long shots: one of the buyer's own young core (27 or under) for a player worth more in a trade, alone or with
+        // one of its bigger salaries. Teams rarely move those players, but they do (New Orleans sent Trey Murphy for
+        // Michael Porter Jr., Dec. 2026); these deals say so and sit with the rest of their kind.
+        const coreOut = target && buyer === A && !keepYoung ? rBuy.filter(q => coreBuy.has(q.id) && q.age <= 27 && H.tradeValue(q) < H.tradeValue(one)).sort((a, b) => H.tradeValue(b) - H.tradeValue(a)).slice(0, 3) : [];
+        for (const q of coreOut) { buySets.push([q]); for (const x of poolBuy.slice(0, 4)) buySets.push([q, x]); }
         // the buyer's pick steps: its best seconds by what they're worth to the seller, then its cheapest firsts, or a swap
         const nf = noFirsts && buyer === A;
         const pk = picks(buyer).filter(x => x.r === 2 || !nf).map(x => ({ m: { kind: "k", id: x.id, from: buyer, to: seller }, r: x.r })).map(x => Object.assign(x, { v: dv(seller, x.m) })).filter(x => x.v > 0.5e6);
@@ -2198,7 +2203,7 @@
             if (goal === "win" && uA.dw <= 0.15) continue;      // win now: only deals that add to this season
             // what kind of deal: a bad contract taken back or shed, a swap, or picks or players by which carries more of the payment
             const pv = sum(moves.filter(m => m.to === seller && m.kind === "p").map(m => Math.max(0, dv(seller, m)))), kv = sum(moves.filter(m => m.to === seller && m.kind !== "p").map(m => dv(seller, m)));
-            const kind = takes ? "bad" : sheds ? "dump" : st.some(m => m.kind === "s") ? "swap" : kv > pv ? "picks" : "players";
+            const kind = outA.some(q => coreOut.includes(q)) ? "core" : takes ? "bad" : sheds ? "dump" : st.some(m => m.kind === "s") ? "swap" : kv > pv ? "picks" : "players";
             getCands.push({ team: B, moves, uA, uB, acc, tier: accTier(acc), kind, pkg: B + ":" + outA.map(q => q.id).sort().join() + "|" + inA.map(q => q.id).sort().join(), score: uA.u, seed: one.id, dir: target ? "get" : "give", scale });
           }
         }
