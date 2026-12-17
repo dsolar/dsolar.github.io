@@ -591,8 +591,15 @@
     // Wins shown are still regular-season wins; this is in value only.
     const PLAYOFF_SHARE = 0.3;
     H.playoffAvail = (p, i, av) => { const a = (p.age || 27) + i, rest = clamp((a - 30) / 10, 0, 0.5); return Math.min(0.95, av + rest * (1 - av)); };
+    // Playoff minutes: rotations shrink in the playoffs, and the best players play more. A player's playoff minutes rise
+    // toward 37 a game by how good he is (all the way from +3 per 100 up; Curry's 29 regular-season minutes become about
+    // 37), and a below-average player's shrink a little (up to 15% at -2). So the playoff share of a season leans on
+    // the stars who'd carry it, not on regular-season volume.
+    H.playoffMpg = (p, i, r) => { const m = H.mpgAt(p, i); if (!(m > 0)) return 0; return r >= 0 ? m + clamp(r / 3, 0, 1) * Math.max(0, 37 - m) : m * (1 - 0.15 * clamp(-r / 2, 0, 1)); };
+    // a season's value multiplier for the playoffs: share phi of it at playoff availability and playoff minutes
+    H.playoffK = (p, i, w, phi) => { if (!(w.av > 0)) return 1; const m = H.mpgAt(p, i), pm = m > 0 ? H.playoffMpg(p, i, w.r) / m : 1; return ((1 - phi) * w.av + phi * H.playoffAvail(p, i, w.av) * pm) / w.av; };
     const prodWar = (p, i) => cache("pw" + p.id + "|" + i + adjKey(), () => {
-      const w = H.warAt(p, i), k = w.av > 0 ? ((1 - PLAYOFF_SHARE) * w.av + PLAYOFF_SHARE * H.playoffAvail(p, i, w.av)) / w.av : 1;
+      const w = H.warAt(p, i), k = H.playoffK(p, i, w, PLAYOFF_SHARE);
       return w.s * (CBA.minSal((p.yos ?? 3) + i, i) + w.war * k * perWin() * CBA.cap(i) / CBA.cap(0));
     });
     const warOn = () => VM && cfg.value !== "legacy";
@@ -1871,10 +1878,10 @@
         // team for almost nothing, so a veteran who rests in the regular season is worth more to the first (this
         // season; later seasons drift back to the league-wide share, since nobody knows where a team will be)
         const w = H.warAt(p, r.j);
-        if (w.av > 0 && w.av < 0.95) { const po = H.playoffAvail(p, r.j, w.av); if (po > w.av + 1e-9) {
+        if (w.av > 0) {
           const phi = PLAYOFF_SHARE + (clamp(PLAYOFF_SHARE * ctx.po / 0.65, 0, 0.45) - PLAYOFF_SHARE) * Math.pow(0.5, r.j);
-          v *= ((1 - phi) * w.av + phi * po) / ((1 - PLAYOFF_SHARE) * w.av + PLAYOFF_SHARE * po);
-        } }
+          if (Math.abs(phi - PLAYOFF_SHARE) > 1e-6) v *= H.playoffK(p, r.j, w, phi) / H.playoffK(p, r.j, w, PLAYOFF_SHARE);
+        }
         pv += traded(sw * mul * v - H.salWeight(c, r.j) * (r.over ?? r.sal), p) * discAt(r.j);
       });
       if (sp.prior && sm.prior) {
