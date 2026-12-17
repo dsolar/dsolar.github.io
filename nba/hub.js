@@ -52,6 +52,11 @@
                          // counts it (production starts at the replacement's pay, so the replacement nets out). Was 50% (and
                          // 75% before that), which halved the overpaid part of big deals too: De'Aaron Fox and Jaylen Brown
                          // read as positive.
+    tradeSalW: 0.65,     // the same, for what a player trades for (the trade views, a team's own value, Bird rights). Contract
+                         // surplus counts salary in full; trades don't. Dec. 2026: fit to 15 real trades (the 2026 offseason's
+                         // biggest and this season's), which balance best with salary at 55-65% (RMS imbalance $18.5M at 65%
+                         // against $28.9M in full). In full, Trey Murphy III read -$7M when teams were offering multiple
+                         // firsts for him; Jaylen Brown, Mikal Bridges and Aaron Gordon still read negative at 65%.
     gapFade: 1,          // market view: what is left each season of a veteran's scoring and minutes above what his rating implies (M.statLine); 1 = his role holds
     paid: 0.8,           // market view: share of the gap between a player's salary and the fitted price that counts as evidence (see paidUp)
     ringerOut: true,     // a player with under 10 games this season isn't marked down for missing an in-season Top 100
@@ -1048,9 +1053,11 @@
     // four seconds when teams trade up, so the market curve floors firsts at $8M against a flat $2.5M for a second
     const MARKET_PICK = (slot, round) => round === 1 ? 110e6 * Math.exp(-(Math.max(1, slot) - 1) / 5.5) + 8e6 : 2.5e6;
     const pickCurve = s => curve[clamp(Math.round(s), 1, 60) - 1] || 0;
+    const tsw = () => cfg.tradeSalW ?? cfg.salW ?? 1;
     H.surplus = (p, mode) => {
       mode = mode || cfg.mode;
-      return cache("sur" + p.id + mode + cfg.disc + cfg.growth + cfg.salW, () => {
+      return cache("sur" + p.id + mode + cfg.disc + cfg.growth + cfg.salW + "/" + cfg.tradeSalW, () => {
+        const sw0 = mode === "tprod" || mode === "tmarket" ? tsw() : (cfg.salW ?? 1);   // trade views count salary at the trade weight
         const rows = [];
         const e = H.lastYear(p);
         for (let j = 0; j <= Math.max(e, -1) && j < 6; j++) {
@@ -1062,7 +1069,7 @@
           const opt = p.c.opt && p.c.opt[j] ? p.c.opt[j] : "";
           // a salary dollar counts at the salary weight this season and next, then 10 points more each season after:
           // money further out eats flexibility a team would otherwise have (cap room, the aprons, extensions)
-          const cost = overMin(sal, j) * Math.min(1, (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1));
+          const cost = overMin(sal, j) * Math.min(1, sw0 + 0.1 * Math.max(0, j - 1));
           const sur = traded(v - cost, p);
           const wa = warOn() && H.vmIn(p) ? H.warAt(p, j) : null;   // on-court value: his projected impact, games and wins
           rows.push({ j, season: CBA.seasonName(j), r: wa ? wa.r : H.rating(p, j), games: wa ? wa.games : null, wins: wa ? wa.war : null, still: wa ? wa.s : null, value: v * part, sal: sal * part, over: overMin(sal, j) * part, cost: cost * part, surplus: sur * part, pv: sur * part * discAt(j), opt, part });
@@ -1078,7 +1085,7 @@
           for (let j = e + 1; j <= Math.min(5, 7 - (p.yos || 0)); j++) {
             const v = mode === "market" ? marketVal(p, j) : mode === "tmarket" ? marketValT(p, j) : mode === "tprod" ? prodT(p, j) : prodAt(p, j);
             const pay = Math.min(0.25 * CBA.cap(j), Math.max(CBA.minSal((p.yos ?? 3) + j, j), marketAt(p, j)));
-            const cost = overMin(pay, j) * Math.min(1, (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1));
+            const cost = overMin(pay, j) * Math.min(1, sw0 + 0.1 * Math.max(0, j - 1));
             rights += 0.75 * traded(Math.max(0, v - cost), p) * discAt(j);
           }
           pv += rights;
@@ -1328,7 +1335,7 @@
     // paid about $49M of picks on top) and had Trae Young at -$36M (Washington gave up no picks for him) and Jaren Jackson
     // Jr. at -$34M (Utah paid three firsts). Teams trade on scoring and reputation as well as wins, the same way they pay
     // in free agency. "court" uses on-court value alone.
-    H.tradeParts = p => cache("tvp" + p.id + cfg.value + cfg.tradeMix + cfg.starPrem + cfg.disc + cfg.growth + cfg.salW + cfg.vblend + cfg.posAdj + adjKey(), () => {
+    H.tradeParts = p => cache("tvp" + p.id + cfg.value + cfg.tradeMix + cfg.starPrem + cfg.disc + cfg.growth + cfg.salW + "/" + cfg.tradeSalW + cfg.vblend + cfg.posAdj + adjKey(), () => {
       const sp = H.surplus(p, warOn() ? "tprod" : "prod"), sm = warOn() ? (cfg.tradeMix === "court" ? sp : H.surplus(p, "tmarket")) : H.surplus(p, "market");
       const contract = (sum(sp.rows.map(r => r.pv)) + sum(sm.rows.map(r => r.pv))) / 2, rfa = ((sp.rights || 0) + (sm.rights || 0)) / 2;
       const slot = sp.prior && sm.prior ? { w: (sp.prior.w + sm.prior.w) / 2, value: (sp.prior.value + sm.prior.value) / 2, pick: sp.prior.slot } : null;
@@ -1751,14 +1758,14 @@
     // gone either way. Tax is counted on its own in the grade, so a taxpaying team isn't charged twice.
     H.salWeight = (c, j) => {
       const room = CBA.tax(j) - H.payroll(c, Math.min(j, YEARS - 1));
-      let w = (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1) - (room >= 20e6 ? 0.15 : room >= 0 ? 0.05 : 0);
+      let w = tsw() + 0.1 * Math.max(0, j - 1) - (room >= 20e6 ? 0.15 : room >= 0 ? 0.05 : 0);
       if (j === 0 && H.teamCtx(c).tier === "rebuild") w -= 0.1;
       return clamp(w, 0.15, 1);
     };
     // A player's worth to team c: each season's production (both views averaged) scaled by the team's age lean and fit,
     // minus his salary at the team's weight, discounted. A rebuilding team counts this season's play at 40%: it's out of
     // it, so what matters is next year on. Players on rookie deals blend in their draft slot as in surplus.
-    H.teamPV = (p, c) => cache("tpv" + p.id + c + cfg.disc + cfg.growth + cfg.salW + "|" + cfg.lean + cfg.value + cfg.tradeMix + cfg.starPrem, () => {
+    H.teamPV = (p, c) => cache("tpv" + p.id + c + cfg.disc + cfg.growth + cfg.salW + "/" + cfg.tradeSalW + "|" + cfg.lean + cfg.value + cfg.tradeMix + cfg.starPrem, () => {
       // (with on-court value on: the trade views, the star premium included, as in H.tradeParts)
       const ctx = H.teamCtx(c), sp = H.surplus(p, warOn() ? "tprod" : "prod"), sm = warOn() ? (cfg.tradeMix === "court" ? sp : H.surplus(p, "tmarket")) : H.surplus(p, "market");
       let mul = H.ageMul(p, c) * (0.95 + 0.3 * H.fit(p, c).score);
@@ -1786,7 +1793,7 @@
     // full, so a star near the end of his deal was priced like a rental (Giannis at $50M against the $120M of players
     // and picks Miami sent for him; $77M this way).
     // (overCap = true: the typical trading partner, a team over the cap, whatever its real payroll)
-    H.birdValue = (p, c, overCap) => cache("bird" + p.id + (overCap ? "*" : c || p.t) + cfg.disc + cfg.salW, () => {
+    H.birdValue = (p, c, overCap) => cache("bird" + p.id + (overCap ? "*" : c || p.t) + cfg.disc + cfg.salW + "/" + cfg.tradeSalW, () => {
       c = c || p.t;
       const e = H.lastYear(p);
       if (e < 0 || e >= YEARS - 1) return 0;
@@ -1796,7 +1803,7 @@
         const pr = prodAt(p, j), mk = marketAt(p, j);
         if (pr <= CBA.minSal((p.yos ?? 3) + j, j) * 1.5) continue;
         const over = overCap || H.payroll(c, j) > CBA.cap(j);
-        const val = warOn() ? (cfg.tradeMix === "court" ? prodT(p, j) : (prodT(p, j) + marketValT(p, j)) / 2) : (pr + marketVal(p, j)) / 2, w = Math.min(1, (cfg.salW ?? 1) + 0.1 * Math.max(0, j - 1));
+        const val = warOn() ? (cfg.tradeMix === "court" ? prodT(p, j) : (prodT(p, j) + marketValT(p, j)) / 2) : (pr + marketVal(p, j)) / 2, w = Math.min(1, tsw() + 0.1 * Math.max(0, j - 1));
         const gap = Math.max(0, val - mk), full = Math.max(0, val - w * overMin(mk, j));
         // (the odds he's still playing: the right to re-sign a 38-year-old isn't worth three seasons of him. In full
         // through 35, nothing from 39. It had Kawhi Leonard's rights at $11M for his seasons at 38, 39 and 40.)
@@ -1808,7 +1815,7 @@
     // One number hides how much a player's worth depends on who's buying: an expensive near-star swings by tens of
     // millions between a contender with room and a rebuilding team, a cheap role player barely moves. The other 29
     // teams' own valuations (H.teamPV), best first, with the middle team of each kind.
-    H.valueRange = p => cache("vrange" + p.id + cfg.disc + cfg.growth + cfg.salW + "|" + cfg.lean, () => {
+    H.valueRange = p => cache("vrange" + p.id + cfg.disc + cfg.growth + cfg.salW + "/" + cfg.tradeSalW + "|" + cfg.lean, () => {
       const rows = codes.filter(c => c !== p.t).map(c => ({ c, v: H.teamPV(p, c), tier: H.teamCtx(c).tier })).sort((a, b) => b.v - a.v);
       const med = t => { const l = rows.filter(r => r.tier === t).map(r => r.v).sort((x, y) => x - y); return l.length ? l[l.length >> 1] : null; };
       return { rows, hi: rows[0], lo: rows[rows.length - 1], top: rows.slice(0, 3), contend: med("contend"), middle: med("middle"), rebuild: med("rebuild") };
@@ -1829,7 +1836,7 @@
     // contenders (plus anyone a contender or taxpayer would gladly shed), his value to his own team, the team he's worth
     // most to, and why he's on the list: a veteran on a team out of the race, an expiring contract, or salary whose
     // removal gets his team under a tax or apron line. Sorted by the value a move creates (best fit minus his own team).
-    H.tradeTargets = () => cache("targets" + cfg.disc + cfg.salW + cfg.starPrem + cfg.value, () => {
+    H.tradeTargets = () => cache("targets" + cfg.disc + cfg.salW + "/" + cfg.tradeSalW + cfg.starPrem + cfg.value, () => {
       // buyers: the contenders (a young player's market takes in the middle of the league too)
       const contenders = codes.filter(c => H.teamCtx(c).tier === "contend"), middle = codes.filter(c => H.teamCtx(c).tier !== "rebuild");
       const LINES = [["a2", "2nd apron"], ["a1", "1st apron"], ["tax", "tax"]];
