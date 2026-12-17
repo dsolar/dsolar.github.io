@@ -110,8 +110,8 @@
   var SUBS = {
     tonight: [["tonight", "Tonight"], ["lines", "Line maker"]],
     players: [["ratings", "Ratings"], ["track", "Tracking"], ["lineups", "Lineups"]],
-    trades: [["trade", "Trade Builder", "", "Builder"], ["deals", "Real trades, graded", "", "Graded"], ["value", "Contracts"], ["fa", "Free agents", "", "FA"]],
-    draft: [["draft", "Lottery & picks", "", "Picks"], ["", "Big Board", "../draft/#nba"], ["", "Mock draft", "../draft/#nba/mock", "Mock"]]
+    trades: [["trade", "Trade Builder", "", "Builder"], ["deals", "Trade Grades", "", "Grades"], ["value", "Contracts"], ["fa", "Free agents", "", "FA"]],
+    draft: [["draft", "Lottery & picks", "", "Picks"], ["", "Big Board", "../draft/#nba", "Board"], ["", "Simulator", "../draft/#nba/mock", "Sim"], ["", "Challenge", "../draft/#nba/challenge"], ["", "Markets", "../draft/#nba/markets"]]
   };
   var SUBALIAS = { rank: "ratings", picks: "draft", game: "tonight" };
   var VIEWS = { ratings: [["ratings", "Skill ratings"], ["rank", "Value vs. the Ringer"]], draft: [["draft", "Lottery odds"], ["picks", "Who owns each pick"]] };
@@ -164,76 +164,79 @@
   var DEALS = null;
   function dealsPage() {
     if (!DEALS) {
-      view.innerHTML = '<div class="dl"><h2 class="sec">Real trades, graded</h2><p class="lede">Loading the trades…</p></div>';
+      view.innerHTML = '<div class="dl"><h2 class="sec">Trade Grades</h2><p class="lede">Loading the trades…</p></div>';
       get("data/deals.json").then(function (d) { DEALS = d; if (state.route === "deals") dealsPage(); }).catch(function () { DEALS = { deals: [] }; if (state.route === "deals") dealsPage(); });
       return;
     }
-    var deals = (DEALS.deals || []).filter(function (d) { return d.graded; });
-    var only = state.q.t ? String(state.q.t).toUpperCase() : "";
-    var teamsIn = {}; deals.forEach(function (d) { d.teams.forEach(function (c) { teamsIn[c] = 1; }); });
-    var list = only ? deals.filter(function (d) { return d.teams.indexOf(only) >= 0; }) : deals;
+    var deals = (DEALS.deals || []).filter(function (d) { return d.graded; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    // one trade at a time, picked from a strip of trade icons (the teams' logos and the date); newest first
+    var pick = state.q.d || "", d = deals.filter(function (x) { return x.id === pick; })[0] || deals[0];
     var gl = function (L) { return "g" + L.charAt(0); };
-    var sgn = function (x, unit) { return (x > 0 ? "+" : x < 0 ? "−" : "") + (unit === "$" ? (x === 0 ? "$0" : "$" + Math.abs(x).toFixed(1).replace(/\.0$/, "") + "M") : Math.abs(x).toFixed(1)); };
-    var day = function (iso) { var d = new Date(iso + "T12:00:00Z"); return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
-    var html = '<div class="dl"><h2 class="sec">Real trades, graded</h2><p class="lede">Every trade this season, graded by the Trade Builder\'s engine the day it happened: what each team gave and got, this season\'s wins, the tax bill and the cap lines it crossed. Grades don\'t change after the fact.</p>';
-    html += '<div class="dl-filter" role="group" aria-label="Show trades for"><a href="' + href("deals", {}) + '"' + (only ? "" : ' aria-current="true"') + ">All teams</a>" +
-      Object.keys(teamsIn).sort().map(function (c) { return '<a href="' + href("deals", { t: c }) + '"' + (only === c ? ' aria-current="true"' : "") + ">" + logo(c, 18) + esc(c) + "</a>"; }).join("") + "</div>";
-    if (!list.length) html += '<p class="note">No graded trades yet.</p>';
-    list.forEach(function (d) {
-      html += '<article class="dl-deal"><header class="dl-h"><time datetime="' + esc(d.date) + '">' + esc(day(d.date)) + "</time><h3>" + esc(d.title) + "</h3>" + (d.src ? '<a class="dl-src" href="' + esc(d.src) + '" target="_blank" rel="noopener">Source</a>' : "") + "</header>";
-      html += '<div class="dl-sides n' + d.teams.length + '">';
-      d.teams.forEach(function (c) {
-        var t = d.graded.teams[c]; if (!t) return;
-        var tm = team(c), y0 = (t.years || [])[0] || {};
-        // two kinds of numbers, kept apart: money on the books (salary, payroll, tax) in plain figures, and value (what
-        // a piece is worth to the team over what it costs, the grade's currency) in colored chips
-        var M$ = function (x) { return x == null ? "" : "$" + (Math.abs(x) / 1e6).toFixed(1).replace(/\.0$/, "") + "M"; };
-        var vb = function (x) { var r = Math.round(x * 10) / 10; return '<span class="vb ' + (r > 0 ? "pos" : r < 0 ? "neg" : "") + '">' + (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1) + "</span>"; };
-        var cap = function (x) { return x.replace(/^over the /, "Over ").replace(/^under the /, "Under ").replace("second apron", "2nd apron").replace("first apron", "1st apron"); };
-        var who = function (id, nm) { return id && H.W.P[id] ? '<span class="pl" data-p="' + esc(id) + '"><span class="nm">' + esc(nm) + "</span></span>" : esc(nm); };
-        var wins = (t.dw > 0 ? "+" : t.dw < 0 ? "−" : "±") + Math.abs(t.dw).toFixed(1) + " wins";
-        html += '<section class="dl-side" style="--tc:' + esc(tm.color) + '"><div class="dl-top"><span class="grade ' + gl(t.letter) + '">' + esc(t.letter) + "</span>" +
-          '<a class="dl-tn" href="' + href("team/" + c, {}) + '">' + logo(c, 28) + "<b>" + esc(tm.name) + '</b></a><span class="dl-w' + (t.dw > 0 ? " up" : t.dw < 0 ? " dn" : "") + '">(' + wins + ")</span></div>";
-        // this season, on the books
-        html += '<h4 class="dl-k">This season</h4><dl class="dl-stats">' +
-          "<div><dt>Payroll</dt><dd>" + M$(y0.payBefore) + " → " + M$(y0.payAfter) + "</dd></div>" +
-          "<div><dt>Tax bill</dt><dd>" + (y0.taxBefore || y0.taxAfter ? M$(y0.taxBefore) + " → " + M$(y0.taxAfter) : "None") + "</dd></div>" +
-          "<div><dt>Cap line</dt><dd>" + esc(t.before === t.after ? cap(t.before) : cap(t.before) + " → " + cap(t.after)) + "</dd></div>" +
-          "<div><dt>Tax " + (y0.taxAfter > y0.taxBefore ? "added" : "saved") + "</dt><dd>" + (y0.taxAfter === y0.taxBefore ? "None" : M$(Math.abs(y0.taxBefore - y0.taxAfter))) + "</dd></div></dl>";
-        // the pieces: salary (money) and value (chips)
-        var row = function (x) {
-          var v = x.surplus;                                           // the piece's own value to this team, either way
-          return '<tr><td class="nm">' + who(x.id, x.name) + (x.thru ? "<small>" + esc(x.thru) + "</small>" : "") + '</td><td class="n">' + (x.sal != null ? M$(x.sal) : '<span class="faint">pick</span>') + '</td><td class="n">' + vb(v) + "</td></tr>";
-        };
-        var grp = function (dir, lbl) { var xs = t.pieces.filter(function (x) { return x.dir === dir; }); return xs.length ? '<tr class="grp"><th colspan="3">' + lbl + "</th></tr>" + xs.map(row).join("") : ""; };
-        // value in, minus value out: a bad contract sent away (negative value) adds to the net
-        var vin = 0, vout = 0; t.pieces.forEach(function (x) { if (x.dir === "in") vin += x.surplus; else vout += x.surplus; });
-        html += '<h4 class="dl-k">The pieces</h4><table class="dl-tab"><thead><tr><th></th><th class="n">Salary</th><th class="n" title="What each piece is worth to this team over what it costs, in $M">Value</th></tr></thead><tbody>' + grp("in", "Gets") + grp("out", "Sends") +
-          '<tr class="tot"><td>Net: value in ' + (vin < 0 ? "−" : "") + Math.abs(vin).toFixed(1) + ", value out " + (vout < 0 ? "−" : "") + Math.abs(vout).toFixed(1) + '</td><td></td><td class="n">' + vb(vin - vout) + "</td></tr></tbody></table>";
-        // payroll by season: how much it clears, and the tax bill
-        if (t.years && t.years.length) html += '<h4 class="dl-k">Payroll by season</h4><table class="dl-tab dl-yrs"><thead><tr><th></th><th class="n">Payroll</th><th class="n">Tax bill</th></tr></thead><tbody>' + t.years.map(function (y) {
-          var cl = y.clears, tx = y.taxBefore === y.taxAfter ? (y.taxBefore ? M$(y.taxBefore) : '<span class="faint">none</span>') : M$(y.taxBefore) + " → " + M$(y.taxAfter);
-          return "<tr><td>" + esc(y.season) + '</td><td class="n">' + (cl > 0 ? "Clears " + M$(cl) : cl < 0 ? "Adds " + M$(-cl) : "—") + '</td><td class="n">' + tx + "</td></tr>";
+    var day = function (iso) { var t = new Date(iso + "T12:00:00Z"); return t.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+    var M$ = function (x) { return x == null ? "" : !Math.round(x / 1e5) ? "$0" : "$" + (Math.abs(x) / 1e6).toFixed(1).replace(/\.0$/, "") + "M"; };
+    var dM = function (x) { return x > 0 ? "+" + M$(x) : x < 0 ? "−" + M$(x) : "$0"; };
+    // value (the grade's currency) in colored chips, kept apart from money on the books, which stays plain
+    var vb = function (x) { var r = Math.round(x * 10) / 10; return '<span class="vb ' + (r > 0 ? "pos" : r < 0 ? "neg" : "") + '">' + (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1) + "</span>"; };
+    var who = function (id, nm) { return id && H.W.P[id] ? '<span class="pl" data-p="' + esc(id) + '"><span class="nm">' + esc(nm) + "</span></span>" : esc(nm); };
+    var LN = { room: "Under the cap", cap: "Over the cap", tax: "Taxpayer", a1: "1st apron", a2: "2nd apron" };
+    var RANK = { room: 0, cap: 1, tax: 2, a1: 3, a2: 4 };
+    // how far from the line that matters next: the one above it, or how deep into the top tier
+    var gap = function (y) {
+      var p = y.payAfter, L = y.lines || {}, k = y.lineAfter;
+      if (!L.cap) return "";
+      if (k === "a2") return M$(p - L.a2) + " over the 2nd apron";
+      var up = { room: ["cap", "room under the cap"], cap: ["tax", "under the tax"], tax: ["a1", "under the 1st apron"], a1: ["a2", "under the 2nd apron"] }[k];
+      return M$(L[up[0]] - p) + " " + up[1];
+    };
+    var html = '<div class="dl"><h2 class="sec">Trade Grades</h2><p class="lede">Every trade this season, graded by the Trade Builder\'s engine the day it happened. Grades don\'t change after the fact.</p>';
+    html += '<nav class="dl-pick" aria-label="Trades">' + deals.map(function (x) {
+      return '<a href="' + href("deals", { d: x.id }) + '"' + (x === d ? ' aria-current="true"' : "") + ' title="' + esc(x.title) + '"><span class="dl-lg">' + x.teams.map(function (c) { return logo(c, 26); }).join("") + "</span><small>" + esc(day(x.date)) + "</small></a>";
+    }).join("") + "</nav>";
+    if (!d) { view.innerHTML = html + '<p class="note">No graded trades yet.</p></div>'; return; }
+    html += '<article class="dl-deal"><header class="dl-h"><time datetime="' + esc(d.date) + '">' + esc(day(d.date)) + "</time><h3>" + esc(d.title) + "</h3>" + (d.src ? '<a class="dl-src" href="' + esc(d.src) + '" target="_blank" rel="noopener">Source</a>' : "") + "</header>";
+    html += '<div class="dl-sides n' + d.teams.length + '">';
+    d.teams.forEach(function (c) {
+      var t = d.graded.teams[c]; if (!t) return;
+      var tm = team(c);
+      var wins = (t.dw > 0 ? "+" : t.dw < 0 ? "−" : "±") + Math.abs(t.dw).toFixed(1) + " wins";
+      html += '<section class="dl-side" style="--tc:' + esc(tm.color) + '"><div class="dl-top"><span class="grade ' + gl(t.letter) + '">' + esc(t.letter) + "</span>" +
+        '<a class="dl-tn" href="' + href("team/" + c, {}) + '">' + logo(c, 28) + "<b>" + esc(tm.name) + '</b></a><span class="dl-w' + (t.dw > 0 ? " up" : t.dw < 0 ? " dn" : "") + '">' + wins + "</span></div>";
+      if (t.keys && t.keys.length) html += '<div class="dl-keys">' + t.keys.map(function (k) { return "<span>" + esc(k) + "</span>"; }).join("") + "</div>";
+      // the pieces: salary (money) and value (chips)
+      var row = function (x) {
+        return '<tr><td class="nm">' + who(x.id, x.name) + (x.thru ? "<small>" + esc(x.thru) + "</small>" : "") + '</td><td class="n">' + (x.sal != null ? M$(x.sal) : '<span class="faint">pick</span>') + '</td><td class="n">' + vb(x.surplus) + "</td></tr>";
+      };
+      var grp = function (dir, lbl) { var xs = t.pieces.filter(function (x) { return x.dir === dir; }); return xs.length ? '<tr class="grp"><th colspan="3">' + lbl + "</th></tr>" + xs.map(row).join("") : ""; };
+      html += '<table class="dl-tab"><thead><tr><th>The pieces</th><th class="n">Salary</th><th class="n" title="What each piece is worth to this team over what it costs, in $M">Value</th></tr></thead><tbody>' + grp("in", "Gets") + grp("out", "Sends") + "</tbody></table>";
+      // the money, season by season: payroll it adds or clears, the line it lands at (and any it crosses), the tax bill
+      if (t.years && t.years.length) {
+        html += '<table class="dl-tab dl-yrs"><thead><tr><th>On the books</th><th class="n">Payroll</th><th>Cap line</th><th class="n">Tax bill</th></tr></thead><tbody>' + t.years.map(function (y) {
+          var moved = y.lineBefore && y.lineAfter && y.lineBefore !== y.lineAfter, up = moved && RANK[y.lineAfter] > RANK[y.lineBefore];
+          var line = y.lineAfter ? '<b class="' + (moved ? (up ? "neg" : "pos") : "") + '">' + (moved ? esc(LN[y.lineBefore]) + " → " : "") + esc(LN[y.lineAfter]) + "</b><small>" + esc(gap(y)) + "</small>" : "";
+          var tx = y.taxBefore === y.taxAfter ? (y.taxBefore ? M$(y.taxBefore) : '<span class="faint">none</span>') : M$(y.taxBefore) + " → " + M$(y.taxAfter);
+          return "<tr><td>" + esc(y.season) + '</td><td class="n"><b>' + M$(y.payAfter) + '</b><small class="' + (y.clears > 0 ? "pos" : y.clears < 0 ? "neg" : "") + '">' + (y.clears ? dM(-y.clears) : "no change") + '</small></td><td class="ln">' + line + '</td><td class="n">' + tx + "</td></tr>";
         }).join("") + "</tbody></table>";
-        // the grade, in value
-        html += '<h4 class="dl-k">The grade, in value ($M)</h4><table class="dl-tab dl-gr"><tbody>' + [["Players and picks", t.value], [t.dw && !t.wins ? "Wins this season (not counted: out of the race)" : "Wins this season", t.wins], ["Tax (the grade counts part of it)", t.tax], ["Cap lines", t.line]].map(function (x) { return "<tr><td>" + x[0] + '</td><td class="n">' + vb(x[1] || 0) + "</td></tr>"; }).join("") +
-          '<tr class="tot"><td>Total</td><td class="n">' + vb(t.total) + "</td></tr></tbody></table>";
-        // the expected rotation after the deal, new faces marked, and who leaves it
-        if (t.rotation && t.rotation.after.length) {
-          var was = {}; t.rotation.before.forEach(function (r) { was[r.id] = r.min; });
-          var inn = {}, outN = {}; t.pieces.forEach(function (x) { if (x.id) (x.dir === "in" ? inn : outN)[x.id] = 1; });
-          var gone = t.rotation.before.filter(function (r) { return outN[r.id]; });
-          html += '<details class="dl-rot"><summary>Expected rotation after the trade (minutes a game)</summary><ol>' + t.rotation.after.map(function (r) {
-            var nw = !!inn[r.id], d0 = nw || was[r.id] == null ? null : r.min - was[r.id];
-            return "<li" + (nw ? ' class="new"' : "") + "><span>" + who(r.id, r.n) + (nw ? " <em>new</em>" : "") + "</span><b>" + r.min + "</b>" + (d0 ? '<small class="' + (d0 > 0 ? "pos" : "neg") + '">' + (d0 > 0 ? "+" : "−") + Math.abs(d0) + "</small>" : "<small></small>") + "</li>";
-          }).join("") + "</ol>" + (gone.length ? '<p class="dl-gone">Leaving: ' + gone.map(function (r) { return who(r.id, r.n) + " (" + r.min + ")"; }).join(", ") + "</p>" : "") + "</details>";
-        }
-        if (d.read && d.read[c]) html += '<p class="dl-read"><b>The read.</b> ' + esc(d.read[c]) + "</p>";
-        html += "</section>";
-      });
-      html += "</div>" + (d.note ? '<p class="dl-note">' + esc(d.note) + "</p>" : "") + "</article>";
+      }
+      // the grade in one line: what each part adds up to
+      var parts = [["Players and picks", t.value], ["Wins", t.wins], ["Tax", t.tax], ["Cap lines", t.line]].filter(function (x) { return Math.abs(x[1] || 0) >= 0.05; });
+      html += '<div class="dl-eq" title="The grade, in value ($M)">' + parts.map(function (x) { return "<span>" + vb(x[1]) + "<small>" + x[0] + "</small></span>"; }).join('<i>+</i>') + '<i>=</i><span class="tot">' + vb(t.total) + "<small>Grade " + esc(t.letter) + "</small></span></div>";
+      // the rotation after the deal: minutes as bars, new faces in the team's color, who leaves it below
+      if (t.rotation && t.rotation.after.length) {
+        var was = {}; t.rotation.before.forEach(function (r) { was[r.id] = r.min; });
+        var inn = {}, outN = {}; t.pieces.forEach(function (x) { if (x.id) (x.dir === "in" ? inn : outN)[x.id] = 1; });
+        var gone = t.rotation.before.filter(function (r) { return outN[r.id]; });
+        var bar = function (r, cls, delta) {
+          return '<li class="' + cls + '"><span class="rn">' + who(r.id, r.n) + (cls === "new" ? "<em>New</em>" : cls === "gone" ? '<em class="out">Out</em>' : "") + '</span><span class="rb"><i style="width:' + Math.min(100, r.min / 40 * 100).toFixed(0) + '%"></i></span><b>' + r.min + "</b><small" + (delta ? ' class="' + (delta > 0 ? "pos" : "neg") + '">' + (delta > 0 ? "+" : "−") + Math.abs(delta) : ">") + "</small></li>";
+        };
+        html += '<div class="dl-rot"><h4 class="dl-k">Rotation after the trade <small>minutes a game</small></h4><ol>' + t.rotation.after.map(function (r) {
+          var nw = !!inn[r.id]; return bar(r, nw ? "new" : "", nw || was[r.id] == null ? 0 : r.min - was[r.id]);
+        }).join("") + gone.map(function (r) { return bar(r, "gone", 0); }).join("") + "</ol></div>";
+      }
+      if (d.read && d.read[c]) html += '<p class="dl-read"><b>The read.</b> ' + esc(d.read[c]) + "</p>";
+      html += "</section>";
     });
-    html += '<p class="note">How a grade works: the same reading as the Trade Builder, counted in value: what a player or pick is worth to the team over what it costs (a contender weighs this season more, a rebuilding team the future); add this season\'s wins in dollars for a team in the race, the luxury tax a deal adds or saves and the cap lines it crosses. Rotation minutes are a game, from the hub\'s depth chart; salary by season counts options the way the hub projects them. Each trade is graded with the rosters and pick ownership rewound to the day it happened.</p></div>';
+    html += "</div>" + (d.note ? '<p class="dl-note">' + esc(d.note) + "</p>" : "") + "</article>";
+    html += '<p class="note">How a grade works: the same reading as the Trade Builder, counted in value: what a player or pick is worth to the team over what it costs (a contender weighs this season more, a rebuilding team the future); add this season\'s wins in dollars for a team in the race, the luxury tax a deal adds or saves and the cap lines it crosses. Payroll and lines are each season\'s, with options called the way the hub projects them. Rotation minutes come from the hub\'s depth chart. Each trade is graded with the rosters and pick ownership rewound to the day it happened.</p></div>';
     view.innerHTML = html;
   }
 
@@ -558,7 +561,7 @@
   function draftPage() {
     var rows = H.standings(0);
     view.innerHTML = '<h2 class="sec">2027 Draft</h2><p class="lede">Lottery odds from the season simulations, and who\'s ranked at each pick on the <a href="' + boardHref() + '">Big Board</a>.</p>' +
-      lotteryPanel(rows) + lotteryGrid(rows) + lotteryRules();
+      lotteryPanel(rows) + lotteryGrid(rows);
   }
   function lotteryPanel(rows) {
     var lot = rows.slice().sort(function (a, b) { return a.avgPick - b.avgPick; }).slice(0, 16);
@@ -587,27 +590,33 @@
     if (dark) al = Math.max(al, 0.76);
     return '<td class="lo" style="background:rgba(29,66,138,' + al.toFixed(2) + ");color:" + (dark ? "#fff" : "inherit") + '" title="' + (p * 100).toFixed(1) + '%">' + (p < 0.01 ? "&lt;1" : Math.round(p * 100)) + "</td>";
   }
+  // One table for the 3-2-1 lottery: each team's odds at every pick, where it projects to finish and how many balls that
+  // means (hover a team for the rule behind it), and what the pick is expected to be at the end: its average slot and
+  // what it's worth
   function lotteryGrid(rows) {
     var lot = rows.slice().sort(function (a, b) { return a.avgPick - b.avgPick; }).slice(0, 18);
-    var head = "<th>Team</th>" + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(function (k) { return "<th>" + k + "</th>"; }).join("") + "<th>17+</th>";
+    var worst = rows.slice().sort(function (a, b) { return a.projW - b.projW; }).slice(0, 3).map(function (r) { return r.code; });
+    var T = H.lottoTable ? H.lottoTable() : null;
+    var finish = function (r) {
+      var sd = Math.round(r.seed || 15);
+      if (worst.indexOf(r.code) >= 0) return { b: 2, why: "Projects to a bottom-three record: draft relegated, so two balls, not three, and can't fall below 12th", k: worst.indexOf(r.code) + 1 };
+      if (sd <= 6) return { b: 0, why: "Projects to a top-six seed: picks 17-30 by record" };
+      if (sd <= 8) return { b: 1, why: "Projects to the 7-8 play-in game: one ball if it loses that game (even if it then wins the 8 seed); can fall to 16th" };
+      if (sd <= 10) return { b: 2, why: "Projects to a 9 or 10 seed: two balls; can fall to 16th" };
+      return { b: 3, why: "Projects to miss the play-in without a bottom-three record: three balls, the most; can fall to 16th" };
+    };
+    var odds = function (b) { var t = b === 2 ? T && T[1] : b === 3 ? T && T[4] : b === 1 ? T && T[15] : null; return t ? " Alone, that's " + pct(b / 37, 1) + " for No. 1 and " + pct(t[1] + t[2] + t[3] + t[4]) + " for the top four." : ""; };
+    var head = "<th>Team</th><th title=\"Lottery balls at the team's projected finish (of 37)\">Balls</th>" + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(function (k) { return "<th>" + k + "</th>"; }).join("") + "<th>17+</th><th title=\"Average slot across the simulations\">Avg</th><th title=\"What a pick with these odds is worth: each slot's value in the hub's model, weighted by the odds, before protections or who holds it\">Worth</th>";
     return '<div class="panel lotgrid"><h3>Odds at every pick <small>percent, from ' + H.cfg.sims.toLocaleString() + " simulated seasons and lotteries</small></h3><div class=\"scroll\"><table class=\"t lgt\"><thead><tr>" + head + "</tr></thead><tbody>" +
       lot.map(function (r) {
         var sl = r.slots || [], rest = 0; for (var k = 17; k < sl.length; k++) rest += sl[k] || 0;
         var cells = ""; for (k = 1; k <= 16; k++) cells += oddsCell(sl[k] || 0);
-        return '<tr class="go" data-team="' + r.code + '"><td class="tm">' + logo(r.code) + '<span class="nm">' + esc(team(r.code).short) + "</span></td>" + cells + oddsCell(rest) + "</tr>";
-      }).join("") + '</tbody></table></div><p class="note">Under the 3-2-1 lottery the worst records aren\'t the likeliest No. 1: the three worst get two balls each, the next seven three each, so a team finishing fourth to tenth-worst has the best shot. The worst three can\'t fall below 12th, and every one of the 16 lottery picks is drawn.</p></div>';
-  }
-  function lotteryRules() {
-    var T = H.lottoTable && H.lottoTable();
-    if (!T) return "";
-    var balls = function (k) { return k <= 3 ? 2 : k <= 10 ? 3 : k <= 14 ? 2 : 1; };
-    var who = function (k) { return k <= 10 ? (k === 1 ? "Worst record" : k + (k === 2 ? "nd" : k === 3 ? "rd" : "th") + "-worst") : k <= 14 ? "9-10 seed (play-in)" : "7-8 play-in loser"; };
-    var rowsH = []; for (var k = 1; k <= 16; k++) {
-      var t = T[k], ev = 0, top4 = 0, worst = 0;
-      for (var sl = 1; sl <= 30; sl++) { ev += t[sl] * sl; if (sl <= 4) top4 += t[sl]; if (t[sl] > 0.0005) worst = sl; }
-      rowsH.push("<tr><td style=\"text-align:left\">" + who(k) + "</td><td>" + balls(k) + "</td><td>" + pct(t[1], 1) + "</td><td>" + pct(top4) + "</td><td>" + f1(ev) + "</td><td>" + worst + "</td></tr>");
-    }
-    return tablePanel("How 3-2-1 works, by finish", "<th>Finish</th><th>Balls</th><th>No. 1</th><th>Top 4</th><th>Avg pick</th><th>Lowest</th>", rowsH.join(""), "The odds for each lottery spot on its own, before the season decides who lands where");
+        var f = finish(r), pk = H.W.picks.find(function (x) { return x.y === 2027 && x.r === 1 && x.from === r.code; });
+        var bans = H.lottoBans || {}, ban = (bans.no1 || []).indexOf(r.code) >= 0 ? " Its pick was No. 1 last year, so it can't be No. 1 again." : (bans.noTop5 || []).indexOf(r.code) >= 0 ? " Its pick was top five the last two years, so it can't land top five." : "";
+        var tip = team(r.code).name + ": " + f.why + "." + odds(f.b) + ban + (pk && pk.owner !== r.code && pk.owner !== "OUT" ? " The pick belongs to " + team(pk.owner).name + "." : "");
+        var worth = H.slotWorth ? H.slotWorth(sl) : null;
+        return '<tr class="go" data-team="' + r.code + '"><td class="tm" title="' + esc(tip) + '">' + logo(r.code) + '<span class="nm">' + esc(team(r.code).short) + '</span></td><td class="lb" title="' + esc(tip) + '">' + (f.b ? '<span class="balls">' + new Array(f.b + 1).join("●") + "</span>" : "–") + "</td>" + cells + oddsCell(rest) + "<td><b>" + f1(r.avgPick) + "</b></td><td>" + (worth != null ? "$" + (worth / 1e6).toFixed(1) + "M" : "") + "</td></tr>";
+      }).join("") + '</tbody></table></div><p class="note">The 3-2-1 lottery draws all 16 lottery picks. Three balls each for teams that miss the play-in, except the three worst records, which are "draft relegated" to two and can\'t fall below 12th; two each for the 9 and 10 seeds; one each for the teams that lose the 7-8 play-in game. So the fourth- to tenth-worst teams have the best odds (8.1% for No. 1), not the worst. Hover a team for its case. Worth is each slot\'s value in the hub\'s pick model, weighted by these odds, before any protection or who holds the pick.</p></div>';
   }
   view.addEventListener("click", function (e) {
     var tr = e.target.closest("[data-team]");
@@ -1839,7 +1848,8 @@
   // A pick's odds in a few words ("conveys 81%, else a 2nd"; "9% an extra pick, 91% a swap up to about No. 7")
   function pickSub(pk) { var t = pk.prot ? H.pickTerms(pk) : ""; return "Projected slot " + f1(H.pickInfo(pk).avg) + (t ? " · " + esc(t) : ""); }
   function convCell(pk) {
-    if (!pk.prot) return "";
+    // no protection: it conveys every time (a group's pick goes to whoever the group's terms hand it, so no one share)
+    if (!pk.prot) return pk.group ? '<small class="note" title="Who gets it depends on where every pick in its group lands: see Notes">by group</small>' : pk.owner === "OUT" ? "" : "100%";
     var f = H.fallback(pk), c = pct(H.pickInfo(pk).conveys);
     if (pk.newProt || f.kind === "second") return c + ' <small class="note">else a 2nd</small>';
     if (f.kind === "swap") return c + ' <small class="note">pick</small> · ' + pct(f.pSwap) + ' <small class="note">swap</small>';

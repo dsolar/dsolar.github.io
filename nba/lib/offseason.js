@@ -411,12 +411,16 @@
   };
   // bans (3-2-1 lottery, from 2027): no team's pick can be first two drafts running or top five three running.
   // bans.no1: codes whose pick was No. 1 last year; bans.noTop5: codes whose pick was top five the last two years.
+  // A banned team's combination is redrawn for the slots it can't have, so it lands wherever the drawing reaches it
+  // after that: Utah barred from the top five can come out 6th, 9th or 12th, by its balls against what's left.
   L.lotteryDraw = (lot, bottom3, r, bans) => {
     const pool = lot.slice(), order = [];
+    const barred = (c, j) => !!bans && ((j === 0 && (bans.no1 || []).includes(c)) || (j < 5 && (bans.noTop5 || []).includes(c)));
     while (pool.length) {
-      const tot = sum(pool.map(x => x.balls)); let x = r() * tot, k = 0;
-      while (x > pool[k].balls && k < pool.length - 1) { x -= pool[k].balls; k++; }
-      order.push(pool.splice(k, 1)[0].code);
+      const j = order.length, ok = pool.filter(x => !barred(x.code, j)), from = ok.length ? ok : pool;
+      const tot = sum(from.map(x => x.balls)); let x = r() * tot, k = 0;
+      while (x > from[k].balls && k < from.length - 1) { x -= from[k].balls; k++; }
+      order.push(pool.splice(pool.indexOf(from[k]), 1)[0].code);
     }
     // the bottom three can't fall below 12th: each one drawn later takes 12th, and the last team in the top 12 that
     // isn't one of them drops out (so a bottom-three team already in the top 12 never gets pushed out)
@@ -430,12 +434,7 @@
       top.push(c);
     }
     pushed.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-    const out = top.concat(pushed, rest);
-    if (bans) {
-      for (const c of bans.noTop5 || []) { const k = out.indexOf(c); if (k >= 0 && k < 5) { out.splice(k, 1); out.splice(5, 0, c); } }
-      if ((bans.no1 || []).includes(out[0])) { const c = out.shift(); out.splice(1, 0, c); }
-    }
-    return out;
+    return top.concat(pushed, rest);
   };
   L.runLottery = W => {
     const r = L.rng(W), year = L.draftYear(W);

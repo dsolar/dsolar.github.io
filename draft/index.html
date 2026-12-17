@@ -543,6 +543,9 @@ body.in-hub .mast{display:block;padding:28px 0 8px}
 body[data-screen] .hubtabs{margin-top:18px}
 body[data-screen] .hubtabs a{text-decoration:none}
 .subtabs{display:flex;gap:2px;width:max-content;max-width:100%;overflow-x:auto;background:var(--panel-hi);border-radius:10px;padding:3px;margin:10px 0 2px}
+#subtabs.subtabs{width:auto;background:transparent;border-radius:0;padding:0;border-bottom:1px solid var(--line-strong,var(--line));margin:8px 0 14px}
+#subtabs.subtabs a{border-radius:0;padding:9px 12px;border-bottom:3px solid transparent;margin-bottom:-1px}
+#subtabs.subtabs a[aria-current=page]{background:transparent;box-shadow:none;border-bottom-color:var(--red-hi)}
 .subtabs[hidden]{display:none}
 .subtabs a{white-space:nowrap;padding:7px 12px;border-radius:8px;font:700 13px/1 var(--body);color:var(--dim)!important;text-decoration:none}
 .subtabs a:hover{color:var(--chalk)!important}
@@ -711,7 +714,7 @@ body[data-screen] .tm>:first-child{grid-row:1/3}
 <script src="common.js?v=32"></script>
 <script src="engine.js?v=32"></script>
 <script src="board.js?v=43"></script>
-<script src="mock.js?v=34"></script>
+<script src="mock.js?v=35"></script>
 <script src="challenge.js?v=32"></script>
 <script src="markets.js?v=30"></script>
 <script>
@@ -732,7 +735,7 @@ body[data-screen] .tm>:first-child{grid-row:1/3}
   // as Draft's sub-tabs (the NBA's Lottery odds and Traded picks live in the NBA Hub)
   const HUBS = {
     nba: { kick: "NBA · Projections", title: "NBA", sub: "Tonight's games, projected standings, rotations, contracts, trades and the draft.",
-      tabs: [["tonight", "Tonight"], ["standings", "Standings"], ["teams", "Teams"], ["ratings", "Players"], ["trade", "Trades"], ["fa", "Free Agents", "FA"]] },
+      tabs: [["tonight", "Tonight"], ["standings", "Standings"], ["teams", "Teams"], ["ratings", "Players"], ["trade", "Trades"]] },
     nfl: { kick: "NFL · Projections and cap planner", title: "NFL", sub: "This week's games, playoff odds, depth charts, the cap planner and the draft.",
       tabs: [["week", "This week"], ["standings", "Standings"], ["teams", "Teams"], ["players", "Players"], ["fa", "Moves"]] }
   };
@@ -748,14 +751,12 @@ body[data-screen] .tm>:first-child{grid-row:1/3}
     kick.textContent = H.kick; title.innerHTML = H.title + " <span>Hub</span>"; sub.textContent = H.sub;
     document.getElementById("hubtabs").innerHTML = H.tabs.map(([r, l, sh]) => `<a href="../${hub}/#/${r}">${sh ? `<span class="fl">${l}</span><span class="sl">${sh}</span>` : l}</a>`).join("") + `<a href="#${hub}" aria-current="page">Draft</a>`;
     const key = later ? "nba2028" : lg;
-    const tabs = (hub === "nba" ? [["../nba/#/draft", "Lottery odds", "", "Lottery"], ["../nba/#/picks", "Traded picks", "", "Picks"]] : []).concat([["#" + key, "Big Board", "board"], ["#" + key + "/mock", "Mock draft", "mock", "Mock"]]);
-    // Challenge and Markets sit under "More" so the row fits a phone; on those pages a second row picks between them
-    const more = view === "challenge" || view === "markets";
-    if (!later) tabs.push(["#" + hub + "/challenge", "More", more ? view : "more"]);
+    // the same Draft sub-tabs as the NBA Hub's: its lottery page (odds and who owns each pick), then these
+    const tabs = (hub === "nba" ? [["../nba/#/draft", "Lottery & picks", "", "Picks"]] : []).concat([["#" + key, "Big Board", "board", "Board"], ["#" + key + "/mock", "Simulator", "mock", "Sim"]]);
+    // Challenge and Markets are tabs of their own (no "More" row); a later class has neither yet
+    if (!later) tabs.push(["#" + hub + "/challenge", "Challenge", "challenge"], ["#" + hub + "/markets", "Markets", "markets"]);
     document.getElementById("subtabs").innerHTML = tabs.map((t) => `<a href="${t[0]}"${t[2] === view ? ' aria-current="page"' : ""}>${t[3] ? `<span class="fl">${t[1]}</span><span class="sl">${t[3]}</span>` : t[1]}</a>`).join("");
-    const m2 = document.getElementById("moretabs");
-    m2.hidden = !more;
-    m2.innerHTML = [["challenge", "Challenge"], ["markets", "Markets"]].map(([v, l]) => `<a href="#${hub}/${v}"${v === view ? ' aria-current="page"' : ""}>${l}</a>`).join("");
+    document.getElementById("moretabs").hidden = true;
   }
   async function go() {
     const { lg, view, q, later } = parse();

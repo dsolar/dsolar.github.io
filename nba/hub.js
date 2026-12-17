@@ -1142,6 +1142,8 @@
     // Groups (better-of picks) and swaps: play out where the picks land many times and count who ends up with what
     const sampler = dist => { const cum = []; let t = 0; for (const [sl, p] of dist) { t += p; cum.push([sl, t]); } return u => { u *= t; for (const [sl, c] of cum) if (u <= c) return sl; return cum.length ? cum[cum.length - 1][0] : 15; }; };
     const slotVal = (slot, round, mode) => { const sl = slot + (round === 2 ? 30 : 0); return mode === "market" ? MARKET_PICK(sl, round) : pickCurve(sl); };
+    // a first-round pick's worth from its odds at each slot (slots[1..30]), before protections or who holds it
+    H.slotWorth = (slots, mode) => { let v = 0; for (let k = 1; k <= 30; k++) v += (slots[k] || 0) * slotVal(k, 1, mode || cfg.mode); return v; };
     const yearAdj = (yrs, mode) => mode === "market" ? Math.pow(0.93, yrs) : Math.pow(CBA.D().growth, yrs) * discAt(yrs);
     H.groupOf = pk => pk.group ? W.pickGroups.find(g => g.id === pk.group) : null;
     H.groupValues = (g, mode) => cache("gv" + g.id + mode + cfg.disc, () => {

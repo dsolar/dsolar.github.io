@@ -96,8 +96,11 @@ for (const deal of todo) {
     for (let j = 0; j < 5; j++) {
       const d = s.dPay ? s.dPay[j] || 0 : 0, pb = H.payroll(c, j);
       if (!d && j > 0) continue;
+      // the line each payroll sits at that season, and that season's lines, so the page can say how far over or under
+      const lineAt = (p) => p > CBA.a2(j) ? "a2" : p > CBA.a1(j) ? "a1" : p > CBA.tax(j) ? "tax" : p > CBA.cap(j) ? "cap" : "room";
       years.push({ season: `${2026 + j}-${String(27 + j).padStart(2, "0")}`, clears: Math.round(-d), payBefore: Math.round(pb), payAfter: Math.round(pb + d),
-        taxBefore: Math.round(CBA.taxBill(pb, j, rep)), taxAfter: Math.round(CBA.taxBill(pb + d, j, rep)) });
+        taxBefore: Math.round(CBA.taxBill(pb, j, rep)), taxAfter: Math.round(CBA.taxBill(pb + d, j, rep)), lineBefore: lineAt(pb), lineAfter: lineAt(pb + d),
+        lines: { cap: Math.round(CBA.cap(j)), tax: Math.round(CBA.tax(j)), a1: Math.round(CBA.a1(j)), a2: Math.round(CBA.a2(j)) } });
     }
     // a few short points: the cap lines, this season's tax, wins, picks out
     const keys = [];

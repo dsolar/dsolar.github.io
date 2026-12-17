@@ -41,7 +41,7 @@
     const seg = (name, opts, cur) => `<div class="seg" role="group" aria-label="${name}">${opts.map(([k, l]) => `<button type="button" data-set="${name}" data-v="${k}" aria-pressed="${String(cur) === String(k)}">${l}</button>`).join("")}</div>`;
     const mine = [...M.mine];
     $("#mock-view").innerHTML = `<section class="mock-setup">
-      <div class="setup-head"><h2 class="disp">Mock draft</h2><p class="sub">Pick your team, or a few. Everyone else drafts off the consensus board, with as much chaos as you want. ${D.league === "nba" ? "Draw the 3-2-1 lottery first, or skip it and draft in record order." : ""}</p></div>
+      <div class="setup-head"><h2 class="disp">Draft simulator</h2><p class="sub">Pick your team, or a few. Everyone else drafts off the consensus board, with as much chaos as you want. ${D.league === "nba" ? "Draw the 3-2-1 lottery first, or skip it and draft in record order." : ""}</p></div>
       <div class="opts">
         ${later() ? "" : `<div><span class="lab">Order</span>${seg("basis", [["projected", "Projected"], ["standings", "As it stands"]], M.basis)}</div>`}
         ${D.league === "nba" ? `<div><span class="lab">3-2-1 lottery</span>${seg("draw", [["yes", "Draw it"], ["no", "Skip the draw"]], M.draw ? "yes" : "no")}</div>` : ""}
@@ -572,7 +572,7 @@
     const canShare = navigator.canShare && navigator.canShare({ files: [file] });
     const wrap = document.createElement("div");
     wrap.className = "modal"; wrap.innerHTML = `<div class="sheet card-sheet"><div class="sheet-head"><h3 class="disp">Share card</h3><button type="button" class="link" data-close>Close</button></div>
-      <img src="${url}" alt="Mock draft results card" class="card-img"><div class="go-row">${canShare ? `<button type="button" class="btn go" data-share>Share</button>` : ""}<a class="btn" href="${url}" download="mock-draft-${D.league}.png">Download</a></div></div>`;
+      <img src="${url}" alt="Draft simulator results card" class="card-img"><div class="go-row">${canShare ? `<button type="button" class="btn go" data-share>Share</button>` : ""}<a class="btn" href="${url}" download="mock-draft-${D.league}.png">Download</a></div></div>`;
     document.body.appendChild(wrap);
     wrap.addEventListener("click", async (e) => {
       if (e.target.closest("[data-close]") || e.target === wrap) { wrap.remove(); URL.revokeObjectURL(url); }

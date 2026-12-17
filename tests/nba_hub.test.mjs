@@ -755,3 +755,11 @@ test('a traded player keeps his contract while the contract feed still lists his
     assert.ok(H.salary(p, 0) > 5e6, id + ' keeps his salary');
   }
 });
+
+test('dead money runs every season it is owed, and this season has every waived contract', () => {
+  // stretched deals stay on the books for years: Lillard and Beal through 2029-30, Little through 2030-31
+  assert.ok(H.dead('MIL', 3) > 22e6 && H.dead('MIL', 4) === 0, 'Lillard through 2029-30');
+  assert.ok(H.dead('PHO', 3) > 22e6 && Math.abs(H.dead('PHO', 4) - 3107143) < 1, 'Beal through 2029-30, Little a year more');
+  // Memphis: Caldwell-Pope's buyout, Russell, Clayton and Peavy waived, Anthony and Diakite stretched
+  assert.ok(H.dead('MEM', 0) > 34e6 && Math.abs(H.dead('MEM', 1) - 3.7e6) < 1, 'Memphis dead money ' + H.dead('MEM', 0));
+});

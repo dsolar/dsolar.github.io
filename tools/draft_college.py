@@ -275,11 +275,50 @@ def football(board, cfb):
     return out
 
 
+def season_line(e):
+    """The board's "This season" column for a prospect the board's own feed has no numbers for: his college line."""
+    ln = e.get("line") or {}
+    if not ln.get("pts") and ln.get("pts") != 0:
+        return None
+    rows = [["PTS", f"{ln['pts']:.1f}", ""], ["REB", f"{ln.get('reb', 0):.1f}", ""], ["AST", f"{ln.get('ast', 0):.1f}", ""],
+            ["BLK", f"{ln.get('blk', 0):.1f}", ""], ["STL", f"{ln.get('stl', 0):.1f}", ""]]
+    if ln.get("ts"):
+        rows.append(["TS%", f"{ln['ts'] / 100:.3f}".lstrip("0"), ""])
+    return rows
+
+
+def fill_lines(path, board, got):
+    """Write college lines into a board's players that have none (2028 prospects already in college, say), so the
+    board's table shows what they're doing this season. Returns how many it filled."""
+    n = 0
+    for p in board.get("players") or []:
+        if p.get("stats") or p["id"] not in got:
+            continue
+        rows = season_line(got[p["id"]])
+        if rows:
+            p["stats"] = rows
+            n += 1
+    if n:
+        with open(os.path.join(ROOT, path), "w", encoding="utf-8") as f:
+            json.dump(board, f, ensure_ascii=False, separators=(",", ":"))
+    return n
+
+
 def main():
     nba, nfl = load("draft/nba.json", {}), load("draft/nfl.json", {})
+    later = load("draft/nba2028.json", {}) or {}
     cbb, cfb = load("cbb/data/players.json", {}), load("cfb/data/players.json", {})
-    res = {"nba": basketball(nba, cbb) if nba and cbb else {}, "nfl": football(nfl, cfb) if nfl and cfb else {},
+    # the 2028 class shares the NBA namespace: its cards look players up under "nba" (most ids are on both boards)
+    got = basketball(nba, cbb) if nba and cbb else {}
+    if later and cbb:
+        got = {**basketball(later, cbb), **got}
+    res = {"nba": got, "nfl": football(nfl, cfb) if nfl and cfb else {},
            "sources": {"nba": cbb.get("updated"), "nfl": cfb.get("updated")}}
+    for path, board in (("draft/nba.json", nba), ("draft/nba2028.json", later)):
+        if board:
+            k = fill_lines(path, board, got)
+            if k:
+                print(f"{path}: filled this season's line for {k} prospects from the college hub")
     path = os.path.join(ROOT, "draft", "prospects.json")
     old = load("draft/prospects.json", {}) or {}
     old.pop("updated", None)
