@@ -72,7 +72,7 @@ test('surplus: value minus salary at the salary weight, discounted; the market v
   const s = H.surplus(p, 'prod');
   assert.ok(s.rows.length >= 1);
   // (a positive surplus can trade at a role player's discount, so it may come in under value minus cost, never over)
-  for (const r of s.rows) { assert.ok(Math.abs(r.cost - r.sal * Math.min(1, (H.cfg.salW ?? 1) + 0.1 * Math.max(0, r.j - 1))) < 1); assert.ok(r.surplus <= r.value - r.cost + 1); if (r.value <= r.cost) assert.ok(Math.abs(r.surplus - (r.value - r.cost)) < 1); }
+  for (const r of s.rows) { assert.ok(Math.abs(r.cost - r.sal * (r.still ?? 1) * Math.min(1, (H.cfg.salW ?? 1) + 0.1 * Math.max(0, r.j - 1))) < 1); assert.ok(r.surplus <= r.value - r.cost + 1); if (r.value <= r.cost) assert.ok(Math.abs(r.surplus - (r.value - r.cost)) < 1); }
   const m = H.surplus(p, 'market');
   for (const r of m.rows) assert.ok(r.value <= H.CBA.maxSal(p.yos + r.j, r.j) * (r.part || 1) + 1);
 });

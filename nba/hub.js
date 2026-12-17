@@ -1087,14 +1087,18 @@
           if (!sal) continue;
           const part = j === 0 ? frac0 : 1;
           const here = j === 0 ? 1 - H.outShare(p) : 1;                                                      // games he'll miss hurt now
-          const v = (mode === "market" ? marketVal(p, j) : mode === "tmarket" ? marketValT(p, j) : mode === "tprod" ? prodT(p, j) : prodAt(p, j)) * here;
+          const wa = warOn() && H.vmIn(p) ? H.warAt(p, j) : null;   // on-court value: his projected impact, games and wins
+          // the odds he's still playing that season (the production view already counts them): a player who retires
+          // walks away from what's left on his deal, so the salary counts at the same odds. Until Dec. 2026 the salary
+          // was charged in full, which cost every veteran on a long deal (Curry's seasons at 39 and 40: $37M).
+          const still = wa ? wa.s : 1;
+          const v = (mode === "market" ? marketVal(p, j) * still : mode === "tmarket" ? marketValT(p, j) * still : mode === "tprod" ? prodT(p, j) : prodAt(p, j)) * here;
           const opt = p.c.opt && p.c.opt[j] ? p.c.opt[j] : "";
           // a salary dollar counts at the salary weight this season and next, then 10 points more each season after:
           // money further out eats flexibility a team would otherwise have (cap room, the aprons, extensions)
-          const cost = overMin(sal, j) * Math.min(1, sw0 + 0.1 * Math.max(0, j - 1));
+          const cost = overMin(sal, j) * still * Math.min(1, sw0 + 0.1 * Math.max(0, j - 1));
           const sur = traded(v - cost, p);
-          const wa = warOn() && H.vmIn(p) ? H.warAt(p, j) : null;   // on-court value: his projected impact, games and wins
-          rows.push({ j, season: CBA.seasonName(j), r: wa ? wa.r : H.rating(p, j), games: wa ? wa.games : null, wins: wa ? wa.war : null, still: wa ? wa.s : null, value: v * part, sal: sal * part, over: overMin(sal, j) * part, cost: cost * part, surplus: sur * part, pv: sur * part * discAt(j), opt, part });
+          rows.push({ j, season: CBA.seasonName(j), r: wa ? wa.r : H.rating(p, j), games: wa ? wa.games : null, wins: wa ? wa.war : null, still: wa ? wa.s : null, value: v * part, sal: sal * part, over: overMin(sal, j) * still * part, cost: cost * part, surplus: sur * part, pv: sur * part * discAt(j), opt, part });
         }
         let pv = sum(rows.map(r => r.pv));
         // Restricted free agency after a first-round rookie deal: his team can match any offer, and a rookie-scale

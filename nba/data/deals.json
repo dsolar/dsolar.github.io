@@ -61,8 +61,8 @@
     "teams": {
      "DEN": {
       "letter": "A",
-      "total": 53.9,
-      "value": 10.1,
+      "total": 47.9,
+      "value": 4.1,
       "wins": 9.4,
       "dw": 1.6,
       "tax": 22.4,
@@ -81,7 +81,7 @@
         "thru": "through 2028-29 (player option)",
         "court0": 19103357,
         "sal0": 22849155,
-        "surplus": -14.6
+        "surplus": -8.7
        },
        {
         "dir": "out",
@@ -92,7 +92,7 @@
         "thru": "through 2027-28 (player option)",
         "court0": 3113433,
         "sal0": 5068835,
-        "surplus": 0.1
+        "surplus": 0.2
        },
        {
         "dir": "out",
@@ -299,8 +299,8 @@
      },
      "LAC": {
       "letter": "B",
-      "total": -11.2,
-      "value": 9.6,
+      "total": -6.4,
+      "value": 14.4,
       "wins": 0,
       "dw": -1.3,
       "tax": -10.1,
@@ -319,7 +319,7 @@
         "thru": "through 2028-29 (player option)",
         "court0": 19103357,
         "sal0": 22849155,
-        "surplus": -20.9
+        "surplus": -16.1
        },
        {
         "dir": "in",
@@ -330,7 +330,7 @@
         "thru": "through 2027-28 (player option)",
         "court0": 3113433,
         "sal0": 5068835,
-        "surplus": -0.3
+        "surplus": -0.2
        },
        {
         "dir": "in",
@@ -616,8 +616,8 @@
     "teams": {
      "NOP": {
       "letter": "B",
-      "total": 4.2,
-      "value": 4.2,
+      "total": 5.5,
+      "value": 5.5,
       "wins": 0,
       "dw": 0.8,
       "tax": 0,
@@ -636,7 +636,7 @@
         "thru": "through 2028-29",
         "court0": 17040986,
         "sal0": 18329268,
-        "surplus": 18.2
+        "surplus": 18.5
        },
        {
         "dir": "out",
@@ -669,7 +669,7 @@
         "thru": "through 2027-28",
         "court0": 2392387,
         "sal0": 10522358,
-        "surplus": -10
+        "surplus": -8.4
        },
        {
         "dir": "in",
@@ -894,8 +894,8 @@
      },
      "BRK": {
       "letter": "B",
-      "total": -1.1,
-      "value": -1.1,
+      "total": -2.2,
+      "value": -2.2,
       "wins": 0,
       "dw": -0.6,
       "tax": 0,
@@ -914,7 +914,7 @@
         "thru": "through 2028-29",
         "court0": 17040986,
         "sal0": 18329268,
-        "surplus": 21
+        "surplus": 21.1
        },
        {
         "dir": "in",
@@ -947,7 +947,7 @@
         "thru": "through 2027-28",
         "court0": 2392387,
         "sal0": 10522358,
-        "surplus": -7.3
+        "surplus": -6.1
        },
        {
         "dir": "out",
@@ -1220,8 +1220,8 @@
     "teams": {
      "PHO": {
       "letter": "B",
-      "total": 0.2,
-      "value": -3.7,
+      "total": 1.2,
+      "value": -2.7,
       "wins": 0,
       "dw": -0.1,
       "tax": 3.9,
@@ -1240,7 +1240,7 @@
         "thru": "through 2027-28 (player option)",
         "court0": 6105098,
         "sal0": 24609531,
-        "surplus": -18.1
+        "surplus": -16.3
        },
        {
         "dir": "out",
@@ -1259,7 +1259,7 @@
         "thru": "through 2027-28 (player option)",
         "court0": 6617103,
         "sal0": 22256532,
-        "surplus": -21.5
+        "surplus": -18.7
        },
        {
         "dir": "in",
@@ -1417,8 +1417,8 @@
      },
      "NOP": {
       "letter": "B",
-      "total": -0.9,
-      "value": 3.9,
+      "total": -2,
+      "value": 2.9,
       "wins": 0,
       "dw": 0,
       "tax": -4.9,
@@ -1437,7 +1437,7 @@
         "thru": "through 2027-28 (player option)",
         "court0": 6105098,
         "sal0": 24609531,
-        "surplus": -17.1
+        "surplus": -15.3
        },
        {
         "dir": "in",
@@ -1456,7 +1456,7 @@
         "thru": "through 2027-28 (player option)",
         "court0": 6617103,
         "sal0": 22256532,
-        "surplus": -20.7
+        "surplus": -18
        },
        {
         "dir": "out",
