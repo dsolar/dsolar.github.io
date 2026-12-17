@@ -1,5 +1,5 @@
 {
- "about": "The 2026 trade deadline deals (Jan. 7 - Feb. 5, 2026), as reported by NBA.com's trade tracker, ESPN's tracker and the trade reports cited per deal. Players by name; picks as year-round-original team (real years); 'terms' holds what tools/nba_asof.mjs needs about a pick that isn't a plain one. Unspecified seconds ('two future seconds') are the sending team's own, earliest years first, which is close in value. Cash is left out unless the amount was reported.",
+ "about": "The 2026 trade deadline deals (Jan. 7 - Feb. 5, 2026), as reported by NBA.com's trade tracker, ESPN's tracker and the trade reports cited per deal. Players by name; picks as year-round-original team (real years); 'terms' holds what tools/nba_asof.mjs needs about a pick that isn't a plain one. Unspecified seconds ('two future seconds') are the sending team's own, earliest years first, which is close in value. Cash considerations go in as cash with no amount (none was reported): worth nothing in the grade, but every team gets something back.",
  "picks": {
   "2026-1-IND": {
    "keep": [
@@ -232,6 +232,11 @@
      "Jaden Ivey",
      "DET",
      "CHI"
+    ],
+    [
+     "cash",
+     "DET",
+     "MIN"
     ]
    ]
   },
@@ -339,6 +344,11 @@
      "2028-2-ORL",
      "ORL",
      "CHO"
+    ],
+    [
+     "cash",
+     "CHO",
+     "ORL"
     ]
    ]
   },
@@ -541,6 +551,11 @@
      "2027-2-DEN",
      "BOS",
      "UTA"
+    ],
+    [
+     "cash",
+     "BOS",
+     "UTA"
     ]
    ]
   },
@@ -700,6 +715,11 @@
      "2028-2-NYK",
      "NYK",
      "NOP"
+    ],
+    [
+     "cash",
+     "NYK",
+     "NOP"
     ]
    ],
    "since": "Alvarado re-signed with New York (three years, $14.4M)."
@@ -720,6 +740,11 @@
      "Dalen Terry",
      "CHI",
      "NYK"
+    ],
+    [
+     "cash",
+     "NYK",
+     "CHI"
     ]
    ]
   },
@@ -813,6 +838,11 @@
      "Jock Landale",
      "UTA",
      "ATL"
+    ],
+    [
+     "cash",
+     "ATL",
+     "UTA"
     ]
    ],
    "since": "Utah waived Ball; Landale re-signed with Atlanta."
@@ -832,6 +862,11 @@
      "2030-2-CHO",
      "CHO",
      "BOS"
+    ],
+    [
+     "cash",
+     "BOS",
+     "CHO"
     ]
    ]
   },
@@ -845,6 +880,11 @@
      "Josh Minott",
      "BOS",
      "BRK"
+    ],
+    [
+     "cash",
+     "BRK",
+     "BOS"
     ]
    ]
   },

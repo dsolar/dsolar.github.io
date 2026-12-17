@@ -683,15 +683,16 @@ test('cap lines: going into the tax costs the payout share (and a repeater year)
   assert.ok(share > 0, 'some team pays tax, so there is a payout');
   const under = H.codes.find(c => { const p = H.payroll(c, 0); return p < CB.tax(0) - 1e6 && p > CB.tax(0) - 10e6; });
   if (under) {
+    // (scaled by how much the team cares about tax, H.taxW)
     const gap = CB.tax(0) - H.payroll(under, 0), into = H.lineEffect(under, [gap + 1e6, 0]);
-    assert.ok(into.v <= -share + 1, 'into the tax costs at least the payout share');
+    assert.ok(into.v <= -share * H.taxW(under) + 1, 'into the tax costs at least the payout share');
     assert.equal(into.notes[0].k, 'intotax');
     assert.equal(H.lineEffect(under, [gap - 0.5e6, 0]).v, 0, 'staying under costs nothing extra');
   }
   const over = H.codes.find(c => { const p = H.payroll(c, 0); return p > CB.tax(0) + 1e6 && p < CB.a1(0); });
   if (over) {
     const out = H.lineEffect(over, [CB.tax(0) - H.payroll(over, 0) - 1e6, 0]);
-    assert.ok(out.v >= share - 1 && out.notes.some(n => n.k === 'undertax'), 'getting under earns the share back');
+    assert.ok(out.v >= share * H.taxW(over) - 1 && out.notes.some(n => n.k === 'undertax'), 'getting under earns the share back');
   }
   const a1 = H.codes.find(c => { const p = H.payroll(c, 0); return p > CB.tax(0) && p < CB.a1(0); }) || under;
   const e = H.lineEffect(a1, [CB.a1(0) - H.payroll(a1, 0) + 1e6, 0]);
@@ -756,6 +757,15 @@ test('real trades, graded: every deal in nba/data/deals.json has a letter, the p
   assert.ok(g.DEN.keys.includes('Under the 2nd apron'));
   assert.ok(Math.abs(g.DEN.years[0].taxBefore - 75.3e6) < 2e6 && Math.abs(g.DEN.years[0].taxAfter - 29e6) < 6e6);
   assert.ok(g.LAC.keys.includes('Into the tax'));
+});
+
+test('tax counts by how much a team cares: its owner\'s appetite and where it stands', () => {
+  const app = (c) => H.W.T[c].fo && H.W.T[c].fo.tax;
+  for (const c of H.codes) { const w = H.taxW(c); assert.ok(w > 0 && w <= 1, c + ' ' + w); }
+  const pay = H.codes.find((c) => app(c) === 'pay' && H.teamCtx(c).tier === 'contend'), never = H.codes.find((c) => app(c) === 'never' && H.teamCtx(c).tier === 'rebuild');
+  if (pay && never) assert.ok(H.taxW(pay) < H.taxW(never));
+  // the same payroll change costs a paying contender less than it would with every dollar counted
+  if (pay) { const d = [20e6, 20e6, 0, 0, 0], a = H.taxValue(pay, d).v; H.set('taxAppetite', false); const b = H.taxValue(pay, d).v; H.set('taxAppetite', true); assert.ok(a >= b, a + ' vs ' + b); }
 });
 
 test('the 2026 deadline, graded as it stood: every deal there, picks as they projected then, and none of it moves today\'s league', () => {

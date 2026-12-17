@@ -60,23 +60,24 @@
     "legal": true,
     "teams": {
      "DEN": {
-      "letter": "A",
-      "total": 45.7,
-      "value": 3.6,
-      "wins": 7.7,
-      "dw": 1.3,
+      "letter": "A-",
+      "total": 32.7,
+      "gross": 75.4,
+      "value": 3,
+      "wins": 5.6,
+      "dw": 1.1,
       "odds": {
        "title": [
-        0.036,
-        0.066
+        0.04,
+        0.061
        ],
        "po": [
-        0.953,
-        0.971
+        0.96,
+        0.972
        ]
       },
-      "tax": 22.4,
-      "line": 12,
+      "tax": 15.7,
+      "line": 8.4,
       "tier": "contend",
       "before": "over the second apron",
       "after": "over the first apron",
@@ -110,7 +111,13 @@
         "name": "2031 1st (Cavaliers)",
         "sal": null,
         "thru": null,
-        "surplus": 19.6
+        "surplus": 19.4,
+        "proj": {
+         "mid": 14,
+         "lo": 3,
+         "hi": 26,
+         "conveys": 1
+        }
        },
        {
         "dir": "out",
@@ -118,7 +125,13 @@
         "name": "2032 2nd (Kings)",
         "sal": null,
         "thru": null,
-        "surplus": 2
+        "surplus": 2,
+        "proj": {
+         "mid": 46,
+         "lo": 34,
+         "hi": 57,
+         "conveys": 1
+        }
        },
        {
         "dir": "in",
@@ -127,9 +140,9 @@
         "name": "Rui Hachimura",
         "sal": 14000000,
         "thru": "through 2027-28 (team option)",
-        "court0": 5914321,
+        "court0": 5554319,
         "sal0": 9504065,
-        "surplus": 1.8
+        "surplus": 1.7
        },
        {
         "dir": "in",
@@ -138,9 +151,9 @@
         "name": "Derrick Jones Jr.",
         "sal": 10476190,
         "thru": "expiring",
-        "court0": 17050629,
+        "court0": 16012764,
         "sal0": 7111885,
-        "surplus": 9
+        "surplus": 8.7
        },
        {
         "dir": "in",
@@ -149,9 +162,9 @@
         "name": "Kris Dunn",
         "sal": 5684800,
         "thru": "expiring",
-        "court0": 12914390,
+        "court0": 12128297,
         "sal0": 3859193,
-        "surplus": 5.8
+        "surplus": 5.5
        }
       ],
       "years": [
@@ -209,6 +222,7 @@
        "Saves $42.3M tax this season",
        "Gives up a first"
       ],
+      "legal": true,
       "rotation": {
        "before": [
         {
@@ -309,15 +323,15 @@
          "min": 15
         }
        ]
-      },
-      "legal": true
+      }
      },
      "LAC": {
-      "letter": "B-",
-      "total": -5.8,
-      "value": 14.9,
+      "letter": "B",
+      "total": 2.6,
+      "gross": 63.8,
+      "value": 15,
       "wins": 0,
-      "dw": -0.5,
+      "dw": -0.4,
       "odds": {
        "title": [
         0,
@@ -328,8 +342,8 @@
         0
        ]
       },
-      "tax": -10.1,
-      "line": -10.6,
+      "tax": -6.1,
+      "line": -6.4,
       "tier": "rebuild",
       "before": "under the tax",
       "after": "over the tax",
@@ -363,7 +377,13 @@
         "name": "2031 1st (Cavaliers)",
         "sal": null,
         "thru": null,
-        "surplus": 26.8
+        "surplus": 26.5,
+        "proj": {
+         "mid": 14,
+         "lo": 3,
+         "hi": 26,
+         "conveys": 1
+        }
        },
        {
         "dir": "in",
@@ -371,7 +391,13 @@
         "name": "2032 2nd (Kings)",
         "sal": null,
         "thru": null,
-        "surplus": 2.7
+        "surplus": 2.7,
+        "proj": {
+         "mid": 46,
+         "lo": 34,
+         "hi": 57,
+         "conveys": 1
+        }
        },
        {
         "dir": "out",
@@ -380,7 +406,7 @@
         "name": "Rui Hachimura",
         "sal": 14000000,
         "thru": "through 2027-28 (team option)",
-        "court0": 5914321,
+        "court0": 5554319,
         "sal0": 9504065,
         "surplus": -3.9
        },
@@ -391,9 +417,9 @@
         "name": "Derrick Jones Jr.",
         "sal": 10476190,
         "thru": "expiring",
-        "court0": 17050629,
+        "court0": 16012764,
         "sal0": 7111885,
-        "surplus": 0.7
+        "surplus": 0.6
        },
        {
         "dir": "out",
@@ -402,9 +428,9 @@
         "name": "Kris Dunn",
         "sal": 5684800,
         "thru": "expiring",
-        "court0": 12914390,
+        "court0": 12128297,
         "sal0": 3859193,
-        "surplus": 0.6
+        "surplus": 0.5
        }
       ],
       "years": [
@@ -462,6 +488,7 @@
        "Adds $10.1M tax this season",
        "Gets a first"
       ],
+      "legal": true,
       "rotation": {
        "before": [
         {
@@ -567,8 +594,7 @@
          "min": 14
         }
        ]
-      },
-      "legal": true
+      }
      }
     }
    },
@@ -646,8 +672,9 @@
     "teams": {
      "NOP": {
       "letter": "B+",
-      "total": 7.8,
-      "value": 7.8,
+      "total": 9.6,
+      "gross": 59.2,
+      "value": 9.6,
       "wins": 0,
       "dw": 0.9,
       "odds": {
@@ -656,8 +683,8 @@
         0
        ],
        "po": [
-        0.001,
-        0.003
+        0,
+        0.001
        ]
       },
       "tax": 0,
@@ -676,7 +703,7 @@
         "thru": "through 2028-29",
         "court0": 16272821,
         "sal0": 18329268,
-        "surplus": 16
+        "surplus": 14.8
        },
        {
         "dir": "out",
@@ -698,7 +725,7 @@
         "thru": "expiring",
         "court0": 23448956,
         "sal0": 27701736,
-        "surplus": -2.6
+        "surplus": -1.8
        },
        {
         "dir": "in",
@@ -717,7 +744,13 @@
         "name": "2027 1st (Knicks), top-16 protected",
         "sal": null,
         "thru": null,
-        "surplus": 8.6
+        "surplus": 8.6,
+        "proj": {
+         "mid": 22,
+         "lo": 18,
+         "hi": 26,
+         "conveys": 0.923
+        }
        },
        {
         "dir": "in",
@@ -725,7 +758,7 @@
         "name": "2029 1st (Rockets)",
         "sal": null,
         "thru": null,
-        "surplus": 11.1
+        "surplus": 10.7
        },
        {
         "dir": "in",
@@ -733,7 +766,13 @@
         "name": "2027 2nd (Lakers)",
         "sal": null,
         "thru": null,
-        "surplus": 1.7
+        "surplus": 1.7,
+        "proj": {
+         "mid": 57,
+         "lo": 52,
+         "hi": 59,
+         "conveys": 1
+        }
        },
        {
         "dir": "in",
@@ -741,7 +780,13 @@
         "name": "2028 2nd (Nets)",
         "sal": null,
         "thru": null,
-        "surplus": 3.2
+        "surplus": 3.2,
+        "proj": {
+         "mid": 38,
+         "lo": 32,
+         "hi": 46,
+         "conveys": 1
+        }
        }
       ],
       "years": [
@@ -763,9 +808,9 @@
        },
        {
         "season": "2027-28",
-        "clears": 9201000,
-        "payBefore": 197261569,
-        "payAfter": 188060569,
+        "clears": 9052000,
+        "payBefore": 202022569,
+        "payAfter": 192970569,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -779,9 +824,9 @@
        },
        {
         "season": "2028-29",
-        "clears": 27011000,
-        "payBefore": 207210277,
-        "payAfter": 180199277,
+        "clears": 26855000,
+        "payBefore": 210034277,
+        "payAfter": 183179277,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -795,12 +840,12 @@
        },
        {
         "season": "2029-30",
-        "clears": -8896000,
-        "payBefore": 197154614,
-        "payAfter": 206050614,
+        "clears": -8693000,
+        "payBefore": 203037614,
+        "payAfter": 211730614,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "room",
+        "lineBefore": "cap",
         "lineAfter": "cap",
         "lines": {
          "cap": 202084000,
@@ -811,13 +856,13 @@
        },
        {
         "season": "2030-31",
-        "clears": -12476000,
-        "payBefore": 198789233,
-        "payAfter": 211265233,
+        "clears": -12385000,
+        "payBefore": 210473233,
+        "payAfter": 222858233,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
-        "lineAfter": "room",
+        "lineAfter": "cap",
         "lines": {
          "cap": 216230000,
          "tax": 262720000,
@@ -829,6 +874,7 @@
       "keys": [
        "Gets 2 firsts"
       ],
+      "legal": true,
       "rotation": {
        "before": [
         {
@@ -929,13 +975,13 @@
          "min": 16
         }
        ]
-      },
-      "legal": true
+      }
      },
      "BRK": {
       "letter": "B",
-      "total": -4.7,
-      "value": -4.7,
+      "total": -4.5,
+      "gross": 60.1,
+      "value": -4.5,
       "wins": 0,
       "dw": -0.6,
       "odds": {
@@ -944,7 +990,7 @@
         0
        ],
        "po": [
-        0.009,
+        0.005,
         0.004
        ]
       },
@@ -1005,7 +1051,13 @@
         "name": "2027 1st (Knicks), top-16 protected",
         "sal": null,
         "thru": null,
-        "surplus": 8.6
+        "surplus": 8.6,
+        "proj": {
+         "mid": 22,
+         "lo": 18,
+         "hi": 26,
+         "conveys": 0.923
+        }
        },
        {
         "dir": "out",
@@ -1013,7 +1065,7 @@
         "name": "2029 1st (Rockets)",
         "sal": null,
         "thru": null,
-        "surplus": 11.1
+        "surplus": 10.7
        },
        {
         "dir": "out",
@@ -1021,7 +1073,13 @@
         "name": "2027 2nd (Lakers)",
         "sal": null,
         "thru": null,
-        "surplus": 1.7
+        "surplus": 1.7,
+        "proj": {
+         "mid": 57,
+         "lo": 52,
+         "hi": 59,
+         "conveys": 1
+        }
        },
        {
         "dir": "out",
@@ -1029,7 +1087,13 @@
         "name": "2028 2nd (Nets)",
         "sal": null,
         "thru": null,
-        "surplus": 3.2
+        "surplus": 3.2,
+        "proj": {
+         "mid": 38,
+         "lo": 32,
+         "hi": 46,
+         "conveys": 1
+        }
        }
       ],
       "years": [
@@ -1051,8 +1115,8 @@
        },
        {
         "season": "2027-28",
-        "clears": -9201000,
-        "payBefore": 157295609,
+        "clears": -9052000,
+        "payBefore": 157444609,
         "payAfter": 166496609,
         "taxBefore": 0,
         "taxAfter": 0,
@@ -1067,8 +1131,8 @@
        },
        {
         "season": "2028-29",
-        "clears": -27011000,
-        "payBefore": 176470991,
+        "clears": -26855000,
+        "payBefore": 176626991,
         "payAfter": 203481991,
         "taxBefore": 0,
         "taxAfter": 0,
@@ -1083,9 +1147,9 @@
        },
        {
         "season": "2029-30",
-        "clears": 8896000,
-        "payBefore": 218701820,
-        "payAfter": 209805820,
+        "clears": 8693000,
+        "payBefore": 215803820,
+        "payAfter": 207110820,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -1099,9 +1163,9 @@
        },
        {
         "season": "2030-31",
-        "clears": 12476000,
-        "payBefore": 236126255,
-        "payAfter": 223650255,
+        "clears": 12385000,
+        "payBefore": 233205255,
+        "payAfter": 220820255,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -1117,6 +1181,7 @@
       "keys": [
        "Gives up 2 firsts"
       ],
+      "legal": true,
       "rotation": {
        "before": [
         {
@@ -1217,8 +1282,7 @@
          "min": 15
         }
        ]
-      },
-      "legal": true
+      }
      }
     }
    },
@@ -1271,6 +1335,7 @@
      "PHO": {
       "letter": "B",
       "total": 0.2,
+      "gross": 44.4,
       "value": -3.7,
       "wins": 0,
       "dw": -0.2,
@@ -1280,8 +1345,8 @@
         0
        ],
        "po": [
-        0.21,
-        0.2
+        0.205,
+        0.196
        ]
       },
       "tax": 3.9,
@@ -1327,7 +1392,13 @@
         "name": "2033 2nd (Pelicans)",
         "sal": null,
         "thru": null,
-        "surplus": 2.7
+        "surplus": 2.7,
+        "proj": {
+         "mid": 45,
+         "lo": 34,
+         "hi": 57,
+         "conveys": 1
+        }
        }
       ],
       "years": [
@@ -1367,6 +1438,7 @@
       "keys": [
        "Saves $10.4M tax this season"
       ],
+      "legal": true,
       "rotation": {
        "before": [
         {
@@ -1472,12 +1544,12 @@
          "min": 17
         }
        ]
-      },
-      "legal": true
+      }
      },
      "NOP": {
-      "letter": "B-",
-      "total": -5.5,
+      "letter": "B",
+      "total": -1.6,
+      "gross": 44.2,
       "value": 3.9,
       "wins": 0,
       "dw": 0.1,
@@ -1488,10 +1560,10 @@
        ],
        "po": [
         0.001,
-        0.003
+        0.001
        ]
       },
-      "tax": -9.4,
+      "tax": -5.5,
       "line": 0,
       "tier": "rebuild",
       "before": "under the tax",
@@ -1534,7 +1606,13 @@
         "name": "2033 2nd (Pelicans)",
         "sal": null,
         "thru": null,
-        "surplus": 2.7
+        "surplus": 2.7,
+        "proj": {
+         "mid": 45,
+         "lo": 34,
+         "hi": 57,
+         "conveys": 1
+        }
        }
       ],
       "years": [
@@ -1557,12 +1635,12 @@
        {
         "season": "2027-28",
         "clears": -5248496,
-        "payBefore": 232101653,
-        "payAfter": 237350149,
-        "taxBefore": 32755133,
-        "taxAfter": 48447484,
-        "lineBefore": "a1",
-        "lineAfter": "a2",
+        "payBefore": 221026653,
+        "payAfter": 226275149,
+        "taxBefore": 9873143,
+        "taxAfter": 19058011,
+        "lineBefore": "tax",
+        "lineAfter": "a1",
         "lines": {
          "cap": 176508000,
          "tax": 214458000,
@@ -1572,6 +1650,7 @@
        }
       ],
       "keys": [],
+      "legal": true,
       "rotation": {
        "before": [
         {
@@ -1672,8 +1751,7 @@
          "min": 16
         }
        ]
-      },
-      "legal": true
+      }
      }
     }
    },
@@ -1717,21 +1795,22 @@
     "teams": {
      "OKC": {
       "letter": "C",
-      "total": -9.2,
-      "value": -1,
+      "total": -6.8,
+      "gross": 12.8,
+      "value": -1.1,
       "wins": 0,
       "dw": 0,
       "odds": {
        "title": [
-        0.136,
-        0.136
+        0.126,
+        0.126
        ],
        "po": [
         0.99,
         0.99
        ]
       },
-      "tax": -8.2,
+      "tax": -5.7,
       "line": 0,
       "tier": "contend",
       "before": "over the first apron",
@@ -1755,7 +1834,13 @@
         "name": "2028 2nd (Jazz)",
         "sal": null,
         "thru": null,
-        "surplus": 2.3
+        "surplus": 2.4,
+        "proj": {
+         "mid": 38,
+         "lo": 32,
+         "hi": 46,
+         "conveys": 1
+        }
        },
        {
         "dir": "out",
@@ -1763,7 +1848,13 @@
         "name": "2030 2nd (Timberwolves)",
         "sal": null,
         "thru": null,
-        "surplus": 1.7
+        "surplus": 1.7,
+        "proj": {
+         "mid": 50,
+         "lo": 38,
+         "hi": 58,
+         "conveys": 1
+        }
        }
       ],
       "years": [
@@ -1892,8 +1983,9 @@
      },
      "SAC": {
       "letter": "B",
-      "total": 1.3,
-      "value": 1.3,
+      "total": 1.4,
+      "gross": 9.8,
+      "value": 1.4,
       "wins": 0,
       "dw": 0,
       "odds": {
@@ -1930,7 +2022,13 @@
         "name": "2028 2nd (Jazz)",
         "sal": null,
         "thru": null,
-        "surplus": 3.2
+        "surplus": 3.2,
+        "proj": {
+         "mid": 38,
+         "lo": 32,
+         "hi": 46,
+         "conveys": 1
+        }
        },
        {
         "dir": "in",
@@ -1938,7 +2036,13 @@
         "name": "2030 2nd (Timberwolves)",
         "sal": null,
         "thru": null,
-        "surplus": 2.4
+        "surplus": 2.4,
+        "proj": {
+         "mid": 50,
+         "lo": 38,
+         "hi": 58,
+         "conveys": 1
+        }
        }
       ],
       "years": [
@@ -2106,19 +2210,20 @@
     "at": "2026-12-17",
     "teams": {
      "ATL": {
-      "letter": "A-",
-      "total": 7.8,
+      "letter": "A",
+      "total": 8.1,
+      "gross": 17.6,
       "value": 10,
-      "wins": -2.2,
+      "wins": -1.9,
       "dw": -0.7,
       "odds": {
        "title": [
         0,
-        0.001
+        0
        ],
        "po": [
         0.379,
-        0.294
+        0.321
        ]
       },
       "tax": 0,
@@ -2233,6 +2338,7 @@
      "WAS": {
       "letter": "C+",
       "total": -5.1,
+      "gross": 12.4,
       "value": -5.1,
       "wins": 0,
       "dw": 0.3,
@@ -2415,6 +2521,7 @@
      "SAC": {
       "letter": "C",
       "total": -20.4,
+      "gross": 41.4,
       "value": -7.2,
       "wins": 0,
       "dw": -0.4,
@@ -2545,22 +2652,23 @@
       "keys": []
      },
      "CLE": {
-      "letter": "A-",
-      "total": 12,
+      "letter": "B",
+      "total": 3.7,
+      "gross": 25.6,
       "value": 4.1,
-      "wins": 0.3,
+      "wins": -2.3,
       "dw": -0.4,
       "odds": {
        "title": [
         0.085,
-        0.089
+        0.075
        ],
        "po": [
         0.996,
-        0.994
+        0.996
        ]
       },
-      "tax": 7.6,
+      "tax": 1.9,
       "line": 0,
       "tier": "contend",
       "before": "over the second apron",
@@ -2642,6 +2750,7 @@
      "CHI": {
       "letter": "A-",
       "total": 5.2,
+      "gross": 6.7,
       "value": 5.2,
       "wins": 0,
       "dw": 0,
@@ -2652,7 +2761,7 @@
        ],
        "po": [
         0.105,
-        0.091
+        0.106
        ]
       },
       "tax": 0,
@@ -2767,18 +2876,19 @@
     "teams": {
      "ATL": {
       "letter": "B-",
-      "total": -3.6,
+      "total": -3.2,
+      "gross": 12.1,
       "value": -2.7,
-      "wins": -1,
+      "wins": -0.5,
       "dw": -0.2,
       "odds": {
        "title": [
         0.001,
-        0
+        0.001
        ],
        "po": [
         0.315,
-        0.29
+        0.301
        ]
       },
       "tax": 0,
@@ -2894,17 +3004,18 @@
      "POR": {
       "letter": "B",
       "total": 0.8,
+      "gross": 13.6,
       "value": 2.3,
       "wins": 0,
       "dw": 0.6,
       "odds": {
        "title": [
         0,
-        0.001
+        0
        ],
        "po": [
         0.06,
-        0.064
+        0.069
        ]
       },
       "tax": -1.4,
@@ -3106,6 +3217,7 @@
      "MEM": {
       "letter": "A",
       "total": 86.8,
+      "gross": 98.9,
       "value": 86.8,
       "wins": 0,
       "dw": -2.3,
@@ -3116,7 +3228,7 @@
        ],
        "po": [
         0.121,
-        0.044
+        0.049
        ]
       },
       "tax": 0,
@@ -3346,6 +3458,7 @@
      "UTA": {
       "letter": "C",
       "total": -87.5,
+      "gross": 99.3,
       "value": -86.5,
       "wins": 0,
       "dw": 0.4,
@@ -3622,6 +3735,13 @@
      "id": "jaden-ivey",
      "from": "DET",
      "to": "CHI"
+    },
+    {
+     "kind": "c",
+     "id": "cash",
+     "from": "DET",
+     "to": "MIN",
+     "amt": 0
     }
    ],
    "note": "Detroit also gets the right to swap its 2026 first with Minnesota's (protected), left out of the grade: both picks projected in the 20s.",
@@ -3631,6 +3751,7 @@
      "CHI": {
       "letter": "B",
       "total": -0.4,
+      "gross": 4.8,
       "value": -0.4,
       "wins": 0,
       "dw": -1.7,
@@ -3641,7 +3762,7 @@
        ],
        "po": [
         0.083,
-        0.033
+        0.04
        ]
       },
       "tax": 0,
@@ -3718,14 +3839,15 @@
      },
      "DET": {
       "letter": "B+",
-      "total": 2.9,
+      "total": 2.5,
+      "gross": 2.5,
       "value": 1.9,
-      "wins": 1,
+      "wins": 0.6,
       "dw": 0.3,
       "odds": {
        "title": [
         0.011,
-        0.015
+        0.013
        ],
        "po": [
         1,
@@ -3771,6 +3893,14 @@
         "court0": 1727932,
         "sal0": 3853869,
         "surplus": -0.3
+       },
+       {
+        "dir": "out",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -3794,23 +3924,24 @@
       "keys": []
      },
      "MIN": {
-      "letter": "B+",
-      "total": 4.2,
+      "letter": "A",
+      "total": 13.9,
+      "gross": 17.9,
       "value": 0,
-      "wins": -5.7,
+      "wins": -2,
       "dw": -0.2,
       "odds": {
        "title": [
         0.096,
-        0.069
+        0.088
        ],
        "po": [
         0.985,
-        0.985
+        0.984
        ]
       },
-      "tax": 5.9,
-      "line": 4,
+      "tax": 13.1,
+      "line": 2.8,
       "tier": "contend",
       "before": "over the first apron",
       "after": "over the tax",
@@ -3825,6 +3956,14 @@
         "thru": "expiring",
         "court0": 3521437,
         "sal0": 3781068,
+        "surplus": 0
+       },
+       {
+        "dir": "in",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
         "surplus": 0
        }
       ],
@@ -3891,21 +4030,22 @@
     "teams": {
      "LAC": {
       "letter": "C",
-      "total": -44.8,
+      "total": -33.3,
+      "gross": 36.5,
       "value": -19.9,
-      "wins": -10.7,
+      "wins": -9.8,
       "dw": -1.8,
       "odds": {
        "title": [
         0.039,
-        0.013
+        0.015
        ],
        "po": [
         0.632,
-        0.454
+        0.474
        ]
       },
-      "tax": -14.3,
+      "tax": -3.6,
       "line": 0,
       "tier": "contend",
       "before": "over the tax",
@@ -4005,21 +4145,22 @@
      },
      "CLE": {
       "letter": "A",
-      "total": 59.3,
+      "total": 48.3,
+      "gross": 51.6,
       "value": 26.6,
-      "wins": 23,
+      "wins": 19.2,
       "dw": 1.6,
       "odds": {
        "title": [
         0.083,
-        0.189
+        0.17
        ],
        "po": [
         0.991,
-        0.998
+        0.996
        ]
       },
-      "tax": 9.7,
+      "tax": 2.4,
       "line": 0,
       "tier": "contend",
       "before": "over the second apron",
@@ -4172,7 +4313,8 @@
     "teams": {
      "PHI": {
       "letter": "A",
-      "total": 15.3,
+      "total": 10.4,
+      "gross": 17.8,
       "value": 7.6,
       "wins": 0,
       "dw": 0,
@@ -4186,8 +4328,8 @@
         0.96
        ]
       },
-      "tax": 3.7,
-      "line": 4,
+      "tax": 2.1,
+      "line": 0.6,
       "tier": "contend",
       "before": "over the first apron",
       "after": "over the tax",
@@ -4344,14 +4486,22 @@
        }
       ],
       "keys": [
-       "Under the 1st apron",
        "Saves $7.4M tax this season",
-       "Gets a first"
-      ]
+       "Gets a first",
+       "With its other dumps: under the 1st apron"
+      ],
+      "shared": {
+       "deals": [
+        "okc-phi-2026-02-04",
+        "mem-phi-2026-02-05"
+       ],
+       "line": 1
+      }
      },
      "OKC": {
       "letter": "C",
-      "total": -32.8,
+      "total": -25.2,
+      "gross": 32.8,
       "value": -7.6,
       "wins": 0,
       "dw": 0,
@@ -4365,8 +4515,8 @@
         1
        ]
       },
-      "tax": -13.3,
-      "line": -11.9,
+      "tax": -9.3,
+      "line": -8.4,
       "tier": "contend",
       "before": "under the tax",
       "after": "over the tax",
@@ -4567,22 +4717,23 @@
     "teams": {
      "OKC": {
       "letter": "A",
-      "total": 19.3,
+      "total": 8.9,
+      "gross": 13.6,
       "value": -1,
-      "wins": 6.3,
+      "wins": 0,
       "dw": 0,
       "odds": {
        "title": [
         0.299,
-        0.33
+        0.299
        ],
        "po": [
         1,
         1
        ]
       },
-      "tax": 1.5,
-      "line": 12.6,
+      "tax": 1,
+      "line": 8.8,
       "tier": "contend",
       "before": "over the tax",
       "after": "under the tax",
@@ -4651,6 +4802,7 @@
      "CHO": {
       "letter": "B",
       "total": 1.4,
+      "gross": 3.2,
       "value": 1.4,
       "wins": 0,
       "dw": -0.2,
@@ -4661,7 +4813,7 @@
        ],
        "po": [
         0.199,
-        0.168
+        0.19
        ]
       },
       "tax": 0,
@@ -4760,14 +4912,22 @@
      "id": "2028-2-ORL",
      "from": "ORL",
      "to": "CHO"
+    },
+    {
+     "kind": "c",
+     "id": "cash",
+     "from": "CHO",
+     "to": "ORL",
+     "amt": 0
     }
    ],
    "graded": {
     "at": "2026-12-17",
     "teams": {
      "ORL": {
-      "letter": "A",
-      "total": 11.9,
+      "letter": "B",
+      "total": 1.9,
+      "gross": 8.7,
       "value": -3.1,
       "wins": 0,
       "dw": 0,
@@ -4781,8 +4941,8 @@
         0.761
        ]
       },
-      "tax": 3.3,
-      "line": 11.7,
+      "tax": 2.1,
+      "line": 2.9,
       "tier": "contend",
       "before": "over the tax",
       "after": "under the tax",
@@ -4826,6 +4986,14 @@
          "hi": 56,
          "conveys": 1
         }
+       },
+       {
+        "dir": "in",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -4854,6 +5022,7 @@
      "CHO": {
       "letter": "B+",
       "total": 3.6,
+      "gross": 5.6,
       "value": 3.6,
       "wins": 0,
       "dw": 0,
@@ -4912,6 +5081,14 @@
          "hi": 56,
          "conveys": 1
         }
+       },
+       {
+        "dir": "out",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -5045,6 +5222,7 @@
      "DAL": {
       "letter": "A",
       "total": 87.9,
+      "gross": 107.9,
       "value": 47.7,
       "wins": 0,
       "dw": -3,
@@ -5316,6 +5494,7 @@
      "WAS": {
       "letter": "C",
       "total": -48.1,
+      "gross": 63.9,
       "value": -48.1,
       "wins": 0,
       "dw": 2.5,
@@ -5584,6 +5763,7 @@
      "CHO": {
       "letter": "B",
       "total": 1.5,
+      "gross": 1.5,
       "value": 1.5,
       "wins": 0,
       "dw": 0,
@@ -5594,7 +5774,7 @@
        ],
        "po": [
         0.168,
-        0.181
+        0.168
        ]
       },
       "tax": 0,
@@ -5703,21 +5883,22 @@
     "teams": {
      "GSW": {
       "letter": "A",
-      "total": 14.5,
+      "total": 13.2,
+      "gross": 13.2,
       "value": 9,
-      "wins": 4.9,
+      "wins": 4,
       "dw": 1.2,
       "odds": {
        "title": [
         0.007,
-        0.014
+        0.012
        ],
        "po": [
         0.624,
-        0.744
+        0.718
        ]
       },
-      "tax": 0.6,
+      "tax": 0.2,
       "line": 0,
       "tier": "middle",
       "before": "over the first apron",
@@ -5815,6 +5996,7 @@
      "ATL": {
       "letter": "C",
       "total": -10.6,
+      "gross": 15.2,
       "value": -10.6,
       "wins": 0,
       "dw": -1.3,
@@ -5825,7 +6007,7 @@
        ],
        "po": [
         0.311,
-        0.194
+        0.22
        ]
       },
       "tax": 0,
@@ -5988,9 +6170,10 @@
     "teams": {
      "LAC": {
       "letter": "A-",
-      "total": 31.4,
+      "total": 30.1,
+      "gross": 92.5,
       "value": 34.3,
-      "wins": -5.8,
+      "wins": -5.4,
       "dw": -1.7,
       "odds": {
        "title": [
@@ -5999,10 +6182,10 @@
        ],
        "po": [
         0.459,
-        0.316
+        0.329
        ]
       },
-      "tax": 2.9,
+      "tax": 1.1,
       "line": 0,
       "tier": "middle",
       "before": "over the tax",
@@ -6186,6 +6369,7 @@
      "IND": {
       "letter": "C",
       "total": -57.6,
+      "gross": 88.7,
       "value": -53.9,
       "wins": 0,
       "dw": 1.6,
@@ -6426,6 +6610,7 @@
      "CHI": {
       "letter": "B",
       "total": 0.7,
+      "gross": 10.3,
       "value": 0.7,
       "wins": 0,
       "dw": 0.4,
@@ -6436,7 +6621,7 @@
        ],
        "po": [
         0.044,
-        0.055
+        0.051
        ]
       },
       "tax": 0,
@@ -6519,22 +6704,23 @@
      },
      "BOS": {
       "letter": "B",
-      "total": 1.3,
+      "total": 1.5,
+      "gross": 14.6,
       "value": -3.2,
-      "wins": -3.2,
+      "wins": -2,
       "dw": -0.2,
       "odds": {
        "title": [
         0.177,
-        0.163
+        0.168
        ],
        "po": [
         1,
         1
        ]
       },
-      "tax": 3.7,
-      "line": 4,
+      "tax": 2.6,
+      "line": 4.1,
       "tier": "contend",
       "before": "over the first apron",
       "after": "over the tax",
@@ -6610,9 +6796,18 @@
        }
       ],
       "keys": [
-       "Under the 1st apron",
-       "Saves $17.6M tax this season"
-      ]
+       "Saves $17.6M tax this season",
+       "With its other dumps: under the tax, under the 1st apron"
+      ],
+      "shared": {
+       "deals": [
+        "bos-chi-2026-02-05",
+        "uta-bos-2026-02-05",
+        "cho-bos-2026-02-05",
+        "brk-bos-2026-02-05"
+       ],
+       "line": 8.8
+      }
      }
     }
    }
@@ -6640,6 +6835,13 @@
      "id": "2027-2-DEN",
      "from": "BOS",
      "to": "UTA"
+    },
+    {
+     "kind": "c",
+     "id": "cash",
+     "from": "BOS",
+     "to": "UTA",
+     "amt": 0
     }
    ],
    "note": "Utah also got cash; John Tonje came to Boston on a two-way deal.",
@@ -6648,23 +6850,24 @@
     "at": "2026-12-17",
     "teams": {
      "BOS": {
-      "letter": "C",
-      "total": -10.4,
+      "letter": "B-",
+      "total": -2.5,
+      "gross": 13.6,
       "value": -3.2,
-      "wins": -8.6,
+      "wins": -4.9,
       "dw": -0.4,
       "odds": {
        "title": [
         0.163,
-        0.121
+        0.14
        ],
        "po": [
         1,
         1
        ]
       },
-      "tax": 1.4,
-      "line": 0,
+      "tax": 4.1,
+      "line": 1.5,
       "tier": "contend",
       "before": "over the tax",
       "after": "over the tax",
@@ -6694,6 +6897,14 @@
          "hi": 59,
          "conveys": 1
         }
+       },
+       {
+        "dir": "out",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -6715,12 +6926,23 @@
        }
       ],
       "keys": [
-       "Saves $5.8M tax this season"
-      ]
+       "Saves $5.8M tax this season",
+       "With its other dumps: under the tax, under the 1st apron"
+      ],
+      "shared": {
+       "deals": [
+        "bos-chi-2026-02-05",
+        "uta-bos-2026-02-05",
+        "cho-bos-2026-02-05",
+        "brk-bos-2026-02-05"
+       ],
+       "line": 8.8
+      }
      },
      "UTA": {
       "letter": "B",
       "total": 2.2,
+      "gross": 2.2,
       "value": 2.2,
       "wins": 0,
       "dw": 0.4,
@@ -6765,6 +6987,14 @@
          "hi": 59,
          "conveys": 1
         }
+       },
+       {
+        "dir": "in",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -6858,6 +7088,7 @@
      "CHI": {
       "letter": "A",
       "total": 7.9,
+      "gross": 15,
       "value": 7.9,
       "wins": 0,
       "dw": -0.5,
@@ -6868,7 +7099,7 @@
        ],
        "po": [
         0.051,
-        0.052
+        0.046
        ]
       },
       "tax": 0,
@@ -7017,21 +7248,22 @@
      },
      "MIN": {
       "letter": "B",
-      "total": -0.7,
+      "total": 1.8,
+      "gross": 19.6,
       "value": -0.4,
-      "wins": 0.3,
+      "wins": 2.6,
       "dw": 0.3,
       "odds": {
        "title": [
         0.101,
-        0.101
+        0.113
        ],
        "po": [
         0.991,
-        0.989
+        0.992
        ]
       },
-      "tax": -0.6,
+      "tax": -0.4,
       "line": 0,
       "tier": "contend",
       "before": "over the tax",
@@ -7248,6 +7480,7 @@
      "CHI": {
       "letter": "B+",
       "total": 2.7,
+      "gross": 15.9,
       "value": 2.7,
       "wins": 0,
       "dw": 0.4,
@@ -7258,7 +7491,7 @@
        ],
        "po": [
         0.052,
-        0.055
+        0.058
        ]
       },
       "tax": 0,
@@ -7392,17 +7625,18 @@
      "CHO": {
       "letter": "B-",
       "total": -2.8,
+      "gross": 15.8,
       "value": -2.8,
       "wins": 0,
       "dw": 0.4,
       "odds": {
        "title": [
         0.001,
-        0
+        0.001
        ],
        "po": [
         0.212,
-        0.233
+        0.23
        ]
       },
       "tax": 0,
@@ -7584,23 +7818,24 @@
     "at": "2026-12-17",
     "teams": {
      "PHO": {
-      "letter": "A",
-      "total": 8.7,
+      "letter": "A-",
+      "total": 6.4,
+      "gross": 7.2,
       "value": 0.4,
-      "wins": -0.3,
+      "wins": 0,
       "dw": 0,
       "odds": {
        "title": [
         0.003,
-        0.001
+        0.003
        ],
        "po": [
         0.782,
-        0.78
+        0.783
        ]
       },
-      "tax": 0.6,
-      "line": 8,
+      "tax": 0.4,
+      "line": 5.6,
       "tier": "contend",
       "before": "over the tax",
       "after": "under the tax",
@@ -7677,6 +7912,7 @@
      "MIL": {
       "letter": "B",
       "total": -0.1,
+      "gross": 1,
       "value": -0.1,
       "wins": 0,
       "dw": 0.6,
@@ -7765,6 +8001,7 @@
      "CHI": {
       "letter": "B",
       "total": 0.1,
+      "gross": 1.4,
       "value": 0.1,
       "wins": 0,
       "dw": -0.4,
@@ -7775,7 +8012,7 @@
        ],
        "po": [
         0.055,
-        0.041
+        0.048
        ]
       },
       "tax": 0,
@@ -7854,6 +8091,13 @@
      "id": "dalen-terry",
      "from": "CHI",
      "to": "NYK"
+    },
+    {
+     "kind": "c",
+     "id": "cash",
+     "from": "NYK",
+     "to": "CHI",
+     "amt": 0
     }
    ],
    "graded": {
@@ -7861,21 +8105,22 @@
     "teams": {
      "NYK": {
       "letter": "B",
-      "total": -1.3,
+      "total": 2.2,
+      "gross": 3.6,
       "value": 2.5,
-      "wins": -1.2,
+      "wins": 0.3,
       "dw": 0.1,
       "odds": {
        "title": [
         0.077,
-        0.071
+        0.079
        ],
        "po": [
         1,
         1
        ]
       },
-      "tax": -2.7,
+      "tax": -0.7,
       "line": 0,
       "tier": "contend",
       "before": "over the second apron",
@@ -7903,6 +8148,14 @@
         "court0": 2169893,
         "sal0": 2058688,
         "surplus": 2.6
+       },
+       {
+        "dir": "out",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -7944,6 +8197,7 @@
      "CHI": {
       "letter": "B-",
       "total": -3.3,
+      "gross": 3.3,
       "value": -3.3,
       "wins": 0,
       "dw": 0.4,
@@ -7954,7 +8208,7 @@
        ],
        "po": [
         0.041,
-        0.06
+        0.048
        ]
       },
       "tax": 0,
@@ -7985,6 +8239,14 @@
         "court0": 2169893,
         "sal0": 2058688,
         "surplus": 2.6
+       },
+       {
+        "dir": "in",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -8061,6 +8323,13 @@
      "id": "2028-2-NYK",
      "from": "NYK",
      "to": "NOP"
+    },
+    {
+     "kind": "c",
+     "id": "cash",
+     "from": "NYK",
+     "to": "NOP",
+     "amt": 0
     }
    ],
    "since": "Alvarado re-signed with New York (three years, $14.4M).",
@@ -8070,6 +8339,7 @@
      "NOP": {
       "letter": "A-",
       "total": 6.1,
+      "gross": 8.1,
       "value": 6.1,
       "wins": 0,
       "dw": -0.3,
@@ -8139,6 +8409,14 @@
          "hi": 58,
          "conveys": 1
         }
+       },
+       {
+        "dir": "in",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -8179,21 +8457,22 @@
      },
      "NYK": {
       "letter": "B",
-      "total": 0.4,
+      "total": -1.8,
+      "gross": 9.6,
       "value": -2.5,
-      "wins": 1.8,
+      "wins": 0.4,
       "dw": 0.1,
       "odds": {
        "title": [
         0.071,
-        0.08
+        0.073
        ],
        "po": [
         1,
         1
        ]
       },
-      "tax": 1,
+      "tax": 0.3,
       "line": 0,
       "tier": "contend",
       "before": "over the second apron",
@@ -8249,6 +8528,14 @@
          "hi": 58,
          "conveys": 1
         }
+       },
+       {
+        "dir": "out",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -8322,21 +8609,22 @@
     "teams": {
      "GSW": {
       "letter": "B",
-      "total": 0.5,
+      "total": 0.9,
+      "gross": 6.6,
       "value": -1.2,
-      "wins": 0.4,
+      "wins": 0,
       "dw": 0,
       "odds": {
        "title": [
         0.009,
-        0.011
+        0.009
        ],
        "po": [
         0.789,
-        0.785
+        0.788
        ]
       },
-      "tax": 1.3,
+      "tax": 2.2,
       "line": 0,
       "tier": "contend",
       "before": "over the first apron",
@@ -8408,10 +8696,11 @@
       ]
      },
      "TOR": {
-      "letter": "C+",
-      "total": -5.9,
+      "letter": "B-",
+      "total": -3.8,
+      "gross": 9.5,
       "value": 1.3,
-      "wins": -0.4,
+      "wins": -0.3,
       "dw": -0.2,
       "odds": {
        "title": [
@@ -8420,10 +8709,10 @@
        ],
        "po": [
         0.91,
-        0.902
+        0.905
        ]
       },
-      "tax": -6.7,
+      "tax": -4.7,
       "line": 0,
       "tier": "contend",
       "before": "over the tax",
@@ -8535,6 +8824,7 @@
      "ATL": {
       "letter": "B",
       "total": 1.4,
+      "gross": 5.2,
       "value": 1.4,
       "wins": 0,
       "dw": -0.2,
@@ -8545,7 +8835,7 @@
        ],
        "po": [
         0.156,
-        0.151
+        0.148
        ]
       },
       "tax": 0,
@@ -8613,22 +8903,23 @@
       "keys": []
      },
      "LAL": {
-      "letter": "B",
-      "total": 1.6,
+      "letter": "B+",
+      "total": 2.5,
+      "gross": 6.4,
       "value": 1.5,
-      "wins": -0.2,
+      "wins": 1,
       "dw": 0.3,
       "odds": {
        "title": [
         0.029,
-        0.026
+        0.032
        ],
        "po": [
         0.968,
-        0.969
+        0.97
        ]
       },
-      "tax": 0.3,
+      "tax": 0.1,
       "line": 0,
       "tier": "contend",
       "before": "over the first apron",
@@ -8733,8 +9024,9 @@
     "at": "2026-12-17",
     "teams": {
      "LAC": {
-      "letter": "B",
-      "total": 1.6,
+      "letter": "B+",
+      "total": 3.7,
+      "gross": 3.7,
       "value": 0.2,
       "wins": 0,
       "dw": 0,
@@ -8745,10 +9037,10 @@
        ],
        "po": [
         0.302,
-        0.31
+        0.302
        ]
       },
-      "tax": 1.4,
+      "tax": 3.4,
       "line": 0,
       "tier": "rebuild",
       "before": "over the tax",
@@ -8790,8 +9082,9 @@
       ]
      },
      "TOR": {
-      "letter": "A",
-      "total": 6.8,
+      "letter": "B+",
+      "total": 4.2,
+      "gross": 8.9,
       "value": -2,
       "wins": 0,
       "dw": 0,
@@ -8802,11 +9095,11 @@
        ],
        "po": [
         0.916,
-        0.915
+        0.916
        ]
       },
-      "tax": 1.7,
-      "line": 7.3,
+      "tax": 1.2,
+      "line": 5.1,
       "tier": "contend",
       "before": "over the tax",
       "after": "under the tax",
@@ -8875,6 +9168,7 @@
      "BRK": {
       "letter": "B",
       "total": 2.2,
+      "gross": 3.2,
       "value": 2.2,
       "wins": 0,
       "dw": 0.1,
@@ -8980,6 +9274,13 @@
      "id": "jock-landale",
      "from": "UTA",
      "to": "ATL"
+    },
+    {
+     "kind": "c",
+     "id": "cash",
+     "from": "ATL",
+     "to": "UTA",
+     "amt": 0
     }
    ],
    "since": "Utah waived Ball; Landale re-signed with Atlanta.",
@@ -8988,21 +9289,22 @@
     "teams": {
      "CLE": {
       "letter": "B-",
-      "total": -6.4,
+      "total": -4.5,
+      "gross": 27.2,
       "value": -11.1,
-      "wins": -4.7,
+      "wins": -4.8,
       "dw": -0.4,
       "odds": {
        "title": [
         0.181,
-        0.16
+        0.159
        ],
        "po": [
         0.999,
-        0.998
+        0.999
        ]
       },
-      "tax": 9.4,
+      "tax": 11.4,
       "line": 0,
       "tier": "contend",
       "before": "over the second apron",
@@ -9090,6 +9392,7 @@
      "UTA": {
       "letter": "A",
       "total": 10.5,
+      "gross": 11.3,
       "value": 10.5,
       "wins": 0,
       "dw": 2,
@@ -9159,6 +9462,14 @@
         "court0": 3241289,
         "sal0": 875571,
         "surplus": 0.4
+       },
+       {
+        "dir": "in",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -9200,6 +9511,7 @@
      "ATL": {
       "letter": "B",
       "total": 0.2,
+      "gross": 0.2,
       "value": 0.2,
       "wins": 0,
       "dw": -0.1,
@@ -9210,7 +9522,7 @@
        ],
        "po": [
         0.155,
-        0.164
+        0.153
        ]
       },
       "tax": 0,
@@ -9230,6 +9542,14 @@
         "court0": 3241289,
         "sal0": 875571,
         "surplus": 0.2
+       },
+       {
+        "dir": "out",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -9278,29 +9598,37 @@
      "id": "2030-2-CHO",
      "from": "CHO",
      "to": "BOS"
+    },
+    {
+     "kind": "c",
+     "id": "cash",
+     "from": "BOS",
+     "to": "CHO",
+     "amt": 0
     }
    ],
    "graded": {
     "at": "2026-12-17",
     "teams": {
      "BOS": {
-      "letter": "B-",
-      "total": -2.3,
+      "letter": "A-",
+      "total": 6.3,
+      "gross": 9.8,
       "value": 1.6,
-      "wins": -5.4,
+      "wins": -1.4,
       "dw": -0.1,
       "odds": {
        "title": [
         0.146,
-        0.12
+        0.14
        ],
        "po": [
         1,
         1
        ]
       },
-      "tax": 1.5,
-      "line": 0,
+      "tax": 4.5,
+      "line": 1.7,
       "tier": "contend",
       "before": "over the tax",
       "after": "over the tax",
@@ -9330,6 +9658,14 @@
          "hi": 57,
          "conveys": 1
         }
+       },
+       {
+        "dir": "out",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -9351,12 +9687,23 @@
        }
       ],
       "keys": [
-       "Saves $6.4M tax this season"
-      ]
+       "Saves $6.4M tax this season",
+       "With its other dumps: under the tax, under the 1st apron"
+      ],
+      "shared": {
+       "deals": [
+        "bos-chi-2026-02-05",
+        "uta-bos-2026-02-05",
+        "cho-bos-2026-02-05",
+        "brk-bos-2026-02-05"
+       ],
+       "line": 8.8
+      }
      },
      "CHO": {
       "letter": "B-",
       "total": -2.8,
+      "gross": 2.8,
       "value": -2.8,
       "wins": 0,
       "dw": 0,
@@ -9401,6 +9748,14 @@
          "hi": 57,
          "conveys": 1
         }
+       },
+       {
+        "dir": "in",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -9443,29 +9798,37 @@
      "id": "josh-minott",
      "from": "BOS",
      "to": "BRK"
+    },
+    {
+     "kind": "c",
+     "id": "cash",
+     "from": "BRK",
+     "to": "BOS",
+     "amt": 0
     }
    ],
    "graded": {
     "at": "2026-12-17",
     "teams": {
      "BOS": {
-      "letter": "C+",
-      "total": -5.5,
+      "letter": "C",
+      "total": -9.8,
+      "gross": 16.7,
       "value": -6.4,
-      "wins": -5.1,
+      "wins": -6.8,
       "dw": -0.8,
       "odds": {
        "title": [
         0.12,
-        0.099
+        0.09
        ],
        "po": [
         1,
         1
        ]
       },
-      "tax": 0.6,
-      "line": 5.4,
+      "tax": 1.8,
+      "line": 1.6,
       "tier": "contend",
       "before": "over the tax",
       "after": "under the tax",
@@ -9481,6 +9844,14 @@
         "court0": 6266732,
         "sal0": 907065,
         "surplus": 6.4
+       },
+       {
+        "dir": "in",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -9502,13 +9873,23 @@
        }
       ],
       "keys": [
-       "Under the tax",
-       "Saves $2.6M tax this season"
-      ]
+       "Saves $2.6M tax this season",
+       "With its other dumps: under the tax, under the 1st apron"
+      ],
+      "shared": {
+       "deals": [
+        "bos-chi-2026-02-05",
+        "uta-bos-2026-02-05",
+        "cho-bos-2026-02-05",
+        "brk-bos-2026-02-05"
+       ],
+       "line": 8.8
+      }
      },
      "BRK": {
       "letter": "B",
       "total": 2.2,
+      "gross": 2.2,
       "value": 2.2,
       "wins": 0,
       "dw": 1.1,
@@ -9539,6 +9920,14 @@
         "court0": 6266732,
         "sal0": 907065,
         "surplus": 2.2
+       },
+       {
+        "dir": "out",
+        "kind": "c",
+        "name": "Cash considerations",
+        "sal": 0,
+        "thru": null,
+        "surplus": 0
        }
       ],
       "years": [
@@ -9599,8 +9988,9 @@
     "at": "2026-12-17",
     "teams": {
      "DEN": {
-      "letter": "A-",
-      "total": 5.5,
+      "letter": "B+",
+      "total": 4.4,
+      "gross": 8.6,
       "value": 0.1,
       "wins": 0,
       "dw": 0,
@@ -9614,8 +10004,8 @@
         0.999
        ]
       },
-      "tax": 0.2,
-      "line": 5.1,
+      "tax": 0.7,
+      "line": 3.6,
       "tier": "contend",
       "before": "over the tax",
       "after": "under the tax",
@@ -9687,6 +10077,7 @@
      "BRK": {
       "letter": "B",
       "total": -0.5,
+      "gross": 5.8,
       "value": -0.5,
       "wins": 0,
       "dw": 0,
@@ -9796,6 +10187,7 @@
      "PHI": {
       "letter": "B",
       "total": 1,
+      "gross": 1.7,
       "value": -0.4,
       "wins": 0,
       "dw": 0,
@@ -9809,8 +10201,8 @@
         0.981
        ]
       },
-      "tax": 1.4,
-      "line": 0,
+      "tax": 0.9,
+      "line": 0.4,
       "tier": "contend",
       "before": "over the tax",
       "after": "over the tax",
@@ -9847,12 +10239,21 @@
        }
       ],
       "keys": [
-       "Saves $3.7M tax this season"
-      ]
+       "Saves $3.7M tax this season",
+       "With its other dumps: under the 1st apron"
+      ],
+      "shared": {
+       "deals": [
+        "okc-phi-2026-02-04",
+        "mem-phi-2026-02-05"
+       ],
+       "line": 1
+      }
      },
      "MEM": {
       "letter": "B",
       "total": -0.1,
+      "gross": 0.1,
       "value": -0.1,
       "wins": 0,
       "dw": 0,

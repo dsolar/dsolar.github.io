@@ -73,7 +73,7 @@ export function gradeDeal(H, deal, opts = {}) {
   if (process.env.DEBUG > 1) { console.log(JSON.stringify(Object.fromEntries(Object.entries(chk.teams).map(([k, v]) => [k, v.msgs])))); for (const c of deal.teams) console.log(c, JSON.stringify({ wb: sum[c].winsBefore, wa: sum[c].winsAfter, salIn: sum[c].salIn, salOut: sum[c].salOut, pay: H.payroll(c, 0) })); for (const m of deal.moves) if (m.kind === "p") console.log(m.id, H.salary(H.W.P[m.id], 0), H.W.P[m.id].two, H.W.P[m.id].t); }
   const nick = (c) => ((H.W.T[c] && H.W.T[c].name) || c).split(" ").pop();
   // a pick by whose it was: the pick's own name says so only when the team holding it isn't the original owner
-  const name = (m) => { if (m.kind === "p") return H.W.P[m.id].n; if (m.kind === "c") return `${money(m.amt)} cash`; if (m.kind !== "k") return m.label || m.id;
+  const name = (m) => { if (m.kind === "p") return H.W.P[m.id].n; if (m.kind === "c") return m.amt ? `${money(m.amt)} cash` : "Cash considerations"; if (m.kind !== "k") return m.label || m.id;
     const pk = H.pickById(m.id), nm = H.pickName(pk); return /\(/.test(nm) ? nm : nm.replace(/^(\d{4} \w+)/, `$1 (${nick(pk.from)})`); };
   // how long a contract runs: its last season, and an option on that season if there is one
   const thruOf = (p) => {
@@ -119,7 +119,7 @@ export function gradeDeal(H, deal, opts = {}) {
     const firstsOut = tr.moves.filter((m) => m.kind === "k" && m.from === c && H.pickById(m.id).r === 1).length, firstsIn = tr.moves.filter((m) => m.kind === "k" && m.to === c && H.pickById(m.id).r === 1).length;
     if (firstsIn) keys.push(`Gets ${firstsIn === 1 ? "a first" : firstsIn + " firsts"}`);
     if (firstsOut) keys.push(`Gives up ${firstsOut === 1 ? "a first" : firstsOut + " firsts"}`);
-    teams[c] = { letter: H.gradeLetter(g.total, g.gross), total: M(g.total), value: M(g.value), wins: M(g.wins), dw: +g.dw.toFixed(1), odds: { title: [+(g.titleBefore || 0).toFixed(3), +(g.titleAfter || 0).toFixed(3)], po: [+(g.poBefore || 0).toFixed(3), +(g.poAfter || 0).toFixed(3)] }, tax: M(g.tax), line: M(g.line),
+    teams[c] = { letter: H.gradeLetter(g.total, g.gross), total: M(g.total), gross: M(g.gross), value: M(g.value), wins: M(g.wins), dw: +g.dw.toFixed(1), odds: { title: [+(g.titleBefore || 0).toFixed(3), +(g.titleAfter || 0).toFixed(3)], po: [+(g.poBefore || 0).toFixed(3), +(g.poAfter || 0).toFixed(3)] }, tax: M(g.tax), line: M(g.line),
       tier: ctx.tier, before: status(pay0), after: status(pay1), adj, pieces, years, keys, legal: chk.teams[c] ? chk.teams[c].ok : true };
     if (opts.rotation !== false) teams[c].rotation = (({ before, after }) => ({ before, after: after.slice(0, 9) }))(H.tradeRotation(tr, c));
   }

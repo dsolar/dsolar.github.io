@@ -144,15 +144,15 @@ for (const r of capRows) if (r.kind === "dead" && r.amt >= 2e5 && ![...onRoster]
 
 // every deal's moves with ids; the team each player and pick sits on just before deal i
 // a player on a two-way deal carries no cap hit and isn't in the cap-sheet league: he's named in the deal's note
-const movesOf = (d) => d.moves.map(([what, from, to]) => isPick(what) ? { kind: "k", id: shiftPick(what), real: what, from, to } : { kind: "p", id: pidOf(what), name: what, from, to });
+const movesOf = (d) => d.moves.map(([what, from, to]) => what === "cash" ? { kind: "c", id: "cash", amt: 0, from, to } : isPick(what) ? { kind: "k", id: shiftPick(what), real: what, from, to } : { kind: "p", id: pidOf(what), name: what, from, to });
 for (const d of deals) d.mv0 = movesOf(d);
 if (missing.size) throw new Error("not in the February league: " + [...missing].join(", "));
 for (const d of deals) { d.mv = d.mv0; const two = d.mv.filter((m) => m.kind === "p" && !m.id); if (two.length) { d.note = [d.note, two.map((m) => m.name).join(" and ") + (two.length > 1 ? " were" : " was") + " on a two-way deal, left out of the grade."].filter(Boolean).join(" "); d.mv = d.mv.filter((m) => !(m.kind === "p" && !m.id)); } }
 const placeBefore = (i) => {
   const team = {}, owner = {};
   // first, everyone and every pick where his first deadline deal found him; then each deal before i applied in order
-  for (let k = deals.length - 1; k >= 0; k--) for (const m of deals[k].mv) (m.kind === "p" ? team : owner)[m.id] = m.from;
-  for (let k = 0; k < i; k++) for (const m of deals[k].mv) (m.kind === "p" ? team : owner)[m.id] = m.to;
+  for (let k = deals.length - 1; k >= 0; k--) for (const m of deals[k].mv) if (m.kind !== "c") (m.kind === "p" ? team : owner)[m.id] = m.from;
+  for (let k = 0; k < i; k++) for (const m of deals[k].mv) if (m.kind !== "c") (m.kind === "p" ? team : owner)[m.id] = m.to;
   return { team, owner };
 };
 
@@ -204,12 +204,12 @@ const deep = (x) => Array.isArray(x) ? x.map(deep) : x && typeof x === "object" 
 if (args.includes("--cal")) {
   const grid = (args[args.indexOf("--cal") + 1] || "0.55,0.65,0.75").split(",").map(Number), sums = Object.fromEntries(grid.map((w) => [w, []]));
   for (let i = 0; i < deals.length; i++) {
-    const d = deals[i], H = Hub.build(inputsAt(i), { sims: 150, futureSims: 50, classes: CLASSES, lottery: "2019", asof: true });
+    const d = deals[i], H = Hub.build(inputsAt(i), { sims: 150, futureSims: 50, classes: CLASSES, lottery: "2019", asof: true, ...(process.env.TAXAPP === "0" ? { taxAppetite: false } : {}) });
     const { owner } = placeBefore(i); for (const [id, o] of Object.entries(owner)) { const pk = H.pickById(id); if (pk) pk.owner = o; }
     const row = [];
     for (const w of grid) {
       H.set("tradeSalW", w);
-      const net = {}; for (const m of d.mv) { const v = m.kind === "p" ? H.tradeValue(H.W.P[m.id]) : H.pickValue(H.pickById(m.id)); net[m.to] = (net[m.to] || 0) + v; net[m.from] = (net[m.from] || 0) - v; }
+      const net = {}; for (const m of d.mv) { if (m.kind === "c") continue; const v = m.kind === "p" ? H.tradeValue(H.W.P[m.id]) : H.pickValue(H.pickById(m.id)); net[m.to] = (net[m.to] || 0) + v; net[m.from] = (net[m.from] || 0) - v; }
       for (const v of Object.values(net)) sums[w].push(v);
       row.push(Object.entries(net).map(([c, v]) => c + " " + (v / 1e6).toFixed(1)).join(" "));
     }
@@ -220,21 +220,21 @@ if (args.includes("--cal")) {
 }
 if (process.env.STAND) {
   const i = deals.findIndex((d) => d.id === process.env.STAND);
-  const H = Hub.build(inputsAt(i), { sims: 300, futureSims: 60, classes: CLASSES, lottery: "2019", asof: true });
+  const H = Hub.build(inputsAt(i), { sims: 300, futureSims: 60, classes: CLASSES, lottery: "2019", asof: true, ...(process.env.TAXAPP === "0" ? { taxAppetite: false } : {}) });
   for (const t of H.standings(0)) console.log(t.code, t.w, t.l, "proj", t.projW.toFixed(1), "net", (H.seasonProj(0).nets[t.code] || 0).toFixed(2));
   const pk = H.pickById("2027-1-IND"); console.log("IND pick", JSON.stringify(pk), JSON.stringify(H.pickRange(pk)));
   process.exit(0);
 }
 if (process.env.ROSTER) {
   const [c, at] = process.env.ROSTER.split(":"); const i = deals.findIndex((d) => d.id === at);
-  const H = Hub.build(inputsAt(i), { sims: 50, futureSims: 20, classes: CLASSES, lottery: "2019", asof: true });
+  const H = Hub.build(inputsAt(i), { sims: 50, futureSims: 20, classes: CLASSES, lottery: "2019", asof: true, ...(process.env.TAXAPP === "0" ? { taxAppetite: false } : {}) });
   const ps = Object.values(H.W.P).filter((p) => p.t === c).sort((a, b) => H.salary(b, 0) - H.salary(a, 0));
   for (const p of ps) console.log(p.n.padEnd(26), (H.salary(p, 0) / 1e6).toFixed(2), p.two ? "two" : "", JSON.stringify(p.c.sal.map((x) => +(x / 1e6).toFixed(1))));
   console.log("dead", JSON.stringify((H.W.T[c].dead || []).map((d) => [d.n, d.sal[0]])), "payroll", (H.payroll(c, 0) / 1e6).toFixed(1));
   process.exit(0);
 }
 if (CHECK) {
-  const H = Hub.build(inputsAt(deals.length), { sims: 200, futureSims: 60, classes: CLASSES, lottery: "2019", asof: true });
+  const H = Hub.build(inputsAt(deals.length), { sims: 200, futureSims: 60, classes: CLASSES, lottery: "2019", asof: true, ...(process.env.TAXAPP === "0" ? { taxAppetite: false } : {}) });
   const lines = { tax: CBA.tax(0), a1: CBA.a1(0), a2: CBA.a2(0) };
   console.log("lines", lines, "skipped (two-way, 10-day or no cap row):", skipped.length);
   for (const c of H.codes.slice().sort()) console.log(c, (H.payroll(c, 0) / 1e6).toFixed(1), (H.payroll(c, 1) / 1e6).toFixed(1), H.teamCtx(c).tier, H.tools(c, 0).rep ? "repeater" : "");
@@ -245,25 +245,53 @@ const out = [];
 for (let i = 0; i < deals.length; i++) {
   const d = deals[i];
   if (ONLY && d.id !== ONLY) continue;
-  const H = Hub.build(inputsAt(i), { sims: 300, futureSims: 100, classes: CLASSES, lottery: "2019", asof: true });
+  const H = Hub.build(inputsAt(i), { sims: 300, futureSims: 100, classes: CLASSES, lottery: "2019", asof: true, ...(process.env.TAXAPP === "0" ? { taxAppetite: false } : {}) });
   const { owner } = placeBefore(i);
   for (const [id, o] of Object.entries(owner)) { const pk = H.pickById(id); if (pk) pk.owner = o; }
   // (Indiana's 2026 first was also kept at 10-30. The ledger holds one protected range, and at 13-38 Indiana had about
   // no chance of finishing there, so the 1-4 range carries it.)
-  const deal = { id: d.id, teams: [...new Set(d.mv.flatMap((m) => [m.from, m.to]))], moves: d.mv.map(({ kind, id, from, to }) => ({ kind, id, from, to })) };
+  const deal = { id: d.id, teams: [...new Set(d.mv.flatMap((m) => [m.from, m.to]))], moves: d.mv.map(({ kind, id, from, to, amt }) => ({ kind, id, from, to, ...(kind === "c" ? { amt } : {}) })) };
   // (the cap-rule check can't be trusted here: this league has none of that season's trade exceptions or cash, which
   // these deals leaned on, so a real deal can read as illegal; legality is dropped from the result)
   const g = deep(gradeDeal(H, deal, { base: BASE, rotation: false }));
   delete g.legal; for (const t of Object.values(g.teams)) delete t.legal;
+  if (process.env.ODDS) { const tr = { teams: deal.teams, moves: deal.moves.map((m) => Object.assign({ amt: 0 }, m)) }; const sm = H.tradeSummary(tr); for (const c of deal.teams) { const x = sm[c]; console.log("   odds", c, "dw", (x.winsAfter - x.winsBefore).toFixed(2), "title", x.titleBefore, "->", x.titleAfter, "po", x.poBefore, "->", x.poAfter, "quick", JSON.stringify(H.oddsShift(c, x.winsAfter - x.winsBefore))); } }
   if (process.env.WHY) { const chk = H.checkTrade({ teams: deal.teams, moves: deal.moves.map((m) => Object.assign({ amt: 0 }, m)) }); for (const [c, t] of Object.entries(chk.teams)) if (!t.ok) console.log("   illegal?", c, JSON.stringify(t.msgs).slice(0, 300)); }
   // a pick whose terms the ledger can't spell (Indiana's: two protected ranges) takes its name from the deals file
   for (const t of Object.values(g.teams)) for (const x of t.pieces) { const m = d.mv.find((q) => q.kind === "k" && relabel(H.pickName(H.pickById(q.id))) && x.kind === "k" && x.name.startsWith(q.real.slice(0, 4))); const lab = m && DL.picks[m.real] && DL.picks[m.real].label; if (lab && x.name.includes(lab.match(/\(([^)]+)\)/)[1])) x.name = lab; }
   out.push({ id: d.id, date: d.date, title: d.title, src: d.src, asof: AS_OF, window: WINDOW, teams: deal.teams,
-    moves: d.mv.map(({ kind, id, real, from, to }) => ({ kind, id: real || id, from, to })), ...(d.note ? { note: d.note } : {}),
+    moves: d.mv.map(({ kind, id, real, from, to, amt }) => ({ kind, id: real || id, from, to, ...(kind === "c" ? { amt } : {}) })), ...(d.note ? { note: d.note } : {}),
     ...(d.since ? { since: d.since } : {}), ...(d.landed ? { landed: d.landed } : {}), graded: g });
   console.log(d.id, Object.entries(g.teams).map(([c, t]) => `${c} ${t.letter} (${t.total})`).join(", "));
   if (process.env.SHOW) for (const [c, t] of Object.entries(g.teams)) console.log("   ", c, t.tier, "value", t.value, "wins", t.wins, "dw", t.dw, "tax", t.tax, "line", t.line, t.before, "->", t.after, "|",
     t.pieces.map((p) => `${p.dir === "in" ? "+" : "-"}${p.name} ${p.sal ? (p.sal / 1e6).toFixed(1) + "M " : ""}${p.thru || ""} [${p.surplus}]`).join("; "));
+}
+// A run of salary dumps that gets a team under a line together (Boston at the 2026 deadline: Simons for Vucevic, then
+// Boucher, Tillman and Minott, from over the first apron to under the tax) earns the line between them. Graded one at a
+// time, only the last deal crossed the tax line and took all of the credit, and the ones before it read as giving
+// players away. Each dump gets the line value of the whole run in proportion to the salary it cleared.
+if (!ONLY) {
+  for (const c of new Set(out.flatMap((x) => x.teams))) {
+    const runs = out.filter((x) => x.graded.teams[c] && x.graded.teams[c].years[0] && x.graded.teams[c].years[0].clears > 0);
+    if (runs.length < 2) continue;
+    const first = runs[0].graded.teams[c].years[0], last = runs[runs.length - 1].graded.teams[c].years[0];
+    const i0 = deals.findIndex((d) => d.id === runs[0].id), H0 = Hub.build(inputsAt(i0), { sims: 150, futureSims: 50, classes: CLASSES, lottery: "2019", asof: true });
+    const le = H0.lineEffect(c, [last.payAfter - first.payBefore, 0]);
+    if (!le.notes.length) continue;
+    const shed = runs.reduce((a, x) => a + x.graded.teams[c].years[0].clears, 0);
+    const nick = (H0.W.T[c].name || c).split(" ").pop();
+    for (const x of runs) {
+      const t = x.graded.teams[c], v = Math.round(le.v * t.years[0].clears / shed / 1e5) / 10;
+      t.gross = Math.round((t.gross - Math.abs(t.line) + Math.abs(v)) * 10) / 10; t.total = Math.round((t.total - t.line + v) * 10) / 10; t.line = v;
+      t.letter = H0.gradeLetter(t.total * 1e6, t.gross * 1e6);
+      const LBL = { undertax: "under the tax", undera1: "under the 1st apron", undera2: "under the 2nd apron" };
+      const got = le.notes.map((n) => LBL[n.k]).filter(Boolean);
+      if (got.length) t.keys = t.keys.filter((k) => !/^Under the/.test(k)).concat([`With its other dumps: ${got.join(", ")}`]);
+      t.shared = { deals: runs.map((r) => r.id), line: Math.round(le.v / 1e5) / 10 };
+    }
+    console.log(`${c}: ${runs.length} deals clearing salary share ${(le.v / 1e6).toFixed(1)} in line value (${le.notes.map((n) => n.k).join(", ")})`);
+    for (const x of runs) console.log("   ", x.id, x.graded.teams[c].letter, x.graded.teams[c].total);
+  }
 }
 if (!DRY && !ONLY) {
   const book = read("nba/data/deals.json");

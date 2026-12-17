@@ -1649,7 +1649,21 @@
     // weight), 60 this season with fewer chances left, so a team $20 million over next season isn't really facing its
     // whole bill. Later seasons count less again, since the team may not be over then after all.
     const TAX_W = [1, 0.6, 0.45, 0.35, 0.25], SAVE_U = [1, 0.85, 0.7, 0.6, 0.5];
-    H.taxValue = (c, d) => {                         // d: payroll change by season
+    // How much a team cares about tax: its owner's appetite (each front office's own trait, celtics/data.json: pays,
+    // dodges or never pays) and where it stands. A contender going for it spends what it takes, so its tax counts a
+    // fraction; a team out of it has no reason to pay. Dec. 2026: every team counted every tax dollar in full, which
+    // graded a contender adding a long-term piece (Boston for Christian Braun) as a C on the bill alone. An owner who dodges the tax still minds it while contending (Boston dumped its way under at the 2026 deadline), so 70%. Applies to tax
+    // added and saved and to crossing the lines (cfg.taxAppetite false: everyone in full, as before).
+    const TAX_APP = { pay: { contend: 0.25, middle: 0.4, rebuild: 0.6 }, dodge: { contend: 0.7, middle: 0.85, rebuild: 1 }, never: { contend: 0.7, middle: 1, rebuild: 1 } };
+    H.taxW = c => {
+      if (cfg.taxAppetite === false) return 1;
+      const fo = (W.T[c] && W.T[c].fo) || {}, row = TAX_APP[fo.tax] || TAX_APP.dodge;
+      return row[H.teamCtx(c).tier] ?? 1;
+    };
+    // dump: the deal is itself the salary dump (it takes back under a quarter of what it sends). Then the tax it saves
+    // counts in full: the cap below (what shedding the salary some other way would cost) is for a deal that happens to
+    // save tax, and for a dump that other way is this deal (Boston's 2026 deadline dumps were capped to a sliver).
+    H.taxValue = (c, d, dump) => {                   // d: payroll change by season
       const rep = H.tools(c, 0).rep, rows = [];
       let v = 0;
       for (let j = 0; j < YEARS; j++) {
@@ -1658,11 +1672,12 @@
         const pb = H.payroll(c, j), pa = pb + dj, line = CBA.tax(j);
         const bill = CBA.taxBill(pb, j, rep) - CBA.taxBill(pa, j, rep);       // positive: saved
         let counted;
-        if (bill > 0) { const shed = Math.max(0, pb - line) - Math.max(0, pa - line); counted = Math.min(bill, (j === 0 ? 0.6 : 0.4) * shed) * SAVE_U[j]; }
+        if (bill > 0) { const shed = Math.max(0, pb - line) - Math.max(0, pa - line); counted = (dump && j === 0 ? bill : Math.min(bill, (j === 0 ? 0.6 : 0.4) * shed)) * SAVE_U[j]; }
         else counted = bill * TAX_W[j];
         rows.push({ j, bill, counted }); v += counted;
       }
-      return { v, rows };
+      const w = H.taxW(c);
+      return { v: v * w, rows: rows.map(r => Object.assign(r, { counted: r.counted * w })), w };
     };
     // Crossing a line costs more than the money over it, and getting back under is worth as much (Dec. 2026: Boston's
     // Feb. 2026 deal of Anfernee Simons for Nikola Vucevic got it under the first apron and, with smaller moves, under
@@ -1699,7 +1714,8 @@
         const y = cross(CBA.levelAmt(lvl, 0));
         if (y) { v -= y * APRON_V[lvl]; notes.push({ k: (y > 0 ? "over" : "under") + lvl, v: -y * APRON_V[lvl] }); }
       }
-      return { v, notes };
+      const w = H.taxW(c);
+      return { v: v * w, notes: notes.map(x => Object.assign(x, { v: x.v * w })), w };
     };
     // A first-round pick that changes hands takes its rookie-scale salary with it. The season after its draft the pick
     // is a player on the projected payroll of whoever holds it today (H.rookies), so a team sending it out sheds that
@@ -1742,7 +1758,15 @@
         out[c].winsBefore = W.T[c].w + Mo.expWins(nets[c], opp(nets), wLeft);
         out[c].winsAfter = W.T[c].w + Mo.expWins(after[c], opp(after), wLeft);
         if (quick) { const b = H.oddsBase()[c], sh = H.oddsShift(c, out[c].winsAfter - out[c].winsBefore); Object.assign(out[c], { titleBefore: b.title, titleAfter: b.title + sh.dT, poBefore: b.playoffs, poAfter: b.playoffs + sh.dP }); }
-        else Object.assign(out[c], { titleBefore: oddsB[c].title, titleAfter: oddsA[c].title, poBefore: oddsB[c].playoffs, poAfter: oddsA[c].playoffs });
+        else {
+          // 800 simulated seasons swing a team's title odds a point or two on their own, which a small deal can't
+          // outweigh (Dec. 2026: Boston's 2026 dump of Chris Boucher, 94 minutes all season, "cost" 4 points of title
+          // odds). The change is read off the S-curve for the wins the deal adds or takes away (H.oddsShift), handing
+          // over to the simulations as the change grows: half at 1.5 wins, all of it at 3.
+          const dw = out[c].winsAfter - out[c].winsBefore, sh = H.oddsShift(c, dw), k = clamp(Math.abs(dw) / 3, 0, 1);
+          const tB = oddsB[c].title, pB = oddsB[c].playoffs;
+          Object.assign(out[c], { titleBefore: tB, titleAfter: tB + k * (oddsA[c].title - tB) + (1 - k) * sh.dT, poBefore: pB, poAfter: pB + k * (oddsA[c].playoffs - pB) + (1 - k) * sh.dP });
+        }
         // luxury tax: this season's bill before and after (the tax is figured on salaries at season's end), and next
         // season's at half weight since a team has a summer to adjust
         const rep = H.tools(c, 0).rep;
@@ -1753,7 +1777,8 @@
           const pb = H.payroll(c, j), pa = payJ(j);
           dPay.push(pa - pb); dTax.push(CBA.taxBill(pb, j, rep) - CBA.taxBill(pa, j, rep));
         }
-        const tv = H.taxValue(c, dPay), taxSave = tv.v, taxRows = tv.rows;
+        const dump = out[c].salOut > 0 && out[c].salIn <= 0.25 * out[c].salOut;
+        const tv = H.taxValue(c, dPay, dump), taxSave = tv.v, taxRows = tv.rows;
         const le = H.lineEffect(c, dPay);
         Object.assign(out[c], { taxBefore: CBA.taxBill(H.payroll(c, 0), 0, rep), taxAfter: CBA.taxBill(payJ(0), 0, rep), taxSave, taxRows, dPay, dTax, line: le.v, lines: le.notes });
       }
