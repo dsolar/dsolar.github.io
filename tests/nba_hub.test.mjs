@@ -849,3 +849,13 @@ test('second-round tangles: 2028 Utah gets the worst of four and Charlotte the r
   }
   for (const id of ['2029-2-DEN', '2029-2-MIN']) { const p = H.pickById(id); if (p && p.cond) { assert.ok([p.cond.yes, p.cond.no].includes(p.owner)); assert.match(p.note, /%/); } }
 });
+
+test("a rebuilding team's own star is valued like a middle team would, and only by his own team", () => {
+  const stars = Object.values(H.W.P).filter(p => H.franchise(p, p.t));
+  for (const p of stars) {
+    assert.equal(H.teamCtx(p.t).tier, 'rebuild');
+    const other = H.codes.find(c => c !== p.t && H.teamCtx(c).tier === 'rebuild');
+    if (other) assert.ok(!H.franchise(p, other));
+  }
+  assert.ok(stars.length <= 30);
+});

@@ -1788,9 +1788,20 @@
     // (Until Dec. 2026: 30% more and 45% less, which counted a 30-year-old's play at well under half a 24-year-old's:
     // Dejounte Murray at -$25M to Phoenix against -$17M for Jalen Green, who's owed more.)
     const tilt = m => 1 + (cfg.lean ?? 1) * (m - 1);
-    H.ageMul = (p, c) => tilt(ageMul0(p, c));
-    const ageMul0 = (p, c) => {
-      const t = H.teamCtx(c).tier, a = p.age + (p.c && p.c.rk && (p.yos ?? 9) <= 3 ? -1 : 0);
+    H.ageMul = (p, c, tier) => tilt(ageMul0(p, c, tier));
+    // A rebuilding team's own star: the face of the franchise isn't valued like a veteran it's waiting out. When a
+    // rebuilding team weighs its best player, and he's among the league's top 30 by rating, it leans the way a team in
+    // the middle does: his age counts a little, this season counts in full, and an expiring star isn't halved. Other
+    // rebuilding teams still see a 38-year-old as a poor fit. (Dec. 2026: Golden State, at 24% to make the playoffs,
+    // valued Stephen Curry like a veteran to dump.)
+    H.franchise = (p, c) => cache("fr" + p.id + c, () => {
+      if (!p || p.t !== c || H.teamCtx(c).tier !== "rebuild") return false;
+      const mine = Object.values(W.P).filter(q => q.t === c && !q.two && H.salary(q, 0) > 0);
+      if (mine.some(q => H.rating(q, 0) > H.rating(p, 0))) return false;
+      return H.players().filter(q => H.rating(q, 0) > H.rating(p, 0)).length < 30;
+    });
+    const ageMul0 = (p, c, tier) => {
+      const t = tier || H.teamCtx(c).tier, a = p.age + (p.c && p.c.rk && (p.yos ?? 9) <= 3 ? -1 : 0);
       if (t === "rebuild") return a <= 24 ? 1.2 : a === 25 ? 1.1 : a === 26 ? 1.05 : a === 27 ? 1 : a === 28 ? 0.9 : a === 29 ? 0.85 : a === 30 ? 0.8 : a === 31 ? 0.75 : 0.7;
       if (t === "middle") return a <= 24 ? 1.1 : a <= 28 ? 1 : a === 29 ? 0.95 : 0.9;
       return a <= 24 ? 0.95 : a >= 30 ? 1.05 : 1;
@@ -1810,8 +1821,9 @@
     // it, so what matters is next year on. Players on rookie deals blend in their draft slot as in surplus.
     H.teamPV = (p, c) => cache("tpv" + p.id + c + cfg.disc + cfg.growth + cfg.salW + "/" + cfg.tradeSalW + "|" + cfg.lean + cfg.value + cfg.tradeMix + cfg.starPrem, () => {
       // (with on-court value on: the trade views, the star premium included, as in H.tradeParts)
-      const ctx = H.teamCtx(c), sp = H.surplus(p, warOn() ? "tprod" : "prod"), sm = warOn() ? (cfg.tradeMix === "court" ? sp : H.surplus(p, "tmarket")) : H.surplus(p, "market");
-      let mul = H.ageMul(p, c) * (0.95 + 0.3 * H.fit(p, c).score);
+      const ctx0 = H.teamCtx(c), star = H.franchise(p, c), ctx = star ? Object.assign({}, ctx0, { tier: "middle" }) : ctx0;
+      const sp = H.surplus(p, warOn() ? "tprod" : "prod"), sm = warOn() ? (cfg.tradeMix === "court" ? sp : H.surplus(p, "tmarket")) : H.surplus(p, "market");
+      let mul = H.ageMul(p, c, ctx.tier) * (0.95 + 0.3 * H.fit(p, c).score);
       // a rebuilding team would lose an expiring veteran for nothing this summer, so it counts him for less
       if (ctx.tier === "rebuild" && H.lastYear(p) <= 0 && H.faKind(p) !== "RFA") mul = Math.min(mul, tilt(0.5));
       let pv = 0;
