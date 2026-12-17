@@ -889,6 +889,37 @@
       out.champ = wins[e] >= wins[w] ? series(e, w) : series(w, e);
       return out;
     }
+    // Title and playoff odds for a set of team strengths: the rest of the season and the playoffs, N times. A fixed
+    // seed, so a trade's before and after run on the same dice and the difference is the trade, not the noise.
+    H.titleOdds = (nets, N) => {
+      N = N || cfg.titleSims || 1500;
+      const rng = Mo.rng(4242), games = W.sched.filter(g => !g.done), sd = 2.0 * Math.sqrt(frac0), out = {};
+      for (const c of codes) out[c] = { title: 0, playoffs: 0, conf: 0 };
+      for (let k = 0; k < N; k++) {
+        const nk = {}; for (const c of codes) nk[c] = nets[c] + Mo.gauss(rng) * sd;
+        const wins = {}; for (const c of codes) wins[c] = W.T[c].w;
+        for (const g of games) { if (rng() < Mo.winPct(nk[g.h], nk[g.a], true)) wins[g.h]++; else wins[g.a]++; }
+        const br = bracket(rng, nk, wins);
+        for (const conf of ["E", "W"]) { br.seeds[conf].forEach(c => out[c].playoffs++); out[br.conf[conf]].conf++; }
+        out[br.champ].title++;
+      }
+      for (const c of codes) { out[c].title /= N; out[c].playoffs /= N; out[c].conf /= N; }
+      return out;
+    };
+    // What this season is worth to a team: a deal that adds wins matters by what those wins do to its title and playoff
+    // odds, not by the wins themselves. One more win moves San Antonio's title odds about 7 points and Miami's about a
+    // quarter of a point; for a team on the playoff line it moves its playoff odds about 7 points. A title counts $200M,
+    // a playoff spot $20M, and a regular-season win $1M on top. Set so the average contender and the average team in
+    // the middle land where the flat rates they replace did (Dec. 2026: $6M and $2.5M a win), so the change is where
+    // the value goes, not how much. Rebuilding teams don't count this season at all.
+    const TITLE_V = 200e6, PO_V = 20e6, WIN_V = 1e6;
+    H.WINNOW = { TITLE_V, PO_V, WIN_V };
+    H.winNow = (c, dw, dT, dP) => H.teamCtx(c).tier === "rebuild" ? 0 : WIN_V * dw + TITLE_V * (dT || 0) + PO_V * (dP || 0);
+    H.oddsBase = () => cache("oddsBase", () => H.titleOdds(H.nets0().nets));
+    // for quick estimates (the finder's first pass): title and playoff odds gained per win, read off where a team stands
+    // now. Fit to the simulations: about 0.16 x title^0.7 a win (the better a team, the more a win buys) and about
+    // 0.27 x playoffs x (1 - playoffs) (most on the line)
+    H.oddsSlope = c => { const o = H.oddsBase()[c] || { title: 0, playoffs: 0 }; return { t: 0.16 * Math.pow(o.title, 0.7), p: 0.27 * o.playoffs * (1 - o.playoffs) }; };
     // Full draft order for one simulated season: the lottery for the 16 lottery teams, then everyone else by record;
     // the second round worst to best
     const LOTTO_BANS = (inp.lottoBans) || { no1: ["WAS"], noTop5: ["UTA"] };
@@ -1616,7 +1647,8 @@
       const rk = H.rookies(i).find(x => x.from === pk.from);
       return rk && rk.t === m.from ? rk.c.sal[j] || 0 : 0;
     };
-    H.tradeSummary = tr => {
+    // (quick: the finder's shortlist; title and playoff odds from each team's per-win rate instead of a simulation)
+    H.tradeSummary = (tr, o) => {
       const out = {};
       for (const c of tr.teams) out[c] = { prod: 0, market: 0, salIn: 0, salOut: 0, inn: [], out: [] };
       for (const m of tr.moves) {
@@ -1636,11 +1668,16 @@
       const raws = Object.assign({}, base);
       const aft = rawsFor(moved, tr.teams); for (const c of tr.teams) raws[c] = aft[c];
       const nets = netsFrom(base), after = netsFrom(raws);
+      // title and playoff odds before and after, the rest of the season and the playoffs played out on the same dice
+      const N_ODDS = cfg.tradeOddsSims || 800;
+      const quick = !!(o && o.quick), oddsB = quick ? null : cache("tradeOdds" + N_ODDS, () => H.titleOdds(nets, N_ODDS)), oddsA = quick ? null : H.titleOdds(after, N_ODDS);
       for (const c of tr.teams) {
         const opp = n => codes.filter(x => x !== c).map(x => n[x]);
         const wLeft = 82 - W.T[c].w - W.T[c].l;
         out[c].winsBefore = W.T[c].w + Mo.expWins(nets[c], opp(nets), wLeft);
         out[c].winsAfter = W.T[c].w + Mo.expWins(after[c], opp(after), wLeft);
+        if (quick) { const sl = H.oddsSlope(c), b = H.oddsBase()[c], dw = out[c].winsAfter - out[c].winsBefore; Object.assign(out[c], { titleBefore: b.title, titleAfter: b.title + sl.t * dw, poBefore: b.playoffs, poAfter: b.playoffs + sl.p * dw }); }
+        else Object.assign(out[c], { titleBefore: oddsB[c].title, titleAfter: oddsA[c].title, poBefore: oddsB[c].playoffs, poAfter: oddsA[c].playoffs });
         // luxury tax: this season's bill before and after (the tax is figured on salaries at season's end), and next
         // season's at half weight since a team has a summer to adjust
         const rep = H.tools(c, 0).rep;
@@ -1973,8 +2010,9 @@
       const ctx = H.teamCtx(c);
       let value = 0, ag = 0;
       for (const m of tr.moves) { if (m.to === c) { const v = H.dealValue(c, m); value += v; ag += Math.abs(v); } if (m.from === c) { const v = H.dealValue(c, m); value -= v; ag += Math.abs(v); } }
-      const s = sum[c], dw = s.winsAfter - s.winsBefore, wins = ctx.winW * dw, tax = s.taxSave || 0, line = s.line || 0;
-      return { total: value + wins + tax + line, value, wins, dw, tax, line, lines: s.lines || [], tier: ctx.tier, gross: ag + Math.abs(wins) + Math.abs(tax) + Math.abs(line) };
+      const s = sum[c], dw = s.winsAfter - s.winsBefore, dT = (s.titleAfter ?? 0) - (s.titleBefore ?? 0), dP = (s.poAfter ?? 0) - (s.poBefore ?? 0);
+      const wins = H.winNow(c, dw, dT, dP), tax = s.taxSave || 0, line = s.line || 0;
+      return { total: value + wins + tax + line, value, wins, dw, dT, dP, titleBefore: s.titleBefore, titleAfter: s.titleAfter, poBefore: s.poBefore, poAfter: s.poAfter, tax, line, lines: s.lines || [], tier: ctx.tier, gross: ag + Math.abs(wins) + Math.abs(tax) + Math.abs(line) };
     };
     // The letter grade. Two readings, and the deal gets whichever is further from even:
     // - absolute: dollars won, bands set against Kevin Pelton's grades of the 2025-26 deadline deals (at half these widths
@@ -2009,7 +2047,8 @@
       const d = [];
       for (let j = 0; j < YEARS; j++) { d.push(0); for (const m of moves) { if (m.kind === "p") { const q = W.P[m.id], sj = H.salary(q, j) + (j === 0 && m.to === c ? H.kicker(q) : 0); if (m.to === c) d[j] += sj; if (m.from === c) d[j] -= sj; } else if (m.kind === "k") { const sj = H.pickSalary(m, j); if (m.to === c) d[j] += sj; if (m.from === c) d[j] -= sj; } } }
       const tax = H.taxValue(c, d).v, le = H.lineEffect(c, d);
-      return { u: u + H.teamCtx(c).winW * dw + tax + le.v, dw, value: u, tax, line: le.v, lines: le.notes, ag, gross: ag + Math.abs(H.teamCtx(c).winW * dw) + Math.abs(tax) + Math.abs(le.v) };
+      const sl = H.oddsSlope(c), wn = H.winNow(c, dw, sl.t * dw, sl.p * dw);
+      return { u: u + wn + tax + le.v, dw, wn, value: u, tax, line: le.v, lines: le.notes, ag, gross: ag + Math.abs(wn) + Math.abs(tax) + Math.abs(le.v) };
     };
     // opts: { team, mode: "win" | "buy" | "sell", player (optional: a player on team who must go out) }
     H.findDeals = (opts, async) => {
@@ -2179,8 +2218,8 @@
         // the full season simulation on the shortlist (as on the trade card), then the tiers again
         const out = [];
         for (const c of short) {
-          const sm = H.tradeSummary({ teams: [A, c.team], moves: c.moves });
-          const re = (team, u) => { const dw = sm[team].winsAfter - sm[team].winsBefore; return Object.assign({}, u, { dw, u: u.value + H.teamCtx(team).winW * dw + u.tax + (u.line || 0), gross: (u.ag || 0) + Math.abs(H.teamCtx(team).winW * dw) + Math.abs(u.tax) + Math.abs(u.line || 0) }); };
+          const sm = H.tradeSummary({ teams: [A, c.team], moves: c.moves }, { quick: true });
+          const re = (team, u) => { const x = sm[team], dw = x.winsAfter - x.winsBefore, wn = H.winNow(team, dw, (x.titleAfter ?? 0) - (x.titleBefore ?? 0), (x.poAfter ?? 0) - (x.poBefore ?? 0)); return Object.assign({}, u, { dw, wn, u: u.value + wn + u.tax + (u.line || 0), gross: (u.ag || 0) + Math.abs(wn) + Math.abs(u.tax) + Math.abs(u.line || 0) }); };
           const uA = re(A, c.uA), uB = re(c.team, c.uB), acc = uB.u / c.scale;
           if (acc < -0.4) continue;
           if (goal === "win" && uA.dw <= 0.05) continue;          // win now: a deal that adds to this season
@@ -2363,8 +2402,8 @@
       const fl = { A: floorOf(), B: 1e6 };
       const rescored = [];
       for (const c of cands.slice(0, 48)) {
-        const sm = H.tradeSummary({ teams: [A, c.team], moves: c.moves });
-        const re = (team, u) => { const dw = sm[team].winsAfter - sm[team].winsBefore; return Object.assign({}, u, { dw, u: u.value + H.teamCtx(team).winW * dw + u.tax + (u.line || 0), gross: (u.ag || 0) + Math.abs(H.teamCtx(team).winW * dw) + Math.abs(u.tax) + Math.abs(u.line || 0) }); };
+        const sm = H.tradeSummary({ teams: [A, c.team], moves: c.moves }, { quick: true });
+        const re = (team, u) => { const x = sm[team], dw = x.winsAfter - x.winsBefore, wn = H.winNow(team, dw, (x.titleAfter ?? 0) - (x.titleBefore ?? 0), (x.poAfter ?? 0) - (x.poBefore ?? 0)); return Object.assign({}, u, { dw, wn, u: u.value + wn + u.tax + (u.line || 0), gross: (u.ag || 0) + Math.abs(wn) + Math.abs(u.tax) + Math.abs(u.line || 0) }); };
         const uA = re(A, c.uA), uB = re(c.team, c.uB), tierB = H.teamCtx(c.team).tier;
         if ((!closest && uA.u < fl.A) || uB.u < fl.B) continue;
         if (mode === "win" && ((!closest && ctxA.tier === "contend" && uA.dw < -0.3) || (tierB === "contend" && uB.dw < -0.3))) continue;

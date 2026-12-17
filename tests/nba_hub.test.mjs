@@ -859,3 +859,15 @@ test("a rebuilding team's own star is valued like a middle team would, and only 
   }
   assert.ok(stars.length <= 30);
 });
+
+test('this season is priced by title and playoff odds: a win is worth more to a team near the top, nothing to a rebuilding team', () => {
+  const odds = H.oddsBase(), byTitle = H.codes.slice().sort((a, b) => odds[b].title - odds[a].title);
+  const top = byTitle[0], fringe = byTitle.find(c => H.teamCtx(c).tier === 'contend' && odds[c].title < 0.02);
+  const per = c => { const s = H.oddsSlope(c); return H.winNow(c, 1, s.t, s.p); };
+  if (fringe) assert.ok(per(top) > per(fringe), top + ' vs ' + fringe);
+  const reb = H.codes.find(c => H.teamCtx(c).tier === 'rebuild');
+  if (reb) assert.equal(per(reb), 0);
+  // a trade's before and after run on the same dice: a deal with nothing in it changes nothing
+  const sum = H.tradeSummary({ teams: [top, reb || byTitle[1]], moves: [] });
+  assert.equal(sum[top].titleAfter, sum[top].titleBefore);
+});

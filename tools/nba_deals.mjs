@@ -113,7 +113,7 @@ for (const deal of todo) {
     const firstsOut = tr.moves.filter((m) => m.kind === "k" && m.from === c && H.pickById(m.id).r === 1).length, firstsIn = tr.moves.filter((m) => m.kind === "k" && m.to === c && H.pickById(m.id).r === 1).length;
     if (firstsIn) keys.push(`Gets ${firstsIn === 1 ? "a first" : firstsIn + " firsts"}`);
     if (firstsOut) keys.push(`Gives up ${firstsOut === 1 ? "a first" : firstsOut + " firsts"}`);
-    teams[c] = { letter: H.gradeLetter(g.total, g.gross), total: M(g.total), value: M(g.value), wins: M(g.wins), dw: +g.dw.toFixed(1), tax: M(g.tax), line: M(g.line),
+    teams[c] = { letter: H.gradeLetter(g.total, g.gross), total: M(g.total), value: M(g.value), wins: M(g.wins), dw: +g.dw.toFixed(1), odds: { title: [+(g.titleBefore || 0).toFixed(3), +(g.titleAfter || 0).toFixed(3)], po: [+(g.poBefore || 0).toFixed(3), +(g.poAfter || 0).toFixed(3)] }, tax: M(g.tax), line: M(g.line),
       tier: ctx.tier, before: status(pay0), after: status(pay1), adj, pieces, years, keys, rotation: (({ before, after }) => ({ before, after: after.slice(0, 9) }))(H.tradeRotation(tr, c)), legal: chk.teams[c] ? chk.teams[c].ok : true };
   }
   deal.graded = { at: new Date().toISOString().slice(0, 10), legal: chk.ok, teams };
