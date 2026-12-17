@@ -104,9 +104,10 @@
   }
   new MutationObserver(function () { scrollA11y(view); }).observe(view, { childList: true, subtree: true });
   var subtabs = $("#subtabs");
-  var GROUP = { tonight: "tonight", game: "tonight", lines: "lines", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", value: "players", fa: "fa", draft: "draft", picks: "draft" };
+  var GROUP = { tonight: "tonight", game: "tonight", lines: "lines", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", deals: "trades", value: "players", fa: "fa", draft: "draft", picks: "draft" };
   var SUBS = {
     players: [["ratings", "Ratings"], ["rank", "Rankings"], ["track", "Tracking"], ["value", "Contracts"], ["lineups", "Lineups"]],
+    trades: [["trade", "Trade Builder", "", "Builder"], ["deals", "Real trades, graded", "", "Graded"]],
     draft: [["draft", "Lottery odds", "", "Lottery"], ["picks", "Traded picks", "", "Picks"], ["", "Big Board", "../draft/#nba"], ["", "Mock draft", "../draft/#nba/mock", "Mock"], ["", "More", "../draft/#nba/challenge"]]
   };
   // the teams you follow (assets/follow.js), above the main pages; redrawn when you follow or unfollow
@@ -137,9 +138,51 @@
     yearbar.hidden = !withYears;
     if (withYears) drawYears();
     if ((state.route === "team" || state.route === "style") && state.arg) save("team", state.arg.toUpperCase());
-    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, trade: tradePage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, lineups: lineupsPage, style: stylePage, method: methodPage }[state.route] || standings;
+    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, trade: tradePage, deals: dealsPage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, lineups: lineupsPage, style: stylePage, method: methodPage }[state.route] || standings;
     fn();
     yoursSlot();
+  }
+
+  // ---------- real trades, graded ----------
+  // Every trade this season, graded by the same engine as the Trade Builder on the day it happened (data/deals.json,
+  // written by tools/nba_deals.mjs: a grade is frozen when it's made, since the rosters move once a deal goes through).
+  // Each team: its letter, what it got, a short read of why it made the deal, then the pieces behind the grade.
+  var DEALS = null;
+  function dealsPage() {
+    if (!DEALS) {
+      view.innerHTML = '<div class="dl"><h2 class="sec">Real trades, graded</h2><p class="lede">Loading the trades…</p></div>';
+      get("data/deals.json").then(function (d) { DEALS = d; if (state.route === "deals") dealsPage(); }).catch(function () { DEALS = { deals: [] }; if (state.route === "deals") dealsPage(); });
+      return;
+    }
+    var deals = (DEALS.deals || []).filter(function (d) { return d.graded; });
+    var only = state.q.t ? String(state.q.t).toUpperCase() : "";
+    var teamsIn = {}; deals.forEach(function (d) { d.teams.forEach(function (c) { teamsIn[c] = 1; }); });
+    var list = only ? deals.filter(function (d) { return d.teams.indexOf(only) >= 0; }) : deals;
+    var gl = function (L) { return "g" + L.charAt(0); };
+    var sgn = function (x, unit) { return (x > 0 ? "+" : x < 0 ? "−" : "") + (unit === "$" ? (x === 0 ? "$0" : "$" + Math.abs(x).toFixed(1).replace(/\.0$/, "") + "M") : Math.abs(x).toFixed(1)); };
+    var day = function (iso) { var d = new Date(iso + "T12:00:00Z"); return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+    var html = '<div class="dl"><h2 class="sec">Real trades, graded</h2><p class="lede">Every trade this season, graded by the Trade Builder\'s engine the day it happened: what each team gave and got, this season\'s wins, the tax bill and the cap lines it crossed. Grades don\'t change after the fact.</p>';
+    html += '<div class="dl-filter" role="group" aria-label="Show trades for"><a href="' + href("deals", {}) + '"' + (only ? "" : ' aria-current="true"') + ">All teams</a>" +
+      Object.keys(teamsIn).sort().map(function (c) { return '<a href="' + href("deals", { t: c }) + '"' + (only === c ? ' aria-current="true"' : "") + ">" + logo(c, 18) + esc(c) + "</a>"; }).join("") + "</div>";
+    if (!list.length) html += '<p class="note">No graded trades yet.</p>';
+    list.forEach(function (d) {
+      html += '<article class="dl-deal"><header class="dl-h"><time datetime="' + esc(d.date) + '">' + esc(day(d.date)) + "</time><h3>" + esc(d.title) + "</h3>" + (d.src ? '<a class="dl-src" href="' + esc(d.src) + '" target="_blank" rel="noopener">Source</a>' : "") + "</header>";
+      html += '<div class="dl-sides n' + d.teams.length + '">';
+      d.teams.forEach(function (c) {
+        var t = d.graded.teams[c]; if (!t) return;
+        var tm = team(c);
+        html += '<section class="dl-side" style="--tc:' + esc(tm.color) + '"><div class="dl-top"><span class="grade ' + gl(t.letter) + '">' + esc(t.letter) + "</span>" + '<a class="dl-tn" href="' + href("team/" + c, {}) + '">' + logo(c, 28) + "<b>" + esc(tm.name) + "</b></a></div>";
+        html += '<p class="dl-gets"><small>Gets</small> ' + t.gets.map(esc).join(", ") + "</p>";
+        if (d.read && d.read[c]) html += '<p class="dl-read">' + esc(d.read[c]) + "</p>";
+        if (t.why.length) html += '<h4>What they get out of it</h4><ul class="dl-pro">' + t.why.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+        if (t.cost.length) html += '<h4>What it costs them</h4><ul class="dl-con">' + t.cost.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+        html += '<dl class="dl-nums"><div><dt>Players and picks</dt><dd>' + sgn(t.value, "$") + "</dd></div><div><dt>Wins this season</dt><dd>" + sgn(t.dw) + "</dd></div><div><dt>Tax</dt><dd>" + sgn(t.tax, "$") + "</dd></div>" + (t.line ? "<div><dt>Cap lines</dt><dd>" + sgn(t.line, "$") + "</dd></div>" : "") + "</dl>";
+        html += '<p class="dl-pay">' + esc(t.before === t.after ? "Still " + t.before : "Was " + t.before + ", now " + t.after) + ".</p></section>";
+      });
+      html += "</div>" + (d.note ? '<p class="dl-note">' + esc(d.note) + "</p>" : "") + "</article>";
+    });
+    html += '<p class="note">How a grade works: the same reading as the Trade Builder. The value of every player and pick to the team getting it (a contender weighs this season more, a rebuilding team the future), plus this season\'s wins in dollars for a team in the race, plus the luxury tax a deal adds or saves and the cap lines it crosses. Each trade is graded with the rosters and pick ownership rewound to the day it happened.</p></div>';
+    view.innerHTML = html;
   }
 
   // ---------- line maker: your own line for any game ----------

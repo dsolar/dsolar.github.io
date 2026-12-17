@@ -1,0 +1,497 @@
+{
+ "about": "Real NBA trades, graded by the hub's trade engine on the day they happened (tools/nba_deals.mjs). Each move: kind p (player), k (pick), s (pick swap), c (cash, amt in dollars); from and to are team codes. note: anything the reports left open.",
+ "deals": [
+  {
+   "id": "den-lac-2026-12-16",
+   "date": "2026-12-16",
+   "title": "Nuggets trade Aaron Gordon to the Clippers",
+   "src": "https://www.espn.com/nba/story/_/id/50805584/sources-nuggets-trading-gordon-clippers-three-players",
+   "teams": [
+    "DEN",
+    "LAC"
+   ],
+   "moves": [
+    {
+     "kind": "p",
+     "id": "aaron-gordon",
+     "from": "DEN",
+     "to": "LAC"
+    },
+    {
+     "kind": "p",
+     "id": "zeke-nnaji",
+     "from": "DEN",
+     "to": "LAC"
+    },
+    {
+     "kind": "k",
+     "id": "2031-1-CLE",
+     "from": "DEN",
+     "to": "LAC"
+    },
+    {
+     "kind": "k",
+     "id": "2033-2-DEN",
+     "from": "DEN",
+     "to": "LAC"
+    },
+    {
+     "kind": "p",
+     "id": "rui-hachimura",
+     "from": "LAC",
+     "to": "DEN"
+    },
+    {
+     "kind": "p",
+     "id": "derrick-jones-jr",
+     "from": "LAC",
+     "to": "DEN"
+    },
+    {
+     "kind": "p",
+     "id": "kris-dunn",
+     "from": "LAC",
+     "to": "DEN"
+    }
+   ],
+   "note": "The reports say one future second without naming it; graded as Denver's 2033 second.",
+   "graded": {
+    "at": "2026-12-17",
+    "legal": true,
+    "teams": {
+     "DEN": {
+      "letter": "A",
+      "total": 38.9,
+      "value": 4,
+      "wins": 10.2,
+      "dw": 1.71,
+      "tax": 20.7,
+      "line": 4,
+      "tier": "contend",
+      "payBefore": 219140512,
+      "payAfter": 208176798,
+      "before": "over the first apron",
+      "after": "over the tax",
+      "gets": [
+       "Rui Hachimura",
+       "Derrick Jones Jr.",
+       "Kris Dunn"
+      ],
+      "sends": [
+       "Aaron Gordon",
+       "Zeke Nnaji",
+       "2031 1st (Cavaliers)",
+       "2033 2nd (Nuggets)"
+      ],
+      "why": [
+       "Gets under the first apron, which brings back tools the apron takes away: taking back more salary than it sends in trades, and the full mid-level.",
+       "Cuts this season's tax bill by about $35.5M (to $19.8M).",
+       "Adds about 1.7 wins this season, which matters for a team playing for a title.",
+       "Derrick Jones Jr. ($10.5M this season, expiring): about $9M more on-court value than his salary, for the Nuggets.",
+       "Kris Dunn ($5.7M this season, expiring): about $7M more on-court value than his salary, for the Nuggets.",
+       "Moves Aaron Gordon ($33.7M this season, signed through 2028-29), about $6.2M more salary than his play is worth to the Nuggets."
+      ],
+      "cost": [
+       "Gives up 2031 1st (Cavaliers), worth about $18.8M to the Nuggets."
+      ],
+      "legal": true
+     },
+     "LAC": {
+      "letter": "B",
+      "total": -2.3,
+      "value": 11.5,
+      "wins": 0,
+      "dw": -1.49,
+      "tax": -4.8,
+      "line": -9.1,
+      "tier": "rebuild",
+      "payBefore": 191367026,
+      "payAfter": 202330740,
+      "before": "under the tax",
+      "after": "over the tax",
+      "gets": [
+       "Aaron Gordon",
+       "Zeke Nnaji",
+       "2031 1st (Cavaliers)",
+       "2033 2nd (Nuggets)"
+      ],
+      "sends": [
+       "Rui Hachimura",
+       "Derrick Jones Jr.",
+       "Kris Dunn"
+      ],
+      "why": [
+       "2031 1st (Cavaliers): a first-round pick worth about $25.7M to the Clippers.",
+       "2033 2nd (Nuggets): a second-round pick worth about $2.7M to the Clippers."
+      ],
+      "cost": [
+       "Goes into the luxury tax and gives up its share of the tax payout (about $9.1M).",
+       "Adds about $4.8M to this season's tax bill.",
+       "Costs about 1.5 wins this season, which matters less for a team that isn't in the race.",
+       "Takes on Aaron Gordon ($33.7M this season, signed through 2028-29): about $16.4M more salary than his play is worth to the Clippers.",
+       "Gives up Derrick Jones Jr. ($10.5M this season, expiring), about $1.6M more on-court value than his salary."
+      ],
+      "legal": true
+     }
+    }
+   },
+   "read": {
+    "DEN": "Denver sends out about $11M in salary, gets under the first apron and saves roughly $35M in tax this season, and turns Gordon into two expiring defenders and Hachimura around Jokic. The price is Cleveland's 2031 first.",
+    "LAC": "The Clippers, out of the race, get paid a first and a second to take on the rest of Gordon's deal. It puts them in the tax this season, which costs about $14M between the bill and the payout they give up."
+   }
+  },
+  {
+   "id": "brk-nop-2026-12-10",
+   "date": "2026-12-10",
+   "title": "Pelicans trade Trey Murphy III to the Nets",
+   "src": "https://www.thescore.com/news/3680984",
+   "teams": [
+    "NOP",
+    "BRK"
+   ],
+   "moves": [
+    {
+     "kind": "p",
+     "id": "trey-murphy-iii",
+     "from": "NOP",
+     "to": "BRK"
+    },
+    {
+     "kind": "p",
+     "id": "jordan-poole",
+     "from": "NOP",
+     "to": "BRK"
+    },
+    {
+     "kind": "p",
+     "id": "michael-porter-jr",
+     "from": "BRK",
+     "to": "NOP"
+    },
+    {
+     "kind": "p",
+     "id": "terance-mann",
+     "from": "BRK",
+     "to": "NOP"
+    },
+    {
+     "kind": "k",
+     "id": "2027-1-NYK",
+     "from": "BRK",
+     "to": "NOP"
+    },
+    {
+     "kind": "k",
+     "id": "2029-1-HOU",
+     "from": "BRK",
+     "to": "NOP"
+    },
+    {
+     "kind": "k",
+     "id": "2027-2-LAL",
+     "from": "BRK",
+     "to": "NOP"
+    },
+    {
+     "kind": "k",
+     "id": "2028-2-BRK",
+     "from": "BRK",
+     "to": "NOP"
+    }
+   ],
+   "note": "The 2029 first is the least favorable of Houston's, Dallas' and Phoenix's; the 2027 Knicks first is top-16 protected.",
+   "graded": {
+    "at": "2026-12-17",
+    "legal": true,
+    "teams": {
+     "NOP": {
+      "letter": "B",
+      "total": 3,
+      "value": 3,
+      "wins": 0,
+      "dw": 0.77,
+      "tax": 0,
+      "line": 0,
+      "tier": "rebuild",
+      "payBefore": 199875620,
+      "payAfter": 195137128,
+      "before": "under the tax",
+      "after": "under the tax",
+      "gets": [
+       "Michael Porter Jr.",
+       "Terance Mann",
+       "2027 1st (Knicks), top-16 protected",
+       "2029 1st (Rockets)",
+       "2027 2nd (Lakers)",
+       "2028 2nd (Nets)"
+      ],
+      "sends": [
+       "Trey Murphy III",
+       "Jordan Poole"
+      ],
+      "why": [
+       "Adds about 0.8 wins this season.",
+       "2029 1st (Rockets): a first-round pick worth about $10.9M to the Pelicans.",
+       "2027 1st (Knicks), top-16 protected: a first-round pick worth about $9.3M to the Pelicans."
+      ],
+      "cost": [
+       "Gives up Trey Murphy III ($27M this season, signed through 2028-29), about $22M more on-court value than his salary.",
+       "Takes on Terance Mann ($15.5M this season, signed through 2027-28): about $6.9M more salary than his play is worth to the Pelicans."
+      ],
+      "legal": true
+     },
+     "BRK": {
+      "letter": "B",
+      "total": -1.3,
+      "value": -1.3,
+      "wins": 0,
+      "dw": -0.49,
+      "tax": 0,
+      "line": 0,
+      "tier": "rebuild",
+      "payBefore": 160105139,
+      "payAfter": 164843631,
+      "before": "under the tax",
+      "after": "under the tax",
+      "gets": [
+       "Trey Murphy III",
+       "Jordan Poole"
+      ],
+      "sends": [
+       "Michael Porter Jr.",
+       "Terance Mann",
+       "2027 1st (Knicks), top-16 protected",
+       "2029 1st (Rockets)",
+       "2027 2nd (Lakers)",
+       "2028 2nd (Nets)"
+      ],
+      "why": [
+       "Trey Murphy III ($27M this season, signed through 2028-29): about $24.4M more on-court value than his salary, for the Nets."
+      ],
+      "cost": [
+       "Costs about 0.5 wins this season, which matters less for a team that isn't in the race.",
+       "Gives up 2029 1st (Rockets), worth about $10.9M to the Nets.",
+       "Gives up 2027 1st (Knicks), top-16 protected, worth about $9.3M to the Nets.",
+       "Takes on Jordan Poole ($34M this season, expiring): about $4.5M more salary than his play is worth to the Nets."
+      ],
+      "legal": true
+     }
+    }
+   },
+   "read": {
+    "NOP": "New Orleans gets two firsts and two seconds for Murphy, who had asked out, and takes back Porter and Mann to make the salaries work.",
+    "BRK": "Brooklyn spends two of its many firsts on Murphy, a 26-year-old on a fair deal through 2028-29, and takes Poole's expiring contract along with him."
+   }
+  },
+  {
+   "id": "pho-nop-2026-12-02",
+   "date": "2026-12-02",
+   "title": "Suns trade Jalen Green to the Pelicans for Dejounte Murray",
+   "src": "https://www.tsn.ca/nba/article/report-suns-trading-green-to-pelicans-for-murray-n1-50670615/",
+   "teams": [
+    "PHO",
+    "NOP"
+   ],
+   "moves": [
+    {
+     "kind": "p",
+     "id": "jalen-green",
+     "from": "PHO",
+     "to": "NOP"
+    },
+    {
+     "kind": "c",
+     "id": "3000000",
+     "from": "PHO",
+     "to": "NOP",
+     "amt": 3000000
+    },
+    {
+     "kind": "p",
+     "id": "dejounte-murray",
+     "from": "NOP",
+     "to": "PHO"
+    },
+    {
+     "kind": "k",
+     "id": "2033-2-NOP",
+     "from": "NOP",
+     "to": "PHO"
+    }
+   ],
+   "note": "Phoenix also gets a 2032 second-round swap with New Orleans, left out of the grade: it's worth well under $1M either way.",
+   "graded": {
+    "at": "2026-12-17",
+    "legal": true,
+    "teams": {
+     "PHO": {
+      "letter": "B-",
+      "total": -8.4,
+      "value": -10.5,
+      "wins": 0,
+      "dw": -0.01,
+      "tax": 2.1,
+      "line": 0,
+      "tier": "rebuild",
+      "payBefore": 212776085,
+      "payAfter": 209309990,
+      "before": "over the first apron",
+      "after": "over the first apron",
+      "gets": [
+       "Dejounte Murray",
+       "2033 2nd (Pelicans)"
+      ],
+      "sends": [
+       "Jalen Green",
+       "$3M cash"
+      ],
+      "why": [
+       "Cuts this season's tax bill by about $9.7M (to $22.9M).",
+       "Moves Jalen Green ($36.3M this season, signed through 2027-28), about $5.4M more salary than his play is worth to the Suns.",
+       "2033 2nd (Pelicans): a second-round pick worth about $2.7M to the Suns."
+      ],
+      "cost": [
+       "Sends $3M in cash.",
+       "Takes on Dejounte Murray ($32.8M this season, signed through 2027-28): about $15.6M more salary than his play is worth to the Suns."
+      ],
+      "legal": true
+     },
+     "NOP": {
+      "letter": "B",
+      "total": 3.8,
+      "value": 8.9,
+      "wins": 0,
+      "dw": -0.06,
+      "tax": -5.1,
+      "line": 0,
+      "tier": "rebuild",
+      "payBefore": 191671033,
+      "payAfter": 195137128,
+      "before": "under the tax",
+      "after": "under the tax",
+      "gets": [
+       "Jalen Green",
+       "$3M cash"
+      ],
+      "sends": [
+       "Dejounte Murray",
+       "2033 2nd (Pelicans)"
+      ],
+      "why": [
+       "Gets $3M in cash.",
+       "Moves Dejounte Murray ($32.8M this season, signed through 2027-28), about $16.3M more salary than his play is worth to the Pelicans."
+      ],
+      "cost": [
+       "Takes on Jalen Green ($36.3M this season, signed through 2027-28): about $7.6M more salary than his play is worth to the Pelicans.",
+       "Gives up 2033 2nd (Pelicans), worth about $2.7M to the Pelicans."
+      ],
+      "legal": true
+     }
+    }
+   },
+   "read": {
+    "PHO": "Phoenix gets the point guard it wanted for Green, plus a second, and cuts about $10M from this season's tax bill. The model rates Murray's contract as the worse of the two.",
+    "NOP": "New Orleans moves a player who asked out, gets the younger guard in Green, and picks up $3M in cash."
+   }
+  },
+  {
+   "id": "okc-sac-2026-11-08",
+   "date": "2026-11-08",
+   "title": "Thunder trade for Nique Clifford",
+   "src": "https://www.nba.com/news/kings-trade-nique-clifford-thunder",
+   "teams": [
+    "OKC",
+    "SAC"
+   ],
+   "moves": [
+    {
+     "kind": "p",
+     "id": "nique-clifford",
+     "from": "SAC",
+     "to": "OKC"
+    },
+    {
+     "kind": "k",
+     "id": "2028-2-UTA",
+     "from": "OKC",
+     "to": "SAC"
+    },
+    {
+     "kind": "k",
+     "id": "2030-2-MIN",
+     "from": "OKC",
+     "to": "SAC"
+    }
+   ],
+   "graded": {
+    "at": "2026-12-17",
+    "legal": true,
+    "teams": {
+     "OKC": {
+      "letter": "C",
+      "total": -9.7,
+      "value": -1.5,
+      "wins": 0,
+      "dw": 0,
+      "tax": -8.2,
+      "line": 0,
+      "tier": "contend",
+      "payBefore": 214798992,
+      "payAfter": 218062392,
+      "before": "over the first apron",
+      "after": "over the first apron",
+      "gets": [
+       "Nique Clifford"
+      ],
+      "sends": [
+       "2028 2nd (Jazz)",
+       "2030 2nd (Timberwolves)"
+      ],
+      "why": [
+       "Nique Clifford ($3.3M this season, signed through 2028-29): about $2.7M more on-court value than his salary, for the Thunder."
+      ],
+      "cost": [
+       "Adds about $8.2M to this season's tax bill.",
+       "Gives up 2028 2nd (Jazz), worth about $2.3M to the Thunder.",
+       "Gives up 2030 2nd (Timberwolves), worth about $1.9M to the Thunder."
+      ],
+      "legal": true
+     },
+     "SAC": {
+      "letter": "B+",
+      "total": 2.3,
+      "value": 2.3,
+      "wins": 0,
+      "dw": 0,
+      "tax": 0,
+      "line": 0,
+      "tier": "rebuild",
+      "payBefore": 195917623,
+      "payAfter": 192654223,
+      "before": "under the tax",
+      "after": "under the tax",
+      "gets": [
+       "2028 2nd (Jazz)",
+       "2030 2nd (Timberwolves)"
+      ],
+      "sends": [
+       "Nique Clifford"
+      ],
+      "why": [
+       "2028 2nd (Jazz): a second-round pick worth about $3.2M to the Kings.",
+       "2030 2nd (Timberwolves): a second-round pick worth about $2.6M to the Kings."
+      ],
+      "cost": [
+       "Gives up Nique Clifford ($3.3M this season, signed through 2028-29), about $3.5M more on-court value than his salary."
+      ],
+      "legal": true
+     }
+    }
+   },
+   "read": {
+    "OKC": "The Thunder add a cost-controlled wing for two of their many seconds. The catch is the tax: about $8M more this season for a team already over the first apron.",
+    "SAC": "Sacramento, which had no future seconds, gets two for a player who had fallen out of its rotation."
+   }
+  }
+ ]
+}

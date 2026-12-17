@@ -681,7 +681,8 @@ test('cap lines: going into the tax costs the payout share (and a repeater year)
 
 test('trade finder, sell a player: buyers across the league at every level, each legal, a different buyer in a group and kind', () => {
   const A = H.codes.find(c => H.teamCtx(c).tier === 'contend');
-  const p = Object.values(H.W.P).filter(q => q.t === A && !q.two && H.salary(q, 0) > 6e6 && H.salary(q, 0) < 20e6 && !(q.injury && q.injury.season)).sort((a, b) => H.tradeValue(b) - H.tradeValue(a))[0];
+  const p = Object.values(H.W.P).filter(q => q.t === A && !q.two && H.salary(q, 0) > 6e6 && H.salary(q, 0) < 20e6 && !(q.injury && q.injury.season) && !(q.noTrade && q.noTrade > H.asOf)).sort((a, b) => H.tradeValue(b) - H.tradeValue(a))[0];
+  // (a player who just signed an extension can't be traded for six months: Pritchard, Dec. 2026)
   const list = H.findDeals({ team: A, mode: 'give', player: p.id });
   assert.ok(list.length >= 3, A + ' can trade ' + p.n);
   assert.ok(new Set(list.map(d => d.team)).size >= 2, 'more than one buyer');
@@ -710,4 +711,23 @@ test('trade finder, start from a team: each goal searches its own way, and win n
   for (const d of H.findDeals({ team: over, mode: 'goal', goal: 'tax' })) assert.ok(H.checkTrade({ teams: [over, d.team], moves: d.moves }).teams[over].P2 <= CB.tax(0), 'ends under the tax');
   const under = H.codes.find(c => H.payroll(c, 0) < CB.tax(0));
   assert.deepEqual(H.findDeals({ team: under, mode: 'goal', goal: 'tax' }), [], 'already under: nothing to do');
+});
+
+test('real trades, graded: every deal in nba/data/deals.json has a letter, the pieces and a read for each team', () => {
+  const book = JSON.parse(readFileSync(new URL('../nba/data/deals.json', import.meta.url), 'utf8'));
+  assert.ok(book.deals.length >= 4);
+  for (const d of book.deals) {
+    assert.ok(d.graded && d.graded.legal, `${d.id} graded and legal`);
+    for (const c of d.teams) {
+      const t = d.graded.teams[c];
+      assert.match(t.letter, /^[A-DF][+-]?$/, `${d.id} ${c} letter`);
+      assert.ok(t.gets.length && t.why.length + t.cost.length > 0, `${d.id} ${c} pieces and reasons`);
+      assert.ok(d.read && d.read[c], `${d.id} ${c} read`);
+      for (const line of [...t.why, ...t.cost, d.read[c]]) assert.ok(!/undefined|NaN|\u2014/.test(line), `${d.id} ${c}: ${line}`);
+    }
+  }
+  // tonight's Gordon deal: Denver gets under the first apron, the Clippers go into the tax
+  const g = book.deals.find((d) => d.id === 'den-lac-2026-12-16').graded.teams;
+  assert.ok(g.DEN.why.some((x) => /first apron/.test(x)));
+  assert.ok(g.LAC.cost.some((x) => /luxury tax/.test(x)));
 });
