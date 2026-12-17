@@ -1303,3 +1303,4 @@ td.tt-sur{font-weight:700}td.tt-sur.pos{color:var(--good,#1a7f37)}td.tt-sur.neg{
 .only-m{display:none}@media (max-width:640px){.only-m{display:inline}}
 .tt-buy{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:2px 0 10px;font-size:13.5px}.tt-buy label{font-weight:700;color:var(--muted)}.tt-buy select{margin-left:6px}
 .tt-bi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;color:var(--ink,inherit)}.tt-bi span{white-space:nowrap}
+.tpanel-targets td .tt-fill, table td .tt-fill{white-space:normal;max-width:230px;margin-left:auto}

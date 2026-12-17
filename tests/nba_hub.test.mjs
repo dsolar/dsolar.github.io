@@ -779,9 +779,10 @@ test('trade targets: every player has a reason and a best fit that is not his ow
     if (x.why.includes('vet')) assert.ok(x.age >= 28 && x.tier === 'rebuild', x.id + ' vet on a rebuilding team');
     if (x.why.includes('dump')) assert.ok(x.line && x.under >= 0, x.id + ' clears a line');
   }
-  // no one team is everyone's best fit
-  const n = {}; T.forEach(x => { n[x.best] = (n[x.best] || 0) + 1; });
-  assert.ok(Math.max(...Object.values(n)) < T.length * 0.3);
+  // the best fit is the contender he's worth most to, and the runner-up is a different team worth no more
+  for (const x of T) if (x.next) assert.ok(x.next !== x.best && x.nextV <= x.bestV + 1, x.id);
+  // at least a handful of teams show up as someone's best fit
+  assert.ok(new Set(T.map(x => x.best)).size >= 6);
 });
 
 test('rankings count health and minutes: a player out for the season adds nothing this season, and stepping away cuts next season too', () => {

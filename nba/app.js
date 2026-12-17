@@ -174,12 +174,13 @@
     var inF = function (x, k) { return buy ? BUYF[k] && BUYF[k][1](x) : x.why.indexOf(k) >= 0; };
     if (buy && !BUYF[f]) f = ""; if (!buy && !WHY[f]) f = "";
     var bn = buy ? esc(team(buy).short || buy) : "";
-    // Value, salary and surplus, this season (what's left of it) or over every season of his deal, counted plainly:
-    // surplus is value minus salary, every dollar. "To his team" and "Best fit" are trade values (each team's timeline
-    // and needs, salary at the trade weight), so they don't add up from the first three.
+    // Value, salary and surplus for this season (all of it: his full salary, and his value over a full season, the
+    // games he'll miss taken out) or every season of his deal, counted plainly: surplus is value minus salary, every
+    // dollar. "To his team" and "Best fit" are trade values (each team's timeline and needs, salary at the trade
+    // weight), so they don't add up from the first three.
     var money3 = function (p) {
       var rows = H.surplus(p, "prod").rows, pick = per === "now" ? rows.filter(function (r) { return r.j === 0; }) : rows;
-      var v = 0, s = 0; pick.forEach(function (r) { v += r.value; s += r.sal; });
+      var v = 0, s = 0; pick.forEach(function (r) { var k = r.part > 0 ? r.part : 1; v += r.value / k; s += r.sal / k; });
       return { v: v, s: s, sur: v - s };
     };
     var list = all.filter(function (x) { return !f || inF(x, f); }).map(function (x) { var p = H.W.P[x.id]; return Object.assign({ p: p, m: money3(p) }, x); });
@@ -226,7 +227,7 @@
     }).join("") + '</nav><nav class="seg" aria-label="Count">' + [["now", "This season"], ["deal", "Whole contract"]].map(function (o) {
       return '<a href="' + href("targets", clean(Object.assign(qs({}), { per: o[0] === "deal" ? "deal" : undefined }))) + '"' + (per === o[0] ? ' aria-current="page"' : "") + ">" + o[1] + "</a>";
     }).join("") + '</nav><label class="tt-sort">Sort <select data-ttsort>' + Object.keys(SORTS).map(function (k) { return '<option value="' + k + '"' + (k === srt ? " selected" : "") + ">" + SORTS[k][0] + "</option>"; }).join("") + "</select></label></div>";
-    var span = per === "now" ? "the rest of this season" : "every season of his deal";
+    var span = per === "now" ? "this season" : "every season of his deal";
     html += tablePanel(list.length + " players", th("name", "Player") + th("team", "Team", "hide-m") + th("value", "Value", "", "What he adds on the court, " + span + ", in dollars") + th("salary", "Salary", "", "What he\'s paid, " + span) + th("surplus", "Surplus", "", "Value minus salary, " + span) +
       th("own", "To his team", "hide-m", "What he\'s worth in a trade to his own team, in $M (its timeline, salary at the trade weight)") + th("fit", buy ? "To the " + bn : "Best fit", "", buy ? "What he\'s worth to the " + bn + " in a trade, in $M (and how much more that is than to his own team)" : "The contender he fits best and what he\'s worth to them in a trade, in $M (and how much more that is than to his own team)") + "<th></th>", list.map(function (x) {
       var p = x.p, tags = [];
@@ -236,9 +237,9 @@
       });
       if (x.tradeOk) tags.push('<span class="pill warn">Tradable ' + day(x.tradeOk) + "</span>");
       else if (x.aggOk) tags.push('<span class="pill" title="Acquired by trade: he can be traded alone now, but not combined with other salaries until then">Alone until ' + day(x.aggOk) + "</span>");
-      return '<tr><td class="l">' + pname(p, 24) + '<small class="tt-sub">' + esc(posOf(p)) + " · " + x.age + " · " + (x.thru <= 0 ? "expiring" : "through " + sname(x.thru)) + '<span class="only-m"> · ' + esc(team(x.t).short || x.t) + "</span></small>" + (tags.length ? '<div class="tt-why">' + tags.join(" ") + "</div>" : "") + "</td><td class=\"hide-m\">" + tcell(x.t) + "</td><td>" + M$(x.m.v) + "</td><td>" + M$(x.m.s) + '</td><td class="tt-sur ' + (x.m.sur >= 0 ? "pos" : "neg") + '">' + M$(x.m.sur) + '</td><td class="hide-m">' + vb(x.own) + "</td><td>" + (buy ? "" : tcell(x.best) + " ") + vb(x.bestV) + '<small class="tt-fill">' + (x.gain >= 0 ? "+" : "−") + Math.abs(Math.round(x.gain / 1e5) / 10).toFixed(1) + " over his team" + (x.fills.length ? ", adds " + x.fills.map(function (k) { return H.FIT_NAME[k]; }).join(", ") : "") + '</small></td><td><a class="btn sm" href="' + href("trade", { ta: x.t, tb: x.best, a: "p:" + x.id }) + '" title="Open this deal in the Trade Builder">Trade</a></td></tr>';
-    }).join(""), per === "now" ? "Value, salary and surplus for the rest of this season" : "Value, salary and surplus over every season of his deal, not discounted");
-    html += '<p class="note">Value prices the wins he should add at what a win costs in salary around the league, after the games he\'ll miss. Surplus counts every dollar of salary. Trade values (the last three columns) count salary at 65%, the way real trades price it, and lean on each team\'s timeline and needs, so they don\'t add up from the first three. Best fit looks at the contenders (the middle of the league too for players 25 and under) and weighs age, timeline and what each rotation lacks.</p>';
+      return '<tr><td class="l">' + pname(p, 24) + '<small class="tt-sub">' + esc(posOf(p)) + " · " + x.age + " · " + (x.thru <= 0 ? "expiring" : "through " + sname(x.thru)) + '<span class="only-m"> · ' + esc(team(x.t).short || x.t) + "</span></small>" + (tags.length ? '<div class="tt-why">' + tags.join(" ") + "</div>" : "") + "</td><td class=\"hide-m\">" + tcell(x.t) + "</td><td>" + M$(x.m.v) + "</td><td>" + M$(x.m.s) + '</td><td class="tt-sur ' + (x.m.sur >= 0 ? "pos" : "neg") + '">' + M$(x.m.sur) + '</td><td class="hide-m">' + vb(x.own) + "</td><td>" + (buy ? "" : tcell(x.best) + " ") + vb(x.bestV) + '<small class="tt-fill">' + (x.bestV < 0 ? "needs about " + M$(-x.bestV) + " attached" : (x.gain >= 0 ? "+" : "−") + Math.abs(Math.round(x.gain / 1e5) / 10).toFixed(1) + " over his team") + (x.fills.length ? "; adds " + x.fills.map(function (k) { return H.FIT_NAME[k]; }).join(", ") : "") + "</small>" + (!buy && x.next ? '<small class="tt-fill">next: ' + esc(team(x.next).short || x.next) + " " + (x.nextV < 0 ? "−" : "+") + Math.abs(Math.round(x.nextV / 1e5) / 10).toFixed(1) + "</small>" : "") + '</small></td><td><a class="btn sm" href="' + href("trade", { ta: x.t, tb: x.best, a: "p:" + x.id }) + '" title="Open this deal in the Trade Builder">Trade</a></td></tr>';
+    }).join(""), per === "now" ? "Value, salary and surplus for this season" : "Value, salary and surplus over every season of his deal, not discounted");
+    html += '<p class="note">Value prices the wins he should add at what a win costs in salary around the league, after the games he\'ll miss. Surplus counts every dollar of salary. Trade values (the last three columns) count salary at 65%, the way real trades price it, and lean on each team\'s timeline and needs, so they don\'t add up from the first three. Best fit is the contender he\'s worth the most to (the middle of the league too for players 25 and under), which takes in its timeline, what its rotation lacks and its room under the tax. When even that is negative, no contender comes out ahead taking him, and the number is about what would have to come with him.</p>';
     view.innerHTML = html;
     var bs = view.querySelector("[data-ttbuy]");
     if (bs) bs.addEventListener("change", function () { location.hash = href("targets", clean(Object.assign(qs({}), { buy: bs.value || undefined, f: undefined, s: undefined, o: undefined }))); });

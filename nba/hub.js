@@ -1889,18 +1889,19 @@
         // salary relief: a team that isn't contending, or a contender's bench money, that shedding gets under a line
         const dump = !!line && own < 0 && (ctx.tier !== "contend" || H.mpgAt(p, 0) < 22);
         if (!vet && !(expiring && ctx.tier !== "contend") && !dump) continue;
-        let best = null, bv = -Infinity;
-        // the best fit by how he'd play there (what its rotation lacks, its timeline), not by whose books are lightest;
-        // then what he's worth to that team, money and all
-        let bf = -Infinity;
-        for (const c of (age <= 25 ? middle : contenders)) { if (c === p.t) continue; const f = H.ageMul(p, c) * (0.95 + 0.3 * H.fit(p, c).score); if (f > bf + 1e-9) { bf = f; best = c; } }
-        if (best) bv = H.teamPV(p, best);
+        // the best fit: the contender he's worth most to, money and all (what its rotation lacks and its timeline are in
+        // that value, and so is its room under the tax). Until Dec. 2026 it was picked on fit and age alone, which could
+        // name a team that valued him far below others (Curry to Toronto at -$45M when Atlanta was at -$28M).
+        // (and the runner-up: a team with room under the tax next season can top the list for a lot of players, and it
+        // can only make one or two of those deals)
+        let best = null, bv = -Infinity, next = null, nv = -Infinity;
+        for (const c of (age <= 25 ? middle : contenders)) { if (c === p.t) continue; const v = H.teamPV(p, c); if (v > bv + 1e-6) { next = best; nv = bv; bv = v; best = c; } else if (v > nv + 1e-6) { next = c; nv = v; } }
         if (!best) continue;
         const why = [];
         if (vet) why.push("vet");
         if (expiring) why.push("expiring");
         if (dump) why.push("dump");
-        out.push({ id: p.id, t: p.t, tier: ctx.tier, age, sal, thru: H.lastYear(p), own, best, bestV: bv, gain: bv - own, why,
+        out.push({ id: p.id, t: p.t, tier: ctx.tier, age, sal, thru: H.lastYear(p), own, best, bestV: bv, gain: bv - own, why, next, nextV: next ? nv : null,
           line: line ? line[1] : null, under: line ? CBA[line[0]](0) - (pay - sal) : null, fills: H.fit(p, best).fills,
           tradeOk: p.tradeOk && p.tradeOk > asOf ? p.tradeOk : null, aggOk: p.aggOk || null, r: H.rating(p, 0), mpg: H.mpgAt(p, 0) });
       }
