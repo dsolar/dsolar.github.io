@@ -1168,18 +1168,20 @@
     };
     // Groups (better-of picks) and swaps: play out where the picks land many times and count who ends up with what
     const sampler = dist => { const cum = []; let t = 0; for (const [sl, p] of dist) { t += p; cum.push([sl, t]); } return u => { u *= t; for (const [sl, c] of cum) if (u <= c) return sl; return cum.length ? cum[cum.length - 1][0] : 15; }; };
-    // How strong a draft class is, as a multiple of an average class's worth at each pick: "top" at No. 1, easing to
-    // "deep" by No. 14 and holding there through the second round. A No. 1 in Wembanyama's class and a No. 1 in
-    // Risacher's aren't the same pick. Set by hand from where scouts stand (Dec. 2026) and kept modest, since a class's
+    // How strong a draft class is, as a multiple of an average class's worth at each pick, in three parts, since
+    // classes differ in shape as well as level: "top" for the first n picks (the headliner, or a clear pair), "lot" for
+    // the rest of the lottery, "rest" for picks 15 on and the second round. A class can be deep without stars (low top,
+    // high rest) or a star and a drop-off: a Wembanyama year would be about { top: 4, lot: 1, rest: 1 }, since his No. 1
+    // was worth several average No. 1s and the picks after it (Miller, Henderson) about what those slots usually are. Set by hand from where scouts stand (Dec. 2026) and kept modest, since a class's
     // reputation a year or two out is only part of how it turns out. Later drafts: average.
     // 2027: a consensus down class. ESPN: "one of the weakest high school classes I've seen in a long time ... There
     //   might not be a single All-Star in this group, and after the first few prospects, I'm not sure how many NBA
     //   starters I see"; SI: "significantly weaker than the last two classes". Weak at the top and thin after it.
     // 2028: "looking a bit stronger at the top" (ESPN, Aug. 2026), with Boumtje Boumtje the early No. 1. Two years out,
     //   so only a nudge.
-    const CLASS = { 2027: { top: 0.8, deep: 0.92 }, 2028: { top: 1.08, deep: 1.0 } };
+    const CLASS = { 2027: { n: 1, top: 0.8, lot: 0.85, rest: 0.9 }, 2028: { n: 1, top: 1.1, lot: 1, rest: 1 } };
     H.CLASS = CLASS;
-    const classMul = (y, sl) => { const c = cfg.classAdj === false ? null : CLASS[y]; if (!c) return 1; const w = clamp((sl - 1) / 13, 0, 1); return c.top + (c.deep - c.top) * w; };
+    const classMul = (y, sl) => { const c = cfg.classAdj === false ? null : CLASS[y]; if (!c) return 1; return sl <= (c.n || 1) ? c.top : sl <= 14 ? c.lot : c.rest; };
     H.classMul = classMul;
     const slotVal = (slot, round, mode, y) => { const sl = slot + (round === 2 ? 30 : 0); return (mode === "market" ? MARKET_PICK(sl, round) : pickCurve(sl)) * classMul(y, sl); };
     // a first-round pick's worth from its odds at each slot (slots[1..30]), before protections or who holds it
@@ -1771,12 +1773,14 @@
       return { score: den > 0 ? clamp(num / Math.max(0.6, den), 0, 1) : 0, fills };
     };
     // How much a team's timeline favors a player of this age: a rebuilding team wants players who'll still be good when
-    // it is, so a 23-year-old counts for 30% more and a 31-year-old about half; a contender leans slightly the other way
+    // it is, so a 23-year-old counts for 20% more and a 31-year-old 25% less; a contender leans slightly the other way.
+    // (Until Dec. 2026: 30% more and 45% less, which counted a 30-year-old's play at well under half a 24-year-old's:
+    // Dejounte Murray at -$25M to Phoenix against -$17M for Jalen Green, who's owed more.)
     const tilt = m => 1 + (cfg.lean ?? 1) * (m - 1);
     H.ageMul = (p, c) => tilt(ageMul0(p, c));
     const ageMul0 = (p, c) => {
       const t = H.teamCtx(c).tier, a = p.age + (p.c && p.c.rk && (p.yos ?? 9) <= 3 ? -1 : 0);
-      if (t === "rebuild") return a <= 24 ? 1.3 : a === 25 ? 1.15 : a === 26 ? 1.05 : a === 27 ? 0.95 : a === 28 ? 0.85 : a === 29 ? 0.7 : 0.55;
+      if (t === "rebuild") return a <= 24 ? 1.2 : a === 25 ? 1.1 : a === 26 ? 1.05 : a === 27 ? 1 : a === 28 ? 0.9 : a === 29 ? 0.85 : a === 30 ? 0.8 : a === 31 ? 0.75 : 0.7;
       if (t === "middle") return a <= 24 ? 1.1 : a <= 28 ? 1 : a === 29 ? 0.95 : 0.9;
       return a <= 24 ? 0.95 : a >= 30 ? 1.05 : 1;
     };

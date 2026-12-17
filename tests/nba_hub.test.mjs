@@ -809,7 +809,8 @@ test('trades count salary at 65%, contract surplus in full', () => {
 });
 
 test('draft class strength: a 2027 No. 1 counts less than an average No. 1, a 2028 No. 1 a bit more, later drafts as average', () => {
-  assert.ok(H.classMul(2027, 1) < H.classMul(2027, 14) && H.classMul(2027, 14) < 1);
+  assert.ok(H.classMul(2027, 1) < H.classMul(2027, 5) && H.classMul(2027, 5) < H.classMul(2027, 20) && H.classMul(2027, 20) < 1);
+  assert.equal(H.classMul(2027, 2), H.classMul(2027, 14));
   assert.ok(H.classMul(2028, 1) > 1 && H.classMul(2029, 1) === 1 && H.classMul(2031, 40) === 1);
   const pk = H.pickById('2027-1-' + H.codes.slice().sort((a, b) => H.pickInfo(H.pickById('2027-1-' + a)).avg - H.pickInfo(H.pickById('2027-1-' + b)).avg)[0]);
   const on = H.pickValue(pk); H.set('classAdj', false); const off = H.pickValue(pk); H.set('classAdj', true);
