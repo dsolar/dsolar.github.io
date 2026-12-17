@@ -49,11 +49,21 @@ test('league file: every team, contracts by year, and sums near Over The Cap', (
   const W = C.newWorld(L, tc);
   const teams = new Set(L.players.map(x => x.t));
   assert.equal(teams.size, 32);
+  // Cap space always matches Over The Cap: the gap between its total and the contracts we carry is pinned. The gap
+  // itself is a parse check. A broken parse moves most teams, so the typical team must sit within $3M; one team
+  // can drift further for a few days while a new signing or trade reaches one feed before the other (Dec. 2026:
+  // New England, then Houston, about $20M apart), but never past $40M.
+  const gaps = [];
   for (const code of teams) {
     const ty = C.teamYears(W, code, [], 2026, 2027);
     near(ty[0].space, tc.years[2026][code].space / 1e6);
-    assert.ok(Math.abs(ty[1].pin) < 20, code + ' 2027 contracts within $20M of Over The Cap (' + ty[1].pin.toFixed(1) + ')');
+    near(ty[1].space, tc.years[2027][code].space / 1e6);
+    assert.ok(Math.abs(ty[1].pin) < 40, code + ' 2027 contracts within $40M of Over The Cap (' + ty[1].pin.toFixed(1) + ')');
+    gaps.push(Math.abs(ty[1].pin));
   }
+  gaps.sort((a, b) => a - b);
+  assert.ok(gaps[16] < 3, 'the typical team\'s 2027 contracts within $3M of Over The Cap (median ' + gaps[16].toFixed(1) + ')');
+  assert.ok(gaps.filter(g => g >= 15).length <= 3, 'at most three teams $15M or more off: ' + gaps.slice(-4).map(g => g.toFixed(1)));
 });
 
 test("a practice-squad player's contract from another club stays off his new team's books", () => {

@@ -124,6 +124,13 @@
       for (const [n, v] of Object.entries(inp.darko.june || {})) for (const k of keysOf(n)) dkJune[k] = v;
     }
     const DARKO_W = 0.5;
+    // Players traded since the contract feed last caught up: the graded deals (nba/data/deals.json) and the daily
+    // roster moves. His contract row still sits with the team that sent him, which otherwise reads as dead money there
+    // and a two-way deal here (Dec. 2026: Gordon and Hachimura the day after their trade).
+    const tradedTo = {};
+    for (const d of (inp.deals && inp.deals.deals) || []) for (const m of d.moves || []) if (m.kind === "p") tradedTo[m.id] = { from: fix(m.from), to: fix(m.to) };
+    for (const m of (inp.moves && inp.moves.moves) || []) if (m.kind === "trade") tradedTo[m.id] = { from: fix(m.from), to: fix(m.to) };
+    const lag = (p, rows) => { const x = tradedTo[p.id]; return !!x && x.to === p.t && rows.some(r => fix(r[0]) === x.from); };
     for (const p0 of nba.players) {
       // the same player under two spellings ("a-j-green" on the cap sheet, "aj-green" in a hand fix): keep the first
       const nk = NC.nameKeys(p0.id)[0] + "|" + p0.t;
@@ -136,7 +143,8 @@
       const recent = stats.wk ? Object.keys(stats.wk).map(Number).sort((a, b) => b - a).slice(0, 2).some(w => stats.wk[w][p.id]) : false;
       if ((now === null && !recent) || p.noDeal) continue;            // off every roster: not part of the league now
       if (p.deal) p.two = true;                                       // two-way and 10-day deals aren't standard spots
-      if (p.limbo) p.two = true;                                      // his contract row is dead money; he plays on a two-way
+      const bb0 = stats.contracts && stats.contracts[p.id];
+      if (p.limbo && !(bb0 && lag(p, [bb0.slice(0, 3), ...bb0.slice(3)]))) p.two = true;   // his contract row is dead money; he plays on a two-way
       const r = stats.rosters && (stats.rosters[p.id] || stats.rosters[NC.nameKeys(p.id)[0]]);
       if (r && r[3]) p.espn = +r[3];
       if (p.c.opt) delete p.c.opt[0];                                 // this season's calls are made: he's on the roster
@@ -202,7 +210,7 @@
     for (const p of players) {
       const bb = stats.contracts && stats.contracts[p.id];
       const rows = bb ? [bb.slice(0, 3), ...bb.slice(3)] : [];
-      if (p.two || !rows.length || rows.some(r => r[0] === p.t)) continue;
+      if (p.two || !rows.length || rows.some(r => r[0] === p.t) || lag(p, rows)) continue;
       // His only contract is an old team's option for this season, and he's playing somewhere else: the option was
       // declined, so nobody owes it, and he's here on a new deal the feeds don't price yet (two-way or camp deal)
       const declined = rows.every(r => r[2] && r[2]["0"] === "TO");
@@ -248,6 +256,7 @@
     // Pick ledger: 2027 from the current draft order (who owns each team's pick), 2028-33 from every future pick owed
     setPicks(W, board, codes);
     tangles(W);
+    dealPicks(W, inp.deals);
     W.roleStays = true;        // market view: a veteran's role holds (see M.statLine)
     W.starRamp = true;         // market view: almost-stars are priced part of the way to the max (see M.market)
     if (cfg.oldStars !== false) W.oldStars = true;   // market view: the old-age fade reaches stars too (see M.market)
@@ -2445,8 +2454,36 @@
       W.tangled.push(id);
     }
   }
+  // Picks traded since the ledger's source (RealGM) last caught up: each graded deal in nba/data/deals.json moves its
+  // picks, but only where the source still has the sender holding them, so a source that has caught up wins. A pick in a
+  // group or tangle (Brooklyn's share of Houston's 2029 three, say) moves the sender's share: every pick the group hands
+  // the sender now goes to the team that got it.
+  function dealPicks(W, deals) {
+    const list = (deals && deals.deals) || [];
+    const nm = c => (W.T[c] && W.T[c].name) || c, mon = d => new Date(d + "T12:00:00Z").toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+    for (const d of list.slice().sort((a, b) => (a.date < b.date ? -1 : 1))) for (const m of d.moves || []) {
+      if (m.kind !== "k") continue;
+      const p = W.picks.find(x => x.id === m.id); if (!p) continue;
+      const from = fix(m.from), to = fix(m.to);
+      if (p.group) {
+        const g = W.pickGroups.find(x => x.id === p.group); if (!g) continue;
+        const hands = g.fn ? g.fn(Object.fromEntries(g.picks.map((id, k) => [id.split("-")[2], k + 1]))) : null;   // who the rule hands picks to
+        const gets = g.to.includes(from) || (hands && Object.values(hands).includes(from)) || Object.values(g.alt || {}).includes(from) || g.fallback === from;
+        if (!gets || (g.remap && g.remap[from])) continue;
+        g.remap = Object.assign({}, g.remap, { [from]: to });
+        const add = "the " + nm(from).split(" ").pop() + "' share went to the " + nm(to).split(" ").pop() + " (" + mon(d.date) + ")";
+        for (const id of g.picks) { const q = W.picks.find(x => x.id === id); if (q) q.note = (q.note ? q.note + "; " : "") + add; }
+        g.note = (g.note ? g.note + "; " : "") + add;
+      } else if (p.owner === from) p.owner = to;
+    }
+  }
   // Who gets each pick in a group, given where every pick in it lands (slots: pick id -> slot)
   function assignGroup(g, slots) {
+    const out = assignGroup0(g, slots);
+    if (g.remap) for (const id of Object.keys(out)) if (g.remap[out[id]]) out[id] = g.remap[out[id]];
+    return out;
+  }
+  function assignGroup0(g, slots) {
     if (g.fn) {                                    // a tangle: its own rule, by team code
       const s = {}; for (const id of g.picks) s[id.split("-")[2]] = slots[id];
       const r = g.fn(s), out = {};

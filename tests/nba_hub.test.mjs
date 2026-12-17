@@ -15,7 +15,7 @@ const Mo = require('../nba/lib/model.js');
 
 const inputs = { data: read('celtics/data.json'), stats: opt('hardcap/stats.json') || {}, fixes: opt('hardcap/contracts.json'), live: opt('celtics/live.json'),
   board: opt('draft/nba.json') || {}, picks: read('nba/data/picks.json'), teams: opt('tools/draft_teams.json'),
-  tpes: read('nba/data/tpes.json'), exceptions: read('nba/data/exceptions.json'), dead: read('nba/data/dead.json'), darko: opt('nba/data/darko.json'), taxhist: opt('nba/data/taxhist.json'), ratings: opt('nba/data/ratings.json'), lineups: opt('nba/data/lineups.json'), frozen: opt('nba/data/frozen.json'), moves: opt('nba/data/moves.json'), trades: opt('nba/data/trades.json'), board2028: opt('draft/nba2028.json'), ringer: opt('nba/data/ringer100.json'), valueModel: opt('nba/data/value_model.json') };
+  tpes: read('nba/data/tpes.json'), exceptions: read('nba/data/exceptions.json'), dead: read('nba/data/dead.json'), darko: opt('nba/data/darko.json'), taxhist: opt('nba/data/taxhist.json'), ratings: opt('nba/data/ratings.json'), lineups: opt('nba/data/lineups.json'), frozen: opt('nba/data/frozen.json'), moves: opt('nba/data/moves.json'), trades: opt('nba/data/trades.json'), board2028: opt('draft/nba2028.json'), ringer: opt('nba/data/ringer100.json'), valueModel: opt('nba/data/value_model.json'), deals: opt('nba/data/deals.json') };
 const H = Hub.build(inputs, { sims: 300, futureSims: 100 });
 
 test('shared library: name matching runs initials together', () => {
@@ -735,4 +735,23 @@ test('real trades, graded: every deal in nba/data/deals.json has a letter, the p
   assert.ok(g.DEN.keys.includes('Under the 2nd apron'));
   assert.ok(Math.abs(g.DEN.years[0].taxBefore - 75.3e6) < 2e6 && Math.abs(g.DEN.years[0].taxAfter - 29e6) < 6e6);
   assert.ok(g.LAC.keys.includes('Into the tax'));
+});
+
+test('picks traded in graded deals move even before the ledger source catches up', () => {
+  // Dec. 2026: Brooklyn sent New Orleans its 2028 second and its share of Houston's 2029 three-pick tangle;
+  // Denver sent the Clippers Cleveland's 2031 first
+  assert.equal(H.pickById('2028-2-BRK').owner, 'NOP');
+  assert.equal(H.pickById('2031-1-CLE').owner, 'LAC');
+  const g = ['HOU', 'DAL', 'PHO'].map(c => H.pickById('2029-1-' + c).owner);
+  assert.ok(g.includes('NOP') && !g.includes('BRK'), 'the Nets share of the 2029 Houston tangle is the Pelicans now: ' + g);
+  assert.ok(/Pelicans/.test(H.pickById('2029-1-HOU').note || ''), 'and the note says so');
+});
+
+test('a traded player keeps his contract while the contract feed still lists his old team', () => {
+  // Dec. 17, 2026: the feed still had Gordon under Denver and Hachimura under the Clippers the day after their trade
+  for (const id of ['aaron-gordon', 'rui-hachimura', 'zeke-nnaji']) {
+    const p = H.W.P[id];
+    assert.ok(p && !p.two, id + ' is on a standard contract, not a two-way');
+    assert.ok(H.salary(p, 0) > 5e6, id + ' keeps his salary');
+  }
 });
