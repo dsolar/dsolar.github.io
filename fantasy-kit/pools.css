@@ -1776,3 +1776,45 @@ tr.wp-out td{color:var(--muted)}
   .pl-kfloat{display:flex;align-items:center;justify-content:space-between;gap:10px;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;padding:8px 8px 8px 14px;border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px}
   .pl-kwrap + .pl-ksb, .pl-kwrap ~ .card:last-of-type{margin-bottom:70px}
 }
+
+/* Pools home, Dec 2026 pass: status as a line above the title so titles keep the full width, every tile the same
+   height with its buttons on one line at the bottom, four tiles across on a wide screen, Up next's button on the right */
+.pl-door-games>li,.pl-door.wide .pl-door-games>li{align-items:start;transition:border-color .15s,box-shadow .15s}
+.pl-door-games>li:hover{border-color:color-mix(in srgb,var(--sp) 45%,var(--line));box-shadow:0 6px 18px -12px rgba(16,24,40,.35)}
+.pl-dg-t{display:flex;flex-direction:column;min-height:100%}
+.pl-dg-st{display:inline-flex;align-items:center;gap:6px;margin:0 0 3px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pl-dg-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.45}
+.pl-dg-st.on{color:#0B7A47}
+.pl-dg-st.on::before{opacity:1;background:#10A36B;box-shadow:0 0 0 3px rgba(16,163,107,.18)}
+.pl-dg-h b{font-size:16px}
+.pl-dg-t p{margin-top:4px}
+.pl-dg-act{margin-top:auto;padding-top:12px;gap:8px 12px}
+.pl-dg-more{display:inline-flex;align-items:center;gap:12px}
+.pl-dg-lk{font-size:13px;font-weight:750;color:var(--muted);text-decoration:none;white-space:nowrap}
+.pl-dg-lk:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.pl-dg-lk+.pl-dg-lk::before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.5;margin:0 12px 3px -6px;vertical-align:middle}
+.pl-door-games,.pl-door.wide .pl-door-games{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.pl-door-dates{margin-top:auto}
+[data-theme=dark] .pl-dg-st.on{color:#5FD69C}
+[data-theme=dark] .pl-door-games>li:hover{box-shadow:none}
+/* Up next: copy on the left, the button on the right; stacked on a phone */
+.pl-next{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px 18px;padding:18px 20px;margin-bottom:22px}
+.pl-next p{margin-bottom:0}
+.pl-next .pl-act{grid-column:3;grid-row:1;justify-content:flex-end;padding-top:0}
+.pl-next .pl-act .btn{white-space:nowrap}
+.pl-next .pl-how{order:2}
+.pl-next .pl-how[open]{position:relative}
+.pl-next:has(.pl-how[open]){grid-template-columns:auto minmax(0,1fr)}
+.pl-next:has(.pl-how[open]) .pl-act{grid-column:2;grid-row:2;justify-content:flex-start}
+@media (max-width:760px){
+  .pl-next{grid-template-columns:auto minmax(0,1fr);align-items:start;padding:16px}
+  .pl-next h2{font-size:19px}
+  .pl-next .pl-act{grid-column:1/-1;grid-row:auto;justify-content:flex-start}
+}
+/* the sport bar scrolls sideways on a phone: fade its right edge so the rest reads as more */
+@media (max-width:700px){
+  .pl-sbar{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  .pl-door-games>li{padding:12px 12px 13px}
+  .pl-dg-act{padding-top:10px}
+}
+.pl-next+.pl-sports{margin-top:0}

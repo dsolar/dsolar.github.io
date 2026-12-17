@@ -293,8 +293,8 @@
     const gm = u && GAMES.find((g) => g.key === u.key);
     if (!gm) return "";
     const act = gm.href ? `<a class="btn go" href="${gm.href}">${esc(gm.cta)}</a>` : `<button type="button" class="btn go" data-make="${gm.key}">Make a pool</button>`;
-    return `<section class="pl-next" style="--sc:${SPORT_C[gm.sport]}" aria-label="Up next"><span class="pl-gc-ic">${ICON[gm.key]}</span><div class="pl-next-t"><small>Up next, ${esc(gm.sport)}</small><h2>${esc(u.title)}</h2><p>${esc(u.text)}</p>
-      <div class="pl-act">${act}<details class="pl-how"><summary>How it works</summary>${rulesHtml(gm.key)}</details></div></div></section>`;
+    return `<section class="pl-next" style="--sc:${SPORT_C[gm.sport]}" aria-label="Up next"><span class="pl-gc-ic">${ICON[gm.key]}</span><div class="pl-next-t"><small>Up next &middot; ${esc(gm.sport)}</small><h2>${esc(u.title)}</h2><p>${esc(u.text)}</p></div>
+      <div class="pl-act">${act}<details class="pl-how"><summary>How it works</summary>${rulesHtml(gm.key)}</details></div></section>`;
   }
 
   // where you stand in each of your pools: every board, scored the same way its own page does. Kept a minute, since
@@ -429,12 +429,13 @@
     const soon = later.filter((g) => day0(g.open) - now < 75 * 864e5), far = later.filter((g) => day0(g.open) - now >= 75 * 864e5);
     // one panel per sport: what's on now first, then by what opens soonest
     const art = window.FK.art;
-    const stateOf = (gm) => gm.isLive ? "Live now" : gm.soon || `Opens ${shortDate(gm.open)}`;
+    // one plain status on the home cards: live, or the date it opens (practice gets its own link on the card)
+    const stateOf = (gm) => gm.isLive ? "Live now" : `Opens ${shortDate(gm.open)}`;
     const sports = SPORTS_P.map((sp) => {
       const gs = GAMES.filter((g) => g.sport === sp.sport).sort((a, c) => (c.isLive - a.isLive) || (day0(a.open) - day0(c.open)));
       const on = gs.some((g) => g.isLive), nextG = gs.filter((g) => !g.isLive).sort((a, c) => day0(a.open) - day0(c.open))[0];
       const nOn = gs.filter((g) => g.isLive).length;
-      return Object.assign({}, sp, { gs, on, at: on ? 0 : nextG ? day0(nextG.open) : Infinity, status: on ? `${nOn} ${nOn === 1 ? "game" : "games"} open` : nextG ? nextG.soon || `Opens ${shortDate(nextG.open)}` : "" });
+      return Object.assign({}, sp, { gs, on, at: on ? 0 : nextG ? day0(nextG.open) : Infinity, status: on ? `${nOn} ${nOn === 1 ? "game" : "games"} open` : nextG ? `Opens ${shortDate(nextG.open)}` : "" });
     }).filter((sp) => sp.gs.length).sort((a, c) => a.at - c.at);
     const pick0 = (location.hash || "").slice(1);
     if (st.sport == null) st.sport = sports.some((sp) => sp.k === pick0) ? pick0 : "";
@@ -442,8 +443,12 @@
     const gameRow = (gm) => {
       const cls = gm.isLive ? "btn go sm" : "btn sm";
       const act = gm.href ? `<a class="${cls}" href="${gm.href}">${esc(gm.cta)}</a>` : `<button type="button" class="${cls}" data-make="${gm.key}">Make a pool</button>`;
-      return `<li class="${gm.isLive ? "on" : ""}"><span class="pl-dg-ic">${ICON[gm.key]}</span><div class="pl-dg-t"><div class="pl-dg-h"><b>${gm.href ? `<a href="${gm.href}">${esc(gm.name)}</a>` : SLUG[gm.key] ? `<a href="${gameUrl(gm.key)}">${esc(gm.name)}</a>` : esc(gm.name)}</b><span class="pl-dg-st${gm.isLive ? " on" : ""}">${esc(stateOf(gm))}</span></div><p>${esc(gm.tag)}</p>
-        <div class="pl-dg-act">${act}${gm.href ? "" : `<details class="pl-how"><summary>How it works</summary>${rulesHtml(gm.key)}</details>`}</div></div></li>`;
+      // the rules live on the game's own page (a disclosure here stretched the whole row of tiles); before a game
+      // opens, a practice run against bots is one tap away
+      const more = (!gm.isLive && PRACTICE.has(gm.key) ? `<a class="pl-dg-lk" href="${gameUrl(gm.key)}?practice=1">Practice</a>` : "")
+        + (SLUG[gm.key] && !gm.href ? `<a class="pl-dg-lk" href="${gameUrl(gm.key)}">Rules</a>` : "");
+      return `<li class="${gm.isLive ? "on" : ""}"><span class="pl-dg-ic">${ICON[gm.key]}</span><div class="pl-dg-t"><span class="pl-dg-st${gm.isLive ? " on" : ""}">${esc(stateOf(gm))}</span><div class="pl-dg-h"><b>${gm.href ? `<a href="${gm.href}">${esc(gm.name)}</a>` : SLUG[gm.key] ? `<a href="${gameUrl(gm.key)}">${esc(gm.name)}</a>` : esc(gm.name)}</b></div><p>${esc(gm.tag)}</p>
+        <div class="pl-dg-act">${act}${more ? `<span class="pl-dg-more">${more}</span>` : ""}</div></div></li>`;
     };
     // on wide screens a sport with four or more games runs the full width with its games side by side, and so does a
     // panel left alone at the end of the grid
