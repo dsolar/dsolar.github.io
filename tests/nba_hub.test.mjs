@@ -713,7 +713,7 @@ test('trade finder, start from a team: each goal searches its own way, and win n
   assert.deepEqual(H.findDeals({ team: under, mode: 'goal', goal: 'tax' }), [], 'already under: nothing to do');
 });
 
-test('real trades, graded: every deal in nba/data/deals.json has a letter, the pieces and a read for each team', () => {
+test('real trades, graded: every deal in nba/data/deals.json has a letter, the pieces, the seasons and a read for each team', () => {
   const book = JSON.parse(readFileSync(new URL('../nba/data/deals.json', import.meta.url), 'utf8'));
   assert.ok(book.deals.length >= 4);
   for (const d of book.deals) {
@@ -721,13 +721,16 @@ test('real trades, graded: every deal in nba/data/deals.json has a letter, the p
     for (const c of d.teams) {
       const t = d.graded.teams[c];
       assert.match(t.letter, /^[A-DF][+-]?$/, `${d.id} ${c} letter`);
-      assert.ok(t.gets.length && t.why.length + t.cost.length > 0, `${d.id} ${c} pieces and reasons`);
-      assert.ok(d.read && d.read[c], `${d.id} ${c} read`);
-      for (const line of [...t.why, ...t.cost, d.read[c]]) assert.ok(!/undefined|NaN|\u2014/.test(line), `${d.id} ${c}: ${line}`);
+      assert.ok(t.pieces.some((x) => x.dir === 'in') && t.pieces.some((x) => x.dir === 'out'), `${d.id} ${c} pieces both ways`);
+      assert.ok(t.years.length && t.years[0].season === '2026-27', `${d.id} ${c} seasons`);
+      assert.ok(t.rotation.after.length >= 7, `${d.id} ${c} rotation`);
+      assert.ok(d.read && d.read[c] && !/undefined|NaN|\u2014/.test(d.read[c]), `${d.id} ${c} read`);
     }
   }
-  // tonight's Gordon deal: Denver gets under the first apron, the Clippers go into the tax
+  // tonight's Gordon deal: Denver drops under the second apron and its tax bill near ESPN's $75.3M to $29M, the
+  // Clippers go into the tax
   const g = book.deals.find((d) => d.id === 'den-lac-2026-12-16').graded.teams;
-  assert.ok(g.DEN.why.some((x) => /first apron/.test(x)));
-  assert.ok(g.LAC.cost.some((x) => /luxury tax/.test(x)));
+  assert.ok(g.DEN.keys.includes('Under the 2nd apron'));
+  assert.ok(Math.abs(g.DEN.years[0].taxBefore - 75.3e6) < 2e6 && Math.abs(g.DEN.years[0].taxAfter - 29e6) < 6e6);
+  assert.ok(g.LAC.keys.includes('Into the tax'));
 });

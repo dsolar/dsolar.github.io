@@ -1766,6 +1766,15 @@
     };
     // The trade card's grade for one team: the deal's value by its own situation, the wins it adds (worth more to a
     // contender), and the luxury tax it saves or adds
+    // A team's expected rotation before and after a trade: the same depth-chart logic the wins use (tradeSummary),
+    // minutes a game for everyone playing 8 or more
+    H.tradeRotation = (tr, c) => {
+      const moved = {};
+      for (const m of tr.moves) if (m.kind === "p") moved[m.id] = m.to;
+      const ent = mv => Object.values(W.P).filter(p => !p.two && H.salary(p, 0) > 0 && !injured[p.id] && (mv[p.id] || p.t) === c).map(p => ({ p, r: H.rating(p, 0), sal: H.salary(p, 0) }));
+      const top = lu => Object.entries(lu.mins || {}).filter(([, m]) => m >= 8).sort((a, b) => b[1] - a[1]).map(([id, m]) => ({ id, n: W.P[id] ? W.P[id].n : id, min: Math.round(m) }));
+      return { before: top(strengthNow(ent({}), c).lu), after: top(strengthNow(ent(moved), c).lu) };
+    };
     H.tradeGrade = (c, tr, sum) => {
       const ctx = H.teamCtx(c);
       let value = 0, ag = 0;

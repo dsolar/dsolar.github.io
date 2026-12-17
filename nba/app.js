@@ -104,12 +104,25 @@
   }
   new MutationObserver(function () { scrollA11y(view); }).observe(view, { childList: true, subtree: true });
   var subtabs = $("#subtabs");
-  var GROUP = { tonight: "tonight", game: "tonight", lines: "lines", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", deals: "trades", value: "players", fa: "fa", draft: "draft", picks: "draft" };
+  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", deals: "trades", value: "trades", fa: "trades", draft: "draft", picks: "draft" };
+  // Six sections (Dec. 2026: Lines went under Tonight, Free Agents and Contracts under Trades, Rankings became a view
+  // of Ratings and Traded picks a view of the lottery page). A page with a twin view shows a switch under its title
   var SUBS = {
-    players: [["ratings", "Ratings"], ["rank", "Rankings"], ["track", "Tracking"], ["value", "Contracts"], ["lineups", "Lineups"]],
-    trades: [["trade", "Trade Builder", "", "Builder"], ["deals", "Real trades, graded", "", "Graded"]],
-    draft: [["draft", "Lottery odds", "", "Lottery"], ["picks", "Traded picks", "", "Picks"], ["", "Big Board", "../draft/#nba"], ["", "Mock draft", "../draft/#nba/mock", "Mock"], ["", "More", "../draft/#nba/challenge"]]
+    tonight: [["tonight", "Tonight"], ["lines", "Line maker"]],
+    players: [["ratings", "Ratings"], ["track", "Tracking"], ["lineups", "Lineups"]],
+    trades: [["trade", "Trade Builder", "", "Builder"], ["deals", "Real trades, graded", "", "Graded"], ["value", "Contracts"], ["fa", "Free agents", "", "FA"]],
+    draft: [["draft", "Lottery & picks", "", "Picks"], ["", "Big Board", "../draft/#nba"], ["", "Mock draft", "../draft/#nba/mock", "Mock"]]
   };
+  var SUBALIAS = { rank: "ratings", picks: "draft", game: "tonight" };
+  var VIEWS = { ratings: [["ratings", "Skill ratings"], ["rank", "Value vs. the Ringer"]], draft: [["draft", "Lottery odds"], ["picks", "Who owns each pick"]] };
+  VIEWS.rank = VIEWS.ratings; VIEWS.picks = VIEWS.draft;
+  // the switch goes under the page's title each time the page draws (some draw twice, once their data lands)
+  new MutationObserver(function () {
+    var v = VIEWS[state.route]; if (!v || view.querySelector(".vswitch")) return;
+    var h = view.querySelector("h2.sec"); if (!h) return;
+    h.insertAdjacentHTML("afterend", '<nav class="seg vswitch" aria-label="View">' + v.map(function (x) { return '<a href="' + href(x[0], {}) + '"' + (x[0] === state.route ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</nav>");
+  }).observe(view, { childList: true, subtree: true });
+
   // the teams you follow (assets/follow.js), above the main pages; redrawn when you follow or unfollow
   function yoursSlot() {
     var el = document.getElementById("ds-yours-slot");
@@ -131,8 +144,9 @@
     var subs = SUBS[group];
     subtabs.hidden = !subs;
     if (subs) {
-      if (subs.some(function (x) { return x[0] === state.route; })) save("sub." + group, state.route);
-      subtabs.innerHTML = subs.map(function (x) { var l = x[3] ? '<span class="fl">' + x[1] + '</span><span class="sl">' + x[3] + "</span>" : x[1]; return x[2] ? '<a href="' + x[2] + '">' + l + "</a>" : '<a href="' + href(x[0], {}) + '"' + (x[0] === state.route ? ' aria-current="page"' : "") + ">" + l + "</a>"; }).join("");
+      var cur = SUBALIAS[state.route] || state.route;
+      if (subs.some(function (x) { return x[0] === cur; })) save("sub." + group, cur);
+      subtabs.innerHTML = subs.map(function (x) { var l = x[3] ? '<span class="fl">' + x[1] + '</span><span class="sl">' + x[3] + "</span>" : x[1]; return x[2] ? '<a href="' + x[2] + '">' + l + "</a>" : '<a href="' + href(x[0], {}) + '"' + (x[0] === cur ? ' aria-current="page"' : "") + ">" + l + "</a>"; }).join("");
     }
     var withYears = state.route === "standings" || state.route === "team" || state.route === "contracts";
     yearbar.hidden = !withYears;
@@ -170,18 +184,53 @@
       html += '<div class="dl-sides n' + d.teams.length + '">';
       d.teams.forEach(function (c) {
         var t = d.graded.teams[c]; if (!t) return;
-        var tm = team(c);
-        html += '<section class="dl-side" style="--tc:' + esc(tm.color) + '"><div class="dl-top"><span class="grade ' + gl(t.letter) + '">' + esc(t.letter) + "</span>" + '<a class="dl-tn" href="' + href("team/" + c, {}) + '">' + logo(c, 28) + "<b>" + esc(tm.name) + "</b></a></div>";
-        html += '<p class="dl-gets"><small>Gets</small> ' + t.gets.map(esc).join(", ") + "</p>";
-        if (d.read && d.read[c]) html += '<p class="dl-read">' + esc(d.read[c]) + "</p>";
-        if (t.why.length) html += '<h4>What they get out of it</h4><ul class="dl-pro">' + t.why.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
-        if (t.cost.length) html += '<h4>What it costs them</h4><ul class="dl-con">' + t.cost.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
-        html += '<dl class="dl-nums"><div><dt>Players and picks</dt><dd>' + sgn(t.value, "$") + "</dd></div><div><dt>Wins this season</dt><dd>" + sgn(t.dw) + "</dd></div><div><dt>Tax</dt><dd>" + sgn(t.tax, "$") + "</dd></div>" + (t.line ? "<div><dt>Cap lines</dt><dd>" + sgn(t.line, "$") + "</dd></div>" : "") + "</dl>";
-        html += '<p class="dl-pay">' + esc(t.before === t.after ? "Still " + t.before : "Was " + t.before + ", now " + t.after) + ".</p></section>";
+        var tm = team(c), y0 = (t.years || [])[0] || {};
+        // two kinds of numbers, kept apart: money on the books (salary, payroll, tax) in plain figures, and value (what
+        // a piece is worth to the team over what it costs, the grade's currency) in colored chips
+        var M$ = function (x) { return x == null ? "" : "$" + (Math.abs(x) / 1e6).toFixed(1).replace(/\.0$/, "") + "M"; };
+        var vb = function (x) { var r = Math.round(x * 10) / 10; return '<span class="vb ' + (r > 0 ? "pos" : r < 0 ? "neg" : "") + '">' + (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1) + "</span>"; };
+        var cap = function (x) { return x.replace(/^over the /, "Over ").replace(/^under the /, "Under ").replace("second apron", "2nd apron").replace("first apron", "1st apron"); };
+        var who = function (id, nm) { return id && H.W.P[id] ? '<span class="pl" data-p="' + esc(id) + '"><span class="nm">' + esc(nm) + "</span></span>" : esc(nm); };
+        var wins = (t.dw > 0 ? "+" : t.dw < 0 ? "−" : "±") + Math.abs(t.dw).toFixed(1) + " wins";
+        html += '<section class="dl-side" style="--tc:' + esc(tm.color) + '"><div class="dl-top"><span class="grade ' + gl(t.letter) + '">' + esc(t.letter) + "</span>" +
+          '<a class="dl-tn" href="' + href("team/" + c, {}) + '">' + logo(c, 28) + "<b>" + esc(tm.name) + '</b></a><span class="dl-w' + (t.dw > 0 ? " up" : t.dw < 0 ? " dn" : "") + '">(' + wins + ")</span></div>";
+        // this season, on the books
+        html += '<h4 class="dl-k">This season</h4><dl class="dl-stats">' +
+          "<div><dt>Payroll</dt><dd>" + M$(y0.payBefore) + " → " + M$(y0.payAfter) + "</dd></div>" +
+          "<div><dt>Tax bill</dt><dd>" + (y0.taxBefore || y0.taxAfter ? M$(y0.taxBefore) + " → " + M$(y0.taxAfter) : "None") + "</dd></div>" +
+          "<div><dt>Cap line</dt><dd>" + esc(t.before === t.after ? cap(t.before) : cap(t.before) + " → " + cap(t.after)) + "</dd></div>" +
+          "<div><dt>Tax " + (y0.taxAfter > y0.taxBefore ? "added" : "saved") + "</dt><dd>" + (y0.taxAfter === y0.taxBefore ? "None" : M$(Math.abs(y0.taxBefore - y0.taxAfter))) + "</dd></div></dl>";
+        // the pieces: salary (money) and value (chips)
+        var row = function (x) {
+          var v = x.dir === "in" ? x.surplus : -x.surplus;
+          return '<tr><td class="nm">' + who(x.id, x.name) + (x.thru ? "<small>" + esc(x.thru) + "</small>" : "") + '</td><td class="n">' + (x.sal != null ? M$(x.sal) : '<span class="faint">pick</span>') + '</td><td class="n">' + vb(v) + "</td></tr>";
+        };
+        var grp = function (dir, lbl) { var xs = t.pieces.filter(function (x) { return x.dir === dir; }); return xs.length ? '<tr class="grp"><th colspan="3">' + lbl + "</th></tr>" + xs.map(row).join("") : ""; };
+        html += '<h4 class="dl-k">The pieces</h4><table class="dl-tab"><thead><tr><th></th><th class="n">Salary</th><th class="n" title="What the piece is worth to this team over what it costs, in $M; for a piece sent away, what the team gives up (negative) or sheds (positive)">Value</th></tr></thead><tbody>' + grp("in", "Gets") + grp("out", "Sends") + "</tbody></table>";
+        // payroll by season: how much it clears, and the tax bill
+        if (t.years && t.years.length) html += '<h4 class="dl-k">Payroll by season</h4><table class="dl-tab dl-yrs"><thead><tr><th></th><th class="n">Payroll</th><th class="n">Tax bill</th></tr></thead><tbody>' + t.years.map(function (y) {
+          var cl = y.clears, tx = y.taxBefore === y.taxAfter ? (y.taxBefore ? M$(y.taxBefore) : '<span class="faint">none</span>') : M$(y.taxBefore) + " → " + M$(y.taxAfter);
+          return "<tr><td>" + esc(y.season) + '</td><td class="n">' + (cl > 0 ? "Clears " + M$(cl) : cl < 0 ? "Adds " + M$(-cl) : "—") + '</td><td class="n">' + tx + "</td></tr>";
+        }).join("") + "</tbody></table>";
+        // the grade, in value
+        html += '<h4 class="dl-k">The grade, in value ($M)</h4><table class="dl-tab dl-gr"><tbody>' + [["Players and picks", t.value], [t.dw && !t.wins ? "Wins this season (not counted: out of the race)" : "Wins this season", t.wins], ["Tax (the grade counts part of it)", t.tax], ["Cap lines", t.line]].map(function (x) { return "<tr><td>" + x[0] + '</td><td class="n">' + vb(x[1] || 0) + "</td></tr>"; }).join("") +
+          '<tr class="tot"><td>Total</td><td class="n">' + vb(t.total) + "</td></tr></tbody></table>";
+        // the expected rotation after the deal, new faces marked, and who leaves it
+        if (t.rotation && t.rotation.after.length) {
+          var was = {}; t.rotation.before.forEach(function (r) { was[r.id] = r.min; });
+          var inn = {}, outN = {}; t.pieces.forEach(function (x) { if (x.id) (x.dir === "in" ? inn : outN)[x.id] = 1; });
+          var gone = t.rotation.before.filter(function (r) { return outN[r.id]; });
+          html += '<details class="dl-rot"><summary>Expected rotation after the trade (minutes a game)</summary><ol>' + t.rotation.after.map(function (r) {
+            var nw = !!inn[r.id], d0 = nw || was[r.id] == null ? null : r.min - was[r.id];
+            return "<li" + (nw ? ' class="new"' : "") + "><span>" + who(r.id, r.n) + (nw ? " <em>new</em>" : "") + "</span><b>" + r.min + "</b>" + (d0 ? '<small class="' + (d0 > 0 ? "pos" : "neg") + '">' + (d0 > 0 ? "+" : "−") + Math.abs(d0) + "</small>" : "<small></small>") + "</li>";
+          }).join("") + "</ol>" + (gone.length ? '<p class="dl-gone">Leaving: ' + gone.map(function (r) { return who(r.id, r.n) + " (" + r.min + ")"; }).join(", ") + "</p>" : "") + "</details>";
+        }
+        if (d.read && d.read[c]) html += '<p class="dl-read"><b>The read.</b> ' + esc(d.read[c]) + "</p>";
+        html += "</section>";
       });
       html += "</div>" + (d.note ? '<p class="dl-note">' + esc(d.note) + "</p>" : "") + "</article>";
     });
-    html += '<p class="note">How a grade works: the same reading as the Trade Builder. The value of every player and pick to the team getting it (a contender weighs this season more, a rebuilding team the future), plus this season\'s wins in dollars for a team in the race, plus the luxury tax a deal adds or saves and the cap lines it crosses. Each trade is graded with the rosters and pick ownership rewound to the day it happened.</p></div>';
+    html += '<p class="note">How a grade works: the same reading as the Trade Builder, counted in value: what a player or pick is worth to the team over what it costs (a contender weighs this season more, a rebuilding team the future); add this season\'s wins in dollars for a team in the race, the luxury tax a deal adds or saves and the cap lines it crosses. Rotation minutes are a game, from the hub\'s depth chart; salary by season counts options the way the hub projects them. Each trade is graded with the rosters and pick ownership rewound to the day it happened.</p></div>';
     view.innerHTML = html;
   }
 

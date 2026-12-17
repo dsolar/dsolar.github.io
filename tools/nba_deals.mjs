@@ -37,6 +37,9 @@ const inputsFor = (deal) => {
     exceptions: read("nba/data/exceptions.json"), dead: read("nba/data/dead.json"), darko: opt("nba/data/darko.json"), taxhist: opt("nba/data/taxhist.json"),
     ratings: opt("nba/data/ratings.json"), lineups: opt("nba/data/lineups.json"), frozen: opt("nba/data/frozen.json"), moves: opt("nba/data/moves.json"),
     trades: opt("nba/data/trades.json"), board2028: opt("draft/nba2028.json"), ringer: opt("nba/data/ringer100.json"), valueModel: opt("nba/data/value_model.json") };
+  // salary the hub's feeds don't carry (bonuses that count toward the aprons, say), set per deal to match the reported
+  // cap sheet: a row of this season's dead money, so payroll, tax and the cap lines all see it
+  for (const [c, amt] of Object.entries(deal.payAdj || {})) { inputs.dead.teams[c] = (inputs.dead.teams[c] || []).concat([{ n: "Not in the hub's feeds", sal: [amt] }]); }
   // rewind the players: back on the team that sent them, and no roster move from the trade day on
   const ids = new Set(deal.moves.filter((m) => m.kind === "p").map((m) => m.id));
   for (const p of inputs.data.players) { const m = deal.moves.find((x) => x.kind === "p" && x.id === p.id); if (m) p.t = m.from; }
@@ -68,44 +71,45 @@ for (const deal of todo) {
   // a pick by whose it was: the pick's own name says so only when the team holding it isn't the original owner
   const name = (m) => { if (m.kind === "p") return H.W.P[m.id].n; if (m.kind === "c") return `${money(m.amt)} cash`; if (m.kind !== "k") return m.label || m.id;
     const pk = H.pickById(m.id), nm = H.pickName(pk); return /\(/.test(nm) ? nm : nm.replace(/^(\d{4} \w+)/, `$1 (${nick(pk.from)})`); };
+  // how long a contract runs: its last season, and an option on that season if there is one
+  const thruOf = (p) => {
+    const sal = p.c.sal || [], n = sal.findIndex((x) => !(x > 0)), last = (n < 0 ? sal.length : n) - 1, o = (p.c.opt || {})[String(last)];
+    const lbl = (j) => `${2026 + j}-${String(27 + j).padStart(2, "0")}`;
+    return last <= 0 ? "expiring" : `through ${lbl(last)}${o === "TO" ? " (team option)" : o === "PO" ? " (player option)" : ""}`;
+  };
   const teams = {};
   for (const c of deal.teams) {
     const g = H.tradeGrade(c, tr, sum), s = sum[c], ctx = H.teamCtx(c), tn = "the " + ((H.W.T[c] && H.W.T[c].name) || c).split(" ").pop();
-    const inn = tr.moves.filter((m) => m.to === c), out = tr.moves.filter((m) => m.from === c);
     const val = (m) => (m.to === c ? 1 : -1) * H.dealValue(c, m);
+    const rep = H.tools(c, 0).rep, adj = (deal.payAdj && deal.payAdj[c]) || 0;
     const pay0 = H.payroll(c, 0), pay1 = pay0 + (s.dPay ? s.dPay[0] : 0);
     const status = (p) => p > CBA.a2(0) ? "over the second apron" : p > CBA.a1(0) ? "over the first apron" : p > CBA.tax(0) ? "over the tax" : "under the tax";
-    const gets = [], costs = [];
-    // the cap lines first: they're usually why a deal like this happens
-    for (const l of g.lines) {
-      if (l.k === "undertax") gets.push(`Gets under the luxury tax, so it collects a share of the tax payout (about ${money(l.share)}) instead of paying in.`);
-      if (l.k === "intotax") costs.push(`Goes into the luxury tax and gives up its share of the tax payout (about ${money(l.share)}).`);
-      if (l.k === "undera1") gets.push("Gets under the first apron, which brings back tools the apron takes away: taking back more salary than it sends in trades, and the full mid-level.");
-      if (l.k === "undera2") gets.push("Gets under the second apron, so it can combine salaries in trades again and its future first isn't frozen.");
-      if (l.k === "overa1") costs.push("Goes over the first apron, which limits how much salary it can take back in trades for the rest of the season.");
-      if (l.k === "overa2") costs.push("Goes over the second apron: no more combining salaries in trades, and a future first can be frozen.");
+    // every piece, both ways: salary this season and surplus (what it's worth to this team over what it costs)
+    const pieces = tr.moves.filter((m) => m.to === c || m.from === c).map((m) => {
+      const p = m.kind === "p" ? H.W.P[m.id] : null, yrs = p ? (p.c.sal || []).findIndex((x) => !(x > 0)) : 0;
+      return { dir: m.to === c ? "in" : "out", kind: m.kind, id: m.kind === "p" ? m.id : undefined, name: name(m), sal: p ? Math.round(H.salary(p, 0)) : m.kind === "c" ? m.amt : null,
+        thru: p ? thruOf(p) : null,
+        surplus: m.kind === "c" ? M(m.amt) : M(H.dealValue(c, m)) };
+    });
+    // season by season: the salary the deal clears (positive) or adds, and the tax bill before and after
+    const years = [];
+    for (let j = 0; j < 5; j++) {
+      const d = s.dPay ? s.dPay[j] || 0 : 0, pb = H.payroll(c, j);
+      if (!d && j > 0) continue;
+      years.push({ season: `${2026 + j}-${String(27 + j).padStart(2, "0")}`, clears: Math.round(-d), payBefore: Math.round(pb), payAfter: Math.round(pb + d),
+        taxBefore: Math.round(CBA.taxBill(pb, j, rep)), taxAfter: Math.round(CBA.taxBill(pb + d, j, rep)) });
     }
-    const dTax0 = (s.taxBefore || 0) - (s.taxAfter || 0);
-    if (dTax0 > 5e5) gets.push(`Cuts this season's tax bill by about ${money(dTax0)}${s.taxAfter > 0 ? ` (to ${money(s.taxAfter)})` : ""}.`);
-    else if (dTax0 < -5e5) costs.push(`Adds about ${money(-dTax0)} to this season's tax bill.`);
-    if (g.dw >= 0.3) gets.push(`Adds about ${g.dw.toFixed(1)} wins this season${ctx.tier === "contend" ? ", which matters for a team playing for a title" : ""}.`);
-    else if (g.dw <= -0.3) costs.push(`Costs about ${(-g.dw).toFixed(1)} wins this season${ctx.tier === "rebuild" ? ", which matters less for a team that isn't in the race" : ""}.`);
-    // the pieces themselves, biggest first
-    const pieces = tr.moves.filter((m) => m.to === c || m.from === c).map((m) => ({ m, v: val(m) })).filter((x) => Math.abs(x.v) >= 1.5e6).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
-    for (const m of tr.moves) if (m.kind === "c" && (m.to === c || m.from === c)) (m.to === c ? gets : costs).push(m.to === c ? `Gets ${money(m.amt)} in cash.` : `Sends ${money(m.amt)} in cash.`);
-    for (const { m, v } of pieces.filter((x) => x.m.kind !== "c").slice(0, 4)) {
-      const nm = name(m), pk = m.kind === "k" ? H.pickById(m.id) : null, p = m.kind === "p" ? H.W.P[m.id] : null;
-      const yrs = p ? (p.c.sal || []).findIndex((x) => !(x > 0)) : 0;
-      const thru = (j) => `${2026 + j}-${String(27 + j).padStart(2, "0")}`;
-      const what = p ? `${nm} (${money(H.salary(p, 0))} this season, ${yrs !== 1 ? `signed through ${thru((yrs < 0 ? 5 : yrs) - 1)}` : "expiring"})` : nm;
-      if (m.to === c && v > 0) gets.push(pk ? `${what}: a ${ord(pk.r)}-round pick worth about ${money(v)} to ${tn}.` : `${what}: about ${money(v)} more on-court value than his salary, for ${tn}.`);
-      if (m.to === c && v < 0) costs.push(`Takes on ${what}: about ${money(-v)} more salary than his play is worth to ${tn}.`);
-      if (m.from === c && v < 0) costs.push(pk ? `Gives up ${what}, worth about ${money(-v)} to ${tn}.` : `Gives up ${what}, about ${money(-v)} more on-court value than his salary.`);
-      if (m.from === c && v > 0) gets.push(`Moves ${what}, about ${money(v)} more salary than his play is worth to ${tn}.`);
-    }
-    teams[c] = { letter: H.gradeLetter(g.total, g.gross), total: M(g.total), value: M(g.value), wins: M(g.wins), dw: +g.dw.toFixed(2), tax: M(g.tax), line: M(g.line),
-      tier: ctx.tier, payBefore: Math.round(pay0), payAfter: Math.round(pay1), before: status(pay0), after: status(pay1),
-      gets: inn.map(name), sends: out.map(name), why: gets, cost: costs, legal: chk.teams[c] ? chk.teams[c].ok : true };
+    // a few short points: the cap lines, this season's tax, wins, picks out
+    const keys = [];
+    const LBL = { undertax: "Under the tax", intotax: "Into the tax", undera1: "Under the 1st apron", overa1: "Over the 1st apron", undera2: "Under the 2nd apron", overa2: "Over the 2nd apron" };
+    for (const l of g.lines) if (LBL[l.k]) keys.push(LBL[l.k]);
+    const t0 = years[0] ? years[0].taxBefore - years[0].taxAfter : 0;
+    if (Math.abs(t0) >= 5e5) keys.push(`${t0 > 0 ? "Saves" : "Adds"} ${money(Math.abs(t0))} tax this season`);
+    const firstsOut = tr.moves.filter((m) => m.kind === "k" && m.from === c && H.pickById(m.id).r === 1).length, firstsIn = tr.moves.filter((m) => m.kind === "k" && m.to === c && H.pickById(m.id).r === 1).length;
+    if (firstsIn) keys.push(`Gets ${firstsIn === 1 ? "a first" : firstsIn + " firsts"}`);
+    if (firstsOut) keys.push(`Gives up ${firstsOut === 1 ? "a first" : firstsOut + " firsts"}`);
+    teams[c] = { letter: H.gradeLetter(g.total, g.gross), total: M(g.total), value: M(g.value), wins: M(g.wins), dw: +g.dw.toFixed(1), tax: M(g.tax), line: M(g.line),
+      tier: ctx.tier, before: status(pay0), after: status(pay1), adj, pieces, years, keys, rotation: (({ before, after }) => ({ before, after: after.slice(0, 9) }))(H.tradeRotation(tr, c)), legal: chk.teams[c] ? chk.teams[c].ok : true };
   }
   deal.graded = { at: new Date().toISOString().slice(0, 10), legal: chk.ok, teams };
   console.log(deal.id, Object.entries(teams).map(([c, t]) => `${c} ${t.letter} (${t.total})`).join(", "));

@@ -5,7 +5,7 @@
    "id": "den-lac-2026-12-16",
    "date": "2026-12-16",
    "title": "Nuggets trade Aaron Gordon to the Clippers",
-   "src": "https://www.espn.com/nba/story/_/id/50805584/sources-nuggets-trading-gordon-clippers-three-players",
+   "src": "https://africa.espn.com/nba/story/_/id/50805584/sources-nuggets-trading-gordon-clippers-three-players",
    "teams": [
     "DEN",
     "LAC"
@@ -31,7 +31,7 @@
     },
     {
      "kind": "k",
-     "id": "2033-2-DEN",
+     "id": "2032-2-SAC",
      "from": "DEN",
      "to": "LAC"
     },
@@ -54,90 +54,432 @@
      "to": "DEN"
     }
    ],
-   "note": "The reports say one future second without naming it; graded as Denver's 2033 second.",
+   "note": "Denver's payroll here adds $4.1M the hub's feeds miss (bonuses that count toward the aprons), so it starts where ESPN's Bobby Marks has it: over the second apron, with a $75.3M tax bill.",
    "graded": {
     "at": "2026-12-17",
     "legal": true,
     "teams": {
      "DEN": {
       "letter": "A",
-      "total": 38.9,
+      "total": 46.9,
       "value": 4,
       "wins": 10.2,
-      "dw": 1.71,
+      "dw": 1.7,
       "tax": 20.7,
-      "line": 4,
+      "line": 12,
       "tier": "contend",
-      "payBefore": 219140512,
-      "payAfter": 208176798,
-      "before": "over the first apron",
-      "after": "over the tax",
-      "gets": [
-       "Rui Hachimura",
-       "Derrick Jones Jr.",
-       "Kris Dunn"
+      "before": "over the second apron",
+      "after": "over the first apron",
+      "adj": 4080000,
+      "pieces": [
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "aaron-gordon",
+        "name": "Aaron Gordon",
+        "sal": 33658037,
+        "thru": "through 2028-29 (player option)",
+        "surplus": -6.2
+       },
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "zeke-nnaji",
+        "name": "Zeke Nnaji",
+        "sal": 7466667,
+        "thru": "through 2027-28 (player option)",
+        "surplus": 0.8
+       },
+       {
+        "dir": "out",
+        "kind": "k",
+        "name": "2031 1st (Cavaliers)",
+        "sal": null,
+        "thru": null,
+        "surplus": 18.8
+       },
+       {
+        "dir": "out",
+        "kind": "k",
+        "name": "2032 2nd (Kings)",
+        "sal": null,
+        "thru": null,
+        "surplus": 2
+       },
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "rui-hachimura",
+        "name": "Rui Hachimura",
+        "sal": 14000000,
+        "thru": "through 2027-28 (team option)",
+        "surplus": 3.4
+       },
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "derrick-jones-jr",
+        "name": "Derrick Jones Jr.",
+        "sal": 10476190,
+        "thru": "expiring",
+        "surplus": 9
+       },
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "kris-dunn",
+        "name": "Kris Dunn",
+        "sal": 5684800,
+        "thru": "expiring",
+        "surplus": 7
+       }
       ],
-      "sends": [
-       "Aaron Gordon",
-       "Zeke Nnaji",
-       "2031 1st (Cavaliers)",
-       "2033 2nd (Nuggets)"
+      "years": [
+       {
+        "season": "2026-27",
+        "clears": 10963714,
+        "payBefore": 223887179,
+        "payAfter": 212923465,
+        "taxBefore": 75445511,
+        "taxAfter": 33122128
+       },
+       {
+        "season": "2027-28",
+        "clears": 43817347,
+        "payBefore": 241882542,
+        "payAfter": 198065195,
+        "taxBefore": 91338575,
+        "taxAfter": 0
+       },
+       {
+        "season": "2028-29",
+        "clears": 39043323,
+        "payBefore": 246566981,
+        "payAfter": 207523658,
+        "taxBefore": 47689184,
+        "taxAfter": 0
+       }
       ],
-      "why": [
-       "Gets under the first apron, which brings back tools the apron takes away: taking back more salary than it sends in trades, and the full mid-level.",
-       "Cuts this season's tax bill by about $35.5M (to $19.8M).",
-       "Adds about 1.7 wins this season, which matters for a team playing for a title.",
-       "Derrick Jones Jr. ($10.5M this season, expiring): about $9M more on-court value than his salary, for the Nuggets.",
-       "Kris Dunn ($5.7M this season, expiring): about $7M more on-court value than his salary, for the Nuggets.",
-       "Moves Aaron Gordon ($33.7M this season, signed through 2028-29), about $6.2M more salary than his play is worth to the Nuggets."
+      "keys": [
+       "Under the 2nd apron",
+       "Saves $42.3M tax this season",
+       "Gives up a first"
       ],
-      "cost": [
-       "Gives up 2031 1st (Cavaliers), worth about $18.8M to the Nuggets."
-      ],
+      "rotation": {
+       "before": [
+        {
+         "id": "jamal-murray",
+         "n": "Jamal Murray",
+         "min": 36
+        },
+        {
+         "id": "nikola-jokic",
+         "n": "Nikola Jokic",
+         "min": 36
+        },
+        {
+         "id": "christian-braun",
+         "n": "Christian Braun",
+         "min": 33
+        },
+        {
+         "id": "cameron-johnson",
+         "n": "Cameron Johnson",
+         "min": 29
+        },
+        {
+         "id": "aaron-gordon",
+         "n": "Aaron Gordon",
+         "min": 28
+        },
+        {
+         "id": "trevon-brazile",
+         "n": "Trevon Brazile",
+         "min": 18
+        },
+        {
+         "id": "julian-strawther",
+         "n": "Julian Strawther",
+         "min": 16
+        },
+        {
+         "id": "spencer-jones",
+         "n": "Spencer Jones",
+         "min": 15
+        },
+        {
+         "id": "marvin-bagley-iii",
+         "n": "Marvin Bagley III",
+         "min": 15
+        },
+        {
+         "id": "zeke-nnaji",
+         "n": "Zeke Nnaji",
+         "min": 9
+        }
+       ],
+       "after": [
+        {
+         "id": "jamal-murray",
+         "n": "Jamal Murray",
+         "min": 36
+        },
+        {
+         "id": "nikola-jokic",
+         "n": "Nikola Jokic",
+         "min": 36
+        },
+        {
+         "id": "christian-braun",
+         "n": "Christian Braun",
+         "min": 33
+        },
+        {
+         "id": "rui-hachimura",
+         "n": "Rui Hachimura",
+         "min": 30
+        },
+        {
+         "id": "cameron-johnson",
+         "n": "Cameron Johnson",
+         "min": 29
+        },
+        {
+         "id": "derrick-jones-jr",
+         "n": "Derrick Jones Jr.",
+         "min": 28
+        },
+        {
+         "id": "kris-dunn",
+         "n": "Kris Dunn",
+         "min": 25
+        },
+        {
+         "id": "marvin-bagley-iii",
+         "n": "Marvin Bagley III",
+         "min": 15
+        }
+       ]
+      },
       "legal": true
      },
      "LAC": {
       "letter": "B",
-      "total": -2.3,
+      "total": -2.9,
       "value": 11.5,
       "wins": 0,
-      "dw": -1.49,
+      "dw": -1.5,
       "tax": -4.8,
-      "line": -9.1,
+      "line": -9.6,
       "tier": "rebuild",
-      "payBefore": 191367026,
-      "payAfter": 202330740,
       "before": "under the tax",
       "after": "over the tax",
-      "gets": [
-       "Aaron Gordon",
-       "Zeke Nnaji",
-       "2031 1st (Cavaliers)",
-       "2033 2nd (Nuggets)"
+      "adj": 0,
+      "pieces": [
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "aaron-gordon",
+        "name": "Aaron Gordon",
+        "sal": 33658037,
+        "thru": "through 2028-29 (player option)",
+        "surplus": -16.4
+       },
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "zeke-nnaji",
+        "name": "Zeke Nnaji",
+        "sal": 7466667,
+        "thru": "through 2027-28 (player option)",
+        "surplus": 1
+       },
+       {
+        "dir": "in",
+        "kind": "k",
+        "name": "2031 1st (Cavaliers)",
+        "sal": null,
+        "thru": null,
+        "surplus": 25.7
+       },
+       {
+        "dir": "in",
+        "kind": "k",
+        "name": "2032 2nd (Kings)",
+        "sal": null,
+        "thru": null,
+        "surplus": 2.7
+       },
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "rui-hachimura",
+        "name": "Rui Hachimura",
+        "sal": 14000000,
+        "thru": "through 2027-28 (team option)",
+        "surplus": -1.3
+       },
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "derrick-jones-jr",
+        "name": "Derrick Jones Jr.",
+        "sal": 10476190,
+        "thru": "expiring",
+        "surplus": 1.6
+       },
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "kris-dunn",
+        "name": "Kris Dunn",
+        "sal": 5684800,
+        "thru": "expiring",
+        "surplus": 1.1
+       }
       ],
-      "sends": [
-       "Rui Hachimura",
-       "Derrick Jones Jr.",
-       "Kris Dunn"
+      "years": [
+       {
+        "season": "2026-27",
+        "clears": -10963714,
+        "payBefore": 191367026,
+        "payAfter": 202330740,
+        "taxBefore": 0,
+        "taxAfter": 4756850
+       },
+       {
+        "season": "2027-28",
+        "clears": -43817347,
+        "payBefore": 160020497,
+        "payAfter": 203837844,
+        "taxBefore": 0,
+        "taxAfter": 0
+       },
+       {
+        "season": "2028-29",
+        "clears": -39043323,
+        "payBefore": 144373101,
+        "payAfter": 183416424,
+        "taxBefore": 0,
+        "taxAfter": 0
+       }
       ],
-      "why": [
-       "2031 1st (Cavaliers): a first-round pick worth about $25.7M to the Clippers.",
-       "2033 2nd (Nuggets): a second-round pick worth about $2.7M to the Clippers."
+      "keys": [
+       "Into the tax",
+       "Adds $4.8M tax this season",
+       "Gets a first"
       ],
-      "cost": [
-       "Goes into the luxury tax and gives up its share of the tax payout (about $9.1M).",
-       "Adds about $4.8M to this season's tax bill.",
-       "Costs about 1.5 wins this season, which matters less for a team that isn't in the race.",
-       "Takes on Aaron Gordon ($33.7M this season, signed through 2028-29): about $16.4M more salary than his play is worth to the Clippers.",
-       "Gives up Derrick Jones Jr. ($10.5M this season, expiring), about $1.6M more on-court value than his salary."
-      ],
+      "rotation": {
+       "before": [
+        {
+         "id": "brandon-ingram",
+         "n": "Brandon Ingram",
+         "min": 33
+        },
+        {
+         "id": "darius-garland",
+         "n": "Darius Garland",
+         "min": 32
+        },
+        {
+         "id": "rui-hachimura",
+         "n": "Rui Hachimura",
+         "min": 30
+        },
+        {
+         "id": "derrick-jones-jr",
+         "n": "Derrick Jones Jr.",
+         "min": 28
+        },
+        {
+         "id": "kris-dunn",
+         "n": "Kris Dunn",
+         "min": 25
+        },
+        {
+         "id": "brook-lopez",
+         "n": "Brook Lopez",
+         "min": 24
+        },
+        {
+         "id": "jordan-miller",
+         "n": "Jordan Miller",
+         "min": 22
+        },
+        {
+         "id": "kobe-sanders",
+         "n": "Kobe Sanders",
+         "min": 19
+        },
+        {
+         "id": "isaiah-jackson",
+         "n": "Isaiah Jackson",
+         "min": 17
+        },
+        {
+         "id": "baba-miller",
+         "n": "Baba Miller",
+         "min": 8
+        }
+       ],
+       "after": [
+        {
+         "id": "brandon-ingram",
+         "n": "Brandon Ingram",
+         "min": 33
+        },
+        {
+         "id": "darius-garland",
+         "n": "Darius Garland",
+         "min": 32
+        },
+        {
+         "id": "aaron-gordon",
+         "n": "Aaron Gordon",
+         "min": 28
+        },
+        {
+         "id": "max-strus",
+         "n": "Max Strus",
+         "min": 24
+        },
+        {
+         "id": "brook-lopez",
+         "n": "Brook Lopez",
+         "min": 24
+        },
+        {
+         "id": "jordan-miller",
+         "n": "Jordan Miller",
+         "min": 22
+        },
+        {
+         "id": "kobe-sanders",
+         "n": "Kobe Sanders",
+         "min": 19
+        },
+        {
+         "id": "isaiah-jackson",
+         "n": "Isaiah Jackson",
+         "min": 17
+        },
+        {
+         "id": "gradey-dick",
+         "n": "Gradey Dick",
+         "min": 13
+        }
+       ]
+      },
       "legal": true
      }
     }
    },
    "read": {
-    "DEN": "Denver sends out about $11M in salary, gets under the first apron and saves roughly $35M in tax this season, and turns Gordon into two expiring defenders and Hachimura around Jokic. The price is Cleveland's 2031 first.",
+    "DEN": "Denver sends out about $11M this season, drops under the second apron, and cuts its tax bill from about $75M to the low $30s. It turns Gordon into Hachimura and two expiring defenders around Jokic. The price is Cleveland's 2031 first.",
     "LAC": "The Clippers, out of the race, get paid a first and a second to take on the rest of Gordon's deal. It puts them in the tax this season, which costs about $14M between the bill and the payout they give up."
+   },
+   "payAdj": {
+    "DEN": 4080000
    }
   },
   {
@@ -209,35 +551,229 @@
       "total": 3,
       "value": 3,
       "wins": 0,
-      "dw": 0.77,
+      "dw": 0.8,
       "tax": 0,
       "line": 0,
       "tier": "rebuild",
-      "payBefore": 199875620,
-      "payAfter": 195137128,
       "before": "under the tax",
       "after": "under the tax",
-      "gets": [
-       "Michael Porter Jr.",
-       "Terance Mann",
-       "2027 1st (Knicks), top-16 protected",
-       "2029 1st (Rockets)",
-       "2027 2nd (Lakers)",
-       "2028 2nd (Nets)"
+      "adj": 0,
+      "pieces": [
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "trey-murphy-iii",
+        "name": "Trey Murphy III",
+        "sal": 27000000,
+        "thru": "through 2028-29",
+        "surplus": 22
+       },
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "jordan-poole",
+        "name": "Jordan Poole",
+        "sal": 34044642,
+        "thru": "expiring",
+        "surplus": -6.6
+       },
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "michael-porter-jr",
+        "name": "Michael Porter Jr.",
+        "sal": 40806150,
+        "thru": "expiring",
+        "surplus": -0.1
+       },
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "terance-mann",
+        "name": "Terance Mann",
+        "sal": 15500000,
+        "thru": "through 2027-28",
+        "surplus": -6.9
+       },
+       {
+        "dir": "in",
+        "kind": "k",
+        "name": "2027 1st (Knicks), top-16 protected",
+        "sal": null,
+        "thru": null,
+        "surplus": 9.3
+       },
+       {
+        "dir": "in",
+        "kind": "k",
+        "name": "2029 1st (Rockets)",
+        "sal": null,
+        "thru": null,
+        "surplus": 10.9
+       },
+       {
+        "dir": "in",
+        "kind": "k",
+        "name": "2027 2nd (Lakers)",
+        "sal": null,
+        "thru": null,
+        "surplus": 2
+       },
+       {
+        "dir": "in",
+        "kind": "k",
+        "name": "2028 2nd (Nets)",
+        "sal": null,
+        "thru": null,
+        "surplus": 3.2
+       }
       ],
-      "sends": [
-       "Trey Murphy III",
-       "Jordan Poole"
+      "years": [
+       {
+        "season": "2026-27",
+        "clears": 4738492,
+        "payBefore": 199875620,
+        "payAfter": 195137128,
+        "taxBefore": 0,
+        "taxAfter": 0
+       },
+       {
+        "season": "2027-28",
+        "clears": 9201000,
+        "payBefore": 203645845,
+        "payAfter": 194444845,
+        "taxBefore": 0,
+        "taxAfter": 0
+       },
+       {
+        "season": "2028-29",
+        "clears": 27011000,
+        "payBefore": 185418704,
+        "payAfter": 158407704,
+        "taxBefore": 0,
+        "taxAfter": 0
+       },
+       {
+        "season": "2029-30",
+        "clears": -8700000,
+        "payBefore": 201863696,
+        "payAfter": 210563696,
+        "taxBefore": 0,
+        "taxAfter": 0
+       },
+       {
+        "season": "2030-31",
+        "clears": -12270000,
+        "payBefore": 206426936,
+        "payAfter": 218696936,
+        "taxBefore": 0,
+        "taxAfter": 0
+       }
       ],
-      "why": [
-       "Adds about 0.8 wins this season.",
-       "2029 1st (Rockets): a first-round pick worth about $10.9M to the Pelicans.",
-       "2027 1st (Knicks), top-16 protected: a first-round pick worth about $9.3M to the Pelicans."
+      "keys": [
+       "Gets 2 firsts"
       ],
-      "cost": [
-       "Gives up Trey Murphy III ($27M this season, signed through 2028-29), about $22M more on-court value than his salary.",
-       "Takes on Terance Mann ($15.5M this season, signed through 2027-28): about $6.9M more salary than his play is worth to the Pelicans."
-      ],
+      "rotation": {
+       "before": [
+        {
+         "id": "trey-murphy-iii",
+         "n": "Trey Murphy III",
+         "min": 34
+        },
+        {
+         "id": "zion-williamson",
+         "n": "Zion Williamson",
+         "min": 32
+        },
+        {
+         "id": "saddiq-bey",
+         "n": "Saddiq Bey",
+         "min": 30
+        },
+        {
+         "id": "jalen-green",
+         "n": "Jalen Green",
+         "min": 27
+        },
+        {
+         "id": "herbert-jones",
+         "n": "Herbert Jones",
+         "min": 26
+        },
+        {
+         "id": "derik-queen",
+         "n": "Derik Queen",
+         "min": 23
+        },
+        {
+         "id": "yves-missi",
+         "n": "Yves Missi",
+         "min": 20
+        },
+        {
+         "id": "bryce-mcgowens",
+         "n": "Bryce McGowens",
+         "min": 17
+        },
+        {
+         "id": "karlo-matkovic",
+         "n": "Karlo Matkovic",
+         "min": 16
+        },
+        {
+         "id": "trendon-watford",
+         "n": "Trendon Watford",
+         "min": 15
+        }
+       ],
+       "after": [
+        {
+         "id": "michael-porter-jr",
+         "n": "Michael Porter Jr.",
+         "min": 33
+        },
+        {
+         "id": "zion-williamson",
+         "n": "Zion Williamson",
+         "min": 32
+        },
+        {
+         "id": "saddiq-bey",
+         "n": "Saddiq Bey",
+         "min": 30
+        },
+        {
+         "id": "jalen-green",
+         "n": "Jalen Green",
+         "min": 27
+        },
+        {
+         "id": "herbert-jones",
+         "n": "Herbert Jones",
+         "min": 26
+        },
+        {
+         "id": "derik-queen",
+         "n": "Derik Queen",
+         "min": 23
+        },
+        {
+         "id": "yves-missi",
+         "n": "Yves Missi",
+         "min": 20
+        },
+        {
+         "id": "bryce-mcgowens",
+         "n": "Bryce McGowens",
+         "min": 17
+        },
+        {
+         "id": "karlo-matkovic",
+         "n": "Karlo Matkovic",
+         "min": 16
+        }
+       ]
+      },
       "legal": true
      },
      "BRK": {
@@ -245,35 +781,229 @@
       "total": -1.3,
       "value": -1.3,
       "wins": 0,
-      "dw": -0.49,
+      "dw": -0.5,
       "tax": 0,
       "line": 0,
       "tier": "rebuild",
-      "payBefore": 160105139,
-      "payAfter": 164843631,
       "before": "under the tax",
       "after": "under the tax",
-      "gets": [
-       "Trey Murphy III",
-       "Jordan Poole"
+      "adj": 0,
+      "pieces": [
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "trey-murphy-iii",
+        "name": "Trey Murphy III",
+        "sal": 27000000,
+        "thru": "through 2028-29",
+        "surplus": 24.4
+       },
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "jordan-poole",
+        "name": "Jordan Poole",
+        "sal": 34044642,
+        "thru": "expiring",
+        "surplus": -4.5
+       },
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "michael-porter-jr",
+        "name": "Michael Porter Jr.",
+        "sal": 40806150,
+        "thru": "expiring",
+        "surplus": 0.1
+       },
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "terance-mann",
+        "name": "Terance Mann",
+        "sal": 15500000,
+        "thru": "through 2027-28",
+        "surplus": -4.3
+       },
+       {
+        "dir": "out",
+        "kind": "k",
+        "name": "2027 1st (Knicks), top-16 protected",
+        "sal": null,
+        "thru": null,
+        "surplus": 9.3
+       },
+       {
+        "dir": "out",
+        "kind": "k",
+        "name": "2029 1st (Rockets)",
+        "sal": null,
+        "thru": null,
+        "surplus": 10.9
+       },
+       {
+        "dir": "out",
+        "kind": "k",
+        "name": "2027 2nd (Lakers)",
+        "sal": null,
+        "thru": null,
+        "surplus": 2
+       },
+       {
+        "dir": "out",
+        "kind": "k",
+        "name": "2028 2nd (Nets)",
+        "sal": null,
+        "thru": null,
+        "surplus": 3.2
+       }
       ],
-      "sends": [
-       "Michael Porter Jr.",
-       "Terance Mann",
-       "2027 1st (Knicks), top-16 protected",
-       "2029 1st (Rockets)",
-       "2027 2nd (Lakers)",
-       "2028 2nd (Nets)"
+      "years": [
+       {
+        "season": "2026-27",
+        "clears": -4738492,
+        "payBefore": 160105139,
+        "payAfter": 164843631,
+        "taxBefore": 0,
+        "taxAfter": 0
+       },
+       {
+        "season": "2027-28",
+        "clears": -9201000,
+        "payBefore": 157565023,
+        "payAfter": 166766023,
+        "taxBefore": 0,
+        "taxAfter": 0
+       },
+       {
+        "season": "2028-29",
+        "clears": -27011000,
+        "payBefore": 150567814,
+        "payAfter": 177578814,
+        "taxBefore": 0,
+        "taxAfter": 0
+       },
+       {
+        "season": "2029-30",
+        "clears": 8700000,
+        "payBefore": 191697797,
+        "payAfter": 182997797,
+        "taxBefore": 0,
+        "taxAfter": 0
+       },
+       {
+        "season": "2030-31",
+        "clears": 12270000,
+        "payBefore": 207163421,
+        "payAfter": 194893421,
+        "taxBefore": 0,
+        "taxAfter": 0
+       }
       ],
-      "why": [
-       "Trey Murphy III ($27M this season, signed through 2028-29): about $24.4M more on-court value than his salary, for the Nets."
+      "keys": [
+       "Gives up 2 firsts"
       ],
-      "cost": [
-       "Costs about 0.5 wins this season, which matters less for a team that isn't in the race.",
-       "Gives up 2029 1st (Rockets), worth about $10.9M to the Nets.",
-       "Gives up 2027 1st (Knicks), top-16 protected, worth about $9.3M to the Nets.",
-       "Takes on Jordan Poole ($34M this season, expiring): about $4.5M more salary than his play is worth to the Nets."
-      ],
+      "rotation": {
+       "before": [
+        {
+         "id": "julius-randle",
+         "n": "Julius Randle",
+         "min": 34
+        },
+        {
+         "id": "michael-porter-jr",
+         "n": "Michael Porter Jr.",
+         "min": 33
+        },
+        {
+         "id": "mikel-brown-jr",
+         "n": "Mikel Brown Jr.",
+         "min": 26
+        },
+        {
+         "id": "noah-clowney",
+         "n": "Noah Clowney",
+         "min": 24
+        },
+        {
+         "id": "day-ron-sharpe",
+         "n": "Day'Ron Sharpe",
+         "min": 23
+        },
+        {
+         "id": "egor-demin",
+         "n": "Egor Demin",
+         "min": 23
+        },
+        {
+         "id": "danny-wolf",
+         "n": "Danny Wolf",
+         "min": 23
+        },
+        {
+         "id": "keon-ellis",
+         "n": "Keon Ellis",
+         "min": 20
+        },
+        {
+         "id": "moritz-wagner",
+         "n": "Moritz Wagner",
+         "min": 15
+        },
+        {
+         "id": "josh-minott",
+         "n": "Josh Minott",
+         "min": 10
+        }
+       ],
+       "after": [
+        {
+         "id": "trey-murphy-iii",
+         "n": "Trey Murphy III",
+         "min": 34
+        },
+        {
+         "id": "julius-randle",
+         "n": "Julius Randle",
+         "min": 34
+        },
+        {
+         "id": "mikel-brown-jr",
+         "n": "Mikel Brown Jr.",
+         "min": 26
+        },
+        {
+         "id": "noah-clowney",
+         "n": "Noah Clowney",
+         "min": 24
+        },
+        {
+         "id": "day-ron-sharpe",
+         "n": "Day'Ron Sharpe",
+         "min": 23
+        },
+        {
+         "id": "danny-wolf",
+         "n": "Danny Wolf",
+         "min": 23
+        },
+        {
+         "id": "jordan-poole",
+         "n": "Jordan Poole",
+         "min": 22
+        },
+        {
+         "id": "keon-ellis",
+         "n": "Keon Ellis",
+         "min": 20
+        },
+        {
+         "id": "moritz-wagner",
+         "n": "Moritz Wagner",
+         "min": 15
+        }
+       ]
+      },
       "legal": true
      }
     }
@@ -329,31 +1059,176 @@
       "total": -8.4,
       "value": -10.5,
       "wins": 0,
-      "dw": -0.01,
+      "dw": 0,
       "tax": 2.1,
       "line": 0,
       "tier": "rebuild",
-      "payBefore": 212776085,
-      "payAfter": 209309990,
       "before": "over the first apron",
       "after": "over the first apron",
-      "gets": [
-       "Dejounte Murray",
-       "2033 2nd (Pelicans)"
+      "adj": 0,
+      "pieces": [
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "jalen-green",
+        "name": "Jalen Green",
+        "sal": 36251166,
+        "thru": "through 2027-28 (player option)",
+        "surplus": -5.4
+       },
+       {
+        "dir": "out",
+        "kind": "c",
+        "name": "$3M cash",
+        "sal": 3000000,
+        "thru": null,
+        "surplus": 3
+       },
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "dejounte-murray",
+        "name": "Dejounte Murray",
+        "sal": 32785071,
+        "thru": "through 2027-28 (player option)",
+        "surplus": -15.6
+       },
+       {
+        "dir": "in",
+        "kind": "k",
+        "name": "2033 2nd (Pelicans)",
+        "sal": null,
+        "thru": null,
+        "surplus": 2.7
+       }
       ],
-      "sends": [
-       "Jalen Green",
-       "$3M cash"
+      "years": [
+       {
+        "season": "2026-27",
+        "clears": 3466095,
+        "payBefore": 212776085,
+        "payAfter": 209309990,
+        "taxBefore": 32606298,
+        "taxAfter": 22909473
+       },
+       {
+        "season": "2027-28",
+        "clears": 5248496,
+        "payBefore": 199695251,
+        "payAfter": 194446755,
+        "taxBefore": 0,
+        "taxAfter": 0
+       }
       ],
-      "why": [
-       "Cuts this season's tax bill by about $9.7M (to $22.9M).",
-       "Moves Jalen Green ($36.3M this season, signed through 2027-28), about $5.4M more salary than his play is worth to the Suns.",
-       "2033 2nd (Pelicans): a second-round pick worth about $2.7M to the Suns."
+      "keys": [
+       "Saves $9.7M tax this season"
       ],
-      "cost": [
-       "Sends $3M in cash.",
-       "Takes on Dejounte Murray ($32.8M this season, signed through 2027-28): about $15.6M more salary than his play is worth to the Suns."
-      ],
+      "rotation": {
+       "before": [
+        {
+         "id": "devin-booker",
+         "n": "Devin Booker",
+         "min": 35
+        },
+        {
+         "id": "miles-bridges",
+         "n": "Miles Bridges",
+         "min": 30
+        },
+        {
+         "id": "jalen-green",
+         "n": "Jalen Green",
+         "min": 27
+        },
+        {
+         "id": "collin-gillespie",
+         "n": "Collin Gillespie",
+         "min": 26
+        },
+        {
+         "id": "mark-williams",
+         "n": "Mark Williams",
+         "min": 24
+        },
+        {
+         "id": "oso-ighodaro",
+         "n": "Oso Ighodaro",
+         "min": 23
+        },
+        {
+         "id": "jordan-goodwin",
+         "n": "Jordan Goodwin",
+         "min": 21
+        },
+        {
+         "id": "luke-kennard",
+         "n": "Luke Kennard",
+         "min": 19
+        },
+        {
+         "id": "ryan-dunn",
+         "n": "Ryan Dunn",
+         "min": 17
+        },
+        {
+         "id": "jamaree-bouyea",
+         "n": "Jamaree Bouyea",
+         "min": 9
+        },
+        {
+         "id": "rasheer-fleming",
+         "n": "Rasheer Fleming",
+         "min": 9
+        }
+       ],
+       "after": [
+        {
+         "id": "devin-booker",
+         "n": "Devin Booker",
+         "min": 35
+        },
+        {
+         "id": "miles-bridges",
+         "n": "Miles Bridges",
+         "min": 30
+        },
+        {
+         "id": "dejounte-murray",
+         "n": "Dejounte Murray",
+         "min": 28
+        },
+        {
+         "id": "collin-gillespie",
+         "n": "Collin Gillespie",
+         "min": 26
+        },
+        {
+         "id": "mark-williams",
+         "n": "Mark Williams",
+         "min": 24
+        },
+        {
+         "id": "oso-ighodaro",
+         "n": "Oso Ighodaro",
+         "min": 23
+        },
+        {
+         "id": "jordan-goodwin",
+         "n": "Jordan Goodwin",
+         "min": 21
+        },
+        {
+         "id": "luke-kennard",
+         "n": "Luke Kennard",
+         "min": 19
+        },
+        {
+         "id": "ryan-dunn",
+         "n": "Ryan Dunn",
+         "min": 17
+        }
+       ]
+      },
       "legal": true
      },
      "NOP": {
@@ -361,30 +1236,169 @@
       "total": 3.8,
       "value": 8.9,
       "wins": 0,
-      "dw": -0.06,
+      "dw": -0.1,
       "tax": -5.1,
       "line": 0,
       "tier": "rebuild",
-      "payBefore": 191671033,
-      "payAfter": 195137128,
       "before": "under the tax",
       "after": "under the tax",
-      "gets": [
-       "Jalen Green",
-       "$3M cash"
+      "adj": 0,
+      "pieces": [
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "jalen-green",
+        "name": "Jalen Green",
+        "sal": 36251166,
+        "thru": "through 2027-28 (player option)",
+        "surplus": -7.6
+       },
+       {
+        "dir": "in",
+        "kind": "c",
+        "name": "$3M cash",
+        "sal": 3000000,
+        "thru": null,
+        "surplus": 3
+       },
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "dejounte-murray",
+        "name": "Dejounte Murray",
+        "sal": 32785071,
+        "thru": "through 2027-28 (player option)",
+        "surplus": -16.3
+       },
+       {
+        "dir": "out",
+        "kind": "k",
+        "name": "2033 2nd (Pelicans)",
+        "sal": null,
+        "thru": null,
+        "surplus": 2.7
+       }
       ],
-      "sends": [
-       "Dejounte Murray",
-       "2033 2nd (Pelicans)"
+      "years": [
+       {
+        "season": "2026-27",
+        "clears": -3466095,
+        "payBefore": 191671033,
+        "payAfter": 195137128,
+        "taxBefore": 0,
+        "taxAfter": 0
+       },
+       {
+        "season": "2027-28",
+        "clears": -5248496,
+        "payBefore": 218287775,
+        "payAfter": 223536271,
+        "taxBefore": 5744663,
+        "taxAfter": 14264974
+       }
       ],
-      "why": [
-       "Gets $3M in cash.",
-       "Moves Dejounte Murray ($32.8M this season, signed through 2027-28), about $16.3M more salary than his play is worth to the Pelicans."
-      ],
-      "cost": [
-       "Takes on Jalen Green ($36.3M this season, signed through 2027-28): about $7.6M more salary than his play is worth to the Pelicans.",
-       "Gives up 2033 2nd (Pelicans), worth about $2.7M to the Pelicans."
-      ],
+      "keys": [],
+      "rotation": {
+       "before": [
+        {
+         "id": "michael-porter-jr",
+         "n": "Michael Porter Jr.",
+         "min": 33
+        },
+        {
+         "id": "zion-williamson",
+         "n": "Zion Williamson",
+         "min": 32
+        },
+        {
+         "id": "saddiq-bey",
+         "n": "Saddiq Bey",
+         "min": 30
+        },
+        {
+         "id": "dejounte-murray",
+         "n": "Dejounte Murray",
+         "min": 28
+        },
+        {
+         "id": "herbert-jones",
+         "n": "Herbert Jones",
+         "min": 26
+        },
+        {
+         "id": "derik-queen",
+         "n": "Derik Queen",
+         "min": 23
+        },
+        {
+         "id": "yves-missi",
+         "n": "Yves Missi",
+         "min": 20
+        },
+        {
+         "id": "bryce-mcgowens",
+         "n": "Bryce McGowens",
+         "min": 17
+        },
+        {
+         "id": "karlo-matkovic",
+         "n": "Karlo Matkovic",
+         "min": 16
+        },
+        {
+         "id": "trendon-watford",
+         "n": "Trendon Watford",
+         "min": 14
+        }
+       ],
+       "after": [
+        {
+         "id": "michael-porter-jr",
+         "n": "Michael Porter Jr.",
+         "min": 33
+        },
+        {
+         "id": "zion-williamson",
+         "n": "Zion Williamson",
+         "min": 32
+        },
+        {
+         "id": "saddiq-bey",
+         "n": "Saddiq Bey",
+         "min": 30
+        },
+        {
+         "id": "jalen-green",
+         "n": "Jalen Green",
+         "min": 27
+        },
+        {
+         "id": "herbert-jones",
+         "n": "Herbert Jones",
+         "min": 26
+        },
+        {
+         "id": "derik-queen",
+         "n": "Derik Queen",
+         "min": 23
+        },
+        {
+         "id": "yves-missi",
+         "n": "Yves Missi",
+         "min": 20
+        },
+        {
+         "id": "bryce-mcgowens",
+         "n": "Bryce McGowens",
+         "min": 17
+        },
+        {
+         "id": "karlo-matkovic",
+         "n": "Karlo Matkovic",
+         "min": 16
+        }
+       ]
+      },
       "legal": true
      }
     }
@@ -436,25 +1450,150 @@
       "tax": -8.2,
       "line": 0,
       "tier": "contend",
-      "payBefore": 214798992,
-      "payAfter": 218062392,
       "before": "over the first apron",
       "after": "over the first apron",
-      "gets": [
-       "Nique Clifford"
+      "adj": 0,
+      "pieces": [
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "nique-clifford",
+        "name": "Nique Clifford",
+        "sal": 3263400,
+        "thru": "through 2028-29 (team option)",
+        "surplus": 2.7
+       },
+       {
+        "dir": "out",
+        "kind": "k",
+        "name": "2028 2nd (Jazz)",
+        "sal": null,
+        "thru": null,
+        "surplus": 2.3
+       },
+       {
+        "dir": "out",
+        "kind": "k",
+        "name": "2030 2nd (Timberwolves)",
+        "sal": null,
+        "thru": null,
+        "surplus": 1.9
+       }
       ],
-      "sends": [
-       "2028 2nd (Jazz)",
-       "2030 2nd (Timberwolves)"
+      "years": [
+       {
+        "season": "2026-27",
+        "clears": -3263400,
+        "payBefore": 214798992,
+        "payAfter": 218062392,
+        "taxBefore": 25315480,
+        "taxAfter": 33473980
+       }
       ],
-      "why": [
-       "Nique Clifford ($3.3M this season, signed through 2028-29): about $2.7M more on-court value than his salary, for the Thunder."
+      "keys": [
+       "Adds $8.2M tax this season"
       ],
-      "cost": [
-       "Adds about $8.2M to this season's tax bill.",
-       "Gives up 2028 2nd (Jazz), worth about $2.3M to the Thunder.",
-       "Gives up 2030 2nd (Timberwolves), worth about $1.9M to the Thunder."
-      ],
+      "rotation": {
+       "before": [
+        {
+         "id": "shai-gilgeous-alexander",
+         "n": "Shai Gilgeous-Alexander",
+         "min": 34
+        },
+        {
+         "id": "chet-holmgren",
+         "n": "Chet Holmgren",
+         "min": 29
+        },
+        {
+         "id": "jalen-williams",
+         "n": "Jalen Williams",
+         "min": 29
+        },
+        {
+         "id": "ajay-mitchell",
+         "n": "Ajay Mitchell",
+         "min": 28
+        },
+        {
+         "id": "isaiah-hartenstein",
+         "n": "Isaiah Hartenstein",
+         "min": 26
+        },
+        {
+         "id": "cason-wallace",
+         "n": "Cason Wallace",
+         "min": 24
+        },
+        {
+         "id": "alex-caruso",
+         "n": "Alex Caruso",
+         "min": 21
+        },
+        {
+         "id": "bennett-stirtz",
+         "n": "Bennett Stirtz",
+         "min": 20
+        },
+        {
+         "id": "jaylin-williams",
+         "n": "Jaylin Williams",
+         "min": 18
+        },
+        {
+         "id": "kenrich-williams",
+         "n": "Kenrich Williams",
+         "min": 10
+        }
+       ],
+       "after": [
+        {
+         "id": "shai-gilgeous-alexander",
+         "n": "Shai Gilgeous-Alexander",
+         "min": 34
+        },
+        {
+         "id": "chet-holmgren",
+         "n": "Chet Holmgren",
+         "min": 29
+        },
+        {
+         "id": "jalen-williams",
+         "n": "Jalen Williams",
+         "min": 29
+        },
+        {
+         "id": "ajay-mitchell",
+         "n": "Ajay Mitchell",
+         "min": 28
+        },
+        {
+         "id": "isaiah-hartenstein",
+         "n": "Isaiah Hartenstein",
+         "min": 26
+        },
+        {
+         "id": "cason-wallace",
+         "n": "Cason Wallace",
+         "min": 24
+        },
+        {
+         "id": "alex-caruso",
+         "n": "Alex Caruso",
+         "min": 21
+        },
+        {
+         "id": "bennett-stirtz",
+         "n": "Bennett Stirtz",
+         "min": 20
+        },
+        {
+         "id": "jaylin-williams",
+         "n": "Jaylin Williams",
+         "min": 18
+        }
+       ]
+      },
       "legal": true
      },
      "SAC": {
@@ -466,24 +1605,148 @@
       "tax": 0,
       "line": 0,
       "tier": "rebuild",
-      "payBefore": 195917623,
-      "payAfter": 192654223,
       "before": "under the tax",
       "after": "under the tax",
-      "gets": [
-       "2028 2nd (Jazz)",
-       "2030 2nd (Timberwolves)"
+      "adj": 0,
+      "pieces": [
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "nique-clifford",
+        "name": "Nique Clifford",
+        "sal": 3263400,
+        "thru": "through 2028-29 (team option)",
+        "surplus": 3.5
+       },
+       {
+        "dir": "in",
+        "kind": "k",
+        "name": "2028 2nd (Jazz)",
+        "sal": null,
+        "thru": null,
+        "surplus": 3.2
+       },
+       {
+        "dir": "in",
+        "kind": "k",
+        "name": "2030 2nd (Timberwolves)",
+        "sal": null,
+        "thru": null,
+        "surplus": 2.6
+       }
       ],
-      "sends": [
-       "Nique Clifford"
+      "years": [
+       {
+        "season": "2026-27",
+        "clears": 3263400,
+        "payBefore": 195917623,
+        "payAfter": 192654223,
+        "taxBefore": 0,
+        "taxAfter": 0
+       }
       ],
-      "why": [
-       "2028 2nd (Jazz): a second-round pick worth about $3.2M to the Kings.",
-       "2030 2nd (Timberwolves): a second-round pick worth about $2.6M to the Kings."
-      ],
-      "cost": [
-       "Gives up Nique Clifford ($3.3M this season, signed through 2028-29), about $3.5M more on-court value than his salary."
-      ],
+      "keys": [],
+      "rotation": {
+       "before": [
+        {
+         "id": "darius-acuff-jr",
+         "n": "Darius Acuff Jr.",
+         "min": 37
+        },
+        {
+         "id": "keegan-murray",
+         "n": "Keegan Murray",
+         "min": 33
+        },
+        {
+         "id": "zach-lavine",
+         "n": "Zach LaVine",
+         "min": 32
+        },
+        {
+         "id": "domantas-sabonis",
+         "n": "Domantas Sabonis",
+         "min": 32
+        },
+        {
+         "id": "maxime-raynaud",
+         "n": "Maxime Raynaud",
+         "min": 24
+        },
+        {
+         "id": "precious-achiuwa",
+         "n": "Precious Achiuwa",
+         "min": 23
+        },
+        {
+         "id": "malik-monk",
+         "n": "Malik Monk",
+         "min": 18
+        },
+        {
+         "id": "daeqwon-plowden",
+         "n": "Daeqwon Plowden",
+         "min": 17
+        },
+        {
+         "id": "dylan-cardwell",
+         "n": "Dylan Cardwell",
+         "min": 16
+        },
+        {
+         "id": "emanuel-sharp",
+         "n": "Emanuel Sharp",
+         "min": 8
+        }
+       ],
+       "after": [
+        {
+         "id": "darius-acuff-jr",
+         "n": "Darius Acuff Jr.",
+         "min": 37
+        },
+        {
+         "id": "keegan-murray",
+         "n": "Keegan Murray",
+         "min": 33
+        },
+        {
+         "id": "zach-lavine",
+         "n": "Zach LaVine",
+         "min": 32
+        },
+        {
+         "id": "domantas-sabonis",
+         "n": "Domantas Sabonis",
+         "min": 32
+        },
+        {
+         "id": "maxime-raynaud",
+         "n": "Maxime Raynaud",
+         "min": 24
+        },
+        {
+         "id": "precious-achiuwa",
+         "n": "Precious Achiuwa",
+         "min": 23
+        },
+        {
+         "id": "malik-monk",
+         "n": "Malik Monk",
+         "min": 18
+        },
+        {
+         "id": "daeqwon-plowden",
+         "n": "Daeqwon Plowden",
+         "min": 17
+        },
+        {
+         "id": "dylan-cardwell",
+         "n": "Dylan Cardwell",
+         "min": 16
+        }
+       ]
+      },
       "legal": true
      }
     }
