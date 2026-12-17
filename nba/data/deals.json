@@ -61,9 +61,9 @@
     "teams": {
      "DEN": {
       "letter": "A",
-      "total": 54.9,
-      "value": 10.9,
-      "wins": 9.6,
+      "total": 53.9,
+      "value": 10.1,
+      "wins": 9.4,
       "dw": 1.6,
       "tax": 22.4,
       "line": 12,
@@ -81,7 +81,7 @@
         "thru": "through 2028-29 (player option)",
         "court0": 19103357,
         "sal0": 22849155,
-        "surplus": -14.9
+        "surplus": -14.6
        },
        {
         "dir": "out",
@@ -100,7 +100,7 @@
         "name": "2031 1st (Cavaliers)",
         "sal": null,
         "thru": null,
-        "surplus": 19.4
+        "surplus": 19.6
        },
        {
         "dir": "out",
@@ -117,9 +117,9 @@
         "name": "Rui Hachimura",
         "sal": 14000000,
         "thru": "through 2027-28 (team option)",
-        "court0": 7637896,
+        "court0": 7570167,
         "sal0": 9504065,
-        "surplus": 1.9
+        "surplus": 1.8
        },
        {
         "dir": "in",
@@ -128,9 +128,9 @@
         "name": "Derrick Jones Jr.",
         "sal": 10476190,
         "thru": "expiring",
-        "court0": 16668800,
+        "court0": 16544638,
         "sal0": 7111885,
-        "surplus": 8.6
+        "surplus": 8.4
        },
        {
         "dir": "in",
@@ -139,7 +139,7 @@
         "name": "Kris Dunn",
         "sal": 5684800,
         "thru": "expiring",
-        "court0": 15058980,
+        "court0": 14894209,
         "sal0": 3859193,
         "surplus": 7
        }
@@ -271,7 +271,7 @@
         {
          "id": "rui-hachimura",
          "n": "Rui Hachimura",
-         "min": 30
+         "min": 29
         },
         {
          "id": "cameron-johnson",
@@ -299,10 +299,10 @@
      },
      "LAC": {
       "letter": "B",
-      "total": -11,
-      "value": 9.7,
+      "total": -11.2,
+      "value": 9.6,
       "wins": 0,
-      "dw": -1.4,
+      "dw": -1.3,
       "tax": -10.1,
       "line": -10.6,
       "tier": "rebuild",
@@ -319,7 +319,7 @@
         "thru": "through 2028-29 (player option)",
         "court0": 19103357,
         "sal0": 22849155,
-        "surplus": -20.4
+        "surplus": -20.9
        },
        {
         "dir": "in",
@@ -338,7 +338,7 @@
         "name": "2031 1st (Cavaliers)",
         "sal": null,
         "thru": null,
-        "surplus": 26.5
+        "surplus": 26.8
        },
        {
         "dir": "in",
@@ -355,7 +355,7 @@
         "name": "Rui Hachimura",
         "sal": 14000000,
         "thru": "through 2027-28 (team option)",
-        "court0": 7637896,
+        "court0": 7570167,
         "sal0": 9504065,
         "surplus": -2.9
        },
@@ -366,9 +366,9 @@
         "name": "Derrick Jones Jr.",
         "sal": 10476190,
         "thru": "expiring",
-        "court0": 16668800,
+        "court0": 16544638,
         "sal0": 7111885,
-        "surplus": 0.7
+        "surplus": 0.6
        },
        {
         "dir": "out",
@@ -377,7 +377,7 @@
         "name": "Kris Dunn",
         "sal": 5684800,
         "thru": "expiring",
-        "court0": 15058980,
+        "court0": 14894209,
         "sal0": 3859193,
         "surplus": 1.1
        }
@@ -402,8 +402,8 @@
        {
         "season": "2027-28",
         "clears": -43817347,
-        "payBefore": 160556595,
-        "payAfter": 204373942,
+        "payBefore": 160244974,
+        "payAfter": 204062321,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -418,8 +418,8 @@
        {
         "season": "2028-29",
         "clears": -39043323,
-        "payBefore": 125854396,
-        "payAfter": 164897719,
+        "payBefore": 124990255,
+        "payAfter": 164033578,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -452,7 +452,7 @@
         {
          "id": "rui-hachimura",
          "n": "Rui Hachimura",
-         "min": 30
+         "min": 29
         },
         {
          "id": "derrick-jones-jr",
@@ -487,7 +487,7 @@
         {
          "id": "baba-miller",
          "n": "Baba Miller",
-         "min": 8
+         "min": 9
         }
        ],
        "after": [
@@ -534,7 +534,7 @@
         {
          "id": "gradey-dick",
          "n": "Gradey Dick",
-         "min": 13
+         "min": 14
         }
        ]
       },
@@ -616,11 +616,11 @@
     "teams": {
      "NOP": {
       "letter": "B",
-      "total": 5.8,
-      "value": 4.7,
+      "total": 4.2,
+      "value": 4.2,
       "wins": 0,
       "dw": 0.8,
-      "tax": 1.1,
+      "tax": 0,
       "line": 0,
       "tier": "rebuild",
       "before": "under the tax",
@@ -634,9 +634,9 @@
         "name": "Trey Murphy III",
         "sal": 27000000,
         "thru": "through 2028-29",
-        "court0": 17045296,
+        "court0": 17040986,
         "sal0": 18329268,
-        "surplus": 17.3
+        "surplus": 18.2
        },
        {
         "dir": "out",
@@ -645,7 +645,7 @@
         "name": "Jordan Poole",
         "sal": 34044642,
         "thru": "expiring",
-        "court0": 4182606,
+        "court0": 4166607,
         "sal0": 23111607,
         "surplus": -10.1
        },
@@ -656,7 +656,7 @@
         "name": "Michael Porter Jr.",
         "sal": 40806150,
         "thru": "expiring",
-        "court0": 22988810,
+        "court0": 22961132,
         "sal0": 27701736,
         "surplus": -2.2
        },
@@ -669,7 +669,7 @@
         "thru": "through 2027-28",
         "court0": 2392387,
         "sal0": 10522358,
-        "surplus": -10.8
+        "surplus": -10
        },
        {
         "dir": "in",
@@ -677,7 +677,7 @@
         "name": "2027 1st (Knicks), top-16 protected",
         "sal": null,
         "thru": null,
-        "surplus": 8.6
+        "surplus": 8.5
        },
        {
         "dir": "in",
@@ -685,7 +685,7 @@
         "name": "2029 1st (Rockets)",
         "sal": null,
         "thru": null,
-        "surplus": 11.2
+        "surplus": 11
        },
        {
         "dir": "in",
@@ -724,11 +724,11 @@
        {
         "season": "2027-28",
         "clears": 9201000,
-        "payBefore": 217769845,
-        "payAfter": 208568845,
-        "taxBefore": 4967768,
+        "payBefore": 200578569,
+        "payAfter": 191377569,
+        "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "tax",
+        "lineBefore": "cap",
         "lineAfter": "cap",
         "lines": {
          "cap": 176508000,
@@ -740,8 +740,8 @@
        {
         "season": "2028-29",
         "clears": 27011000,
-        "payBefore": 207140105,
-        "payAfter": 180129105,
+        "payBefore": 206776650,
+        "payAfter": 179765650,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -755,9 +755,9 @@
        },
        {
         "season": "2029-30",
-        "clears": -8896000,
-        "payBefore": 205887610,
-        "payAfter": 214783610,
+        "clears": -8700000,
+        "payBefore": 203580563,
+        "payAfter": 212280563,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -771,9 +771,9 @@
        },
        {
         "season": "2030-31",
-        "clears": -12476000,
-        "payBefore": 211075548,
-        "payAfter": 223551548,
+        "clears": -12270000,
+        "payBefore": 204777881,
+        "payAfter": 217047881,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -884,8 +884,8 @@
          "min": 17
         },
         {
-         "id": "karlo-matkovic",
-         "n": "Karlo Matkovic",
+         "id": "trendon-watford",
+         "n": "Trendon Watford",
          "min": 16
         }
        ]
@@ -894,8 +894,8 @@
      },
      "BRK": {
       "letter": "B",
-      "total": -1.3,
-      "value": -1.3,
+      "total": -1.1,
+      "value": -1.1,
       "wins": 0,
       "dw": -0.6,
       "tax": 0,
@@ -912,7 +912,7 @@
         "name": "Trey Murphy III",
         "sal": 27000000,
         "thru": "through 2028-29",
-        "court0": 17045296,
+        "court0": 17040986,
         "sal0": 18329268,
         "surplus": 21
        },
@@ -923,7 +923,7 @@
         "name": "Jordan Poole",
         "sal": 34044642,
         "thru": "expiring",
-        "court0": 4182606,
+        "court0": 4166607,
         "sal0": 23111607,
         "surplus": -8
        },
@@ -934,7 +934,7 @@
         "name": "Michael Porter Jr.",
         "sal": 40806150,
         "thru": "expiring",
-        "court0": 22988810,
+        "court0": 22961132,
         "sal0": 27701736,
         "surplus": -3.1
        },
@@ -955,7 +955,7 @@
         "name": "2027 1st (Knicks), top-16 protected",
         "sal": null,
         "thru": null,
-        "surplus": 8.6
+        "surplus": 8.5
        },
        {
         "dir": "out",
@@ -963,7 +963,7 @@
         "name": "2029 1st (Rockets)",
         "sal": null,
         "thru": null,
-        "surplus": 11.2
+        "surplus": 11
        },
        {
         "dir": "out",
@@ -1002,8 +1002,8 @@
        {
         "season": "2027-28",
         "clears": -9201000,
-        "payBefore": 157829158,
-        "payAfter": 167030158,
+        "payBefore": 157349220,
+        "payAfter": 166550220,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -1018,8 +1018,8 @@
        {
         "season": "2028-29",
         "clears": -27011000,
-        "payBefore": 176778425,
-        "payAfter": 203789425,
+        "payBefore": 176353050,
+        "payAfter": 203364050,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -1033,9 +1033,9 @@
        },
        {
         "season": "2029-30",
-        "clears": 8896000,
-        "payBefore": 218994671,
-        "payAfter": 210098671,
+        "clears": 8700000,
+        "payBefore": 214602026,
+        "payAfter": 205902026,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -1049,9 +1049,9 @@
        },
        {
         "season": "2030-31",
-        "clears": 12476000,
-        "payBefore": 235714463,
-        "payAfter": 223238463,
+        "clears": 12270000,
+        "payBefore": 232055994,
+        "payAfter": 219785994,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -1092,7 +1092,7 @@
         {
          "id": "day-ron-sharpe",
          "n": "Day'Ron Sharpe",
-         "min": 23
+         "min": 24
         },
         {
          "id": "egor-demin",
@@ -1107,7 +1107,7 @@
         {
          "id": "keon-ellis",
          "n": "Keon Ellis",
-         "min": 20
+         "min": 19
         },
         {
          "id": "moritz-wagner",
@@ -1139,7 +1139,7 @@
         {
          "id": "day-ron-sharpe",
          "n": "Day'Ron Sharpe",
-         "min": 23
+         "min": 24
         },
         {
          "id": "egor-demin",
@@ -1159,7 +1159,7 @@
         {
          "id": "keon-ellis",
          "n": "Keon Ellis",
-         "min": 20
+         "min": 19
         },
         {
          "id": "moritz-wagner",
@@ -1220,8 +1220,8 @@
     "teams": {
      "PHO": {
       "letter": "B",
-      "total": 0.4,
-      "value": -3.4,
+      "total": 0.2,
+      "value": -3.7,
       "wins": 0,
       "dw": -0.1,
       "tax": 3.9,
@@ -1238,7 +1238,7 @@
         "name": "Jalen Green",
         "sal": 36251166,
         "thru": "through 2027-28 (player option)",
-        "court0": 6084827,
+        "court0": 6105098,
         "sal0": 24609531,
         "surplus": -18.1
        },
@@ -1257,9 +1257,9 @@
         "name": "Dejounte Murray",
         "sal": 32785071,
         "thru": "through 2027-28 (player option)",
-        "court0": 6628830,
+        "court0": 6617103,
         "sal0": 22256532,
-        "surplus": -21.3
+        "surplus": -21.5
        },
        {
         "dir": "in",
@@ -1290,10 +1290,10 @@
        {
         "season": "2027-28",
         "clears": 5248496,
-        "payBefore": 222012517,
-        "payAfter": 216764021,
-        "taxBefore": 19152922,
-        "taxAfter": 5765053,
+        "payBefore": 221862207,
+        "payAfter": 216613711,
+        "taxBefore": 18739569,
+        "taxAfter": 5389278,
         "lineBefore": "tax",
         "lineAfter": "tax",
         "lines": {
@@ -1357,12 +1357,12 @@
         {
          "id": "jamaree-bouyea",
          "n": "Jamaree Bouyea",
-         "min": 9
+         "min": 10
         },
         {
          "id": "rasheer-fleming",
          "n": "Rasheer Fleming",
-         "min": 9
+         "min": 8
         }
        ],
        "after": [
@@ -1417,8 +1417,8 @@
      },
      "NOP": {
       "letter": "B",
-      "total": -1.3,
-      "value": 3.6,
+      "total": -0.9,
+      "value": 3.9,
       "wins": 0,
       "dw": 0,
       "tax": -4.9,
@@ -1435,9 +1435,9 @@
         "name": "Jalen Green",
         "sal": 36251166,
         "thru": "through 2027-28 (player option)",
-        "court0": 6084827,
+        "court0": 6105098,
         "sal0": 24609531,
-        "surplus": -17.2
+        "surplus": -17.1
        },
        {
         "dir": "in",
@@ -1454,9 +1454,9 @@
         "name": "Dejounte Murray",
         "sal": 32785071,
         "thru": "through 2027-28 (player option)",
-        "court0": 6628830,
+        "court0": 6617103,
         "sal0": 22256532,
-        "surplus": -20.5
+        "surplus": -20.7
        },
        {
         "dir": "out",
@@ -1487,10 +1487,10 @@
        {
         "season": "2027-28",
         "clears": -5248496,
-        "payBefore": 217066282,
-        "payAfter": 222314778,
-        "taxBefore": 3912423,
-        "taxAfter": 12127362,
+        "payBefore": 216652427,
+        "payAfter": 221900923,
+        "taxBefore": 3291641,
+        "taxAfter": 11403115,
         "lineBefore": "tax",
         "lineAfter": "tax",
         "lines": {
@@ -1552,7 +1552,7 @@
         {
          "id": "trendon-watford",
          "n": "Trendon Watford",
-         "min": 14
+         "min": 15
         }
        ],
        "after": [
@@ -1597,8 +1597,8 @@
          "min": 17
         },
         {
-         "id": "karlo-matkovic",
-         "n": "Karlo Matkovic",
+         "id": "trendon-watford",
+         "n": "Trendon Watford",
          "min": 16
         }
        ]
@@ -1742,7 +1742,7 @@
         {
          "id": "alex-caruso",
          "n": "Alex Caruso",
-         "min": 21
+         "min": 20
         },
         {
          "id": "bennett-stirtz",
@@ -1757,7 +1757,7 @@
         {
          "id": "kenrich-williams",
          "n": "Kenrich Williams",
-         "min": 10
+         "min": 11
         }
        ],
        "after": [
@@ -1794,7 +1794,7 @@
         {
          "id": "alex-caruso",
          "n": "Alex Caruso",
-         "min": 21
+         "min": 20
         },
         {
          "id": "bennett-stirtz",
@@ -1878,19 +1878,19 @@
          "min": 37
         },
         {
-         "id": "keegan-murray",
-         "n": "Keegan Murray",
-         "min": 33
-        },
-        {
          "id": "zach-lavine",
          "n": "Zach LaVine",
          "min": 32
         },
         {
+         "id": "keegan-murray",
+         "n": "Keegan Murray",
+         "min": 32
+        },
+        {
          "id": "domantas-sabonis",
          "n": "Domantas Sabonis",
-         "min": 32
+         "min": 31
         },
         {
          "id": "maxime-raynaud",
@@ -1910,7 +1910,7 @@
         {
          "id": "daeqwon-plowden",
          "n": "Daeqwon Plowden",
-         "min": 17
+         "min": 16
         },
         {
          "id": "dylan-cardwell",
@@ -1920,7 +1920,7 @@
         {
          "id": "emanuel-sharp",
          "n": "Emanuel Sharp",
-         "min": 8
+         "min": 11
         }
        ],
        "after": [
@@ -1930,19 +1930,19 @@
          "min": 37
         },
         {
-         "id": "keegan-murray",
-         "n": "Keegan Murray",
-         "min": 33
-        },
-        {
          "id": "zach-lavine",
          "n": "Zach LaVine",
          "min": 32
         },
         {
+         "id": "keegan-murray",
+         "n": "Keegan Murray",
+         "min": 32
+        },
+        {
          "id": "domantas-sabonis",
          "n": "Domantas Sabonis",
-         "min": 32
+         "min": 31
         },
         {
          "id": "maxime-raynaud",
@@ -1962,7 +1962,7 @@
         {
          "id": "daeqwon-plowden",
          "n": "Daeqwon Plowden",
-         "min": 17
+         "min": 16
         },
         {
          "id": "dylan-cardwell",

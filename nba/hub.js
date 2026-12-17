@@ -1812,7 +1812,16 @@
       if (ctx.tier === "rebuild" && H.lastYear(p) <= 0 && H.faKind(p) !== "RFA") mul = Math.min(mul, tilt(0.5));
       let pv = 0;
       sp.rows.forEach((r, k) => {
-        const m = sm.rows[k] || r, v = (r.value + m.value) / 2, sw = r.j === 0 && ctx.tier === "rebuild" ? tilt(0.4) : 1;
+        const m = sm.rows[k] || r, sw = r.j === 0 && ctx.tier === "rebuild" ? tilt(0.4) : 1;
+        let v = (r.value + m.value) / 2;
+        // the playoffs, by team: a contender counts them for more of a season than the league-wide share, a lottery
+        // team for almost nothing, so a veteran who rests in the regular season is worth more to the first (this
+        // season; later seasons drift back to the league-wide share, since nobody knows where a team will be)
+        const w = H.warAt(p, r.j);
+        if (w.av > 0 && w.av < 0.95) { const po = H.playoffAvail(p, r.j, w.av); if (po > w.av + 1e-9) {
+          const phi = PLAYOFF_SHARE + (clamp(PLAYOFF_SHARE * ctx.po / 0.65, 0, 0.45) - PLAYOFF_SHARE) * Math.pow(0.5, r.j);
+          v *= ((1 - phi) * w.av + phi * po) / ((1 - PLAYOFF_SHARE) * w.av + PLAYOFF_SHARE * po);
+        } }
         pv += traded(sw * mul * v - H.salWeight(c, r.j) * (r.over ?? r.sal), p) * discAt(r.j);
       });
       if (sp.prior && sm.prior) {
