@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T20:02:20Z",
+ "updated": "2026-12-17T10:42:06Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,18 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "espn-401910117",
-   "date": "2026-12-16",
-   "time": "19:00",
-   "title": "Celtics vs Wizards",
-   "cat": "sports",
-   "venue": "TD Garden",
-   "city": "Boston, MA",
-   "url": "https://www.espn.com/nba/game/_/gameId/401910117/wizards-celtics",
-   "source": "espn",
-   "score": 1
-  },
   {
    "id": "espn-401892946",
    "date": "2026-12-17",
@@ -10563,7 +10551,7 @@
    "id": "tm-vv1AvZkpFGkdRZxJn",
    "date": "2027-05-08",
    "time": "19:00",
-   "title": "An Evening with Yo La Tengo",
+   "title": "An Evening With Yo La Tengo [SOLD OUT]",
    "cat": "music",
    "venue": "Paradise Rock Club presented by Citizens",
    "city": "Boston, MA",
@@ -11509,6 +11497,40 @@
     "sg-19080672"
    ],
    "score": 1
+  },
+  {
+   "id": "tm-vv177Z_bGklPz5y4",
+   "date": "2027-06-15",
+   "time": "18:30",
+   "title": "Reel Big Fish - Turn The Radio Off 30th Anniversary Celebration",
+   "cat": "music",
+   "venue": "Citizens House of Blues Boston",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/reel-big-fish-turn-the-radio-boston-massachusetts-06-15-2027/event/0100658AE5E0BE55",
+   "source": "ticketmaster",
+   "times": [
+    "18:30",
+    "19:30"
+   ],
+   "aka": [
+    "sg-19084546"
+   ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZk4UGkd4m5MT",
+   "date": "2027-06-15",
+   "time": "19:00",
+   "title": "NATANYA - MORE ATTITUDE TOUR",
+   "cat": "music",
+   "venue": "Brighton Music Hall presented by Citizens",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/natanya-more-attitude-tour-boston-massachusetts-06-15-2027/event/01006576D5B8BDFF",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-19000405"
+   ],
+   "score": 0
   }
  ],
  "movies": [
@@ -11586,8 +11608,8 @@
  "sources": {
   "picks": 1,
   "venues": 1,
-  "espn": 54,
-  "ticketmaster": 524,
+  "espn": 53,
+  "ticketmaster": 526,
   "seatgeek": 195
  }
 }
