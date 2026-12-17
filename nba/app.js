@@ -104,7 +104,7 @@
   }
   new MutationObserver(function () { scrollA11y(view); }).observe(view, { childList: true, subtree: true });
   var subtabs = $("#subtabs");
-  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", targets: "trades", deals: "trades", value: "trades", fa: "trades", draft: "draft", picks: "draft" };
+  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", record: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", targets: "trades", deals: "trades", value: "trades", fa: "trades", draft: "draft", picks: "draft" };
   // Six sections (Dec. 2026: Lines went under Tonight, Free Agents and Contracts under Trades, Rankings became a view
   // of Ratings and Traded picks a view of the lottery page). A page with a twin view shows a switch under its title
   var SUBS = {
@@ -113,9 +113,10 @@
     trades: [["trade", "Trade Builder", "", "Builder"], ["targets", "Trade Targets", "", "Targets"], ["deals", "Trade Grades", "", "Grades"], ["value", "Contracts"], ["fa", "Free agents", "", "FA"]],
     draft: [["draft", "Lottery & picks", "", "Picks"], ["", "Big Board", "../draft/#nba", "Board"], ["", "Simulator", "../draft/#nba/mock", "Sim"], ["", "Challenge", "../draft/#nba/challenge"], ["", "Markets", "../draft/#nba/markets"]]
   };
-  var SUBALIAS = { rank: "ratings", picks: "draft", game: "tonight" };
+  var SUBALIAS = { rank: "ratings", picks: "draft", game: "tonight", record: "lines" };
   var VIEWS = { ratings: [["ratings", "Skill ratings"], ["rank", "Value vs. the Ringer"]], draft: [["draft", "Lottery odds"], ["picks", "Who owns each pick"]] };
-  VIEWS.rank = VIEWS.ratings; VIEWS.picks = VIEWS.draft;
+  VIEWS.lines = [["lines", "Make a line"], ["record", "Track record"]];
+  VIEWS.rank = VIEWS.ratings; VIEWS.picks = VIEWS.draft; VIEWS.record = VIEWS.lines;
   // the switch goes under the page's title each time the page draws (some draw twice, once their data lands)
   new MutationObserver(function () {
     var v = VIEWS[state.route]; if (!v || view.querySelector(".vswitch")) return;
@@ -152,7 +153,7 @@
     yearbar.hidden = !withYears;
     if (withYears) drawYears();
     if ((state.route === "team" || state.route === "style") && state.arg) save("team", state.arg.toUpperCase());
-    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, trade: tradePage, targets: targetsPage, deals: dealsPage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, lineups: lineupsPage, style: stylePage, method: methodPage }[state.route] || standings;
+    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, trade: tradePage, targets: targetsPage, deals: dealsPage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, record: recordPage, lineups: lineupsPage, style: stylePage, method: methodPage }[state.route] || standings;
     fn();
     yoursSlot();
   }
@@ -375,7 +376,7 @@
     return { n: n, gap: n ? gap / n : 0, miss: n ? miss / n : 0, mkMiss: n ? mk / n : 0, w: w, l: l, p: p, su: su, suN: suN };
   }
   function lmTrackPanel() {
-    if (!LMT) { lmLoadTrack().then(function () { if (state.route === "lines") render(); }); return ""; }
+    if (!LMT) { lmLoadTrack().then(function () { if (state.route === "lines" || state.route === "record") render(); }); return ""; }
     var mine = lmMyLog(), hubRows = [], myRows = [], offRows = [];
     Object.keys(LMT.log).forEach(function (id) {
       var e = LMT.log[id], c = LMT.hist[id] && LMT.hist[id].c; if (e.hs == null) return;
@@ -387,7 +388,7 @@
     });
     var pc = function (w, l) { return w + l ? Math.round(w / (w + l) * 100) + "%" : "—"; };
     var tile = function (v, l, good) { return '<div class="tr-t' + (good === true ? " good" : good === false ? " bad" : "") + '"><b>' + v + "</b><small>" + l + "</small></div>"; };
-    var h = '<details class="panel sm-track"><summary><h3 style="display:inline">Track record <small>' + hubRows.length + " games graded</small></h3></summary>";
+    var h = '<details class="panel sm-track" open><summary><h3 style="display:inline">Results <small>' + hubRows.length + " games graded</small></h3></summary>";
     if (!hubRows.length) h += '<p class="note">The hub started logging its line before every game on Dec. 7, 2026, so the first grades land after tonight\'s games finish and their closing lines come in.</p>';
     else {
       var A = lmGrade(hubRows, "hub", 0), E = lmGrade(hubRows, "hub", 3);
@@ -439,6 +440,11 @@
   function smMargin(a, h, neutral, st, g, all) { return smLine(h, st).total - smLine(a, st).total + smEdge(a, h, neutral, st, g, all).total; }
   function smKick(g) { var d = new Date(g.at); return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " · " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); }
   function smCurPair() { var t = view.querySelectorAll(".sm-team"); return { a: state.q.a || (t[0] && t[0].dataset.code), h: state.q.h || (t[1] && t[1].dataset.code) }; }
+  // the line maker's track record, as its own view: every game the hub priced, graded against the close and the result
+  function recordPage() {
+    var body = lmTrackPanel();
+    view.innerHTML = '<h2 class="sec">Line maker</h2><p class="lede">How the hub\'s line, and the lines you made, have done: against the closing market line and against what happened.</p>' + (body || '<p class="loading">Loading the track record…</p>');
+  }
   function linesPage() {
     if (!window.Tonight || !Tonight.ready()) { view.innerHTML = '<p class="loading">Loading the line maker…</p>'; if (window.Tonight) Tonight.load().then(function () { if (state.route === "lines") render(); }); return; }
     if (!BPI) { view.innerHTML = '<p class="loading">Loading the line maker…</p>'; loadBpi().then(function (b) { H.lmSetBpi(b.teams); if (state.route === "lines") render(); }); return; }
@@ -495,7 +501,7 @@
         return '<button type="button" class="sm-g' + (on ? " on" : "") + (d != null && Math.abs(d) >= 3 ? " hot" : "") + '" data-smgo="' + g.a + "|" + g.h + '"><span class="sm-gk">' + esc(smKick(g)) + '</span><span class="sm-gt">' + logo(g.a, 22) + "<b>" + esc(g.a) + "</b><i>" + (g.neutral ? "vs" : "at") + "</i>" + logo(g.h, 22) + "<b>" + esc(g.h) + '</b></span><span class="sm-gl"><span><small>Market</small>' + (g.mkt != null ? esc(smLineTxt(g.a, g.h, g.mkt)) : "—") + "</span><span><small>Yours</small><b>" + esc(exactTxt(g.a, g.h, mm)) + '</b></span><span class="sm-gd"><small>Diff</small>' + (d == null ? "—" : d === 0 ? "0" : (d > 0 ? g.h : g.a) + " +" + Math.abs(d).toFixed(1)) + "</span></span>" + (outs ? '<span class="sm-gq sm-outs">' + outs + "</span>" : "") + "</button>";
       }).join("") + '</div>';
     }
-    html += lmTrackPanel();
+    html += '<p class="note"><a href="' + href("record", {}) + '">Track record</a>: how the hub\'s lines, and yours, have done against the closing line and the results.</p>';
     var board = codes.map(function (c) { return smLine(c, st); }).sort(function (x, y) { return y.model - x.model; });
     var bmax = Math.max.apply(null, board.map(function (L) { return Math.abs(L.model); })) || 1;
     html += '<details class="panel sm-board"><summary><h3 style="display:inline">Your board <small>all 30 teams by hub rating; change a team\'s numbers on its card</small></h3></summary><div class="scroll"><table class="t sm-bt"><thead><tr><th class="r">#</th><th class="l">Team</th><th class="l">Hub rating</th><th class="l">Notable out</th><th class="r">Injuries</th><th class="r" title="Rating with tonight\'s absences and your adjustment">Tonight</th></tr></thead><tbody>' + board.map(function (L, i) {
@@ -637,7 +643,22 @@
   function draftPage() {
     var rows = H.standings(0);
     view.innerHTML = '<h2 class="sec">2027 Draft</h2><p class="lede">Lottery odds from the season simulations, and who\'s ranked at each pick on the <a href="' + boardHref() + '">Big Board</a>.</p>' +
-      lotteryPanel(rows) + lotteryGrid(rows);
+      lotteryPanel(rows) + lotteryGrid(rows) + restPanel(rows);
+  }
+  // The teams expected to make the playoffs: no lottery odds, but a pick all the same. Where each one should land, from
+  // the same simulated seasons (best record picks 30th), how wide that runs, and what it's worth
+  function restPanel(rows) {
+    var rest = rows.slice().sort(function (a, b) { return a.avgPick - b.avgPick; }).slice(16);
+    if (!rest.length) return "";
+    return tablePanel("The rest of the first round", '<th>Team</th><th>Proj</th><th title="Average pick over the simulated seasons">Avg</th><th title="Middle 80% of where it lands">Likely</th><th title="What the pick is worth, in $M on the trade scale">Worth</th>',
+      rest.map(function (r, k) {
+        var pk = H.W.picks.find(function (x) { return x.y === 2027 && x.r === 1 && x.from === r.code; }), rg = pk && H.pickRange ? H.pickRange(pk) : null, bits = [];
+        if (pk && pk.owner !== r.code && pk.owner !== "OUT") bits.push('<span title="' + esc(pk.note || "") + '">to ' + esc(team(pk.owner).short) + "</span>");
+        else if (pk && pk.owner === "OUT") bits.push("forfeited");
+        var bd = boardAt(Math.round(r.avgPick)); if (bd) bits.push('<span class="nw">Board: ' + bd + "</span>");
+        var w = Math.round(r.projW);
+        return '<tr class="go" data-team="' + r.code + '"><td class="tm lotm">' + logo(r.code) + '<span class="nm"><span class="nmf">' + esc(r.name) + '</span><span class="nms">' + esc(team(r.code).short) + '</span><small class="lsub">' + bits.join(" · ") + "</small></span></td><td>" + w + "-" + (82 - w) + "</td><td><b>" + f1(r.avgPick) + "</b></td><td>" + (rg ? rg.lo + "–" + rg.hi : '<span class="note" title="' + esc((pk && pk.note) || "This pick moves with a swap or a group of picks, so where it lands depends on other teams' records") + '">by its terms</span>') + "</td><td>" + (pk && pk.owner !== "OUT" ? money(H.pickValue(pk)) : "") + "</td></tr>";
+      }).join(""), "The best record picks 30th; picks 15 and 16 go to the lottery's last two spots");
   }
   function lotteryPanel(rows) {
     var lot = rows.slice().sort(function (a, b) { return a.avgPick - b.avgPick; }).slice(0, 16);
@@ -1161,8 +1182,8 @@
     if (p.two) chips.push(["Two-way contract", ""]);
     var big = r ? r.g === "B" : /C/.test(posOf(p)), vo2 = !p.rook && H.valRanks()[p.id];
     var head = [{ v: rt(H.rating(p, 0)), l: "Impact per 100", tone: H.rating(p, 0) >= 0 ? "up" : "dn" }];
-    if (p.line) head.push({ v: f1(p.line.pts), l: "Points" }, big ? { v: f1(p.line.reb), l: "Rebounds" } : { v: f1(p.line.ast), l: "Assists" });
-    if (vo2 && (vo2.gs != null || vo2.cR)) head.push({ v: "No. " + vo2.vR, l: "Value rating" });
+    if (p.line) head.push({ v: f1(p.line.pts), l: "Points" }, { v: f1(p.line.reb), l: "Rebounds" }, { v: f1(p.line.ast), l: "Assists" });
+    if (vo2 && (vo2.gs != null || vo2.cR)) head.push({ v: "No. " + vo2.wR, l: "Our ranking" });
     else if (!p.two && contractYears(p, 0).length) head.push({ v: money(H.salary(p, 0)), l: "Salary" });
     var age = r && r.age != null ? Math.floor(r.age) : p.age;
     card.dataset.pid = id;
@@ -1172,7 +1193,7 @@
       fantasy: { sport: "nba", id: p.id }, follow: { sport: "nba-p", id: p.id, name: p.n, info: { t: t.short || t.name, espn: p.espn || "", href: "/nba/?card=" + encodeURIComponent(p.id) } } });
     if (!card.open) card.showModal();
   }
-  // ---------- the card's Stats tab: box-score lines from hardcap/stats.json (per game), this season and last, then by week
+  // ---------- the card's Stats tab: box-score lines from hardcap/stats.json (per game), this season and last, then by month
   // cols: gp min fgm fga ftm fta tpm pts reb oreb ast stl blk tov pf tpa pm dd td
   function boxOf(p, yr) { var a = H.box && H.box.avg && H.box.avg[String(yr)]; return a && a[p.id]; }
   function hasBox(p) { return !p.fill && !p.rook && !!(boxOf(p, 2027) || boxOf(p, 2026)); }
@@ -1185,17 +1206,23 @@
     var head = "<th>Season</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TOV</th><th>FG%</th><th>3PM-A</th><th>3P%</th><th>FT%</th>";
     var now = boxOf(p, 2027), prev = boxOf(p, 2026);
     var html = '<h4 class="card-sec">Per game</h4><div class="scroll"><table class="t"><thead><tr>' + head + "</tr></thead><tbody>" + (now ? line("2026-27", now) : "") + (prev ? line("2025-26", prev) : "") + "</tbody></table></div>";
-    // week by week this season: the weekly totals, shown per game
-    var wk = (H.box && H.box.wk) || {}, weeks = Object.keys(wk).map(Number).sort(function (a, b) { return b - a; }).filter(function (w) { return wk[w][p.id]; });
+    // month by month this season: the weekly totals added up (a week counts in the month most of it falls in), per game
+    var wk = (H.box && H.box.wk) || {}, weeks = Object.keys(wk).map(Number).filter(function (w) { return wk[w][p.id]; });
     if (weeks.length) {
-      var open = H.box.opener ? new Date(H.box.opener + "T12:00:00Z") : null;
-      var wkLabel = function (w) { if (!open) return "Week " + w; var d = new Date(open.getTime() + (w - 1) * 7 * 864e5); return "Week " + w + ' <span class="note">' + fmtShort(d.toISOString().slice(0, 10)) + "</span>"; };
-      html += '<h4 class="card-sec">By week</h4><div class="scroll"><table class="t"><thead><tr><th>Week</th><th>G</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TOV</th><th>FG</th><th>3P</th><th>FT</th></tr></thead><tbody>' +
-        weeks.map(function (w) {
-          var t = wk[w][p.id], g = t[0] || 1, pg = function (i) { return f1(t[i] / g); };
-          return "<tr><td>" + wkLabel(w) + "</td><td>" + t[0] + "</td><td>" + pg(1) + "</td><td><b>" + pg(7) + "</b></td><td>" + pg(8) + "</td><td>" + pg(10) + "</td><td>" + pg(11) + "</td><td>" + pg(12) + "</td><td>" + pg(13) +
-            "</td><td>" + t[2] + "-" + t[3] + "</td><td>" + t[6] + "-" + t[15] + "</td><td>" + t[4] + "-" + t[5] + "</td></tr>";
-        }).join("") + "</tbody></table></div><p class=\"note\">Week columns are per game, except the shooting columns, which are makes and attempts for the week.</p>";
+      var open = H.box.opener ? new Date(H.box.opener + "T12:00:00Z") : null, mon = {}, order = [];
+      weeks.forEach(function (w) {
+        var mid = open ? new Date(open.getTime() + ((w - 1) * 7 + 3) * 864e5) : null, k = mid ? mid.toISOString().slice(0, 7) : "all";
+        if (!mon[k]) { mon[k] = wk[w][p.id].map(function () { return 0; }); order.push(k); }
+        wk[w][p.id].forEach(function (x, i) { mon[k][i] += +x || 0; });
+      });
+      order.sort().reverse();
+      var mLabel = function (k) { return k === "all" ? "This season" : new Date(k + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" }); };
+      html += '<h4 class="card-sec">By month</h4><div class="scroll"><table class="t"><thead><tr><th>Month</th><th>G</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TOV</th><th>FG%</th><th>3PM-A</th><th>3P%</th><th>FT%</th></tr></thead><tbody>' +
+        order.map(function (k) {
+          var t = mon[k], g = t[0] || 1, pg = function (i) { return f1(t[i] / g); };
+          return "<tr><td>" + mLabel(k) + "</td><td>" + t[0] + "</td><td>" + pg(1) + "</td><td><b>" + pg(7) + "</b></td><td>" + pg(8) + "</td><td>" + pg(10) + "</td><td>" + pg(11) + "</td><td>" + pg(12) + "</td><td>" + pg(13) +
+            "</td><td>" + pc(t[2], t[3]) + "</td><td>" + pg(6) + "-" + pg(15) + "</td><td>" + pc(t[6], t[15]) + "</td><td>" + pc(t[4], t[5]) + "</td></tr>";
+        }).join("") + "</tbody></table></div><p class=\"note\">Per game. Each week counts in the month most of it falls in.</p>";
     }
     var r = H.adv ? p.adv : null;
     if (r && r.s) html += '<div class="kv">' + kv(r.s.ts != null ? (r.s.ts * 100).toFixed(1) + "%" : "—", "True shooting") + kv(r.s.usg != null ? f1(r.s.usg) + "%" : "—", "Usage") + kv(f1(r.s.pts100), "Points per 100") + (r.s.ortg ? kv(f0(r.s.ortg) + " / " + f0(r.s.drtg), "Off / def rating") : "") + "</div>";
@@ -1829,26 +1856,28 @@
     var q = state.q, tm = q.t || "", sort = q.sort || "", only = q.r === "1", V = H.valRanks(), rg = H.ringer;
     var opt = function (v, l, cur) { return '<option value="' + v + '"' + (v === cur ? " selected" : "") + ">" + l + "</option>"; };
     var rows = H.players().filter(function (p) { var o = V[p.id]; return o && (o.gs != null || o.cR) && (o.vR <= 200 || o.cR); }).map(function (p) { return { p: p, o: V[p.id] }; });
-    var html = '<h2 class="sec">Rankings</h2><p class="lede">Our value rating next to the Ringer\'s Top 100' + (rg ? " (" + esc(fmtShort(rg.updated)) + ")" : "") + ". The value rating mixes impact, box score and the Ringer, and it\'s what prices every contract. " + howLink() + ".</p>";
-    var gap = function (x) { return x.o.cR ? x.o.iR - x.o.cR : null; };
+    var html = '<h2 class="sec">Rankings</h2><p class="lede">Our ranking next to the Ringer\'s Top 100' + (rg ? " (" + esc(fmtShort(rg.updated)) + ")" : "") + ". Ours ranks the wins a player should add over the rest of this season and next, so games missed and minutes played count. The rating is how good he is per possession when he plays (impact, box score and the Ringer mixed); it\'s what prices every contract. " + howLink() + ".</p>";
+    var gap = function (x) { return x.o.cR ? x.o.wR - x.o.cR : null; };
     var big = rows.filter(function (x) { return x.o.cR && x.o.cR <= 50 && x.p.adv && x.p.adv.mp >= 400; });
     var rHigh = big.slice().sort(function (a, b) { return gap(b) - gap(a); }).slice(0, 8);
-    var nHigh = rows.filter(function (x) { return x.o.iR <= 50; }).map(function (x) { return { p: x.p, o: x.o, g: (x.o.cR || 130) - x.o.iR }; }).sort(function (a, b) { return b.g - a.g; }).slice(0, 8);
+    var nHigh = rows.filter(function (x) { return x.o.wR <= 50; }).map(function (x) { return { p: x.p, o: x.o, g: (x.o.cR || 130) - x.o.wR }; }).sort(function (a, b) { return b.g - a.g; }).slice(0, 8);
     var line = function (x, txt) { return pname(x.p, 20) + ' <span class="note">' + txt + "</span>"; };
-    html += '<div class="two">' + listPanel("The Ringer likes more", rHigh, function (x) { return line(x, "Ringer " + x.o.cR + ", impact " + x.o.iR); }, "Ringer's top 50 vs. our impact rank") +
-      listPanel("The numbers like more", nHigh, function (x) { return line(x, "impact " + x.o.iR + ", " + (x.o.cR ? "Ringer " + x.o.cR : "not in the Top 100")); }, "Our top 50 by impact") + "</div>";
-    html += controls(teamSelect(tm) + '<label>Sort<select data-q="sort">' + opt("", "Value rating", sort) + opt("imp", "Impact", sort) + opt("box", "Box score", sort) + opt("rg", "Ringer", sort) + opt("gap", "Biggest gaps", sort) + "</select></label>" +
+    html += '<div class="two">' + listPanel("The Ringer likes more", rHigh, function (x) { return line(x, "Ringer " + x.o.cR + ", ours " + x.o.wR); }, "Ringer's top 50 vs. our rank") +
+      listPanel("The numbers like more", nHigh, function (x) { return line(x, "ours " + x.o.wR + ", " + (x.o.cR ? "Ringer " + x.o.cR : "not in the Top 100")); }, "Our top 50") + "</div>";
+    html += controls(teamSelect(tm) + '<label>Sort<select data-q="sort">' + opt("", "Ours (wins)", sort) + opt("val", "Rating", sort) + opt("imp", "Impact", sort) + opt("box", "Box score", sort) + opt("rg", "Ringer", sort) + opt("gap", "Biggest gaps", sort) + "</select></label>" +
       '<label class="chk"><input type="checkbox" data-q="r" value="1"' + (only ? " checked" : "") + "> Top 100 only</label>");
     rows = rows.filter(function (x) { return (!tm || x.p.t === tm) && (!only || x.o.cR); });
-    var key = { "": function (o) { return o.vR; }, imp: function (o) { return o.iR; }, box: function (o) { return o.bR || 999; }, rg: function (o) { return o.cR || 999; }, gap: function (o) { return o.cR ? -Math.abs(o.iR - o.cR) : 999; } }[sort] || function (o) { return o.vR; };
+    var key = { "": function (o) { return o.wR; }, val: function (o) { return o.vR; }, imp: function (o) { return o.iR; }, box: function (o) { return o.bR || 999; }, rg: function (o) { return o.cR || 999; }, gap: function (o) { return o.cR ? -Math.abs(o.wR - o.cR) : 999; } }[sort] || function (o) { return o.wR; };
     rows.sort(function (a, b) { return key(a.o) - key(b.o); });
     var rk = function (n, cur) { return n ? (cur ? "<b>" + n + "</b>" : String(n)) : '<span class="note">—</span>'; };
     var body = rows.slice(0, 150).map(function (x) {
       var o = x.o, g = gap(x);
-      return "<tr><td>" + pname(x.p, 20) + "</td><td>" + logo(x.p.t, 18) + "</td><td>" + x.p.age + "</td><td>" + rchip(o.val) + (o.adj ? ' <span class="note" title="Includes your read (' + (o.adj > 0 ? "+" : "") + o.adj + ')">yours</span>' : "") + "</td><td>" + rk(o.vR, !sort) + "</td><td>" + rk(o.iR, sort === "imp") + "</td><td" + (o.gs != null ? ' title="Game Score ' + f1(o.gs) + ' per 100"' : "") + ">" + rk(o.bR, sort === "box") + "</td><td>" + rk(o.cR, sort === "rg") +
-        '</td><td title="Our impact rank minus the Ringer rank">' + (g == null ? "" : (g > 0 ? "+" : "") + g) + "</td></tr>";
+      var ln = x.p.line, inj = x.p.injury;
+      var tag = o.out ? ' <span class="pill warn" title="' + esc(inj.note || "") + '">' + (inj.away ? "Away" : "Out for season") + "</span>" : "";
+      return "<tr><td>" + pname(x.p, 20) + tag + "</td><td>" + logo(x.p.t, 18) + "</td><td>" + x.p.age + '</td><td class="hide-m">' + (ln && ln.gp ? ln.gp : '<span class="note">0</span>') + '</td><td class="hide-m">' + (ln && ln.min != null ? f1(ln.min) : "") + '</td><td title="' + f1(o.w0) + " the rest of this season, " + f1(o.w1) + ' next season">' + f1(o.wins) + "</td><td>" + rk(o.wR, !sort) + "</td><td>" + rchip(o.val) + (o.adj ? ' <span class="note" title="Includes your read (' + (o.adj > 0 ? "+" : "") + o.adj + ')">yours</span>' : "") + "</td><td>" + rk(o.vR, sort === "val") + "</td><td>" + rk(o.iR, sort === "imp") + "</td><td" + (o.gs != null ? ' title="Game Score ' + f1(o.gs) + ' per 100"' : "") + ">" + rk(o.bR, sort === "box") + "</td><td>" + rk(o.cR, sort === "rg") +
+        '</td><td title="Our rank minus the Ringer rank">' + (g == null ? "" : (g > 0 ? "+" : "") + g) + "</td></tr>";
     }).join("");
-    html += tablePanel("Value rating", '<th>Player</th><th>Team</th><th>Age</th><th title="Impact, box score and Ringer, on the impact scale">Rating</th><th>Ours</th><th title="Impact (Banner, BPM, DARKO)">Impact</th><th title="Game Score per 100 possessions">Box</th><th>Ringer</th><th title="Our impact rank minus the Ringer rank. Plus: the Ringer is higher">Gap</th>', body, rows.length > 150 ? "Top 150 shown" : "", "trank");
+    html += tablePanel("Rankings", '<th>Player</th><th>Team</th><th>Age</th><th class="hide-m" title="Games played this season">GP</th><th class="hide-m" title="Minutes per game this season">MPG</th><th title="Projected wins over replacement: the rest of this season (games he\'ll miss taken out) plus next season">Wins</th><th title="Rank by wins, this season and next">Ours</th><th title="Per possession: impact, box score and Ringer, on the impact scale. What prices contracts">Rating</th><th title="Rank by rating">#</th><th title="Impact (Banner, BPM, DARKO), per possession">Impact</th><th title="Game Score per 100 possessions">Box</th><th>Ringer</th><th title="Our rank minus the Ringer rank. Plus: the Ringer is higher">Gap</th>', body, rows.length > 150 ? "Top 150 shown" : "", "trank");
     view.innerHTML = html;
   }
 

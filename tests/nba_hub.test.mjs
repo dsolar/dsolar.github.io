@@ -783,3 +783,27 @@ test('trade targets: every player has a reason and a best fit that is not his ow
   const n = {}; T.forEach(x => { n[x.best] = (n[x.best] || 0) + 1; });
   assert.ok(Math.max(...Object.values(n)) < T.length * 0.3);
 });
+
+test('rankings count health and minutes: a player out for the season adds nothing this season, and stepping away cuts next season too', () => {
+  const p = Object.values(H.W.P).filter(q => !q.rook && !q.injury && q.line && q.line.gp >= 10 && H.valRanks()[q.id]).sort((a, b) => H.valRanks()[b.id].wins - H.valRanks()[a.id].wins)[5];
+  const before = { ...H.valRanks()[p.id] };
+  assert.ok(before.w0 > 0 && before.w1 > 0 && before.wR <= 10, p.n);
+  p.injury = { st: 'Out', note: 'He announced he is stepping away from basketball.', season: true, away: true };
+  H.setAdj('__clear', 0);
+  const o = H.valRanks()[p.id];
+  assert.equal(o.w0, 0);
+  assert.ok(o.w1 <= before.w1 * 0.31, 'next season ' + o.w1 + ' vs ' + before.w1);
+  assert.ok(o.wR > before.wR && o.out);
+  assert.equal(o.vR, before.vR, 'the per-possession rating rank is untouched');
+  delete p.injury; H.setAdj('__clear', 0);
+});
+
+test('trades count salary at 65%, contract surplus in full', () => {
+  assert.equal(H.cfg.salW ?? 1, 1);
+  assert.equal(H.cfg.tradeSalW, 0.65);
+  const p = Object.values(H.W.P).filter(q => !q.rook && H.salary(q, 0) > 40e6).sort((a, b) => H.salary(b, 0) - H.salary(a, 0))[3];
+  const full = H.surplus(p, 'tprod').pv, s0 = H.cfg.tradeSalW;
+  H.set('tradeSalW', 1); const atFull = H.surplus(p, 'tprod').pv; H.set('tradeSalW', s0);
+  assert.ok(full > atFull + 10e6, p.n + ': ' + full + ' vs ' + atFull);
+  assert.ok(H.surplus(p, 'prod').pv < full, 'contract surplus still counts every dollar');
+});

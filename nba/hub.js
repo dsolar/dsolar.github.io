@@ -100,11 +100,13 @@
     const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
     const readInjury = inj => {
       const st = inj[0] || "", note = inj[1] || "", date = inj[2] || null, out = { st, note, date, season: false, back: null };
-      if (/out for the (rest of the )?season|season-ending|remainder of the season|miss the (entire |rest of the |20\d\d-\d\d )?season|torn (right |left )?(achilles|acl)|(achilles|acl) (tear|rupture|surgery|reconstruction)|stepping away from basketball|step away from basketball|announced (his|her) retirement/i.test(note)) { out.season = true; return out; }
+      if (/out for the (rest of the )?season|season-ending|remainder of the season|miss the (entire |rest of the |20\d\d-\d\d )?season|torn (right |left )?(achilles|acl)|(achilles|acl) (tear|rupture|surgery|reconstruction)|stepping away from basketball|step away from basketball|announced (his|her) retirement/i.test(note)) { out.season = true; out.away = /step(ping)? away|retire/i.test(note); return out; }
       const n = x => (/^\d+$/.test(x) ? +x : NUM[String(x).toLowerCase()] || 0);
       let wk = 0, m;
       if ((m = /(\w+)\s*(?:to|-)\s*(\w+)\s+(weeks|months)/i.exec(note))) wk = (n(m[1]) + n(m[2])) / 2 * (/month/i.test(m[3]) ? 4.3 : 1);
       else if ((m = /(?:at least|approximately|about|another|re-evaluated in|for)\s+(?:approximately |about |another )?(\w+)\s+(?:more |additional |further )?(weeks?|months?)/i.exec(note))) wk = n(m[1]) * (/month/i.test(m[2]) ? 4.3 : 1);
+      else if (/\b(several|a few|multiple|few) weeks\b/i.test(note)) wk = 3;   // "will miss several weeks"
+      else if (/\b(several|a few|multiple|few) months\b/i.test(note)) wk = 13;
       else if (/\bmonths\b/i.test(note)) wk = 13;                     // "will miss months"
       // ruled out for one game (rest, illness, "out for Wednesday's game") with no timeline: two days, not a week
       else if (/^out$/i.test(st) && /(ruled out|\bout\b|won'?t play|will not play|will miss|sit out)[^.]*\b(for|in)\s+(\w+day'?s|tonight'?s|the|both ends of)\b[^.]*\bgames?\b/i.test(note)) { wk = 2 / 7; out.guess = true; out.one = true; }
@@ -419,6 +421,16 @@
       }
       const vs = Object.values(out).filter(o => o.gs != null || o.cR).map(o => o.val).sort((a, b) => b - a);
       for (const o of Object.values(out)) o.vR = rankIn(vs, o.val) + 1;
+      // What a player adds, not just how good he is when he plays: projected wins over the rest of this season (the
+      // games he'll miss taken out) plus next season (his odds of still playing in). Minutes and health count here; the
+      // rating above is per possession, so a 12-minute big or a star who's played twice can rank high on it.
+      for (const p of Object.values(W.P)) {
+        const o = out[p.id]; if (!o) continue;
+        const a = H.warAt(p, 0), b = H.warAt(p, 1);
+        o.w0 = a.war * frac0 * (1 - outShare(p)); o.w1 = b.war * b.s; o.wins = o.w0 + o.w1; o.out = !!(p.injury && p.injury.season);
+      }
+      const ws = Object.values(out).filter(o => o.gs != null || o.cR).map(o => o.wins).sort((a, b) => b - a);
+      for (const o of Object.values(out)) o.wR = rankIn(ws, o.wins) + 1;
       return out;
     });
     H.valRating = (p, i) => { const o = p.rook ? null : H.valRanks()[p.id]; return H.rating(p, i) + (o ? o.shift : 0); };
@@ -553,6 +565,7 @@
       return Math.max(1e6, (cfg.winPrice ?? 1) * (pay - 30 * 15 * CBA.minSal(2, 0)) / marg);
     });
     H.perWin = perWin;
+    const AWAY_BACK = 0.3;
     H.warAt = (p, i) => {
       const v = H.vmIn(p), adj = (H.adj && H.adj[p.id]) || 0;
       let r, s = 1, av;
@@ -565,6 +578,8 @@
         // no DARKO (this year's draft picks, a few two-way players): the rating path the rest of the hub uses
         r = H.rating(p, i) + adj; av = Math.min(0.85, p.h ?? 0.75);
       }
+      // stepping away from the game (or retiring): this season's gone, and a return after it is far from sure
+      if (i >= 1 && p.injury && p.injury.away) s *= AWAY_BACK;
       const sig = VM ? VM.fit.sigma[Math.min(i, 4)] : 0;
       const war = WPP * posPart(r - REPL, sig) * H.mpgAt(p, i) * 82 * av / 3936;
       return { r, s, av, games: 82 * av, war };
