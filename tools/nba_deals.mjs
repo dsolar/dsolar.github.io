@@ -97,7 +97,7 @@ export function gradeDeal(H, deal, opts = {}) {
         ...(p ? (({ value, sal }) => ({ court0: Math.round(value), sal0: Math.round(sal) }))(H.surplus(p, "prod").rows.find((r) => r.j === 0) || { value: 0, sal: 0 }) : {}),
         surplus: m.kind === "c" ? M(m.amt) : M(H.dealValue(c, m)),
         // a pick: where it projected that day (kept, since the page can't ask for a pick that's been made since)
-        ...(m.kind === "k" && H.pickRange ? (({ mid, lo, hi, conveys }) => ({ proj: { mid, lo, hi, conveys: +conveys.toFixed(3) } }))(H.pickRange(H.pickById(m.id)) || {}) : {}) };
+        ...(m.kind === "k" && H.pickRange ? (({ mid, lo, hi, conveys }) => mid ? { proj: { mid, lo, hi, conveys: conveys == null ? 1 : +conveys.toFixed(3) } } : {})(H.pickRange(H.pickById(m.id)) || {}) : {}) };
     });
     // season by season: the salary the deal clears (positive) or adds, and the tax bill before and after
     const years = [];
@@ -127,7 +127,7 @@ export function gradeDeal(H, deal, opts = {}) {
 }
 
 for (const deal of todo) {
-  const H = Hub.build(inputsFor(deal), { sims: 300, futureSims: 100 });
+  const H = Hub.build(inputsFor(deal), { sims: 300, futureSims: 100, ...(process.env.TAXAPP === "0" ? { taxAppetite: false } : {}) });
   deal.graded = gradeDeal(H, deal);
   console.log(deal.id, Object.entries(deal.graded.teams).map(([c, t]) => `${c} ${t.letter} (${t.total})`).join(", "));
 }
