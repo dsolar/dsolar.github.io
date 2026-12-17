@@ -2281,7 +2281,11 @@
               uA = util(A, moves); uB = util(B, moves);
             }
           };
-          const floorB = 1e6, floorA = floorOf();
+          // the other team's floor. Win-win and the goal searches want it clearly ahead ($1M). Going after or shopping one
+          // player, it can come out up to $3M behind: real trades land near even (the four graded this season all had
+          // one side $1-11M behind on this model), and $1M either way is inside the model's error, so a $1M floor kept
+          // deals like the Murphy-for-Porter trade (Brooklyn at -$1.1M) off the list.
+          const floorB = target || give ? -3e6 : 1e6, floorA = floorOf();
           if (uB.u < floorB) sweeten(A, B, () => floorB - uB.u);
           if (closest) {
             // the other team adds up to five picks, then takes back what would leave it behind on the deal
