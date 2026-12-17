@@ -816,3 +816,19 @@ test('draft class strength: a 2027 No. 1 counts less than an average No. 1, a 20
   const on = H.pickValue(pk); H.set('classAdj', false); const off = H.pickValue(pk); H.set('classAdj', true);
   assert.ok(on < off * 0.9 && on > off * 0.75, pk.id + ': ' + on + ' vs ' + off);
 });
+
+test("Trade Targets, buyer's view: every player is worth more to the buyer than to his team, and young cores stay off the list", () => {
+  const con = H.codes.find(c => H.teamCtx(c).tier === 'contend');
+  const list = H.buyerTargets(con);
+  assert.ok(list.length > 5, con + ' has ' + list.length);
+  for (const x of list) {
+    assert.notEqual(x.t, con);
+    assert.ok(x.gain >= 2e6 && x.bestV > x.own, x.id);
+  }
+  // a team's top three by rating aren't offered if they're 27 or under
+  for (const c of H.codes) {
+    const top3 = Object.values(H.W.P).filter(q => q.t === c && !q.two && H.salary(q, 0) > 0).sort((a, b) => H.rating(b, 0) - H.rating(a, 0)).slice(0, 3);
+    for (const q of top3) if (q.age <= 27) assert.ok(!list.some(x => x.id === q.id), q.n);
+  }
+  for (let k = 1; k < list.length; k++) assert.ok(list[k - 1].bestV >= list[k].bestV);
+});

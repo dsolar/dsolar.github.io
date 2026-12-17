@@ -1906,6 +1906,36 @@
       }
       return out.sort((a, b) => b.bestV - a.bestV);
     });
+    // The buyer's view: for one team, the players around the league worth more to it than to their own team (what it
+    // lacks, its timeline, its room under the tax), best first by what they're worth to it. Each team's core stays off
+    // the list the way it does in the trade finder (its top three by rating and by what they add, and anyone 27 or under
+    // paid a quarter of the cap): a young core never, a contender's not at all. And a player has to be worth $2M and 10%
+    // more there than where he is, so a star a buyer would like slightly more on paper doesn't make it.
+    H.buyerTargets = c => cache("buy" + c + cfg.disc + cfg.salW + "/" + cfg.tradeSalW + cfg.starPrem + cfg.value, () => {
+      const pay = H.payroll(c, 0), out = [], cores = {};
+      // the line the buyer is under now: what "fits the budget" means for it (taking a player without sending money back)
+      const next = [["tax", "tax"], ["a1", "1st apron"], ["a2", "2nd apron"]].find(([k]) => pay <= CBA[k](0)) || null;
+      const coreOf = t => cores[t] || (cores[t] = (() => {
+        const r = Object.values(W.P).filter(q => q.t === t && !q.two && H.salary(q, 0) > 0);
+        return new Set(r.slice().sort((a, b) => H.rating(b, 0) - H.rating(a, 0)).slice(0, 3).concat(r.slice().sort((a, b) => contrib(b) - contrib(a)).slice(0, 3),
+          r.filter(q => q.age <= 27 && Math.max(H.salary(q, 0), H.salary(q, 1)) >= 0.25 * CBA.cap(0))).map(q => q.id));
+      })());
+      for (const p of Object.values(W.P)) {
+        const sal = H.salary(p, 0);
+        if (p.t === c || !W.T[p.t] || p.two || !(sal > 0) || (p.injury && p.injury.season) || H.mpgAt(p, 0) < 8) continue;
+        if (coreOf(p.t).has(p.id) && (p.age <= 27 || H.teamCtx(p.t).tier === "contend")) continue;
+        const mine = H.teamPV(p, c), own = H.teamPV(p, p.t);
+        if (mine - own < Math.max(2e6, 0.1 * Math.abs(own))) continue;
+        const fit = H.fit(p, c);
+        out.push({ id: p.id, t: p.t, tier: H.teamCtx(p.t).tier, age: p.age, sal, thru: H.lastYear(p), own, best: c, bestV: mine, gain: mine - own, why: [],
+          fills: fit.fills, fitScore: fit.score, fitsLine: next ? pay + sal <= CBA[next[0]](0) : false, line: next ? next[1] : null,
+          tradeOk: p.tradeOk && p.tradeOk > asOf ? p.tradeOk : null, aggOk: p.aggOk || null, r: H.rating(p, 0), mpg: H.mpgAt(p, 0) });
+      }
+      return out.sort((a, b) => b.bestV - a.bestV);
+    });
+    // where a team stands: its tier, what its rotation lacks, payroll and the room under each line this season
+    H.buyerInfo = c => ({ next: ([["tax", "tax"], ["a1", "1st apron"], ["a2", "2nd apron"]].find(([k]) => H.payroll(c, 0) <= CBA[k](0)) || [null, null])[1], tier: H.teamCtx(c).tier, po: H.teamCtx(c).po, needs: H.teamNeeds(c).top, pay: H.payroll(c, 0),
+      lines: { cap: CBA.cap(0), tax: CBA.tax(0), a1: CBA.a1(0), a2: CBA.a2(0) } });
     H.tradeRotation = (tr, c) => {
       const moved = {};
       for (const m of tr.moves) if (m.kind === "p") moved[m.id] = m.to;

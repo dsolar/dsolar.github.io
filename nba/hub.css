@@ -1301,3 +1301,5 @@ table.tfeed tr.stale td{color:var(--red)}
 .tt-bar .seg+.seg{margin-left:auto}
 td.tt-sur{font-weight:700}td.tt-sur.pos{color:var(--good,#1a7f37)}td.tt-sur.neg{color:var(--bad,#b42318)}
 .only-m{display:none}@media (max-width:640px){.only-m{display:inline}}
+.tt-buy{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:2px 0 10px;font-size:13.5px}.tt-buy label{font-weight:700;color:var(--muted)}.tt-buy select{margin-left:6px}
+.tt-bi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;color:var(--ink,inherit)}.tt-bi span{white-space:nowrap}

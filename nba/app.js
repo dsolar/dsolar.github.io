@@ -167,8 +167,13 @@
   // Veterans on rebuilding teams, expiring contracts on teams out of the race, and salary whose removal gets a team
   // under a tax or apron line; each with what he's worth to his own team and to the contender he fits best
   function targetsPage() {
-    var all = H.tradeTargets(), q = state.q, f = q.f || "", per = q.per === "deal" ? "deal" : "now", rev = q.o === "r";
+    var q = state.q, buy = H.teams[q.buy] ? q.buy : "", all = buy ? H.buyerTargets(buy) : H.tradeTargets(), f = q.f || "", per = q.per === "deal" ? "deal" : "now", rev = q.o === "r";
     var WHY = { vet: ["Veterans on rebuilding teams", "Veteran"], expiring: ["Expiring contracts", "Expiring"], dump: ["Salary relief", "Relief"] };
+    // the buyer's view filters on what the player does for that team instead
+    var BUYF = { need: ["Fills a need", function (x) { return x.fills.length > 0; }], under: ["Fits the budget", function (x) { return x.fitsLine; }], young: ["25 and under", function (x) { return x.age <= 25; }] };
+    var inF = function (x, k) { return buy ? BUYF[k] && BUYF[k][1](x) : x.why.indexOf(k) >= 0; };
+    if (buy && !BUYF[f]) f = ""; if (!buy && !WHY[f]) f = "";
+    var bn = buy ? esc(team(buy).short || buy) : "";
     // Value, salary and surplus, this season (what's left of it) or over every season of his deal, counted plainly:
     // surplus is value minus salary, every dollar. "To his team" and "Best fit" are trade values (each team's timeline
     // and needs, salary at the trade weight), so they don't add up from the first three.
@@ -177,43 +182,53 @@
       var v = 0, s = 0; pick.forEach(function (r) { v += r.value; s += r.sal; });
       return { v: v, s: s, sur: v - s };
     };
-    var list = all.filter(function (x) { return !f || x.why.indexOf(f) >= 0; }).map(function (x) { var p = H.W.P[x.id]; return Object.assign({ p: p, m: money3(p) }, x); });
+    var list = all.filter(function (x) { return !f || inF(x, f); }).map(function (x) { var p = H.W.P[x.id]; return Object.assign({ p: p, m: money3(p) }, x); });
     // every column sorts biggest first (A to Z for names), and a second click turns it around
     var SORTS = {
       value: ["Value", function (x) { return x.m.v; }],
       salary: ["Salary", function (x) { return x.m.s; }],
       surplus: ["Surplus", function (x) { return x.m.sur; }],
       own: ["Worth to his team", function (x) { return x.own; }],
-      fit: ["Worth to the best fit", function (x) { return x.bestV; }],
+      fit: [buy ? "Worth to the " + (team(buy).short || buy) : "Worth to the best fit", function (x) { return x.bestV; }],
       gain: ["Value a move creates", function (x) { return x.gain; }],
       age: ["Age", function (x) { return x.age; }],
       years: ["Years left", function (x) { return x.thru; }],
       name: ["Name", function (x) { var n = x.p ? x.p.n : ""; return n.split(" ").slice(1).join(" ") + " " + n; }, 1],
       team: ["Team", function (x) { return team(x.t).name; }, 1]
     };
-    var srt = SORTS[q.s] ? q.s : "value", kf = SORTS[srt][1], az = !!SORTS[srt][2], asc = az !== rev;
+    var DEF = buy ? "fit" : "value", srt = SORTS[q.s] ? q.s : DEF, kf = SORTS[srt][1], az = !!SORTS[srt][2], asc = az !== rev;
     list.sort(function (a, b) {
       var A = kf(a), B = kf(b), c = typeof A === "string" ? A.localeCompare(B) : A - B;
       return (asc ? c : -c) || (b.m.v - a.m.v);
     });
-    var qs = function (o) { return Object.assign({}, f ? { f: f } : {}, per === "deal" ? { per: "deal" } : {}, srt !== "value" ? { s: srt } : {}, rev ? { o: "r" } : {}, o); };
+    var qs = function (o) { return Object.assign({}, buy ? { buy: buy } : {}, f ? { f: f } : {}, per === "deal" ? { per: "deal" } : {}, srt !== DEF ? { s: srt } : {}, rev ? { o: "r" } : {}, o); };
     var th = function (k, label, cls, tip) {
-      var on = k === srt, o = { s: k === "value" ? undefined : k, o: on && !rev ? "r" : undefined };
+      var on = k === srt, o = { s: k === DEF ? undefined : k, o: on && !rev ? "r" : undefined };
       return "<th" + (cls ? ' class="' + cls + '"' : "") + (on ? ' aria-sort="' + (asc ? "ascending" : "descending") + '"' : "") + (tip ? ' title="' + tip + '"' : "") + '><a class="tt-th' + (on ? " on" : "") + '" href="' + href("targets", clean(qs(o))) + '">' + label + "</a></th>";
     };
     function clean(o) { Object.keys(o).forEach(function (k) { if (o[k] === undefined) delete o[k]; }); return o; }
     var M$ = function (x) { return (x < 0 ? "−$" : "$") + (Math.abs(x) / 1e6).toFixed(1).replace(/\.0$/, "") + "M"; };
     var vb = function (x) { var r = Math.round(x / 1e5) / 10; return '<span class="vb ' + (r > 0 ? "pos" : r < 0 ? "neg" : "") + '">' + (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1) + "</span>"; };
     var day = function (iso) { return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
-    var html = '<h2 class="sec">Trade Targets</h2><p class="lede">Players worth more somewhere else: veterans on rebuilding teams, expiring contracts on teams out of the race, and salary that would get a team under a tax or apron line. Value is what he adds on the court; surplus is that minus his salary. The last columns are what he\'s worth in a trade, to his own team and to the contender he fits best.</p>';
-    html += '<div class="tt-bar"><nav class="seg" aria-label="Show">' + [["", "All", all.length]].concat(Object.keys(WHY).map(function (k) { return [k, WHY[k][0], all.filter(function (x) { return x.why.indexOf(k) >= 0; }).length]; })).map(function (o) {
+    var html = '<h2 class="sec">Trade Targets</h2><p class="lede">' + (buy ? "Players around the league worth more to the " + esc(team(buy).name) + " than to their own teams, best first by what they\'d be worth to them: what the rotation lacks, the team\'s timeline and its room under the tax." : "Players worth more somewhere else: veterans on rebuilding teams, expiring contracts on teams out of the race, and salary that would get a team under a tax or apron line.") + " Value is what he adds on the court; surplus is that minus his salary. The last columns are trade values.</p>";
+    html += '<div class="tt-buy"><label>Buying <select data-ttbuy><option value="">Any contender (best fit)</option>' + H.codes.slice().sort(function (a, b) { return team(a).name.localeCompare(team(b).name); }).map(function (c) { return '<option value="' + c + '"' + (c === buy ? " selected" : "") + ">" + esc(team(c).name) + "</option>"; }).join("") + "</select></label>";
+    if (buy) {
+      var bi = H.buyerInfo(buy), TIERS = { contend: "Contending", middle: "In the middle", rebuild: "Rebuilding" };
+      var room = function (k, nm) { var d = bi.lines[k] - bi.pay; return d >= 0 ? M$(d) + " under the " + nm : M$(-d) + " over the " + nm; };
+      html += '<div class="tt-bi">' + tcell(buy) + "<span><b>" + TIERS[bi.tier] + "</b> (" + Math.round(bi.po * 100) + "% to make the playoffs)</span><span>Needs: " + (bi.needs.length ? bi.needs.map(function (k) { return H.FIT_NAME[k]; }).join(", ") : "nothing glaring") + "</span><span>Payroll " + M$(bi.pay) + ", " + (bi.next === "tax" ? room("tax", "tax") : bi.next === "1st apron" ? room("a1", "1st apron") : bi.next === "2nd apron" ? room("a2", "2nd apron") : room("a2", "2nd apron")) + "</span></div>";
+      var nFit = all.filter(BUYF.under[1]).length;
+      html += '<p class="note tt-bnote">' + (bi.next && nFit ? "Fits the budget: his salary fits under the " + bi.next + " without sending money back. Otherwise the deal needs matching salary, which the Trade Builder works out." : "Every player here needs matching salary going back" + (bi.next ? " to stay under the " + bi.next : "") + "; the Trade Builder works it out.") + "</p>";
+    }
+    html += "</div>";
+    var FL = buy ? Object.keys(BUYF).map(function (k) { return [k, BUYF[k][0], all.filter(BUYF[k][1]).length]; }).filter(function (o) { return o[2] > 0 || o[0] === f; }) : Object.keys(WHY).map(function (k) { return [k, WHY[k][0], all.filter(function (x) { return x.why.indexOf(k) >= 0; }).length]; });
+    html += '<div class="tt-bar"><nav class="seg" aria-label="Show">' + [["", "All", all.length]].concat(FL).map(function (o) {
       return '<a href="' + href("targets", clean(Object.assign(qs({}), { f: o[0] || undefined }))) + '"' + (f === o[0] ? ' aria-current="page"' : "") + ">" + o[1] + " <small>" + o[2] + "</small></a>";
     }).join("") + '</nav><nav class="seg" aria-label="Count">' + [["now", "This season"], ["deal", "Whole contract"]].map(function (o) {
       return '<a href="' + href("targets", clean(Object.assign(qs({}), { per: o[0] === "deal" ? "deal" : undefined }))) + '"' + (per === o[0] ? ' aria-current="page"' : "") + ">" + o[1] + "</a>";
     }).join("") + '</nav><label class="tt-sort">Sort <select data-ttsort>' + Object.keys(SORTS).map(function (k) { return '<option value="' + k + '"' + (k === srt ? " selected" : "") + ">" + SORTS[k][0] + "</option>"; }).join("") + "</select></label></div>";
     var span = per === "now" ? "the rest of this season" : "every season of his deal";
     html += tablePanel(list.length + " players", th("name", "Player") + th("team", "Team", "hide-m") + th("value", "Value", "", "What he adds on the court, " + span + ", in dollars") + th("salary", "Salary", "", "What he\'s paid, " + span) + th("surplus", "Surplus", "", "Value minus salary, " + span) +
-      th("own", "To his team", "hide-m", "What he\'s worth in a trade to his own team, in $M (its timeline, salary at the trade weight)") + th("fit", "Best fit", "", "The contender he fits best and what he\'s worth to them in a trade, in $M (and how much more that is than to his own team)") + "<th></th>", list.map(function (x) {
+      th("own", "To his team", "hide-m", "What he\'s worth in a trade to his own team, in $M (its timeline, salary at the trade weight)") + th("fit", buy ? "To the " + bn : "Best fit", "", buy ? "What he\'s worth to the " + bn + " in a trade, in $M (and how much more that is than to his own team)" : "The contender he fits best and what he\'s worth to them in a trade, in $M (and how much more that is than to his own team)") + "<th></th>", list.map(function (x) {
       var p = x.p, tags = [];
       x.why.forEach(function (k) {
         if (k === "dump") tags.push('<span class="pill" title="Moving his ' + M$(x.sal) + " gets " + esc(team(x.t).name) + " under the " + x.line + " (with " + M$(x.under) + ' to spare)">Clears the ' + esc(x.line) + "</span>");
@@ -221,12 +236,14 @@
       });
       if (x.tradeOk) tags.push('<span class="pill warn">Tradable ' + day(x.tradeOk) + "</span>");
       else if (x.aggOk) tags.push('<span class="pill" title="Acquired by trade: he can be traded alone now, but not combined with other salaries until then">Alone until ' + day(x.aggOk) + "</span>");
-      return '<tr><td class="l">' + pname(p, 24) + '<small class="tt-sub">' + esc(posOf(p)) + " · " + x.age + " · " + (x.thru <= 0 ? "expiring" : "through " + sname(x.thru)) + '<span class="only-m"> · ' + esc(team(x.t).short || x.t) + "</span></small>" + (tags.length ? '<div class="tt-why">' + tags.join(" ") + "</div>" : "") + "</td><td class=\"hide-m\">" + tcell(x.t) + "</td><td>" + M$(x.m.v) + "</td><td>" + M$(x.m.s) + '</td><td class="tt-sur ' + (x.m.sur >= 0 ? "pos" : "neg") + '">' + M$(x.m.sur) + '</td><td class="hide-m">' + vb(x.own) + "</td><td>" + tcell(x.best) + " " + vb(x.bestV) + '<small class="tt-fill">' + (x.gain >= 0 ? "+" : "−") + Math.abs(Math.round(x.gain / 1e5) / 10).toFixed(1) + " over his team" + (x.fills.length ? ", adds " + x.fills.map(function (k) { return H.FIT_NAME[k]; }).join(", ") : "") + '</small></td><td><a class="btn sm" href="' + href("trade", { ta: x.t, tb: x.best, a: "p:" + x.id }) + '" title="Open this deal in the Trade Builder">Trade</a></td></tr>';
+      return '<tr><td class="l">' + pname(p, 24) + '<small class="tt-sub">' + esc(posOf(p)) + " · " + x.age + " · " + (x.thru <= 0 ? "expiring" : "through " + sname(x.thru)) + '<span class="only-m"> · ' + esc(team(x.t).short || x.t) + "</span></small>" + (tags.length ? '<div class="tt-why">' + tags.join(" ") + "</div>" : "") + "</td><td class=\"hide-m\">" + tcell(x.t) + "</td><td>" + M$(x.m.v) + "</td><td>" + M$(x.m.s) + '</td><td class="tt-sur ' + (x.m.sur >= 0 ? "pos" : "neg") + '">' + M$(x.m.sur) + '</td><td class="hide-m">' + vb(x.own) + "</td><td>" + (buy ? "" : tcell(x.best) + " ") + vb(x.bestV) + '<small class="tt-fill">' + (x.gain >= 0 ? "+" : "−") + Math.abs(Math.round(x.gain / 1e5) / 10).toFixed(1) + " over his team" + (x.fills.length ? ", adds " + x.fills.map(function (k) { return H.FIT_NAME[k]; }).join(", ") : "") + '</small></td><td><a class="btn sm" href="' + href("trade", { ta: x.t, tb: x.best, a: "p:" + x.id }) + '" title="Open this deal in the Trade Builder">Trade</a></td></tr>';
     }).join(""), per === "now" ? "Value, salary and surplus for the rest of this season" : "Value, salary and surplus over every season of his deal, not discounted");
     html += '<p class="note">Value prices the wins he should add at what a win costs in salary around the league, after the games he\'ll miss. Surplus counts every dollar of salary. Trade values (the last three columns) count salary at 65%, the way real trades price it, and lean on each team\'s timeline and needs, so they don\'t add up from the first three. Best fit looks at the contenders (the middle of the league too for players 25 and under) and weighs age, timeline and what each rotation lacks.</p>';
     view.innerHTML = html;
+    var bs = view.querySelector("[data-ttbuy]");
+    if (bs) bs.addEventListener("change", function () { location.hash = href("targets", clean(Object.assign(qs({}), { buy: bs.value || undefined, f: undefined, s: undefined, o: undefined }))); });
     var sel = view.querySelector("[data-ttsort]");
-    if (sel) sel.addEventListener("change", function () { location.hash = href("targets", clean(Object.assign(qs({}), { s: sel.value === "value" ? undefined : sel.value, o: undefined }))); });
+    if (sel) sel.addEventListener("change", function () { location.hash = href("targets", clean(Object.assign(qs({}), { s: sel.value === DEF ? undefined : sel.value, o: undefined }))); });
   }
   function dealsPage() {
     if (!DEALS) {
