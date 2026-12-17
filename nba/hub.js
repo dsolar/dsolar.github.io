@@ -1813,6 +1813,41 @@
     // contender), and the luxury tax it saves or adds
     // A team's expected rotation before and after a trade: the same depth-chart logic the wins use (tradeSummary),
     // minutes a game for everyone playing 8 or more
+    // Trade targets: players worth more somewhere else than where they are. For each standard-contract player outside the
+    // contenders (plus anyone a contender or taxpayer would gladly shed), his value to his own team, the team he's worth
+    // most to, and why he's on the list: a veteran on a team out of the race, an expiring contract, or salary whose
+    // removal gets his team under a tax or apron line. Sorted by the value a move creates (best fit minus his own team).
+    H.tradeTargets = () => cache("targets" + cfg.disc + cfg.salW + cfg.starPrem + cfg.value, () => {
+      // buyers: the contenders (a young player's market takes in the middle of the league too)
+      const contenders = codes.filter(c => H.teamCtx(c).tier === "contend"), middle = codes.filter(c => H.teamCtx(c).tier !== "rebuild");
+      const LINES = [["a2", "2nd apron"], ["a1", "1st apron"], ["tax", "tax"]];
+      const out = [];
+      for (const p of Object.values(W.P)) {
+        const sal = H.salary(p, 0);
+        if (!W.T[p.t] || p.two || !(sal > 0) || (p.injury && p.injury.season) || H.mpgAt(p, 0) < 8) continue;
+        const ctx = H.teamCtx(p.t), age = p.age, expiring = H.lastYear(p) <= 0 && H.faKind(p) !== "RFA";
+        const pay = H.payroll(p.t, 0), line = LINES.find(([k]) => pay > CBA[k](0) && pay - sal <= CBA[k](0));
+        const vet = age >= 28 && ctx.tier === "rebuild", own = H.teamPV(p, p.t);
+        // salary relief: a team that isn't contending, or a contender's bench money, that shedding gets under a line
+        const dump = !!line && own < 0 && (ctx.tier !== "contend" || H.mpgAt(p, 0) < 22);
+        if (!vet && !(expiring && ctx.tier !== "contend") && !dump) continue;
+        let best = null, bv = -Infinity;
+        // the best fit by how he'd play there (what its rotation lacks, its timeline), not by whose books are lightest;
+        // then what he's worth to that team, money and all
+        let bf = -Infinity;
+        for (const c of (age <= 25 ? middle : contenders)) { if (c === p.t) continue; const f = H.ageMul(p, c) * (0.95 + 0.3 * H.fit(p, c).score); if (f > bf + 1e-9) { bf = f; best = c; } }
+        if (best) bv = H.teamPV(p, best);
+        if (!best) continue;
+        const why = [];
+        if (vet) why.push("vet");
+        if (expiring) why.push("expiring");
+        if (dump) why.push("dump");
+        out.push({ id: p.id, t: p.t, tier: ctx.tier, age, sal, thru: H.lastYear(p), own, best, bestV: bv, gain: bv - own, why,
+          line: line ? line[1] : null, under: line ? CBA[line[0]](0) - (pay - sal) : null, fills: H.fit(p, best).fills,
+          tradeOk: p.tradeOk && p.tradeOk > asOf ? p.tradeOk : null, aggOk: p.aggOk || null, r: H.rating(p, 0), mpg: H.mpgAt(p, 0) });
+      }
+      return out.sort((a, b) => b.bestV - a.bestV);
+    });
     H.tradeRotation = (tr, c) => {
       const moved = {};
       for (const m of tr.moves) if (m.kind === "p") moved[m.id] = m.to;

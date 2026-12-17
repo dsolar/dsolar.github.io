@@ -1253,3 +1253,9 @@ table.tfeed tr.stale td{color:var(--red)}
 }
 .lgt td.lb{white-space:nowrap;text-align:left}.lgt .balls{letter-spacing:1px;font-size:10px;color:var(--ink)}
 .tip{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.tt-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.tt-bar .seg small{color:var(--faint);font-weight:700;margin-left:2px}
+.tt-sort{font-size:13px;font-weight:700;color:var(--muted)}.tt-sort select{margin-left:6px}
+.tt-sub,.tt-fill{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.tt-why{white-space:normal;margin-top:4px;display:flex;flex-wrap:wrap;gap:3px}.tt-why .pill{margin:0}
+@media (max-width:640px){ .tpanel-targets .hide-m, table .hide-m{display:none} }

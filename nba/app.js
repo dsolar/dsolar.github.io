@@ -104,13 +104,13 @@
   }
   new MutationObserver(function () { scrollA11y(view); }).observe(view, { childList: true, subtree: true });
   var subtabs = $("#subtabs");
-  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", deals: "trades", value: "trades", fa: "trades", draft: "draft", picks: "draft" };
+  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", targets: "trades", deals: "trades", value: "trades", fa: "trades", draft: "draft", picks: "draft" };
   // Six sections (Dec. 2026: Lines went under Tonight, Free Agents and Contracts under Trades, Rankings became a view
   // of Ratings and Traded picks a view of the lottery page). A page with a twin view shows a switch under its title
   var SUBS = {
     tonight: [["tonight", "Tonight"], ["lines", "Line maker"]],
     players: [["ratings", "Ratings"], ["track", "Tracking"], ["lineups", "Lineups"]],
-    trades: [["trade", "Trade Builder", "", "Builder"], ["deals", "Trade Grades", "", "Grades"], ["value", "Contracts"], ["fa", "Free agents", "", "FA"]],
+    trades: [["trade", "Trade Builder", "", "Builder"], ["targets", "Trade Targets", "", "Targets"], ["deals", "Trade Grades", "", "Grades"], ["value", "Contracts"], ["fa", "Free agents", "", "FA"]],
     draft: [["draft", "Lottery & picks", "", "Picks"], ["", "Big Board", "../draft/#nba", "Board"], ["", "Simulator", "../draft/#nba/mock", "Sim"], ["", "Challenge", "../draft/#nba/challenge"], ["", "Markets", "../draft/#nba/markets"]]
   };
   var SUBALIAS = { rank: "ratings", picks: "draft", game: "tonight" };
@@ -152,7 +152,7 @@
     yearbar.hidden = !withYears;
     if (withYears) drawYears();
     if ((state.route === "team" || state.route === "style") && state.arg) save("team", state.arg.toUpperCase());
-    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, trade: tradePage, deals: dealsPage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, lineups: lineupsPage, style: stylePage, method: methodPage }[state.route] || standings;
+    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, trade: tradePage, targets: targetsPage, deals: dealsPage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, lineups: lineupsPage, style: stylePage, method: methodPage }[state.route] || standings;
     fn();
     yoursSlot();
   }
@@ -162,6 +162,39 @@
   // written by tools/nba_deals.mjs: a grade is frozen when it's made, since the rosters move once a deal goes through).
   // Each team: its letter, what it got, a short read of why it made the deal, then the pieces behind the grade.
   var DEALS = null;
+  // ---------- trade targets: who's worth more somewhere else ----------
+  // Veterans on rebuilding teams, expiring contracts on teams out of the race, and salary whose removal gets a team
+  // under a tax or apron line; each with what he's worth to his own team and to the contender he fits best
+  function targetsPage() {
+    var all = H.tradeTargets(), q = state.q, f = q.f || "", srt = q.s || "impact";
+    var WHY = { vet: ["Veteran on a rebuilding team", "Vet, rebuilding team"], expiring: ["Expiring contract", "Expiring"], dump: ["Salary relief", "Relief"] };
+    var list = all.filter(function (x) { return !f || x.why.indexOf(f) >= 0; });
+    var key = { impact: function (x) { return -(x.r + 2) * x.mpg; }, fit: function (x) { return -x.bestV; }, gain: function (x) { return -x.gain; }, salary: function (x) { return -x.sal; }, age: function (x) { return x.age; } }[srt] || function (x) { return -(x.r + 2) * x.mpg; };
+    list = list.slice().sort(function (a, b) { return key(a) - key(b); });
+    var M$ = function (x) { return "$" + (Math.abs(x) / 1e6).toFixed(1).replace(/\.0$/, "") + "M"; };
+    var vb = function (x) { var r = Math.round(x / 1e5) / 10; return '<span class="vb ' + (r > 0 ? "pos" : r < 0 ? "neg" : "") + '">' + (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1) + "</span>"; };
+    var TIER = { rebuild: "rebuilding", middle: "in the middle", contend: "contending" };
+    var day = function (iso) { return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+    var html = '<h2 class="sec">Trade Targets</h2><p class="lede">Players worth more somewhere else: veterans on rebuilding teams, expiring contracts on teams out of the race, and salary that would get a team under a tax or apron line. Each is valued the way the Trade Builder values him, to his own team and to the contender he fits best.</p>';
+    html += '<div class="tt-bar"><nav class="seg" aria-label="Show">' + [["", "All", all.length]].concat(Object.keys(WHY).map(function (k) { return [k, WHY[k][0], all.filter(function (x) { return x.why.indexOf(k) >= 0; }).length]; })).map(function (o) {
+      return '<a href="' + href("targets", Object.assign({}, o[0] ? { f: o[0] } : {}, srt !== "impact" ? { s: srt } : {})) + '"' + (f === o[0] ? ' aria-current="page"' : "") + ">" + o[1] + " <small>" + o[2] + "</small></a>";
+    }).join("") + '</nav><label class="tt-sort">Sort by <select data-ttsort>' + [["impact", "Impact"], ["fit", "Worth to the best fit"], ["gain", "Value a move creates"], ["salary", "Salary"], ["age", "Age"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === srt ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label></div>";
+    html += tablePanel(list.length + " players", '<th>Player</th><th>Team</th><th>Salary</th><th class="hide-m">Impact</th><th class="hide-m" title="What he\'s worth to his own team over what he costs, in $M">To his team</th><th title="The contender he fits best (what its rotation lacks, its timeline) and what he\'s worth to them, in $M">Best fit</th><th></th>', list.map(function (x) {
+      var p = H.W.P[x.id], tags = x.why.map(function (k) {
+        if (k === "dump") return '<span class="pill" title="Moving his ' + M$(x.sal) + " gets " + esc(team(x.t).name) + " under the " + x.line + " (with " + M$(x.under) + ' to spare)">Clears the ' + esc(x.line) + "</span>";
+        return '<span class="pill">' + WHY[k][1] + "</span>";
+      });
+      if (x.tradeOk) tags.push('<span class="pill warn">Tradable ' + day(x.tradeOk) + "</span>");
+      else if (x.aggOk) tags.push('<span class="pill" title="Acquired by trade: he can be traded alone now, but not combined with other salaries until then">Alone until ' + day(x.aggOk) + "</span>");
+      var fills = x.fills.length ? '<small class="tt-fill">adds ' + x.fills.map(function (k) { return H.FIT_NAME[k]; }).join(", ") + "</small>" : "";
+      return '<tr><td class="l">' + pname(p, 24) + '<small class="tt-sub">' + esc(posOf(p)) + " · " + x.age + '</small><div class="tt-why">' + tags.join(" ") + "</div></td><td>" + tcell(x.t) + '<small class="tt-sub">' + TIER[x.tier] + "</small></td><td>" + M$(x.sal) + '<small class="tt-sub">' + (x.thru <= 0 ? "expiring" : "through " + sname(x.thru)) + "</small></td><td class=\"hide-m\">" + rchip(x.r) + "</td><td class=\"hide-m\">" + vb(x.own) + "</td><td>" + tcell(x.best) + " " + vb(x.bestV) + fills + '</td><td><a class="btn sm" href="' + href("trade", { ta: x.t, tb: x.best, a: "p:" + x.id }) + '">Build trade</a></td></tr>';
+    }).join(""), "Value is the Trade Builder's: on-court value over salary, counted in full, for each team's timeline and needs");
+    html += '<p class="note">A negative number means a team would want something attached to take him on: salary counts in full, so most big contracts read as costs and the bigger gap is between teams. "Value a move creates" is what he\'s worth to the best fit minus what he\'s worth where he is. Best fit looks at the contenders (the middle of the league too for players 25 and under) and weighs age, timeline and what each rotation lacks.</p>';
+    view.innerHTML = html;
+    var sel = view.querySelector("[data-ttsort]");
+    if (sel) sel.addEventListener("change", function () { location.hash = href("targets", Object.assign({}, f ? { f: f } : {}, sel.value !== "impact" ? { s: sel.value } : {})); });
+  }
+
   function dealsPage() {
     if (!DEALS) {
       view.innerHTML = '<div class="dl"><h2 class="sec">Trade Grades</h2><p class="lede">Loading the trades…</p></div>';

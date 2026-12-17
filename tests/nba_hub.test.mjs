@@ -770,3 +770,16 @@ test("the Knicks' 2027 first the Pelicans hold turns into two seconds if it stay
   assert.deepEqual(f.ids, ['2029-2-MEM', '2031-2-BRK']);
   assert.ok(/two 2nds/.test(H.pickTerms(pk)) && /Grizzlies' 2029 2nd and Nets' 2031 2nd/.test(H.pickFallbackText(pk)));
 });
+
+test('trade targets: every player has a reason and a best fit that is not his own team', () => {
+  const T = H.tradeTargets();
+  assert.ok(T.length > 30);
+  for (const x of T) {
+    assert.ok(x.why.length > 0 && x.best && x.best !== x.t, x.id);
+    if (x.why.includes('vet')) assert.ok(x.age >= 28 && x.tier === 'rebuild', x.id + ' vet on a rebuilding team');
+    if (x.why.includes('dump')) assert.ok(x.line && x.under >= 0, x.id + ' clears a line');
+  }
+  // no one team is everyone's best fit
+  const n = {}; T.forEach(x => { n[x.best] = (n[x.best] || 0) + 1; });
+  assert.ok(Math.max(...Object.values(n)) < T.length * 0.3);
+});
