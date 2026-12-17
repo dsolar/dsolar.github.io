@@ -254,8 +254,8 @@
       return { sport: "Tennis", key: "slam", name: `${x[0]} Slam draft`, tag: "Draft players from the men's and women's singles draws. Every match they win counts, and the most combined wins takes it.", facts: ["Men and women", "Every match counts", "No clock"], href: "/pools/wins/?make=tennis", cta: "Start a Slam draft", open: x[1], end: x[2], soon: `Opens ${shortDate(x[1])}` }; })(),
     { sport: "NFL", key: "nflpo", name: "Playoff bracket", tag: "The 14-team bracket, reseeded the NFL's way.", facts: ["14 teams", "1-2-4-8 points", "Locks at the Wild Card"], soon: "Practice now", open: CAL.nflField, end: CAL.superBowl },
     { sport: "NFL", key: "nflff", name: "Playoff fantasy", tag: "A fantasy lineup every playoff round, and each player only once.", facts: ["9-man lineups", "Each player once", "Half PPR"], soon: "Opens in January", open: CAL.nflField, end: CAL.superBowl },
-    { sport: "NFL", key: "props", name: "Super Bowl prop sheet", tag: "Nineteen questions on the big game, from the coin toss to the Gatorade.", facts: ["19 questions", "Locks at kickoff", "Edit the sheet"], soon: "Fill it now", open: CAL.nflField, end: CAL.superBowl },
-    { sport: "NFL", key: "squares", name: "Super Bowl squares", tag: "Claim squares on a 10 by 10 board. Each quarter's score picks a winner.", facts: ["100 squares", "4 winners", "Add friends by name"], soon: "Fill it now", open: CAL.nflField, end: CAL.superBowl },
+    { sport: "NFL", key: "props", name: "Super Bowl prop sheet", tag: "Nineteen questions on the big game, from the coin toss to the Gatorade.", facts: ["19 questions", "Locks at kickoff", "Edit the sheet"], soon: "Fill it now", fillNow: true, open: CAL.nflField, end: CAL.superBowl },
+    { sport: "NFL", key: "squares", name: "Super Bowl squares", tag: "Claim squares on a 10 by 10 board. Each quarter's score picks a winner.", facts: ["100 squares", "4 winners", "Add friends by name"], soon: "Fill it now", fillNow: true, open: CAL.nflField, end: CAL.superBowl },
     { sport: "College football", key: "bowls", name: "Bowl pick'em", tag: "Every bowl and playoff game, each with a confidence number.", facts: ["Every bowl", "Confidence points", "Title game tiebreak"], soon: "Matchups Dec 6", open: CAL.bowlsSet, end: CAL.cfpTitle },
     { sport: "College football", key: "cfpo", name: "Playoff bracket", tag: "The 12-team bracket, byes and all. Points double every round.", facts: ["12 teams", "1-2-4-8 points", "Locks at the first round"], soon: "Practice now", open: CAL.bowlsSet, end: CAL.cfpTitle },
     { sport: "Oscars", key: "oscars", name: "Oscars ballot", tag: "Pick the winner in every category. Best Picture counts most.", facts: ["24 categories", "Locks at the show", "Runtime tiebreak"], soon: "Practice now", open: CAL.oscarNoms, end: CAL.oscars },
@@ -430,7 +430,8 @@
     // one panel per sport: what's on now first, then by what opens soonest
     const art = window.FK.art;
     // one plain status on the home cards: live, or the date it opens (practice gets its own link on the card)
-    const stateOf = (gm) => gm.isLive ? "Live now" : `Opens ${shortDate(gm.open)}`;
+    // (squares and the prop sheet can be filled in before they open, so they say so)
+    const stateOf = (gm) => gm.isLive ? "Live now" : gm.fillNow ? "Fill it now" : `Opens ${shortDate(gm.open)}`;
     const sports = SPORTS_P.map((sp) => {
       const gs = GAMES.filter((g) => g.sport === sp.sport).sort((a, c) => (c.isLive - a.isLive) || (day0(a.open) - day0(c.open)));
       const on = gs.some((g) => g.isLive), nextG = gs.filter((g) => !g.isLive).sort((a, c) => day0(a.open) - day0(c.open))[0];
