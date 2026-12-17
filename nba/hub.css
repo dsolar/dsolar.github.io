@@ -1295,3 +1295,4 @@ table.tfeed tr.stale td{color:var(--red)}
 }
 .dl-rot .rn .rp{font-size:11px;font-weight:700;color:var(--muted);margin-left:5px}
 .pr-r{display:block;font-size:11px;white-space:nowrap}
+.tgx-deal thead th small{display:block;font-size:10.5px;font-weight:600;color:var(--faint);text-transform:none;letter-spacing:0}

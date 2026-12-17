@@ -89,6 +89,8 @@ for (const deal of todo) {
       const p = m.kind === "p" ? H.W.P[m.id] : null, yrs = p ? (p.c.sal || []).findIndex((x) => !(x > 0)) : 0;
       return { dir: m.to === c ? "in" : "out", kind: m.kind, id: m.kind === "p" ? m.id : undefined, name: name(m), sal: p ? Math.round(H.salary(p, 0)) : m.kind === "c" ? m.amt : null,
         thru: p ? thruOf(p) : null,
+        // this season (the rest of it, from the trade date): what he adds on the court and what he's paid for it
+        ...(p ? (({ value, sal }) => ({ court0: Math.round(value), sal0: Math.round(sal) }))(H.surplus(p, "prod").rows.find((r) => r.j === 0) || { value: 0, sal: 0 }) : {}),
         surplus: m.kind === "c" ? M(m.amt) : M(H.dealValue(c, m)) };
     });
     // season by season: the salary the deal clears (positive) or adds, and the tax bill before and after

@@ -61,9 +61,9 @@
     "teams": {
      "DEN": {
       "letter": "A",
-      "total": 82.4,
+      "total": 82.3,
       "value": 38.3,
-      "wins": 9.7,
+      "wins": 9.6,
       "dw": 1.6,
       "tax": 22.4,
       "line": 12,
@@ -79,6 +79,8 @@
         "name": "Aaron Gordon",
         "sal": 33658037,
         "thru": "through 2028-29 (player option)",
+        "court0": 18794918,
+        "sal0": 22849155,
         "surplus": -47.1
        },
        {
@@ -88,6 +90,8 @@
         "name": "Zeke Nnaji",
         "sal": 7466667,
         "thru": "through 2027-28 (player option)",
+        "court0": 3113433,
+        "sal0": 5068835,
         "surplus": -4.1
        },
        {
@@ -113,6 +117,8 @@
         "name": "Rui Hachimura",
         "sal": 14000000,
         "thru": "through 2027-28 (team option)",
+        "court0": 7637896,
+        "sal0": 9504065,
         "surplus": -1.6
        },
        {
@@ -122,7 +128,9 @@
         "name": "Derrick Jones Jr.",
         "sal": 10476190,
         "thru": "expiring",
-        "surplus": 5.1
+        "court0": 16668800,
+        "sal0": 7111885,
+        "surplus": 5
        },
        {
         "dir": "in",
@@ -131,7 +139,9 @@
         "name": "Kris Dunn",
         "sal": 5684800,
         "thru": "expiring",
-        "surplus": 5
+        "court0": 14801240,
+        "sal0": 3859193,
+        "surplus": 5.1
        }
       ],
       "years": [
@@ -289,12 +299,12 @@
      },
      "LAC": {
       "letter": "C+",
-      "total": -43.6,
+      "total": -49.7,
       "value": -29,
       "wins": 0,
       "dw": -1.4,
-      "tax": -4.8,
-      "line": -9.9,
+      "tax": -10.1,
+      "line": -10.6,
       "tier": "rebuild",
       "before": "under the tax",
       "after": "over the tax",
@@ -307,7 +317,9 @@
         "name": "Aaron Gordon",
         "sal": 33658037,
         "thru": "through 2028-29 (player option)",
-        "surplus": -64.1
+        "court0": 18794918,
+        "sal0": 22849155,
+        "surplus": -64.2
        },
        {
         "dir": "in",
@@ -316,6 +328,8 @@
         "name": "Zeke Nnaji",
         "sal": 7466667,
         "thru": "through 2027-28 (player option)",
+        "court0": 3113433,
+        "sal0": 5068835,
         "surplus": -3.1
        },
        {
@@ -341,6 +355,8 @@
         "name": "Rui Hachimura",
         "sal": 14000000,
         "thru": "through 2027-28 (team option)",
+        "court0": 7637896,
+        "sal0": 9504065,
         "surplus": -6.4
        },
        {
@@ -350,6 +366,8 @@
         "name": "Derrick Jones Jr.",
         "sal": 10476190,
         "thru": "expiring",
+        "court0": 16668800,
+        "sal0": 7111885,
         "surplus": -2.2
        },
        {
@@ -359,6 +377,8 @@
         "name": "Kris Dunn",
         "sal": 5684800,
         "thru": "expiring",
+        "court0": 14801240,
+        "sal0": 3859193,
         "surplus": -0.4
        }
       ],
@@ -366,10 +386,10 @@
        {
         "season": "2026-27",
         "clears": -10963714,
-        "payBefore": 191367026,
-        "payAfter": 202330740,
+        "payBefore": 193517943,
+        "payAfter": 204481657,
         "taxBefore": 0,
-        "taxAfter": 4756850,
+        "taxAfter": 10134143,
         "lineBefore": "cap",
         "lineAfter": "tax",
         "lines": {
@@ -382,8 +402,8 @@
        {
         "season": "2027-28",
         "clears": -43817347,
-        "payBefore": 160556595,
-        "payAfter": 204373942,
+        "payBefore": 160749595,
+        "payAfter": 204566942,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -398,8 +418,8 @@
        {
         "season": "2028-29",
         "clears": -39043323,
-        "payBefore": 125854396,
-        "payAfter": 164897719,
+        "payBefore": 126057396,
+        "payAfter": 165100719,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -414,7 +434,7 @@
       ],
       "keys": [
        "Into the tax",
-       "Adds $4.8M tax this season",
+       "Adds $10.1M tax this season",
        "Gets a first"
       ],
       "rotation": {
@@ -596,8 +616,8 @@
     "teams": {
      "NOP": {
       "letter": "B",
-      "total": 8.4,
-      "value": 8.4,
+      "total": 8.9,
+      "value": 8.9,
       "wins": 0,
       "dw": 0.8,
       "tax": 0,
@@ -614,7 +634,9 @@
         "name": "Trey Murphy III",
         "sal": 27000000,
         "thru": "through 2028-29",
-        "surplus": -3.9
+        "court0": 17045296,
+        "sal0": 18329268,
+        "surplus": -3.4
        },
        {
         "dir": "out",
@@ -623,6 +645,8 @@
         "name": "Jordan Poole",
         "sal": 34044642,
         "thru": "expiring",
+        "court0": 4182606,
+        "sal0": 23111607,
         "surplus": -18.5
        },
        {
@@ -632,7 +656,9 @@
         "name": "Michael Porter Jr.",
         "sal": 40806150,
         "thru": "expiring",
-        "surplus": -18.9
+        "court0": 22988810,
+        "sal0": 27701736,
+        "surplus": -18.7
        },
        {
         "dir": "in",
@@ -641,6 +667,8 @@
         "name": "Terance Mann",
         "sal": 15500000,
         "thru": "through 2027-28",
+        "court0": 2392387,
+        "sal0": 10522358,
         "surplus": -20.1
        },
        {
@@ -649,7 +677,7 @@
         "name": "2027 1st (Knicks), top-16 protected",
         "sal": null,
         "thru": null,
-        "surplus": 8.8
+        "surplus": 9.5
        },
        {
         "dir": "in",
@@ -657,7 +685,7 @@
         "name": "2029 1st (Rockets)",
         "sal": null,
         "thru": null,
-        "surplus": 11.1
+        "surplus": 11.2
        },
        {
         "dir": "in",
@@ -665,7 +693,7 @@
         "name": "2027 2nd (Lakers)",
         "sal": null,
         "thru": null,
-        "surplus": 1.9
+        "surplus": 2
        },
        {
         "dir": "in",
@@ -680,8 +708,8 @@
        {
         "season": "2026-27",
         "clears": 4738492,
-        "payBefore": 199875620,
-        "payAfter": 195137128,
+        "payBefore": 200024448,
+        "payAfter": 195285956,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -695,9 +723,9 @@
        },
        {
         "season": "2027-28",
-        "clears": 9351000,
-        "payBefore": 199312845,
-        "payAfter": 189961845,
+        "clears": 9052000,
+        "payBefore": 198242845,
+        "payAfter": 189190845,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -711,9 +739,9 @@
        },
        {
         "season": "2028-29",
-        "clears": 27169000,
-        "payBefore": 197602105,
-        "payAfter": 170433105,
+        "clears": 26855000,
+        "payBefore": 197360105,
+        "payAfter": 170505105,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -727,9 +755,9 @@
        },
        {
         "season": "2029-30",
-        "clears": -8731000,
-        "payBefore": 199396610,
-        "payAfter": 208127610,
+        "clears": -9060000,
+        "payBefore": 195873610,
+        "payAfter": 204933610,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -743,9 +771,9 @@
        },
        {
         "season": "2030-31",
-        "clears": -12179000,
-        "payBefore": 199377248,
-        "payAfter": 211556248,
+        "clears": -12771000,
+        "payBefore": 198294248,
+        "payAfter": 211065248,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -866,8 +894,8 @@
      },
      "BRK": {
       "letter": "B",
-      "total": -8.4,
-      "value": -8.4,
+      "total": -9.1,
+      "value": -9.1,
       "wins": 0,
       "dw": -0.6,
       "tax": 0,
@@ -884,7 +912,9 @@
         "name": "Trey Murphy III",
         "sal": 27000000,
         "thru": "through 2028-29",
-        "surplus": -0.8
+        "court0": 17045296,
+        "sal0": 18329268,
+        "surplus": -0.5
        },
        {
         "dir": "in",
@@ -893,6 +923,8 @@
         "name": "Jordan Poole",
         "sal": 34044642,
         "thru": "expiring",
+        "court0": 4182606,
+        "sal0": 23111607,
         "surplus": -16.2
        },
        {
@@ -902,7 +934,9 @@
         "name": "Michael Porter Jr.",
         "sal": 40806150,
         "thru": "expiring",
-        "surplus": -16.1
+        "court0": 22988810,
+        "sal0": 27701736,
+        "surplus": -15.9
        },
        {
         "dir": "out",
@@ -911,6 +945,8 @@
         "name": "Terance Mann",
         "sal": 15500000,
         "thru": "through 2027-28",
+        "court0": 2392387,
+        "sal0": 10522358,
         "surplus": -17.5
        },
        {
@@ -919,7 +955,7 @@
         "name": "2027 1st (Knicks), top-16 protected",
         "sal": null,
         "thru": null,
-        "surplus": 8.8
+        "surplus": 9.5
        },
        {
         "dir": "out",
@@ -927,7 +963,7 @@
         "name": "2029 1st (Rockets)",
         "sal": null,
         "thru": null,
-        "surplus": 11.1
+        "surplus": 11.2
        },
        {
         "dir": "out",
@@ -935,7 +971,7 @@
         "name": "2027 2nd (Lakers)",
         "sal": null,
         "thru": null,
-        "surplus": 1.9
+        "surplus": 2
        },
        {
         "dir": "out",
@@ -965,8 +1001,8 @@
        },
        {
         "season": "2027-28",
-        "clears": -9351000,
-        "payBefore": 157679158,
+        "clears": -9052000,
+        "payBefore": 157978158,
         "payAfter": 167030158,
         "taxBefore": 0,
         "taxAfter": 0,
@@ -981,8 +1017,8 @@
        },
        {
         "season": "2028-29",
-        "clears": -27169000,
-        "payBefore": 176620425,
+        "clears": -26855000,
+        "payBefore": 176934425,
         "payAfter": 203789425,
         "taxBefore": 0,
         "taxAfter": 0,
@@ -997,9 +1033,9 @@
        },
        {
         "season": "2029-30",
-        "clears": 8731000,
-        "payBefore": 218829671,
-        "payAfter": 210098671,
+        "clears": 9060000,
+        "payBefore": 216463671,
+        "payAfter": 207403671,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -1013,9 +1049,9 @@
        },
        {
         "season": "2030-31",
-        "clears": 12179000,
-        "payBefore": 236151463,
-        "payAfter": 223972463,
+        "clears": 12771000,
+        "payBefore": 234306463,
+        "payAfter": 221535463,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -1185,7 +1221,7 @@
      "PHO": {
       "letter": "B",
       "total": -1.1,
-      "value": -4.9,
+      "value": -5,
       "wins": 0,
       "dw": -0.1,
       "tax": 3.9,
@@ -1202,7 +1238,9 @@
         "name": "Jalen Green",
         "sal": 36251166,
         "thru": "through 2027-28 (player option)",
-        "surplus": -38.8
+        "court0": 6084827,
+        "sal0": 24609531,
+        "surplus": -38.7
        },
        {
         "dir": "out",
@@ -1219,6 +1257,8 @@
         "name": "Dejounte Murray",
         "sal": 32785071,
         "thru": "through 2027-28 (player option)",
+        "court0": 6628830,
+        "sal0": 22256532,
         "surplus": -43.4
        },
        {
@@ -1377,11 +1417,11 @@
      },
      "NOP": {
       "letter": "B",
-      "total": -0.1,
-      "value": 5,
+      "total": 0.1,
+      "value": 5.1,
       "wins": 0,
       "dw": 0,
-      "tax": -5.1,
+      "tax": -5,
       "line": 0,
       "tier": "rebuild",
       "before": "under the tax",
@@ -1395,7 +1435,9 @@
         "name": "Jalen Green",
         "sal": 36251166,
         "thru": "through 2027-28 (player option)",
-        "surplus": -37.8
+        "court0": 6084827,
+        "sal0": 24609531,
+        "surplus": -37.7
        },
        {
         "dir": "in",
@@ -1412,6 +1454,8 @@
         "name": "Dejounte Murray",
         "sal": 32785071,
         "thru": "through 2027-28 (player option)",
+        "court0": 6628830,
+        "sal0": 22256532,
         "surplus": -42.5
        },
        {
@@ -1427,8 +1471,8 @@
        {
         "season": "2026-27",
         "clears": -3466095,
-        "payBefore": 191671033,
-        "payAfter": 195137128,
+        "payBefore": 191819861,
+        "payAfter": 195285956,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -1443,10 +1487,10 @@
        {
         "season": "2027-28",
         "clears": -5248496,
-        "payBefore": 218200282,
-        "payAfter": 223448778,
-        "taxBefore": 5613423,
-        "taxAfter": 14111862,
+        "payBefore": 217215282,
+        "payAfter": 222463778,
+        "taxBefore": 4135923,
+        "taxAfter": 12388112,
         "lineBefore": "tax",
         "lineAfter": "tax",
         "lines": {
@@ -1621,6 +1665,8 @@
         "name": "Nique Clifford",
         "sal": 3263400,
         "thru": "through 2028-29 (team option)",
+        "court0": 1483392,
+        "sal0": 2215398,
         "surplus": 2.5
        },
        {
@@ -1637,7 +1683,7 @@
         "name": "2030 2nd (Timberwolves)",
         "sal": null,
         "thru": null,
-        "surplus": 1.7
+        "surplus": 1.8
        }
       ],
       "years": [
@@ -1784,6 +1830,8 @@
         "name": "Nique Clifford",
         "sal": 3263400,
         "thru": "through 2028-29 (team option)",
+        "court0": 1483392,
+        "sal0": 2215398,
         "surplus": 3.1
        },
        {
@@ -1807,8 +1855,8 @@
        {
         "season": "2026-27",
         "clears": 3263400,
-        "payBefore": 195917623,
-        "payAfter": 192654223,
+        "payBefore": 196563711,
+        "payAfter": 193300311,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",

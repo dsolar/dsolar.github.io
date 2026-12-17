@@ -244,12 +244,12 @@
     html += sec("The deal", cols(function (c) {
       var rows = Object.keys(mv).map(function (k) { return mv[k]; }).filter(function (o) { return o.m.to === c && o.rx; });
       var tot = rows.reduce(function (a, o) { return a + o.rx.surplus; }, 0);
-      return '<table class="dl-tab tgx-deal"><thead><tr><th>Gets</th><th class="n">Salary</th><th class="n" title="What it\'s worth to ' + esc(team(c).name) + ' over what it costs, in $M">Value</th></tr></thead><tbody>' + rows.map(function (o) {
+      return '<table class="dl-tab tgx-deal"><thead><tr><th>Gets</th><th class="n" title="What he adds on the court the rest of this season, in dollars (wins at the price of a win)">On court<small>this season</small></th><th class="n" title="What he\'s paid the rest of this season">Salary<small>this season</small></th><th class="n" title="What it\'s worth to ' + esc(team(c).name) + ' over what it costs, every season of the deal, in $M">Surplus<small>whole deal</small></th></tr></thead><tbody>' + rows.map(function (o) {
         var x = o.rx, rg = o.m.kind === "k" && H.pickRange ? H.pickRange(H.pickById(o.m.id)) : null;
         var gpk = o.m.kind === "k" ? H.pickById(o.m.id) : null;
         var rgs = rg ? "now projects No. " + rg.mid + " (" + rg.lo + "–" + rg.hi + "), worth " + M$(rg.vLo) + "–" + M$(rg.vHi) + (rg.conveys < 0.995 ? ", conveys " + Math.round(rg.conveys * 100) + "%" : "") + " · " : gpk && gpk.group ? '<span title="' + esc(gpk.note || "") + '">one of a group of picks, settled by its terms</span> · ' : "";
-        return '<tr><td class="nm">' + who(x.id, x.name) + "<small>" + rgs + (x.thru ? esc(x.thru) + " · " : "") + "from " + esc(nick(o.m.from)) + (o.tx ? ", worth " + (o.tx.surplus < 0 ? "−" : "") + Math.abs(o.tx.surplus).toFixed(1) + " to them" : "") + '</small></td><td class="n">' + (x.sal != null ? M$(x.sal) : '<span class="faint">pick</span>') + '</td><td class="n">' + vb(x.surplus) + "</td></tr>";
-      }).join("") + '<tr class="tot"><td>Value in</td><td></td><td class="n">' + vb(tot) + "</td></tr></tbody></table>";
+        return '<tr><td class="nm">' + who(x.id, x.name) + "<small>" + rgs + (x.thru ? esc(x.thru) + " · " : "") + "from " + esc(nick(o.m.from)) + (o.tx ? ", worth " + (o.tx.surplus < 0 ? "−" : "") + Math.abs(o.tx.surplus).toFixed(1) + " to them" : "") + '</small></td><td class="n">' + (x.court0 != null ? M$(x.court0) : '<span class="faint">' + (x.kind === "k" ? "pick" : "") + "</span>") + '</td><td class="n">' + (x.sal0 != null ? M$(x.sal0) : x.sal != null && x.kind !== "k" ? M$(x.sal) : "") + '</td><td class="n">' + vb(x.surplus) + "</td></tr>";
+      }).join("") + '<tr class="tot"><td>Value in</td><td></td><td></td><td class="n">' + vb(tot) + "</td></tr></tbody></table>";
     }), "value in $M, to the team getting it");
     // the money, season by season
     html += sec("On the books", cols(function (c, t) {
