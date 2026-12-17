@@ -1,0 +1,889 @@
+{
+ "about": "The 2026 trade deadline deals (Jan. 7 - Feb. 5, 2026), as reported by NBA.com's trade tracker, ESPN's tracker and the trade reports cited per deal. Players by name; picks as year-round-original team (real years); 'terms' holds what tools/nba_asof.mjs needs about a pick that isn't a plain one. Unspecified seconds ('two future seconds') are the sending team's own, earliest years first, which is close in value. Cash is left out unless the amount was reported.",
+ "picks": {
+  "2026-1-IND": {
+   "keep": [
+    1,
+    4
+   ],
+   "also": [
+    10,
+    30
+   ],
+   "fb": {
+    "kind": "roll",
+    "years": [
+     {
+      "y": 2031
+     }
+    ]
+   },
+   "note": "Protected 1-4 and 10-30: the Clippers get it only at 5-9, and Indiana's unprotected 2031 first otherwise",
+   "label": "2026 1st (Pacers), conveys only at 5-9"
+  },
+  "2030-1-GSW": {
+   "keep": [
+    1,
+    20
+   ],
+   "fb": {
+    "kind": "second"
+   },
+   "note": "Top-20 protected",
+   "label": "2030 1st (Warriors), top-20 protected"
+  },
+  "2027-1-LAL": {
+   "keep": [
+    1,
+    4
+   ],
+   "fb": {
+    "kind": "second"
+   },
+   "note": "Top-4 protected"
+  },
+  "2027-1-UTA": {
+   "note": "Most favorable of Utah's, Minnesota's and Cleveland's 2027 firsts (graded as Utah's own, the likeliest to be the best of the three)"
+  }
+ },
+ "deals": [
+  {
+   "id": "was-atl-2026-01-07",
+   "date": "2026-01-07",
+   "title": "Hawks trade Trae Young to the Wizards",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Trae Young",
+     "ATL",
+     "WAS"
+    ],
+    [
+     "CJ McCollum",
+     "WAS",
+     "ATL"
+    ],
+    [
+     "Corey Kispert",
+     "WAS",
+     "ATL"
+    ]
+   ],
+   "since": "Young re-signed with Washington in July (four years, $212.8M); McCollum took a one-year, $21M extension with Atlanta."
+  },
+  {
+   "id": "cle-sac-chi-2026-01-31",
+   "date": "2026-01-31",
+   "title": "Cavaliers get Dennis Schröder and Keon Ellis in a three-team deal",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Keon Ellis",
+     "SAC",
+     "CLE"
+    ],
+    [
+     "Dennis Schroder",
+     "SAC",
+     "CLE"
+    ],
+    [
+     "Emanuel Miller",
+     "CHI",
+     "CLE"
+    ],
+    [
+     "Dario Saric",
+     "SAC",
+     "CHI"
+    ],
+    [
+     "2027-2-SAC",
+     "SAC",
+     "CHI"
+    ],
+    [
+     "2029-2-SAC",
+     "SAC",
+     "CHI"
+    ],
+    [
+     "De'Andre Hunter",
+     "CLE",
+     "SAC"
+    ]
+   ]
+  },
+  {
+   "id": "por-atl-2026-02-01",
+   "date": "2026-02-01",
+   "title": "Trail Blazers get Vít Krejčí from the Hawks",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Vit Krejci",
+     "ATL",
+     "POR"
+    ],
+    [
+     "Duop Reath",
+     "POR",
+     "ATL"
+    ],
+    [
+     "2027-2-POR",
+     "POR",
+     "ATL"
+    ],
+    [
+     "2030-2-POR",
+     "POR",
+     "ATL"
+    ]
+   ]
+  },
+  {
+   "id": "uta-mem-2026-02-03",
+   "date": "2026-02-03",
+   "title": "Jazz trade for Jaren Jackson Jr.",
+   "src": "https://www.nbcsports.com/nba/news/memphis-agrees-to-trade-jaren-jackson-jr-to-utah-for-three-first-rounders-in-blockbuster-move",
+   "moves": [
+    [
+     "Jaren Jackson Jr.",
+     "MEM",
+     "UTA"
+    ],
+    [
+     "Jock Landale",
+     "MEM",
+     "UTA"
+    ],
+    [
+     "John Konchar",
+     "MEM",
+     "UTA"
+    ],
+    [
+     "Vince Williams Jr.",
+     "MEM",
+     "UTA"
+    ],
+    [
+     "Walter Clayton Jr.",
+     "UTA",
+     "MEM"
+    ],
+    [
+     "Kyle Anderson",
+     "UTA",
+     "MEM"
+    ],
+    [
+     "Taylor Hendricks",
+     "UTA",
+     "MEM"
+    ],
+    [
+     "Georges Niang",
+     "UTA",
+     "MEM"
+    ],
+    [
+     "2027-1-UTA",
+     "UTA",
+     "MEM"
+    ],
+    [
+     "2027-1-LAL",
+     "UTA",
+     "MEM"
+    ],
+    [
+     "2031-1-PHO",
+     "UTA",
+     "MEM"
+    ]
+   ],
+   "since": "Utah's and the Lakers' 2027 firsts and Phoenix's 2031 are still to come."
+  },
+  {
+   "id": "det-chi-min-2026-02-03",
+   "date": "2026-02-03",
+   "title": "Pistons get Kevin Huerter in a three-team deal with the Bulls and Timberwolves",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "note": "Detroit also gets the right to swap its 2026 first with Minnesota's (protected), left out of the grade: both picks projected in the 20s.",
+   "moves": [
+    [
+     "Kevin Huerter",
+     "CHI",
+     "DET"
+    ],
+    [
+     "Dario Saric",
+     "CHI",
+     "DET"
+    ],
+    [
+     "Mike Conley",
+     "MIN",
+     "CHI"
+    ],
+    [
+     "Jaden Ivey",
+     "DET",
+     "CHI"
+    ]
+   ]
+  },
+  {
+   "id": "cle-lac-2026-02-04",
+   "date": "2026-02-04",
+   "title": "Cavaliers trade Darius Garland for James Harden",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "James Harden",
+     "LAC",
+     "CLE"
+    ],
+    [
+     "Darius Garland",
+     "CLE",
+     "LAC"
+    ],
+    [
+     "2026-2-CLE",
+     "CLE",
+     "LAC"
+    ]
+   ],
+   "since": "Harden re-signed with Cleveland in September (three years, $96.5M)."
+  },
+  {
+   "id": "okc-phi-2026-02-04",
+   "date": "2026-02-04",
+   "title": "Thunder trade for Jared McCain",
+   "src": "https://www.espn.com/nba/story/_/id/47267103/nba-trade-tracker-details-every-deal-2025-26-season",
+   "moves": [
+    [
+     "Jared McCain",
+     "PHI",
+     "OKC"
+    ],
+    [
+     "2026-1-HOU",
+     "OKC",
+     "PHI"
+    ],
+    [
+     "2027-2-OKC",
+     "OKC",
+     "PHI"
+    ],
+    [
+     "2028-2-OKC",
+     "OKC",
+     "PHI"
+    ],
+    [
+     "2028-2-MIL",
+     "OKC",
+     "PHI"
+    ]
+   ],
+   "since": "Houston's pick landed No. 22: Philadelphia took Labaron Philon.",
+   "landed": {
+    "2026-1-HOU": "landed No. 22 (Labaron Philon)"
+   }
+  },
+  {
+   "id": "cho-okc-2026-02-04",
+   "date": "2026-02-04",
+   "title": "Thunder send Ousmane Dieng to the Hornets",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Ousmane Dieng",
+     "OKC",
+     "CHO"
+    ],
+    [
+     "2029-2-OKC",
+     "OKC",
+     "CHO"
+    ],
+    [
+     "Mason Plumlee",
+     "CHO",
+     "OKC"
+    ]
+   ]
+  },
+  {
+   "id": "cho-orl-2026-02-04",
+   "date": "2026-02-04",
+   "title": "Magic send Tyus Jones to the Hornets",
+   "src": "https://www.espn.com/nba/story/_/id/47267103/nba-trade-tracker-details-every-deal-2025-26-season",
+   "moves": [
+    [
+     "Tyus Jones",
+     "ORL",
+     "CHO"
+    ],
+    [
+     "2027-2-ORL",
+     "ORL",
+     "CHO"
+    ],
+    [
+     "2028-2-ORL",
+     "ORL",
+     "CHO"
+    ]
+   ]
+  },
+  {
+   "id": "was-dal-cho-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Mavericks trade Anthony Davis to the Wizards",
+   "src": "https://www.espn.com/nba/story/_/id/47267103/nba-trade-tracker-details-every-deal-2025-26-season",
+   "moves": [
+    [
+     "Anthony Davis",
+     "DAL",
+     "WAS"
+    ],
+    [
+     "Jaden Hardy",
+     "DAL",
+     "WAS"
+    ],
+    [
+     "D'Angelo Russell",
+     "DAL",
+     "WAS"
+    ],
+    [
+     "Dante Exum",
+     "DAL",
+     "WAS"
+    ],
+    [
+     "Khris Middleton",
+     "WAS",
+     "DAL"
+    ],
+    [
+     "AJ Johnson",
+     "WAS",
+     "DAL"
+    ],
+    [
+     "Marvin Bagley III",
+     "WAS",
+     "DAL"
+    ],
+    [
+     "Malaki Branham",
+     "WAS",
+     "CHO"
+    ],
+    [
+     "Tyus Jones",
+     "CHO",
+     "DAL"
+    ],
+    [
+     "2026-1-OKC",
+     "WAS",
+     "DAL"
+    ],
+    [
+     "2030-1-GSW",
+     "WAS",
+     "DAL"
+    ],
+    [
+     "2026-2-PHO",
+     "WAS",
+     "DAL"
+    ],
+    [
+     "2027-2-CHI",
+     "WAS",
+     "DAL"
+    ],
+    [
+     "2029-2-HOU",
+     "WAS",
+     "DAL"
+    ]
+   ],
+   "since": "Oklahoma City's pick landed No. 30 (Koa Peat). Middleton re-signed with Washington; Tyus Jones signed with Denver.",
+   "landed": {
+    "2026-1-OKC": "landed No. 30 (Koa Peat)"
+   }
+  },
+  {
+   "id": "atl-gsw-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Warriors trade Jonathan Kuminga and Buddy Hield for Kristaps Porziņģis",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Jonathan Kuminga",
+     "GSW",
+     "ATL"
+    ],
+    [
+     "Buddy Hield",
+     "GSW",
+     "ATL"
+    ],
+    [
+     "Kristaps Porzingis",
+     "ATL",
+     "GSW"
+    ]
+   ],
+   "since": "Kuminga left Atlanta for Minnesota in free agency; Porziņģis signed a two-year extension with Golden State."
+  },
+  {
+   "id": "ind-lac-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Clippers trade Ivica Zubac to the Pacers",
+   "src": "https://www.si.com/nba/pacers/onsi/news/indiana-pacers-ivica-zubac-trade-with-los-angeles-clippers-has-massive-risk-01kgqmh0gnnf",
+   "moves": [
+    [
+     "Ivica Zubac",
+     "LAC",
+     "IND"
+    ],
+    [
+     "Kobe Brown",
+     "LAC",
+     "IND"
+    ],
+    [
+     "Bennedict Mathurin",
+     "IND",
+     "LAC"
+    ],
+    [
+     "Isaiah Jackson",
+     "IND",
+     "LAC"
+    ],
+    [
+     "2026-1-IND",
+     "IND",
+     "LAC"
+    ],
+    [
+     "2029-1-IND",
+     "IND",
+     "LAC"
+    ],
+    [
+     "2028-2-DAL",
+     "IND",
+     "LAC"
+    ]
+   ],
+   "since": "Indiana's pick landed No. 5, inside the five spots that sent it to the Clippers, who took Keaton Wagler. Mathurin signed with New Orleans in restricted free agency.",
+   "landed": {
+    "2026-1-IND": "landed No. 5: conveyed (Keaton Wagler)"
+   }
+  },
+  {
+   "id": "bos-chi-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Celtics trade Anfernee Simons for Nikola Vučević",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Nikola Vucevic",
+     "CHI",
+     "BOS"
+    ],
+    [
+     "2027-2-DEN",
+     "CHI",
+     "BOS"
+    ],
+    [
+     "Anfernee Simons",
+     "BOS",
+     "CHI"
+    ],
+    [
+     "2026-2-BOS",
+     "BOS",
+     "CHI"
+    ]
+   ],
+   "since": "Boston got under the tax with this deal and the smaller ones after it. Simons signed with Philadelphia and Vučević with Orlando in free agency."
+  },
+  {
+   "id": "uta-bos-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Celtics send Chris Boucher to the Jazz",
+   "src": "https://www.hoopsrumors.com/2026/02/celtics-to-trade-chris-boucher-to-jazz.html",
+   "note": "Utah also got cash; John Tonje came to Boston on a two-way deal.",
+   "since": "Utah waived Boucher; Boston finished the season under the tax.",
+   "moves": [
+    [
+     "Chris Boucher",
+     "BOS",
+     "UTA"
+    ],
+    [
+     "2027-2-DEN",
+     "BOS",
+     "UTA"
+    ]
+   ]
+  },
+  {
+   "id": "min-chi-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Bulls trade Ayo Dosunmu to the Timberwolves",
+   "src": "https://www.espn.com/nba/story/_/id/47267103/nba-trade-tracker-details-every-deal-2025-26-season",
+   "moves": [
+    [
+     "Ayo Dosunmu",
+     "CHI",
+     "MIN"
+    ],
+    [
+     "Julian Phillips",
+     "CHI",
+     "MIN"
+    ],
+    [
+     "Rob Dillingham",
+     "MIN",
+     "CHI"
+    ],
+    [
+     "Leonard Miller",
+     "MIN",
+     "CHI"
+    ],
+    [
+     "2026-2-GSW",
+     "MIN",
+     "CHI"
+    ],
+    [
+     "2027-2-CLE",
+     "MIN",
+     "CHI"
+    ],
+    [
+     "2031-2-MIN",
+     "MIN",
+     "CHI"
+    ],
+    [
+     "2032-2-PHO",
+     "MIN",
+     "CHI"
+    ]
+   ],
+   "since": "Dosunmu re-signed with Minnesota (five years, $112M)."
+  },
+  {
+   "id": "cho-chi-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Bulls trade Coby White to the Hornets",
+   "src": "https://www.espn.com/nba/story/_/id/47267103/nba-trade-tracker-details-every-deal-2025-26-season",
+   "moves": [
+    [
+     "Coby White",
+     "CHI",
+     "CHO"
+    ],
+    [
+     "Mike Conley",
+     "CHI",
+     "CHO"
+    ],
+    [
+     "Collin Sexton",
+     "CHO",
+     "CHI"
+    ],
+    [
+     "Ousmane Dieng",
+     "CHO",
+     "CHI"
+    ],
+    [
+     "2029-2-CHO",
+     "CHO",
+     "CHI"
+    ],
+    [
+     "2031-2-NYK",
+     "CHO",
+     "CHI"
+    ],
+    [
+     "2031-2-DEN",
+     "CHO",
+     "CHI"
+    ],
+    [
+     "2029-2-ATL",
+     "CHI",
+     "CHO"
+    ]
+   ],
+   "since": "White re-signed with Charlotte (three years, $74M); Sexton signed with the Lakers and Conley with Boston."
+  },
+  {
+   "id": "mil-pho-chi-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Suns get Cole Anthony in a three-team deal with the Bucks and Bulls",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Nigel Hayes-Davis",
+     "PHO",
+     "MIL"
+    ],
+    [
+     "Ousmane Dieng",
+     "CHI",
+     "MIL"
+    ],
+    [
+     "Cole Anthony",
+     "MIL",
+     "PHO"
+    ],
+    [
+     "Amir Coffey",
+     "MIL",
+     "PHO"
+    ],
+    [
+     "Nick Richards",
+     "PHO",
+     "CHI"
+    ]
+   ]
+  },
+  {
+   "id": "nyk-nop-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Knicks get Jose Alvarado from the Pelicans",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Jose Alvarado",
+     "NOP",
+     "NYK"
+    ],
+    [
+     "Dalen Terry",
+     "NYK",
+     "NOP"
+    ],
+    [
+     "2027-2-NYK",
+     "NYK",
+     "NOP"
+    ],
+    [
+     "2028-2-NYK",
+     "NYK",
+     "NOP"
+    ]
+   ],
+   "since": "Alvarado re-signed with New York (three years, $14.4M)."
+  },
+  {
+   "id": "chi-nyk-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Knicks trade Guerschon Yabusele to the Bulls",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "before": "nyk-nop-2026-02-05",
+   "moves": [
+    [
+     "Guerschon Yabusele",
+     "NYK",
+     "CHI"
+    ],
+    [
+     "Dalen Terry",
+     "CHI",
+     "NYK"
+    ]
+   ]
+  },
+  {
+   "id": "tor-gsw-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Warriors trade Trayce Jackson-Davis to the Raptors",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Trayce Jackson-Davis",
+     "GSW",
+     "TOR"
+    ],
+    [
+     "2026-2-LAL",
+     "TOR",
+     "GSW"
+    ]
+   ]
+  },
+  {
+   "id": "lal-atl-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Lakers trade for Luke Kennard",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Luke Kennard",
+     "ATL",
+     "LAL"
+    ],
+    [
+     "Gabe Vincent",
+     "LAL",
+     "ATL"
+    ],
+    [
+     "2032-2-LAL",
+     "LAL",
+     "ATL"
+    ]
+   ],
+   "since": "Kennard signed with Phoenix in free agency."
+  },
+  {
+   "id": "tor-brk-lac-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Raptors get Chris Paul in a three-team deal",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Chris Paul",
+     "LAC",
+     "TOR"
+    ],
+    [
+     "Ochai Agbaji",
+     "TOR",
+     "BRK"
+    ],
+    [
+     "2032-2-TOR",
+     "TOR",
+     "BRK"
+    ]
+   ]
+  },
+  {
+   "id": "uta-cle-atl-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Jazz take Lonzo Ball from the Cavaliers; Hawks get Jock Landale",
+   "src": "https://www.hoopsrumors.com/2026/02/jazz-acquiring-lonzo-ball-second-rounders-from-cavs-trading-landale-to-hawks.html",
+   "moves": [
+    [
+     "Lonzo Ball",
+     "CLE",
+     "UTA"
+    ],
+    [
+     "2028-2-CLE",
+     "CLE",
+     "UTA"
+    ],
+    [
+     "2032-2-CLE",
+     "CLE",
+     "UTA"
+    ],
+    [
+     "Jock Landale",
+     "UTA",
+     "ATL"
+    ]
+   ],
+   "since": "Utah waived Ball; Landale re-signed with Atlanta."
+  },
+  {
+   "id": "cho-bos-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Celtics send Xavier Tillman to the Hornets",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Xavier Tillman",
+     "BOS",
+     "CHO"
+    ],
+    [
+     "2030-2-CHO",
+     "CHO",
+     "BOS"
+    ]
+   ]
+  },
+  {
+   "id": "brk-bos-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Celtics send Josh Minott to the Nets",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "moves": [
+    [
+     "Josh Minott",
+     "BOS",
+     "BRK"
+    ]
+   ]
+  },
+  {
+   "id": "brk-den-2026-02-05",
+   "date": "2026-02-05",
+   "title": "Nuggets send Hunter Tyson to the Nets",
+   "src": "https://www.espn.com/nba/story/_/id/47267103/nba-trade-tracker-details-every-deal-2025-26-season",
+   "moves": [
+    [
+     "Hunter Tyson",
+     "DEN",
+     "BRK"
+    ],
+    [
+     "2032-2-DEN",
+     "DEN",
+     "BRK"
+    ],
+    [
+     "2026-2-ATL",
+     "BRK",
+     "DEN"
+    ]
+   ]
+  },
+  {
+   "id": "mem-phi-2026-02-05",
+   "date": "2026-02-05",
+   "title": "76ers send Eric Gordon to the Grizzlies",
+   "src": "https://www.nba.com/news/2025-26-nba-trade-tracker",
+   "note": "The two teams also swap 2032 seconds, left out of the grade.",
+   "moves": [
+    [
+     "Eric Gordon",
+     "PHI",
+     "MEM"
+    ]
+   ]
+  }
+ ]
+}

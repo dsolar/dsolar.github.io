@@ -26,10 +26,12 @@ const Hub = require("../nba/hub.js");
 const CBA = require("../nba/lib/cba.js");
 for (const f of ["contracts", "league", "season", "offseason", "model"]) require(`../nba/lib/${f}.js`);
 
-const args = process.argv.slice(2), all = args.includes("--all"), only = args.includes("--id") ? args[args.indexOf("--id") + 1] : null;
-const book = read(FILE);
-const todo = book.deals.filter((d) => (only ? d.id === only : all || !d.graded));
-if (!todo.length) { console.log("nothing to grade"); process.exit(0); }
+const MAIN = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const args = MAIN ? process.argv.slice(2) : [], all = args.includes("--all"), only = args.includes("--id") ? args[args.indexOf("--id") + 1] : null;
+// deals from an earlier season (asof set) are graded against that season's league by tools/nba_asof.mjs
+const book = MAIN ? read(FILE) : { deals: [] };
+const todo = book.deals.filter((d) => !d.asof && (only ? d.id === only : all || !d.graded));
+if (MAIN && !todo.length) { console.log("nothing to grade"); process.exit(0); }
 
 const inputsFor = (deal) => {
   const inputs = { data: read("celtics/data.json"), stats: opt("hardcap/stats.json") || {}, fixes: opt("hardcap/contracts.json"), live: opt("celtics/live.json"),
@@ -58,8 +60,10 @@ const M = (x) => Math.round(x / 1e5) / 10;                       // dollars to $
 const money = (x) => `$${Math.abs(x) >= 1e6 ? (Math.round(Math.abs(x) / 1e5) / 10).toFixed(1).replace(/\.0$/, "") + "M" : Math.round(Math.abs(x) / 1e3) + "K"}`;
 const ord = (r) => (r === 1 ? "first" : "second");
 
-for (const deal of todo) {
-  const H = Hub.build(inputsFor(deal), { sims: 300, futureSims: 100 });
+// One deal graded in a built hub. opts.base: the calendar year season index 0 starts in (2026 for 2026-27);
+// opts.rotation false leaves the before/after rotation out.
+export function gradeDeal(H, deal, opts = {}) {
+  const base = opts.base ?? 2026;
   // rewind the picks: owned by the team that traded them
   for (const m of deal.moves) if (m.kind === "k") { const pk = H.pickById(m.id); if (!pk) throw new Error(`${deal.id}: no pick ${m.id}`); pk.owner = m.from; }
   for (const m of deal.moves) if (m.kind === "p" && !H.W.P[m.id]) throw new Error(`${deal.id}: no player ${m.id}`);
@@ -74,7 +78,7 @@ for (const deal of todo) {
   // how long a contract runs: its last season, and an option on that season if there is one
   const thruOf = (p) => {
     const sal = p.c.sal || [], n = sal.findIndex((x) => !(x > 0)), last = (n < 0 ? sal.length : n) - 1, o = (p.c.opt || {})[String(last)];
-    const lbl = (j) => `${2026 + j}-${String(27 + j).padStart(2, "0")}`;
+    const lbl = (j) => `${base + j}-${String((base + 1 + j) % 100).padStart(2, "0")}`;
     return last <= 0 ? "expiring" : `through ${lbl(last)}${o === "TO" ? " (team option)" : o === "PO" ? " (player option)" : ""}`;
   };
   const teams = {};
@@ -91,7 +95,9 @@ for (const deal of todo) {
         thru: p ? thruOf(p) : null,
         // this season (the rest of it, from the trade date): what he adds on the court and what he's paid for it
         ...(p ? (({ value, sal }) => ({ court0: Math.round(value), sal0: Math.round(sal) }))(H.surplus(p, "prod").rows.find((r) => r.j === 0) || { value: 0, sal: 0 }) : {}),
-        surplus: m.kind === "c" ? M(m.amt) : M(H.dealValue(c, m)) };
+        surplus: m.kind === "c" ? M(m.amt) : M(H.dealValue(c, m)),
+        // a pick: where it projected that day (kept, since the page can't ask for a pick that's been made since)
+        ...(m.kind === "k" && H.pickRange ? (({ mid, lo, hi, conveys }) => ({ proj: { mid, lo, hi, conveys: +conveys.toFixed(3) } }))(H.pickRange(H.pickById(m.id)) || {}) : {}) };
     });
     // season by season: the salary the deal clears (positive) or adds, and the tax bill before and after
     const years = [];
@@ -100,7 +106,7 @@ for (const deal of todo) {
       if (!d && j > 0) continue;
       // the line each payroll sits at that season, and that season's lines, so the page can say how far over or under
       const lineAt = (p) => p > CBA.a2(j) ? "a2" : p > CBA.a1(j) ? "a1" : p > CBA.tax(j) ? "tax" : p > CBA.cap(j) ? "cap" : "room";
-      years.push({ season: `${2026 + j}-${String(27 + j).padStart(2, "0")}`, clears: Math.round(-d), payBefore: Math.round(pb), payAfter: Math.round(pb + d),
+      years.push({ season: `${base + j}-${String((base + 1 + j) % 100).padStart(2, "0")}`, clears: Math.round(-d), payBefore: Math.round(pb), payAfter: Math.round(pb + d),
         taxBefore: Math.round(CBA.taxBill(pb, j, rep)), taxAfter: Math.round(CBA.taxBill(pb + d, j, rep)), lineBefore: lineAt(pb), lineAfter: lineAt(pb + d),
         lines: { cap: Math.round(CBA.cap(j)), tax: Math.round(CBA.tax(j)), a1: Math.round(CBA.a1(j)), a2: Math.round(CBA.a2(j)) } });
     }
@@ -114,9 +120,15 @@ for (const deal of todo) {
     if (firstsIn) keys.push(`Gets ${firstsIn === 1 ? "a first" : firstsIn + " firsts"}`);
     if (firstsOut) keys.push(`Gives up ${firstsOut === 1 ? "a first" : firstsOut + " firsts"}`);
     teams[c] = { letter: H.gradeLetter(g.total, g.gross), total: M(g.total), value: M(g.value), wins: M(g.wins), dw: +g.dw.toFixed(1), odds: { title: [+(g.titleBefore || 0).toFixed(3), +(g.titleAfter || 0).toFixed(3)], po: [+(g.poBefore || 0).toFixed(3), +(g.poAfter || 0).toFixed(3)] }, tax: M(g.tax), line: M(g.line),
-      tier: ctx.tier, before: status(pay0), after: status(pay1), adj, pieces, years, keys, rotation: (({ before, after }) => ({ before, after: after.slice(0, 9) }))(H.tradeRotation(tr, c)), legal: chk.teams[c] ? chk.teams[c].ok : true };
+      tier: ctx.tier, before: status(pay0), after: status(pay1), adj, pieces, years, keys, legal: chk.teams[c] ? chk.teams[c].ok : true };
+    if (opts.rotation !== false) teams[c].rotation = (({ before, after }) => ({ before, after: after.slice(0, 9) }))(H.tradeRotation(tr, c));
   }
-  deal.graded = { at: new Date().toISOString().slice(0, 10), legal: chk.ok, teams };
-  console.log(deal.id, Object.entries(teams).map(([c, t]) => `${c} ${t.letter} (${t.total})`).join(", "));
+  return { at: new Date().toISOString().slice(0, 10), legal: chk.ok, teams };
 }
-writeFileSync(path.join(ROOT, FILE), JSON.stringify(book, null, 1) + "\n");
+
+for (const deal of todo) {
+  const H = Hub.build(inputsFor(deal), { sims: 300, futureSims: 100 });
+  deal.graded = gradeDeal(H, deal);
+  console.log(deal.id, Object.entries(deal.graded.teams).map(([c, t]) => `${c} ${t.letter} (${t.total})`).join(", "));
+}
+if (MAIN) writeFileSync(path.join(ROOT, FILE), JSON.stringify(book, null, 1) + "\n");

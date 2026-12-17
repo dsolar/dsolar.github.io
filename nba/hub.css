@@ -1210,6 +1210,12 @@ table.tfeed tr.stale td{color:var(--red)}
 .dl-tab tr.tot td{font-weight:800;border-bottom:0;padding-top:8px}
 
 /* graded trades, Dec. 17: a strip of trade icons, one trade at a time */
+/* Trade Grades: which stretch of the calendar (this season, the 2026 deadline...) */
+.dl-win{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 10px;border-bottom:1px solid var(--rule)}
+.dl-win a{padding:7px 12px 8px;margin-bottom:-1px;border-bottom:3px solid transparent;color:var(--muted);font-weight:800;font-size:14px;text-decoration:none}
+.dl-win a:hover{color:var(--ink)}
+.dl-win a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+.dl-win a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .dl-pick{display:flex;gap:8px;overflow-x:auto;margin:4px 0 16px;padding-bottom:4px;scrollbar-width:thin}
 .dl-pick a{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 10px 6px;border:1px solid var(--rule);border-radius:12px;background:var(--card);color:var(--muted);text-decoration:none}
 .dl-pick a[aria-current]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}

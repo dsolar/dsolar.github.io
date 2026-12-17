@@ -137,7 +137,8 @@
     // roster moves. His contract row still sits with the team that sent him, which otherwise reads as dead money there
     // and a two-way deal here (Dec. 2026: Gordon and Hachimura the day after their trade).
     const tradedTo = {};
-    for (const d of (inp.deals && inp.deals.deals) || []) for (const m of d.moves || []) if (m.kind === "p") tradedTo[m.id] = { from: fix(m.from), to: fix(m.to) };
+    // (a deal from an earlier season, graded against that season's league, says nothing about today's rosters)
+    for (const d of (inp.deals && inp.deals.deals) || []) if (!d.asof) for (const m of d.moves || []) if (m.kind === "p") tradedTo[m.id] = { from: fix(m.from), to: fix(m.to) };
     for (const m of (inp.moves && inp.moves.moves) || []) if (m.kind === "trade") tradedTo[m.id] = { from: fix(m.from), to: fix(m.to) };
     const lag = (p, rows) => { const x = tradedTo[p.id]; return !!x && x.to === p.t && rows.some(r => fix(r[0]) === x.from); };
     for (const p0 of nba.players) {
@@ -264,18 +265,24 @@
     }
     // Pick ledger: 2027 from the current draft order (who owns each team's pick), 2028-33 from every future pick owed
     setPicks(W, board, codes);
-    tangles(W);
+    // (cfg.asof: an earlier season's league, built by tools/nba_asof.mjs in shifted years: today's hand-entered pick
+    // terms and fixes below would land on the wrong picks there, so they're left out)
+    if (!cfg.asof) tangles(W);
     dealPicks(W, inp.deals);
     // What a protected pick turns into when it doesn't convey, where the ledger source doesn't say (from the trade reports)
     const FALLBACKS = { "2027-1-NYK": { owner: "NOP", fb: { kind: "picks", ids: ["2029-2-MEM", "2031-2-BRK"] } } };   // Hoops Rumors, Dec. 12, 2026
-    for (const [id, x] of Object.entries(FALLBACKS)) { const p = W.picks.find(q => q.id === id); if (p && p.prot && p.owner === x.owner) p.fb = x.fb; }
+    // Owners the ledger source still has wrong: Indiana's unprotected 2029 first went to the Clippers in the Feb. 2026
+    // Ivica Zubac trade (ESPN, Feb. 5, 2026); the RealGM pull of Dec. 9 still lists it with Indiana
+    const OWNERS = { "2029-1-IND": { was: "IND", owner: "LAC" } };
+    if (!cfg.asof) for (const [id, x] of Object.entries(OWNERS)) { const p = W.picks.find(q => q.id === id); if (p && p.owner === x.was) p.owner = x.owner; }
+    if (!cfg.asof) for (const [id, x] of Object.entries(FALLBACKS)) { const p = W.picks.find(q => q.id === id); if (p && p.prot && p.owner === x.owner) p.fb = x.fb; }
     W.roleStays = true;        // market view: a veteran's role holds (see M.statLine)
     W.starRamp = true;         // market view: almost-stars are priced part of the way to the max (see M.market)
     if (cfg.oldStars !== false) W.oldStars = true;   // market view: the old-age fade reaches stars too (see M.market)
     if (cfg.gapFade != null) W.gapFade = cfg.gapFade;   // market view: a veteran's scoring above his rating fades slowly (see M.statLine)
     // Denver owes Oklahoma City two firsts that hang together: the 2027 pick (top-5 protected, rolling to 2028 and 2029)
     // and a second one two years after the first conveys (2029 if the 2027 pick goes, 2030 if it rolls to 2028)
-    { const a = W.picks.find(x => x.id === "2027-1-DEN"), b = W.picks.find(x => x.id === "2029-1-DEN");
+    if (!cfg.asof) { const a = W.picks.find(x => x.id === "2027-1-DEN"), b = W.picks.find(x => x.id === "2029-1-DEN");
       if (a && a.owner === "OKC") a.note = "Top-5 protected (rolls to 2028, 2029)" + (a.note && !/protected/i.test(a.note) ? "; " + a.note : "");
       if (b && b.owner === "OKC") b.note = "Top-5 protected; the second of two Denver firsts to OKC, conveying two years after the 2027 pick does (2030 if that one rolls to 2028)"; }
     // a team can't reacquire by trade a player it traded away within the past year (nba/data/trades.json)
@@ -948,8 +955,19 @@
     // the second round worst to best
     const LOTTO_BANS = (inp.lottoBans) || { no1: ["WAS"], noTop5: ["UTA"] };
     H.lottoBans = LOTTO_BANS;
+    // The lottery before 2027 (cfg.lottery "2019", for grading earlier seasons' trades in tools/nba_asof.mjs): the 14
+    // teams out of the playoffs, worst first, 140, 140, 140, 125, 105, 90, 75, 60, 45, 30, 20, 15, 10 and 5 chances in
+    // 1,000; four picks drawn, the rest by record
+    const OLD_ODDS = [140, 140, 140, 125, 105, 90, 75, 60, 45, 30, 20, 15, 10, 5];
+    const oldDraw = (worstFirst, rng) => {
+      const pool = worstFirst.map((c, k) => ({ c, w: OLD_ODDS[k] || 0 })), top = [];
+      for (let j = 0; j < 4; j++) { const tot = sum(pool.map(x => x.w)); let x = rng() * tot, k = 0; while (x > pool[k].w && k < pool.length - 1) { x -= pool[k].w; k++; } top.push(pool.splice(k, 1)[0].c); }
+      return top.concat(pool.map(x => x.c));
+    };
+    H.oldLottery = cfg.lottery === "2019";
     function draftOrder(rng, wins, br) {
       const all = codes.slice().sort((a, b) => wins[a] - wins[b] || (rng() - 0.5));
+      if (H.oldLottery) { const inP = new Set([...br.seeds.E, ...br.seeds.W]), out = all.filter(c => !inP.has(c)), r1 = oldDraw(out, rng); return { r1: r1.concat(all.filter(c => !r1.includes(c))), r2: all }; }
       const bottom3 = all.slice(0, 3);
       const lot = L.lotteryEntries(br.order, { E: br.playin.E.l78, W: br.playin.W.l78 }, bottom3);
       // 2027: Washington's pick was No. 1 in 2026; Utah's own pick was top five in 2025 and 2026
@@ -1131,14 +1149,26 @@
     const MARKET_PICK = (slot, round) => round === 1 ? 110e6 * Math.exp(-(Math.max(1, slot) - 1) / 5.5) + 8e6 : 2.5e6;
     const pickCurve = s => curve[clamp(Math.round(s), 1, 60) - 1] || 0;
     const tsw = () => cfg.tradeSalW ?? cfg.salW ?? 1;
+    // standard normal CDF (Abramowitz-Stegun 7.1.26, good to about 1e-7)
+    const normCdf = z => { const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), x = Math.abs(z) / Math.SQRT2;
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return z >= 0 ? (1 + y) / 2 : (1 - y) / 2; };
     H.surplus = (p, mode) => {
       mode = mode || cfg.mode;
       return cache("sur" + p.id + mode + cfg.disc + cfg.growth + cfg.salW + "/" + cfg.tradeSalW, () => {
         const sw0 = mode === "tprod" || mode === "tmarket" ? tsw() : (cfg.salW ?? 1);   // trade views count salary at the trade weight
         const rows = [];
-        const e = H.lastYear(p);
+        // Team options (and non-guaranteed seasons) are the team's call, made a year or more from now when it knows
+        // more: it keeps him if he's worth the money and lets him go if he isn't. So an option season counts as the
+        // upside only (what he returns over his salary in the good cases, nothing in the bad ones), not as the single
+        // guess of today's projection. Until Dec. 2026 an option the projection said the team would decline counted as
+        // nothing, and one it would pick up counted at the projection, which priced a young player's cheap option years
+        // (Nique Clifford's at $3.4M and $6M) at zero however much room he had to grow.
+        const keepTO = (q, j, kind) => kind === "TO" || kind === "NG" ? "in" : dec(q, j, kind);
+        const optAt = j => { for (let k = 1; k <= j; k++) { const o = p.c.opt && p.c.opt[k]; if ((o === "TO" || o === "NG") && !(p.c.dec && p.c.dec[k])) return k; } return 0; };
+        const e = CBA.lastYear(p, keepTO, 0);
         for (let j = 0; j <= Math.max(e, -1) && j < 6; j++) {
-          const sal = H.salary(p, j);
+          const sal = CBA.salaryIn(p, j, keepTO);
           if (!sal) continue;
           const part = j === 0 ? frac0 : 1;
           const here = j === 0 ? 1 - H.outShare(p) : 1;                                                      // games he'll miss hurt now
@@ -1152,8 +1182,18 @@
           // a salary dollar counts at the salary weight this season and next, then 10 points more each season after:
           // money further out eats flexibility a team would otherwise have (cap room, the aprons, extensions)
           const cost = overMin(sal, j) * still * Math.min(1, sw0 + 0.1 * Math.max(0, j - 1));
-          const sur = traded(v - cost, p);
-          rows.push({ j, season: CBA.seasonName(j), r: wa ? wa.r : H.rating(p, j), games: wa ? wa.games : null, wins: wa ? wa.war : null, still: wa ? wa.s : null, value: v * part, sal: sal * part, over: overMin(sal, j) * still * part, cost: cost * part, surplus: sur * part, pv: sur * part * discAt(j), opt, part });
+          // an option season: the expected surplus over the range of where he could be by then (a normal spread around
+          // the projection, wider each season out and for younger players, at least 2% of the cap a season), counting
+          // only the outcomes where the team keeps him
+          const k0 = optAt(j);
+          let sur;
+          if (k0) {
+            const mu = v - cost, yrs = j, young = clamp((31 - (p.age || 27)) / 6, 0.4, 1);
+            const sd = Math.max(0.45 * Math.abs(v), 0.02 * CBA.cap(j)) * Math.sqrt(yrs) * young;
+            const z = mu / sd, phi = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+            sur = traded(mu * normCdf(z) + sd * phi, p);
+          } else sur = traded(v - cost, p);
+          rows.push({ j, season: CBA.seasonName(j), r: wa ? wa.r : H.rating(p, j), games: wa ? wa.games : null, wins: wa ? wa.war : null, still: wa ? wa.s : null, value: v * part, sal: sal * part, over: overMin(sal, j) * still * part, cost: cost * part, surplus: sur * part, pv: sur * part * discAt(j), opt, ov: !!k0, part });
         }
         let pv = sum(rows.map(r => r.pv));
         // Restricted free agency after a first-round rookie deal: his team can match any offer, and a rookie-scale
@@ -1199,6 +1239,7 @@
       const T = []; for (let k = 0; k <= 30; k++) T.push(new Array(31).fill(0));
       for (let k = 17; k <= 30; k++) T[k][k] = 1;
       if (!L.lotteryDraw) { for (let k = 1; k <= 16; k++) T[k][k] = 1; return T; }
+      if (H.oldLottery) { for (let k = 15; k <= 16; k++) T[k][k] = 1; const r = Mo.rng(321), N = 20000, ord = Array.from({ length: 14 }, (_, k) => String(k + 1)); for (let n = 0; n < N; n++) oldDraw(ord, r).forEach((c, j) => { T[+c][j + 1] += 1 / N; }); return T; }
       const lot = []; for (let k = 1; k <= 16; k++) lot.push({ code: String(k), balls: k <= 3 ? 2 : k <= 10 ? 3 : k <= 14 ? 2 : 1 });
       const r = Mo.rng(321), N = 20000;
       for (let n = 0; n < N; n++) L.lotteryDraw(lot, ["1", "2", "3"], r).forEach((c, j) => { T[+c][j + 1] += 1 / N; });
@@ -1245,7 +1286,7 @@
     //   starters I see"; SI: "significantly weaker than the last two classes". Weak at the top and thin after it.
     // 2028: "looking a bit stronger at the top" (ESPN, Aug. 2026), with Boumtje Boumtje the early No. 1. Two years out,
     //   so only a nudge.
-    const CLASS = { 2027: { n: 1, top: 0.8, lot: 0.85, rest: 0.9 }, 2028: { n: 1, top: 1.1, lot: 1, rest: 1 } };
+    const CLASS = cfg.classes || { 2027: { n: 1, top: 0.8, lot: 0.85, rest: 0.9 }, 2028: { n: 1, top: 1.1, lot: 1, rest: 1 } };   // cfg.classes: another season's (tools/nba_asof.mjs)
     H.CLASS = CLASS;
     const classMul = (y, sl) => { const c = cfg.classAdj === false ? null : CLASS[y]; if (!c) return 1; return sl <= (c.n || 1) ? c.top : sl <= 14 ? c.lot : c.rest; };
     H.classMul = classMul;
@@ -2780,7 +2821,7 @@
   // group or tangle (Brooklyn's share of Houston's 2029 three, say) moves the sender's share: every pick the group hands
   // the sender now goes to the team that got it.
   function dealPicks(W, deals) {
-    const list = (deals && deals.deals) || [];
+    const list = ((deals && deals.deals) || []).filter(d => !d.asof);   // earlier seasons' deals: the ledger has them
     const nm = c => (W.T[c] && W.T[c].name) || c, mon = d => new Date(d + "T12:00:00Z").toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
     for (const d of list.slice().sort((a, b) => (a.date < b.date ? -1 : 1))) for (const m of d.moves || []) {
       if (m.kind !== "k") continue;

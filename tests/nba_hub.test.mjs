@@ -495,6 +495,7 @@ test('role players: surplus trades at a discount, a star\'s counts in full, and 
   assert.ok(role, 'there is a role player on a small deal worth something');
   const g = H.roleG(role);
   for (const mode of ['prod', 'market']) for (const r of H.surplus(role, mode).rows) {
+    if (r.ov) continue;   // a team-option season counts its upside (tested below)
     const full = r.value - r.cost;
     assert.ok(Math.abs(r.surplus - (full > 0 ? full * g : full)) < 1, role.n + ' ' + r.season + ': ' + r.surplus + ' vs ' + full + ' x ' + g);
   }
@@ -504,6 +505,22 @@ test('role players: surplus trades at a discount, a star\'s counts in full, and 
   // nobody on a small deal is worth a star's haul any more: under four median firsts
   const mf = H.medianFirst();
   for (const p of ps) if (H.roleG(p) < 0.45) assert.ok(H.tradeValue(p) < 4 * mf, p.n + ' is a role player worth ' + (H.tradeValue(p) / mf).toFixed(1) + ' firsts');
+});
+
+test('team options count the upside: never below zero, never below the plain projection', () => {
+  const ps = H.players().filter(x => x.c && x.c.opt && Object.values(x.c.opt).includes('TO'));
+  assert.ok(ps.length > 20);
+  let n = 0;
+  for (const p of ps) for (const r of H.surplus(p, 'prod').rows) if (r.ov) {
+    n++;
+    assert.ok(r.surplus >= -1, p.n + ' ' + r.season + ' option season below zero: ' + r.surplus);
+    const full = r.value - r.cost, plain = full > 0 ? full * H.roleG(p) : 0;
+    assert.ok(r.surplus >= plain - 1, p.n + ' ' + r.season + ': ' + r.surplus + ' under ' + plain);
+  }
+  assert.ok(n > 20);
+  // Nique Clifford (24th pick in 2025): his two option seasons are worth something now
+  const nc = H.W.P['nique-clifford'];
+  if (nc && nc.c.opt && nc.c.opt[1] === 'TO' && !(nc.c.dec && nc.c.dec[1])) assert.ok(H.surplus(nc, 'prod').rows.filter(r => r.ov && r.surplus > 0).length >= 1);
 });
 
 test('Denver\'s second first to Oklahoma City: top-5 protected in 2029, rolls to 2030, then a second', () => {
@@ -719,10 +736,14 @@ test('real trades, graded: every deal in nba/data/deals.json has a letter, the p
   const book = JSON.parse(readFileSync(new URL('../nba/data/deals.json', import.meta.url), 'utf8'));
   assert.ok(book.deals.length >= 4);
   for (const d of book.deals) {
-    assert.ok(d.graded && d.graded.legal, `${d.id} graded and legal`);
+    // (an earlier season's league carries no trade exceptions or cash, so its legality check means nothing)
+    assert.ok(d.graded && (d.asof || d.graded.legal), `${d.id} graded and legal`);
     for (const c of d.teams) {
       const t = d.graded.teams[c];
       assert.match(t.letter, /^[A-DF][+-]?$/, `${d.id} ${c} letter`);
+      // an earlier season's deal (graded by tools/nba_asof.mjs): that season's years, no rotation or read kept, and a
+      // salary dump can leave one side with only cash coming back
+      if (d.asof) { assert.ok(t.pieces.length && t.years.length && t.years[0].season === '2025-26' && d.window, `${d.id} ${c} earlier season`); continue; }
       assert.ok(t.pieces.some((x) => x.dir === 'in') && t.pieces.some((x) => x.dir === 'out'), `${d.id} ${c} pieces both ways`);
       assert.ok(t.years.length && t.years[0].season === '2026-27', `${d.id} ${c} seasons`);
       assert.ok(t.rotation.after.length >= 7, `${d.id} ${c} rotation`);
@@ -735,6 +756,23 @@ test('real trades, graded: every deal in nba/data/deals.json has a letter, the p
   assert.ok(g.DEN.keys.includes('Under the 2nd apron'));
   assert.ok(Math.abs(g.DEN.years[0].taxBefore - 75.3e6) < 2e6 && Math.abs(g.DEN.years[0].taxAfter - 29e6) < 6e6);
   assert.ok(g.LAC.keys.includes('Into the tax'));
+});
+
+test('the 2026 deadline, graded as it stood: every deal there, picks as they projected then, and none of it moves today\'s league', () => {
+  const book = JSON.parse(readFileSync(new URL('../nba/data/deals.json', import.meta.url), 'utf8'));
+  const past = book.deals.filter((d) => d.asof === '2026-02-04');
+  assert.ok(past.length >= 25 && past.every((d) => d.window === '2026 deadline' && d.date <= '2026-02-05'));
+  // Indiana's 2026 first (to the Clippers only at 5-9): a coin flip that day under the old lottery, not where it landed
+  const z = past.find((d) => d.id === 'ind-lac-2026-02-05');
+  const pk = z.graded.teams.LAC.pieces.find((x) => x.kind === 'k' && /2026 1st/.test(x.name));
+  assert.match(pk.name, /5-9/);
+  assert.ok(pk.proj.conveys > 0.35 && pk.proj.conveys < 0.75 && pk.proj.lo >= 5 && pk.proj.hi <= 9, JSON.stringify(pk.proj));
+  assert.ok(z.landed && /No\. 5/.test(z.landed['2026-1-IND']) && /Wagler/.test(z.since));
+  // the seasons are labeled from 2025-26, and the picks by their real years
+  assert.ok(past.every((d) => Object.values(d.graded.teams).every((t) => t.years[0].season === '2025-26' && t.pieces.every((x) => !/2033/.test(x.name)))));
+  // last season's moves don't touch today's rosters or pick ledger: Zubac is a Pacer, and Indiana's 2029 first is the Clippers'
+  assert.equal(H.W.P['ivica-zubac'] && H.W.P['ivica-zubac'].t, 'IND');
+  const p29 = H.W.picks.find((x) => x.id === '2029-1-IND'); if (p29) assert.equal(p29.owner, 'LAC');
 });
 
 test('picks traded in graded deals move even before the ledger source catches up', () => {

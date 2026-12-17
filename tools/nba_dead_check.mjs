@@ -22,7 +22,7 @@ export function deadCheck() {
   const traded = {};
   const addT = (k, from, to) => { (traded[k] = traded[k] || []).push([fix(from || ''), fix(to || '')]); };
   for (const m of moves.moves || []) if (m.kind === 'trade') addT(key(m.id), m.from, m.to);
-  for (const d of deals.deals || []) for (const m of d.moves || []) if (m.kind === 'p') addT(key(m.id), m.from, m.to);
+  for (const d of deals.deals || []) if (!d.asof) for (const m of d.moves || []) if (m.kind === 'p') addT(key(m.id), m.from, m.to);
   for (const t of trades.trades || []) for (const [n, from, to] of t.p || []) addT(key(n), from, to);
   const owed = {};
   for (const [c, rows] of Object.entries(dead.teams || {})) for (const r of rows) owed[c + '|' + key(String(r.n).replace(/\s*\(.*$/, ''))] = 1;
