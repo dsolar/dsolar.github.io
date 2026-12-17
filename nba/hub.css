@@ -1252,3 +1252,4 @@ table.tfeed tr.stale td{color:var(--red)}
   .dl-rot li{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 24px 28px}
 }
 .lgt td.lb{white-space:nowrap;text-align:left}.lgt .balls{letter-spacing:1px;font-size:10px;color:var(--ink)}
+.tip{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}

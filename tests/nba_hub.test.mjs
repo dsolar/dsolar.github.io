@@ -380,7 +380,7 @@ test('protected picks: a pick that stays home still counts for what it turns int
   const blend = pk => (H.pickValue(pk, 'prod') + H.pickValue(pk, 'market')) / 2;
   for (const pk of H.W.picks.filter(x => x.prot)) {
     const f = H.fallback(pk), info = H.pickInfo(pk);
-    assert.ok(['swap', 'roll', 'second', 'none'].includes(f.kind), pk.id + ' has a fallback kind');
+    assert.ok(['swap', 'roll', 'second', 'picks', 'none'].includes(f.kind), pk.id + ' has a fallback kind');
     assert.ok(f.prod >= 0 && f.market >= 0, pk.id + ' fallback is never negative');
     // never worth more than the same pick with no protection at all, plus a late first's worth of slack for a roll
     const open = (H.pickValue0(Object.assign({}, pk, { id: pk.id + '#open', prot: null, fb: null }), 'market'));
@@ -762,4 +762,11 @@ test('dead money runs every season it is owed, and this season has every waived 
   assert.ok(H.dead('PHO', 3) > 22e6 && Math.abs(H.dead('PHO', 4) - 3107143) < 1, 'Beal through 2029-30, Little a year more');
   // Memphis: Caldwell-Pope's buyout, Russell, Clayton and Peavy waived, Anthony and Diakite stretched
   assert.ok(H.dead('MEM', 0) > 34e6 && Math.abs(H.dead('MEM', 1) - 3.7e6) < 1, 'Memphis dead money ' + H.dead('MEM', 0));
+});
+
+test("the Knicks' 2027 first the Pelicans hold turns into two seconds if it stays in its top-16 protection", () => {
+  const pk = H.pickById('2027-1-NYK'), f = H.fallback(pk);
+  assert.equal(f.kind, 'picks');
+  assert.deepEqual(f.ids, ['2029-2-MEM', '2031-2-BRK']);
+  assert.ok(/two 2nds/.test(H.pickTerms(pk)) && /Grizzlies' 2029 2nd and Nets' 2031 2nd/.test(H.pickFallbackText(pk)));
 });

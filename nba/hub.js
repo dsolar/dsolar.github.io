@@ -101,6 +101,8 @@
       if ((m = /(\w+)\s*(?:to|-)\s*(\w+)\s+(weeks|months)/i.exec(note))) wk = (n(m[1]) + n(m[2])) / 2 * (/month/i.test(m[3]) ? 4.3 : 1);
       else if ((m = /(?:at least|approximately|about|another|re-evaluated in|for)\s+(?:approximately |about |another )?(\w+)\s+(?:more |additional |further )?(weeks?|months?)/i.exec(note))) wk = n(m[1]) * (/month/i.test(m[2]) ? 4.3 : 1);
       else if (/\bmonths\b/i.test(note)) wk = 13;                     // "will miss months"
+      // ruled out for one game (rest, illness, "out for Wednesday's game") with no timeline: two days, not a week
+      else if (/^out$/i.test(st) && /(ruled out|\bout\b|won'?t play|will not play|will miss|sit out)[^.]*\b(for|in)\s+(\w+day'?s|tonight'?s|the|both ends of)\b[^.]*\bgames?\b/i.test(note)) { wk = 2 / 7; out.guess = true; out.one = true; }
       else if (/^out$/i.test(st)) { wk = 1; out.guess = true; }       // a placeholder for playing time, not a return date
       if (wk > 0 && date) { const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + Math.round(wk * 7)); out.back = d.toISOString().slice(0, 10); if (out.back >= SEASON_END) { out.season = true; out.back = null; } }
       return out;
@@ -257,6 +259,9 @@
     setPicks(W, board, codes);
     tangles(W);
     dealPicks(W, inp.deals);
+    // What a protected pick turns into when it doesn't convey, where the ledger source doesn't say (from the trade reports)
+    const FALLBACKS = { "2027-1-NYK": { owner: "NOP", fb: { kind: "picks", ids: ["2029-2-MEM", "2031-2-BRK"] } } };   // Hoops Rumors, Dec. 12, 2026
+    for (const [id, x] of Object.entries(FALLBACKS)) { const p = W.picks.find(q => q.id === id); if (p && p.prot && p.owner === x.owner) p.fb = x.fb; }
     W.roleStays = true;        // market view: a veteran's role holds (see M.statLine)
     W.starRamp = true;         // market view: almost-stars are priced part of the way to the max (see M.market)
     if (cfg.oldStars !== false) W.oldStars = true;   // market view: the old-age fade reaches stars too (see M.market)
@@ -1191,6 +1196,11 @@
         }
         const last = fb.years[fb.years.length - 1].y;
         for (const m of MODES) out[m] += left * slotVal(15, 2, m) * yearAdj(last - 2027, m);
+      } else if (fb.kind === "picks") {
+        // other teams' picks in its place (two seconds, say): what they're worth, times the odds the protection holds
+        const ps = fb.ids.map(id => W.picks.find(q => q.id === id)).filter(Boolean);
+        for (const m of MODES) out[m] = out.p * sum(ps.map(q => H.pickValue0(q, m)));
+        out.ids = ps.map(q => q.id);
       } else if (fb.kind === "swap") {
         const own = fb.own ? fix(fb.own) : pk.owner, sThis = sampler(dist), sOwn = sampler(H.slotDist(own, pk.y, pk.r));
         const owed = W.swaps.filter(x => x.from === own && x.y === pk.y && x.r === pk.r).map(x => ({ no1: x.no1, s: sampler(H.slotDist(x.holder, x.y, x.r)) }));
@@ -1220,7 +1230,21 @@
       if (f.kind === "swap") return pc(info.conveys) + " an extra pick, " + pc(f.pSwap) + " a swap up" + (f.slot ? " to about No. " + Math.round(f.slot) : "");
       if (f.kind === "second") return "conveys " + pc(info.conveys) + ", else a 2nd";
       if (f.kind === "roll") return "conveys " + pc(info.conveys) + " in " + pk.y + ", else rolls to " + f.steps.map(x => x.y).join(", ");
+      if (f.kind === "picks") return "conveys " + pc(info.conveys) + ", else " + (f.ids.length === 2 ? "two 2nds" : f.ids.length + " picks");
       return "conveys " + pc(info.conveys);
+    };
+    // What happens when a protected pick doesn't convey, in a sentence (for hovers)
+    H.pickFallbackText = pk => {
+      if (!pk || !pk.prot) return "";
+      const nm = c => ((W.T[c] && W.T[c].name) || c).split(" ").pop(), f = H.fallback(pk), pc = x => Math.round(x * 100) + "%";
+      const rng = pk.r === 2 ? (pk.prot.lo + 30) + "-" + (pk.prot.hi + 30) : pk.prot.lo + "-" + pk.prot.hi, back = nm(pk.prot.back), own = nm(pk.owner);
+      const pkName = id => { const q = W.picks.find(x => x.id === id); return q ? nm(q.from) + "' " + q.y + " " + (q.r === 1 ? "1st" : "2nd") : id; };
+      const head = "If it lands " + rng + " (" + pc(1 - H.pickInfo(pk).conveys) + " of the time), ";
+      if (pk.newProt || f.kind === "second") return head + "the " + back + " keep it and the " + own + " get " + nm(pk.from) + "' " + pk.y + " 2nd instead.";
+      if (f.kind === "roll") return head + "it rolls to " + f.steps.map(x => x.y + (x.prot ? " (top-" + x.prot + " protected)" : "")).join(", then ") + ".";
+      if (f.kind === "picks") return head + "the " + back + " keep it and the " + own + " get " + f.ids.map(pkName).join(" and ") + " instead.";
+      if (f.kind === "swap") return pk.note || head + "it turns into a swap.";
+      return head + "the " + back + " keep it and the " + own + " get nothing for it.";
     };
     H.pickValue = (pk, mode) => {
       mode = mode || cfg.mode;
@@ -2245,7 +2269,8 @@
       // the game designation: ESPN's feed only says Out or Day-To-Day, so the latest note decides (it's usually newer:
       // "questionable to play Sunday", "won't play"); a long absence stays Out whatever the note says
       const n = String(j.note || "").toLowerCase(), far = !j.guess && j.back && j.back > asOf && (Date.parse(j.back) - Date.parse(asOf)) / 864e5 > 4;
-      const code = j.season || far ? "O" : /\bprobable\b/.test(n) ? "P" : /\bdoubtful\b/.test(n) ? "D" : /\bquestionable\b|game-time decision/.test(n) ? "Q" : /^out$/i.test(j.st) || /won'?t play|will (miss|not play|sit)|\bout\b/.test(n) ? "O" : "Q";
+      // a one-game ruling from an earlier day is spent: he's a question mark until the report says otherwise
+      const code = j.season || far ? "O" : j.one && j.date && j.date < asOf ? "Q" : /\bprobable\b/.test(n) ? "P" : /\bdoubtful\b/.test(n) ? "D" : /\bquestionable\b|game-time decision/.test(n) ? "Q" : /^out$/i.test(j.st) || /won'?t play|will (miss|not play|sit)|\bout\b/.test(n) ? "O" : "Q";
       return { label, code, season: j.season, share, dtd: !/^out$/i.test(j.st) && !j.season, note: j.note, date: j.date, back: j.season ? null : j.back, guess: !!j.guess };
     };
     H.findPlayer = id => W.P[id] || null;

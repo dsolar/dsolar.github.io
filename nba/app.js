@@ -307,9 +307,12 @@
   }
   function lmTrackPanel() {
     if (!LMT) { lmLoadTrack().then(function () { if (state.route === "lines") render(); }); return ""; }
-    var mine = lmMyLog(), hubRows = [], myRows = [];
+    var mine = lmMyLog(), hubRows = [], myRows = [], offRows = [];
     Object.keys(LMT.log).forEach(function (id) {
-      var e = LMT.log[id], c = LMT.hist[id] && LMT.hist[id].c; if (e.hs == null || !c || c[0] == null) return;
+      var e = LMT.log[id], c = LMT.hist[id] && LMT.hist[id].c; if (e.hs == null) return;
+      // a game that never had a market line (off the board: a star's status unknown, say) still grades straight up
+      // and on the margin, kept apart so the against-the-close numbers stay like for like
+      if (!c || c[0] == null) { offRows.push({ hub: e.hub, res: e.hs - e.as }); return; }
       var row = { d: e.d, hub: e.hub, mk: -c[0], res: e.hs - e.as }; hubRows.push(row);
       if (mine[id]) myRows.push({ d: e.d, mine: mine[id].m, mk: row.mk, res: row.res });
     });
@@ -325,6 +328,10 @@
         tile(pc(A.su, A.suN - A.su), "picked the winner straight up") + "</div>";
       var days = {}; hubRows.forEach(function (x) { (days[x.d] = days[x.d] || []).push(x); });
       h += '<div class="scroll"><table class="t sm-bt"><thead><tr><th class="l">Day</th><th class="r">Games</th><th class="r">From close</th><th class="r">Hub miss</th><th class="r">Close miss</th><th class="r">ATS</th></tr></thead><tbody>' + Object.keys(days).sort().reverse().slice(0, 14).map(function (d) { var G = lmGrade(days[d], "hub", 0); return '<tr><td class="l">' + new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + '</td><td class="r">' + G.n + '</td><td class="r tr-gap"><span style="width:' + (Math.min(4, G.gap) / 4 * 52).toFixed(0) + 'px"></span>' + G.gap.toFixed(1) + '</td><td class="r' + (G.miss < G.mkMiss ? " pos" : "") + '">' + G.miss.toFixed(1) + '</td><td class="r">' + G.mkMiss.toFixed(1) + '</td><td class="r">' + G.w + "-" + G.l + (G.p ? "-" + G.p : "") + "</td></tr>"; }).join("") + "</tbody></table></div>";
+    }
+    if (offRows.length) {
+      var oSu = offRows.filter(function (x) { return x.res && (x.hub > 0) === (x.res > 0); }).length, oMiss = offRows.reduce(function (t, x) { return t + Math.abs(x.hub - x.res); }, 0) / offRows.length;
+      h += '<p class="note">Off the board (no market line, so no spread to grade against): ' + offRows.length + " game" + (offRows.length > 1 ? "s" : "") + ", the hub picked " + oSu + "-" + (offRows.length - oSu) + " straight up and missed the margin by " + oMiss.toFixed(1) + " points on average.</p>";
     }
     if (myRows.length) { var M = lmGrade(myRows, "mine", 1.5); h += '<p class="tr-h">Your lines</p><div class="tr-tiles">' + tile(M.n, "games you made a line for") + tile(M.gap.toFixed(1), "points from the closing line") + tile(M.miss.toFixed(1) + " <i>vs " + M.mkMiss.toFixed(1) + "</i>", "average miss on the final: you vs. the close", (Math.abs(M.miss - M.mkMiss) < 0.05 ? null : M.miss < M.mkMiss)) + tile(M.w + "-" + M.l + (M.p ? "-" + M.p : ""), "against the spread when you were 1.5+ off (" + pc(M.w, M.l) + ")", M.w + M.l ? M.w / (M.w + M.l) >= 0.524 : null) + "</div>"; }
     else h += '<p class="note">Your lines: open any upcoming game here and the line you make is saved in this browser and graded once it\'s played.</p>';
@@ -662,11 +669,11 @@
     html += depthChart(lu, i);
     if (i > 0) html += changes(code, i);
     var inj = roster.filter(function (e) { return e.p.inj; });
-    html += tablePanel("Roster", "<th>Player</th><th>Pos</th><th>Age</th><th>Impact</th><th>Min</th><th>" + (i === 0 ? "Pts / Reb / Ast" : "Salary") + "</th><th>Contract</th>",
+    html += tablePanel("Roster", "<th>Player</th><th>Pos</th><th>Age</th><th>Impact</th><th>Min</th><th>" + (i === 0 ? "Pts / Reb / Ast" : "Salary") + "</th><th>Years</th><th>Contract</th>",
       lu.starters.concat(lu.bench).map(function (x, k) {
         var p = x.p, mins = lu.mins[p.id] || 0;
         var line = i === 0 ? (p.line ? f1(p.line.pts) + " / " + f1(p.line.reb) + " / " + f1(p.line.ast) : "—") : money(x.sal);
-        return "<tr" + (k === 5 || k === 10 ? ' class="cut"' : "") + "><td>" + pname(p, 24) + "</td><td>" + esc(posOf(p)) + "</td><td>" + (p.fill || p.age == null ? "—" : p.rook ? p.age + i - p.arrive : p.age + i) + "</td><td>" + rchip(x.r) + "</td><td>" + (mins ? f0(mins) : "—") + "</td><td>" + line + "</td><td>" + contractCell(x, i) + "</td></tr>";
+        return "<tr" + (k === 5 || k === 10 ? ' class="cut"' : "") + "><td>" + pname(p, 24) + "</td><td>" + esc(posOf(p)) + "</td><td>" + (p.fill || p.age == null ? "—" : p.rook ? p.age + i - p.arrive : p.age + i) + "</td><td>" + rchip(x.r) + "</td><td>" + (mins ? f0(mins) : "—") + "</td><td>" + line + "</td><td>" + yearsCell(x, i) + "</td><td>" + moneyCell(x, i) + "</td></tr>";
       }).join(""), (i === 0 ? "This season's numbers" : "") + (inj.length && i === 0 ? " · " + inj.length + " on the injury report" : ""));
     if (i === 0) html += teamLineups(code) + teamTracking(code);
     html += '<p class="note">Cap sheet, exceptions and draft picks are on the <a href="' + href("contracts/" + code, { y: yq(i) }) + '">Contracts tab</a>.</p>';
@@ -715,15 +722,23 @@
     for (var j = i; j < (c.sal || []).length; j++) if (c.sal[j] > 0) out.push({ j: j, sal: c.sal[j], opt: c.opt && c.opt[j] });
     return out;
   }
-  function contractCell(x, i) {
+  // The roster's two contract columns: years left (with any options and what he is after), and the money
+  function yearsCell(x, i) {
     var p = x.p;
     if (x.how !== "contract") return statusPill(x, i);
     var ys = contractYears(p, i);
     if (!ys.length) return statusPill(x, i);
-    var tot = ys.reduce(function (a, y) { return a + y.sal; }, 0), opts = ys.filter(function (y) { return y.opt; });
-    return '<span class="cyrs"><b>' + ys.length + " yr" + (ys.length > 1 ? "s" : "") + ", " + money(tot, 0) + "</b>" +
+    var opts = ys.filter(function (y) { return y.opt; });
+    return '<span class="cyrs"><b>' + ys.length + " yr" + (ys.length > 1 ? "s" : "") + "</b>" +
       opts.map(function (y) { return '<span class="otag o-' + y.opt + '" title="' + esc(CBA.OPT_NAME[y.opt]) + " for " + sname(y.j) + '">' + CBA.OPT_SHORT[y.opt] + " " + sname(y.j).slice(2) + "</span>"; }).join("") +
       '<small>then ' + esc(H.faKind(p)) + "</small></span>";
+  }
+  function moneyCell(x, i) {
+    if (x.how !== "contract") return "";
+    var ys = contractYears(x.p, i);
+    if (!ys.length) return "";
+    var tot = ys.reduce(function (a, y) { return a + y.sal; }, 0);
+    return '<span class="cyrs"><b>' + money(tot, 0) + "</b><small>" + money(tot / ys.length, 1) + " a year</small></span>";
   }
   function contractStrip(p, i) {
     var ys = contractYears(p, i);
@@ -890,7 +905,7 @@
     html += tablePanel(all.length + " picks", "<th>Pick</th><th>From</th><th>Owner</th><th>Protection</th><th>Proj. slot</th><th>Conveys</th><th>Value</th><th>Notes</th>", all.map(function (pk) {
       var info = H.pickInfo(pk);
       return "<tr><td>" + pk.y + " " + (pk.r === 1 ? "1st" : "2nd") + "</td><td>" + tcell(pk.from) + "</td><td>" + (pk.owner === "OUT" ? "Forfeited" : tcell(pk.owner)) + "</td><td>" +
-        (pk.prot || pk.group ? "<b>" + esc(protText(pk)) + "</b>" : '<span class="note">Unprotected</span>') + "</td><td>" + ((pk.y === 2027 || pk.y === 2028) && pk.r === 1 && info.avg ? '<a href="' + boardHref("at=" + Math.round(info.avg), pk.y === 2027 ? "nba" : "nba2028") + '" title="Who\'s ranked there on the Big Board">' + f1(info.avg) + "</a>" : f1(info.avg)) + "</td><td>" + convCell(pk) + "</td><td>" + money(H.pickValue(pk, H.cfg.mode)) + '</td><td class="note" style="text-align:left;white-space:normal">' + esc(pk.note || "") + "</td></tr>";
+        (pk.prot || pk.group ? '<b class="' + (pk.prot ? "tip" : "") + '" title="' + esc(pk.prot ? H.pickFallbackText(pk) : pk.note || "") + '">' + esc(protText(pk)) + "</b>" : '<span class="note">Unprotected</span>') + "</td><td>" + ((pk.y === 2027 || pk.y === 2028) && pk.r === 1 && info.avg ? '<a href="' + boardHref("at=" + Math.round(info.avg), pk.y === 2027 ? "nba" : "nba2028") + '" title="Who\'s ranked there on the Big Board">' + f1(info.avg) + "</a>" : f1(info.avg)) + "</td><td>" + convCell(pk) + "</td><td>" + money(H.pickValue(pk, H.cfg.mode)) + '</td><td class="note" style="text-align:left;white-space:normal">' + esc(pk.note || "") + "</td></tr>";
     }).join(""), "Conveys: share of simulations where the protection doesn't hold. A pick that stays home still counts for what it turns into: a later year's pick, a second-rounder or a swap", "tpicks");
     var sw = (H.W.swaps || []).filter(function (s) { return (!yr || String(s.y) === yr) && (!tm || s.from === tm || s.holder === tm); });
     if (sw.length) html += tablePanel("Swap rights", "<th>Pick</th><th>Holder</th><th>Swaps with</th><th>Value</th><th>Notes</th>", sw.map(function (s) {
@@ -1850,7 +1865,8 @@
   function convCell(pk) {
     // no protection: it conveys every time (a group's pick goes to whoever the group's terms hand it, so no one share)
     if (!pk.prot) return pk.group ? '<small class="note" title="Who gets it depends on where every pick in its group lands: see Notes">by group</small>' : pk.owner === "OUT" ? "" : "100%";
-    var f = H.fallback(pk), c = pct(H.pickInfo(pk).conveys);
+    var f = H.fallback(pk), c = '<span class="tip" title="' + esc(H.pickFallbackText(pk)) + '">' + pct(H.pickInfo(pk).conveys) + "</span>";
+    if (f.kind === "picks") return c + ' <small class="note">else two 2nds</small>';
     if (pk.newProt || f.kind === "second") return c + ' <small class="note">else a 2nd</small>';
     if (f.kind === "swap") return c + ' <small class="note">pick</small> · ' + pct(f.pSwap) + ' <small class="note">swap</small>';
     if (f.kind === "roll") return c + ' <small class="note">else ' + f.steps[0].y + "</small>";
