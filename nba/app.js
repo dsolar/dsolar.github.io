@@ -271,7 +271,7 @@
       var inn = {}, outN = {}; t.pieces.forEach(function (x) { if (x.id) (x.dir === "in" ? inn : outN)[x.id] = 1; });
       var gone = t.rotation.before.filter(function (r) { return outN[r.id]; });
       var bar = function (r, cls, delta) {
-        return '<li class="' + cls + '"><span class="rn">' + who(r.id, r.n) + (cls === "new" ? "<em>New</em>" : cls === "gone" ? '<em class="out">Out</em>' : "") + '</span><span class="rb"><i style="width:' + Math.min(100, r.min / 40 * 100).toFixed(0) + '%"></i></span><b>' + r.min + "</b><small" + (delta ? ' class="' + (delta > 0 ? "pos" : "neg") + '">' + (delta > 0 ? "+" : "−") + Math.abs(delta) : ">") + "</small></li>";
+        return '<li class="' + cls + '"><span class="rn">' + who(r.id, r.n) + (H.W.P[r.id] ? '<small class="rp">' + esc(posOf(H.W.P[r.id])) + "</small>" : "") + (cls === "new" ? "<em>New</em>" : cls === "gone" ? '<em class="out">Out</em>' : "") + '</span><span class="rb"><i style="width:' + Math.min(100, r.min / 40 * 100).toFixed(0) + '%"></i></span><b>' + r.min + "</b><small" + (delta ? ' class="' + (delta > 0 ? "pos" : "neg") + '">' + (delta > 0 ? "+" : "−") + Math.abs(delta) : ">") + "</small></li>";
       };
       return '<ol class="dl-rot">' + t.rotation.after.map(function (r) { var nw = !!inn[r.id]; return bar(r, nw ? "new" : "", nw || was[r.id] == null ? 0 : r.min - was[r.id]); }).join("") + gone.map(function (r) { return bar(r, "gone", 0); }).join("") + "</ol>";
     }), "minutes a game");

@@ -1,6 +1,7 @@
 // Daily check that every hub's feeds are still updating (NBA, NFL, MLB, NHL, the tracking feeds and player faces). Prints each feed's age and exits 1 (failing the workflow, which
 // emails the repo owner) when any has gone stale. Run from the repo root: node tools/nba_fresh.mjs
 import { readFileSync } from 'node:fs'; import { createRequire } from 'node:module';
+import { deadCheck } from './nba_dead_check.mjs';
 const require = createRequire(import.meta.url);
 const Fresh = require('../nba/lib/fresh.js');
 const files = {};
@@ -31,5 +32,11 @@ for (const [k, s] of Object.entries((faces && faces.sports) || {})) {
 }
 for (const r of rows) console.log((r.stale ? 'STALE ' : 'ok    ') + r.label.padEnd(44) + (r.when || 'missing').padEnd(28) + (r.age == null ? '' : r.age.toFixed(1) + 'd (max ' + r.max + ')') + '  ' + r.how);
 for (const r of rows.filter(r => r.stale && r.manual)) console.log(`::warning title=Data feed behind (warning only)::${r.label} last updated ${r.when || 'never'} (${r.file})`);
+// dead money: a contract the feed still lists under a team the player left, that nba/data/dead.json neither counts nor
+// marks not owed, is a waiver or buyout the hand-kept file is missing (that team's payroll reads short). Fails, so it emails.
+const dc = deadCheck();
+console.log(`dead money: ${dc.covered.length} contracts off their team accounted for, ${dc.missing.length} not`);
+for (const x of dc.missing) console.log(`::error title=Dead money missing::${x.team} still owes ${x.id} $${(x.sal[0] / 1e6).toFixed(2)}M this season by the contract feed (now ${x.now}). Add it to nba/data/dead.json "teams", or to "notOwed" with why.`);
 const bad = rows.filter(r => r.stale && !r.manual);
+if (dc.missing.length && !bad.length) process.exit(1);
 if (bad.length) { for (const r of bad) console.log(`::error title=Stale data feed::${r.label} last updated ${r.when || 'never'} (${r.file}, refreshed by the ${r.how} workflow)`); process.exit(1); }

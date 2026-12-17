@@ -1,7 +1,15 @@
 {
- "_about": "Dead money by team, every season it runs (index 0 = 2026-27). Checked Dec. 17, 2026 against Spotrac's team pages (Bucks, Suns, Trail Blazers, Grizzlies, Mavericks), the Basketball-Reference contract feed (hardcap/stats.json lists waived players under the team that owes them) and reports of each move: Caldwell-Pope's buyout ($17,744,971 after giving back $3,876,529, Hoops Rumors), Konchar stretched over three seasons, Valanciunas' $2M stretched through 2028-29, Highsmith's $1M partial guarantee. Not included: late minimum deals cut before Jan. 7 whose cap charge is only the days on the roster (Tony Bradley UTA, Mason Plumlee SAC, Taj Gibson NOP), Connaughton (non-guaranteed). Edit by hand.",
+ "_about": "Dead money by team, every season it runs (index 0 = 2026-27). Checked Dec. 17, 2026 against Spotrac's team pages (Bucks, Suns, Trail Blazers, Grizzlies, Mavericks), the Basketball-Reference contract feed (hardcap/stats.json lists waived players under the team that owes them) and reports of each move: Caldwell-Pope's buyout ($17,744,971 after giving back $3,876,529, Hoops Rumors), Konchar stretched over three seasons, Valanciunas' $2M stretched through 2028-29, Highsmith's $1M partial guarantee. Not included: late minimum deals cut before Jan. 7 whose cap charge is only the days on the roster (Tony Bradley UTA, Mason Plumlee SAC, Taj Gibson NOP), Connaughton (non-guaranteed). Edit by hand. Added Dec. 17 after the daily check (tools/nba_dead_check.mjs) flagged contracts the feed lists under teams the players left: Klay Thompson's buyout (Dallas), Hawkins (Memphis), Porter Jr. (Milwaukee), Carter (Atlanta), Knecht (Lakers), Broome (Clippers), Whitmore (Cleveland, stretched), and three minimum deals at the feed's figures. notOwed: feed rows that aren't dead money, with why.",
  "updated": "2026-12-17",
  "teams": {
+  "ATL": [
+   {
+    "n": "Devin Carter (waived Sept. 11)",
+    "sal": [
+     5158080
+    ]
+   }
+  ],
   "CHO": [
    {
     "n": "Rob Dillingham (waived Sept. 28)",
@@ -22,9 +30,23 @@
     "sal": [
      424672
     ]
+   },
+   {
+    "n": "Cam Whitmore (waived and stretched, Aug.)",
+    "sal": [
+     1819437,
+     1819437,
+     1819437
+    ]
    }
   ],
   "DAL": [
+   {
+    "n": "Klay Thompson (bought out Aug. 21; gave back about $9.8M of $17.5M)",
+    "sal": [
+     7690000
+    ]
+   },
    {
     "n": "JaVale McGee (stretched)",
     "sal": [
@@ -58,6 +80,22 @@
     ]
    }
   ],
+  "LAC": [
+   {
+    "n": "Johni Broome (waived Sept. 24)",
+    "sal": [
+     2150917
+    ]
+   }
+  ],
+  "LAL": [
+   {
+    "n": "Dalton Knecht (waived Oct. 19)",
+    "sal": [
+     4201080
+    ]
+   }
+  ],
   "MEM": [
    {
     "n": "Kentavious Caldwell-Pope (bought out)",
@@ -69,6 +107,12 @@
     "n": "D'Angelo Russell (waived Sept. 25)",
     "sal": [
      5969250
+    ]
+   },
+   {
+    "n": "Jordan Hawkins (waived Oct. 2)",
+    "sal": [
+     7021895
     ]
    },
    {
@@ -113,6 +157,12 @@
      666667,
      666667
     ]
+   },
+   {
+    "n": "Kevin Porter Jr. (waived Oct. 19)",
+    "sal": [
+     7822469
+    ]
    }
   ],
   "MIN": [
@@ -122,6 +172,14 @@
      2055000,
      2055000,
      2055000
+    ]
+   }
+  ],
+  "NOP": [
+   {
+    "n": "Taj Gibson (waived after the Sept. 8 trade)",
+    "sal": [
+     148828
     ]
    }
   ],
@@ -167,6 +225,27 @@
      268031
     ]
    }
+  ],
+  "SAC": [
+   {
+    "n": "Mason Plumlee (waived, minimum deal)",
+    "sal": [
+     646088
+    ]
+   }
+  ],
+  "UTA": [
+   {
+    "n": "Tony Bradley (waived, minimum deal)",
+    "sal": [
+     2449421
+    ]
+   }
   ]
+ },
+ "notOwed": {
+  "nicolas-batum": "Clippers declined his 2026-27 team option in June; he retired",
+  "pat-connaughton": "non-guaranteed; Charlotte cut him Oct. 16 before any guarantee",
+  "ron-holland": "the feed's old spelling of Ronald Holland II, who is on Detroit's roster"
  }
 }

@@ -1293,3 +1293,4 @@ table.tfeed tr.stale td{color:var(--red)}
   .tgx-sec{padding:12px 14px}
   .tgx-col+.tgx-col{margin-top:16px}
 }
+.dl-rot .rn .rp{font-size:11px;font-weight:700;color:var(--muted);margin-left:5px}
