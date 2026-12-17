@@ -325,15 +325,20 @@ function pickGrade(rank){ return rank<=1?"A":rank<=3?"A-":rank<=6?"B":rank<=12?"
 if(typeof module!=="undefined") module.exports={LEAGUE_CAP,EXP_CAP,EXP_FLOOR,PICKS,MIN_FA,POS5,EXP,emptyDepth,autoDepth,addToDepth,removeFromDepth,lineup,lineupRaw,chemistry,buildLeague,expectedNet,expectedOppNets,developed,buildSchedule,playSeason,simH2H,fieldWins,playoffs,monteCarlo,grade,franchiseValue,aiScore,pickGrade,mulberry32,rating,minimumFA,gauss};
 
 // ===================== Draft controller =====================
-function newDraft(mode, human, rng){
+function newDraft(mode, human, rng, opts){
   const codes=mode==="solo"?["SEA"]:["SEA","LV"];
   const first=codes.length===2?(rng()<0.5?"SEA":"LV"):"SEA";
   const second=codes.find(c=>c!==first);
   const order=[]; for(let i=0;i<PICKS;i++){ order.push(first); if(second) order.push(second); }
   const teams={};
   codes.forEach(c=>teams[c]={code:c,picks:[],depth:emptyDepth(),coach:"balanced",human:mode!=="ai"||c===human,assets:[],handsOff:[]});
-  const D={mode,codes,first,order,turn:0,teams,log:[],fa:{},exposed:[],protExtra:[]};
+  const shield=!opts||opts.shield!==false;
+  // Under the shield rule with two expansion teams, a team that doesn't shield can lose one player to each of them
+  const D={mode,codes,first,order,turn:0,teams,log:[],fa:{},exposed:[],protExtra:[],shields:[],
+    rules:{shield,perFranchise:shield&&codes.length===2}};
   wildcardExposure(D,rng);
+  D.sideDumps=chooseSideDumps(D,rng);
+  if(shield) shieldTeams(D,rng);
   D.offers=genOffers(D,rng);
   return D;
 }
@@ -393,7 +398,7 @@ function stepienOK(team, years){
   return true;
 }
 // A first's value tracks where its original team projects to finish; later years regress to the middle and are discounted
-const PICK_DISC={2027:1,2028:1,2029:0.95,2030:0.9,2031:0.85,2032:0.8};
+const PICK_DISC={2027:1,2028:1,2029:0.95,2030:0.9,2031:0.85,2032:0.8,2033:0.75,2034:0.7,2035:0.65};
 const ncdf=z=>{ const t=1/(1+0.2316419*Math.abs(z)), q=0.3989423*Math.exp(-z*z/2)*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274)))); return z>0?1-q:q; };
 const npdf=z=>0.3989423*Math.exp(-z*z/2);
 // Protections, the way real dumps are written: a team protects itself against a collapse. A weak team protects the
@@ -439,11 +444,12 @@ const CORE_DUMPS=["BOS|Paul George","SAS|De'Aaron Fox","DEN|Christian Braun","CH
 const SIDE_DUMPS=["MEM|Jerami Grant","NOP|Dejounte Murray","LAC|Darius Garland","IND|Pascal Siakam","SAC|Keegan Murray","MIL|Myles Turner","BRK|Julius Randle"];
 // Now and then a team exposes a star on a contract it would love to escape
 const WILDCARDS=[{key:"PHI|Joel Embiid",odds:0.33}];
-const isProt=(D,p)=>(p.prot&&!((D&&D.exposed)||[]).includes(p.key))||((D&&D.protExtra)||[]).includes(p.key);
+const isShielded=(D,t)=>!!(D&&D.shields&&D.shields.some(x=>x.nba===t));
+const isProt=(D,p)=>isShielded(D,p.t)||(p.prot&&!((D&&D.exposed)||[]).includes(p.key))||((D&&D.protExtra)||[]).includes(p.key);
 function poolOf(D){
-  const ex=(D&&D.exposed)||[], pe=(D&&D.protExtra)||[];
-  if(!ex.length&&!pe.length) return POOLP;
-  return POOLP.filter(p=>!pe.includes(p.key)).concat(ex.map(k=>PBYKEY.get(k)).filter(Boolean));
+  const ex=(D&&D.exposed)||[], pe=(D&&D.protExtra)||[], sh=(D&&D.shields)||[];
+  if(!ex.length&&!pe.length&&!sh.length) return POOLP;
+  return POOLP.filter(p=>!pe.includes(p.key)).concat(ex.map(k=>PBYKEY.get(k)).filter(Boolean)).filter(p=>!isShielded(D,p.t));
 }
 function wildcardExposure(D,rng){
   WILDCARDS.forEach(w=>{
@@ -497,6 +503,47 @@ function prizeOf(D,t,pool){
   return pool.filter(p=>p.t===t&&p.st!=="tw"&&p.st!=="ufa"&&surplus(p)>=4&&(ovr(p)>=74||(p.age<=24&&(p.potr||0)>=76)))
     .sort((a,b)=>surplus(b)-surplus(a))[0]||null;
 }
+// Two of the rotating dumps are on the table each draft
+function chooseSideDumps(D,rng){
+  const pool=new Set(poolOf(D).map(p=>p.key)), side=SIDE_DUMPS.slice(), out=[], teams=new Set(CORE_DUMPS.map(k=>k.split("|")[0]));
+  (D.exposed||[]).forEach(k=>teams.add(k.split("|")[0]));
+  for(let i=side.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [side[i],side[j]]=[side[j],side[i]]; }
+  side.forEach(k=>{ const t=k.split("|")[0]; if(out.length<2&&pool.has(k)&&!teams.has(t)){ out.push(k); teams.add(t); } });
+  return out;
+}
+// ===================== The shield rule (NBA proposal, Dec. 17, 2026) =====================
+// At the Board of Governors meeting the league proposed letting any team send three future second-round picks to an
+// expansion team to protect its entire roster (ESPN, Shams Charania). The seconds come from drafts well into the 2030s,
+// unconditional, so every team can pay; here it's each team's own 2033, 2034 and 2035 seconds.
+// Who shields: a team weighs what it would lose (its best value players left exposed) against three far-off seconds.
+// Teams hoping to unload a bad contract never shield. With two expansion teams the packages alternate, starting with
+// the team that picks second.
+const SHIELD_YEARS=[2033,2034,2035];
+const SHIELD_MAX=10;   // leaves 20 NBA teams to draft from, enough to fill 14 spots under the cap
+function shieldRisk(D,t){
+  const vals=poolOf(D).filter(p=>p.t===t&&p.st!=="tw"&&p.st!=="ufa")
+    .map(p=>Math.max(0,surplus(p))+(p.age<=24&&(p.potr||0)>=76?4:0)).sort((a,b)=>b-a);
+  // with two expansion teams picking, an unshielded team can lose two players
+  return (vals[0]||0)+(D.rules&&D.rules.perFranchise?0.6*(vals[1]||0):0);
+}
+const shieldOdds=risk=>Math.max(0,Math.min(1,(risk-4)/12));
+function shieldTeams(D,rng){
+  const dumpers=new Set(CORE_DUMPS.concat(D.exposed||[],D.sideDumps||[]).map(k=>k.split("|")[0]));
+  const cands=Object.keys(TEAMS).filter(t=>!dumpers.has(t)).map(t=>({t,risk:shieldRisk(D,t),roll:rng()}))
+    .filter(x=>x.roll<shieldOdds(x.risk)).sort((a,b)=>b.risk-a.risk).slice(0,SHIELD_MAX);
+  const to=D.codes.length===2?[D.codes.find(c=>c!==D.first),D.first]:[D.codes[0]];
+  cands.forEach((x,i)=>{
+    const code=to[i%to.length], picks=SHIELD_YEARS.map(y=>Object.assign(pickAsset(x.t,y,2,x.t),{shield:true}));
+    D.shields.push({nba:x.t,to:code,picks,risk:Math.round(x.risk)});
+    D.teams[code].assets.push(...picks);
+  });
+}
+// Whether a pick from this NBA team is blocked because it already lost a player (to anyone, or under the shield rule
+// with two teams, to this expansion team)
+function lostTo(D,nba,code){
+  if(D.rules&&D.rules.perFranchise) return rosterOf(D,code).some(p=>p.t===nba)?code:null;
+  return teamUsedBy(D,nba);
+}
 function genOffers(D,rng){
   const offers=[]; let id=0;
   const poolL=poolOf(D), pool=new Set(poolL.map(p=>p.key)), purse=pickPurse();
@@ -505,9 +552,7 @@ function genOffers(D,rng){
   const add=k=>{ const p=ok(k); if(p&&!used.has(p.t)){ used.add(p.t); dumps.push(p); } };
   D.exposed.forEach(add);
   CORE_DUMPS.forEach(add);
-  const side=SIDE_DUMPS.slice();
-  for(let i=side.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [side[i],side[j]]=[side[j],side[i]]; }
-  let n=0; side.forEach(k=>{ if(n<2&&ok(k)&&!used.has(k.split("|")[0])){ add(k); n++; } });
+  (D.sideDumps||chooseSideDumps(D,rng)).forEach(add);
   const deals=dumps.map(p=>({p,picks:dumpPicks(p,purse),protects:(prizeOf(D,p.t,poolL)||{}).key||null})).filter(x=>x.picks.length);
   const prizes=Object.keys(TEAMS).map(t=>({t,prize:prizeOf(D,t,poolL)})).filter(x=>x.prize).sort((a,b)=>surplus(b.prize)-surplus(a.prize));
   // Pass deals: a team pays you to leave its prize alone, two seconds for a real asset, one otherwise. Teams pay with
@@ -540,7 +585,7 @@ function genOffers(D,rng){
 function refreshOffers(D){
   (D.offers||[]).forEach(o=>{
     if(o.status==="accepted"||o.status==="declined") return;
-    const gone=takenBy(D,o.key), lost=teamUsedBy(D,o.nba);
+    const gone=takenBy(D,o.key), lost=lostTo(D,o.nba,o.for);
     o.status=(gone||lost)?"expired":"open";
   });
 }
@@ -585,18 +630,19 @@ function cheapestFill(D,usedTeams,left,exclude){
 }
 function canDraft(D,code,p){
   if(!code) return {ok:false,why:"The draft is over"};
+  if(isShielded(D,p.t)) return {ok:false,why:`The ${TEAMS[p.t].split(" ").pop()} paid three seconds to shield their roster`};
   if(isProt(D,p)) return {ok:false,why:"Protected by the "+TEAMS[p.t].split(" ").pop()};
   const tb=takenBy(D,p.key); if(tb) return {ok:false,why:(tb===code?"Already on your roster":"Taken by "+EXP[tb].city)};
   const team=D.teams[code];
   if(team.handsOff&&team.handsOff.includes(p.key)) return {ok:false,why:"You agreed not to take him"};
   if(team.picks.length>=PICKS) return {ok:false,why:"All 14 spots are full"};
-  const used=teamUsedBy(D,p.t);
+  const used=lostTo(D,p.t,code);
   if(used) return {ok:false,why:`The ${TEAMS[p.t].split(" ").pop()} already lost a player${D.codes.length>1?" to "+EXP[used].city:""}`};
   const pay=payrollOf(D,code)+p.s;
   if(pay>EXP_CAP+1e-9) return {ok:false,why:"$"+(pay-EXP_CAP).toFixed(1)+"M over the cap"};
   const left=PICKS-team.picks.length-1;
   if(left>0){
-    const usedT=new Set(); D.codes.forEach(c=>rosterOf(D,c).forEach(x=>usedT.add(x.t))); usedT.add(p.t);
+    const usedT=new Set(); (D.rules&&D.rules.perFranchise?[code]:D.codes).forEach(c=>rosterOf(D,c).forEach(x=>usedT.add(x.t))); usedT.add(p.t);
     const need=cheapestFill(D,usedT,left,new Set([p.key]));
     if(pay+need>EXP_CAP+1e-9) return {ok:false,why:`Leaves $${Math.max(0,EXP_CAP-pay).toFixed(1)}M for ${left} more spot${left>1?"s":""}`};
   }
