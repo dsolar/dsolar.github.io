@@ -99,7 +99,11 @@
     var h = Math.round(m / 60); if (h < 36) return "Updated " + h + (h === 1 ? " hour ago" : " hours ago");
     var d = Math.round(h / 24); return "Updated " + d + (d === 1 ? " day ago" : " days ago");
   }
+  // Dec. 2026: David prefers the plain tags ("Updated daily"); nobody needs to know to the minute when a feed last ran.
+  // The live times are off; the tag shows as written. (FRESH_LIVE = true turns them back on.)
+  var FRESH_LIVE = false;
   function fresh(root) {
+    if (!FRESH_LIVE) return;
     var els = Array.prototype.slice.call((root || document).querySelectorAll("[data-fresh]"));
     if (!els.length || !window.fetch) return;
     var KEY = "ds-fresh-v1", cache = {};

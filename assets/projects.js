@@ -10,7 +10,8 @@
      daily     true for a daily game; it also gets a row in Today's slate (assets/slate.js).
      tag       Optional short note next to the type, e.g. "Updated daily". Leave it out for none.
      fresh     [data file, start of its update commit's message]: the tag then says when that file last changed
-               ("Updated 3 hours ago"), read from GitHub's commit list. The tag stays as the fallback.
+               ("Updated 3 hours ago"), read from GitHub's commit list. Off for now (FRESH_LIVE in
+               assets/project-cards.js): the tag shows as written.
      url       Where it lives on this site, relative to the home page (folder name + /).
      question  The question that started it. Shows in italics.
      summary   One or two sentences on what it is.
