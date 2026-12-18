@@ -4,7 +4,16 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://davidsolar.dev/assets/og/franchise-mode.jpg">
-<link rel="canonical" href="https://davidsolar.dev/franchise-mode/"><meta property="og:type" content="website"><meta property="og:url" content="https://davidsolar.dev/franchise-mode/"><meta property="og:title" content="Dynasty Mode"><meta property="og:description" content="Run your expansion franchise in a league shaped by contracts, roster needs and ownership budgets."><link rel="stylesheet" href="style.css?v=20261201dk"><script defer src="../src/31st-franchise/data.js"></script><script defer src="../nba/lib/model.js"></script><script defer src="engine.js"></script><script defer src="app.js?v=20261016-desk"></script><link rel="stylesheet" href="../assets/navigation.css?v=20261214nx">
+<link rel="canonical" href="https://davidsolar.dev/franchise-mode/"><meta property="og:type" content="website"><meta property="og:url" content="https://davidsolar.dev/franchise-mode/"><meta property="og:title" content="Dynasty Mode"><meta property="og:description" content="Run your expansion franchise in a league shaped by contracts, roster needs and ownership budgets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Besley:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/bar.css">
+<link rel="stylesheet" href="../assets/faces.css?v=20261109k">
+<link rel="stylesheet" href="../assets/hub.css?v=20261217cc">
+<link rel="stylesheet" href="../assets/pcard.css?v=20261214a">
+<link rel="stylesheet" href="../assets/navigation.css?v=20261214nx">
+<link rel="stylesheet" href="style.css?v=20261217dy">
 <script src="../assets/projects.js?v=20261217nt" defer></script>
 <script src="../assets/navigation.js?v=20261214bv" defer></script>
 <link rel="manifest" href="/site.webmanifest">
@@ -17,20 +26,57 @@
   <a href="../#projects">Explore all projects</a>
 </nav>
 
-<main>
-  <div class="heading"><div><p class="eyebrow">LEAGUE OPERATIONS / PLAYABLE BETA</p><h1>Dynasty<span>Mode</span></h1><p class="intro">The draft was the beginning. Now run the franchise.</p></div><div id="season" aria-live="polite"></div></div>
-  <details class="build-note"><summary>About this beta</summary><p>Manage contracts, trades and free agency with modeled ownership budgets. Rookie drafts, playoffs, pick trades and some CBA rules remain unfinished. <a href="rules.html">Read the rules & assumptions</a>.</p></details>
-  <section id="start" class="start-room">
-    <div><p class="eyebrow">TAKE THE FRONT OFFICE</p><h2>Your next season<br>starts here.</h2><p>Keep building with your expansion roster, or take control of an NBA team. Balance the talent you need against the commitments you can carry.</p><div class="actions"><button id="handoff" hidden>Load expansion roster</button><button id="sandbox">Start NBA sandbox</button><label class="file">Import save<input id="import" type="file" accept="application/json,.json"></label></div><p id="start-note" class="muted"></p></div>
-    <ol class="season-route"><li><span>01 / ASSESS</span><strong>Read the books.</strong><p>Know your roster, expiring deals and ownership target.</p></li><li><span>02 / NEGOTIATE</span><strong>Make your moves.</strong><p>Trade, sign free agents and answer offer sheets.</p></li><li><span>03 / COMMIT</span><strong>Play the season.</strong><p>See the results, then face the next offseason.</p></li></ol>
-  </section>
-  <div id="game" hidden>
-    <div class="toolbar"><label>Managing <select id="user"></select></label><div class="save-tools"><button id="save" class="secondary">Download save</button><label class="file secondary">Import save<input id="import-game" type="file" accept="application/json,.json"></label><button id="load-handoff" class="secondary" hidden>Load expansion roster</button></div></div>
-    <div id="metrics" class="metrics"></div>
-    <div class="workspace">
-      <aside class="office-nav"><p class="eyebrow">FRONT OFFICE</p><nav id="tabs" aria-label="Front office"><button data-tab="desk" aria-pressed="true">01 <span>GM desk</span></button><button data-tab="roster">02 <span>Roster</span></button><button data-tab="contracts">03 <span>Contract books</span></button><button data-tab="trades">04 <span>Trade desk</span></button><button data-tab="market">05 <span>Free agency</span></button><button data-tab="league">06 <span>League</span></button><button data-tab="history">07 <span>Season archive</span></button></nav><a class="rules-link" href="rules.html">Rules & assumptions ↗</a></aside>
-      <div class="office-main"><section id="content" class="panel"></section><div class="season-controls"><div><span class="eyebrow">SEASON CONTROL</span><p id="phase-note"></p></div><div class="actions"><button id="day" class="secondary">Advance market one day</button><button id="season-btn">Play season</button></div></div><section class="wire-panel"><div class="wire-heading"><span class="wire-dot" aria-hidden="true"></span><h2>League wire</h2><span>TRANSACTIONS & UPDATES</span></div><ol id="wire"></ol></section></div>
+<main class="wrap">
+  <header class="mast">
+    <p class="kicker">NBA · After the expansion draft</p>
+    <h1>Dynasty <span>Mode</span></h1>
+    <p class="sub">Run the franchise you drafted in The 31st Franchise, one offseason and one season at a time. <a href="rules.html">Rules and assumptions</a></p>
+  </header>
+
+  <section id="start" class="dy-start">
+    <div class="callout">
+      <p id="start-note">Bring the team you built in The 31st Franchise, or take over any NBA team in a sandbox.</p>
+      <div class="dy-actions"><button class="btn red" id="handoff" hidden type="button">Continue my expansion team</button><button class="btn" id="sandbox" type="button">Start an NBA sandbox</button><label class="btn dy-file">Import a save<input id="import" type="file" accept="application/json,.json"></label></div>
     </div>
+    <p class="note"><a href="../31st-franchise/">Play The 31st Franchise</a>, finish a season and choose Continue into Dynasty Mode to bring your team here.</p>
+  </section>
+
+  <div id="game" hidden>
+    <div class="dy-top">
+      <div class="dy-season" id="season" aria-live="polite"></div>
+      <label class="dy-team">Running <select id="user"></select></label>
+    </div>
+
+    <section class="dy-next" id="next" aria-live="polite"></section>
+    <div class="kv" id="metrics"></div>
+
+    <nav class="tabs" id="tabs" aria-label="Front office">
+      <a href="#desk" data-tab="desk">Desk</a>
+      <a href="#roster" data-tab="roster">Roster</a>
+      <a href="#market" data-tab="market">Free agency</a>
+      <a href="#trades" data-tab="trades">Trades</a>
+      <a href="#books" data-tab="contracts">Books</a>
+      <a href="#league" data-tab="league">League</a>
+      <a href="#archive" data-tab="history">Archive</a>
+    </nav>
+    <section id="content" class="dy-view"></section>
+
+    <section class="panel dy-wire"><h3 class="dy-h">League wire</h3><ul id="wire"></ul></section>
+    <div class="dy-save"><button class="btn" id="save" type="button">Download save</button><label class="btn dy-file">Import save<input id="import-game" type="file" accept="application/json,.json"></label><button class="btn" id="load-handoff" type="button" hidden>Reload expansion team</button></div>
   </div>
-  <p id="message" role="status" aria-live="polite"></p>
-</main></body></html>
+  <p id="message" class="dy-msg" role="status" aria-live="polite"></p>
+</main>
+
+<dialog id="card" aria-label="Player">
+  <button class="x" type="button" aria-label="Close" data-close>×</button>
+  <div id="cardBody"></div>
+</dialog>
+
+<script src="../assets/faces.js?v=20261130raf"></script>
+<script src="../assets/pcard.js?v=20261210pc"></script>
+<script src="../src/31st-franchise/data.js"></script>
+<script src="../nba/lib/model.js"></script>
+<script src="engine.js?v=20261217dy"></script>
+<script src="app.js?v=20261217dy"></script>
+<script src="../assets/card-close.js?v=20261217cc"></script>
+</body></html>
