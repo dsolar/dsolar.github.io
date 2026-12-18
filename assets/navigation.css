@@ -137,3 +137,6 @@ main[tabindex="-1"]:focus,#ds-content:focus{outline:none}
 @media(max-width:430px){.ds-navigation .ds-right{gap:6px}.ds-navigation .ds-right .ds-theme{display:none}
   .ds-navigation .ds-more .ds-more-theme{grid-column:1/-1;display:block;width:auto;margin:4px 5px 0;padding:12px 4px 3px;border:0;border-top:1px solid #ccd2d3;background:none;color:#14283e;font:700 13.5px/1.3 "Libre Franklin","Helvetica Neue",Arial,sans-serif;text-align:left;cursor:pointer}}
 @media(prefers-reduced-motion:reduce){.ds-more .ds-more-chev{transition:none}}
+/* The smallest phones (320px, the first iPhone SE): the product pills, menu and Sign in fit beside the logo without
+   pushing the page sideways. Last in the file so it wins over the 520px and 430px tightening above. */
+@media(max-width:359px){.ds-navigation .ds-nav-inner{gap:6px}.ds-navigation .ds-prod{padding:2px;gap:0}.ds-navigation .ds-prod a{padding:7px 6px;font-size:12px}.ds-navigation .ds-right{gap:4px}.ds-navigation .ds-menu-toggle{padding-inline:6px}.ds-navigation .ds-acct-btn{padding-inline:8px}}
