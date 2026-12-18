@@ -218,3 +218,35 @@
     document.documentElement.style.setProperty("--ds-navigation-height", bar.getBoundingClientRect().height + "px");
   }).observe(bar);
 })();
+/* NBA team codes as the NBA writes them. The site's data comes from Basketball-Reference, which uses BRK, CHO and PHO;
+   on screen they read BKN, CHA and PHX. Display only: text on the page is rewritten, never data, links, images or
+   form values, so everything that keys on the data's codes keeps working. */
+(function () {
+  "use strict";
+  var MAP = { BRK: "BKN", CHO: "CHA", PHO: "PHX" }, RE = /\b(BRK|CHO|PHO)\b/g, TEST = /\b(?:BRK|CHO|PHO)\b/;
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, CODE: 1, PRE: 1, NOSCRIPT: 1 };
+  function fixNode(n) {
+    if (n.nodeType !== 3 || !TEST.test(n.nodeValue)) return;
+    var p = n.parentNode; if (!p || SKIP[p.nodeName] || (p.isContentEditable)) return;
+    n.nodeValue = n.nodeValue.replace(RE, function (m) { return MAP[m]; });
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) return fixNode(root);
+    if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) fixNode(n);
+  }
+  function start() {
+    walk(document.body);
+    if (!window.MutationObserver) return;
+    new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        if (r.type === "characterData") fixNode(r.target);
+        else for (var j = 0; j < r.addedNodes.length; j++) walk(r.addedNodes[j]);
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
