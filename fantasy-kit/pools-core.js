@@ -907,6 +907,7 @@
     now = now == null ? Date.now() : ms(now);
     var kind = board.pool && board.pool.kind, games = board.games || [], uid = ((board.members || []).filter(function (m) { return m.me; })[0] || {}).id;
     var mine = picksBy(board)[uid] || {}, n = (board.members || []).length;
+    if (kind === "seedline") return root.FK && root.FK.slCore ? root.FK.slCore.status(board, now) : { text: "", tone: "ok" };
     var surv = function (res, units, startedAt) {
       var me = res.rows.filter(function (r) { return r.me; })[0] || {};
       var left = res.rows.filter(function (r) { return r.alive; }).length;
