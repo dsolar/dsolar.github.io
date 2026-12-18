@@ -1562,10 +1562,19 @@ function projectTeams(){
     out[et.code]={et,mc:monteCarlo(lg,et,et.expNet,o=>typeof o==="number"?opp[o]:rival.expNet,sched,nbaWins,rival?{code:rival.code,net:rival.expNet,w:fw[30+(1-ei)]}:null,500,mulberry32(((S.seed||7)^(et.code==="LV"?0x27d4eb2f:0x5bd1e995))>>>0))}; });
   return out;
 }
+// The season sim is hard on badly built rosters; no real NBA team wins fewer than about 9 games, and Dynasty Mode
+// (which plays the seasons) has never had an expansion roster that bad. Below 12 projected wins, pull the line partway
+// back toward 12 and shift the whole spread with it.
+function softFloor(mc){
+  if(mc.mean>=12) return mc;
+  const d=Math.round((12-(12-mc.mean)*0.4)-mc.mean), sh=w=>Math.min(82,w+d);
+  const hist=new Array(83).fill(0); mc.hist.forEach((n,w)=>{hist[sh(w)]+=n;}); const n=mc.hist.reduce((a,b)=>a+b,0)||1;
+  return {...mc,mean:mc.mean+d,p10:sh(mc.p10),p50:sh(mc.p50),p90:sh(mc.p90),min:sh(mc.min),max:sh(mc.max),hist,beatBulls:hist.slice(34).reduce((a,b)=>a+b,0)/n};
+}
 function openReport(){
   const d=D(); if(!d||!draftDone(d)) return;
   d.codes.forEach(c=>{ if(!d.teams[c].human) autoCoach(c); });
-  const P=projectTeams(), code=isHuman(S.view)?S.view:(humanCodes()[0]||d.codes[0]), r=P[code], mc=r.mc, t=d.teams[code];
+  const P=projectTeams(), code=isHuman(S.view)?S.view:(humanCodes()[0]||d.codes[0]), r=P[code], mc=softFloor(r.mc), t=d.teams[code];
   const ros=rosterOf(d,code), pay=payrollOf(d,code), byK=new Map(ros.map(p=>[p.key,p])), chem=chemistry(t,k=>byK.get(k));
   const line=Math.floor(mc.mean)+0.5, g=grade(mc.mean), pct=x=>Math.round(x*100)+"%";
   setTeamAttr($("scr-report"),code);
