@@ -73,7 +73,12 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
     // salaries as the contract is written (an option counts until it's turned down); value from the hub's projection
     const sal = [1, 2, 3, 4].map(j => raw(p, j) || H.salary(p, j)), opt = [1, 2, 3, 4].map(j => OPT(p, j));
     const ly = Math.max(H.lastYear(p), ...[1, 2, 3, 4].filter(j => sal[j - 1] > 0)), rfa = !(sal[0] > 0) && H.lastYear(p) === FROM - 1;
-    const v = {}; TIERS.forEach(k => { v[k] = M(AT27 * H.teamPV(p, c, { from: FROM, tier: k })); });
+    const line0 = p.line && p.line.gp ? p.line : null;
+    // Continuity: a regular in this season's rotation (20+ minutes over 10+ games) is worth a little more to his own
+    // team than his surplus says: he knows the system and the guys next to him. Small on purpose, to tip close calls:
+    // $1M to a contender, $0.75M in the middle, $0.5M to a rebuilding team.
+    const rot = line0 && line0.gp >= 10 && line0.min >= 20, CONT = { contend: 1, middle: 0.75, rebuild: 0.5 };
+    const v = {}; TIERS.forEach(k => { v[k] = M(AT27 * H.teamPV(p, c, { from: FROM, tier: k })) + (rot ? CONT[k] : 0); v[k] = Math.round(v[k] * 10) / 10; });
     // What an expansion team would give for him: the better of keeping him (it builds like a rebuilding team) and
     // flipping him (80% of what the team that values him most would pay, since a flip costs something and isn't sure),
     // less a little for room under its hard cap of about $117M for 14 players past about $10M a season
@@ -88,7 +93,7 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
       s: M(sal[0]), sals: sal.map(M), opt: opt.some(Boolean) ? opt : undefined, owed: M(sal.reduce((a, x) => a + x, 0)), thru: rfa ? null : CBA.seasonName(ly), rfa: rfa || undefined,
       rook: (p.c && p.c.rk && (p.yos ?? 9) <= 3) ? 1 : undefined,
       ppg: line ? +line.pts.toFixed(1) : p.ppg ?? null, rpg: line ? +line.reb.toFixed(1) : p.rpg ?? null, apg: line ? +line.ast.toFixed(1) : p.apg ?? null,
-      mpg: line ? +line.min.toFixed(1) : p.mpg ?? null, gp: line ? line.gp : p.gp ?? null, v, w,
+      mpg: line ? +line.min.toFixed(1) : p.mpg ?? null, gp: line ? line.gp : p.gp ?? null, rot: rot ? 1 : undefined, v, w,
     };
   }).sort((a, b) => b.v[ctx.tier] - a.v[ctx.tier]);   // (the protection pass below reads this order)
   const qual = SHIELD_SECONDS[c] || [];

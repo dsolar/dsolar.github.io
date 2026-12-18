@@ -131,7 +131,7 @@
           : `<button class="pl-btn go big" data-act="new">File the protected lists</button>`}
         ${done === 30 ? `<button class="pl-btn ghost" data-act="report">Your report card</button>` : ""}
       </div>
-      <details class="pl-rules"><summary>The rules</summary><p>The 2004 rules: up to eight protected, at least one exposed, one player lost at most. Anyone under contract for 2027-28 counts, and so do restricted free agents: if one is taken he becomes unrestricted and can't re-sign with you, so expansion teams rarely bother. Pending unrestricted free agents and two-way players aren't in it. Graded by the NBA hub's surplus model, on the decision, not the draft-night roll. Values updated ${esc(D.updated)}.</p></details>
+      <details class="pl-rules"><summary>The rules</summary><p>The 2004 rules: up to eight protected, at least one exposed, one player lost at most. Anyone under contract for 2027-28 counts, and so do restricted free agents: if one is taken he becomes unrestricted and can't re-sign with you, so expansion teams rarely bother. Pending unrestricted free agents and two-way players aren't in it. Rotation regulars (20+ minutes) carry a small continuity bonus to their own team. Graded by the NBA hub's surplus model, on the decision, not the draft-night roll. Values updated ${esc(D.updated)}.</p></details>
     </section></div>`;
     cur = { exp };
   }
