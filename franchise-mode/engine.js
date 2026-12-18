@@ -760,7 +760,8 @@ function seasonLines(s){
  const S=s.season,out=[];if(!S)return out;
  for(const c of Object.keys(s.teams)){
   const r=roster(s,c),rec=S.records[c]||{w:0,l:0},g=rec.w+rec.l;if(!r.length||!g)continue;
-  const rot=Model.autoRotation(r.map(modelPlayer)),start=new Set(rot.order.slice(0,5));
+  // starters: the rotation's first five, and his team's five best players however the rotation slots them
+  const rot=Model.autoRotation(r.map(modelPlayer)),start=new Set(rot.order.slice(0,5).concat(r.slice().sort((x,y)=>impact(y)-impact(x)).slice(0,5).map(p=>p.id)));
   // losing teams give their young players with upside development minutes (up to 8 more a night), taken evenly from
   // everyone else in the rotation. The games use the plain rotation; this only shapes the stat lines.
   if(rec.w/g<.42){const dev=r.filter(p=>p.age<=22&&rot.mins[p.id]>0&&ceilOf(p)-display(p)>=8);let add=0;for(const p of dev){const x=Math.min(8,30-rot.mins[p.id]);if(x>0){rot.mins[p.id]+=x;add+=x;}}
