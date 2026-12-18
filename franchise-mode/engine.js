@@ -559,6 +559,36 @@ function acceptOffer(s,o){
  if(r.ok&&s.cpu)s.cpu.offers.forEach(x=>{if(x.team===o.team||x.give.some(id=>o.give.includes(id)))x.done=true;});
  return r;
 }
+// ===================== The owner =====================
+// Projected wins from roster strength against the league (about 2.6 wins a point of net rating). When the season
+// starts the owner sets a target a little under the projection; how you do against it moves your job security, and
+// below 15 you're fired.
+function projWins(s,c){const codes=Object.keys(s.teams),m=sum(codes.map(x=>strength(s,x)))/codes.length;return clamp(Math.round(41+2.6*(strength(s,c)-m)),8,70);}
+function judge(s,records,playoffs){
+ const g=s.goal;if(!g||g.year!==s.year)return;
+ const w=records[s.user].w,delta=w-g.target,po=playoffs.seeds.includes(s.user),champ=playoffs.champ===s.user;
+ const before=s.trust??60;s.trust=clamp(Math.round(before+delta*2.5+(po?6:0)+(champ?20:0)),0,100);
+ g.result={w,delta,before,after:s.trust};
+ if(s.trust<15){s.fired=true;log(s,`The owner fired the GM of the ${s.teams[s.user].name} after a ${w}-win season (target: ${g.target}).`);}
+ else log(s,`Owner review: ${w} wins against a target of ${g.target}. Job security ${before} → ${s.trust}.`);
+}
+// Free agency on autopilot: sign the best player you can afford at your thinnest position, then the next, up to 14
+function fillNeeds(s,c){
+ if(s.phase!=='offseason'||draftOn(s))return {ok:false,why:'Free agency is closed.'};
+ const POS=['PG','SG','SF','PF','C'],signed=[];
+ for(let k=0;k<6;k++){
+  const r=roster(s,c);if(r.length+s.offers.filter(o=>o.bidder===c).length>=14)break;
+  const cnt=Object.fromEntries(POS.map(x=>[x,r.filter(p=>p.pos===x).length])),order=POS.slice().sort((a,b)=>cnt[a]-cnt[b]);
+  let done=false;
+  for(const need of order.slice(0,2)){
+   const cands=s.players.filter(p=>!p.team&&!p.twoWay&&p.pos===need&&!(p.rfa&&p.rights&&p.rights!==c)&&!s.offers.some(o=>o.player===p.id)).sort((a,b)=>impact(b)-impact(a)).slice(0,30);
+   for(const p of cands){const y=p.age<28?3:p.age<32?2:1,sal=Math.ceil(ask(s,p,c,y)*10)/10;if(signCheck(s,c,p,sal,y))continue;if(sign(s,c,p.id,sal,y).ok){signed.push(`${p.name} (${need})`);done=true;break;}}
+   if(done)break;
+  }
+  if(!done)break;
+ }
+ return {ok:true,why:signed.length?`Signed ${signed.join(', ')}.`:'No one at your thinnest spots fits your cap right now. Try the minimum fill.'};
+}
 // Move the market to its next stage, a market day at a time (other teams sign players every day). Stops early when an
 // offer sheet for one of your players needs your answer.
 function advanceStage(s){
@@ -581,6 +611,7 @@ function simulate(s,stop){
  if(roster(s,s.user).length<14)return {ok:false,why:'Sign at least 14 players before playing.'};
  {let n=0;for(const c of Object.keys(s.teams)){if(c===s.user)continue;while(roster(s,c).length<14){const p=s.players.filter(x=>!x.team&&!x.twoWay&&!(x.rfa&&x.rights&&x.rights!==c)&&!s.offers.some(o=>o.player===x.id)).sort((a,b)=>impact(b)-impact(a))[0];if(!p)break;p.team=c;p.salary=minimum(s,p);p.years=1;p.schedule=[];p.opt=null;p.rights=null;p.hold=0;p.rfa=false;p.rfaEligible=false;p.qoMade=false;p.tenure=0;p.newUntil=s.day+90;n++;}}if(n)log(s,`Before the season, ${n} unsigned free agent${n===1?'':'s'} took minimum deals to fill out rosters.`);}
  const codes=Object.keys(s.teams);for(const c of codes){while(roster(s,c).length>15){const surplus=roster(s,c).sort((a,b)=>a.ovr-b.ovr)[0];release(s,c,surplus.id);}while(roster(s,c).length<14){const i=s.players.length;s.players.push({id:`replacement-${s.year}-${i}`,name:`Replacement ${i}`,team:c,age:25,pos:['PG','SG','SF','PF','C'][i%5],ovr:60,o:-1.7,d:-1.1,h:.85,yos:3,potential:62,salary:minimum(s,{yos:3}),years:1,schedule:[],market:limits(s.year).min,tenure:0});}}
+ if(!s.goal||s.goal.year!==s.year)s.goal={year:s.year,target:Math.max(12,projWins(s,s.user)-2)};
  const records={};codes.forEach(c=>records[c]={w:0,l:0});
  const missed={},inj={},gp={};s.players.forEach(p=>{missed[p.id]=0;gp[p.id]=0;const h=clamp(p.h??.85,.4,.96);inj[p.id]=s.injuries==='off'?false:random(s)>h;});
  // Each team plays every other team twice (once in each half), then the extra rounds that make 82, split between the
@@ -614,6 +645,7 @@ function playOn(s,stop){
  let field=[0,15,7,8,3,12,4,11,1,14,6,9,2,13,5,10].map(i=>ranked[i]).filter(Boolean);const rounds=[];
  while(field.length>1){const r=[],next=[];for(let i=0;i<field.length;i+=2){const x=series(field[i],field[i+1]);r.push(x);next.push(x[2]===4?x[0]:x[1]);}rounds.push(r);field=next;}
  const playoffs={seeds:ranked.slice(0,16),rounds,champ:field[0]};
+ judge(s,records,playoffs);
  const avail={},miss={};for(const id of Object.keys(gp))if(s.players.some(p=>p.id===id)){avail[id]=gp[id];miss[id]=missed[id];}
  delete s.season;
  s.history.push({year:s.year,records:copy(records),availability:avail,missed:miss,leader:ranked[0],playoffs});s.phase='results';codes.forEach(c=>s.teams[c].taxHistory.push(payroll(s,c)>limits(s.year).tax));log(s,`Season finished. ${s.teams[ranked[0]].name} had the best record; the ${s.teams[playoffs.champ].name} won the title.`);return {ok:true};
@@ -627,6 +659,8 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  for(const o of s.offers)if(!num(o.salary)||!Number.isInteger(o.years)||!Number.isInteger(o.expires))throw Error('Invalid offer sheet.');
  if(s.log.some(x=>!obj(x)||!Number.isInteger(x.year)||!Number.isInteger(x.day)||typeof x.text!=='string'))throw Error('Invalid news log.');
  if(s.phase==='deadline'){const S=s.season,maps=S&&[S.missed,S.gp,S.inj];if(!obj(S)||!Array.isArray(S.games)||!Number.isInteger(S.i)||S.i<0||S.i>S.games.length||S.games.some(g=>!Array.isArray(g)||g.length!==2||!s.teams[g[0]]||!s.teams[g[1]])||!obj(S.records)||Object.entries(S.records).some(([c,r])=>!s.teams[c]||!obj(r)||!count(r.w)||!count(r.l))||maps.some(m=>!obj(m)))throw Error('Invalid season in progress.');}
+ if(s.goal!=null&&(!obj(s.goal)||!Number.isInteger(s.goal.year)||!Number.isInteger(s.goal.target)||s.goal.result!=null&&(!obj(s.goal.result)||!['w','delta','before','after'].every(k=>Number.isFinite(s.goal.result[k])))))throw Error('Invalid owner goal.');
+ if(s.trust!=null&&!Number.isFinite(s.trust))throw Error('Invalid job security.');
  if(s.settings!=null&&(!obj(s.settings)||s.settings.difficulty!=null&&!DIFF[s.settings.difficulty]||s.settings.growth!=null&&!GROWTH[s.settings.growth]))throw Error('Invalid settings.');
  if(s.cpu!=null){const ok=k=>typeof k==='string'&&/^\d{4}-[12]-[A-Z]{2,4}$/.test(k);if(!obj(s.cpu)||typeof s.cpu.key!=='string'||!Array.isArray(s.cpu.offers)||s.cpu.offers.some(o=>!obj(o)||!s.teams[o.team]||!Array.isArray(o.give)||!Array.isArray(o.get)||!Array.isArray(o.picks)||o.give.concat(o.get).some(id=>!ids.has(id))||!o.picks.every(ok)||!num(o.gain)))throw Error('Invalid trade offers.');}
  // options, qualifying offers and draft-day offers are shown in the page too
@@ -635,5 +669,5 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  if(s.draft&&s.draft.td&&(!obj(s.draft.td)||!Number.isInteger(s.draft.td.slot)||!Array.isArray(s.draft.td.offers)||s.draft.td.offers.some(o=>!obj(o)||!s.teams[o.team]||!Number.isInteger(o.slot)||!Array.isArray(o.picks)||o.picks.some(k=>typeof k!=='string'||!/^\d{4}-[12]-[A-Z]{2,4}$/.test(k))||!num(o.value)||!num(o.mine)||o.target!=null&&typeof o.target!=='string')))throw Error('Invalid draft offers.');
  if(s.modelVersion!==2&&data){for(const p of s.players){const raw=data.find(x=>(x.key||x.t+'|'+x.n)===p.id);if(raw){const delta=(p.ovr-(raw.ovr||p.ovr))/3.6;p.o=raw.o+delta*.6;p.d=raw.d+delta*.4;p.h=raw.h??.85;p.ovr=Model.ovr(p);}}s.modelVersion=2;}
  if(!s.injuries)s.injuries='normal';if(!['normal','off'].includes(s.injuries))throw Error('Invalid injury setting.');return s;}
-const api={cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
+const api={projWins,fillNeeds,cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
 })(typeof window!=='undefined'?window:globalThis);

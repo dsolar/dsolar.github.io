@@ -109,3 +109,4 @@ table.dy-tight td{vertical-align:middle}
 table.dy-tight td:first-child{max-width:52vw}
 .dy-acts{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
 @media (min-width:640px){.dy-acts{flex-direction:row;justify-content:flex-end}}
+.dy-owner{margin:0 0 12px}

@@ -205,7 +205,7 @@ function feedHTML(s) {
     const m = E.marketStage(s);
     h += card(`Free agency · ${esc(m.label)}${m.drop ? ` · prices down ${m.drop}%` : ''}`, (targets.length ? targets.map(p => { const y = quickYears(s, p), a = Math.ceil(E.ask(s, p, c, y) * 10) / 10;
       return row(`${pl(p, 24)}<span class="note">${chip(p)} · age ${p.age} · ${esc(p.pos)} · asks ${money(a)} × ${y}${p.rfa ? ` · restricted (${esc(nick(p.rights))} can match)` : ''}</span>`, `<button class="btn red" type="button" data-fsign="${esc(p.id)}" data-sal="${a}" data-y="${y}">Sign</button><button class="btn" type="button" data-offer="${esc(p.id)}">Negotiate</button>`); }).join('') : `<p class="note">No one you can afford at his ask right now. Prices drop as free agency moves along.</p>`) +
-      `<div class="dy-go">${n < 14 ? `<button class="btn" type="button" data-ffill>Fill to 14 at the minimum</button>` : ''}<a class="btn" href="#market" data-go="market">Everyone on the market</a></div>`);
+      `<div class="dy-go">${n < 14 ? `<button class="btn red" type="button" data-fneeds>Fill my needs</button><button class="btn" type="button" data-ffill>Fill to 14 at the minimum</button>` : ''}<a class="btn" href="#market" data-go="market">Everyone on the market</a></div>`);
   }
   return h;
 }
@@ -225,8 +225,22 @@ function bindFeed() {
   Q('[data-frenounce]').forEach(b => b.onclick = () => action(E.renounce(s, c, b.dataset.frenounce)));
   Q('[data-offer]').forEach(b => b.onclick = () => openCard(b.dataset.offer, 'offer'));
   Q('[data-ffill]').forEach(b => b.onclick = () => action(E.autofill(s, c)));
+  Q('[data-fneeds]').forEach(b => b.onclick = () => action(E.fillNeeds(s, c)));
+  Q('[data-unfire]').forEach(b => b.onclick = () => { s.fired = false; s.trust = 25; action({ why: 'One more year. Make it count.' }); });
   Q('[data-fsign]').forEach(b => b.onclick = () => { const id = b.dataset.fsign, sal = b.dataset.sal, y = b.dataset.y, p = s.players.find(x => x.id === id), r = E.sign(s, c, id, Number(sal), Number(y));
     action(r.ok ? { why: p.rfa && p.rights !== c ? `Offer sheet sent to ${p.name}: ${y} years at ${money(Number(sal))}.` : `${p.name} signed: ${y} year${y === '1' ? '' : 's'} at ${money(Number(sal))}.` } : r); });
+}
+// The owner: what he expects this season, and how secure your job is
+function ownerHTML(s) {
+  const t = s.trust ?? 60, mood = t >= 75 ? 'Secure' : t >= 45 ? 'Steady' : t >= 25 ? 'Hot seat' : 'On thin ice';
+  if (s.phase === 'results') {
+    const g = s.goal && s.goal.year === s.year && s.goal.result ? s.goal : null; if (!g) return '';
+    const r = g.result, verdict = s.fired ? 'You\'re fired.' : r.delta >= 8 ? 'The owner is thrilled.' : r.delta >= 0 ? 'The owner is satisfied.' : r.delta >= -6 ? 'The owner expected more.' : 'The owner is unhappy.';
+    return `<div class="dy-decide"><p class="kicker">Owner's review</p><p><b>${esc(verdict)}</b> ${r.w} wins against a target of ${g.target}. Job security ${r.before} → <b>${r.after}</b>.</p>${s.fired ? `<p class="note">Pick another team under Running to keep going as a new GM, or play on here: the owner gives you one more year.</p><div class="dy-go"><button class="btn" type="button" data-unfire>Stay one more year</button></div>` : ''}</div>`;
+  }
+  if (s.phase !== 'offseason') return '';
+  const proj = E.projWins(s, s.user);
+  return `<p class="note dy-owner">Projected <b>${proj} wins</b> as the roster stands · the owner will expect about ${Math.max(12, proj - 2)} · job security <b>${t}</b> (${mood})</p>`;
 }
 function renderDesk() {
   const s = state, c = s.user, r = E.roster(s, c).sort((a, b) => E.impact(b) - E.impact(a));
@@ -238,7 +252,7 @@ function renderDesk() {
     const still = gone.filter(p => !p.team && p.rights === c), back = gone.filter(p => p.team === c);
     html += `<div class="callout"><b>Since last season.</b> ${rec ? `You went ${rec.w}-${rec.l} and ${esc(playoffLine(last.playoffs, c))}. ` : ''}${gone.length ? `${gone.length} contract${gone.length === 1 ? '' : 's'} ran out${back.length ? `; ${back.length} re-signed` : ''}${tw ? `, plus ${tw} two-way deal${tw === 1 ? '' : 's'}` : ''}. ` : 'No contracts ran out. '}${still.length ? `You still hold the rights to ${still.slice(0, 4).map(p => esc(p.name)).join(', ')}${still.length > 4 ? ` and ${still.length - 4} more` : ''}: re-sign them before other teams can, or let them go to clear their cap holds.` : ''}</div>`;
   }
-  html += feedHTML(s) + expiringHTML(s);
+  html += ownerHTML(s) + feedHTML(s) + expiringHTML(s);
   if (s.phase === 'results') html += renderPlayoffs(s.history.at(-1));
   if (s.phase === 'deadline') { const st = standingsNow(s); html += `<h3 class="dy-h">Standings at the deadline</h3>` + table(['#', 'Team', 'W-L'], st.map(([k, r], i) => `<tr class="${k === c ? 'dy-you' : ''}${i === 15 ? ' dy-cut' : ''}"><td>${i + 1}</td><td>${esc(teamName(k))}</td><td>${r.w}-${r.l}</td></tr>`), 'dy-left'); }
   html += `<h3 class="dy-h">Your rotation</h3>` + table(['Player', 'Rating', 'Contract'], r.slice(0, 10).map(p => `<tr><td>${pl(p)}<span class="note dy-sub">${esc(p.pos)} · age ${p.age}</span></td><td>${chip(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}<span class="note dy-sub">${yrsLeft(p)}</span></td></tr>`), 'dy-tight');
@@ -501,7 +515,7 @@ $('tabs').onclick = e => { const a = e.target.closest('[data-tab]'); if (a) { e.
 $('card').addEventListener('click', e => { if (e.target.closest('[data-close]')) $('card').close(); });
 $('sandbox').onclick = () => { if (confirmedReplace()) install(E.seed(PLAYERS, TEAMS)); };
 $('handoff').onclick = $('load-handoff').onclick = loadExpansion;
-$('user').onchange = e => { state.user = e.target.value; action({ why: 'Now running the ' + state.teams[state.user].name + '.' }); };
+$('user').onchange = e => { state.user = e.target.value; state.fired = false; state.trust = 60; state.goal = null; state.cpu = null; action({ why: 'Now running the ' + state.teams[state.user].name + '.' }); };
 $('save').onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `dynasty-${state.user}-${state.year}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
 async function importSave(e) { try { const f = e.target.files[0]; if (!f) return; if (f.size > 5000000) throw Error('Save is too large.'); const s = E.validate(JSON.parse(await f.text()), PLAYERS); if (confirmedReplace()) install(s); } catch (err) { message('Could not import: ' + err.message); } e.target.value = ''; }
 $('import').onchange = $('import-game').onchange = importSave;
