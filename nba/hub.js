@@ -1944,8 +1944,8 @@
     // the middle does: his age counts a little, this season counts in full, and an expiring star isn't halved. Other
     // rebuilding teams still see a 38-year-old as a poor fit. (Dec. 2026: Golden State, at 24% to make the playoffs,
     // valued Stephen Curry like a veteran to dump.)
-    H.franchise = (p, c) => cache("fr" + p.id + c, () => {
-      if (!p || p.t !== c || H.teamCtx(c).tier !== "rebuild") return false;
+    H.franchise = (p, c, anyTier) => cache("fr" + p.id + c + (anyTier ? "*" : ""), () => {
+      if (!p || p.t !== c || (!anyTier && H.teamCtx(c).tier !== "rebuild")) return false;
       const mine = Object.values(W.P).filter(q => q.t === c && !q.two && H.salary(q, 0) > 0);
       if (mine.some(q => H.rating(q, 0) > H.rating(p, 0))) return false;
       return H.players().filter(q => H.rating(q, 0) > H.rating(p, 0)).length < 30;
@@ -1969,23 +1969,29 @@
     // A player's worth to team c: each season's production (both views averaged) scaled by the team's age lean and fit,
     // minus his salary at the team's weight, discounted. A rebuilding team counts this season's play at 40%: it's out of
     // it, so what matters is next year on. Players on rookie deals blend in their draft slot as in surplus.
-    H.teamPV = (p, c) => cache("tpv" + p.id + c + cfg.disc + cfg.growth + cfg.salW + "/" + cfg.tradeSalW + "|" + cfg.lean + cfg.value + cfg.tradeMix + cfg.starPrem, () => {
+    // (o.from: count seasons from that index on, as if it were the summer before it, so the 2027 expansion draft reads
+    // 2027-28 as the season at hand; o.tier: value him as a team in that tier would, for "what if they're contending")
+    const TIER_PO = { contend: 0.85, middle: 0.5, rebuild: 0.1 };
+    H.teamPV = (p, c, o) => cache("tpv" + p.id + c + cfg.disc + cfg.growth + cfg.salW + "/" + cfg.tradeSalW + "|" + cfg.lean + cfg.value + cfg.tradeMix + cfg.starPrem + (o ? "|" + (o.from || 0) + (o.tier || "") : ""), () => {
       // (with on-court value on: the trade views, the star premium included, as in H.tradeParts)
-      const ctx0 = H.teamCtx(c), star = H.franchise(p, c), ctx = star ? Object.assign({}, ctx0, { tier: "middle" }) : ctx0;
+      const from = (o && o.from) || 0, base = H.teamCtx(c), tierO = o && o.tier && o.tier !== base.tier ? o.tier : null;
+      const ctx0 = tierO ? Object.assign({}, base, { tier: tierO, po: TIER_PO[tierO] }) : base;
+      const star = tierO ? tierO === "rebuild" && H.franchise(p, c, true) : H.franchise(p, c), ctx = star ? Object.assign({}, ctx0, { tier: "middle" }) : ctx0;
       const sp = H.surplus(p, warOn() ? "tprod" : "prod"), sm = warOn() ? (cfg.tradeMix === "court" ? sp : H.surplus(p, "tmarket")) : H.surplus(p, "market");
       let mul = H.ageMul(p, c, ctx.tier) * (0.95 + 0.3 * H.fit(p, c).score);
       // a rebuilding team would lose an expiring veteran for nothing this summer, so it counts him for less
-      if (ctx.tier === "rebuild" && H.lastYear(p) <= 0 && H.faKind(p) !== "RFA") mul = Math.min(mul, tilt(0.5));
+      if (ctx.tier === "rebuild" && H.lastYear(p) <= from && H.faKind(p) !== "RFA") mul = Math.min(mul, tilt(0.5));
       let pv = 0;
       sp.rows.forEach((r, k) => {
-        const m = sm.rows[k] || r, sw = r.j === 0 && ctx.tier === "rebuild" ? tilt(0.4) : 1;
+        if (r.j < from) return;
+        const m = sm.rows[k] || r, sw = r.j === from && ctx.tier === "rebuild" ? tilt(0.4) : 1;
         let v = (r.value + m.value) / 2;
         // the playoffs, by team: a contender counts them for more of a season than the league-wide share, a lottery
         // team for almost nothing, so a veteran who rests in the regular season is worth more to the first (this
         // season; later seasons drift back to the league-wide share, since nobody knows where a team will be)
         const w = H.warAt(p, r.j);
         if (w.av > 0) {
-          const phi = PLAYOFF_SHARE + (clamp(PLAYOFF_SHARE * ctx.po / 0.65, 0, 0.45) - PLAYOFF_SHARE) * Math.pow(0.5, r.j);
+          const phi = PLAYOFF_SHARE + (clamp(PLAYOFF_SHARE * ctx.po / 0.65, 0, 0.45) - PLAYOFF_SHARE) * Math.pow(0.5, r.j - from);
           if (Math.abs(phi - PLAYOFF_SHARE) > 1e-6) v *= H.playoffK(p, r.j, w, phi) / H.playoffK(p, r.j, w, PLAYOFF_SHARE);
         }
         pv += traded(sw * mul * v - H.salWeight(c, r.j) * (r.over ?? r.sal), p) * discAt(r.j);

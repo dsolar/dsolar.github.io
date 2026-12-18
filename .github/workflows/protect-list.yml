@@ -1,0 +1,46 @@
+# Rebuilds Protected List's values (31st-franchise/protect/data.json) from the NBA hub's surplus model every morning,
+# after the roster and contract pull, and whenever the builder or the hub's model changes.
+name: Protected List values
+
+on:
+  schedule:
+    - cron: "37 11 * * *"
+  push:
+    branches: [main]
+    paths:
+      - tools/protect_build.cjs
+      - nba/hub.js
+      - nba/lib/**
+      - .github/workflows/protect-list.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: protect-list
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Set the bot's git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Build the values
+        run: node tools/protect_build.cjs
+      - name: Commit
+        run: |
+          git add 31st-franchise/protect/data.json
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Update Protected List values"
+          for i in 1 2 3 4 5; do (git pull --rebase -X theirs -q || { git rebase --abort; false; }) && git push && break; [ $i = 5 ] && exit 1; sleep $((i * 8)); done

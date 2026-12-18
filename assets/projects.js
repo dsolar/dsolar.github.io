@@ -344,6 +344,18 @@ window.PROJECTS = [
     cover: { image: "assets/covers/31st-franchise-seattle.svg", bg: "#00653A", band: "#FFC200" }
   },
   {
+    title: "Protected List",
+    line: "Protect eight or pay the shield",
+    type: "Games",
+    released: "2026-12",
+    url: "31st-franchise/protect/",
+    question: "Which teams should pay three seconds to keep Seattle away from their roster?",
+    summary: "The other side of The 31st Franchise: set all 30 NBA teams' protected lists for the 2027 expansion draft, decide who pays the three-second shield, and get graded on every call by the NBA hub's surplus model.",
+    facts: [["30", "front offices to run"], ["8", "players protected per team"], ["3", "seconds to shield a roster"]],
+    stack: ["JavaScript", "GitHub Actions"],
+    cover: { bg: "#002244", band: "#FFC200" }
+  },
+  {
     title: "Banner 19",
     line: "Run the Celtics front office",
     type: "Simulations",
