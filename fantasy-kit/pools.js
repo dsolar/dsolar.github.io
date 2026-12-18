@@ -11,26 +11,27 @@
   const app = document.getElementById("app");
   const params = new URLSearchParams(location.search);
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const KIND = { nfl: "Survivor", nflpo: "Playoff bracket", cfpo: "Playoff bracket", nflff: "Playoff fantasy", bowls: "Bowl pick'em", survivor: "Survivor", five: "5 teams", squares: "Super Bowl squares", bracket: "Bracket", props: "Prop sheet", oscars: "Oscars ballot", mmff: "Tournament fantasy", calcutta: "Calcutta", bracketology: "Bracketology" };
-  const SPORT = { slam: "Tennis", nfl: "NFL", nflpo: "NFL", cfpo: "College football", nflff: "NFL", squares: "NFL", props: "NFL", bowls: "College football", survivor: "March Madness", five: "March Madness", bracket: "March Madness", oscars: "Oscars", mmff: "March Madness", calcutta: "March Madness", bracketology: "March Madness" };
-  const kindName = (k) => k === "cfpo" ? "College Football Playoff bracket" : k === "squares" ? "Super Bowl squares" : k === "props" ? "Super Bowl prop sheet" : k === "oscars" ? "Oscars ballot" : k === "mmff" ? "March Madness fantasy" : k === "calcutta" ? "March Madness Calcutta" : k === "bracketology" ? "Bracketology" : `${SPORT[k] || ""} ${(KIND[k] || "").toLowerCase()}`.trim();
+  const KIND = { nfl: "Survivor", nflpo: "Playoff bracket", cfpo: "Playoff bracket", nflff: "Playoff fantasy", bowls: "Bowl pick'em", survivor: "Survivor", five: "5 teams", squares: "Super Bowl squares", bracket: "Bracket", props: "Prop sheet", oscars: "Oscars ballot", mmff: "Tournament fantasy", calcutta: "Calcutta", bracketology: "Bracketology", seedline: "Opening Weekend" };
+  const SPORT = { slam: "Tennis", nfl: "NFL", nflpo: "NFL", cfpo: "College football", nflff: "NFL", squares: "NFL", props: "NFL", bowls: "College football", survivor: "March Madness", five: "March Madness", bracket: "March Madness", oscars: "Oscars", mmff: "March Madness", calcutta: "March Madness", bracketology: "March Madness", seedline: "March Madness" };
+  const kindName = (k) => k === "cfpo" ? "College Football Playoff bracket" : k === "squares" ? "Super Bowl squares" : k === "props" ? "Super Bowl prop sheet" : k === "oscars" ? "Oscars ballot" : k === "mmff" ? "March Madness fantasy" : k === "calcutta" ? "March Madness Calcutta" : k === "seedline" ? "Opening Weekend" : k === "bracketology" ? "Bracketology" : `${SPORT[k] || ""} ${(KIND[k] || "").toLowerCase()}`.trim();
   const ET = { timeZone: "America/New_York" };
   /* Each game has its own address, /pools/<slug>/ (pages written by tools/pools_pages.py, each a copy of this page with
      <html data-game="kind">): the game's front page, and its pools' links (/pools/bowls/?p=CODE). Old /fantasy/pools/
      links still work and move to the game's address once the pool loads. */
-  const SLUG = { bowls: "bowls", cfpo: "cfp-bracket", nflpo: "nfl-bracket", nflff: "nfl-playoff-fantasy", squares: "squares", props: "props", oscars: "oscars", bracket: "march-madness", survivor: "march-madness-survivor", five: "five-teams", nfl: "nfl-survivor", mmff: "march-madness-fantasy", calcutta: "calcutta", bracketology: "bracketology" };
+  const SLUG = { bowls: "bowls", cfpo: "cfp-bracket", nflpo: "nfl-bracket", nflff: "nfl-playoff-fantasy", squares: "squares", props: "props", oscars: "oscars", bracket: "march-madness", survivor: "march-madness-survivor", five: "five-teams", nfl: "nfl-survivor", mmff: "march-madness-fantasy", calcutta: "calcutta", bracketology: "bracketology", seedline: "seed-line-draft" };
   const GAME = SLUG[document.documentElement.dataset.game] ? document.documentElement.dataset.game : null;
   const gameUrl = (kind) => (SLUG[kind] ? `/pools/${SLUG[kind]}/` : "/pools/");
   // the games practice mode can play (fantasy-kit/practice.js)
   const PRACTICE = new Set(["bowls", "cfpo", "nflpo", "nfl", "bracket", "survivor", "five", "squares", "props", "oscars"]);
   const poolUrl = (id, kind, join) => `${gameUrl(kind)}?${join ? "join" : "p"}=${encodeURIComponent(id)}`;
   // the games with a look of their own (the Oscars black tie, the bowls' stadium and tickets)
-  const themeOf = (kind) => ({ oscars: " osc-night", bowls: " g-bowls", cfpo: " g-bowls g-cfpo", nflpo: " g-nflpo", squares: " g-squares", props: " g-props", mmff: " g-mmff", calcutta: " g-cal", bracket: " g-bracket", bracketology: " g-bracket g-bkt", nflff: " g-nflff", survivor: " g-surv", nfl: " g-surv", five: " g-five" })[kind] || "";
+  const themeOf = (kind) => ({ oscars: " osc-night", bowls: " g-bowls", cfpo: " g-bowls g-cfpo", nflpo: " g-nflpo", squares: " g-squares", props: " g-props", mmff: " g-mmff", calcutta: " g-cal", seedline: " g-sl", bracket: " g-bracket", bracketology: " g-bracket g-bkt", nflff: " g-nflff", survivor: " g-surv", nfl: " g-surv", five: " g-five" })[kind] || "";
   const dayName = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
   // ESPN parks a kickoff it hasn't timed yet at midnight Eastern: show the day and "time TBA" then
   const tbaTime = (t) => /^(00|24):00$/.test(new Date(t).toLocaleTimeString("en-GB", Object.assign({ hour: "2-digit", minute: "2-digit" }, ET)));
   const tipTime = (t) => tbaTime(t) ? new Date(t).toLocaleDateString("en-US", Object.assign({ weekday: "short" }, ET)) + ", time TBA" : new Date(t).toLocaleString("en-US", Object.assign({ weekday: "short", hour: "numeric", minute: "2-digit" }, ET)).replace(":00 ", " ");
-  const st = { user: C.user(), code: (params.get("p") || params.get("join") || "").toUpperCase(), make: params.get("make"), board: null, teams: {}, tab: params.get("tab") === "settings" ? "settings" : "picks", sel: null, mine: null, msg: "", busy: false, open: {} };
+  const st = { user: C.user(), code: (params.get("p") || params.get("join") || "").toUpperCase(), make: params.get("make"), board: null, teams: {}, tab: params.get("tab") === "settings" ? "settings" : "picks", sel: null, mine: null, msg: "", busy: false, open: {}, tv: params.get("tv") === "1" };
+  let SL = null;   // Opening Weekend (seedline.js), made at start-up once every helper here exists
 
   // ---------- theme (the masthead's Dark/Light button) ----------
   const dark = () => document.documentElement.dataset.theme === "dark";
@@ -104,8 +105,10 @@
       <text x="96" y="80" text-anchor="middle" font-size="46" font-weight="800" font-family="Barlow Condensed,Arial" fill="#0E241C">64</text></g>
     <g transform="rotate(28 180 96)" fill="currentColor" opacity=".75"><rect x="150" y="62" width="58" height="24" rx="5"/><rect x="174" y="86" width="10" height="70" rx="4"/></g>
     <rect x="150" y="160" width="70" height="10" rx="3" fill="currentColor" opacity=".45"/></svg>`;
-  const artOf = (k) => (k === "calcutta" ? PADDLE_ART : k === "oscars" ? OSC_ART : k === "bowls" ? BOWL_ART : k === "squares" ? GRID_ART : k === "props" ? SLIP_ART : k === "mmff" ? COURT_ART : k === "survivor" || k === "nfl" ? STRIKE_ART : k === "five" ? CHIP_ART : k === "nflff" ? CARDS_ART : k === "nfl" || k === "bowls" || k === "squares" ? GOAL_ART : BRACKET_ART);
-  const rulesHtml = (kind) => kind === "slam" ? `<ul class="pl-rules">
+  // Opening Weekend: a draft board, four columns of seed lines
+  const BOARD_ART = `<svg class="pl-art board-art" viewBox="0 0 240 180" aria-hidden="true"><rect x="30" y="16" width="180" height="150" rx="10" fill="currentColor" opacity=".12"/>${[0, 1, 2, 3].map((c) => [0, 1, 2, 3, 4, 5].map((r) => `<rect x="${44 + c * 40}" y="${30 + r * 22}" width="32" height="16" rx="3" fill="currentColor" opacity="${r < 4 || (r === 4 && c < 2) ? ".8" : ".22"}"/>`).join("")).join("")}<text x="22" y="42" font-size="13" font-weight="800" font-family="Barlow Condensed,Arial" fill="currentColor" opacity=".7">16</text><text x="22" y="152" font-size="13" font-weight="800" font-family="Barlow Condensed,Arial" fill="currentColor" opacity=".7">11</text></svg>`;
+  const artOf = (k) => (k === "seedline" ? BOARD_ART : k === "calcutta" ? PADDLE_ART : k === "oscars" ? OSC_ART : k === "bowls" ? BOWL_ART : k === "squares" ? GRID_ART : k === "props" ? SLIP_ART : k === "mmff" ? COURT_ART : k === "survivor" || k === "nfl" ? STRIKE_ART : k === "five" ? CHIP_ART : k === "nflff" ? CARDS_ART : k === "nfl" || k === "bowls" || k === "squares" ? GOAL_ART : BRACKET_ART);
+  const rulesHtml = (kind) => kind === "seedline" && SL ? SL.rules() : kind === "slam" ? `<ul class="pl-rules">
       <li>Friends <b>snake-draft players</b> from the men's and women's singles draws at a Grand Slam. Every entry gets the same number.</li>
       <li><b>Every match won counts</b>: a champion wins 7. The most combined main-draw wins takes it, and fewer losses breaks a tie.</li>
       <li>Draft <b>once the draw is out</b>, a few days before the main draw starts. No clock: whoever is up picks on their own time.</li></ul>`
@@ -238,6 +241,7 @@
     bracketology: ico('<path d="M4 4h16M4 9h16M4 14h10M4 19h7"/><path d="m15 17 2 2 4-5"/>'),
     oscars: ico('<circle cx="12" cy="4.5" r="2.2"/><path d="M10.4 7.2h3.2l-.6 3.2 1 1.1-.6 5.5h-2.8l-.6-5.5 1-1.1z"/><path d="M8.5 17h7v2.4h-7zM7 19.4h10V22H7z"/>'),
     calcutta: ico('<path d="m14.5 4.5 5 5M12 7l5 5M10.5 8.5l5 5-3 3-5-5z"/><path d="M9 12 3.5 17.5a1.4 1.4 0 0 0 2 2L11 14M13 20h8"/>'),
+    seedline: ico('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/>'),
     five: ico('<circle cx="6" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>'),
   };
   /* The season's dates, Eastern. Each game is "live" from open to end, and the list puts live games first, then the
@@ -264,6 +268,7 @@
     { sport: "March Madness", key: "mmff", name: "Tournament fantasy", tag: "A five-man lineup every round, and each player only once.", facts: ["5-man lineups", "Each player once", "6 rounds"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
     { sport: "March Madness", key: "survivor", name: "Survivor", tag: "One team a day. Lose and you're out.", facts: ["1 team a day", "Each team once", "No 1-2 seeds day 1"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
     { sport: "March Madness", key: "wins", name: "Team draft", tag: "Snake-draft the whole field. Every win scores, and points double each round: a champion is worth 63.", facts: ["Draft all 64", "1-2-4-8-16-32", "No clock"], href: "/pools/wins/?make=mm", cta: "Start a team draft", soon: "Make one now", open: CAL.selection, end: CAL.mmTitle },
+    { sport: "March Madness", key: "seedline", name: "Opening Weekend", tag: "For a group of four on a trip: draft one team from every seed line, then a player draft each morning and a bingo card for every day.", facts: ["Seed Line Draft", "Morning drafts", "Chaos Bingo"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
     { sport: "March Madness", key: "calcutta", name: "Calcutta", tag: "Auction off the field live. Every win pays its owner a share of the pot, more each round.", facts: ["Live auction", "Every team for sale", "Wins pay the pot"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
     { sport: "March Madness", key: "five", name: "5 teams", tag: "Five teams whose seeds add up to 25. Wins pay double each round.", facts: ["5 teams", "Seeds reach 25", "Wins double"], soon: "Practice now", open: CAL.selection, end: CAL.mmTitle },
   ];
@@ -538,6 +543,7 @@
     if (st.pushSt == null && C.push) { try { st.pushSt = await C.push.state(); } catch (e) { st.pushSt = "no"; } }
     if (st.board && st.board.pool && st.board.pool.kind === "nflff") await ffLoad(st.board);
     if (st.board && st.board.ok && st.board.pool.kind === "mmff") await mfLoad(st.board);
+    if (st.board && st.board.ok && st.board.pool.kind === "seedline" && SL) await SL.load(st.board);
     if (st.board && st.board.ok && st.board.pool.kind === "oscars") st.board.ballot = await loadBallot(st.board.pool.season, true);
     if (st.board && st.board.pool && (st.board.pool.kind === "bowls" || st.board.pool.kind === "cfpo") && !st.cfb) {
       try { st.cfb = await fetch("/cfb/data/extras.json", { cache: "no-cache" }).then((r) => r.json()); } catch (e) { st.cfb = {}; }
@@ -589,7 +595,7 @@
       `<div class="pl-share"><span class="pl-code" title="Pool code">${esc(p.id)}</span><button class="btn sm go" data-invite aria-expanded="${!!st.invite}">Invite people</button><a class="btn sm ghost" href="${gameUrl(p.kind)}" title="This game's page: how it works, and your other pools">${esc(kindName(p.kind))}</a></div>`, SPORT[p.kind], artOf(p.kind), " pl-in");   // pl-in: inside a pool the band is a slim header, so the picks start on the first screen
   }
   function projectedNote(b) {
-    if (!b.projected || b.pool.kind === "bracket" || b.pool.kind === "mmff" || b.pool.kind === "calcutta" || b.pool.kind === "bracketology") return ""; // these say it in their own words
+    if (!b.projected || b.pool.kind === "bracket" || b.pool.kind === "mmff" || b.pool.kind === "calcutta" || b.pool.kind === "seedline" || b.pool.kind === "bracketology") return ""; // these say it in their own words
     return `<div class="pl-note"><b>Practice bracket.</b> These are the college hub's projected first-round games on this season's real dates. The real field comes out Selection Sunday, March 14, and replaces them; practice picks are cleared then.</div>`;
   }
   // the pot (from the buy-in and the members), each payout, who's paid, and past champions, under the standings
@@ -616,7 +622,7 @@
     const members = `<section class="card pl-set"><div class="mod-h"><h2>Members</h2><span class="grow"></span><span class="ps">${b.members.length}</span></div>
       <ul class="pl-mem">${b.members.map((m) => `<li><b>${esc(m.name)}</b>${m.me ? ` <span class="ps">you</span>` : ""}${m.owner ? ` <span class="tag">Owner</span>` : ""}
         ${ex.buyin ? (owner ? `<label class="pl-paid"><input type="checkbox" data-paid="${esc(m.id)}"${m.paid ? " checked" : ""}> Paid</label>` : `<span class="tag${m.paid ? " win" : ""}">${m.paid ? "Paid" : "Owes"}</span>`) : ""}
-        ${owner && !m.me && p.kind !== "squares" && p.kind !== "calcutta" ? `<button type="button" class="btn sm" data-as="${esc(m.id)}" title="Make or fix ${esc(m.name)}'s picks">Picks</button>` : ""}
+        ${owner && !m.me && p.kind !== "squares" && p.kind !== "calcutta" && p.kind !== "seedline" ? `<button type="button" class="btn sm" data-as="${esc(m.id)}" title="Make or fix ${esc(m.name)}'s picks">Picks</button>` : ""}
         ${owner && !m.me ? `<button type="button" class="btn sm ghost${st.rm === m.id ? " danger" : ""}" data-rm="${esc(m.id)}">${st.rm === m.id ? "Tap again to remove" : "Remove"}</button>` : ""}</li>`).join("")}</ul></section>`;
     const log = (b.log || []).length ? `<section class="card pl-set"><div class="mod-h"><h2>Owner activity</h2><span class="grow"></span><span class="ps">Everyone sees this</span></div>
       <ul class="pl-mem">${b.log.map((l) => `<li><span><b>${esc(l.who)}</b> ${esc(l.what)} <b>${esc(l.whom)}</b></span><span class="ps" style="margin-left:auto">${esc(tipTime(l.at))}</span></li>`).join("")}</ul></section>` : "";
@@ -629,6 +635,7 @@
       ${sq}
       <form id="pl-notef" class="pl-setf"><label>Message to the pool <small class="ps">pinned at the top for everyone</small><textarea name="note" maxlength="500" rows="3" placeholder="Buy-in is due by kickoff. Venmo me.">${esc(ex.note || "")}</textarea></label><button class="btn sm">${ex.note ? "Update message" : "Pin message"}</button></form>
       ${p.kind === "calcutta" ? calSettings(b) : ""}
+      ${p.kind === "seedline" && SL ? SL.settings(b) : ""}
       ${p.kind === "squares" || p.kind === "calcutta" ? "" : `<form id="pl-money" class="pl-setf"><h3>Buy-in and payouts</h3><label>Buy-in per entry <small class="ps">optional, tracked only</small><input name="buyin" type="number" min="0" step="1" value="${ex.buyin || ""}" placeholder="$"></label>
         <fieldset class="pl-payf"><legend>Payout shares (%)</legend>${[0, 1, 2].map((i) => `<label>${P.ord(i + 1)}<input name="pay${i}" type="number" min="0" max="100" value="${(ex.payouts || [70, 30, 0])[i] || 0}"></label>`).join("")}</fieldset>
         <button class="btn sm">Save buy-in</button></form>`}
@@ -658,6 +665,7 @@
     if (b.pool.kind === "nflpo" || b.pool.kind === "cfpo") return !b.lock || Date.now() < Date.parse(b.lock);
     if (b.pool.kind === "squares") return !P.squares(b).locked;
     if (b.pool.kind === "calcutta") return false;   // nothing to pick on a deadline: the auction is live
+    if (b.pool.kind === "seedline") return false;   // the drafts are live, in the room
     if (b.pool.kind === "bracketology") return !b.bktLock || Date.now() < Date.parse(b.bktLock);
     return true;
   }
@@ -674,14 +682,22 @@
         <div class="card"><div class="bd">${rulesHtml(b.pool.kind)}</div></div></div>`;
       return;
     }
+    if (st.tv && b && b.ok && b.pool.kind === "seedline" && SL) {
+      document.body.classList.add("sl-tv-on");
+      app.innerHTML = `<div id="sl-tv" class="g-sl">${SL.tv(b)}</div>`;
+      SL.wire();
+      return;
+    }
     if (!b || b.error) { app.innerHTML = `<div class="wrap page pl">${band("Pools", "")}<div class="card"><div class="bd"><p style="margin:0"><b>${esc((b && b.error) || "Couldn't load this pool.")}</b></p><p class="ps"><a href="/pools/">Back to your pools</a></p></div></div></div>`; return; }
     const tabs = b.pool.kind === "squares" ? [["picks", "Board"], ["standings", "Winners"], ["settings", "Settings"]]
       : b.pool.kind === "calcutta" ? [["picks", "Auction"], ["games", "Scores"], ["standings", "Standings"], ["settings", "Settings"]]
+      : b.pool.kind === "seedline" && SL ? SL.tabs()
       : b.pool.kind === "bracketology" ? [["picks", "Ballot"], ["standings", "Standings"], ["settings", "Settings"]]
       : [["picks", "Picks"], ["games", b.pool.kind === "nflff" || b.pool.kind === "mmff" ? "Lineups" : b.pool.kind === "props" ? "Answers" : b.pool.kind === "oscars" ? "Winners" : "Scores"], ["standings", "Standings"], ["settings", "Settings"]];
     if (st.tab === "rules") st.tab = "settings";
     if (st.as) { const i = tabs.findIndex((t) => t[0] === "settings"); if (i >= 0) tabs.splice(i, 1); if (st.tab === "settings") st.tab = "picks"; }
     const body = st.tab === "settings" ? settingsTab(b)
+      : b.pool.kind === "seedline" && SL ? SL.body(b)
       : st.tab === "games" && b.pool.kind !== "squares" ? scoreboard(b)
       : b.pool.kind === "nfl" ? (st.tab === "picks" ? nflPicks(b) : nflTable(b))
       : b.pool.kind === "bowls" ? (st.tab === "picks" ? bowlPicks(b) : bowlTable(b))
@@ -706,6 +722,7 @@
       <p class="pl-msg" role="status">${esc(st.msg)}</p>${body}${st.tab === "standings" ? potAndChamps(b) : ""}</div>`;
     if (app.querySelector(".osc-jump")) pinBar();
     calWire();
+    if (SL) { if (b.pool.kind === "seedline") SL.wire(); else SL.unwire(); }
     // 6: a day strip that runs past the screen opens on the day it's showing
     app.querySelectorAll(".pl-gsel").forEach((strip) => { const on = strip.querySelector('[aria-selected="true"]'); if (on && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = Math.max(0, on.offsetLeft - strip.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2); });
   }
@@ -2777,6 +2794,7 @@
   const oscOn = (b, now) => { if (b.pool.kind !== "oscars" || !b.ballot) return false; const lk = oscLock(b); if (!lk || now < Date.parse(lk) || now > Date.parse(lk) + 6 * 36e5) return false; return !P.oscars(b, now).done; };
   const busy = () => { const a = document.activeElement; return !!(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); };
   document.addEventListener("visibilitychange", () => { if (!document.hidden && live() && !busy() && Date.now() - (st.loadedAt || 0) > 60e3) render(); });
+  if (window.FK.seedline) SL = window.FK.seedline({ C, P, st, app, esc, logo, name, team, seedTag, who, nameOf, meId, tipTime, dayName, ET, CAL, shortDate, draw, reload: load });
   (async function start() {
     const back = C.fromLink();
     if (back && back.user) st.user = back.user;
