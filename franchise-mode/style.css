@@ -113,3 +113,8 @@ table.dy-tight td:first-child{max-width:52vw}
 .dy-find{flex-wrap:wrap;margin:6px 0 4px}
 .dy-find .btn.on{border-color:var(--red,#C60C30);box-shadow:0 0 0 1px var(--red,#C60C30)}
 tr.dy-row{cursor:pointer}
+.dy-dev ul{list-style:none;margin:4px 0 6px;padding:0}
+.dy-dev li{padding:3px 0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.dy-chg{font:700 12px/1 var(--mono,ui-monospace,monospace);padding:2px 5px;border-radius:4px}
+.dy-chg.up{color:#15803d;background:color-mix(in srgb,#16a34a 16%,transparent)}
+.dy-chg.down{color:#C60C30;background:color-mix(in srgb,#C60C30 13%,transparent)}

@@ -171,7 +171,7 @@ function render() {
 
 /* ---------- desk ---------- */
 /* ---------- the decision feed: everything due now, with its buttons, on the Desk ---------- */
-const pn = k => { const [y, r, o] = k.split('-'); return `${y} ${r === '1' ? '1st' : '2nd'}${o === state.user ? '' : ' (' + nick(o) + ')'}`; };
+const pn = k => { if (k.startsWith('cur:')) return `No. ${k.slice(4)}`; const [y, r, o] = k.split('-'); return `${y} ${r === '1' ? '1st' : '2nd'}${o === state.user ? '' : ' (' + nick(o) + ')'}`; };
 function quickYears(s, p) { const c = s.user; return p.rfa && p.rights && p.rights !== c ? Math.max(2, defYrs(p)) : defYrs(p); }
 function feedHTML(s) {
   const c = s.user; let h = '';
@@ -246,6 +246,14 @@ function ownerHTML(s) {
   const proj = E.projWins(s, s.user);
   return `<p class="note dy-owner">Projected <b>${proj} wins</b> as the roster stands · the owner will expect about ${Math.max(12, proj - 2)} · job security <b>${t}</b> (${mood})</p>`;
 }
+// Summer development: who got better and worse since last season, yours first
+function devHTML(s) {
+  const d = s.dev; if (!d || d.year !== s.year || s.phase !== 'offseason') return '';
+  const ch = x => { const v = x.after - x.before; return `<span class="dy-chg ${v > 0 ? 'up' : 'down'}">${v > 0 ? '+' : ''}${v}</span>`; };
+  const line = x => `<li><b>${esc(x.name)}</b> <span class="note">${x.before} → ${x.after}, age ${x.age}${x.team && x.team !== s.user ? ', ' + esc(nick(x.team)) : ''}</span> ${ch(x)}</li>`;
+  const mine = d.mine.slice(0, 4).concat(d.mine.length > 4 ? d.mine.slice(-2).filter(x => x.after < x.before) : []);
+  return `<div class="dy-decide dy-dev"><p class="kicker">Summer development</p>${mine.length ? `<ul>${mine.map(line).join('')}</ul>` : '<p class="note">No change on your roster.</p>'}${d.risers.length ? `<p class="note">Around the league, up: ${d.risers.slice(0, 3).map(x => `${esc(x.name)} ${ch(x)}`).join(', ')}${d.fallers.length ? `. Down: ${d.fallers.slice(0, 2).map(x => `${esc(x.name)} ${ch(x)}`).join(', ')}` : ''}.</p>` : ''}</div>`;
+}
 function renderDesk() {
   const s = state, c = s.user, r = E.roster(s, c).sort((a, b) => E.impact(b) - E.impact(a));
   let html = '';
@@ -256,7 +264,7 @@ function renderDesk() {
     const still = gone.filter(p => !p.team && p.rights === c), back = gone.filter(p => p.team === c);
     html += `<div class="callout"><b>Since last season.</b> ${rec ? `You went ${rec.w}-${rec.l} and ${esc(playoffLine(last.playoffs, c))}. ` : ''}${gone.length ? `${gone.length} contract${gone.length === 1 ? '' : 's'} ran out${back.length ? `; ${back.length} re-signed` : ''}${tw ? `, plus ${tw} two-way deal${tw === 1 ? '' : 's'}` : ''}. ` : 'No contracts ran out. '}${still.length ? `You still hold the rights to ${still.slice(0, 4).map(p => esc(p.name)).join(', ')}${still.length > 4 ? ` and ${still.length - 4} more` : ''}: re-sign them before other teams can, or let them go to clear their cap holds.` : ''}</div>`;
   }
-  html += ownerHTML(s) + feedHTML(s) + expiringHTML(s);
+  html += ownerHTML(s) + feedHTML(s) + devHTML(s) + expiringHTML(s);
   if (s.phase === 'results') html += renderPlayoffs(s.history.at(-1));
   if (s.phase === 'deadline') { const st = standingsNow(s); html += `<h3 class="dy-h">Standings at the deadline</h3>` + table(['#', 'Team', 'W-L'], st.map(([k, r], i) => `<tr class="${k === c ? 'dy-you' : ''}${i === 15 ? ' dy-cut' : ''}"><td>${i + 1}</td><td>${esc(teamName(k))}</td><td>${r.w}-${r.l}</td></tr>`), 'dy-left'); }
   html += `<h3 class="dy-h">Your rotation</h3>` + table(['Player', 'Rating', 'Contract'], r.slice(0, 10).map(p => `<tr><td>${pl(p)}<span class="note dy-sub">${esc(p.pos)} · age ${p.age}</span></td><td>${chip(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}<span class="note dy-sub">${yrsLeft(p)}</span></td></tr>`), 'dy-tight');
@@ -323,7 +331,7 @@ function renderDraft() {
   html += `<div class="dy-clock${mine ? ' you' : ''}">${on ? `<div><p class="kicker">${mine ? 'You\'re on the clock' : 'On the clock'}</p><h2 class="dy-h2">No. ${x.slot} · ${esc(teamName(x.owner))}</h2>${x.orig !== x.owner ? `<p class="note">From the ${esc(nick(x.orig))}</p>` : ''}</div><div class="dy-go">${mine ? `<button class="btn" type="button" id="d-auto">Auto-pick for me</button>` : `<button class="btn red" type="button" id="d-sim">${d.order.slice(d.made.length).some(o => o.owner === c) ? 'Sim to my pick' : 'Sim the rest'}</button>`}<button class="btn" type="button" id="d-all">Sim to the end${d.order.slice(d.made.length).some(o => o.owner === c) ? ' (auto-pick mine)' : ''}</button></div>` : `<div><p class="kicker">Done</p><h2 class="dy-h2">The ${d.year} draft is in the books</h2><p class="note">Your rookies are on the roster. Free agency is open.</p></div>`}</div>`;
   const yours = d.order.filter(o => o.owner === c);
   if (yours.length) html += `<p class="dy-yours">Your picks: ${yours.map(o => { const m = d.made.find(z => z.slot === o.slot); return `<span class="pill${m ? '' : ' dy-p1'}">No. ${o.slot}${o.orig !== c ? ' (' + esc(nick(o.orig)) + ')' : ''}${m ? ': ' + esc(m.name) : ''}</span>`; }).join(' ')}</p>`;
-  const pn = k => { const [y, r, o] = k.split('-'); return `${y} ${r === '1' ? '1st' : '2nd'}${o === c ? '' : ' (' + nick(o) + ')'}`; };
+  const pn = k => { if (k.startsWith('cur:')) return `No. ${k.slice(4)}`; const [y, r, o] = k.split('-'); return `${y} ${r === '1' ? '1st' : '2nd'}${o === c ? '' : ' (' + nick(o) + ')'}`; };
   if (on && !mine) {
     // the teams picking ahead of you will swap spots, for your pick plus future picks
     const ups = E.draftUpOffers(s);

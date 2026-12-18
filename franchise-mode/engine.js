@@ -311,12 +311,15 @@ function draftUpOffers(s){
  if(!draftOn(s))return [];
  const d=s.draft,x=onClock(s),mineAt=d.order.slice(d.made.length).find(o=>o.owner===s.user);if(!mineAt||x.owner===s.user)return [];
  const curve=(DD()&&DD().curve)||[],V=slot=>(curve[Math.min(59,slot-1)]??0)*.8;
- const ahead=d.order.slice(d.made.length).filter(o=>o.slot<mineAt.slot&&o.owner!==s.user&&o.round===mineAt.round&&o.slot>=mineAt.slot-10);
+ // (from a second-rounder you can move into the end of the first round)
+ const ahead=d.order.slice(d.made.length).filter(o=>o.slot<mineAt.slot&&o.owner!==s.user&&o.slot>=mineAt.slot-(mineAt.round===2?14:10));
+ // this draft's other picks you own count too, at their slot's value: two seconds can buy a better one
+ const cur=d.order.slice(d.made.length).filter(z=>z.owner===s.user&&z.slot!==mineAt.slot).map(z=>({key:`cur:${z.slot}`,v:V(z.slot)}));
  const out=[];
  for(const o of ahead.reverse()){
   const gap=V(o.slot)-V(mineAt.slot);if(gap<=.2)continue;
-  const fut=ownedPicks(s,s.user).filter(p=>p.year>s.year).map(p=>{const key=`${p.year}-${p.round}-${p.orig}`;return {key,v:pickValue(s,o.owner,key)};}).sort((a,b)=>a.v-b.v);
-  const add=cover(fut,gap*1.1,ks=>stepienOk(s,s.user,ks,[]));
+  const fut=ownedPicks(s,s.user).filter(p=>p.year>s.year).map(p=>{const key=`${p.year}-${p.round}-${p.orig}`;return {key,v:pickValue(s,o.owner,key)};}).concat(cur).sort((a,b)=>a.v-b.v);
+  const add=cover(fut,gap*1.1,ks=>stepienOk(s,s.user,ks.filter(k=>!k.startsWith('cur:')),[]));
   if(!add)continue;
   out.push({team:o.owner,slot:o.slot,give:mineAt.slot,picks:add.map(f=>f.key),now:o.slot===x.slot});
   if(out.length>=4)break;
@@ -326,11 +329,14 @@ function draftUpOffers(s){
 function tradeUp(s,slot){
  const o=draftUpOffers(s).find(z=>z.slot===slot);if(!o)return {ok:false,why:'That team won\'t move that pick now.'};
  const d=s.draft,theirs=d.order.find(z=>z.slot===o.slot),mine=d.order.find(z=>z.slot===o.give);
- if(o.picks.some(k=>!tradablePick(s,s.user,k)))return {ok:false,why:'One of those picks has moved.'};
+ const curOf=k=>d.order.find(z=>z.slot===+k.slice(4)&&!d.made.some(m=>m.slot===z.slot));
+ if(o.picks.some(k=>k.startsWith('cur:')?!curOf(k)||curOf(k).owner!==s.user:!tradablePick(s,s.user,k)))return {ok:false,why:'One of those picks has moved.'};
  theirs.owner=s.user;mine.owner=o.team;s.picks=s.picks||{};
+ for(const k of o.picks.filter(k=>k.startsWith('cur:'))){const z=curOf(k);z.owner=o.team;s.picks[`${d.year}-${z.round}-${z.orig}`]=o.team;}
  s.picks[`${d.year}-${theirs.round}-${theirs.orig}`]=s.user;s.picks[`${d.year}-${mine.round}-${mine.orig}`]=o.team;
- o.picks.forEach(k=>s.picks[k]=o.team);d.td=null;
- log(s,`Draft-day trade: you moved up to No. ${o.slot} from the ${s.teams[o.team].name}, sending No. ${o.give} and ${o.picks.map(k=>pickName(s,k)).join(' and ')}.`);
+ o.picks.filter(k=>!k.startsWith('cur:')).forEach(k=>s.picks[k]=o.team);d.td=null;
+ const nm=k=>k.startsWith('cur:')?`No. ${k.slice(4)}`:pickName(s,k);
+ log(s,`Draft-day trade: you moved up to No. ${o.slot} from the ${s.teams[o.team].name}, sending No. ${o.give} and ${o.picks.map(nm).join(' and ')}.`);
  return {ok:true,why:`You're up to No. ${o.slot}.`};
 }
 function random(s){let a=s.seed|0;a=a+0x6D2B79F5|0;s.seed=a;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
@@ -344,10 +350,16 @@ function rollover(s){
  for(const p of idle){p.idle=(p.idle||0)+1;p.market=Math.max(minimum(s,p),p.market*.8);p.rights=null;p.rfa=false;p.hold=0;p.qoMade=false;p.qoPending=false;}
  const retire=new Set(idle.filter(p=>p.age>=34||p.age>=32&&p.ovr<70||p.idle>=2).map(p=>p.id));
  if(retire.size){gone=retire.size;s.players=s.players.filter(p=>!retire.has(p.id));log(s,`${gone} free agent${gone===1?'':'s'} who went unsigned last season retired.`);}
+ // ratings before the summer, for the development report
+ const was=new Map(s.players.map(p=>[p.id,{r:display(p),team:p.team}]));
  for(const p of s.players){p.age++;p.newUntil=0;if(p.team){p.years--;p.tenure++;if(p.years<=0){p.rights=p.team;p.team=null;p.rfa=!!p.rfaEligible;p.hold=rnd(p.salary*(p.tenure>=3?1.5:1.2));p.lastSalary=p.salary;p.schedule=[];}else{p.salary=p.schedule.length?p.schedule.shift():p.salary;}}
   const before=p.ovr,mp=modelPlayer({...p,age:p.age-1,pot:(p.potential-70)/3.6,h:p.h??.85});const o0=mp.o,d0=mp.d;Model.develop(mp,()=>random(s));const g=GROWTH[(s.settings&&s.settings.growth)||'normal']||1;if(g!==1){mp.o=o0+(mp.o-o0)*g;mp.d=d0+(mp.d-d0)*g;}p.o=mp.o;p.d=mp.d;p.h=mp.h;p.ovr=Model.ovr(mp);p.yos=(p.yos??Math.max(0,p.age-21))+1;
   p.market=clamp(p.market*Math.exp((p.ovr-before)*.035),minimum(s,p),maximum(s,p));
  }
+ // Summer development: everyone who changed, yours and the league's biggest movers (kept small for the save)
+ const moves=s.players.map(p=>{const w=was.get(p.id);return w?{id:p.id,name:p.name,age:p.age,team:w.team,before:w.r,after:display(p)}:null;}).filter(x=>x&&x.after!==x.before);
+ const mine=moves.filter(x=>x.team===s.user),league=moves.filter(x=>x.team&&x.team!==s.user);
+ s.dev={year:s.year,mine:mine.sort((a,b)=>(b.after-b.before)-(a.after-a.before)),risers:league.filter(x=>x.after>x.before).sort((a,b)=>(b.after-b.before)-(a.after-a.before)).slice(0,6),fallers:league.filter(x=>x.after<x.before&&x.before>=78).sort((a,b)=>(a.after-a.before)-(b.after-b.before)).slice(0,4)};
  for(const t of Object.values(s.teams)){t.hardCap=null;t.mleUsed=0;t.mleKind=null;t.usedRoom=false;t.deadContracts=(t.deadContracts||[]).map(d=>({...d,years:d.years-1,salary:d.schedule?.[0]??d.salary,schedule:(d.schedule||[]).slice(1)})).filter(d=>d.years>0);t.dead=sum(t.deadContracts.map(d=>d.salary));}
  qualifyAll(s);decideOptions(s);
  aiResign(s);
@@ -721,6 +733,7 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  for(const o of s.offers)if(!num(o.salary)||!Number.isInteger(o.years)||!Number.isInteger(o.expires))throw Error('Invalid offer sheet.');
  if(s.log.some(x=>!obj(x)||!Number.isInteger(x.year)||!Number.isInteger(x.day)||typeof x.text!=='string'))throw Error('Invalid news log.');
  if(s.phase==='deadline'){const S=s.season,maps=S&&[S.missed,S.gp,S.inj];if(!obj(S)||!Array.isArray(S.games)||!Number.isInteger(S.i)||S.i<0||S.i>S.games.length||S.games.some(g=>!Array.isArray(g)||g.length!==2||!s.teams[g[0]]||!s.teams[g[1]])||!obj(S.records)||Object.entries(S.records).some(([c,r])=>!s.teams[c]||!obj(r)||!count(r.w)||!count(r.l))||maps.some(m=>!obj(m)))throw Error('Invalid season in progress.');}
+ if(s.dev!=null){const row=x=>obj(x)&&typeof x.id==='string'&&typeof x.name==='string'&&Number.isInteger(x.before)&&Number.isInteger(x.after)&&Number.isInteger(x.age)&&(x.team==null||s.teams[x.team]);if(!obj(s.dev)||!Number.isInteger(s.dev.year)||!['mine','risers','fallers'].every(k=>Array.isArray(s.dev[k])&&s.dev[k].every(row)))throw Error('Invalid development report.');}
  if(s.goal!=null&&(!obj(s.goal)||!Number.isInteger(s.goal.year)||!Number.isInteger(s.goal.target)||s.goal.result!=null&&(!obj(s.goal.result)||!['w','delta','before','after'].every(k=>Number.isFinite(s.goal.result[k])))))throw Error('Invalid owner goal.');
  if(s.trust!=null&&!Number.isFinite(s.trust))throw Error('Invalid job security.');
  if(s.settings!=null&&(!obj(s.settings)||s.settings.difficulty!=null&&!DIFF[s.settings.difficulty]||s.settings.growth!=null&&!GROWTH[s.settings.growth]))throw Error('Invalid settings.');
