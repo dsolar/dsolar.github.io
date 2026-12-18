@@ -32,7 +32,7 @@ test("signed out in late November: organized by sport, in-season sports first; U
     assert.deepEqual([...app.querySelectorAll(".pl-door")].map((d) => d.id), ["sp-nfl", "sp-nba", "sp-cfb", "sp-cbb", "sp-ten", "sp-osc"], "what's in season first, then by what opens soonest (Bracketology opens Dec 15)");
     const nfl = app.querySelector("#sp-nfl").textContent;
     // one plain status per card (Dec. 17 "cleaner cards"): live, or the date it opens; practice has its own link
-    assert.match(nfl, /Fill it now\s*Super Bowl squares/, "squares can be filled in now, so it says so, not Live now");
+    assert.match(nfl, /Super Bowl squares\s*Fill it now/, "squares can be filled in now, so it says so, not Live now (the status follows the name on its row)");
     assert.match(app.querySelector("#sp-cfb .pl-door-st").textContent, /Dec 6/);
     assert.ok(app.querySelector("#sp-nfl").classList.contains("wide"), "six NFL games run the full width");
     assert.deepEqual(errs, []);

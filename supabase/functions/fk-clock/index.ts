@@ -376,6 +376,7 @@ async function poolReminders(token: string) {
       const s = P.status(x.board, now, null);
       if (s.tone === "todo" && s.due && s.due > now + 10 * 60e3 && s.due - now <= REMIND_MS) due.push({ ...x, status: s, due: s.due });
     } catch (_) { /* a board the rules can't read gets no reminder */ }
+    try { const rs = bowlRoundSet(P, x, now); if (rs) due.push(rs); } catch (_) { /* nor a round alert */ }
   }
   if (!due.length) return { due: 0 };
   const c = await rpc("mm_remind_claim", { p_token: token, p_rows: due.map((x) => ({ pool: x.pool, user: x.user, due: x.due })) });
@@ -383,6 +384,7 @@ async function poolReminders(token: string) {
   let sent = 0, failed = 0, pushed = 0;
   for (const x of due) {
     if (!claimed.has(`${x.pool}|${x.user}|${Math.round(x.due)}`)) continue;
+    if (x.round) { const ok = await sendRoundSet(token, key, from, x); if (ok.sent) sent++; else failed++; pushed += ok.pushed; await new Promise((ok) => setTimeout(ok, 550)); continue; }
     const url = poolLink(x.pool, x.kind), when = etTime(x.due);
     const subject = `${x.pool_name}: ${POOL_WHAT[x.kind] || "a pick"} is due ${when}`;
     const lead = `You haven't made ${POOL_WHAT[x.kind] || "your pick"} in ${x.pool_name} yet. It's due ${when}.`;
@@ -413,6 +415,60 @@ async function poolReminders(token: string) {
     await new Promise((ok) => setTimeout(ok, 550)); // Resend allows two a second
   }
   return { due: due.length, sent, failed, pushed };
+}
+
+// Bowl pick'em: a playoff round is set. Once every game of a College Football Playoff round has both its teams (the
+// quarterfinals once the first round is played, then the semifinals, then the title game), a member who turned on
+// reminders and still has a game in that round to pick hears once, by email and as an alert, with the matchups. It
+// rides the reminders' claim (mm_reminded): its key is the round's first kickoff less the round number in
+// milliseconds, so it can't collide with the three-hours-before reminder for that same game. It goes out in the
+// daytime (8 AM to 10 PM Eastern) unless the round kicks off within 14 hours.
+const ROUND_NAME: Record<number, string> = { 2: "quarterfinals", 3: "semifinals", 4: "title game" };
+function bowlRoundSet(P: any, x: any, now: number) {
+  if (x.kind !== "bowls" || !x.board || !Array.isArray(x.board.games)) return null;
+  const games = P.bowlGames(x.board.games, now), uid = ((x.board.members || []).find((m: any) => m.me) || {}).id || x.user;
+  const mine = new Set((x.board.picks || []).filter((k: any) => k.user === uid && k.team).map((k: any) => k.slot));
+  const et = new Date(new Date(now).toLocaleString("en-US", { timeZone: "America/New_York" })).getHours();
+  for (const r of [2, 3, 4]) {
+    const rg = games.filter((g: any) => g.round === r);
+    if (!rg.length || rg.some((g: any) => !g.a || !g.b)) continue;
+    const first = Math.min(...rg.map((g: any) => Date.parse(g.kickoff)));
+    if (!(first > now + 30 * 60e3)) continue;
+    const open = rg.filter((g: any) => Date.parse(g.kickoff) > now && !mine.has("g" + g.id));
+    if (!open.length) continue;
+    if ((et < 8 || et >= 22) && first - now > 14 * 3600e3) continue;
+    return { ...x, round: r, games: rg, open: open.length, first, due: first - r };
+  }
+  return null;
+}
+async function sendRoundSet(token: string, key: string, from: string, x: any) {
+  const P = await loadPoolRules(), nm = (id: string, full: string) => String(full || id);
+  const round = ROUND_NAME[x.round] || "next round", title = x.round === 4 ? "The title game is set" : `The playoff ${round} are set`;
+  const url = poolLink(x.pool, x.kind), when = etTime(x.first);
+  const lines = x.games.map((g: any) => `${P.bowlTitle ? P.bowlTitle(g.label).replace(/^Playoff (quarterfinal|semifinal), /, "") : g.label}: ${nm(g.a, g.an)} vs. ${nm(g.b, g.bn)}, ${etTime(Date.parse(g.kickoff))}`);
+  const subject = `${x.pool_name}: ${title.charAt(0).toLowerCase() + title.slice(1)}`;
+  const lead = `${title}. You have ${x.open === 1 ? "1 game" : `${x.open} games`} to pick and number in ${x.pool_name}; the first kicks off ${when}.`;
+  const foot = "You get this because you turned on pick reminders for this pool. Turn them off on the pool page.";
+  const text = `Hi ${x.name || "there"},\n\n${lead}\n\n${lines.join("\n")}\n\nMake your picks: ${url}\n\n${foot}\n\nDraft Lab, davidsolar.dev`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${h(subject)}</title></head>
+<body style="margin:0;padding:0;background:#F1F3F6"><div style="display:none;max-height:0;overflow:hidden">${h(lead)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1F3F6"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:14px;overflow:hidden;border:1px solid #E1E5EB">
+  <tr><td style="background:#3A0C13;padding:20px 24px"><div style="font:700 12.5px ${FONT};color:rgba(255,255,255,.78)">${h(x.pool_name)} &middot; ${h(POOL_KIND[x.kind] || "Pool")}</div>
+    <div style="font:800 22px/1.25 ${FONT};color:#FFFFFF;margin-top:4px">${h(title)}</div></td></tr>
+  <tr><td style="padding:22px 24px 8px">
+    <p style="margin:0 0 14px;font:400 16px/1.5 ${FONT};color:#26303D">Hi ${h(x.name || "there")},</p>
+    <p style="margin:0 0 14px;font:400 16px/1.5 ${FONT};color:#26303D">${h(lead)}</p>
+    <ul style="margin:0 0 14px;padding-left:20px;font:400 15px/1.6 ${FONT};color:#26303D">${lines.map((l: string) => `<li>${h(l)}</li>`).join("")}</ul>
+    <p style="margin:18px 0 22px"><a href="${h(url)}" style="display:inline-block;background:#F6C445;color:#13233A;font:800 16px ${FONT};text-decoration:none;padding:12px 20px;border-radius:10px">Make your picks</a></p></td></tr>
+  <tr><td style="padding:14px 24px 20px;border-top:1px solid #E1E5EB;font:400 13px/1.5 ${FONT};color:#6B7684">${h(foot)}<br>Draft Lab, davidsolar.dev</td></tr>
+</table></td></tr></table></body></html>`;
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from, to: [x.email], subject, text, html }),
+  }).catch(() => null);
+  const pushed = await pushSubs(token, x.push, { title: x.pool_name || "Pools", body: `${title}. ${x.open === 1 ? "1 game" : `${x.open} games`} to pick; the first kicks off ${when}.`.slice(0, 220), url, tag: `${x.pool}:round${x.round}` }).catch(() => 0);
+  return { sent: !!(res && res.ok), pushed };
 }
 
 // A pool's group, game after game: when the owner starts another game for the same people (mm_pool_spawn), each of them

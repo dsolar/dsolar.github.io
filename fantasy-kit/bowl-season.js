@@ -19,7 +19,7 @@
   const clock = (at) => (/T05:00(:00)?(\.000)?Z$/.test(at) ? "Time TBA" : new Date(at).toLocaleTimeString("en-US", Object.assign({ hour: "numeric", minute: "2-digit" }, ET)) + " ET");
 
   // ---------- teams and lines ----------
-  let H = null, X = null, T = {};
+  let H = null, X = null, T = {}, BET = {};
   const team = (id) => T[id] || { id: id, short: "TBD", abbr: "TBD" };
   const tbd = (id) => !id || +id < 0 || !T[id];
   const rank = (t) => (t.polls && t.polls.cfp && t.polls.cfp.rank) || null;
@@ -87,28 +87,43 @@
     }
     return s;
   }
+  // a line's number for one side: "−3.5", "+3.5", "PK"
+  const sgn = (v) => (Math.abs(v) < 0.25 ? "PK" : (v > 0 ? "+" : "−") + half(v));
+  const chip = (l, v, t) => `<span class="bs-ln"${t ? ` title="${t}"` : ""}><i>${l}</i>${v}</span>`;
+  /* A game as a small scoreboard: the bowl's badge and name, each team on its own row with the book's spread, the
+     hub's chance and the score, then every number on the line (the book's spread and total, where it opened, the
+     hub's line, the share of bets and Kalshi's price) and your pick. */
   function gameRow(g, b) {
-    const h = team(g.home), a = team(g.away), l = hubLine(g), m = g.market, res = result(g, b);
-    const side = (t, home) => {
-      if (tbd(t.id)) return `<div class="bs-tm"><span class="bs-nm bs-tbd">${/Quarterfinal/i.test(g.note || "") ? "First-round winner" : /Semifinal/i.test(g.note || "") ? "Quarterfinal winner" : "To be set"}</span></div>`;
+    const h = team(g.home), a = team(g.away), l = hubLine(g), m = g.market, res = result(g, b), pre = g.state === "pre" && !(res && res.live);
+    const bx = (BET && BET[g.id]) || {}, an = bx.an, k = bx.k;
+    const bm = m && m.spread != null && isFinite(+m.spread) ? +m.spread : null;
+    const row = (t, home) => {
+      if (tbd(t.id)) return `<div class="bs-tm"><span class="bs-logo bs-lm"></span><span class="bs-nm bs-tbd">${/Quarterfinal/i.test(g.note || "") ? "First-round winner" : /Semifinal/i.test(g.note || "") ? "Quarterfinal winner" : "To be set"}</span><span></span><span></span><span></span></div>`;
       const won = res && res.final && res.w === String(t.id), lost = res && res.final && !won;
-      const sc = res && res.hs != null ? `<b class="bs-sc">${home ? res.hs : res.as}</b>` : "";
-      return `<div class="bs-tm${won ? " won" : lost ? " lost" : ""}">${logo(t)}<span class="bs-nm">${rank(t) ? `<small class="rk">${rank(t)}</small> ` : ""}${esc(t.short)}${rec(t) ? ` <small>${esc(rec(t))}</small>` : ""}</span>${sc}</div>`;
+      const bk = bm == null ? null : home ? -bm : bm, p = l ? (home ? l.prob : 1 - l.prob) : null;
+      const sc = res && res.hs != null ? (home ? res.hs : res.as) : null;
+      return `<div class="bs-tm${won ? " won" : lost ? " lost" : ""}">${logo(t)}<span class="bs-nm">${rank(t) ? `<small class="rk">${rank(t)}</small>` : ""}${esc(t.short)}${rec(t) ? ` <small>${esc(rec(t))}</small>` : ""}</span>
+        <span class="bs-sp${bk != null && bk < 0 ? " fav" : ""}">${bk == null ? "" : sgn(bk)}</span><span class="bs-pc">${p == null ? "" : `<i style="--p:${Math.round(p * 100)}%"></i>${pct(p)}`}</span><b class="bs-sc">${sc == null ? "" : sc}</b></div>`;
     };
-    const facts = [];
-    if (m && m.spread != null) facts.push(`<span><i>Book</i> ${favText(m.spread, g)}${m.total ? `, ${m.total}` : ""}</span>`);
-    if (l) {
-      const fav = l.prob >= 0.5 ? h : a;
-      facts.push(`<span><i>Hub</i> ${favText(l.spread, g)}, ${ab(fav)} ${pct(Math.max(l.prob, 1 - l.prob))}</span>`);
-      if (m && m.spread != null && g.state === "pre" && Math.abs(l.spread - m.spread) >= 4) facts.push(`<span class="bs-edge">The hub has ${ab(team(l.spread > m.spread ? g.home : g.away))} ${half(l.spread - m.spread)} points better than the book does</span>`);
+    const chips = [];
+    if (bm != null) {
+      chips.push(chip(esc(m.book || "Book"), `<b>${favText(bm, g)}</b>`, "The sportsbook line") + (m.total ? chip("O/U", `<b>${esc(m.total)}</b>`) : ""));
+      // where it opened: betting.json carries the home side's number, the other way round from the book's margin
+      if (an && an.op && isFinite(an.op[0]) && Math.abs(-an.op[0] - bm) >= 0.5) chips.push(chip("Opened", favText(-an.op[0], g)));
     }
-    const when = res && res.live ? `<b class="bs-live">Live</b>` : res && res.final ? "Final" : clock(g.at);
-    const prev = !tbd(g.home) && !tbd(g.away) ? `<a href="/cfb/#/matchup?a=${esc(g.away)}&b=${esc(g.home)}&site=${g.neutral ? "n" : "b"}">Preview</a>` : "";
-    return `<article class="bs-g${/Playoff/i.test(g.note || "") ? " cfp" : ""}">
-      <header><span class="bs-when">${when}${g.tv ? ` <span class="ps">${esc(g.tv)}</span>` : ""}</span><span class="bs-bowl">${esc(bowlName(g.note))}</span></header>
-      <div class="bs-tms">${side(a, false)}<span class="bs-at" aria-hidden="true">${g.neutral ? "vs" : "at"}</span>${side(h, true)}</div>
-      ${facts.length || prev ? `<p class="bs-facts">${facts.join("")}${prev}</p>` : ""}
-      <p class="bs-pick">${pickLine(g, b)}</p></article>`;
+    if (l) chips.push(chip("Hub", favText(l.spread, g), "The NCAAF hub's own line from its power ratings"));
+    if (an && an.sp && isFinite(an.sp[1]) && an.sp[1] > 0 && an.sp[1] < 100) { const hp = an.sp[1] >= 50; chips.push(chip("Bets", `${Math.round(hp ? an.sp[1] : 100 - an.sp[1])}% ${ab(hp ? h : a)}`, "Share of bets on the spread across the books Action Network tracks")); }
+    if (k && isFinite(k.h) && isFinite(k.a) && (k.v || 0) >= 500) { const hf = k.h >= k.a; chips.push(chip("Kalshi", `${ab(hf ? h : a)} ${Math.round(100 * (hf ? k.h : k.a))}¢`, "Kalshi's price on that team to win")); }
+    if (l && bm != null && pre && Math.abs(l.spread - bm) >= 4) chips.push(`<span class="bs-edge">Hub likes <b>${ab(team(l.spread > bm ? g.home : g.away))}</b> by ${half(l.spread - bm)} more than the book</span>`);
+    const when = res && res.live ? `<b class="bs-live">Live</b>` : res && res.final ? "Final" : esc(clock(g.at));
+    const meta = [when, g.tv ? esc(g.tv) : "", [g.venue, g.city].filter(Boolean).map(esc).join(", ")].filter(Boolean).join('<span aria-hidden="true"> · </span>');
+    const prev = !tbd(g.home) && !tbd(g.away) ? `<a class="bs-prev" href="/cfb/#/matchup?a=${esc(g.away)}&b=${esc(g.home)}&site=${g.neutral ? "n" : "b"}">Preview</a>` : "";
+    const pick = pickLine(g, b);
+    return `<article class="bs-g${/Playoff|National Championship/i.test(g.note || "") ? " cfp" : ""}">
+      <header>${P.bowlBadge(g.note, 44)}<div class="bs-ht"><b class="bs-bowl">${esc(P.bowlTitle(g.note))}</b><span class="bs-when">${meta}</span></div></header>
+      <div class="bs-tms"><div class="bs-th" aria-hidden="true"><span></span><span>${bm != null ? "Spread" : ""}</span><span>${l ? "Hub" : ""}</span><span></span></div>${row(a, false)}${row(h, true)}</div>
+      ${chips.length || prev ? `<p class="bs-facts">${chips.join("")}${prev}</p>` : ""}
+      ${pick ? `<p class="bs-pick">${pick}</p>` : ""}</article>`;
   }
 
   // ---------- the bracket ----------
@@ -220,6 +235,8 @@
     const tb = document.querySelector("button[data-theme]"); if (tb) tb.textContent = document.documentElement.dataset.theme === "dark" ? "Light" : "Dark";
     try {
       [H, X] = await Promise.all(["/cfb/data/hub.json", "/cfb/data/extras.json"].map((u) => fetch(u, { cache: "no-cache" }).then((r) => r.json())));
+      // the public side of each line (tools/betting_pull.py): where it opened, the share of bets, Kalshi's price
+      try { BET = ((await fetch("/cfb/data/betting.json", { cache: "no-cache" }).then((r) => r.json())) || {}).games || {}; } catch (e) { BET = {}; }
       (H.teams || []).forEach((t) => { T[t.id] = t; });
     } catch (e) { app.querySelector(".pl-sub").insertAdjacentHTML("afterend", `<p class="pl-note">The games didn't load. Try again in a minute.</p>`); return; }
     await loadPools();

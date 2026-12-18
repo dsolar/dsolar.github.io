@@ -109,8 +109,14 @@ test("a bowl card shows each team's rank, record and conference, and where, on w
     const t = w.document.getElementById("app").textContent;
     assert.match(t, /No\. 7, 10-2, SEC/); assert.match(t, /8-4, Big Ten/);
     const meta = [...w.document.querySelectorAll(".pl-bmeta")].map((x) => x.textContent).find((x) => /Orlando/.test(x)) || "";
-    assert.match(meta, /Camping World Stadium, Orlando, FL/); assert.match(meta, /ABC/); assert.match(meta, /Line A3 -6\.5, total 54\.5/);
-    assert.ok(w.document.querySelector('.pl-bmeta a[href="/cfb/#/matchup?a=A3&b=B3&site=n"]'), "a preview link to the hub's matchup page");
+    assert.match(meta, /Camping World Stadium, Orlando, FL/); assert.match(meta, /ABC/);
+    // the line in its strip: the book's spread (read off its words when that's all that came) and total, on each side's button too
+    const card = meta && [...w.document.querySelectorAll(".pl-bowl")].find((x) => /Orlando/.test(x.textContent));
+    const lines = card.querySelector(".bw-lines").textContent.replace(/\s+/g, " ");
+    assert.match(lines, /Book\s*A3 −6\.5/); assert.match(lines, /O\/U\s*54\.5/);
+    assert.equal(card.querySelector('[data-bteam="g3|A3"] .bw-sp').textContent, "−6.5"); assert.equal(card.querySelector('[data-bteam="g3|B3"] .bw-sp').textContent, "+6.5");
+    assert.ok(card.querySelector('.bw-lines a[href="/cfb/#/matchup?a=A3&b=B3&site=n"]'), "a preview link to the hub's matchup page");
+    assert.ok(card.querySelector(".bw-badge"), "the bowl's badge");
     assert.deepEqual(errs, []);
   } finally { w.close(); }
 });

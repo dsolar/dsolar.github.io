@@ -342,6 +342,45 @@
      teams after selection day. A canceled game, a placeholder still blank two days after the matchups come out (ESPN
      replaced it with a new game), or any game that kicks off with no teams drops out, so it can't hold a confidence
      number or keep the pool from finishing. Playoff rounds 2 to 4 stay blank until their teams are known. */
+  /* A bowl's badge. No free feed carries the bowls' own logos (ESPN's game data has team logos but none for bowls),
+     so each bowl gets a drawn badge: its short name on a color of its own, the playoff games in gold, the title game
+     in black and gold. A real logo file can go in BOWL_LOGO, keyed by the badge's short name
+     ("Gasparilla": "/assets/bowls/gasparilla.png"), and it's drawn instead. bowlTitle: the name to show, the playoff
+     games saying which round first ("Playoff quarterfinal, Vrbo Fiesta Bowl"). */
+  var BOWL_LOGO = {};
+  var BOWL_TWO = ["Boca Raton", "Myrtle Beach", "Puerto Rico", "New Orleans", "Armed Forces", "New Mexico", "Music City", "Las Vegas", "First Responder", "San Juan", "Idaho Potato", "Duke's Mayo", "68 Ventures", "Pop-Tarts", "Salute to Veterans", "LA Bowl"];
+  var BOWL_C = ["#9E1B32", "#13294B", "#0B6E4F", "#C4561C", "#5B2A86", "#0E6C8A", "#7A1F2B", "#2F4F2F", "#8A5A00", "#1F3A93"];
+  var bowlClean = function (label) { return String(label || "").replace(/ Presented by .*$/i, "").replace(/ Game$/i, ""); };
+  function bowlShort(label) {
+    var n = bowlClean(label);
+    if (/National Championship/i.test(n)) return { key: "Title", cfp: 4 };
+    if (/Playoff First Round/i.test(n)) return { key: "First Round", cfp: 1 };
+    var inner = n.match(/(?:Quarterfinal|Semifinal) at the (.*)$/i), base = inner ? inner[1] : n, cfp = inner ? (/Semifinal/i.test(n) ? 3 : 2) : 0;
+    if (/Frisco Football Classic/i.test(base)) return { key: "Frisco Classic", cfp: cfp };
+    // whole words only: "Gasparilla Bowl" isn't the LA Bowl
+    var low = " " + base.toLowerCase() + " ", two = BOWL_TWO.filter(function (w) { return low.indexOf(" " + w.toLowerCase() + " ") >= 0; })[0];
+    if (two) return { key: two.replace(/ Bowl$/, ""), cfp: cfp };
+    var m = base.match(/([\wʻ'.&-]+)\s+(?:Bowl|Classic)\b/i) || base.match(/([\wʻ'.&-]+)\s*$/);
+    return { key: m && !/^(Bowl|Classic)$/i.test(m[1]) ? m[1] : base, cfp: cfp };
+  }
+  function bowlTitle(label) {
+    var n = bowlClean(label);
+    return /Playoff First Round/i.test(n) ? "Playoff first round" : /Quarterfinal at the /i.test(n) ? "Playoff quarterfinal, " + n.replace(/.*Quarterfinal at the /i, "")
+      : /Semifinal at the /i.test(n) ? "Playoff semifinal, " + n.replace(/.*Semifinal at the /i, "") : /National Championship/i.test(n) ? "National championship" : n;
+  }
+  function bowlBadge(label, px) {
+    px = px || 52;
+    var e = function (x) { return String(x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+    var k = bowlShort(label), h = Math.round(px * 0.9), src = BOWL_LOGO[k.key];
+    if (src) return '<span class="bw-badge img" style="width:' + px + "px;height:" + h + 'px"><img src="' + e(src) + '" alt="" loading="lazy"></span>';
+    var hsh = 0; for (var i = 0; i < k.key.length; i++) hsh = (hsh * 31 + k.key.charCodeAt(i)) >>> 0;
+    // small words drop off ("Salute to Veterans" reads SALUTE VETERANS), two lines at most, and the longest word sets
+    // the size so a name never breaks mid-word
+    var all = k.key.toUpperCase().split(/\s+/), words = all.length > 2 ? all.filter(function (w) { return !/^(TO|THE|OF|AND|&)$/.test(w); }).slice(0, 2) : all;
+    var long = Math.max.apply(null, words.map(function (w) { return w.length; }));
+    var fs = Math.min(16, Math.max(8, Math.floor(((px - 8) / (long * 0.6)) * 2) / 2));
+    return '<span class="bw-badge' + (k.cfp ? " cfp" : "") + (k.cfp === 4 ? " title" : "") + '" style="width:' + px + "px;height:" + h + "px;--bc:" + BOWL_C[hsh % BOWL_C.length] + '" aria-hidden="true"><i>' + (k.cfp ? "CFP" : "BOWL") + '</i><b style="font-size:' + fs + 'px">' + words.map(e).join("<br>") + "</b></span>";
+  }
   function bowlGames(games, now) {
     now = now == null ? Date.now() : ms(now);
     var setAt = ms(CAL.bowlsSet + "T12:00:00Z") + 2 * 864e5;
@@ -1382,7 +1421,7 @@
   function upNextAt(now) { return UP_NEXT.filter(function (x) { return now >= day0(x.from) && now < day0(x.until); }); }
 
   var api = { PTS: PTS, ROUNDS: ROUNDS, MIN_SEEDS: MIN_SEEDS, days: days, field: field, seedOf: seedOf, survivor: survivor, choices: choices, five: five, fiveCheck: fiveCheck, xPts: xPts, winProb: winProb, CAL_PAY: CAL_PAY, CAL_WINS: CAL_WINS, calPay: calPay, calPayTotal: calPayTotal, calLots: calLots, calValue: calValue, calcutta: calcutta, NFL_LAST: NFL_LAST, nflWeeks: nflWeeks, nfl: nfl, nflChoices: nflChoices, lineProb: lineProb, normCdf: normCdf,
-    bowls: bowls, bowlGames: bowlGames, bowlsCheck: bowlsCheck, autoRank: autoRank, NFL_PTS: NFL_PTS, bracket: bracket, bracketPicks: bracketPicks, nflpo: nflpo, CFP_PTS: CFP_PTS, cfpRound: cfpRound, cfpBracket: cfpBracket, cfpPicks: cfpPicks, cfpo: cfpo, FF_SLOTS: FF_SLOTS, ffSlots: ffSlots, nflff: nflff, reach: reach, status: status, ord: ord, squares: squares, SQ_PERIODS: SQ_PERIODS, survPlan: survPlan, bowlsOdds: bowlsOdds, survOdds: survOdds, atsOdds: atsOdds, assign: assign, recap: recap,
+    bowls: bowls, bowlGames: bowlGames, bowlShort: bowlShort, bowlTitle: bowlTitle, bowlBadge: bowlBadge, bowlsCheck: bowlsCheck, autoRank: autoRank, NFL_PTS: NFL_PTS, bracket: bracket, bracketPicks: bracketPicks, nflpo: nflpo, CFP_PTS: CFP_PTS, cfpRound: cfpRound, cfpBracket: cfpBracket, cfpPicks: cfpPicks, cfpo: cfpo, FF_SLOTS: FF_SLOTS, ffSlots: ffSlots, nflff: nflff, reach: reach, status: status, ord: ord, squares: squares, SQ_PERIODS: SQ_PERIODS, survPlan: survPlan, bowlsOdds: bowlsOdds, survOdds: survOdds, atsOdds: atsOdds, assign: assign, recap: recap,
     MM_PTS: MM_PTS, MM_FF: MM_FF, mmField: mmField, mmSlot: mmSlot, mmFeed: mmFeed, mmSlots: mmSlots, mmPick: mmPick, mmFill: mmFill, mmBracket: mmBracket,
     props: props, propsAnswer: propsAnswer, propsAuto: propsAuto, propsGame: propsGame, propsConf: propsConf,
     OSC_NOMS: OSC_NOMS, oscars: oscars, oscarsWin: oscarsWin,

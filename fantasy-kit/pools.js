@@ -453,8 +453,9 @@
       // opens, a practice run against bots is one tap away
       const more = (!gm.isLive && PRACTICE.has(gm.key) ? `<a class="pl-dg-lk" href="${gameUrl(gm.key)}?practice=1">Practice</a>` : "")
         + (SLUG[gm.key] && !gm.href ? `<a class="pl-dg-lk" href="${gameUrl(gm.key)}">Rules</a>` : "");
-      return `<li class="${gm.isLive ? "on" : ""}"><span class="pl-dg-ic">${ICON[gm.key]}</span><div class="pl-dg-t"><span class="pl-dg-st${gm.isLive ? " on" : ""}">${esc(stateOf(gm))}</span><div class="pl-dg-h"><b>${gm.href ? `<a href="${gm.href}">${esc(gm.name)}</a>` : SLUG[gm.key] ? `<a href="${gameUrl(gm.key)}">${esc(gm.name)}</a>` : esc(gm.name)}</b></div><p>${esc(gm.tag)}</p>
-        <div class="pl-dg-act">${act}${more ? `<span class="pl-dg-more">${more}</span>` : ""}</div></div></li>`;
+      // a row: the game's name and when it's on, what it is in a line, and its buttons on the right
+      return `<li class="${gm.isLive ? "on" : ""}"><span class="pl-dg-ic">${ICON[gm.key]}</span><div class="pl-dg-t"><div class="pl-dg-h"><b>${gm.href ? `<a href="${gm.href}">${esc(gm.name)}</a>` : SLUG[gm.key] ? `<a href="${gameUrl(gm.key)}">${esc(gm.name)}</a>` : esc(gm.name)}</b><span class="pl-dg-st${gm.isLive ? " on" : ""}">${esc(stateOf(gm))}</span></div><p>${esc(gm.tag)}</p></div>
+        <div class="pl-dg-act">${act}${more ? `<span class="pl-dg-more">${more}</span>` : ""}</div></li>`;
     };
     // on wide screens a sport with four or more games runs the full width with its games side by side, and so does a
     // panel left alone at the end of the grid
@@ -554,6 +555,8 @@
         st.cfbT = {}; (h.teams || []).forEach((t) => { st.cfbT[t.id] = t; });
         st.cfbG = {}; (h.games || []).forEach((g) => { st.cfbG[g.id] = g; });
       } catch (e) { st.cfbT = {}; st.cfbG = {}; }
+      // the public side of each line (tools/betting_pull.py): where it opened, the share of bets, and Kalshi's price
+      if (st.board.pool.kind === "bowls") { try { st.cfbBet = ((await fetch("/cfb/data/betting.json", { cache: "no-cache" }).then((r) => r.json())) || {}).games || {}; } catch (e) { st.cfbBet = {}; } }
     }
     if (st.board && st.board.ok && st.board.pool.kind === "cfpo") cfpField(st.board);
   }
@@ -883,22 +886,58 @@
     const r = cfbRank(id), rec = t.record && t.record.w != null ? `${t.record.w}-${t.record.l}` : "";
     return [r ? "No. " + r : "", rec, t.conference].filter(Boolean).join(", ");
   };
-  // where it's played, on what channel, and the line: the sportsbook's when there is one, else the hub's own
-  function bowlMeta(g) {
+  // ---------- a bowl's badge, name and lines ----------
+  // the bowl's badge and its name, as Bowl season draws them too (pools-core.js)
+  const bowlBadge = (label, px) => P.bowlBadge(label, px), bowlTitle = (label) => P.bowlTitle(label);
+  const sgn = (v) => (Math.abs(v) < 0.25 ? "PK" : (v > 0 ? "+" : "\u2212") + (Math.round(Math.abs(v) * 2) / 2));
+  const abbr = (id, full) => esc((st.cfbT && st.cfbT[id] && st.cfbT[id].abbr) || (st.teams[id] && st.teams[id].n) || full || id || "TBD");
+  /* Every number on a game's line, each side's own way: the sportsbook spread and total (hub.json's market; its
+     spread is the home team's margin), where it opened, the share of bets and Kalshi's price (betting.json, the home
+     side first), and the hub's own line from its power ratings. side[t] is what goes on that team's button. */
+  function bowlLines(g) {
+    const h = (st.cfbG || {})[g.id] || {}, m = h.market || null, x = (st.cfbBet || {})[g.id] || {}, an = x.an || null, k = x.k || null;
+    const out = { side: {}, chips: [], edge: "" };
+    if (!g.a || !g.b) return out;
+    const home = h.home && (h.home === g.a || h.home === g.b) ? h.home : g.b, away = home === g.a ? g.b : g.a;
+    // the book: its spread as the home side's margin, or read off the words ("LSU -7") when only those came through
+    let bm = m && m.spread != null && isFinite(+m.spread) ? +m.spread : null;
+    if (bm == null && m && m.details) {
+      const mm = String(m.details).match(/^(\S+)\s+(-?\d+(?:\.\d+)?)$/), ab = (id) => ((st.cfbT || {})[id] || {}).abbr || id;
+      if (mm) { const v = Math.abs(+mm[2]); bm = mm[1] === ab(home) || mm[1] === home ? v : mm[1] === ab(away) || mm[1] === away ? -v : null; }
+      if (/even|pk|pick/i.test(m.details)) bm = 0;
+    }
+    const line = (t, homeMargin) => (t === home ? -homeMargin : homeMargin);
+    const R = st.cfb && st.cfb.ratings, hub = R && R[g.a] && R[g.b] ? R[home].power - R[away].power : null;
+    [g.a, g.b].forEach((t) => { out.side[t] = { book: bm == null ? null : line(t, bm), hub: hub == null ? null : line(t, hub) }; });
+    const favOf = (hm) => (hm >= 0 ? home : away);
+    const lbl = (l, v) => `<span class="bw-ln"><i>${l}</i>${v}</span>`;
+    if (bm != null) {
+      const f = favOf(bm);
+      out.chips.push(lbl(esc(m.book || "Book"), Math.abs(bm) < 0.25 ? "<b>Pick'em</b>" : `<b>${abbr(f)} ${sgn(-Math.abs(bm))}</b>`) + (m.total ? lbl("O/U", `<b>${esc(m.total)}</b>`) : ""));
+      // where it opened (betting.json carries the home side's number, the other way round from the book's margin)
+      if (an && an.op && isFinite(an.op[0]) && Math.abs(-an.op[0] - bm) >= 0.5) { const o = -an.op[0]; out.chips.push(lbl("Opened", `${Math.abs(o) < 0.25 ? "Pick'em" : `${abbr(favOf(o))} ${sgn(-Math.abs(o))}`}`)); }
+    } else if (m && m.details) out.chips.push(lbl("Line", `<b>${esc(m.details)}</b>`) + (m.total ? lbl("O/U", `<b>${esc(m.total)}</b>`) : ""));
+    if (hub != null) {
+      const by = Math.round(Math.abs(hub) * 2) / 2;
+      out.chips.push(lbl("Hub", by < 0.5 ? "Pick'em" : `${abbr(favOf(hub))} ${sgn(-by)}`));
+      // where the hub and the book see it differently by 4 points or more (Bowl season flags the same)
+      if (bm != null && Math.abs(hub - bm) >= 4) { const t = hub > bm ? home : away; out.edge = `<span class="bw-edge" title="The college football hub's power ratings against the sportsbook line">Hub likes <b>${abbr(t)}</b> by ${Math.round(Math.abs(hub - bm) * 2) / 2} more than the book</span>`; }
+    }
+    if (an && an.sp && isFinite(an.sp[1]) && an.sp[1] > 0 && an.sp[1] < 100) { const hp = an.sp[1] >= 50; out.chips.push(lbl("Bets", `${Math.round(hp ? an.sp[1] : 100 - an.sp[1])}% ${abbr(hp ? home : away)}`)); }
+    if (k && isFinite(k.h) && isFinite(k.a) && (k.v || 0) >= 500) { const hf = k.h >= k.a; out.chips.push(lbl("Kalshi", `${abbr(hf ? home : away)} ${Math.round(100 * (hf ? k.h : k.a))}\u00a2`)); }
+    return out;
+  }
+  // where it's played and on what channel, and the link to the hub's matchup page
+  function bowlWhere(g) {
     const h = (st.cfbG || {})[g.id] || {}, bits = [];
     const where = [h.venue, h.city].filter(Boolean).join(", ");
-    if (where) bits.push(esc(where)); if (h.tv) bits.push(esc(h.tv));
-    if (g.a && g.b) {
-      const m = h.market, R = st.cfb && st.cfb.ratings;
-      if (m && m.details) bits.push(`Line ${esc(m.details)}${m.total ? `, total ${esc(m.total)}` : ""}`);
-      else if (R && R[g.a] && R[g.b]) {
-        const d = R[g.a].power - R[g.b].power, by = Math.round(Math.abs(d) * 2) / 2, fav = d > 0 ? g.a : g.b;
-        bits.push(by < 0.5 ? "Hub line: pick'em" : `Hub line: ${cfbName(fav, fav === g.a ? g.an : g.bn)} by ${by}`);
-      }
-      const T = st.cfbT || {};
-      if ((R && R[g.a] && R[g.b]) || (T[g.a] && T[g.b])) bits.push(`<a href="/cfb/#/matchup?a=${encodeURIComponent(h.away || g.a)}&b=${encodeURIComponent(h.home || g.b)}&site=n" target="_blank" rel="noopener">Preview</a>`);
-    }
-    return bits.length ? `<p class="pl-bmeta">${bits.join('<span aria-hidden="true"> / </span>')}</p>` : "";
+    if (h.tv) bits.push(esc(h.tv)); if (where) bits.push(esc(where));
+    return bits;
+  }
+  function bowlPreview(g) {
+    const h = (st.cfbG || {})[g.id] || {}, R = st.cfb && st.cfb.ratings, T = st.cfbT || {};
+    if (!g.a || !g.b || !((R && R[g.a] && R[g.b]) || (T[g.a] && T[g.b]))) return "";
+    return `<a class="bw-prev" href="/cfb/#/matchup?a=${encodeURIComponent(h.away || g.a)}&b=${encodeURIComponent(h.home || g.b)}&site=n" target="_blank" rel="noopener">Preview</a>`;
   }
   const cfbProb = (g, t) => {
     const R = st.cfb && st.cfb.ratings, sd = (st.cfb && Number(st.cfb.sd)) || 14;
@@ -1024,21 +1063,35 @@
       <div class="bw-bar-top"><div class="pl-bstat"><span><b>${picked}</b> of ${n - later - missed} picked${later ? `<small class="ps"> + ${later} to come</small>` : ""}</span><span><b>${numbered}</b> of ${n - missed} numbered</span>${place}</div>
       ${toPickAny ? `<div class="seg bw-mode" role="tablist" aria-label="How to pick"><button type="button" role="tab" data-bwmode="step" aria-selected="${mode === "step"}">One at a time</button><button type="button" role="tab" data-bwmode="list" aria-selected="${mode === "list"}">Full list</button></div>` : ""}</div>
       ${toPick && !picked ? `<p class="pl-bhint">Tap the team you think wins. Each pick gets a number right away, the biggest going to your surest picks; change any number with its menu.</p>` : ""}
-      ${later ? `<p class="pl-bhint">${later} playoff ${later === 1 ? "game fills" : "games fill"} in as teams advance, and the biggest numbers are held for ${later === 1 ? "it" : "them"}. Come back to pick ${later === 1 ? "it" : "them"} then; ${st.remind ? "you'll get an email about 3 hours before each one is due" : `<a href="#" data-bremind>email me before they're due</a>`}.</p>` : ""}
+      ${later ? `<p class="pl-bhint">${later} playoff ${later === 1 ? "game fills" : "games fill"} in as teams advance, and the biggest numbers are held for ${later === 1 ? "it" : "them"}. Come back to pick ${later === 1 ? "it" : "them"} then; ${st.remind ? "you'll get an email and an alert when each round is set, and again about 3 hours before a game you haven't picked" : `<a href="#" data-bremind>tell me when each round is set</a>`}.</p>` : ""}
       ${anyOpen ? `<label class="pl-tb">Title game total points<input type="number" inputmode="numeric" min="0" max="200" data-btb value="${esc(st.btb || "")}" placeholder="e.g. 48"${tbLocked ? " disabled" : ""}></label>
       <div class="pl-save">${toPick ? `<button type="button" class="btn sm" data-bfav title="Pick the team the college hub favors in every game you haven't picked">Pick the favorites</button>` : ""}<button type="button" class="btn sm" data-bauto title="Give the biggest numbers to your surest picks">Number by confidence</button><span class="ps pl-savest" data-savestate="${esc(st.saveState || "")}" role="status">${bowlSave.html()}</span></div>` : `<p class="pl-bhint">Every game has kicked off, so picks are locked.${st.btb ? ` Your title game guess: <b>${esc(st.btb)}</b> points.` : ""}</p>`}</div></div>`;
     const card = (g, lastDay) => {
       const k = st.bd[g.id] || {}, locked = !isOpen(g), d = dayOf(g.kickoff);
       const head = d !== lastDay.v ? `<h3 class="pl-bday">${esc(d)}</h3>` : ""; lastDay.v = d;
+      const L = bowlLines(g);
       const side = (t, full) => {
         const p = cfbProb(g, t), on = k.team && k.team === t, won = g.final && g.w === t, lost = g.final && g.w && g.w !== t;
-        return `<button type="button" class="pl-bt${on ? " on" : ""}${won ? " won" : ""}${lost ? " lost" : ""}" data-bteam="${esc(g.id)}|${esc(t || "")}"${!t || locked ? " disabled" : ""}>
-          ${cfbLogo(t, 24)}<span class="pl-tn"><b>${cfbName(t, full)}</b>${t && cfbTag(t) ? `<small>${esc(cfbTag(t))}</small>` : ""}</span>${g.final || locked ? `<em class="pl-bpct num">${(t === g.a ? g.ap : g.bp) || 0}</em>` : p != null ? `<em class="pl-bpct num" title="Chance to win, from the college football hub">${Math.round(p * 100)}%</em>` : ""}</button>`;
+        const r = t ? cfbRank(t) : null, T = t && (st.cfbT || {})[t], rec = T && T.record && T.record.w != null ? `${T.record.w}-${T.record.l}` : "";
+        const sub = [rec, T && T.conference].filter(Boolean).join(", ");
+        // the book's spread on this side, or the hub's own where the book has none (marked as the hub's)
+        const ln = L.side[t] || {}, hubOnly = ln.book == null && ln.hub != null, lv = ln.book != null ? ln.book : hubOnly ? Math.round(ln.hub * 2) / 2 : null;
+        // right of the name: the score once it's under way; before that the book's spread on this side and the hub's
+        // chance as a bar
+        const right = g.final || locked ? `<em class="bw-sc num">${(t === g.a ? g.ap : g.bp) || 0}</em>`
+          : t ? `<span class="bw-num">${lv != null ? `<b class="bw-sp${lv < 0 ? " fav" : ""}${hubOnly ? " hub" : ""}" title="${hubOnly ? "The college football hub's line" : "The sportsbook spread"} on ${cfbName(t, full)}">${sgn(lv)}</b>` : ""}${p != null ? `<small class="pl-bpct num" title="Chance to win, from the college football hub">${Math.round(p * 100)}%</small>` : ""}</span>` : "";
+        const tag = [r ? "No. " + r : "", sub].filter(Boolean).join(", ");
+        return `<button type="button" class="pl-bt${on ? " on" : ""}${won ? " won" : ""}${lost ? " lost" : ""}" data-bteam="${esc(g.id)}|${esc(t || "")}"${!t || locked ? " disabled" : ""}${p != null ? ` style="--p:${Math.round(p * 100)}%"` : ""}>
+          ${cfbLogo(t, 30)}<span class="pl-tn"><b>${r ? `<i class="bw-rk">${r}</i>` : ""}${cfbName(t, full)}</b>${t && tag ? `<small>${esc(tag)}</small>` : !t ? `<small>${g.round === 2 ? "First-round winner" : g.round === 3 ? "Quarterfinal winner" : g.round === 4 ? "Semifinal winner" : "To be set"}</small>` : ""}</span>${right}${p != null && !locked && !g.final ? `<i class="bw-bar" aria-hidden="true"></i>` : ""}</button>`;
       };
       const res = g.final && k.team ? (g.w === k.team ? `<span class="pl-pick win">+${k.pts || 0}</span>` : `<span class="pl-pick loss">0</span>`) : "";
       const sel = locked ? `<span class="pl-bpts">${k.pts ? `<b>${k.pts}</b>` : "&ndash;"}</span>` : `<select class="pl-bsel" data-bpts="${esc(g.id)}" aria-label="Confidence for the ${esc(g.label)}"><option value="">&ndash;</option>${Array.from({ length: n }, (_, i) => n - i).map((v) => `<option value="${v}"${k.pts === v ? " selected" : ""}>${v}${used[v] && k.pts !== v ? " (used)" : ""}</option>`).join("")}</select>`;
-      return `${head}<div class="pl-bowl${locked ? " locked" : ""}${g.round ? " cfp" : ""}"><div class="pl-bowl-h"><b>${esc(g.label.replace(/ Presented by .*| Game$/, ""))}</b><span>${locked ? (g.final ? "Final" : "Playing") : esc(tipTime(g.kickoff).replace(/^\w+, (?=time)/, ""))}</span>${res}</div>${locked ? "" : bowlMeta(g)}
-        <div class="pl-bowl-b"><div class="pl-bts">${side(g.a, g.an)}${side(g.b, g.bn)}</div><label class="pl-conf"><span>Points</span>${sel}</label></div></div>`;
+      const when = locked ? (g.final ? "Final" : `<b class="bw-live">Playing</b>`) : esc(tipTime(g.kickoff).replace(/^\w+, (?=time)/, ""));
+      const meta = [when].concat(bowlWhere(g)).join('<span aria-hidden="true"> &middot; </span>');
+      const pv = bowlPreview(g), lines = L.chips.length || L.edge || pv ? `<div class="bw-lines">${L.chips.join("")}${L.edge}${pv}</div>` : "";
+      return `${head}<div class="pl-bowl${locked ? " locked" : ""}${g.round ? " cfp" : ""}">
+        <div class="pl-bowl-h">${bowlBadge(g.label)}<div class="bw-ht"><b>${esc(bowlTitle(g.label))}</b><p class="pl-bmeta">${meta}</p></div>${res ? `<div class="bw-hr">${res}</div>` : ""}</div>
+        <div class="pl-bowl-b"><div class="pl-bts">${side(g.a, g.an)}${side(g.b, g.bn)}</div><label class="pl-conf"><span>Points</span>${sel}</label></div>${lines}</div>`;
     };
     // 3: games that have kicked off fold into one line, so the list starts at the next game you can still pick
     // games being played stay in the list, at the top, with their scores (the fold is for finished games)
