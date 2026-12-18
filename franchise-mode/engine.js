@@ -234,7 +234,7 @@ function commitSign(s,p,c,salary,years,route){const retained=p.rights===c;route=
 function sign(s,c,id,salary,years){const p=s.players.find(p=>p.id===id),err=signCheck(s,c,p,salary,years);if(err)return {ok:false,why:err};if(p.rfa&&p.rights&&p.rights!==c){s.offers.push({player:id,bidder:c,owner:p.rights,salary,years,route:signingRoute(s,c,p,salary,years),expires:s.day+2});log(s,`${p.name} signed an offer sheet with ${s.teams[c].name}; ${s.teams[p.rights].name} has two days to match.`);}else commitSign(s,p,c,salary,years);return {ok:true};}
 function resolve(s,id,match){const o=s.offers.find(x=>x.player===id);if(!o)return {ok:false,why:'Offer not found.'};const p=s.players.find(x=>x.id===id);if(match&&(roster(s,o.owner).length+s.offers.filter(x=>x.bidder===o.owner).length>=15||payroll(s,o.owner)+reserved(s,o.owner)+o.salary>hardCap(s,o.owner)))return {ok:false,why:'Matching would exceed a roster limit or hard cap.'};s.offers=s.offers.filter(x=>x!==o);commitSign(s,p,match?o.owner:o.bidder,o.salary,o.years,match?{name:'RFA matching rights'}:o.route);log(s,`${s.teams[o.owner].name} ${match?'matched':'declined'} the offer sheet for ${p.name}.`);return {ok:true};}
 function renounce(s,c,id){const p=s.players.find(x=>x.id===id);if(!p||p.team||p.rights!==c||s.offers.some(o=>o.player===id))return {ok:false,why:'Rights cannot be renounced now.'};p.rights=null;p.rfa=false;p.hold=0;log(s,`${s.teams[c].name} renounced ${p.name}.`);return {ok:true};}
-function release(s,c,id){const p=s.players.find(x=>x.id===id);if(!p||p.team!==c||s.phase!=='offseason')return {ok:false,why:'Player cannot be waived now.'};const t=s.teams[c];if(t.expansion&&s.year===2027&&p.expDraft){p.team=null;p.rights=null;p.rfa=false;p.hold=0;p.newUntil=0;log(s,`${t.name} waived ${p.name}. Under the expansion rule his salary comes off the cap before the first season.`);return {ok:true,why:`${p.name} waived. He's off your cap.`};}t.deadContracts=t.deadContracts||[];t.deadContracts.push({name:p.name,salary:p.salary,years:p.years,schedule:contractSchedule(p).slice(1)});t.dead=(t.dead||0)+p.salary;p.team=null;p.rights=null;p.rfa=false;p.hold=0;p.newUntil=0;log(s,`${s.teams[c].name} waived ${p.name}; guaranteed salary remains on its books. Set-off is not modeled.`);return {ok:true};}
+function release(s,c,id){const p=s.players.find(x=>x.id===id);if(!p||p.team!==c||s.phase!=='offseason')return {ok:false,why:'Player cannot be waived now.'};const t=s.teams[c];if(t.expansion&&s.year===2027&&p.expDraft){p.team=null;p.rights=null;p.rfa=false;p.hold=0;p.newUntil=0;log(s,`${t.name} waived ${p.name}. Under the expansion rule his salary comes off the cap before the first season.`);return {ok:true,why:`${p.name} waived. He's off your cap.`};}t.deadContracts=t.deadContracts||[];t.deadContracts.push({name:p.name,salary:p.salary,years:p.years,schedule:contractSchedule(p).slice(1)});t.dead=(t.dead||0)+p.salary;p.team=null;p.rights=null;p.rfa=false;p.hold=0;p.newUntil=0;if(c===s.user)log(s,`You waived ${p.name}. His guaranteed salary stays on your books.`);return {ok:true};}
 function tradeSide(s,c,out,inc){
  const l=limits(s.year),before=payroll(s,c),os=sum(out.map(p=>p.salary)),ins=sum(inc.map(p=>p.salary)),after=before-os+ins;
  if(roster(s,c).length-out.length+inc.length+s.offers.filter(o=>o.bidder===c).length>15)return {error:'Trade would exceed 15 roster spots.'};
@@ -249,22 +249,40 @@ function tradeSide(s,c,out,inc){
  return {after,hard};
 }
 function tradeValue(s,c,p){const rebuild=outlook(s,c)==='Rebuilding',r=roster(s,c),need=r.filter(x=>x.pos===p.pos).length<2?3:0;return (p.ovr-62)*(rebuild?1:1.6)+(rebuild?Math.max(0,28-p.age)*2:0)+Math.max(0,p.potential-p.ovr)*.6+(p.market-p.salary)*Math.min(p.years,3)*.35+need;}
+// What a pick is worth to a team: the slot it projects to (from how strong its original team is now, pulled toward the
+// middle for later years), valued on the NBA hub's pick curve, discounted 8% a year. Rebuilders like picks more.
+let RANKC=null;
+function pickValue(s,c,key){
+ const [y,r,orig]=key.split('-'),yr=+y,rd=+r,d=DD();
+ const k=s.year+':'+s.day+':'+s.players.length;if(!RANKC||RANKC.k!==k){const codes=Object.keys(s.teams).sort((x,z)=>strength(s,x)-strength(s,z));RANKC={k,rank:Object.fromEntries(codes.map((x,i)=>[x,i+1])),n:codes.length};}
+ const raw=RANKC.rank[orig]||15,w=Math.max(0,1-(yr-s.year)*.3),slot=Math.round(raw*w+(RANKC.n/2)*(1-w))+(rd===2?RANKC.n:0);
+ const curve=(d&&d.curve)||[];const m=(curve[Math.min(59,slot-1)]??1)*Math.pow(.92,Math.max(0,yr-s.year));
+ const mood=outlook(s,c)==='Rebuilding'?1.3:outlook(s,c)==='Contender'?.75:1;
+ return m*.8*mood;
+}
+const pickKey=id=>id.startsWith('pick:')?id.slice(5):null;
+function tradablePick(s,c,key){const [y,r,o]=key.split('-');return !!s.teams[o]&&pickOwner(s,+y,+r,o)===c&&+y>=s.year&&+y<=s.year+6&&!(s.draft&&s.draft.year===+y);}
 function evaluateTrade(s,a,b,outIds,inIds){
  if(s.phase!=='offseason')return {ok:false,why:'Trades reopen next offseason.'};
+ if(draftOn(s))return {ok:false,why:'Trades reopen once the draft is done.'};
+ const outP=outIds.map(pickKey).filter(Boolean),inP=inIds.map(pickKey).filter(Boolean);
+ if(outP.some(k=>!tradablePick(s,a,k))||inP.some(k=>!tradablePick(s,b,k)))return {ok:false,why:'One of those picks has moved or can no longer be traded. Select again.'};
+ outIds=outIds.filter(id=>!pickKey(id));inIds=inIds.filter(id=>!pickKey(id));
  if(a===b||!s.teams[a]||!s.teams[b])return {ok:false,why:'Choose two different teams.'};
- if(new Set(outIds).size!==outIds.length||new Set(inIds).size!==inIds.length||!outIds.length&&!inIds.length)return {ok:false,why:'Select a valid package.'};
+ if(new Set(outIds).size!==outIds.length||new Set(inIds).size!==inIds.length||!outIds.length&&!inIds.length&&!outP.length&&!inP.length)return {ok:false,why:'Select a valid package.'};
  const out=outIds.map(id=>s.players.find(p=>p.id===id)),inc=inIds.map(id=>s.players.find(p=>p.id===id));
  if(out.some(p=>!p||p.team!==a)||inc.some(p=>!p||p.team!==b))return {ok:false,why:'Roster changed; select again.'};
  const aa=tradeSide(s,a,out,inc),bb=tradeSide(s,b,inc,out);if(aa.error||bb.error)return {ok:false,why:`${s.teams[aa.error?a:b].name}: ${aa.error||bb.error}`};
  const savings=(payroll(s,b)+tax(s,b))-(bb.after+tax(s,b,bb.after));
  const pressure=payroll(s,b)>budget(s,b)?1.1:.2;
- const delta=sum(out.map(p=>tradeValue(s,b,p)))-sum(inc.map(p=>tradeValue(s,b,p)))+savings*pressure;
+ const delta=sum(out.map(p=>tradeValue(s,b,p)))-sum(inc.map(p=>tradeValue(s,b,p)))+sum(outP.map(k=>pickValue(s,b,k)))-sum(inP.map(k=>pickValue(s,b,k)))+savings*pressure;
  const rejects=bb.after>budget(s,b)&&bb.after>payroll(s,b)+.01;
  const starLoss=inc.some(p=>p.ovr>=90)&&!out.some(p=>p.ovr>=86);
  const cheapDump=outlook(s,b)==='Contender'&&inc.some(p=>p.ovr>=82&&p.market>=p.salary*.8)&&!out.some(p=>p.ovr>=78||p.age<=24&&p.potential>=85);
- return {ok:!rejects&&!starLoss&&!cheapDump&&delta>=2,legal:true,why:cheapDump?'A contender will not dump a productive core player for cap relief alone.':rejects?'Ownership rejects the added payroll.':starLoss?'Their franchise player requires a credible star return.':delta<2?'The return does not justify the talent, age and contract value they give up.':`Accepted: roster fit and value justify the deal; estimated payroll + tax change $${(-savings).toFixed(1)}M.`,aa,bb,out,inc};
+ return {ok:!rejects&&!starLoss&&!cheapDump&&delta>=2,legal:true,why:cheapDump?'A contender will not dump a productive core player for cap relief alone.':rejects?'Ownership rejects the added payroll.':starLoss?'Their franchise player requires a credible star return.':delta<2?'The return does not justify the talent, age and contract value they give up.':`Accepted: roster fit and value justify the deal; estimated payroll + tax change $${(-savings).toFixed(1)}M.`,aa,bb,out,inc,outP,inP};
 }
-function trade(s,a,b,outIds,inIds){const e=evaluateTrade(s,a,b,outIds,inIds);if(!e.ok)return e;e.out.forEach(p=>p.team=b);e.inc.forEach(p=>p.team=a);if(e.aa.hard)s.teams[a].hardCap=Math.min(s.teams[a].hardCap||Infinity,e.aa.hard);if(e.bb.hard)s.teams[b].hardCap=Math.min(s.teams[b].hardCap||Infinity,e.bb.hard);log(s,`${s.teams[a].name} sent ${e.out.map(p=>p.name).join(', ')||'cap room'} to ${s.teams[b].name} for ${e.inc.map(p=>p.name).join(', ')||'cap relief'}.`);return {ok:true,why:e.why};}
+const pickName=(s,k)=>{const [y,r,o]=k.split('-');return `${y} ${r==='1'?'1st':'2nd'} (${s.teams[o]?s.teams[o].name.split(' ').pop():o})`;};
+function trade(s,a,b,outIds,inIds){const e=evaluateTrade(s,a,b,outIds,inIds);if(!e.ok)return e;e.out.forEach(p=>p.team=b);e.inc.forEach(p=>p.team=a);s.picks=s.picks||{};e.outP.forEach(k=>s.picks[k]=b);e.inP.forEach(k=>s.picks[k]=a);if(e.aa.hard)s.teams[a].hardCap=Math.min(s.teams[a].hardCap||Infinity,e.aa.hard);if(e.bb.hard)s.teams[b].hardCap=Math.min(s.teams[b].hardCap||Infinity,e.bb.hard);log(s,`${s.teams[a].name} sent ${e.out.map(p=>p.name).concat(e.outP.map(k=>pickName(s,k))).join(', ')||'cap room'} to ${s.teams[b].name} for ${e.inc.map(p=>p.name).concat(e.inP.map(k=>pickName(s,k))).join(', ')||'cap relief'}.`);return {ok:true,why:e.why};}
 function advance(s){
  if(s.phase!=='offseason')return {ok:false,why:'Open the next offseason first.'};if(draftOn(s))return {ok:false,why:'Finish the draft first. Free agency opens after it.'};if(s.offers.some(o=>o.owner===s.user&&o.expires<=s.day))return {ok:false,why:'Decide on the pending offer sheet first.'};s.day++;
  for(const o of [...s.offers])if(o.expires<=s.day){if(o.owner===s.user)return {ok:true,why:'An offer sheet needs your decision before advancing again.'};const p=s.players.find(p=>p.id===o.player);resolve(s,o.player,payroll(s,o.owner)+o.salary<=budget(s,o.owner)&&p.market*1.2>=o.salary&&roster(s,o.owner).length<15);}
@@ -329,5 +347,5 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  if(s.log.some(x=>!obj(x)||!Number.isInteger(x.year)||!Number.isInteger(x.day)||typeof x.text!=='string'))throw Error('Invalid news log.');
  if(s.modelVersion!==2&&data){for(const p of s.players){const raw=data.find(x=>(x.key||x.t+'|'+x.n)===p.id);if(raw){const delta=(p.ovr-(raw.ovr||p.ovr))/3.6;p.o=raw.o+delta*.6;p.d=raw.d+delta*.4;p.h=raw.h??.85;p.ovr=Model.ovr(p);}}s.modelVersion=2;}
  if(!s.injuries)s.injuries='normal';if(!['normal','off'].includes(s.injuries))throw Error('Invalid injury setting.');return s;}
-const api={draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
+const api={pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
 })(typeof window!=='undefined'?window:globalThis);

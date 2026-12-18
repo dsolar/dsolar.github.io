@@ -81,3 +81,4 @@ tr.dy-you td{background:var(--paper-2);font-weight:700}
 table.t.dy-board td:nth-child(2),table.t.dy-board th:nth-child(2),table.t.dy-left td,table.t.dy-left th{text-align:left}
 table.t.dy-board td:nth-child(2){white-space:normal;min-width:150px}
 table.t.dy-board td:first-child{color:var(--muted);width:28px}
+.dy-pk{margin:10px 0 4px;font-size:10.5px}

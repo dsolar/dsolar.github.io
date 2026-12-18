@@ -230,11 +230,12 @@ function renderHistory() {
 function renderTrades() {
   const s = state, c = s.user;
   const partners = Object.entries(s.teams).filter(([k]) => k !== c).sort((a, b) => a[1].name.localeCompare(b[1].name));
-  $('content').innerHTML = `<p class="note">Players only for now. Both sides must pass salary matching and the apron rules; their GM weighs talent, age, contract and payroll.</p>` +
+  $('content').innerHTML = `<p class="note">Players and picks. Both sides must pass salary matching and the apron rules; their GM weighs talent, age, contract, payroll and what the picks project to be worth (rebuilding teams like picks more). Trades reopen after the draft.</p>` +
     `<label class="dy-form">Trade with <select id="partner">${partners.map(([k, t]) => `<option value="${k}">${esc(t.name)}</option>`).join('')}</select></label>` +
     `<div class="dy-two"><div class="panel dy-pad"><h3 class="dy-h">You send</h3><div id="out" class="dy-choices"></div></div><div class="panel dy-pad"><h3 class="dy-h">You get</h3><div id="in" class="dy-choices"></div></div></div>` +
     `<div class="callout" id="trade-impact" hidden></div><div class="dy-go"><button class="btn red" id="evaluate" type="button" ${s.phase !== 'offseason' ? 'disabled' : ''}>Ask their GM</button><button class="btn" id="execute" type="button" disabled>Make the trade</button></div><p id="trade-verdict" role="status"></p>`;
-  const choices = t => E.roster(s, t).sort((a, b) => E.impact(b) - E.impact(a)).map(p => `<label class="dy-pick"><input type="checkbox" value="${esc(p.id)}">${face(p, 24)}<span class="nm">${esc(p.name)}</span>${chip(p)}<span class="note">${money(p.salary)} · ${yrsLeft(p)}</span></label>`).join('');
+  const choices = t => E.roster(s, t).sort((a, b) => E.impact(b) - E.impact(a)).map(p => `<label class="dy-pick"><input type="checkbox" value="${esc(p.id)}">${face(p, 24)}<span class="nm">${esc(p.name)}</span>${chip(p)}<span class="note">${money(p.salary)} · ${yrsLeft(p)}</span></label>`).join('') +
+    (() => { const pk = E.ownedPicks(s, t).filter(x => E.tradablePick(s, t, `${x.year}-${x.round}-${x.orig}`)); return pk.length ? `<p class="kicker dy-pk">Draft picks</p>` + pk.map(x => `<label class="dy-pick"><input type="checkbox" value="pick:${x.year}-${x.round}-${x.orig}"><span class="pill${x.round === 1 ? ' dy-p1' : ''}">${x.year} ${x.round === 1 ? '1st' : '2nd'}</span><span class="nm">${x.orig === t ? 'Own' : 'From the ' + esc(nick(x.orig))}</span></label>`).join('') : ''; })();
   const ids = id => [...$(id).querySelectorAll('input:checked')].map(n => n.value);
   const draw = () => { $('out').innerHTML = choices(c); $('in').innerHTML = choices($('partner').value); $('execute').disabled = true; $('trade-verdict').textContent = ''; $('trade-impact').hidden = true; };
   draw(); $('partner').onchange = draw;
