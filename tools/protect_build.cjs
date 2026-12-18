@@ -1,7 +1,10 @@
 // Protected List (31st-franchise/protect/): the other side of the expansion draft. For each of the 30 NBA teams,
 // every player it could expose in the June 2027 expansion draft, each one's value to his own team from 2027-28 on
 // (the NBA hub's surplus model, H.teamPV, read as a contender, a team in the middle and a rebuilding team), and what
-// the shield costs the team: the three qualifying seconds it values least, valued by the same hub.
+// the shield costs the team: its three best qualifying seconds, valued by the same hub.
+// It also writes what the expansion teams want: each player's worth to a new team (w), and the bar a team's best
+// exposed player has to clear to be worth one of the expansion team's 14 picks (bar), so the game can play the
+// expansion GM's odds instead of assuming it always takes your best player.
 //   node tools/protect_build.cjs   ->  31st-franchise/protect/data.json
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
@@ -57,19 +60,22 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
   const players = roster.map(p => {
     const sal = [1, 2, 3, 4].map(j => H.salary(p, j)), ly = H.lastYear(p), rfa = ly === FROM - 1;
     const v = {}; TIERS.forEach(k => { v[k] = M(H.teamPV(p, c, { from: FROM, tier: k })); });
-    const r = H.rating(p, FROM), line = p.line && p.line.gp ? p.line : null;
+    // An expansion team builds like a rebuilding team (young players up, veterans down, picks of its own coming) under a
+    // hard cap of about $117M for 14 players, so every dollar past about $10M a season costs it a little more
+    const w = Math.round((v.rebuild - 0.25 * Math.max(0, M(sal[0]) - 10) * Math.min(3, sal.filter(x => x > 0).length || 1)) * 10) / 10;
+    const line = p.line && p.line.gp ? p.line : null;
     return {
       id: p.id, n: p.n, espn: p.espn || null, age: p.age + FROM, pos: (p.ps && p.ps.length ? p.ps : [p.pos]).join("/"),
       s: M(sal[0]), owed: M(sal.reduce((a, x) => a + x, 0)), thru: rfa ? null : CBA.seasonName(ly), rfa: rfa || undefined,
-      rook: (p.c && p.c.rk && (p.yos ?? 9) <= 3) ? 1 : undefined, ovr: Math.max(35, Math.min(99, Math.round(70 + 3.6 * r))),
+      rook: (p.c && p.c.rk && (p.yos ?? 9) <= 3) ? 1 : undefined,
       ppg: line ? +line.pts.toFixed(1) : p.ppg ?? null, rpg: line ? +line.reb.toFixed(1) : p.rpg ?? null, apg: line ? +line.ast.toFixed(1) : p.apg ?? null,
-      mpg: line ? +line.min.toFixed(1) : p.mpg ?? null, gp: line ? line.gp : p.gp ?? null, v,
+      mpg: line ? +line.min.toFixed(1) : p.mpg ?? null, gp: line ? line.gp : p.gp ?? null, v, w,
     };
-  }).sort((a, b) => b.v[ctx.tier] - a.v[ctx.tier]);
+  }).sort((a, b) => b.v[ctx.tier] - a.v[ctx.tier]);   // (the protection pass below reads this order)
   const qual = SHIELD_SECONDS[c] || [];
   let shield = null;
   if (qual.length >= 3) {
-    const picks = qual.map(([y, o, fav]) => ({ y, label: pickLabel(y, o, fav), base: secondValue(c, y, o, fav) })).sort((a, b) => a.base - b.base).slice(0, 3);
+    const picks = qual.map(([y, o, fav]) => ({ y, label: pickLabel(y, o, fav), base: secondValue(c, y, o, fav) })).sort((a, b) => b.base - a.base).slice(0, 3);   // priced as the three best it could send
     const cost = {}; TIERS.forEach(k => { cost[k] = M(picks.reduce((s, x) => s + x.base * YOUTH[k], 0)); });
     shield = { picks: picks.map(x => ({ label: x.label, v: M(x.base) })), cost };
   }
@@ -80,6 +86,16 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
   };
 });
 
-const out = { updated: new Date().toISOString().slice(0, 10), season: "2027-28", protect: 8, teams };
+// The bar: with every team protecting its best eight by its own read, the best exposed player each team offers,
+// league-wide. One expansion team makes 14 picks, so it takes from about the 14 teams with the most to offer; two make
+// 28, still one player at most from any team, so the bar is the 28th-best team's offer.
+const offers = teams.map(t => {
+  const k = Math.max(0, Math.min(8, t.players.length - 1)), prot = new Set(t.players.slice(0, k).map(p => p.id));
+  return t.players.filter(p => !prot.has(p.id)).map(p => p.w).sort((a, b) => b - a);
+});
+const nth = (a, n) => a.sort((x, y) => y - x)[Math.min(a.length - 1, n - 1)];
+const bar = { 1: nth(offers.map(o => o[0] ?? -99), 14), 2: nth(offers.map(o => o[0] ?? -99), 28) };
+
+const out = { updated: new Date().toISOString().slice(0, 10), season: "2027-28", protect: 8, bar, spread: 3, temp: 3, teams };
 fs.writeFileSync(path.join(ROOT, "31st-franchise/protect/data.json"), JSON.stringify(out));
-console.log("teams", teams.length, "players", teams.reduce((s, t) => s + t.players.length, 0));
+console.log("bar", bar, "teams", teams.length, "players", teams.reduce((s, t) => s + t.players.length, 0));
