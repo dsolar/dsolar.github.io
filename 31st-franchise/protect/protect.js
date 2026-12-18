@@ -323,7 +323,7 @@
           const cut = i === k - 1 ? (r.shield ? " cut dotted" : " cut") : "";
           return `<div class="pl-row click${taken ? " gone" : ""}${cut}" data-card="${esc(p.id)}" role="button" tabindex="0">
             <span class="pl-lk ${mine ? "on" : ""}" title="${mine ? "You locked him" : "Exposed"}">${mine ? LOCK : OPEN}</span>${face(p, t, 30)}
-            <span class="pl-who"><b>${esc(p.n)}${!r.shield && r.best !== "shield" && bestP.has(p.id) !== prot.has(p.id) ? ` <em class="tag">${bestP.has(p.id) ? "lock him" : "expose him"}</em>` : ""}${taken ? ` <em class="tag lost">taken</em>` : ""}</b><small>${esc(p.pos)} · ${p.age} · ${contract(p)}</small></span>
+            <span class="pl-who"><b>${esc(p.n)}${!r.shield && r.best !== "shield" && bestP.has(p.id) && !prot.has(p.id) ? ` <em class="tag">lock him</em>` : ""}${taken ? ` <em class="tag lost">taken</em>` : ""}</b><small>${esc(p.pos)} · ${p.age} · ${contract(p)}</small></span>
             <span class="pl-mid"><small class="pa">${esc(p.pos)} · ${p.age} · ${dealLine(p)}</small><span class="pl-line">${p.ppg != null && p.gp ? `<span><b>${p.ppg}</b> pts</span><span><b>${p.mpg}</b> min</span>` : "<span>No games</span>"}</span></span>
             ${salCells(t, p)}
             <span class="pl-val ${p.v[r.goal] < 0 ? "neg" : ""}">${m(p.v[r.goal])}</span>
