@@ -181,6 +181,9 @@ h1,h2{font-family:var(--cond);font-weight:800;line-height:.9;margin:0;text-trans
 .tag{font:700 10px/1 var(--cond);font-style:normal;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);border-radius:4px;padding:2px 4px;vertical-align:2px;margin-left:4px}
 .tag.lost{border-color:var(--bad);color:var(--bad)}
 .tag.rfa{border-color:var(--muted);color:var(--muted)}
+.pl-them{flex:none;width:70px;text-align:right;font:700 16px/1 var(--cond);color:#A8CFFF}
+.pl-rhc{display:flex;gap:10px}
+.pl-rhc span:nth-child(1){width:78px;text-align:right}.pl-rhc span:nth-child(2){width:70px;text-align:right}.pl-rhc span:nth-child(3){width:96px;text-align:right}
 .pl-val{flex:none;width:78px;text-align:right;font:800 19px/1 var(--cond);font-variant-numeric:tabular-nums}
 .pl-odds{flex:none;width:96px;position:relative;height:22px;border-radius:6px;background:var(--stage-2);overflow:hidden;display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
 .pl-odds i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8A2733,var(--bad))}
@@ -404,6 +407,8 @@ h1,h2{font-family:var(--cond);font-weight:800;line-height:.9;margin:0;text-trans
   .pl-odds{width:62px}
   .pl-val{width:64px;font-size:17px}
   .pl-row .pl-who small{display:none}
+  .pl-them{width:54px;font-size:14px}
+  .pl-rhc{display:none}
   .pl-tr{grid-template-columns:26px 1fr 66px 32px}
   .pl-tr small{display:none}
 }

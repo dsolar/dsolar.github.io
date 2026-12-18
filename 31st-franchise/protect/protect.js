@@ -285,16 +285,17 @@
       <div class="pl-bar">${st.i > 0 ? `<button class="pl-btn ghost" data-go="${st.i - 1}">Back</button>` : "<span></span>"}
         ${done ? `<button class="pl-btn go" data-act="report">Report card</button>` : `<button class="pl-btn go" data-go="${nextOpen()}">Next team</button>`}</div>
       </aside><div class="pl-main"><div class="pl-rank">
-        <div class="pl-rh"><span>Surplus value to ${GOAL_AS[r.goal]}</span><span>Chance taken</span></div>
+        <div class="pl-rh"><span>Player</span><span class="pl-rhc"><span>To you</span><span>To them</span><span>Chance taken</span></span></div>
         ${ranked.map(p => {
           const o = r.odds[p.id] || 0, mine = r.shield || prot.has(p.id), taken = r.pick === p.id;
           return `<div class="pl-row${taken ? " gone" : ""}">
             <span class="pl-lk ${mine ? "on" : ""}" title="${mine ? "You locked him" : "Exposed"}">${mine ? LOCK : OPEN}</span>${face(p, t, 30)}
             <span class="pl-who"><b>${esc(p.n)}${!r.shield && r.best !== "shield" && bestP.has(p.id) !== prot.has(p.id) ? ` <em class="tag">${bestP.has(p.id) ? "lock him" : "expose him"}</em>` : ""}${taken ? ` <em class="tag lost">taken</em>` : ""}</b><small>${esc(p.pos)} · ${p.age} · ${contract(p)}</small></span>
             <span class="pl-val ${p.v[r.goal] < 0 ? "neg" : ""}">${m(p.v[r.goal])}</span>
+            <span class="pl-them ${p.w < 0 ? "neg" : ""}" title="What he's worth to an expansion team: to keep, or to flip to whoever values him most">${m(p.w)}</span>
             <span class="pl-odds"><i style="width:${Math.round(o * 100)}%"></i><b>${mine ? "–" : pct(o)}</b></span></div>`;
         }).join("")}
-        ${t.shield ? `<div class="pl-row sh"><span class="pl-lk gold">${SHIELD}</span><span class="pl-who"><b>The shield</b><small>${t.shield.picks.map(x => esc(x.label)).join(" · ")}</small></span><span class="pl-val">${m(r.shieldCost)}</span><span class="pl-odds"></span></div>` : ""}
+        ${t.shield ? `<div class="pl-row sh"><span class="pl-lk gold">${SHIELD}</span><span class="pl-who"><b>The shield</b><small>${t.shield.picks.map(x => esc(x.label)).join(" · ")}</small></span><span class="pl-val">${m(r.shieldCost)}</span><span class="pl-them"></span><span class="pl-odds"></span></div>` : ""}
       </div></div><aside class="pl-info">${books(t)}${outlook(t)}${picks(t)}</aside></div>`;
   }
 
