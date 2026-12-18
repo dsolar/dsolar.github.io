@@ -207,6 +207,7 @@ if (args.includes("--cal")) {
     const d = deals[i], H = Hub.build(inputsAt(i), { sims: 150, futureSims: 50, classes: CLASSES, lottery: "2019", asof: true, ...(process.env.TAXAPP === "0" ? { taxAppetite: false } : {}) });
     const { owner } = placeBefore(i); for (const [id, o] of Object.entries(owner)) { const pk = H.pickById(id); if (pk) pk.owner = o; }
     const row = [];
+    if (process.env.MIX) H.set("tradeMix", process.env.MIX);
     for (const w of grid) {
       H.set("tradeSalW", w);
       const net = {}; for (const m of d.mv) { if (m.kind === "c") continue; const v = m.kind === "p" ? H.tradeValue(H.W.P[m.id]) : H.pickValue(H.pickById(m.id)); net[m.to] = (net[m.to] || 0) + v; net[m.from] = (net[m.from] || 0) - v; }

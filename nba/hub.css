@@ -1210,6 +1210,7 @@ table.tfeed tr.stale td{color:var(--red)}
 .dl-tab tr.tot td{font-weight:800;border-bottom:0;padding-top:8px}
 
 /* graded trades, Dec. 17: a strip of trade icons, one trade at a time */
+.dl-signed{display:block;color:var(--muted);font-weight:600}
 /* Trade Grades: which stretch of the calendar (this season, the 2026 deadline...) */
 .dl-win{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 10px;border-bottom:1px solid var(--rule)}
 .dl-win a{padding:7px 12px 8px;margin-bottom:-1px;border-bottom:3px solid transparent;color:var(--muted);font-weight:800;font-size:14px;text-decoration:none}

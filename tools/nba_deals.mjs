@@ -106,7 +106,7 @@ export function gradeDeal(H, deal, opts = {}) {
       if (!d && j > 0) continue;
       // the line each payroll sits at that season, and that season's lines, so the page can say how far over or under
       const lineAt = (p) => p > CBA.a2(j) ? "a2" : p > CBA.a1(j) ? "a1" : p > CBA.tax(j) ? "tax" : p > CBA.cap(j) ? "cap" : "room";
-      years.push({ season: `${base + j}-${String((base + 1 + j) % 100).padStart(2, "0")}`, clears: Math.round(-d), payBefore: Math.round(pb), payAfter: Math.round(pb + d),
+      years.push({ season: `${base + j}-${String((base + 1 + j) % 100).padStart(2, "0")}`, clears: Math.round(-d), payBefore: Math.round(pb), payAfter: Math.round(pb + d), ...(j >= 2 ? { signedAfter: Math.round(H.taxBase(c, j) + d) } : {}),
         taxBefore: Math.round(CBA.taxBill(H.taxBase(c, j), j, rep)), taxAfter: Math.round(CBA.taxBill(H.taxBase(c, j) + d, j, rep)), lineBefore: lineAt(pb), lineAfter: lineAt(pb + d),
         lines: { cap: Math.round(CBA.cap(j)), tax: Math.round(CBA.tax(j)), a1: Math.round(CBA.a1(j)), a2: Math.round(CBA.a2(j)) } });
     }

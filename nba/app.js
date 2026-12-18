@@ -330,7 +330,9 @@
         var moved = y.lineBefore && y.lineAfter && y.lineBefore !== y.lineAfter, up = moved && RANK[y.lineAfter] > RANK[y.lineBefore];
         var line = y.lineAfter ? '<b class="' + (moved ? (up ? "neg" : "pos") : "") + '">' + (moved ? esc(LN[y.lineBefore]) + " → " : "") + esc(LN[y.lineAfter]) + "</b><small>" + esc(gap(y)) + "</small>" : "";
         var tx = y.taxBefore === y.taxAfter ? (y.taxBefore ? M$(y.taxBefore) : '<span class="faint">none</span>') : M$(y.taxBefore) + " → " + M$(y.taxAfter);
-        return "<tr><td>" + esc(y.season) + '</td><td class="n"><b>' + M$(y.payAfter) + '</b><small class="' + (y.clears > 0 ? "pos" : y.clears < 0 ? "neg" : "") + '">' + (y.clears ? dM(-y.clears) : "no change") + '</small></td><td class="ln">' + line + '</td><td class="n">' + tx + "</td></tr>";
+        // (from two seasons out the payroll is partly projected: re-signings, rookies and fills; what's signed is shown under it)
+        return "<tr><td>" + esc(y.season) + '</td><td class="n"><b>' + M$(y.payAfter) + '</b><small class="' + (y.clears > 0 ? "pos" : y.clears < 0 ? "neg" : "") + '">' + (y.clears ? dM(-y.clears) : "no change") + "</small>" +
+          (y.signedAfter != null && y.signedAfter < y.payAfter - 5e5 ? '<small class="dl-signed" title="Salary already signed. The rest is the hub\'s projection: players it expects to re-sign, draft picks and fills to 13">' + M$(y.signedAfter) + " signed</small>" : "") + '</td><td class="ln">' + line + '</td><td class="n">' + tx + "</td></tr>";
       }).join("") + "</tbody></table>";
     }), "payroll after the trade, the line it sits at, the tax bill");
     // how each grade adds up
@@ -353,7 +355,7 @@
     // since then: what happened after an earlier season's trade, beside the grade and not in it
     if (d.since) html += sec("Since then", '<p class="tgx-read">' + esc(d.since) + "</p>", "not part of the grade");
     html += (d.note ? '<p class="dl-note">' + esc(d.note) + "</p>" : "") + "</article>";
-    html += '<p class="note">How a grade works: the same reading as the Trade Builder, counted in value: what a player or pick is worth to the team over what it costs (a contender weighs this season more, a rebuilding team the future); add this season\'s wins in dollars for a team in the race, the luxury tax a deal adds or saves and the cap lines it crosses. Payroll and lines are each season\'s, with options called the way the hub projects them. Rotation minutes come from the hub\'s depth chart. Each trade is graded with the rosters and pick ownership rewound to the day it happened.</p></div>';
+    html += '<p class="note">How a grade works: the same reading as the Trade Builder, counted in value: what a player or pick is worth to the team over what it costs (a contender weighs this season more, a rebuilding team the future); add this season\'s wins in dollars for a team in the race, the luxury tax a deal adds or saves and the cap lines it crosses. Payroll and lines are each season\'s, with options called the way the hub projects them; from two seasons out the payroll includes the players the hub expects to re-sign (at most 15, and a team over the second apron lets its lesser free agents go) and the tax is figured on what\'s already signed. Rotation minutes come from the hub\'s depth chart. Each trade is graded with the rosters and pick ownership rewound to the day it happened.</p></div>';
     view.innerHTML = html;
   }
 

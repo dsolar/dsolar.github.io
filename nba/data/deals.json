@@ -56,24 +56,24 @@
    ],
    "note": "Denver's payroll here adds $4.1M the hub's feeds miss (bonuses that count toward the aprons), so it starts where ESPN's Bobby Marks has it: over the second apron, with a $75.3M tax bill.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "legal": true,
     "teams": {
      "DEN": {
       "letter": "A-",
-      "total": 28.3,
-      "gross": 71,
+      "total": 28.5,
+      "gross": 71.6,
       "value": 3,
-      "wins": 5.6,
-      "dw": 1.1,
+      "wins": 5.7,
+      "dw": 1.2,
       "odds": {
        "title": [
-        0.04,
-        0.061
+        0.035,
+        0.056
        ],
        "po": [
-        0.96,
-        0.972
+        0.961,
+        0.975
        ]
       },
       "tax": 11.3,
@@ -90,9 +90,9 @@
         "name": "Aaron Gordon",
         "sal": 33658037,
         "thru": "through 2028-29 (player option)",
-        "court0": 19503246,
+        "court0": 19164059,
         "sal0": 22849155,
-        "surplus": -8.3
+        "surplus": -8.5
        },
        {
         "dir": "out",
@@ -101,9 +101,9 @@
         "name": "Zeke Nnaji",
         "sal": 7466667,
         "thru": "through 2027-28 (player option)",
-        "court0": 2721013,
+        "court0": 2673691,
         "sal0": 5068835,
-        "surplus": -0.2
+        "surplus": -0.3
        },
        {
         "dir": "out",
@@ -111,11 +111,11 @@
         "name": "2031 1st (Cavaliers)",
         "sal": null,
         "thru": null,
-        "surplus": 19.4,
+        "surplus": 19.6,
         "proj": {
          "mid": 14,
          "lo": 3,
-         "hi": 26,
+         "hi": 25,
          "conveys": 1
         }
        },
@@ -203,8 +203,9 @@
        {
         "season": "2028-29",
         "clears": 39043323,
-        "payBefore": 251963452,
-        "payAfter": 212920129,
+        "payBefore": 251791452,
+        "payAfter": 212748129,
+        "signedAfter": 83195351,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "a1",
@@ -327,9 +328,9 @@
      },
      "LAC": {
       "letter": "B",
-      "total": 2.6,
-      "gross": 63.8,
-      "value": 15,
+      "total": 2.7,
+      "gross": 64.2,
+      "value": 15.2,
       "wins": 0,
       "dw": -0.4,
       "odds": {
@@ -356,9 +357,9 @@
         "name": "Aaron Gordon",
         "sal": 33658037,
         "thru": "through 2028-29 (player option)",
-        "court0": 19503246,
+        "court0": 19164059,
         "sal0": 22849155,
-        "surplus": -16.7
+        "surplus": -16.8
        },
        {
         "dir": "in",
@@ -367,7 +368,7 @@
         "name": "Zeke Nnaji",
         "sal": 7466667,
         "thru": "through 2027-28 (player option)",
-        "court0": 2721013,
+        "court0": 2673691,
         "sal0": 5068835,
         "surplus": -0.4
        },
@@ -377,11 +378,11 @@
         "name": "2031 1st (Cavaliers)",
         "sal": null,
         "thru": null,
-        "surplus": 26.5,
+        "surplus": 26.8,
         "proj": {
          "mid": 14,
          "lo": 3,
-         "hi": 26,
+         "hi": 25,
          "conveys": 1
         }
        },
@@ -471,6 +472,7 @@
         "clears": -39043323,
         "payBefore": 125066420,
         "payAfter": 164109743,
+        "signedAfter": 65712355,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -667,14 +669,14 @@
    ],
    "note": "The 2029 first is the least favorable of Houston's, Dallas' and Phoenix's; the 2027 Knicks first is top-16 protected.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "legal": true,
     "teams": {
      "NOP": {
       "letter": "B+",
-      "total": 9.6,
-      "gross": 59.2,
-      "value": 9.6,
+      "total": 9.7,
+      "gross": 60.2,
+      "value": 9.7,
       "wins": 0,
       "dw": 0.9,
       "odds": {
@@ -701,9 +703,9 @@
         "name": "Trey Murphy III",
         "sal": 27000000,
         "thru": "through 2028-29",
-        "court0": 16272821,
+        "court0": 16304179,
         "sal0": 18329268,
-        "surplus": 14.8
+        "surplus": 14.4
        },
        {
         "dir": "out",
@@ -712,7 +714,7 @@
         "name": "Jordan Poole",
         "sal": 34044642,
         "thru": "expiring",
-        "court0": 3960314,
+        "court0": 3964135,
         "sal0": 23111607,
         "surplus": -10.1
        },
@@ -723,9 +725,9 @@
         "name": "Michael Porter Jr.",
         "sal": 40806150,
         "thru": "expiring",
-        "court0": 23448956,
+        "court0": 23495510,
         "sal0": 27701736,
-        "surplus": -1.8
+        "surplus": -2.5
        },
        {
         "dir": "in",
@@ -749,7 +751,7 @@
          "mid": 22,
          "lo": 18,
          "hi": 26,
-         "conveys": 0.923
+         "conveys": 0.937
         }
        },
        {
@@ -758,7 +760,7 @@
         "name": "2029 1st (Rockets)",
         "sal": null,
         "thru": null,
-        "surplus": 10.7
+        "surplus": 11.2
        },
        {
         "dir": "in",
@@ -808,9 +810,9 @@
        },
        {
         "season": "2027-28",
-        "clears": 9052000,
-        "payBefore": 202022569,
-        "payAfter": 192970569,
+        "clears": 9201000,
+        "payBefore": 203627569,
+        "payAfter": 194426569,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -824,9 +826,10 @@
        },
        {
         "season": "2028-29",
-        "clears": 26855000,
-        "payBefore": 210034277,
-        "payAfter": 183179277,
+        "clears": 27011000,
+        "payBefore": 211719277,
+        "payAfter": 184708277,
+        "signedAfter": 63629271,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -840,12 +843,13 @@
        },
        {
         "season": "2029-30",
-        "clears": -8693000,
-        "payBefore": 203037614,
-        "payAfter": 211730614,
+        "clears": -8896000,
+        "payBefore": 201875614,
+        "payAfter": 210771614,
+        "signedAfter": 52961998,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "cap",
+        "lineBefore": "room",
         "lineAfter": "cap",
         "lines": {
          "cap": 202084000,
@@ -856,9 +860,10 @@
        },
        {
         "season": "2030-31",
-        "clears": -12385000,
-        "payBefore": 210473233,
-        "payAfter": 222858233,
+        "clears": -12476000,
+        "payBefore": 210577233,
+        "payAfter": 223053233,
+        "signedAfter": 12476000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -980,7 +985,7 @@
      "BRK": {
       "letter": "B",
       "total": -4.5,
-      "gross": 60.1,
+      "gross": 61.1,
       "value": -4.5,
       "wins": 0,
       "dw": -0.6,
@@ -990,8 +995,8 @@
         0
        ],
        "po": [
-        0.005,
-        0.004
+        0.003,
+        0.002
        ]
       },
       "tax": 0,
@@ -1008,9 +1013,9 @@
         "name": "Trey Murphy III",
         "sal": 27000000,
         "thru": "through 2028-29",
-        "court0": 16272821,
+        "court0": 16304179,
         "sal0": 18329268,
-        "surplus": 19.1
+        "surplus": 18.8
        },
        {
         "dir": "in",
@@ -1019,7 +1024,7 @@
         "name": "Jordan Poole",
         "sal": 34044642,
         "thru": "expiring",
-        "court0": 3960314,
+        "court0": 3964135,
         "sal0": 23111607,
         "surplus": -8
        },
@@ -1030,9 +1035,9 @@
         "name": "Michael Porter Jr.",
         "sal": 40806150,
         "thru": "expiring",
-        "court0": 23448956,
+        "court0": 23495510,
         "sal0": 27701736,
-        "surplus": -2.8
+        "surplus": -3.6
        },
        {
         "dir": "out",
@@ -1056,7 +1061,7 @@
          "mid": 22,
          "lo": 18,
          "hi": 26,
-         "conveys": 0.923
+         "conveys": 0.937
         }
        },
        {
@@ -1065,7 +1070,7 @@
         "name": "2029 1st (Rockets)",
         "sal": null,
         "thru": null,
-        "surplus": 10.7
+        "surplus": 11.2
        },
        {
         "dir": "out",
@@ -1115,9 +1120,9 @@
        },
        {
         "season": "2027-28",
-        "clears": -9052000,
-        "payBefore": 157444609,
-        "payAfter": 166496609,
+        "clears": -9201000,
+        "payBefore": 152792001,
+        "payAfter": 161993001,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -1131,9 +1136,10 @@
        },
        {
         "season": "2028-29",
-        "clears": -26855000,
-        "payBefore": 176626991,
-        "payAfter": 203481991,
+        "clears": -27011000,
+        "payBefore": 163456232,
+        "payAfter": 190467232,
+        "signedAfter": 67321100,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -1147,13 +1153,14 @@
        },
        {
         "season": "2029-30",
-        "clears": 8693000,
-        "payBefore": 215803820,
-        "payAfter": 207110820,
+        "clears": 8896000,
+        "payBefore": 179520804,
+        "payAfter": 170624804,
+        "signedAfter": 9257206,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "cap",
-        "lineAfter": "cap",
+        "lineBefore": "room",
+        "lineAfter": "room",
         "lines": {
          "cap": 202084000,
          "tax": 245533000,
@@ -1163,13 +1170,14 @@
        },
        {
         "season": "2030-31",
-        "clears": 12385000,
-        "payBefore": 233205255,
-        "payAfter": 220820255,
+        "clears": 12476000,
+        "payBefore": 210982298,
+        "payAfter": 198506298,
+        "signedAfter": -12476000,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "cap",
-        "lineAfter": "cap",
+        "lineBefore": "room",
+        "lineAfter": "room",
         "lines": {
          "cap": 216230000,
          "tax": 262720000,
@@ -1329,7 +1337,7 @@
    ],
    "note": "Phoenix also gets a 2032 second-round swap with New Orleans, left out of the grade: it's worth well under $1M either way.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "legal": true,
     "teams": {
      "PHO": {
@@ -1345,8 +1353,8 @@
         0
        ],
        "po": [
-        0.205,
-        0.196
+        0.186,
+        0.177
        ]
       },
       "tax": 3.9,
@@ -1363,7 +1371,7 @@
         "name": "Jalen Green",
         "sal": 36251166,
         "thru": "through 2027-28 (player option)",
-        "court0": 6495441,
+        "court0": 6505855,
         "sal0": 24609531,
         "surplus": -15.7
        },
@@ -1382,7 +1390,7 @@
         "name": "Dejounte Murray",
         "sal": 32785071,
         "thru": "through 2027-28 (player option)",
-        "court0": 6129260,
+        "court0": 6136989,
         "sal0": 22256532,
         "surplus": -19.1
        },
@@ -1421,10 +1429,10 @@
        {
         "season": "2027-28",
         "clears": 5248496,
-        "payBefore": 221815124,
-        "payAfter": 216566628,
-        "taxBefore": 18610091,
-        "taxAfter": 5271570,
+        "payBefore": 221976124,
+        "payAfter": 216727628,
+        "taxBefore": 19052841,
+        "taxAfter": 5674070,
         "lineBefore": "tax",
         "lineAfter": "tax",
         "lines": {
@@ -1559,8 +1567,8 @@
         0
        ],
        "po": [
-        0.001,
-        0.001
+        0.003,
+        0.003
        ]
       },
       "tax": -5.5,
@@ -1577,7 +1585,7 @@
         "name": "Jalen Green",
         "sal": 36251166,
         "thru": "through 2027-28 (player option)",
-        "court0": 6495441,
+        "court0": 6505855,
         "sal0": 24609531,
         "surplus": -14.7
        },
@@ -1596,7 +1604,7 @@
         "name": "Dejounte Murray",
         "sal": 32785071,
         "thru": "through 2027-28 (player option)",
-        "court0": 6129260,
+        "court0": 6136989,
         "sal0": 22256532,
         "surplus": -18.3
        },
@@ -1790,7 +1798,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "legal": true,
     "teams": {
      "OKC": {
@@ -1802,12 +1810,12 @@
       "dw": 0,
       "odds": {
        "title": [
-        0.126,
-        0.126
+        0.138,
+        0.138
        ],
        "po": [
-        0.99,
-        0.99
+        0.985,
+        0.985
        ]
       },
       "tax": -5.7,
@@ -1834,11 +1842,11 @@
         "name": "2028 2nd (Jazz)",
         "sal": null,
         "thru": null,
-        "surplus": 2.4,
+        "surplus": 2.3,
         "proj": {
-         "mid": 38,
-         "lo": 32,
-         "hi": 46,
+         "mid": 39,
+         "lo": 33,
+         "hi": 47,
          "conveys": 1
         }
        },
@@ -1850,7 +1858,7 @@
         "thru": null,
         "surplus": 1.7,
         "proj": {
-         "mid": 50,
+         "mid": 49,
          "lo": 38,
          "hi": 58,
          "conveys": 1
@@ -1983,9 +1991,9 @@
      },
      "SAC": {
       "letter": "B",
-      "total": 1.4,
+      "total": 1.3,
       "gross": 9.8,
-      "value": 1.4,
+      "value": 1.3,
       "wins": 0,
       "dw": 0,
       "odds": {
@@ -2024,9 +2032,9 @@
         "thru": null,
         "surplus": 3.2,
         "proj": {
-         "mid": 38,
-         "lo": 32,
-         "hi": 46,
+         "mid": 39,
+         "lo": 33,
+         "hi": 47,
          "conveys": 1
         }
        },
@@ -2038,7 +2046,7 @@
         "thru": null,
         "surplus": 2.4,
         "proj": {
-         "mid": 50,
+         "mid": 49,
          "lo": 38,
          "hi": 58,
          "conveys": 1
@@ -2207,7 +2215,7 @@
    ],
    "since": "Young re-signed with Washington in July (four years, $212.8M); McCollum took a one-year, $21M extension with Atlanta.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "ATL": {
       "letter": "A",
@@ -2305,6 +2313,7 @@
         "clears": -13100000,
         "payBefore": 174229897,
         "payAfter": 187329897,
+        "signedAfter": 124200000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -2321,6 +2330,7 @@
         "clears": -13100000,
         "payBefore": 160958499,
         "payAfter": 174058499,
+        "signedAfter": 90000000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -2431,6 +2441,7 @@
         "clears": 13100000,
         "payBefore": 123009471,
         "payAfter": 109909471,
+        "signedAfter": 49800000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -2447,6 +2458,7 @@
         "clears": 13100000,
         "payBefore": 144118702,
         "payAfter": 131018702,
+        "signedAfter": 17700000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -2516,7 +2528,7 @@
    ],
    "note": "Emanuel Miller was on a two-way deal, left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "SAC": {
       "letter": "C",
@@ -2729,10 +2741,10 @@
        {
         "season": "2026-27",
         "clears": 10100000,
-        "payBefore": 249425740,
-        "payAfter": 239325740,
-        "taxBefore": 166521005,
-        "taxAfter": 115028265,
+        "payBefore": 245973541,
+        "payAfter": 235873541,
+        "taxBefore": 148154090,
+        "taxAfter": 99099549,
         "lineBefore": "a2",
         "lineAfter": "a2",
         "lines": {
@@ -2872,7 +2884,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "ATL": {
       "letter": "B-",
@@ -2987,6 +2999,7 @@
         "clears": 3000000,
         "payBefore": 175053788,
         "payAfter": 172053788,
+        "signedAfter": 121200000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -3002,10 +3015,10 @@
       "keys": []
      },
      "POR": {
-      "letter": "B+",
-      "total": 2.3,
+      "letter": "B",
+      "total": 2.2,
       "gross": 12.1,
-      "value": 2.3,
+      "value": 2.2,
       "wins": 0,
       "dw": 0.6,
       "odds": {
@@ -3114,6 +3127,7 @@
         "clears": -3000000,
         "payBefore": 212921047,
         "payAfter": 215921047,
+        "signedAfter": 173000000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -3212,7 +3226,7 @@
    ],
    "since": "Utah's and the Lakers' 2027 firsts and Phoenix's 2031 are still to come.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "MEM": {
       "letter": "A",
@@ -3407,6 +3421,7 @@
         "clears": 28617000,
         "payBefore": 167904748,
         "payAfter": 139287748,
+        "signedAfter": 108183000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -3423,6 +3438,7 @@
         "clears": 26738000,
         "payBefore": 170187007,
         "payAfter": 143449007,
+        "signedAfter": 38462000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -3439,6 +3455,7 @@
         "clears": 31951000,
         "payBefore": 199288913,
         "payAfter": 167337913,
+        "signedAfter": 21549000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -3648,6 +3665,7 @@
         "clears": -28617000,
         "payBefore": 181358508,
         "payAfter": 209975508,
+        "signedAfter": 141217000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -3664,6 +3682,7 @@
         "clears": -26738000,
         "payBefore": 203230726,
         "payAfter": 229968726,
+        "signedAfter": 129438000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -3680,6 +3699,7 @@
         "clears": -31951000,
         "payBefore": 194523382,
         "payAfter": 226474382,
+        "signedAfter": 62951000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -3746,7 +3766,7 @@
    ],
    "note": "Detroit also gets the right to swap its 2026 first with Minnesota's (protected), left out of the grade: both picks projected in the 20s.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "CHI": {
       "letter": "B",
@@ -4026,7 +4046,7 @@
    ],
    "since": "Harden re-signed with Cleveland in September (three years, $96.5M).",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "LAC": {
       "letter": "C",
@@ -4127,6 +4147,7 @@
         "clears": -44900000,
         "payBefore": 180435244,
         "payAfter": 225335244,
+        "signedAfter": 128300000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -4160,7 +4181,7 @@
         0.996
        ]
       },
-      "tax": -0.1,
+      "tax": 0,
       "line": 0,
       "tier": "contend",
       "before": "over the second apron",
@@ -4224,10 +4245,10 @@
        {
         "season": "2026-27",
         "clears": -117307,
-        "payBefore": 244942706,
-        "payAfter": 245060013,
-        "taxBefore": 142742207,
-        "taxAfter": 143358068,
+        "payBefore": 236044541,
+        "payAfter": 236161848,
+        "taxBefore": 99826299,
+        "taxAfter": 100324854,
         "lineBefore": "a2",
         "lineAfter": "a2",
         "lines": {
@@ -4240,11 +4261,12 @@
        {
         "season": "2027-28",
         "clears": 44900000,
-        "payBefore": 249200986,
-        "payAfter": 204300986,
+        "payBefore": 236210368,
+        "payAfter": 191310368,
+        "signedAfter": 162800000,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "a2",
+        "lineBefore": "a1",
         "lineAfter": "cap",
         "lines": {
          "cap": 175965000,
@@ -4309,7 +4331,7 @@
     "2026-1-HOU": "landed No. 22 (Labaron Philon)"
    },
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "PHI": {
       "letter": "A",
@@ -4441,6 +4463,7 @@
         "clears": 3138000,
         "payBefore": 229757227,
         "payAfter": 226619227,
+        "signedAfter": 183848670,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "a1",
@@ -4457,6 +4480,7 @@
         "clears": -3838000,
         "payBefore": 205488905,
         "payAfter": 209326905,
+        "signedAfter": 133038000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -4473,6 +4497,7 @@
         "clears": -6908000,
         "payBefore": 166237482,
         "payAfter": 173145482,
+        "signedAfter": 6908000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -4500,8 +4525,8 @@
      },
      "OKC": {
       "letter": "C",
-      "total": -22.1,
-      "gross": 29.6,
+      "total": -21.9,
+      "gross": 29.4,
       "value": -7.6,
       "wins": 0,
       "dw": 0,
@@ -4515,7 +4540,7 @@
         1
        ]
       },
-      "tax": -6.1,
+      "tax": -5.9,
       "line": -8.4,
       "tier": "contend",
       "before": "under the tax",
@@ -4610,10 +4635,10 @@
        {
         "season": "2026-27",
         "clears": -912000,
-        "payBefore": 246396655,
-        "payAfter": 247308655,
-        "taxBefore": 150375439,
-        "taxAfter": 155163439,
+        "payBefore": 241027184,
+        "payAfter": 241939184,
+        "taxBefore": 123110124,
+        "taxAfter": 127442124,
         "lineBefore": "a2",
         "lineAfter": "a2",
         "lines": {
@@ -4626,8 +4651,9 @@
        {
         "season": "2027-28",
         "clears": -3138000,
-        "payBefore": 276026965,
-        "payAfter": 279164965,
+        "payBefore": 249739143,
+        "payAfter": 252877143,
+        "signedAfter": 217638000,
         "taxBefore": 1056000,
         "taxAfter": 5763000,
         "lineBefore": "a2",
@@ -4642,12 +4668,13 @@
        {
         "season": "2028-29",
         "clears": 3838000,
-        "payBefore": 314573163,
-        "payAfter": 310735163,
+        "payBefore": 249653714,
+        "payAfter": 245815714,
+        "signedAfter": 196762000,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "a2",
-        "lineAfter": "a2",
+        "lineBefore": "a1",
+        "lineAfter": "a1",
         "lines": {
          "cap": 187702000,
          "tax": 228056000,
@@ -4658,12 +4685,13 @@
        {
         "season": "2029-30",
         "clears": 6908000,
-        "payBefore": 307962416,
-        "payAfter": 301054416,
+        "payBefore": 268084347,
+        "payAfter": 261176347,
+        "signedAfter": 166892000,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "a2",
-        "lineAfter": "a2",
+        "lineBefore": "a1",
+        "lineAfter": "a1",
         "lines": {
          "cap": 200221000,
          "tax": 243268000,
@@ -4713,7 +4741,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "OKC": {
       "letter": "A",
@@ -4922,7 +4950,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "ORL": {
       "letter": "B",
@@ -5217,13 +5245,13 @@
     "2026-1-OKC": "landed No. 30 (Koa Peat)"
    },
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "DAL": {
       "letter": "A",
-      "total": 78.5,
-      "gross": 98.5,
-      "value": 47.7,
+      "total": 78.6,
+      "gross": 98.6,
+      "value": 47.8,
       "wins": 0,
       "dw": -3,
       "odds": {
@@ -5351,12 +5379,12 @@
         "name": "2030 1st (Warriors), top-20 protected",
         "sal": null,
         "thru": null,
-        "surplus": 4.4,
+        "surplus": 4.5,
         "proj": {
          "mid": 25,
          "lo": 21,
          "hi": 29,
-         "conveys": 0.264
+         "conveys": 0.286
         }
        },
        {
@@ -5438,12 +5466,13 @@
        {
         "season": "2027-28",
         "clears": 60164000,
-        "payBefore": 247328352,
-        "payAfter": 187164352,
+        "payBefore": 234409731,
+        "payAfter": 174245731,
+        "signedAfter": 148136000,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "a2",
-        "lineAfter": "cap",
+        "lineBefore": "a1",
+        "lineAfter": "room",
         "lines": {
          "cap": 175965000,
          "tax": 213796000,
@@ -5454,8 +5483,9 @@
        {
         "season": "2028-29",
         "clears": -3287000,
-        "payBefore": 164330804,
-        "payAfter": 167617804,
+        "payBefore": 164743804,
+        "payAfter": 168030804,
+        "signedAfter": 81787000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -5470,8 +5500,9 @@
        {
         "season": "2029-30",
         "clears": -5917000,
-        "payBefore": 174291245,
-        "payAfter": 180208245,
+        "payBefore": 174725245,
+        "payAfter": 180642245,
+        "signedAfter": 46917000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -5493,9 +5524,9 @@
      },
      "WAS": {
       "letter": "C",
-      "total": -48.1,
-      "gross": 63.9,
-      "value": -48.1,
+      "total": -48.2,
+      "gross": 64,
+      "value": -48.2,
       "wins": 0,
       "dw": 2.5,
       "odds": {
@@ -5623,12 +5654,12 @@
         "name": "2030 1st (Warriors), top-20 protected",
         "sal": null,
         "thru": null,
-        "surplus": 4.4,
+        "surplus": 4.5,
         "proj": {
          "mid": 25,
          "lo": 21,
          "hi": 29,
-         "conveys": 0.264
+         "conveys": 0.286
         }
        },
        {
@@ -5712,6 +5743,7 @@
         "clears": -60164000,
         "payBefore": 121938580,
         "payAfter": 182102580,
+        "signedAfter": 109964000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -5728,6 +5760,7 @@
         "clears": 3287000,
         "payBefore": 143653266,
         "payAfter": 140366266,
+        "signedAfter": 14413000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -5742,8 +5775,9 @@
        {
         "season": "2029-30",
         "clears": 5917000,
-        "payBefore": 183460757,
-        "payAfter": 177543757,
+        "payBefore": 178619387,
+        "payAfter": 172702387,
+        "signedAfter": -5917000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -5827,12 +5861,12 @@
        {
         "season": "2026-27",
         "clears": -2500000,
-        "payBefore": 167924189,
-        "payAfter": 170424189,
+        "payBefore": 161140189,
+        "payAfter": 163640189,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "cap",
-        "lineAfter": "cap",
+        "lineBefore": "room",
+        "lineAfter": "room",
         "lines": {
          "cap": 164962000,
          "tax": 200428000,
@@ -5879,7 +5913,7 @@
    ],
    "since": "Kuminga left Atlanta for Minnesota in free agency; Porziņģis signed a two-year extension with Golden State.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "GSW": {
       "letter": "A",
@@ -5977,6 +6011,7 @@
         "clears": 10100000,
         "payBefore": 171072634,
         "payAfter": 160972634,
+        "signedAfter": 95600000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -6089,6 +6124,7 @@
         "clears": -10100000,
         "payBefore": 180975788,
         "payAfter": 191075788,
+        "signedAfter": 131300000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -6166,7 +6202,7 @@
     "2026-1-IND": "landed No. 5: conveyed (Keaton Wagler)"
    },
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "LAC": {
       "letter": "A-",
@@ -6317,6 +6353,7 @@
         "clears": 4591000,
         "payBefore": 187062944,
         "payAfter": 182471944,
+        "signedAfter": 123709000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -6333,6 +6370,7 @@
         "clears": -11328000,
         "payBefore": 196653639,
         "payAfter": 207981639,
+        "signedAfter": 75628000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -6349,6 +6387,7 @@
         "clears": -29841000,
         "payBefore": 194599150,
         "payAfter": 224440150,
+        "signedAfter": 29841000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -6515,6 +6554,7 @@
         "clears": -4591000,
         "payBefore": 220545168,
         "payAfter": 225136168,
+        "signedAfter": 189291000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "tax",
@@ -6531,6 +6571,7 @@
         "clears": 11328000,
         "payBefore": 172252544,
         "payAfter": 160924544,
+        "signedAfter": 77172000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -6547,6 +6588,7 @@
         "clears": 29841000,
         "payBefore": 174113500,
         "payAfter": 144272500,
+        "signedAfter": -29841000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -6605,7 +6647,7 @@
    ],
    "since": "Boston got under the tax with this deal and the smaller ones after it. Simons signed with Philadelphia and Vučević with Orlando in free agency.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "CHI": {
       "letter": "B",
@@ -6847,7 +6889,7 @@
    "note": "Utah also got cash; John Tonje came to Boston on a two-way deal.",
    "since": "Utah waived Boucher; Boston finished the season under the tax.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "BOS": {
       "letter": "B-",
@@ -7083,7 +7125,7 @@
    ],
    "since": "Dosunmu re-signed with Minnesota (five years, $112M).",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "CHI": {
       "letter": "A",
@@ -7475,7 +7517,7 @@
    ],
    "since": "White re-signed with Charlotte (three years, $74M); Sexton signed with the Lakers and Conley with Boston.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "CHI": {
       "letter": "B+",
@@ -7624,9 +7666,9 @@
      },
      "CHO": {
       "letter": "B-",
-      "total": -2.8,
-      "gross": 15.8,
-      "value": -2.8,
+      "total": -2.7,
+      "gross": 15.9,
+      "value": -2.7,
       "wins": 0,
       "dw": 0.4,
       "odds": {
@@ -7655,7 +7697,7 @@
         "thru": "expiring",
         "court0": 9261929,
         "sal0": 4914544,
-        "surplus": 2
+        "surplus": 1.7
        },
        {
         "dir": "in",
@@ -7677,7 +7719,7 @@
         "thru": "expiring",
         "court0": 5783833,
         "sal0": 7311443,
-        "surplus": -1.1
+        "surplus": -1.3
        },
        {
         "dir": "out",
@@ -7688,7 +7730,7 @@
         "thru": "expiring",
         "court0": 1827235,
         "sal0": 2543613,
-        "surplus": -0.6
+        "surplus": -0.8
        },
        {
         "dir": "out",
@@ -7815,7 +7857,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "PHO": {
       "letter": "A-",
@@ -8101,7 +8143,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "NYK": {
       "letter": "B",
@@ -8334,7 +8376,7 @@
    ],
    "since": "Alvarado re-signed with New York (three years, $14.4M).",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "NOP": {
       "letter": "A-",
@@ -8605,7 +8647,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "GSW": {
       "letter": "B",
@@ -8819,7 +8861,7 @@
    ],
    "since": "Kennard signed with Phoenix in free agency.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "ATL": {
       "letter": "B",
@@ -9021,7 +9063,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "LAC": {
       "letter": "B+",
@@ -9285,7 +9327,7 @@
    ],
    "since": "Utah waived Ball; Landale re-signed with Atlanta.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "CLE": {
       "letter": "B-",
@@ -9371,10 +9413,10 @@
        {
         "season": "2026-27",
         "clears": 10000000,
-        "payBefore": 244889013,
-        "payAfter": 234889013,
-        "taxBefore": 142460318,
-        "taxAfter": 94915305,
+        "payBefore": 235990848,
+        "payAfter": 225990848,
+        "taxBefore": 99598104,
+        "taxAfter": 59476680,
         "lineBefore": "a2",
         "lineAfter": "a2",
         "lines": {
@@ -9608,7 +9650,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "BOS": {
       "letter": "A-",
@@ -9808,7 +9850,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "BOS": {
       "letter": "C",
@@ -9985,7 +10027,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "DEN": {
       "letter": "B+",
@@ -10182,7 +10224,7 @@
    ],
    "note": "The two teams also swap 2032 seconds, left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "PHI": {
       "letter": "B",
@@ -10368,7 +10410,7 @@
    ],
    "note": "Tyler Nickel is on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "NYK": {
       "letter": "A",
@@ -10500,6 +10542,7 @@
         "clears": 3646800,
         "payBefore": 193617759,
         "payAfter": 189970959,
+        "signedAfter": 89895716,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -10516,6 +10559,7 @@
         "clears": 6378253,
         "payBefore": 216186507,
         "payAfter": 209808254,
+        "signedAfter": 44436008,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -10617,6 +10661,7 @@
         "clears": -145920,
         "payBefore": 202005138,
         "payAfter": 202151058,
+        "signedAfter": 3646800,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -10633,6 +10678,7 @@
         "clears": -73167,
         "payBefore": 216843312,
         "payAfter": 216916479,
+        "signedAfter": 6378253,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -10760,6 +10806,7 @@
         "clears": -281040,
         "payBefore": 193898610,
         "payAfter": 194179650,
+        "signedAfter": 89368560,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -10776,6 +10823,7 @@
         "clears": -493275,
         "payBefore": 206297021,
         "payAfter": 206790296,
+        "signedAfter": 56715938,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -10892,6 +10940,7 @@
         "clears": -3219840,
         "payBefore": 191393446,
         "payAfter": 194613286,
+        "signedAfter": 134232473,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -10908,6 +10957,7 @@
         "clears": -5811811,
         "payBefore": 205021377,
         "payAfter": 210833188,
+        "signedAfter": 133295661,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -10988,7 +11038,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "MEM": {
       "letter": "B+",
@@ -11115,8 +11165,8 @@
        {
         "season": "2027-28",
         "clears": 1018920,
-        "payBefore": 147822608,
-        "payAfter": 146803688,
+        "payBefore": 142827150,
+        "payAfter": 141808230,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -11133,6 +11183,7 @@
         "clears": 1067640,
         "payBefore": 125162706,
         "payAfter": 124095066,
+        "signedAfter": 28330068,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -11147,8 +11198,9 @@
        {
         "season": "2029-30",
         "clears": 1394576,
-        "payBefore": 163906419,
-        "payAfter": 162511843,
+        "payBefore": 158294009,
+        "payAfter": 156899433,
+        "signedAfter": 23042053,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -11165,8 +11217,8 @@
      },
      "OKC": {
       "letter": "A-",
-      "total": 5.5,
-      "gross": 14.7,
+      "total": 5.7,
+      "gross": 14.6,
       "value": 6.8,
       "wins": 0.1,
       "dw": 0,
@@ -11180,7 +11232,7 @@
         0.993
        ]
       },
-      "tax": -1.4,
+      "tax": -1.3,
       "line": 0,
       "tier": "contend",
       "before": "over the second apron",
@@ -11258,10 +11310,10 @@
        {
         "season": "2027-28",
         "clears": -247800,
-        "payBefore": 276410922,
-        "payAfter": 276658722,
-        "taxBefore": 234737763,
-        "taxAfter": 236286513,
+        "payBefore": 254836246,
+        "payAfter": 255084046,
+        "taxBefore": 117184669,
+        "taxAfter": 118361719,
         "lineBefore": "a2",
         "lineAfter": "a2",
         "lines": {
@@ -11274,8 +11326,9 @@
        {
         "season": "2028-29",
         "clears": -260040,
-        "payBefore": 330636090,
-        "payAfter": 330896130,
+        "payBefore": 254529892,
+        "payAfter": 254789932,
+        "signedAfter": 240944932,
         "taxBefore": 17890311,
         "taxAfter": 18345381,
         "lineBefore": "a2",
@@ -11290,12 +11343,13 @@
        {
         "season": "2029-30",
         "clears": -7960540,
-        "payBefore": 342572607,
-        "payAfter": 350533147,
+        "payBefore": 261842037,
+        "payAfter": 269802577,
+        "signedAfter": 218225799,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "a2",
-        "lineAfter": "a2",
+        "lineBefore": "a1",
+        "lineAfter": "a1",
         "lines": {
          "cap": 202084000,
          "tax": 245533000,
@@ -11423,6 +11477,7 @@
         "clears": -807600,
         "payBefore": 200757636,
         "payAfter": 201565236,
+        "signedAfter": 94055811,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -11439,6 +11494,7 @@
         "clears": 6565964,
         "payBefore": 202049602,
         "payAfter": 195483638,
+        "signedAfter": 92240212,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -11494,7 +11550,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "DEN": {
       "letter": "B",
@@ -11609,6 +11665,7 @@
         "clears": 3384480,
         "payBefore": 251366631,
         "payAfter": 247982151,
+        "signedAfter": 122238674,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "a1",
@@ -11625,6 +11682,7 @@
         "clears": 6102218,
         "payBefore": 211174149,
         "payAfter": 205071931,
+        "signedAfter": 26724137,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -11753,12 +11811,13 @@
        {
         "season": "2028-29",
         "clears": -3384480,
-        "payBefore": 258438546,
-        "payAfter": 261823026,
+        "payBefore": 246069152,
+        "payAfter": 249453632,
+        "signedAfter": 190043004,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "a2",
-        "lineAfter": "a2",
+        "lineBefore": "a1",
+        "lineAfter": "a1",
         "lines": {
          "cap": 188864000,
          "tax": 229470000,
@@ -11769,8 +11828,9 @@
        {
         "season": "2029-30",
         "clears": -6102218,
-        "payBefore": 291587919,
-        "payAfter": 297690137,
+        "payBefore": 273237505,
+        "payAfter": 279339723,
+        "signedAfter": 124933839,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "a2",
@@ -11820,7 +11880,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "CLE": {
       "letter": "B",
@@ -11921,6 +11981,7 @@
         "clears": 548757,
         "payBefore": 225847533,
         "payAfter": 225298776,
+        "signedAfter": 176255253,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -11937,6 +11998,7 @@
         "clears": 2935680,
         "payBefore": 215646335,
         "payAfter": 212710655,
+        "signedAfter": 137734320,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -12050,6 +12112,7 @@
         "clears": -548757,
         "payBefore": 185591388,
         "payAfter": 186140145,
+        "signedAfter": 45496780,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -12066,6 +12129,7 @@
         "clears": -2935680,
         "payBefore": 201205492,
         "payAfter": 204141172,
+        "signedAfter": 46990837,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -12110,7 +12174,7 @@
    ],
    "note": "Jack Kayil, Ugonna Onyenso, Nick Martinelli are on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "NYK": {
       "letter": "A-",
@@ -12200,6 +12264,7 @@
         "clears": 2694363,
         "payBefore": 206968719,
         "payAfter": 204274356,
+        "signedAfter": 87201353,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -12216,6 +12281,7 @@
         "clears": 2918152,
         "payBefore": 212916832,
         "payAfter": 209998680,
+        "signedAfter": 41517856,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -12318,8 +12384,9 @@
        {
         "season": "2028-29",
         "clears": -2694363,
-        "payBefore": 204014674,
-        "payAfter": 206709037,
+        "payBefore": 203865674,
+        "payAfter": 206560037,
+        "signedAfter": 117440505,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -12334,8 +12401,9 @@
        {
         "season": "2029-30",
         "clears": -2918152,
-        "payBefore": 213540089,
-        "payAfter": 216458241,
+        "payBefore": 213384089,
+        "payAfter": 216302241,
+        "signedAfter": 70053035,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -12374,7 +12442,7 @@
    ],
    "note": "Otega Oweh is on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "OKC": {
       "letter": "B",
@@ -12432,10 +12500,10 @@
        {
         "season": "2027-28",
         "clears": 2294370,
-        "payBefore": 276894722,
-        "payAfter": 274600352,
-        "taxBefore": 237761513,
-        "taxAfter": 223421700,
+        "payBefore": 255084046,
+        "payAfter": 252789676,
+        "taxBefore": 118361719,
+        "taxAfter": 107761623,
         "lineBefore": "a2",
         "lineAfter": "a2",
         "lines": {
@@ -12448,12 +12516,13 @@
        {
         "season": "2028-29",
         "clears": 2694363,
-        "payBefore": 331144130,
-        "payAfter": 328449767,
+        "payBefore": 255037932,
+        "payAfter": 252343569,
+        "signedAfter": 238250569,
         "taxBefore": 18345381,
         "taxAfter": 13630246,
         "lineBefore": "a2",
-        "lineAfter": "a2",
+        "lineAfter": "a1",
         "lines": {
          "cap": 188864000,
          "tax": 229470000,
@@ -12540,6 +12609,7 @@
         "clears": -2694363,
         "payBefore": 199813660,
         "payAfter": 202508023,
+        "signedAfter": 62166382,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -12578,7 +12648,7 @@
    ],
    "note": "Narcisse Ngoy is on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "LAC": {
       "letter": "C+",
@@ -12654,6 +12724,7 @@
         "clears": 2694363,
         "payBefore": 189464647,
         "payAfter": 186770284,
+        "signedAfter": 77687118,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -12670,6 +12741,7 @@
         "clears": 2918152,
         "payBefore": 205194333,
         "payAfter": 202276181,
+        "signedAfter": 16401516,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -12758,6 +12830,7 @@
         "clears": -2694363,
         "payBefore": 184424596,
         "payAfter": 187118959,
+        "signedAfter": 75619217,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -12774,6 +12847,7 @@
         "clears": -2918152,
         "payBefore": 193624759,
         "payAfter": 196542911,
+        "signedAfter": 74646411,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -12823,7 +12897,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "MEM": {
       "letter": "B-",
@@ -12903,8 +12977,8 @@
        {
         "season": "2027-28",
         "clears": 8473140,
-        "payBefore": 147113688,
-        "payAfter": 138640548,
+        "payBefore": 142118230,
+        "payAfter": 133645090,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -13037,7 +13111,7 @@
    ],
    "note": "Devin Carter is on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "SAC": {
       "letter": "B-",
@@ -13192,7 +13266,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "OKC": {
       "letter": "A",
@@ -13272,10 +13346,10 @@
        {
         "season": "2027-28",
         "clears": 8345797,
-        "payBefore": 306452426,
-        "payAfter": 298106629,
-        "taxBefore": 457843228,
-        "taxAfter": 388756875,
+        "payBefore": 278132676,
+        "payAfter": 269786879,
+        "taxBefore": 245498725,
+        "taxAfter": 194869054,
         "lineBefore": "a2",
         "lineAfter": "a2",
         "lines": {
@@ -13288,8 +13362,9 @@
        {
         "season": "2028-29",
         "clears": 8345797,
-        "payBefore": 362497147,
-        "payAfter": 354151350,
+        "payBefore": 279556421,
+        "payAfter": 271210624,
+        "signedAfter": 256756624,
         "taxBefore": 92422289,
         "taxAfter": 60909528,
         "lineBefore": "a2",
@@ -13402,6 +13477,7 @@
         "clears": -8345797,
         "payBefore": 176968959,
         "payAfter": 185314756,
+        "signedAfter": 83965014,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -13451,7 +13527,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "OKC": {
       "letter": "A",
@@ -13537,10 +13613,10 @@
        {
         "season": "2027-28",
         "clears": 11323006,
-        "payBefore": 298106629,
-        "payAfter": 286783623,
-        "taxBefore": 388756875,
-        "taxAfter": 303768767,
+        "payBefore": 273146879,
+        "payAfter": 261823873,
+        "taxBefore": 214337494,
+        "taxAfter": 151350833,
         "lineBefore": "a2",
         "lineAfter": "a2",
         "lines": {
@@ -13703,7 +13779,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "HOU": {
       "letter": "A-",
@@ -13829,6 +13905,7 @@
         "clears": 13335000,
         "payBefore": 213019823,
         "payAfter": 199684823,
+        "signedAfter": 104105505,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -13845,9 +13922,9 @@
      },
      "CHO": {
       "letter": "B",
-      "total": -0.6,
-      "gross": 10.4,
-      "value": -0.6,
+      "total": 0.1,
+      "gross": 9.7,
+      "value": 0.1,
       "wins": 0,
       "dw": 0,
       "odds": {
@@ -13876,7 +13953,7 @@
         "thru": "through 2028-29 (player option)",
         "court0": 6735556,
         "sal0": 13335000,
-        "surplus": -5.5
+        "surplus": -4.8
        },
        {
         "dir": "in",
@@ -13965,8 +14042,9 @@
        {
         "season": "2028-29",
         "clears": -13335000,
-        "payBefore": 212176663,
-        "payAfter": 225511663,
+        "payBefore": 208272663,
+        "payAfter": 221607663,
+        "signedAfter": 160469776,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -14034,7 +14112,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "BOS": {
       "letter": "C+",
@@ -14157,8 +14235,9 @@
        {
         "season": "2028-29",
         "clears": 64951656,
-        "payBefore": 274362011,
-        "payAfter": 209410355,
+        "payBefore": 257445703,
+        "payAfter": 192494047,
+        "signedAfter": 182974047,
         "taxBefore": 52444711,
         "taxAfter": 0,
         "lineBefore": "a2",
@@ -14299,6 +14378,7 @@
         "clears": -64951656,
         "payBefore": 198731981,
         "payAfter": 263683637,
+        "signedAfter": 208044183,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -14400,7 +14480,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "MIL": {
       "letter": "A-",
@@ -14592,6 +14672,7 @@
         "clears": -12257887,
         "payBefore": 205660028,
         "payAfter": 217917915,
+        "signedAfter": 85295149,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -14608,6 +14689,7 @@
         "clears": -8648594,
         "payBefore": 216252449,
         "payAfter": 224901043,
+        "signedAfter": 55538318,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -14814,6 +14896,7 @@
         "clears": 12257887,
         "payBefore": 174318361,
         "payAfter": 162060474,
+        "signedAfter": 49908495,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -14830,6 +14913,7 @@
         "clears": 8648594,
         "payBefore": 194469170,
         "payAfter": 185820576,
+        "signedAfter": 31735714,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -14889,7 +14973,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "LAL": {
       "letter": "B-",
@@ -15162,7 +15246,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "UTA": {
       "letter": "A",
@@ -15280,11 +15364,12 @@
        {
         "season": "2028-29",
         "clears": 33255814,
-        "payBefore": 255614518,
-        "payAfter": 222358704,
+        "payBefore": 253174580,
+        "payAfter": 219918766,
+        "signedAfter": 149899529,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "a2",
+        "lineBefore": "a1",
         "lineAfter": "cap",
         "lines": {
          "cap": 188864000,
@@ -15298,6 +15383,7 @@
         "clears": 34767442,
         "payBefore": 231315081,
         "payAfter": 196547639,
+        "signedAfter": 102860255,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -15433,6 +15519,7 @@
         "clears": -33255814,
         "payBefore": 191008374,
         "payAfter": 224264188,
+        "signedAfter": 65251451,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -15449,6 +15536,7 @@
         "clears": -34767442,
         "payBefore": 218093766,
         "payAfter": 252861208,
+        "signedAfter": 41145695,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -15601,7 +15689,7 @@
    ],
    "note": "Dangelo Russell, Gary Harris are on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "DAL": {
       "letter": "C+",
@@ -15746,6 +15834,7 @@
         "clears": 6150234,
         "payBefore": 185509884,
         "payAfter": 179359650,
+        "signedAfter": 89368560,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -15872,6 +15961,7 @@
         "clears": -6150234,
         "payBefore": 202176877,
         "payAfter": 208327111,
+        "signedAfter": 82965756,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -15887,10 +15977,10 @@
       "keys": []
      },
      "MEM": {
-      "letter": "B-",
-      "total": -5.9,
-      "gross": 31.9,
-      "value": -5.9,
+      "letter": "B",
+      "total": -4.6,
+      "gross": 30.9,
+      "value": -4.6,
       "wins": 0,
       "dw": -2.2,
       "odds": {
@@ -15919,7 +16009,7 @@
         "thru": "through 2027-28 (team option)",
         "court0": 2449421,
         "sal0": 3237120,
-        "surplus": 2
+        "surplus": 2.1
        },
        {
         "dir": "in",
@@ -15930,7 +16020,7 @@
         "thru": "through 2027-28 (team option)",
         "court0": 5467839,
         "sal0": 15000000,
-        "surplus": -7.8
+        "surplus": -6.8
        },
        {
         "dir": "in",
@@ -15985,7 +16075,7 @@
         "thru": "through 2027-28 (team option)",
         "court0": 15708368,
         "sal0": 17007043,
-        "surplus": 5.1
+        "surplus": 5
        },
        {
         "dir": "out",
@@ -16038,12 +16128,12 @@
        {
         "season": "2027-28",
         "clears": 17007043,
-        "payBefore": 195727644,
-        "payAfter": 178720601,
+        "payBefore": 168947186,
+        "payAfter": 151940143,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "cap",
-        "lineAfter": "cap",
+        "lineBefore": "room",
+        "lineAfter": "room",
         "lines": {
          "cap": 176508000,
          "tax": 214458000,
@@ -16240,6 +16330,7 @@
         "clears": -17000000,
         "payBefore": 197436494,
         "payAfter": 214436494,
+        "signedAfter": 111055811,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -16431,6 +16522,7 @@
         "clears": 17000000,
         "payBefore": 187937535,
         "payAfter": 170937535,
+        "signedAfter": 80571471,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -16544,13 +16636,13 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "MIN": {
       "letter": "A-",
-      "total": 40.5,
-      "gross": 160.1,
-      "value": 33.6,
+      "total": 40.2,
+      "gross": 160.4,
+      "value": 33.3,
       "wins": 1.5,
       "dw": 0.5,
       "odds": {
@@ -16623,7 +16715,7 @@
         "name": "2028 1st-round swap (Timberwolves)",
         "sal": null,
         "thru": null,
-        "surplus": 13.7
+        "surplus": 14.1
        },
        {
         "dir": "out",
@@ -16729,12 +16821,12 @@
        {
         "season": "2027-28",
         "clears": 18044378,
-        "payBefore": 245056718,
-        "payAfter": 227012340,
-        "taxBefore": 75817193,
-        "taxAfter": 20348095,
+        "payBefore": 239264898,
+        "payAfter": 221220520,
+        "taxBefore": 54670419,
+        "taxAfter": 10212410,
         "lineBefore": "a2",
-        "lineAfter": "a1",
+        "lineAfter": "tax",
         "lines": {
          "cap": 176508000,
          "tax": 214458000,
@@ -16747,6 +16839,7 @@
         "clears": -19097385,
         "payBefore": 197965334,
         "payAfter": 217062719,
+        "signedAfter": 169708451,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -16763,6 +16856,7 @@
         "clears": 31426842,
         "payBefore": 238215714,
         "payAfter": 206788872,
+        "signedAfter": 66862981,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -16887,6 +16981,7 @@
         "clears": -572517,
         "payBefore": 102401040,
         "payAfter": 102973557,
+        "signedAfter": 33852818,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -16903,6 +16998,7 @@
         "clears": -2978566,
         "payBefore": 130202239,
         "payAfter": 133180805,
+        "signedAfter": 18153206,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -16991,9 +17087,9 @@
      },
      "CHO": {
       "letter": "C+",
-      "total": -48.9,
-      "gross": 140.6,
-      "value": -33.4,
+      "total": -52.3,
+      "gross": 146.2,
+      "value": -36.6,
       "wins": -15.7,
       "dw": -7.4,
       "odds": {
@@ -17006,7 +17102,7 @@
         0.345
        ]
       },
-      "tax": 0.2,
+      "tax": 0,
       "line": 0,
       "tier": "contend",
       "before": "under the tax",
@@ -17022,7 +17118,7 @@
         "thru": "through 2029-30 (player option)",
         "court0": 19069196,
         "sal0": 23275862,
-        "surplus": 3.2
+        "surplus": 4.3
        },
        {
         "dir": "in",
@@ -17044,7 +17140,7 @@
         "name": "2028 1st-round swap (Timberwolves)",
         "sal": null,
         "thru": null,
-        "surplus": 10.6
+        "surplus": 10.8
        },
        {
         "dir": "in",
@@ -17105,7 +17201,7 @@
         "thru": "through 2028-29",
         "court0": 41660471,
         "sal0": 40770520,
-        "surplus": 78.4
+        "surplus": 82.9
        },
        {
         "dir": "out",
@@ -17139,11 +17235,11 @@
        {
         "season": "2027-28",
         "clears": 18582280,
-        "payBefore": 215388184,
-        "payAfter": 196805904,
-        "taxBefore": 1395276,
+        "payBefore": 206244850,
+        "payAfter": 187662570,
+        "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "tax",
+        "lineBefore": "cap",
         "lineAfter": "cap",
         "lines": {
          "cap": 176508000,
@@ -17155,11 +17251,12 @@
        {
         "season": "2028-29",
         "clears": 19669902,
-        "payBefore": 236830663,
-        "payAfter": 217160761,
+        "payBefore": 223005562,
+        "payAfter": 203335660,
+        "signedAfter": 140799874,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "tax",
+        "lineBefore": "cap",
         "lineAfter": "cap",
         "lines": {
          "cap": 188864000,
@@ -17171,11 +17268,12 @@
        {
         "season": "2029-30",
         "clears": -28448276,
-        "payBefore": 294259319,
-        "payAfter": 322707595,
+        "payBefore": 252447915,
+        "payAfter": 280896191,
+        "signedAfter": 85966902,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "a2",
+        "lineBefore": "tax",
         "lineAfter": "a2",
         "lines": {
          "cap": 202084000,
@@ -17242,13 +17340,13 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "CHO": {
       "letter": "B",
-      "total": -0.9,
-      "gross": 66.7,
-      "value": -6.3,
+      "total": -0.3,
+      "gross": 67.2,
+      "value": -5.8,
       "wins": 5.5,
       "dw": 2.2,
       "odds": {
@@ -17321,7 +17419,7 @@
         "thru": "through 2027-28",
         "court0": 9035825,
         "sal0": 10875000,
-        "surplus": 1.1
+        "surplus": 1.6
        },
        {
         "dir": "in",
@@ -17358,8 +17456,8 @@
        {
         "season": "2027-28",
         "clears": -11625000,
-        "payBefore": 196840096,
-        "payAfter": 208465096,
+        "payBefore": 186369762,
+        "payAfter": 197994762,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -17374,12 +17472,13 @@
        {
         "season": "2029-30",
         "clears": 5794000,
-        "payBefore": 268032179,
-        "payAfter": 262238179,
+        "payBefore": 251794323,
+        "payAfter": 246000323,
+        "signedAfter": 80172902,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "a1",
-        "lineAfter": "a1",
+        "lineBefore": "tax",
+        "lineAfter": "tax",
         "lines": {
          "cap": 202084000,
          "tax": 245533000,
@@ -17390,12 +17489,13 @@
        {
         "season": "2030-31",
         "clears": 6084000,
-        "payBefore": 308160891,
-        "payAfter": 302076891,
+        "payBefore": 262594638,
+        "payAfter": 256510638,
+        "signedAfter": 38598759,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "a2",
-        "lineAfter": "a2",
+        "lineBefore": "cap",
+        "lineAfter": "cap",
         "lines": {
          "cap": 216230000,
          "tax": 262720000,
@@ -17539,8 +17639,9 @@
        {
         "season": "2029-30",
         "clears": -5794000,
-        "payBefore": 226080667,
-        "payAfter": 231874667,
+        "payBefore": 225912667,
+        "payAfter": 231706667,
+        "signedAfter": 152375375,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -17555,8 +17656,9 @@
        {
         "season": "2030-31",
         "clears": -6084000,
-        "payBefore": 162784148,
-        "payAfter": 168868148,
+        "payBefore": 162608148,
+        "payAfter": 168692148,
+        "signedAfter": 19573859,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -17631,7 +17733,7 @@
    ],
    "note": "Ryan Nembhard is on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "OKC": {
       "letter": "A",
@@ -17951,7 +18053,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "PHI": {
       "letter": "B",
@@ -18174,7 +18276,7 @@
    ],
    "note": "Cam Whitmore, Julian Reese are on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "DEN": {
       "letter": "A-",
@@ -18260,12 +18362,12 @@
        {
         "season": "2027-28",
         "clears": 21488372,
-        "payBefore": 251259209,
-        "payAfter": 229770837,
-        "taxBefore": 138058347,
-        "taxAfter": 42240930,
+        "payBefore": 243556797,
+        "payAfter": 222068425,
+        "taxBefore": 99291286,
+        "taxAfter": 19306669,
         "lineBefore": "a2",
-        "lineAfter": "a1",
+        "lineAfter": "tax",
         "lines": {
          "cap": 176508000,
          "tax": 214458000,
@@ -18276,8 +18378,9 @@
        {
         "season": "2028-29",
         "clears": 22511628,
-        "payBefore": 270230557,
-        "payAfter": 247718929,
+        "payBefore": 262305934,
+        "payAfter": 239794306,
+        "signedAfter": 122238674,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "a2",
@@ -18294,6 +18397,7 @@
         "clears": 23534884,
         "payBefore": 250146848,
         "payAfter": 226611964,
+        "signedAfter": 26724137,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "tax",
@@ -18435,6 +18539,7 @@
         "clears": -22511628,
         "payBefore": 235002575,
         "payAfter": 257514203,
+        "signedAfter": 198766881,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "tax",
@@ -18451,6 +18556,7 @@
         "clears": -23534884,
         "payBefore": 229798340,
         "payAfter": 253333224,
+        "signedAfter": 161269204,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -18538,10 +18644,10 @@
       "keys": []
      },
      "CHO": {
-      "letter": "C+",
-      "total": -5,
-      "gross": 5.4,
-      "value": -4.7,
+      "letter": "B-",
+      "total": -4.2,
+      "gross": 4.2,
+      "value": -4,
       "wins": -0.3,
       "dw": -0.1,
       "odds": {
@@ -18570,7 +18676,7 @@
         "thru": "through 2027-28",
         "court0": 3876528,
         "sal0": 14809200,
-        "surplus": -4.9
+        "surplus": -3.8
        },
        {
         "dir": "out",
@@ -18581,7 +18687,7 @@
         "thru": "through 2027-28 (team option)",
         "court0": 2845882,
         "sal0": 8000000,
-        "surplus": -0.2
+        "surplus": 0.1
        }
       ],
       "years": [
@@ -18704,7 +18810,7 @@
    ],
    "note": "John Konchar is on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "MIN": {
       "letter": "A",
@@ -18872,7 +18978,7 @@
    ],
    "note": "Jordan Hawkins, Micah Peavy, Taj Gibson are on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "NOP": {
       "letter": "B",
@@ -19080,7 +19186,7 @@
     }
    ],
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "LAC": {
       "letter": "B-",
@@ -19242,6 +19348,7 @@
         "clears": 58902439,
         "payBefore": 164870740,
         "payAfter": 105968301,
+        "signedAfter": 26669032,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -19418,6 +19525,7 @@
         "clears": -58902439,
         "payBefore": 207949252,
         "payAfter": 266851691,
+        "signedAfter": 192868696,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -19473,13 +19581,13 @@
    ],
    "note": "Ryan Nembhard is on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "CHO": {
       "letter": "A-",
-      "total": 6.5,
-      "gross": 6.5,
-      "value": 6.5,
+      "total": 6.2,
+      "gross": 6.2,
+      "value": 6.2,
       "wins": 0,
       "dw": 0,
       "odds": {
@@ -19508,7 +19616,7 @@
         "thru": "through 2028-29 (player option)",
         "court0": 7086049,
         "sal0": 13335000,
-        "surplus": -6.4
+        "surplus": -5.4
        },
        {
         "dir": "in",
@@ -19519,7 +19627,7 @@
         "thru": "through 2027-28 (player option)",
         "court0": 8591478,
         "sal0": 9658536,
-        "surplus": 0.1
+        "surplus": 0.8
        },
        {
         "dir": "in",
@@ -19550,8 +19658,8 @@
        {
         "season": "2027-28",
         "clears": 3237440,
-        "payBefore": 203998802,
-        "payAfter": 200761362,
+        "payBefore": 192661468,
+        "payAfter": 189424028,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
@@ -19566,12 +19674,13 @@
        {
         "season": "2028-29",
         "clears": 13335000,
-        "payBefore": 207393664,
-        "payAfter": 194058664,
+        "payBefore": 195698563,
+        "payAfter": 182363563,
+        "signedAfter": 127464874,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
-        "lineAfter": "cap",
+        "lineAfter": "room",
         "lines": {
          "cap": 188864000,
          "tax": 229470000,
@@ -19675,6 +19784,7 @@
         "clears": -13335000,
         "payBefore": 181129625,
         "payAfter": 194464625,
+        "signedAfter": 97300014,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -19720,13 +19830,13 @@
    ],
    "note": "Rob Dillingham is on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "teams": {
      "CHO": {
       "letter": "B",
-      "total": -0.1,
-      "gross": 0.1,
-      "value": -0.1,
+      "total": -0.8,
+      "gross": 0.8,
+      "value": -0.8,
       "wins": 0,
       "dw": 0,
       "odds": {
@@ -19755,7 +19865,7 @@
         "thru": "through 2027-28 (player option)",
         "court0": 8591478,
         "sal0": 9658536,
-        "surplus": 0.1
+        "surplus": 0.8
        },
        {
         "dir": "out",
@@ -19786,8 +19896,8 @@
        {
         "season": "2027-28",
         "clears": 10097560,
-        "payBefore": 200761362,
-        "payAfter": 190663802,
+        "payBefore": 189424028,
+        "payAfter": 179326468,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",

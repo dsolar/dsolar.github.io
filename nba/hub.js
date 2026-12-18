@@ -1077,6 +1077,23 @@
         const s = rk.c.sal[i] || 0;
         if (s > 0) out.push({ p: rk, sal: s, r: rookRating(rk, i), how: "rookie" });
       }
+      // What a team can actually carry (Dec. 2026; before, every useful player re-signed at his market price and every
+      // pick was kept, which projected Oklahoma City at $327M for 2029-30 and Charlotte with 17 players):
+      // - over the second apron, it lets players it would re-sign walk, least useful first, but keeps its best three
+      // - fifteen standard contracts: the least useful rookies and re-signings go first
+      const out2 = out;
+      const top3 = new Set(out2.slice().sort((a, b) => b.r - a.r).slice(0, 3).map(x => x.p.id));
+      const pay0 = () => sum(out2.map(x => x.sal)) + H.dead(code, i);
+      while (pay0() > CBA.a2(i)) {
+        const k = out2.reduce((b, x, n) => (x.how === "re-signed" && !top3.has(x.p.id) && (b < 0 || x.r < out2[b].r) ? n : b), -1);
+        if (k < 0) break;
+        out2.splice(k, 1);
+      }
+      while (out2.length > 15) {
+        const k = out2.reduce((b, x, n) => (x.how !== "contract" && (b < 0 || x.r < out2[b].r) ? n : b), -1);
+        if (k < 0) break;
+        out2.splice(k, 1);
+      }
       // Open spots: a team signs what its cap position allows (cap room, then the mid-level, then minimums)
       const payroll = sum(out.map(x => x.sal)) + H.dead(code, i);
       let room = CBA.cap(i) - payroll, mle = false, spent = 0;

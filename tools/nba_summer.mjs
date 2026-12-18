@@ -115,6 +115,27 @@ function inputsAt(date, i) {
     lineups: null, frozen: opt("nba/data/frozen.json"), moves: null, trades: null, board2028: opt("draft/nba2028.json"), ringer: null, valueModel: opt("nba/data/value_model.json"), deals: null };
 }
 
+// --cal: each team's net trade value at the trade salary weights given, blend vs on-court-only trade values (MIX)
+if (args.includes("--cal")) {
+  const grid = (args[args.indexOf("--cal") + 1] || "0.65").split(",").map(Number), sums = {};
+  for (let i = 0; i < deals.length; i++) {
+    const d = deals[i]; if (!d.mv.some((m) => m.kind === "p" || m.kind === "k")) continue;
+    const H = Hub.build(inputsAt(d.date, i), { sims: 120, futureSims: 40 });
+    const owner = {}; for (const m of laterMoves(i)) if (m.kind === "k" && !(m.id in owner)) owner[m.id] = m.from;
+    for (const [id, o] of Object.entries(owner)) { const pk = H.pickById(id); if (pk) pk.owner = o; }
+    const row = [];
+   
+    for (const mix of ["blend", "court"]) for (const w of grid) {
+      H.set("tradeMix", mix); H.set("tradeSalW", w);
+      const net = {}; for (const m of d.mv) { if (m.kind === "c") continue; const v = m.kind === "p" ? H.tradeValue(H.W.P[m.id]) : m.kind === "s" ? H.swapValue(H.swapOf(m)) : H.pickValue(H.pickById(m.id)); net[m.to] = (net[m.to] || 0) + v; net[m.from] = (net[m.from] || 0) - v; }
+      (sums[mix + w] = sums[mix + w] || []).push(...Object.values(net));
+      row.push(mix[0] + w + " " + Object.entries(net).map(([c, v]) => c + " " + (v / 1e6).toFixed(1)).join(" "));
+    }
+    console.log(d.id.padEnd(28), row.join("  |  "));
+  }
+  for (const [k, a] of Object.entries(sums)) { const rms = Math.sqrt(a.reduce((x, y) => x + y * y, 0) / a.length); console.log(`${k}: RMS imbalance $${(rms / 1e6).toFixed(1)}M over ${a.length} team sides`); }
+  process.exit(0);
+}
 const out = [];
 for (let i = 0; i < deals.length; i++) {
   const d = deals[i];
