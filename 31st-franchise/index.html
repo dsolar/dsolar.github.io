@@ -454,6 +454,12 @@ dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52p
 .rp-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4}.rp-list.sm{gap:4px;font-size:13.5px}
 .rp-warn{border-top:4px solid var(--warn)}.rp-good{border-top:4px solid var(--good)}
 .rp-chips{display:flex;flex-wrap:wrap;gap:8px}.rp-chip{background:var(--surface-2);border-radius:999px;padding:4px 10px;font-size:13px}.rp-chip b{font-family:var(--cond);font-size:16px}
+.rp-pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px}
+.rp-part{display:flex;gap:10px;align-items:flex-start}.rp-part b{display:block;font-size:14.5px}.rp-part small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.rp-pg{flex:none;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:800 20px var(--cond)}
+.rp-pg.gA{background:#15803d;color:#fff}.rp-pg.gB{background:#65a30d;color:#fff}.rp-pg.gC{background:var(--surface-2);color:var(--ink)}.rp-pg.gD{background:#ea580c;color:#fff}.rp-pg.gF{background:#C60C30;color:#fff}
+.rp-pnote{font-size:12px;margin:10px 0 0}
+@media(max-width:860px){.rp-pgrid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.rp-pgrid{grid-template-columns:1fr}}
 .rp-next{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;border-left:4px solid var(--mark)}.rp-next p{margin:4px 0 0;max-width:640px}
 @media(max-width:860px){.rp-grid{grid-template-columns:1fr}.rp-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-tile b{font-size:28px}}
 </style>
@@ -643,6 +649,7 @@ dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52p
   <main id="scr-report" class="stack" hidden>
     <section class="rp-head" id="rpHead"></section>
     <section class="rp-tiles" id="rpTiles"></section>
+    <section class="panel rp-parts"><h3>Grade breakdown</h3><div class="rp-pgrid" id="rpParts"></div><p class="muted rp-pnote">Each part is graded against hundreds of expansion drafts by the computer GMs, with the same number of expansion teams: A is their top 10%, B the next 25%, C the middle, D the next 25% down, F the bottom 10%. The overall grade is the season the roster projects to.</p></section>
     <div class="rp-grid">
       <section class="panel"><h3>The roster</h3><div id="rpRoster"></div></section>
       <div class="stack">
@@ -651,9 +658,18 @@ dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52p
         <section class="panel"><h3>Future assets</h3><div id="rpAssets"></div></section>
       </div>
     </div>
-    <section class="panel rp-next"><div><p class="eyebrow">Next, in Dynasty Mode</p><p>The 2027 NBA draft, where the expansion teams pick 4th and 5th. Then free agency against all 30 NBA teams, with cap room to fix what's listed above, and your first season.</p></div><div class="btn-row"><button class="btn-go" id="rpGo" type="button">Continue to the NBA draft →</button><button class="btn" id="rpBack" type="button">Back to the draft room</button></div></section>
+    <section class="panel rp-next"><div><p class="eyebrow">Next, in Dynasty Mode</p><p>The 2027 NBA draft, where the expansion teams pick 4th and 5th. Then free agency against all 30 NBA teams, with cap room to fix what's listed above, and your first season.</p></div><div class="btn-row"><button class="btn-go" id="rpGo" type="button">Continue to the NBA draft →</button><button class="btn" id="rpCard" type="button">Share card</button><button class="btn" id="rpBack" type="button">Back to the draft room</button></div></section>
   </main>
 
+    <dialog class="card-dlg" id="cardDlg" aria-labelledby="cardTitle">
+      <h3 id="cardTitle" style="font-family:var(--f-display);text-transform:uppercase;font-size:22px;margin:0 0 10px">Your card</h3>
+      <img id="cardImg" alt="">
+      <div class="btn-row">
+        <div class="btn-row"><button class="btn-go" id="cardSave" type="button">Save image</button><button class="btn" id="cardCopy" type="button">Copy text</button></div>
+        <button class="btn" id="cardClose" type="button">Close</button>
+      </div>
+      <p class="hint" id="cardHint"></p>
+    </dialog>
   <main id="scr-results" class="stack" hidden>
     <div class="netbar" id="netBar2" hidden></div>
     <div class="score" id="scoreboard"></div>
@@ -741,15 +757,6 @@ dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52p
     </div>
     <p class="toast" id="toast" aria-live="polite"></p>
     <textarea class="share" id="shareText" readonly hidden aria-label="Result text to share"></textarea>
-    <dialog class="card-dlg" id="cardDlg" aria-labelledby="cardTitle">
-      <h3 id="cardTitle" style="font-family:var(--f-display);text-transform:uppercase;font-size:22px;margin:0 0 10px">Your card</h3>
-      <img id="cardImg" alt="">
-      <div class="btn-row">
-        <div class="btn-row"><button class="btn-go" id="cardSave" type="button">Save image</button><button class="btn" id="cardCopy" type="button">Copy text</button></div>
-        <button class="btn" id="cardClose" type="button">Close</button>
-      </div>
-      <p class="hint" id="cardHint"></p>
-    </dialog>
   </main>
 
     <dialog class="card-dlg phone-dlg" id="phoneDlg" aria-labelledby="phoneLine">
@@ -2476,6 +2483,29 @@ function softFloor(mc){
   const hist=new Array(83).fill(0); mc.hist.forEach((n,w)=>{hist[sh(w)]+=n;}); const n=mc.hist.reduce((a,b)=>a+b,0)||1;
   return {...mc,mean:mc.mean+d,p10:sh(mc.p10),p50:sh(mc.p50),p90:sh(mc.p90),min:sh(mc.min),max:sh(mc.max),hist,beatBulls:hist.slice(34).reduce((a,b)=>a+b,0)/n};
 }
+// Grade breakdown: each part against hundreds of expansion drafts by the computer GMs in the same format (one
+// expansion team or two), as their 0th, 5th ... 100th percentiles
+const GQ1={"st":[76,77.4,77.6,77.8,77.8,77.8,78,78,78.2,78.2,78.2,78.4,78.4,78.6,78.6,78.6,78.6,78.8,78.8,79,79.4],"bench":[65.8,66.8,67.6,67.8,68,68,68.2,68.4,68.8,69.2,69.4,69.8,70.2,70.4,70.6,70.8,71.2,71.4,71.8,72.2,73.6],"young":[0,72,77,104.5,107,109,110,111,111,116.75,125.25,126,127,127.75,128.75,129,129.5,130,130.75,132.75,134.5],"fut":[1.8,3.4,3.7,4,4,4.3,4.6,4.6,4.6,4.9,4.9,5.2,5.2,5.5,5.5,5.8,5.8,6.1,6.1,6.4,7],"sur":[-33.8,-8.5,-4.6,-3.6,-1.4,0.5,2.2,5.2,8.4,11.1,14.3,16.3,19.2,22.1,25.5,31.5,34,39.4,44.1,49.4,64.7],"h":[0.86,0.88,0.88,0.88,0.89,0.89,0.89,0.89,0.89,0.89,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.91,0.91,0.91,0.92]}, GQ2={"st":[74.8,75.8,76,76.2,76.2,76.4,76.4,76.6,76.6,76.8,76.8,77,77,77,77.2,77.2,77.4,77.4,77.6,77.8,78.4],"bench":[66.4,68.4,69.2,69.8,70.4,70.6,70.8,71,71.2,71.2,71.2,71.4,71.6,71.6,71.8,71.8,72,72,72.2,72.4,73.6],"young":[0,111.5,127.25,128.75,130,130.25,130.75,131.25,131.75,132,132.25,132.25,132.75,132.75,133,133.25,133.5,133.75,133.75,134,134.5],"fut":[1.2,1.8,2.1,2.4,2.5,2.7,2.7,2.8,3,3.1,3.1,3.1,3.3,3.4,3.4,3.6,3.7,3.7,3.7,4,4.6],"sur":[-22.2,-3.3,3.9,9.5,14.3,17.7,20.8,23.7,26.6,28.8,31.3,33.2,36.6,39.5,41.8,44.2,47.8,51.1,55.3,63.7,86.2],"h":[0.82,0.85,0.86,0.86,0.87,0.87,0.87,0.88,0.88,0.88,0.88,0.88,0.89,0.89,0.89,0.89,0.9,0.9,0.9,0.91,0.93]};
+function pctOf(k,v){ const q=(D().codes.length>1?GQ2:GQ1)[k]; if(v<q[0]) return 0; if(v>q[20]) return 1; let i=0; while(i<19&&v>=q[i+1]) i++; const lo=q[i],hi=q[i+1]; return Math.min(1,(i+(hi>lo?Math.min(1,(v-lo)/(hi-lo)):1))/20); }
+const partLetter=p=>p>=.9?"A":p>=.65?"B":p>=.35?"C":p>=.1?"D":"F";
+function gradeParts(code){
+  const d=D(), t=d.teams[code], ros=rosterOf(d,code), by=new Map(ros.map(p=>[p.key,p]));
+  const st=POS5.map(s=>by.get(t.depth.slots[s])).filter(Boolean), bench=ros.filter(p=>!st.includes(p)).sort((a,b)=>ovr(b)-ovr(a)).slice(0,5);
+  const avg=a=>a.reduce((x,p)=>x+ovr(p),0)/Math.max(1,a.length), cap=p=>p.potr||ovr(p);
+  const yp=ros.filter(p=>p.age<=24).sort((a,b)=>cap(b)-cap(a)), young=yp.slice(0,3).reduce((x,p,i)=>x+cap(p)*[1,.5,.25][i],0);
+  const as=t.assets||[], f1=as.filter(a=>a.round===1).length, f2=as.filter(a=>a.round===2).length;
+  const sur=ros.reduce((x,p)=>x+surplus(p),0), top8=ros.slice().sort((a,b)=>ovr(b)-ovr(a)).slice(0,8), h=top8.reduce((x,p)=>x+p.h,0)/Math.max(1,top8.length);
+  const lead=st.slice().sort((a,b)=>ovr(b)-ovr(a))[0];
+  const row=(k,label,v,why)=>{ const p=pctOf(k,v); return {k,label,g:partLetter(p),p,why}; };
+  return [
+    row("st","Starting five",st.length<5?avg(st)*st.length/5:avg(st),st.length<5?`${5-st.length} open spot${5-st.length===1?"":"s"} in the lineup.`:`Averages ${avg(st).toFixed(1)}, led by ${lead.n} (${ovr(lead)}).`),
+    row("bench","Bench",avg(bench),bench.length?`The best five reserves average ${avg(bench).toFixed(1)}.`:"No bench yet."),
+    row("young","Young core",young,yp.length?yp.slice(0,2).map(p=>`${p.n}, ${p.age} (ceiling ${cap(p)})`).join("; ")+".":"No one 24 or under."),
+    row("fut","Future picks",f1+.3*f2,`${f1} first${f1===1?"":"s"} and ${f2} second${f2===1?"":"s"} from draft-day deals.`),
+    row("sur","Contracts",sur,sur>=0?`${money(sur)} more value than salary through 2029-30.`:`${money(-sur)} more salary than value through 2029-30.`),
+    row("h","Health",h,`The top eight are healthy for about ${Math.round(h*100)}% of games.`)];
+}
+const beatLine=p=>p>=.995?"Tops every computer draft.":p<.01?"Below every computer draft.":`Better than ${Math.floor(p*100)}% of computer drafts.`;
 function openReport(){
   const d=D(); if(!d||!draftDone(d)) return;
   d.codes.forEach(c=>{ if(!d.teams[c].human) autoCoach(c); });
@@ -2488,6 +2518,9 @@ function openReport(){
     [`O/U ${line}`,"Vegas win total",`Projected ${mc.mean.toFixed(1)} wins as drafted; 80% of seasons land between ${mc.p10} and ${mc.p90}.`],
     [pct(mc.playoffs),"Playoff odds",mc.title>=.005?`${pct(mc.title)} to win the title.`:"A title is a long shot this year."],
     [pct(mc.beatBulls),"Beat the 1966-67 Bulls","The best expansion debut ever: 33 wins."]].map(x=>`<div class="rp-tile"><b>${esc(x[0])}</b><span>${esc(x[1])}</span><small>${esc(x[2])}</small></div>`).join("");
+  const parts=gradeParts(code);
+  $("rpParts").innerHTML=parts.map(x=>`<div class="rp-part"><span class="rp-pg g${x.g}">${x.g}</span><div><b>${x.label}</b><small>${esc(x.why)} ${beatLine(x.p)}</small></div></div>`).join("");
+  S.rp={code,g,line,mc,parts};
   // the roster by depth chart
   const mins=minutesMap(code), row=(slot,k)=>{ const p=k?byK.get(k):null; return `<tr><td class="rp-s">${slot}</td><td>${p?`<button type="button" class="nmbtn" data-card="${esc(p.key)}">${window.DSFaces?DSFaces.html({sport:"nba",name:p.n,size:24,color:"#3B4A5C"}):""} ${esc(p.n)}</button><span class="rp-sub">${posLabel(p)} · age ${p.age}${p.tier?" · "+esc(p.tier):""}</span>`:`<span class="rp-open">Open</span>`}</td><td class="rp-n">${p?ovr(p):""}</td><td class="rp-n">${p?money(p.s):""}</td><td class="rp-n">${p&&mins[k]?mins[k]:""}</td></tr>`; };
   $("rpRoster").innerHTML=`<table class="rp-t"><thead><tr><th></th><th>Player</th><th>OVR</th><th>27-28</th><th>Min</th></tr></thead><tbody>${POS5.map(s=>row(s,t.depth.slots[s])).join("")}<tr class="rp-gap"><td colspan="5">Bench</td></tr>${t.depth.bench.map((k,i)=>k?row("B"+(i+1),k):"").join("")}</tbody></table>`;
@@ -2710,6 +2743,62 @@ async function buildCard(code){
   g.fillStyle=P.mut; g.textAlign="right"; g.font=`500 24px ${FB}`; g.fillText("2027 NBA expansion draft",1080-X,1296); g.textAlign="left";
   return await new Promise(res=>C.toBlob(res,"image/png"));
 }
+// The report's card: the grade, the line and the breakdown, for the group chat
+async function buildReportCard(code){
+  const d=D(), P=CARD_PAL[code], rp=S.rp, X=72, RW=1080-2*X;
+  try{ await Promise.race([Promise.all([document.fonts.load(`900 100px "Big Shoulders Display"`),document.fonts.load(`800 40px "Big Shoulders Display"`),document.fonts.load(`700 40px Barlow`),document.fonts.load(`500 30px Barlow`),document.fonts.load(`500 30px "IBM Plex Mono"`)]),new Promise(z=>setTimeout(z,1500))]); }catch(e){}
+  const C=document.createElement("canvas"); C.width=1080; C.height=1350; const g=C.getContext("2d");
+  g.fillStyle=P.bg; g.fillRect(0,0,1080,1350);
+  g.fillStyle=P.bg2; g.beginPath(); g.moveTo(1080,0); g.lineTo(1080,560); g.lineTo(520,0); g.closePath(); g.fill();
+  g.fillStyle=P.ac; g.fillRect(0,1326,1080,24);
+  const logo=await loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(logoSVG(code,true)));
+  if(logo) g.drawImage(logo,X,64,150,150);
+  g.textBaseline="alphabetic"; g.fillStyle=P.mut; g.font=`700 26px ${FB}`;
+  spaced(g,(EXP[code].city+" · 2027 expansion draft").toUpperCase(),X+176,112,3);
+  g.fillStyle=P.ink; fitText(g,EXP[code].nick.toUpperCase(),`900 % ${FD}`,104,RW-176); g.fillText(EXP[code].nick.toUpperCase(),X+176,204);
+  // the grade, big, and the line beside it
+  const gs=250, gy=270; g.fillStyle=P.ac; g.beginPath(); if(g.roundRect) g.roundRect(X,gy,gs,gs,24); else g.rect(X,gy,gs,gs); g.fill();
+  g.fillStyle=P.acInk; g.textAlign="center"; g.font=`900 170px ${FD}`; g.fillText(rp.g,X+gs/2,gy+178); g.textAlign="left"; g.font=`700 22px ${FB}`; { const lbl="DRAFT GRADE", w=g.measureText(lbl).width+3*(lbl.length-1); spaced(g,lbl,X+gs/2-w/2,gy+222,3); }
+  const tx=X+gs+44; g.fillStyle=P.mut; g.font=`700 24px ${FB}`; spaced(g,"VEGAS WIN TOTAL",tx,gy+44,3);
+  g.fillStyle=P.ink; g.font=`900 104px ${FD}`; g.fillText(`O/U ${rp.line}`,tx,gy+140);
+  g.fillStyle=P.mut; g.font=`600 28px ${FB}`; const pc=x=>Math.round(x*100), odds=(pc(rp.mc.playoffs)?`${pc(rp.mc.playoffs)}% playoff odds`:"The playoffs are a long shot")+(pc(rp.mc.beatBulls)?` · ${pc(rp.mc.beatBulls)}% to beat the '67 Bulls`:""); fitText(g,odds,`600 % ${FB}`,28,1080-X-tx); g.fillText(odds,tx,gy+190);
+  // the breakdown: two columns of three
+  let y=600; g.fillStyle=P.ac; g.font=`800 28px ${FD}`; spaced(g,"GRADE BREAKDOWN",X,y,3); g.fillStyle=P.dim; g.fillRect(X,y+14,RW,2);
+  const colW=(RW-40)/2;
+  rp.parts.forEach((x,i)=>{ const cx=X+(i%2)*(colW+40), cy=y+40+Math.floor(i/2)*78;
+    g.fillStyle=x.g==="A"||x.g==="B"?P.ac:P.dim; g.beginPath(); if(g.roundRect) g.roundRect(cx,cy,58,58,10); else g.rect(cx,cy,58,58); g.fill();
+    g.fillStyle=x.g==="A"||x.g==="B"?P.acInk:P.ink; g.textAlign="center"; g.font=`900 44px ${FD}`; g.fillText(x.g,cx+29,cy+46); g.textAlign="left";
+    g.fillStyle=P.ink; g.font=`700 30px ${FB}`; g.fillText(x.label,cx+76,cy+28);
+    g.fillStyle=P.mut; const sub=beatLine(x.p).replace(/\.$/,""); fitText(g,sub,`500 % ${FB}`,22,colW-80); g.fillText(sub,cx+76,cy+56); });
+  // starting five
+  y=930; const t=d.teams[code], m=new Map(rosterOf(d,code).map(p=>[p.key,p]));
+  const lu=lineup(t.depth,k=>m.get(k),()=>true).filter(x=>x.start&&x.p);
+  g.fillStyle=P.ac; g.font=`800 28px ${FD}`; spaced(g,"STARTING FIVE",X,y,3); g.fillStyle=P.mut; g.textAlign="right"; g.font=`700 20px ${FB}`; g.fillText("27-28 OVR",1080-X,y); g.textAlign="left";
+  g.fillStyle=P.dim; g.fillRect(X,y+14,RW,2); y+=18;
+  lu.forEach(x=>{ y+=46; g.fillStyle=P.mut; g.font=`600 26px ${FM}`; g.fillText(x.slot,X,y);
+    g.fillStyle=P.ink; fitText(g,x.p.n,`700 % ${FB}`,36,RW-240); g.fillText(x.p.n,X+84,y);
+    g.textAlign="right"; g.font=`600 32px ${FM}`; g.fillText(String(ovr(x.p)),1080-X,y); g.textAlign="left"; });
+  // picks
+  const as=t.assets||[], f1=as.filter(a=>a.round===1).length, f2=as.filter(a=>a.round===2).length;
+  y=1226; g.fillStyle=P.ink; g.font=`700 30px ${FB}`; const pk=`${f1} first${f1===1?"":"s"} and ${f2} second${f2===1?"":"s"} from draft-day deals · payroll ${money(payrollOf(d,code))}`; fitText(g,pk,`700 % ${FB}`,30,RW); g.fillText(pk,X,y);
+  g.fillStyle=P.ink; g.font=`800 30px ${FD}`; spaced(g,"THE 31ST FRANCHISE",X,1296,3);
+  g.fillStyle=P.mut; g.textAlign="right"; g.font=`500 24px ${FB}`; g.fillText("davidsolar.dev",1080-X,1296); g.textAlign="left";
+  return await new Promise(res=>C.toBlob(res,"image/png"));
+}
+let cardName="", cardText="";
+async function openReportCard(){
+  const rp=S.rp; if(!rp) return; const code=rp.code;
+  $("cardHint").textContent="Drawing your card"; $("cardImg").removeAttribute("src");
+  const dlg=$("cardDlg"); if(dlg.showModal&&!dlg.open) dlg.showModal(); else dlg.setAttribute("open","");
+  setTeamAttr($("cardSave"),code); syncCardButtons();
+  cardBlob=await buildReportCard(code); cardCode=code; cardName=`${EXP[code].nick.toLowerCase()}-draft-grade.png`;
+  cardText=[`The 31st Franchise: ${fullName(code)} expansion draft`,`Grade ${rp.g} · O/U ${rp.line} wins${Math.round(rp.mc.playoffs*100)?` · ${Math.round(rp.mc.playoffs*100)}% playoff odds`:""}`,rp.parts.map(x=>`${x.label} ${x.g}`).join(" · "),"davidsolar.dev/31st-franchise/"].join("\n");
+  if(cardURL) URL.revokeObjectURL(cardURL);
+  cardURL=URL.createObjectURL(cardBlob); $("cardImg").src=cardURL;
+  $("cardImg").alt=`${fullName(code)} draft report card: grade ${rp.g}, over/under ${rp.line} wins`;
+  $("cardHint").textContent=DL?"Save it, then drop it in the group chat.":"Right-click or long-press the image to save it.";
+}
+$("rpCard").addEventListener("click",openReportCard);
 let DL=null; window.claude?.use?.("downloads").then(x=>{DL=x; syncCardButtons();}).catch(()=>{});
 function syncCardButtons(){ $("cardSave").hidden=!DL; }
 async function openCard(){
@@ -2717,7 +2806,7 @@ async function openCard(){
   $("cardHint").textContent="Drawing your card"; $("cardImg").removeAttribute("src");
   const dlg=$("cardDlg"); if(dlg.showModal&&!dlg.open) dlg.showModal(); else dlg.setAttribute("open","");
   setTeamAttr($("cardSave"),code); syncCardButtons();
-  cardBlob=await buildCard(code); cardCode=code;
+  cardBlob=await buildCard(code); cardCode=code; cardText=""; cardName=`${EXP[code].nick.toLowerCase()}-${R.res[code].W}-${82-R.res[code].W}.png`;
   if(cardURL) URL.revokeObjectURL(cardURL);
   cardURL=URL.createObjectURL(cardBlob); $("cardImg").src=cardURL;
   const r=R.res[code]; $("cardImg").alt=`${fullName(code)} share card: ${r.W}-${82-r.W}, grade ${grade(r.mc.mean)}`;
@@ -2728,12 +2817,11 @@ $("cardBtn2").addEventListener("click",openCard);
 $("cardClose").addEventListener("click",()=>{const dlg=$("cardDlg"); if(dlg.close) dlg.close(); else dlg.removeAttribute("open");});
 $("cardSave").addEventListener("click",async()=>{
   if(!DL||!cardBlob) return;
-  const r=R.res[cardCode], name=`${EXP[cardCode].nick.toLowerCase()}-${r.W}-${82-r.W}.png`;
-  try{ await DL.save({filename:name,data:cardBlob}); $("cardHint").textContent="Saved."; }
+  try{ await DL.save({filename:cardName||"31st-franchise.png",data:cardBlob}); $("cardHint").textContent="Saved."; }
   catch(e){ const c=e&&e.code; $("cardHint").textContent=c==="declined"?"Not saved.":c==="rate_limited"?"A save prompt is already open.":"Saving isn't available here. Right-click or long-press the image instead."; if(c==="unavailable"||c==="not_granted"||c==="capability_disabled"||c==="capability_removed"){ DL=null; syncCardButtons(); } }
 });
 $("cardCopy").addEventListener("click",()=>{
-  buildShare(); const txt=$("shareText").value;
+  let txt=cardText; if(!txt){ buildShare(); txt=$("shareText").value; }
   try{ navigator.clipboard.writeText(txt).then(()=>{$("cardHint").textContent="Text copied.";},()=>{$("cardHint").textContent="Copying is blocked here. Use Copy result below the card.";}); }catch(e){ $("cardHint").textContent="Copying is blocked here. Use Copy result below the card."; }
 });
 function histogram(hist,W){
