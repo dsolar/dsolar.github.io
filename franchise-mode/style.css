@@ -119,3 +119,6 @@ tr.dy-row{cursor:pointer}
 .dy-chg{font:700 12px/1 var(--mono,ui-monospace,monospace);padding:2px 5px;border-radius:4px}
 .dy-chg.up{color:#15803d;background:color-mix(in srgb,#16a34a 16%,transparent)}
 .dy-chg.down{color:#C60C30;background:color-mix(in srgb,#C60C30 13%,transparent)}
+.dy-mood{font:600 11px/1 var(--sans,system-ui);padding:2px 5px;border-radius:4px;color:#b45309;background:color-mix(in srgb,#f59e0b 16%,transparent)}
+.dy-mood.bad{color:#C60C30;background:color-mix(in srgb,#C60C30 13%,transparent)}
+.dy-assist ul{margin:4px 0 8px;padding-left:18px}.dy-assist li{margin:2px 0}.dy-assist details{margin:0 0 8px}
