@@ -336,6 +336,7 @@ function newDraft(mode, human, rng, opts){
   // Under the shield rule with two expansion teams, a team that doesn't shield can lose one player to each of them
   const D={mode,codes,first,order,turn:0,teams,log:[],fa:{},exposed:[],protExtra:[],shields:[],
     rules:{shield,perFranchise:shield&&codes.length===2}};
+  if(opts&&opts.lists) applyLists(D,opts.lists);
   wildcardExposure(D,rng);
   // Shields are decided first, so a deep team with an expiring bad contract (Memphis with Jerami Grant) can keep its
   // depth instead; the rotating dumps then come from teams that didn't shield
@@ -448,15 +449,29 @@ const SIDE_DUMPS=["MEM|Jerami Grant","NOP|Dejounte Murray","LAC|Darius Garland",
 // Now and then a team exposes a star on a contract it would love to escape
 const WILDCARDS=[{key:"PHI|Joel Embiid",odds:0.33}];
 const isShielded=(D,t)=>!!(D&&D.shields&&D.shields.some(x=>x.nba===t));
-const isProt=(D,p)=>isShielded(D,p.t)||(p.prot&&!((D&&D.exposed)||[]).includes(p.key))||((D&&D.protExtra)||[]).includes(p.key);
+const isProt=(D,p)=>isShielded(D,p.t)||(p.prot&&!((D&&D.exposed)||[]).includes(p.key)&&!((D&&D.listOpen)||[]).includes(p.key))||((D&&D.protExtra)||[]).includes(p.key);
 function poolOf(D){
-  const ex=(D&&D.exposed)||[], pe=(D&&D.protExtra)||[], sh=(D&&D.shields)||[];
+  const ex=((D&&D.exposed)||[]).concat((D&&D.listOpen)||[]), pe=(D&&D.protExtra)||[], sh=(D&&D.shields)||[];
   if(!ex.length&&!pe.length&&!sh.length) return POOLP;
   return POOLP.filter(p=>!pe.includes(p.key)).concat(ex.map(k=>PBYKEY.get(k)).filter(Boolean)).filter(p=>!isShielded(D,p.t));
 }
+// Your own Protected List calls in place of the projected lists: {ATL:{shield:false,prot:["Onyeka Okongwu",...]}, ...}.
+// A team you shielded sends its three seconds; a team you listed keeps exactly your eight. Players you left open just
+// sit in the pool (they aren't salary dumps, so nobody pays you to take them).
+const nameKey=n=>String(n).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g,"").replace(/[^a-z]/g,"");
+function applyLists(D,lists){
+  const to=D.codes.length===2?[D.codes.find(c=>c!==D.first),D.first]:[D.codes[0]];let n=0;
+  D.lists=[];D.listOpen=[];
+  for(const [t,L] of Object.entries(lists||{})){
+    if(!TEAMS[t]||!L) continue; D.lists.push(t);
+    if(L.shield){ if(D.rules.shield&&canShield(t)){ const code=to[n++%to.length], picks=shieldPackage(t); D.shields.push({nba:t,to:code,picks,risk:0,mine:true}); D.teams[code].assets.push(...picks); } else D.lists.pop(); continue; }
+    const keep=new Set((L.prot||[]).map(nameKey));
+    PLAYERS.forEach(p=>{ if(p.t!==t||p.st==="ufa") return; const mine=keep.has(nameKey(p.n)); if(p.prot&&!mine) D.listOpen.push(p.key); else if(!p.prot&&mine) D.protExtra.push(p.key); });
+  }
+}
 function wildcardExposure(D,rng){
   WILDCARDS.forEach(w=>{
-    const p=PBYKEY.get(w.key); if(!p||rng()>=w.odds) return;
+    const p=PBYKEY.get(w.key); if(!p||rng()>=w.odds||(D.lists||[]).includes(p.t)) return;
     D.exposed.push(p.key);
     // his team protects its best exposed player in his place
     const sub=POOLP.filter(x=>x.t===p.t&&x.st!=="tw").sort((a,b)=>(b.o+b.d)-(a.o+a.d))[0];
@@ -587,7 +602,7 @@ function shieldTeams(D,rng){
   // contract drops out of the rotation for this draft
   const dumps=CORE_DUMPS.concat(D.exposed||[]).map(k=>PBYKEY.get(k)).filter(Boolean);
   const cands=Object.keys(TEAMS).map(t=>{
-    if(!canShield(t)) return null;
+    if(!canShield(t)||(D.lists||[]).includes(t)) return null;
     const mine=dumps.filter(p=>p.t===t), risk=shieldRisk(D,t);
     if(mine.some(p=>yearsLeft(p)>1)) return null;
     return {t,risk,odds:mine.length?shieldOdds(risk-6):shieldOdds(risk),roll:rng()};

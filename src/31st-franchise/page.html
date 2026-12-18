@@ -491,6 +491,7 @@ dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52p
         </div>
         <div class="field" id="humanPick" hidden><span class="lbl">You run</span><div class="seg" id="humanSeg"><button type="button" data-v="SEA" aria-pressed="true">SuperSonics</button><button type="button" data-v="LV" aria-pressed="false">Outlaws</button></div></div>
         <div class="field" id="rulePick"><span class="lbl">Protection rules</span><div class="seg" id="ruleSeg"><button type="button" data-v="shield" aria-pressed="true">New shield rule</button><button type="button" data-v="classic" aria-pressed="false">Classic 2004</button></div><p class="hint" id="ruleHint"></p></div>
+        <div class="field" id="listPick"><span class="lbl">Protected lists</span><div class="seg" id="listSeg"><button type="button" data-v="proj" aria-pressed="true">Projected</button><button type="button" data-v="mine" aria-pressed="false">Your Protected List calls</button></div><p class="hint" id="listHint"></p></div>
         <div class="btn-row"><button class="btn-go" id="startBtn" type="button" data-team="SEA">Start the draft</button><span class="muted" id="resumeNote"></span></div>
         <div class="join-row" id="joinRow" hidden>
           <div class="field"><label for="joinCode">Or join a friend's draft</label><input id="joinCode" type="text" inputmode="text" autocomplete="off" maxlength="4" placeholder="Code, like KXRT" style="text-transform:uppercase"></div>
@@ -867,6 +868,11 @@ function syncIntro(){
   $("humanSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.human?"true":"false"));
   $("ruleSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.v==="shield")===S.shield?"true":"false"));
   $("rulePick").hidden=S.mode==="online";
+  // your calls from Protected List (31st-franchise/protect/): only for the draft room
+  const pl=myLists(); if(!pl) S.mine=false;
+  $("listPick").hidden=!pl||S.mode==="online"||!ROOM_MODES.includes(S.mode)||S.classic;
+  $("listSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.v==="mine")===!!S.mine?"true":"false"));
+  if(pl) $("listHint").innerHTML=S.mine?`The ${pl.n} team${pl.n===1?"":"s"} you've set in Protected List keep your list or pay your shield${pl.n<30?`; the other ${30-pl.n} use the projected lists`:""}.`:`The lists teams are projected to file. You've set ${pl.n} of 30 in <a href="protect/">Protected List</a>.`;
   $("ruleHint").textContent=S.shield?"The league's Dec. 17 proposal: teams can pay three future seconds to keep their entire roster off the board. A thinner pool, but you collect the picks.":"The 2004 framework: every team protects 8 and exposes the rest.";
   $("bnLV").classList.toggle("dim",S.mode==="solo");
   $("lvSub").textContent=S.mode==="solo"?"Optional second expansion team. Roughly a $10B fee.":S.mode==="ai"?(S.human==="LV"?"You run the Outlaws.":"Run by the computer."):"Run by your friend.";
@@ -879,7 +885,7 @@ function syncIntro(){
     return;
   }
   if(ROOM_MODES.includes(S.mode)&&!S.classic){
-    const v=roomDraft(), n=v?v.D.board.filter(Boolean).length:0, same=v&&v.D.phase!=="done"&&n>0&&v.mode===S.mode&&v.human===(S.mode==="solo"?"SEA":S.human)&&!!v.shield===S.shield;
+    const v=roomDraft(), n=v?v.D.board.filter(Boolean).length:0, same=v&&v.D.phase!=="done"&&n>0&&v.mode===S.mode&&v.human===(S.mode==="solo"?"SEA":S.human)&&!!v.shield===S.shield&&!!v.lists===!!S.mine;
     $("resumeNote").innerHTML=(same?`Draft in progress: pick ${n+1} of ${v.D.board.length}. `:"")+`<button class="btn" type="button" data-classic>Use the classic draft room</button>`;
     $("startBtn").textContent=same?"Resume the draft":"Start the draft";
     return;
@@ -893,13 +899,15 @@ $("resumeNote").addEventListener("click",async e=>{ if(e.target.closest("[data-c
 $("modeCards").addEventListener("change",e=>{S.mode=e.target.value;syncIntro();});
 $("humanSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.human=b.dataset.v;syncIntro();});
 $("ruleSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.shield=b.dataset.v==="shield";syncIntro();});
+$("listSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mine=b.dataset.v==="mine";syncIntro();});
+function myLists(){ try{ const v=JSON.parse(localStorage.getItem("dsolar-protect-v2")||"null"); const n=v&&v.res?Object.keys(v.res).length:0; return n?{n}:null; }catch(e){ return null; } }
 // a draft in progress in the draft room (31st-franchise/draft/)
 function roomDraft(){ try{ const v=JSON.parse(localStorage.getItem("dsolar-exp-beta")||"null"); return v&&v.D&&v.D.kind==="fk-draft"?v:null; }catch(e){ return null; } }
 const ROOM_MODES=["solo","ai"];
 $("startBtn").addEventListener("click",()=>{
   if(ROOM_MODES.includes(S.mode)&&!S.classic){
-    const v=roomDraft(), same=v&&v.D.phase!=="done"&&v.mode===S.mode&&v.human===(S.mode==="solo"?"SEA":S.human)&&!!v.shield===S.shield;
-    location.href=same?"draft/":`draft/?mode=${S.mode}&human=${S.mode==="solo"?"SEA":S.human}&shield=${S.shield?1:0}`; return;
+    const v=roomDraft(), same=v&&v.D.phase!=="done"&&v.mode===S.mode&&v.human===(S.mode==="solo"?"SEA":S.human)&&!!v.shield===S.shield&&!!v.lists===!!S.mine;
+    location.href=same?"draft/":`draft/?mode=${S.mode}&human=${S.mode==="solo"?"SEA":S.human}&shield=${S.shield?1:0}${S.mine?"&lists=mine":""}`; return;
   }
   if(S.mode==="online"){ $("netNote").textContent="Setting up"; netHost(S.human).then(()=>{ if(NET.on) $("netNote").textContent=""; }); return; }
   const resume=S.D&&!draftDone(S.D)&&S.D.log.length&&S.D.mode===S.mode&&!!(S.D.rules&&S.D.rules.shield)===S.shield&&(S.mode!=="ai"||S.D.teams[S.human].human);

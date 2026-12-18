@@ -49,7 +49,7 @@
 
   // The expansion game's draft for these settings, with the pass deals you took replayed
   function buildX() {
-    const x = newDraft(st.mode, st.human, mulberry32(st.seed), { shield: st.shield });
+    const x = newDraft(st.mode, st.human, mulberry32(st.seed), { shield: st.shield, lists: st.lists || null });
     // the computer GM takes pass deals the way it does in the expansion game: unless it's one of its top targets
     x.codes.forEach((c) => {
       if (x.teams[c].human) return;
@@ -80,7 +80,7 @@
   }
 
   function create(opts) {
-    st = { mode: opts.mode, human: opts.human, shield: opts.shield, seed: (Math.random() * 2 ** 31) | 0, passes: [] };
+    st = { mode: opts.mode, human: opts.human, shield: opts.shield, seed: (Math.random() * 2 ** 31) | 0, passes: [], lists: opts.lists || null };
     X = buildX();
     players = poolFor(X);
     const solo = st.mode === "solo", first = CODES.indexOf(X.first), order = solo ? [0] : [first, 1 - first];
@@ -280,6 +280,22 @@
     if (b.dataset.x === "new") { localStorage.removeItem(KEY); location.reload(); }
   }, true);
 
+  /* ---------- your Protected List calls ---------- */
+  // Protected List (../protect/) saves each team's call by player id; its data file gives the names, which is how the
+  // expansion game knows its players. Teams you haven't done keep the projected lists.
+  function savedCalls() { try { const v = JSON.parse(localStorage.getItem("dsolar-protect-v2") || "null"); return v && v.res && Object.keys(v.res).length ? v.res : null; } catch (e) { return null; } }
+  async function myLists() {
+    const res = savedCalls(); if (!res) return null;
+    const d = await fetch("../protect/data.json").then((r) => r.json()).catch(() => null); if (!d) return null;
+    const out = {};
+    for (const t of d.teams) {
+      const r = res[t.code]; if (!r) continue;
+      const name = new Map(t.players.map((p) => [p.id, p.n]));
+      out[t.code] = r.shield ? { shield: true, prot: [] } : { shield: false, prot: (r.prot || []).map((id) => name.get(id)).filter(Boolean) };
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
   /* ---------- the setup screen ---------- */
   function setup() {
     document.body.classList.remove("fk-room");
@@ -296,16 +312,19 @@
         <fieldset><legend>Protection rules</legend>
           <label><input type="radio" name="shield" value="1" checked> New: teams can shield their roster for three seconds</label>
           <label><input type="radio" name="shield" value="0"> Classic: every team protects 8</label></fieldset>
+        ${savedCalls() ? `<fieldset><legend>Protected lists</legend>
+          <label><input type="radio" name="lists" value="proj" checked> Projected lists</label>
+          <label><input type="radio" name="lists" value="mine"> Your calls from <a href="../protect/">Protected List</a> (${Object.keys(savedCalls()).length} of 30 teams)</label></fieldset>` : ""}
         <fieldset><legend>Pick clock</legend>
           <label><input type="radio" name="clock" value="0" checked> No clock</label>
           <label><input type="radio" name="clock" value="60"> 60 seconds</label></fieldset>
         <button class="btn go" type="submit">Start the draft</button>
       </form>
       <p class="ps"><a href="../">Back to The 31st Franchise</a></p></div>`;
-    $("#xs-form").addEventListener("submit", (e) => {
+    $("#xs-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const f = new FormData(e.target);
-      create({ mode: f.get("mode"), human: f.get("mode") === "solo" ? "SEA" : f.get("human"), shield: f.get("shield") === "1", clock: +f.get("clock") || 0 });
+      const f = new FormData(e.target), lists = f.get("lists") === "mine" ? await myLists() : null;
+      create({ mode: f.get("mode"), human: f.get("mode") === "solo" ? "SEA" : f.get("human"), shield: f.get("shield") === "1", clock: +f.get("clock") || 0, lists });
       mount();
     });
   }
@@ -313,9 +332,8 @@
   // Started from the game's main page: the settings come in the address, and the draft starts right away
   if (q.get("mode") && ["solo", "ai"].includes(q.get("mode"))) {
     const mode = q.get("mode"), human = mode === "solo" ? "SEA" : q.get("human") === "LV" ? "LV" : "SEA";
-    create({ mode, human, shield: q.get("shield") !== "0", clock: 0 });
-    history.replaceState(null, "", location.pathname);
-    mount();
+    const go = (lists) => { create({ mode, human, shield: q.get("shield") !== "0", clock: 0, lists }); history.replaceState(null, "", location.pathname); mount(); };
+    if (q.get("lists") === "mine") myLists().then(go); else go(null);
     return;
   }
   st = q.get("new") ? null : load();

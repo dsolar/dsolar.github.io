@@ -509,6 +509,7 @@ dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52p
         </div>
         <div class="field" id="humanPick" hidden><span class="lbl">You run</span><div class="seg" id="humanSeg"><button type="button" data-v="SEA" aria-pressed="true">SuperSonics</button><button type="button" data-v="LV" aria-pressed="false">Outlaws</button></div></div>
         <div class="field" id="rulePick"><span class="lbl">Protection rules</span><div class="seg" id="ruleSeg"><button type="button" data-v="shield" aria-pressed="true">New shield rule</button><button type="button" data-v="classic" aria-pressed="false">Classic 2004</button></div><p class="hint" id="ruleHint"></p></div>
+        <div class="field" id="listPick"><span class="lbl">Protected lists</span><div class="seg" id="listSeg"><button type="button" data-v="proj" aria-pressed="true">Projected</button><button type="button" data-v="mine" aria-pressed="false">Your Protected List calls</button></div><p class="hint" id="listHint"></p></div>
         <div class="btn-row"><button class="btn-go" id="startBtn" type="button" data-team="SEA">Start the draft</button><span class="muted" id="resumeNote"></span></div>
         <div class="join-row" id="joinRow" hidden>
           <div class="field"><label for="joinCode">Or join a friend's draft</label><input id="joinCode" type="text" inputmode="text" autocomplete="off" maxlength="4" placeholder="Code, like KXRT" style="text-transform:uppercase"></div>
@@ -1138,6 +1139,7 @@ function newDraft(mode, human, rng, opts){
   // Under the shield rule with two expansion teams, a team that doesn't shield can lose one player to each of them
   const D={mode,codes,first,order,turn:0,teams,log:[],fa:{},exposed:[],protExtra:[],shields:[],
     rules:{shield,perFranchise:shield&&codes.length===2}};
+  if(opts&&opts.lists) applyLists(D,opts.lists);
   wildcardExposure(D,rng);
   // Shields are decided first, so a deep team with an expiring bad contract (Memphis with Jerami Grant) can keep its
   // depth instead; the rotating dumps then come from teams that didn't shield
@@ -1250,15 +1252,29 @@ const SIDE_DUMPS=["MEM|Jerami Grant","NOP|Dejounte Murray","LAC|Darius Garland",
 // Now and then a team exposes a star on a contract it would love to escape
 const WILDCARDS=[{key:"PHI|Joel Embiid",odds:0.33}];
 const isShielded=(D,t)=>!!(D&&D.shields&&D.shields.some(x=>x.nba===t));
-const isProt=(D,p)=>isShielded(D,p.t)||(p.prot&&!((D&&D.exposed)||[]).includes(p.key))||((D&&D.protExtra)||[]).includes(p.key);
+const isProt=(D,p)=>isShielded(D,p.t)||(p.prot&&!((D&&D.exposed)||[]).includes(p.key)&&!((D&&D.listOpen)||[]).includes(p.key))||((D&&D.protExtra)||[]).includes(p.key);
 function poolOf(D){
-  const ex=(D&&D.exposed)||[], pe=(D&&D.protExtra)||[], sh=(D&&D.shields)||[];
+  const ex=((D&&D.exposed)||[]).concat((D&&D.listOpen)||[]), pe=(D&&D.protExtra)||[], sh=(D&&D.shields)||[];
   if(!ex.length&&!pe.length&&!sh.length) return POOLP;
   return POOLP.filter(p=>!pe.includes(p.key)).concat(ex.map(k=>PBYKEY.get(k)).filter(Boolean)).filter(p=>!isShielded(D,p.t));
 }
+// Your own Protected List calls in place of the projected lists: {ATL:{shield:false,prot:["Onyeka Okongwu",...]}, ...}.
+// A team you shielded sends its three seconds; a team you listed keeps exactly your eight. Players you left open just
+// sit in the pool (they aren't salary dumps, so nobody pays you to take them).
+const nameKey=n=>String(n).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g,"").replace(/[^a-z]/g,"");
+function applyLists(D,lists){
+  const to=D.codes.length===2?[D.codes.find(c=>c!==D.first),D.first]:[D.codes[0]];let n=0;
+  D.lists=[];D.listOpen=[];
+  for(const [t,L] of Object.entries(lists||{})){
+    if(!TEAMS[t]||!L) continue; D.lists.push(t);
+    if(L.shield){ if(D.rules.shield&&canShield(t)){ const code=to[n++%to.length], picks=shieldPackage(t); D.shields.push({nba:t,to:code,picks,risk:0,mine:true}); D.teams[code].assets.push(...picks); } else D.lists.pop(); continue; }
+    const keep=new Set((L.prot||[]).map(nameKey));
+    PLAYERS.forEach(p=>{ if(p.t!==t||p.st==="ufa") return; const mine=keep.has(nameKey(p.n)); if(p.prot&&!mine) D.listOpen.push(p.key); else if(!p.prot&&mine) D.protExtra.push(p.key); });
+  }
+}
 function wildcardExposure(D,rng){
   WILDCARDS.forEach(w=>{
-    const p=PBYKEY.get(w.key); if(!p||rng()>=w.odds) return;
+    const p=PBYKEY.get(w.key); if(!p||rng()>=w.odds||(D.lists||[]).includes(p.t)) return;
     D.exposed.push(p.key);
     // his team protects its best exposed player in his place
     const sub=POOLP.filter(x=>x.t===p.t&&x.st!=="tw").sort((a,b)=>(b.o+b.d)-(a.o+a.d))[0];
@@ -1389,7 +1405,7 @@ function shieldTeams(D,rng){
   // contract drops out of the rotation for this draft
   const dumps=CORE_DUMPS.concat(D.exposed||[]).map(k=>PBYKEY.get(k)).filter(Boolean);
   const cands=Object.keys(TEAMS).map(t=>{
-    if(!canShield(t)) return null;
+    if(!canShield(t)||(D.lists||[]).includes(t)) return null;
     const mine=dumps.filter(p=>p.t===t), risk=shieldRisk(D,t);
     if(mine.some(p=>yearsLeft(p)>1)) return null;
     return {t,risk,odds:mine.length?shieldOdds(risk-6):shieldOdds(risk),roll:rng()};
@@ -1755,6 +1771,11 @@ function syncIntro(){
   $("humanSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.human?"true":"false"));
   $("ruleSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.v==="shield")===S.shield?"true":"false"));
   $("rulePick").hidden=S.mode==="online";
+  // your calls from Protected List (31st-franchise/protect/): only for the draft room
+  const pl=myLists(); if(!pl) S.mine=false;
+  $("listPick").hidden=!pl||S.mode==="online"||!ROOM_MODES.includes(S.mode)||S.classic;
+  $("listSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.v==="mine")===!!S.mine?"true":"false"));
+  if(pl) $("listHint").innerHTML=S.mine?`The ${pl.n} team${pl.n===1?"":"s"} you've set in Protected List keep your list or pay your shield${pl.n<30?`; the other ${30-pl.n} use the projected lists`:""}.`:`The lists teams are projected to file. You've set ${pl.n} of 30 in <a href="protect/">Protected List</a>.`;
   $("ruleHint").textContent=S.shield?"The league's Dec. 17 proposal: teams can pay three future seconds to keep their entire roster off the board. A thinner pool, but you collect the picks.":"The 2004 framework: every team protects 8 and exposes the rest.";
   $("bnLV").classList.toggle("dim",S.mode==="solo");
   $("lvSub").textContent=S.mode==="solo"?"Optional second expansion team. Roughly a $10B fee.":S.mode==="ai"?(S.human==="LV"?"You run the Outlaws.":"Run by the computer."):"Run by your friend.";
@@ -1767,7 +1788,7 @@ function syncIntro(){
     return;
   }
   if(ROOM_MODES.includes(S.mode)&&!S.classic){
-    const v=roomDraft(), n=v?v.D.board.filter(Boolean).length:0, same=v&&v.D.phase!=="done"&&n>0&&v.mode===S.mode&&v.human===(S.mode==="solo"?"SEA":S.human)&&!!v.shield===S.shield;
+    const v=roomDraft(), n=v?v.D.board.filter(Boolean).length:0, same=v&&v.D.phase!=="done"&&n>0&&v.mode===S.mode&&v.human===(S.mode==="solo"?"SEA":S.human)&&!!v.shield===S.shield&&!!v.lists===!!S.mine;
     $("resumeNote").innerHTML=(same?`Draft in progress: pick ${n+1} of ${v.D.board.length}. `:"")+`<button class="btn" type="button" data-classic>Use the classic draft room</button>`;
     $("startBtn").textContent=same?"Resume the draft":"Start the draft";
     return;
@@ -1781,13 +1802,15 @@ $("resumeNote").addEventListener("click",async e=>{ if(e.target.closest("[data-c
 $("modeCards").addEventListener("change",e=>{S.mode=e.target.value;syncIntro();});
 $("humanSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.human=b.dataset.v;syncIntro();});
 $("ruleSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.shield=b.dataset.v==="shield";syncIntro();});
+$("listSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mine=b.dataset.v==="mine";syncIntro();});
+function myLists(){ try{ const v=JSON.parse(localStorage.getItem("dsolar-protect-v2")||"null"); const n=v&&v.res?Object.keys(v.res).length:0; return n?{n}:null; }catch(e){ return null; } }
 // a draft in progress in the draft room (31st-franchise/draft/)
 function roomDraft(){ try{ const v=JSON.parse(localStorage.getItem("dsolar-exp-beta")||"null"); return v&&v.D&&v.D.kind==="fk-draft"?v:null; }catch(e){ return null; } }
 const ROOM_MODES=["solo","ai"];
 $("startBtn").addEventListener("click",()=>{
   if(ROOM_MODES.includes(S.mode)&&!S.classic){
-    const v=roomDraft(), same=v&&v.D.phase!=="done"&&v.mode===S.mode&&v.human===(S.mode==="solo"?"SEA":S.human)&&!!v.shield===S.shield;
-    location.href=same?"draft/":`draft/?mode=${S.mode}&human=${S.mode==="solo"?"SEA":S.human}&shield=${S.shield?1:0}`; return;
+    const v=roomDraft(), same=v&&v.D.phase!=="done"&&v.mode===S.mode&&v.human===(S.mode==="solo"?"SEA":S.human)&&!!v.shield===S.shield&&!!v.lists===!!S.mine;
+    location.href=same?"draft/":`draft/?mode=${S.mode}&human=${S.mode==="solo"?"SEA":S.human}&shield=${S.shield?1:0}${S.mine?"&lists=mine":""}`; return;
   }
   if(S.mode==="online"){ $("netNote").textContent="Setting up"; netHost(S.human).then(()=>{ if(NET.on) $("netNote").textContent=""; }); return; }
   const resume=S.D&&!draftDone(S.D)&&S.D.log.length&&S.D.mode===S.mode&&!!(S.D.rules&&S.D.rules.shield)===S.shield&&(S.mode!=="ai"||S.D.teams[S.human].human);
