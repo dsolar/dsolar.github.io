@@ -231,6 +231,11 @@
       html += '<p class="note tt-bnote">' + (bi.next && nFit ? "Fits the budget: his salary fits under the " + bi.next + " without sending money back. Otherwise the deal needs matching salary, which the Trade Builder works out." : "Every player here needs matching salary going back" + (bi.next ? " to stay under the " + bi.next : "") + "; the Trade Builder works it out.") + "</p>";
     }
     html += "</div>";
+    // the standouts: the move that creates the most value, the best bargain, the biggest salary relief, the best rental
+    var top = function (arr, kf) { return arr.slice().sort(function (a, b) { return kf(b) - kf(a); })[0]; }, every = all.map(function (x) { var p = H.W.P[x.id]; return Object.assign({ p: p, m: money3(p) }, x); }).filter(function (x) { return x.p; });
+    var tcard = function (x, k, big, cls) { if (!x) return null; var fit = x.best && team(x.best); return { k: k, img: face(x.p, 44), name: x.p.n, sub: esc(team(x.t).short || x.t) + (fit && x.best !== x.t ? " → " + esc(fit.short || x.best) : "") + " · " + x.age, big: big, cls: cls, color: team(x.t).color, p: x.p.id }; };
+    var gx = top(every, function (x) { return x.gain; }), bx = top(every, function (x) { return x.m.sur; }), rx = top(every.filter(function (x) { return x.why.indexOf("dump") >= 0; }), function (x) { return x.m.s; }), ex = top(every.filter(function (x) { return x.why.indexOf("expiring") >= 0 && x.id !== (bx && bx.id); }), function (x) { return x.bestV; });
+    html += spot([tcard(gx, buy ? "Best fit for the " + bn : "Move that creates the most", vb(gx && gx.gain).replace(/<[^>]+>/g, "") + "<small>value</small>", "up"), tcard(bx, "Best bargain", M$(bx ? bx.m.sur : 0) + "<small>surplus</small>", "up"), buy ? null : tcard(rx, "Biggest salary relief", M$(rx ? rx.m.s : 0) + "<small>salary</small>"), buy ? null : tcard(ex, "Best rental", vb(ex && ex.bestV).replace(/<[^>]+>/g, "") + "<small>to " + esc(ex && ex.best ? team(ex.best).short || ex.best : "") + "</small>", "up")]);
     var FL = buy ? Object.keys(BUYF).map(function (k) { return [k, BUYF[k][0], all.filter(BUYF[k][1]).length]; }).filter(function (o) { return o[2] > 0 || o[0] === f; }) : Object.keys(WHY).map(function (k) { return [k, WHY[k][0], all.filter(function (x) { return x.why.indexOf(k) >= 0; }).length]; });
     html += '<div class="tt-bar"><nav class="seg" aria-label="Show">' + [["", "All", all.length]].concat(FL).map(function (o) {
       return '<a href="' + href("targets", clean(Object.assign(qs({}), { f: o[0] || undefined }))) + '"' + (f === o[0] ? ' aria-current="page"' : "") + ">" + o[1] + " <small>" + o[2] + "</small></a>";
@@ -1484,7 +1489,7 @@
   function awRows(list, kind, big, n, extra) {
     var max = Math.max.apply(null, list.slice(0, n).map(function (x) { return x.p; }).concat([0.01]));
     return '<ol class="aw-list">' + list.slice(0, n).map(function (x) {
-      return '<li><span class="aw-who">' + awWho(x) + "<small>" + esc(team(x.t) ? team(x.t).short || x.t : x.t) + " · " + esc(awLine(x, kind)) + (extra ? extra(x) : "") + "</small>" + awGames(x, big) + '</span><span class="aw-bar"><i style="width:' + Math.max(2, x.p / max * 100).toFixed(0) + '%"></i></span><b class="aw-p">' + awPct(x.p) + (x.mk !== undefined ? '<small title="Kalshi\'s price">Kalshi ' + (x.mk == null ? "—" : awPct(x.mk)) + "</small>" : "") + "</b></li>";
+      return '<li><span class="aw-who">' + awWho(x) + "<small>" + esc(team(x.t) ? team(x.t).short || x.t : x.t) + " · " + esc(awLine(x, kind)) + (extra ? extra(x) : "") + "</small>" + awGames(x, big) + '</span><span class="aw-bar"><i style="width:' + Math.max(2, x.p / max * 100).toFixed(0) + '%;background:' + esc(team(x.t) ? team(x.t).color || "" : "") + '"></i>' + (x.mk != null ? '<u title="Kalshi\'s price" style="left:' + Math.min(100, x.mk / max * 100).toFixed(0) + '%"></u>' : "") + '</span><b class="aw-p">' + awPct(x.p) + (x.mk !== undefined ? '<small title="Kalshi\'s price">Kalshi ' + (x.mk == null ? "—" : awPct(x.mk)) + "</small>" : "") + "</b></li>";
     }).join("") + "</ol>";
   }
   function awTeam(list, n) {
@@ -1492,7 +1497,7 @@
   }
   function awSub(k, text) {
     var u = AW.market && AW.market.urls && AW.market.urls[k];
-    return (text ? text + (u ? ". " : "") : "") + (u ? 'The model\'s odds, with <a href="' + esc(u) + '" target="_blank" rel="noopener">Kalshi\'s price</a> below' : "");
+    return (text ? text + (u ? ". " : "") : "") + (u ? 'The model\'s odds; <a href="' + esc(u) + '" target="_blank" rel="noopener">Kalshi\'s price</a> is below each number and the tick on the bar' : "");
   }
   function awWeights() {
     var W = AW.weights || {}, F = AW.fits || {}, nm = { value: "value", box: "box", win: "team", def: "defense", stocks: "stocks", mpg: "minutes", dbox: "gain in box score", dvalue: "gain in value" };
@@ -1505,6 +1510,10 @@
     if (!AW) { view.innerHTML = head + '<p class="loading">Loading the award races…</p>'; get("data/awards.json", true).then(function (d) { AW = d || { none: 1 }; if (state.route === "awards") render(); }); return; }
     if (AW.none || !AW.mvp) { view.innerHTML = head + '<p class="lede">The award odds haven\'t loaded. They rebuild with the ratings twice a day; try again in a bit.</p>'; return; }
     var html = head + '<p class="lede">Each award\'s odds, from ' + AW.sims.toLocaleString() + " simulated finishes to the season, " + AW.games + " games in. Stats are this season's per game; the model weighs impact, the box score and team success the way voters do, and the 65-game rule for MVP, Defensive Player, Most Improved, All-NBA and All-Defense (Rookie of the Year, Sixth Man and All-Rookie have none). Dynasty Mode votes with the same model." + (AW.market ? " Where Kalshi has a market, its price (what traders put each player's chance at) sits under the model's number." : "") + "</p>";
+    // the favorite in each race, up top
+    var fav = function (k, label) { var x = (AW[k] || [])[0]; if (!x) return null; var p = (awWho(x), AWBY[awKey(x.n)]), tm = team(x.t) || {};
+      return { k: label, img: p ? face(p, 44) : "", name: x.n, sub: esc(tm.short || x.t) + (x.mk != null ? " · Kalshi " + awPct(x.mk) : ""), big: awPct(x.p), color: tm.color, p: p ? p.id : null }; };
+    html += spot([fav("mvp", "MVP favorite"), fav("roy", "Rookie of the Year"), fav("dpoy", "Defensive Player"), fav("smoy", "Sixth Man"), fav("mip", "Most Improved")]);
     html += luSection("Most Valuable Player", awSub("mvp", ""), awRows(AW.mvp, "mvp", true, 8, function (x) { return " · team on pace for " + x.win + " wins"; }));
     html += luSection("Rookie of the Year", awSub("roy", ""), awRows(AW.roy, "roy", false, 6));
     html += luSection("Defensive Player of the Year", awSub("dpoy", ""), awRows(AW.dpoy, "dpoy", true, 6));
@@ -1807,6 +1816,15 @@
     html += '<div class="controls"><label>Show<select data-q="v">' + Object.keys(TRK_VIEWS).map(function (k) { return opt(k, TRK_VIEWS[k].name, v); }).join("") + '</select></label><label>Team<select data-q="t">' + opt("", "All teams", tm) +
       Object.keys(H.W.T || {}).sort().map(function (t) { return opt(t, team(t).name, tm); }).join("") + '</select></label><label>Search<input type="search" data-q="q" value="' + esc(q.q || "") + '" placeholder="Player"></label>' +
       '<label>Players<select data-q="all">' + opt("", "Regulars (" + TRK.qual.min + "+ min)", all ? "1" : "") + opt("1", "Everyone", all ? "1" : "") + "</select></label></div>";
+    // the leader in the first four columns of this view, among regulars (and on rates, only with enough attempts)
+    var pool = Object.keys(TRK.p).map(function (id) { return { id: id, d: TRK.p[id] }; }).filter(function (r) { return (r.d.gp || 0) >= TRK.qual.gp && (r.d.min || 0) >= TRK.qual.min && (!tm || r.d.t === tm); });
+    html += spot(V.cols.slice(0, 4).map(function (c) {
+      var low = c[0] === "rim_fg" || c[0] === "drv_tov", vl = (TRK.vol || {})[c[0]], ok = function (d) { var v = d.x[TRK.ix[c[0]]]; return v != null && (!vl || (d.x[TRK.ix[vl[0]]] || 0) * (d.gp || 0) >= vl[1]); };
+      var r = pool.filter(function (r) { return ok(r.d); }).sort(function (a, b) { var x = a.d.x[TRK.ix[c[0]]], y = b.d.x[TRK.ix[c[0]]]; return low ? x - y : y - x; })[0]; if (!r) return null;
+      var p = TRK.hub[r.id] && H.W.P[TRK.hub[r.id]], tt = team(r.d.t) || {};
+      var lab = /^dist_/.test(c[0]) ? "Miles " + c[1].toLowerCase() : c[1];
+      return { k: (low ? "Lowest: " : "Leader: ") + lab, img: p ? face(p, 44) : window.DSFaces.html({ sport: "nba", name: r.d.n, color: tt.color, size: 44 }), name: r.d.n, sub: esc(tt.short || r.d.t), big: trkFmt(r.d.x[TRK.ix[c[0]]], c[2]) + (c[2] === "p" ? "<small>%</small>" : ""), color: tt.color, p: p ? p.id : null };
+    }));
     var th = function (c) { return '<th><a href="' + href("track", Object.assign({}, q, { s: c[0] })) + '"' + (c[0] === sort ? ' class="on"' : "") + (c[3] ? ' title="' + esc(c[3]) + '"' : "") + ">" + c[1] + "</a></th>"; };
     html += tablePanel(V.name, "<th>Player</th><th class=\"hm\">Team</th><th class=\"hm\">GP</th><th class=\"hm\">MIN</th>" + V.cols.map(th).join(""),
       rows.slice(0, 200).map(function (r) { var d = r.d; return "<tr><td>" + trkName(r.id, d) + '</td><td class="tm hm">' + logo(d.t, 18) + '<span class="nm">' + esc(d.t) + '</span></td><td class="hm">' + (d.gp || "—") + '</td><td class="hm">' + f1(d.min) + "</td>" + V.cols.map(function (c) { return trkCell(d, c); }).join("") + "</tr>"; }).join(""),
