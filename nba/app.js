@@ -1029,6 +1029,17 @@
     render();
   });
   // Every traded pick in the league: who owns it, its protection, where it projects
+  // A row of spotlight cards above a long table: who or what stands out, in big numbers
+  // items: { img (face or logo html), k (kicker), name, big, sub, color, href|p (player id to open his card) }
+  function spot(items) {
+    items = items.filter(Boolean); if (!items.length) return "";
+    return '<div class="spl">' + items.map(function (x) {
+      var open = x.p ? ' data-p="' + esc(x.p) + '"' : "", tag = x.href ? 'a href="' + x.href + '"' : x.p ? 'button type="button"' : "div";
+      return "<" + tag + ' class="spl-c' + (x.p ? " pl" : "") + '"' + open + ' style="--tc:' + esc(x.color || "#33415c") + '"><span class="spl-k">' + esc(x.k) + '</span><span class="spl-m">' + (x.img || "") + '<span class="spl-n"><b>' + esc(x.name) + "</b>" + (x.sub ? "<small>" + x.sub + "</small>" : "") + '</span></span><span class="spl-big' + (x.cls ? " " + x.cls : "") + '">' + x.big + "</span></" + tag.split(" ")[0] + ">";
+    }).join("") + "</div>";
+  }
+  // a small bar beside a number: right of center when positive, left when negative (max sets the scale)
+  function dbar(v, max) { var w = Math.min(50, Math.abs(v) / (max || 1) * 50); return '<i class="dbar"><b class="' + (v >= 0 ? "up" : "dn") + '" style="' + (v >= 0 ? "left:50%" : "right:50%") + ";width:" + w.toFixed(0) + '%"></b></i>'; }
   function tcell(c) { return '<span class="tcell">' + logo(c, 18) + "<span>" + esc(team(c).short) + "</span></span>"; }
   function picksPage() {
     var q = state.q, yr = q.y2 || "", tm = q.t || "", dir = tm ? (q.dir || "") : "";
@@ -1050,10 +1061,20 @@
       if (pk.group) bits.push("Better-of group");
       return bits.length ? bits.join(" · ") : "Unprotected";
     };
-    html += tablePanel(all.length + " picks", "<th>Pick</th><th>From</th><th>Owner</th><th>Protection</th><th>Proj. slot</th><th>Conveys</th><th>Value</th><th>Notes</th>", all.map(function (pk) {
-      var info = H.pickInfo(pk);
-      return "<tr><td>" + pk.y + " " + (pk.r === 1 ? "1st" : "2nd") + "</td><td>" + tcell(pk.from) + "</td><td>" + (pk.owner === "OUT" ? "Forfeited" : tcell(pk.owner)) + "</td><td>" +
-        (pk.prot || pk.group ? '<b class="' + (pk.prot ? "tip" : "") + '" title="' + esc(pk.prot ? H.pickFallbackText(pk) : pk.note || "") + '">' + esc(protText(pk)) + "</b>" : '<span class="note">Unprotected</span>') + "</td><td>" + ((pk.y === 2027 || pk.y === 2028) && pk.r === 1 && info.avg ? '<a href="' + boardHref("at=" + Math.round(info.avg), pk.y === 2027 ? "nba" : "nba2028") + '" title="Who\'s ranked there on the Big Board">' + f1(info.avg) + "</a>" : f1(info.avg)) + rangeNote(pk) + "</td><td>" + convCell(pk) + "</td><td>" + money(H.pickValue(pk, H.cfg.mode)) + rangeVal(pk) + '</td><td class="note" style="text-align:left;white-space:normal">' + esc(pk.note || "") + "</td></tr>";
+    // the spotlight: who holds the most other teams' firsts, and the most valuable picks on the move
+    if (!tm) {
+      var fx = H.allPicks().filter(function (pk) { return pk.r === 1 && pk.owner !== "OUT"; }), net = {};
+      fx.forEach(function (pk) { net[pk.owner] = net[pk.owner] || { n: 0, v: 0 }; net[pk.owner].n++; net[pk.owner].v += H.pickValue(pk, H.cfg.mode); });
+      var hoard = Object.keys(net).sort(function (a, b) { return net[b].n - net[a].n || net[b].v - net[a].v; }).slice(0, 2);
+      var best = fx.slice().sort(function (a, b) { return H.pickValue(b, H.cfg.mode) - H.pickValue(a, H.cfg.mode); }).slice(0, 2);
+      html += spot(hoard.map(function (c, i) { return { k: i ? "Also stocked" : "Most extra firsts", img: logo(c, 40), name: team(c).name, sub: money(net[c].v) + " in value", big: net[c].n + " firsts", color: team(c).color, href: href("picks", { t: c, dir: "in" }) }; })
+        .concat(best.map(function (pk, i) { var info = H.pickInfo(pk); return { k: i ? "Next most valuable" : "Most valuable traded pick", img: logo(pk.from, 40), name: pk.y + " " + team(pk.from).short + " 1st", sub: "owned by " + esc(team(pk.owner).short) + (info.avg ? " · projects No. " + f1(info.avg) : ""), big: money(H.pickValue(pk, H.cfg.mode)), color: team(pk.owner).color }; })));
+    }
+    var lastY = null;
+    html += tablePanel(all.length + " picks", "<th>Pick</th><th>From</th><th>Owner</th><th>Protection</th><th>Proj. slot</th><th>Conveys</th><th>Value</th>", all.map(function (pk) {
+      var info = H.pickInfo(pk), brk = !yr && pk.y !== lastY ? '<tr class="yrbrk"><td colspan="7">' + pk.y + " draft</td></tr>" : ""; lastY = pk.y;
+      return brk + "<tr><td><b>" + pk.y + " " + (pk.r === 1 ? "1st" : "2nd") + "</b>" + (pk.note ? '<small class="pnote">' + esc(pk.note) + "</small>" : "") + "</td><td>" + tcell(pk.from) + "</td><td>" + (pk.owner === "OUT" ? "Forfeited" : tcell(pk.owner)) + "</td><td>" +
+        (pk.prot || pk.group ? '<span class="ppill' + (pk.prot ? " prot tip" : " grp") + '" title="' + esc(pk.prot ? H.pickFallbackText(pk) : pk.note || "") + '">' + esc(protText(pk)) + "</span>" : '<span class="ppill free">Unprotected</span>') + "</td><td>" + ((pk.y === 2027 || pk.y === 2028) && pk.r === 1 && info.avg ? '<a href="' + boardHref("at=" + Math.round(info.avg), pk.y === 2027 ? "nba" : "nba2028") + '" title="Who\'s ranked there on the Big Board">' + f1(info.avg) + "</a>" : f1(info.avg)) + rangeNote(pk) + "</td><td>" + convCell(pk) + "</td><td><b>" + money(H.pickValue(pk, H.cfg.mode)) + "</b>" + rangeVal(pk) + "</td></tr>";
     }).join(""), "Conveys: share of simulations where the protection doesn't hold. A pick that stays home still counts for what it turns into: a later year's pick, a second-rounder or a swap", "tpicks");
     var sw = (H.W.swaps || []).filter(function (s) { return (!yr || String(s.y) === yr) && (!tm || s.from === tm || s.holder === tm); });
     if (sw.length) html += tablePanel("Swap rights", "<th>Pick</th><th>Holder</th><th>Swaps with</th><th>Value</th><th>Notes</th>", sw.map(function (s) {
@@ -2035,13 +2056,21 @@
     var base = sk.replace(/-asc$/, ""), asc = /-asc$/.test(sk), kf = keyOf[base] || keyOf.tv;
     list = list.slice().sort(function (a, b) { return asc ? kf(a) - kf(b) : kf(b) - kf(a); }).slice(0, 150);
     var first = H.medianFirst ? H.medianFirst() : 0;
+    // the spotlight: best trade value, best bargain, toughest contract to move (of everyone matching the filters)
+    if (!q.s) {
+      var allv = H.valueBoard().filter(function (x) { return !tm || x.p.t === tm; }); allv.forEach(function (x) { x.v = disc(x, function (r) { return r.value; }); x.c = disc(x, function (r) { return r.sal; }); });
+      var by = function (f) { return allv.slice().sort(function (a, b) { return f(b) - f(a); })[0]; }, tv = by(function (x) { return x.tv; }), bg = allv.filter(function (x) { return x !== tv; }).sort(function (a, b) { return (b.v - b.c) - (a.v - a.c); })[0], bad = by(function (x) { return -x.tv; });
+      var card = function (x, k, big, cls) { return x && { k: k, img: face(x.p, 44), name: x.p.n, sub: esc(team(x.p.t).short) + " · " + money(x.c) + " left on his deal", big: big, cls: cls, color: team(x.p.t).color, p: x.p.id }; };
+      html += spot([card(tv, "Best trade value", signed(tv && tv.tv), "up"), bg ? card(bg, "Biggest bargain", signed(bg.v - bg.c) + "<small>surplus</small>", "up") : null, card(bad, "Toughest contract to move", signed(bad && bad.tv), "dn")]);
+    }
+    var maxTv = Math.max.apply(null, list.map(function (x) { return Math.abs(x.tv); }).concat([1])), maxSur = Math.max.apply(null, list.map(function (x) { return Math.abs(x.v - x.c); }).concat([1]));
     var th = function (k, label, tip) { var on = base === k, nx = on && !asc ? k + "-asc" : k; return '<th class="srt' + (on ? " on" : "") + '"' + (on ? ' aria-sort="' + (asc ? "ascending" : "descending") + '"' : "") + (tip ? ' title="' + esc(tip) + '"' : "") + '><a href="' + href("value", Object.assign({}, q, { sort: nx === "tv" ? null : nx })) + '">' + label + "</a></th>"; };
     html += '<div class="panel"><div class="scroll"><table class="t tval"><thead><tr><th>Player</th><th>Team</th><th>Pos</th>' + th("age", "Age") + th("rt", "Rating", "Value rating: impact, box score and the Ringer. What prices the contract") + "<th>Thru</th>" + th("val", "Value") + th("sal", "Salary") + th("sur", "Contract surplus", "This contract only: value minus every dollar of salary, production view") + th("tv", "Trade value", "What he's worth in a deal: this contract with salary at the trade-market weight, the production and market views averaged, plus restricted free agency, Bird rights and, for young rookies, his draft slot. Matches the trade card. A median first-round pick is worth about " + money(first) + " on this scale") + '<th class="vrc" title="The lowest and highest of the other 29 teams, each by its own situation: contenders, teams with cap room and rebuilding teams price the same player differently">Range</th></tr></thead><tbody>';
     list.forEach(function (x, k) {
       var p = x.p, s = x.s, v = x.v, c = x.c;
       var last = s.rows.length ? s.rows[s.rows.length - 1].season : "—";
       html += "<tr><td>" + (k + 1) + ". " + pname(p, 22) + "</td><td>" + logo(p.t, 18) + "</td><td>" + esc(posOf(p)) + "</td><td>" + p.age + "</td><td>" + rchip(H.valRating(p, 0)) + "</td><td>" + esc(last) + "</td><td>" + money(v) + "</td><td>" + money(c) +
-        '</td><td class="' + (v - c >= 0 ? "pos" : "neg") + '">' + signed(v - c) + '</td><td class="' + (x.tv >= 0 ? "pos" : "neg") + '"' + (first > 0 ? ' title="About ' + Math.abs(x.tv / first).toFixed(1) + " median firsts" + (x.tv < 0 ? " to move" : "") + '"' : "") + "><b>" + signed(x.tv) + "</b>" + (function () { var sl = H.tradeParts(p).slot; return sl && sl.w < 0.5 ? ' <span class="pill slot" title="Still on his rookie deal: ' + Math.round((1 - sl.w) * 100) + "% of this is what No. " + sl.pick + ' picks are worth, the rest his own projection">slot</span>' : ""; })() + "</td><td class=\"vrc\">" + (function () { var vr = H.valueRange(p); return "<span title=\"Best fit: " + esc(team(vr.hi.c).short) + ". Least: " + esc(team(vr.lo.c).short) + "\">" + signed(vr.lo.v) + " to " + signed(vr.hi.v) + "</span>"; })() + "</td></tr>";
+        '</td><td class="' + (v - c >= 0 ? "pos" : "neg") + '">' + dbar(v - c, maxSur) + signed(v - c) + '</td><td class="' + (x.tv >= 0 ? "pos" : "neg") + '"' + (first > 0 ? ' title="About ' + Math.abs(x.tv / first).toFixed(1) + " median firsts" + (x.tv < 0 ? " to move" : "") + '"' : "") + ">" + dbar(x.tv, maxTv) + "<b>" + signed(x.tv) + "</b>" + (function () { var sl = H.tradeParts(p).slot; return sl && sl.w < 0.5 ? ' <span class="pill slot" title="Still on his rookie deal: ' + Math.round((1 - sl.w) * 100) + "% of this is what No. " + sl.pick + ' picks are worth, the rest his own projection">slot</span>' : ""; })() + "</td><td class=\"vrc\">" + (function () { var vr = H.valueRange(p); return "<span title=\"Best fit: " + esc(team(vr.hi.c).short) + ". Least: " + esc(team(vr.lo.c).short) + "\">" + signed(vr.lo.v) + " to " + signed(vr.hi.v) + "</span>"; })() + "</td></tr>";
     });
     if (!list.length) html += '<tr><td colspan="12" class="note" style="text-align:left;padding:14px 12px">No players match. Try a shorter search, or another team or position.</td></tr>';
     html += "</tbody></table></div></div>";
@@ -2908,12 +2937,20 @@
     var full = fa.filter(function (x) { return !q.t || x.team === q.t; }), list = q.all === "1" || q.t ? full.slice(0, 120) : full.slice(0, 50);
     // Expected to opt in, so not in the class below, but with a real chance of opting out
     var mo = H.maybeOut(yr).filter(function (x) { return !q.t || x.team === q.t; });
+    // the spotlight: the best of the class, the biggest bargain, and the team with the most room
+    if (full.length) {
+      var topFa = full[0], barg = full.slice(1, 60).sort(function (a, b) { return (b.fair - b.market) - (a.fair - a.market); })[0], rich = cap.slice().sort(function (a, b) { return b.room - a.room; })[0];
+      html += spot([{ k: "Top of the class", img: face(topFa.p, 44), name: topFa.p.n, sub: esc(team(topFa.team).short) + " · " + topFa.age + " · " + topFa.kind, big: money(topFa.market) + "<small>market</small>", color: team(topFa.team).color, p: topFa.p.id },
+        barg && barg.fair > barg.market ? { k: "Best bargain", img: face(barg.p, 44), name: barg.p.n, sub: "worth " + money(barg.fair) + ", should get " + money(barg.market), big: signed(barg.fair - barg.market), cls: "up", color: team(barg.team).color, p: barg.p.id } : null,
+        !q.t && rich && rich.room > 0 ? { k: "Most cap room", img: logo(rich.code, 40), name: team(rich.code).name, sub: "renouncing all its holds", big: money(rich.room), color: team(rich.code).color, href: href("team/" + rich.code, {}) } : null]);
+    }
+    var maxGap = Math.max.apply(null, list.map(function (x) { return Math.abs(x.fair - x.market); }).concat([1]));
     if (mo.length) html += tablePanel("Could opt out", "<th>Player</th><th>Team</th><th>Option</th><th>Market</th><th>Chance</th>", mo.map(function (x) {
       return "<tr><td>" + pname(x.p, 22) + "</td><td>" + logo(x.team, 18) + "</td><td>" + money(x.sal) + "</td><td>" + money(x.market) + "</td><td><b>" + pct(x.pOut) + "</b></td></tr>";
     }).join(""), "Expected to opt in, with a 20% or better chance of opting out instead", "tmo");
     html += tablePanel("The " + (2026 + yr) + " class", "<th>Player</th><th>Team</th><th>Age</th><th>Type</th><th>Impact</th><th>Years</th><th>Fair value</th><th>Market</th><th>Gap</th>", list.map(function (x, k) {
       var gap = x.fair - x.market;
-      return "<tr><td>" + (k + 1) + ". " + pname(x.p, 22, x.opt ? ' <span class="pill" title="Projected to decline his ' + esc(CBA.OPT_NAME[x.opt].toLowerCase()) + '">' + esc(x.opt) + " out</span>" : "") + "</td><td>" + logo(x.team, 18) + "</td><td>" + x.age + "</td><td>" + (x.kind === "RFA" ? '<span class="pill up">RFA</span>' : '<span class="pill">UFA</span>') + "</td><td>" + rchip(x.r) + "</td><td>" + x.yrs + "</td><td>" + money(x.fair) + "</td><td><b>" + money(x.market) + '</b></td><td class="' + (gap >= 0 ? "pos" : "neg") + '">' + signed(gap) + "</td></tr>";
+      return "<tr><td>" + (k + 1) + ". " + pname(x.p, 22, x.opt ? ' <span class="pill" title="Projected to decline his ' + esc(CBA.OPT_NAME[x.opt].toLowerCase()) + '">' + esc(x.opt) + " out</span>" : "") + "</td><td>" + logo(x.team, 18) + "</td><td>" + x.age + "</td><td>" + (x.kind === "RFA" ? '<span class="pill up">RFA</span>' : '<span class="pill">UFA</span>') + "</td><td>" + rchip(x.r) + "</td><td>" + x.yrs + "</td><td>" + money(x.fair) + "</td><td><b>" + money(x.market) + '</b></td><td class="' + (gap >= 0 ? "pos" : "neg") + '">' + dbar(gap, maxGap) + signed(gap) + "</td></tr>";
     }).join(""), "Gap: positive means a bargain at the market price", "tfa");
     if (list.length < Math.min(full.length, 120)) html += '<p><a class="btn" href="' + href("fa", Object.assign({}, q, { all: "1" })) + '">Show the next ' + (Math.min(full.length, 120) - list.length) + " free agents</a></p>";
 
