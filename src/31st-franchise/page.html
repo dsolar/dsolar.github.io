@@ -2,7 +2,8 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&family=Besley:wght@700;800&display=swap">
+<link rel="stylesheet" href="../assets/pcard.css?v=20261214a">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/bar.css">
 <script src="../assets/analytics.js" defer></script>
@@ -14,26 +15,29 @@
 <style>
 /* Layout: a front-office war room. Intro = the two franchises side by side, then rules and the board. Draft = whoever's on the clock across the top, the player pool on the left, a depth chart pinned on the right. Results = scoreboard, then one team's numbers at a time. Team colors are the only loud things. */
 :root{
-  --bg:#ECEFEC; --surface:#FFFFFF; --surface-2:#F2F4F2; --ink:#121613; --muted:#55605A; --line:#D1D8D3;
-  --good:#1E7A4C; --warn:#9A6200; --bad:#B4232F; --mark:#00653A;
+  --bg:#F5F4F0; --surface:#FFFFFF; --surface-2:#ECEBE6; --ink:#002244; --muted:#56637A; --line:#D9DCE1;
+  --good:#16804A; --warn:#9A6200; --bad:#C0392B; --mark:#C60C30;
+  /* the hubs' names for the same colors, for the shared player card */
+  --paper:var(--bg); --card:var(--surface); --paper-2:var(--surface-2); --rule:var(--line); --rule-2:#E8EAED; --faint:#66717F; --red:#C60C30; --up:#16804A; --down:#C0392B;
+  --display:"Besley",Georgia,serif; --body:"Barlow",system-ui,sans-serif; --cond:"Barlow Condensed","Arial Narrow",sans-serif;
   --sea-1:#00653A; --sea-2:#FFC200; --sea-2-ink:#1C1500; --sea-mark:#00653A;
   --lv-1:#24212A; --lv-2:#E4572E; --lv-2-ink:#FFFFFF; --lv-mark:#C4451F;
   --t1:var(--sea-1); --t2:var(--sea-2); --t2-ink:var(--sea-2-ink); --tmark:var(--sea-mark);
-  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
   --f-body:"Barlow","Helvetica Neue",Arial,sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-mono:"Barlow Condensed","Arial Narrow",sans-serif;
   --r:6px;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0B110D; --surface:#131A15; --surface-2:#1A221C; --ink:#E6ECE7; --muted:#94A098; --line:#27312B;
-    --good:#4CC38A; --warn:#E3A93A; --bad:#F06C75; --mark:#33B573;
+    --bg:#071628; --surface:#0D1F36; --surface-2:#12284A; --ink:#EEF0F2; --muted:#A3AFBF; --line:#22395A; --rule-2:#1A2F4D; --faint:#7A889C;
+    --good:#4CC38A; --warn:#E3A93A; --bad:#F06C75; --mark:#F0475E; --red:#F0475E;
     --sea-mark:#33B573; --lv-1:#2F2A36; --lv-mark:#F07A55; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0B110D; --surface:#131A15; --surface-2:#1A221C; --ink:#E6ECE7; --muted:#94A098; --line:#27312B;
-  --good:#4CC38A; --warn:#E3A93A; --bad:#F06C75; --mark:#33B573;
+  --bg:#071628; --surface:#0D1F36; --surface-2:#12284A; --ink:#EEF0F2; --muted:#A3AFBF; --line:#22395A; --rule-2:#1A2F4D; --faint:#7A889C;
+  --good:#4CC38A; --warn:#E3A93A; --bad:#F06C75; --mark:#F0475E; --red:#F0475E;
   --sea-mark:#33B573; --lv-1:#2F2A36; --lv-mark:#F07A55; color-scheme:dark;
 }
 [data-team="SEA"]{--t1:var(--sea-1);--t2:var(--sea-2);--t2-ink:var(--sea-2-ink);--tmark:var(--sea-mark)}
@@ -389,6 +393,34 @@ dialog.card-dlg::backdrop{background:rgba(0,0,0,.55)}
 @media(max-width:560px){.expansion-hero{grid-template-columns:1fr;padding:26px 22px}.expansion-hero h1{font-size:59px}.expansion-art{position:absolute;right:-75px;top:35px;width:235px;opacity:.12;pointer-events:none}.expansion-copy{position:relative;z-index:1}.expansion-copy>p:not(.eyebrow){font-size:15px;max-width:290px}.draft-ticket{gap:23px}.draft-ticket span{font-size:8px}.draft-ticket b{font-size:27px}.top .meta{font-size:9px}.mode-panel .cards{grid-template-columns:1fr}.mode-panel .choice{min-height:0;padding:12px}.banner-in{padding:16px 16px 24px;gap:12px}.banner .badge.logo{width:52px;height:52px}.banner .nick{font-size:34px}.clock{gap:10px}.clock .btn{font-size:12px;padding:8px}.setup-grid{gap:10px}.expansion-hero .eyebrow{font-size:9px;line-height:1.7}.hero-jump{margin-top:18px}}
 @media(prefers-reduced-motion:reduce){.fill,.banner{transition:none}}
 
+
+/* player names open the shared player card */
+.nmbtn,.facebtn{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.nmbtn{font-weight:700;color:var(--ink)}
+.nmbtn:hover{text-decoration:underline}
+.drow .who b .nmbtn{display:inline-flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;white-space:nowrap}
+.drow .who b .nmbtn .ds-face{margin-right:0;flex:none}
+dialog#card{border:0;border-radius:14px;padding:0;max-width:620px;width:calc(100% - 24px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog#card::backdrop{background:rgba(0,20,40,.55)}
+dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52px 0;width:40px;height:40px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:26px;line-height:1;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+@media (max-width:640px){dialog#card{width:100%;max-width:none;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:90vh}}
+.pc-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px;margin:4px 0 10px}
+.pc-facts div{padding:8px 0;border-top:1px solid var(--line)}
+.pc-facts b{display:block;font:700 19px/1.15 var(--cond)}
+.pc-facts span{font-size:12.5px;color:var(--muted)}
+.pc-note{font-size:13px;color:var(--muted);margin:6px 0}
+.pc-t{border-collapse:collapse;width:100%;font-size:14px}.pc-t td{padding:6px 0;border-top:1px solid var(--line)}.pc-t td:last-child{text-align:right;font-weight:700}
+.pc-go{margin-top:8px;width:100%}
+.offers-btn{border-color:var(--mark);color:var(--mark);font-weight:700}
+.offers-btn .ct{display:inline-block;min-width:20px;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--mark);color:#fff;font-size:12px}
+@media (max-width:560px){.pc-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cap-more{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cap-more .ct{display:inline-block;min-width:20px;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12px}
+.pc-t.bk th{font:600 11px/1.2 var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:right;padding:6px 0}
+.pc-t.bk th:first-child,.pc-t.bk td:first-child{text-align:left}.pc-t.bk td{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.pc-t.bk td:first-child{font-weight:600}.pc-t.bk tr.tot td{border-top:2px solid var(--line);font-weight:800}
+.pc-sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.pc-pane{padding:4px 16px 16px}
 </style>
 
 <nav class="ds-bar ds-navigation" data-ds-navigation aria-label="Main">
@@ -482,7 +514,7 @@ dialog.card-dlg::backdrop{background:rgba(0,0,0,.55)}
     <div class="clock" id="clock">
       <div class="badge logo sm" id="clockBadge" aria-hidden="true"></div>
       <div class="what" aria-live="polite"><b id="clockTitle">On the clock</b><span id="clockSub"></span></div>
-      <div class="btn-row"><button class="btn" id="autoPick" type="button">Auto-pick</button><button class="btn" id="autoRest" type="button">Auto-draft the rest</button></div>
+      <div class="btn-row"><button class="btn offers-btn" id="offersBtn" type="button" hidden>Trade offers</button><button class="btn" id="autoPick" type="button">Auto-pick</button><button class="btn" id="autoRest" type="button">Auto-draft the rest</button></div>
     </div>
     <div class="capbar" id="capbar">
       <div class="cap-top">
@@ -499,6 +531,7 @@ dialog.card-dlg::backdrop{background:rgba(0,0,0,.55)}
         <div class="tick end"><span id="tkCapLbl">Cap</span></div>
       </div>
       <div class="cap-legend" id="capLegend"></div>
+      <div class="cap-more"><button class="btn" type="button" id="booksBtn">Cap sheet</button><button class="btn" type="button" id="picksBtn">Picks you own <span class="ct" id="picksCt">0</span></button></div>
     </div>
 
     <div class="draft-grid">
@@ -691,7 +724,12 @@ dialog.card-dlg::backdrop{background:rgba(0,0,0,.55)}
   <p class="fanline">Unofficial fan project, not affiliated with the NBA or any of its teams. Contracts, stats and ratings come from the public sources listed above.</p>
 </div>
 
+<dialog id="card" aria-label="Player">
+  <button class="x" type="button" aria-label="Close" data-close>×</button>
+  <div id="cardBody"></div>
+</dialog>
 <script src="../assets/faces.js?v=20261130raf"></script>
+<script src="../assets/pcard.js?v=20261210pc"></script>
 <script>
 /*__DATA__*/
 /*__ENGINE__*/
@@ -929,7 +967,7 @@ function renderPool(){
     const stats=(p.ppg==null?`No 2025-26 stats`:`${p.ppg.toFixed(1)} / ${p.rpg.toFixed(1)} / ${p.apg.toFixed(1)}`)+`<span>${rates}</span>`;
     const why=!a.ok?a.why:(!human?(NET.on&&!(NET.game&&NET.game.guest)?"Waiting for your friend to join":EXP[code].nick+" are picking"):"");
     return `<div class="prow ${a.ok?"":"off"}" role="listitem"${p.note?` title="${esc(p.note)}"`:""}>
-      <div class="p-main p-face">${window.DSFaces?DSFaces.html({sport:"nba",name:p.n,size:38,color:"#3B4A5C"}):""}<div><div class="p-name">${esc(p.n)}<span class="tags">${tagsFor(p,code)}</span></div><div class="p-sub">${esc(TEAMS[p.t])} · ${posLabel(p)} · ${p.age}</div></div></div>
+      <div class="p-main p-face"><button type="button" class="facebtn" data-card="${esc(p.key)}" aria-label="${esc(p.n)}: player card">${window.DSFaces?DSFaces.html({sport:"nba",name:p.n,size:38,color:"#3B4A5C"}):""}</button><div><div class="p-name"><button type="button" class="nmbtn" data-card="${esc(p.key)}">${esc(p.n)}</button><span class="tags">${tagsFor(p,code)}</span></div><div class="p-sub">${esc(TEAMS[p.t])} · ${posLabel(p)} · ${p.age}</div></div></div>
       <div class="p-cap"><b>${c.main}</b><span>${esc(c.sub)}</span>${svLine(p)}</div>
       ${ovrCell(p)}
       <div class="p-stats">${stats}</div>
@@ -964,7 +1002,7 @@ function renderFAPool(){
     const a=faCan(d,code,p), ask=faAsk(d,code,p), h=healthTag(p.h);
     const ok=a.ok&&human;
     return `<div class="prow ${a.ok?"":"off"}" role="listitem"${p.note?` title="${esc(p.note)}"`:""}>
-      <div class="p-main p-face">${window.DSFaces?DSFaces.html({sport:"nba",name:p.n,size:38,color:"#3B4A5C"}):""}<div><div class="p-name">${esc(p.n)}<span class="tags">${tagsFor(p,code)}</span></div><div class="p-sub">Last with the ${esc(short(p.t))} · ${posLabel(p)} · ${p.age}</div></div></div>
+      <div class="p-main p-face"><button type="button" class="facebtn" data-card="${esc(p.key)}" aria-label="${esc(p.n)}: player card">${window.DSFaces?DSFaces.html({sport:"nba",name:p.n,size:38,color:"#3B4A5C"}):""}</button><div><div class="p-name"><button type="button" class="nmbtn" data-card="${esc(p.key)}">${esc(p.n)}</button><span class="tags">${tagsFor(p,code)}</span></div><div class="p-sub">Last with the ${esc(short(p.t))} · ${posLabel(p)} · ${p.age}</div></div></div>
       <div class="p-cap"><b>${money(ask.sal)}</b><span>${ask.yrs} yr${ask.yrs>1?"s":""}${ask.sal<=MIN_FA+0.01?", minimum":""}</span></div>
       ${ovrCell(p)}
       <div class="p-stats">${statsCell(p)}</div>
@@ -974,6 +1012,7 @@ function renderFAPool(){
 }
 $("pool").addEventListener("click",e=>{
   if(e.target.id==="moreBtn"){S.limit+=60;renderPool();return;}
+  const cb=e.target.closest("[data-card]"); if(cb){ openPCard(cb.dataset.card); return; }
   const sg=e.target.closest("[data-sign]");
   if(sg){ if(sg.disabled||!inFA()) return; const p=PBYKEY.get(sg.dataset.sign); if(!p||!canAct(S.view)) return;
     if(NET.on){ netAct({t:"sign",c:S.view,k:p.key}); return; }
@@ -982,6 +1021,30 @@ $("pool").addEventListener("click",e=>{
   const code=clockCode(); if(!code||!canAct(code)||aiTimer) return;
   const p=PBYKEY.get(b.dataset.k); if(!p||!canDraft(D(),code,p).ok) return;
   humanPick(code,p,false);
+});
+// The player card, the same one the hubs use
+function openPCard(key){
+  const d=D(), p=(d&&getPlayer(d,key))||PBYKEY.get(key); if(!p) return;
+  const c=contractLine(p), h=healthTag(p.h), sp=surplus(p), yrs=[["2027-28",p.s],["2028-29",p.s28],["2029-30",p.s29]].filter(x=>x[1]!=null);
+  const fact=(l,v)=>v===""||v==null?"":`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
+  const over=`<div class="pc-facts">${fact("Offense",offR(p))}${fact("Defense",defR(p))}${fact("Ceiling",p.potr)}${fact("Level",p.tier)}${fact("Health",h.t)}${fact("Games, 2025-26",p.gp)}</div>${p.note?`<p class="pc-note">${esc(p.note)}</p>`:""}`;
+  const stats=p.ppg==null?`<p class="pc-note">No 2025-26 stats.</p>`:`<div class="pc-facts">${fact("Points",p.ppg.toFixed(1))}${fact("Rebounds",p.rpg.toFixed(1))}${fact("Assists",p.apg.toFixed(1))}${p.usg!=null?fact("Usage",Math.round(p.usg)+"%"):""}${p.astp!=null?fact("Assist rate",Math.round(p.astp)+"%"):""}${p.ts!=null?fact("True shooting",(p.ts*100).toFixed(1)+"%"):""}</div>`;
+  const con=`<table class="pc-t"><tbody>${yrs.map(y=>`<tr><td>${y[0]}</td><td>${money(y[1])}</td></tr>`).join("")}</tbody></table><p class="pc-note">${esc(c.main)}, ${esc(c.sub)}. ${p.st==="tw"?"":Math.abs(sp)<1?"About what he's worth.":sp>0?`About ${money(sp)} more value than he's paid over the deal.`:`About ${money(-sp)} more than he's worth over the deal.`}</p>`;
+  let act="";
+  if(d&&!inFA()){ const code=clockCode(); if(code&&canAct(code)&&!aiTimer){ const a=canDraft(d,code,p); act=a.ok?`<button class="btn-go pc-go" type="button" data-cdraft="${esc(p.key)}">Draft him</button>`:`<p class="pc-note">${esc(a.why)}</p>`; } }
+  $("cardBody").innerHTML=window.PCard?PCard.html({
+    face:window.DSFaces?DSFaces.html({sport:"nba",name:p.n,size:72,color:"#3B4A5C"}):"", name:p.n, color:"#3B4A5C", team:esc(TEAMS[p.t]||"Free agent"),
+    meta:[posLabel(p),`Age ${p.age}`], chips:[[p.tier||"",""],d&&isProt(d,p)?["Protected",""]:null,p.st==="rfa"?["Restricted FA","tag"]:null,p.st==="tw"?["Two-way","tag"]:null],
+    head:[{v:ovr(p),l:"27-28 rating"},{v:"$"+Math.round(p.s)+"M",l:"Cap hit"},{v:p.st==="tw"?"2-way":p.st==="rfa"?"RFA":(p.yrs>=3?"3+":p.yrs||1)+" yr",l:"Contract"},{v:p.age,l:"Age"}],
+    tabs:[{id:"overview",label:"Overview",html:over},{id:"stats",label:"Stats",html:stats},{id:"contract",label:"Contract",html:con}], foot:act
+  }):`<h3>${esc(p.n)}</h3>${over}${stats}${con}${act}`;
+  const dlg=$("card"); if(dlg.showModal&&!dlg.open) dlg.showModal(); else dlg.setAttribute("open","");
+}
+$("card").addEventListener("click",e=>{
+  if(e.target===$("card")||e.target.closest("[data-close]")){ $("card").close(); return; }
+  const b=e.target.closest("[data-cdraft]"); if(!b) return;
+  const code=clockCode(), p=PBYKEY.get(b.dataset.cdraft); $("card").close();
+  if(code&&canAct(code)&&p&&canDraft(D(),code,p).ok) humanPick(code,p,false);
 });
 function humanPick(code,p,auto){
   if(NET.on){ netAct({t:"pick",c:code,k:p.key}); return; }
@@ -1062,6 +1125,7 @@ $("autoRest").addEventListener("click",()=>{
 /* ---------- clock + cap ---------- */
 function renderClock(){
   const d=D(), code=clockCode(), clock=$("clock");
+  { const n=(d.offers||[]).filter(o=>o.for===S.view&&o.status==="open").length; $("offersBtn").hidden=!n||inFA()||!canAct(S.view); $("offersBtn").innerHTML=`Trade offers <span class="ct">${n}</span>`; }
   if(inFA()){
     const st=d.faState, day=FA_DAYS[st.day], last=st.day>=FA_DAYS.length-1;
     setTeamAttr(clock,S.view); $("clockBadge").innerHTML=logoSVG(S.view,true);
@@ -1097,6 +1161,32 @@ function renderClock(){
   $("autoPick").hidden=!human; $("autoRest").hidden=!human;
   $("autoPick").textContent=stuck?"Sign a minimum free agent":"Auto-pick";
 }
+// The cap sheet: every contract on the books for three seasons, the room, the floor and what's held for open spots
+function openBooks(){
+  const d=D(), code=(inFA()?null:clockCode())||S.view, t=d.teams[code], ros=rosterOf(d,code).slice().sort((a,b)=>b.s-a.s), dead=deadOf(d,code), pay=payrollOf(d,code);
+  const left=inFA()?ROSTER_MAX-rosterKeys(d,code).length:PICKS-t.picks.length, res=!inFA()&&left>0?Math.min(EXP_CAP-pay,left*2.3):0;
+  const yr=(p,i)=>[p.s,p.s28,p.s29][i], tot=i=>ros.reduce((a,p)=>a+(yr(p,i)||0),0), wv=(t.waived||[]).map(k=>getPlayer(d,k));
+  const fact=(l,v)=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
+  const body=`<div class="pc-facts">${fact("Payroll",money(pay))}${fact("Room under the cap",money(EXP_CAP-pay))}${fact(pay+dead>=EXP_FLOOR?"Floor":"Short of the floor",pay+dead>=EXP_FLOOR?"Met":money(EXP_FLOOR-pay-dead))}${fact("Cap, hard",money(EXP_CAP))}${fact("Floor",money(EXP_FLOOR))}${fact(inFA()?"Roster spots left":"Held for "+left+" more picks",inFA()?left:money(res))}</div>
+  <table class="pc-t bk"><thead><tr><th>Player</th><th>27-28</th><th>28-29</th><th>29-30</th></tr></thead><tbody>${ros.map(p=>`<tr><td><button type="button" class="nmbtn" data-card="${esc(p.key)}">${esc(p.n)}</button></td>${[0,1,2].map(i=>`<td>${yr(p,i)!=null?money(yr(p,i)):"<span class=muted>FA</span>"}</td>`).join("")}</tr>`).join("")}
+  ${wv.length?`<tr><td>Waived (off the cap, still paid)</td><td>${money(dead)}</td><td></td><td></td></tr>`:""}
+  <tr class="tot"><td>Committed</td><td>${money(tot(0))}</td><td>${money(tot(1))}</td><td>${money(tot(2))}</td></tr></tbody></table>
+  <p class="pc-note">Year one is the expansion cap (66.6% of the league's ${money(LEAGUE_CAP)}). The minimum (${money(MIN_FA)}) can be signed even over the cap, up to 15 players. ${inFA()?"":"The draft holds back about $2.3M for each pick left so you can always fill 14."}</p>`;
+  $("cardBody").innerHTML=`<div class="pc"><div class="pc-hd"><div><h3>${esc(fullName(code))} cap sheet</h3></div></div><div class="pc-pane">${body}</div></div>`;
+  const dlg=$("card"); if(dlg.showModal&&!dlg.open) dlg.showModal(); else dlg.setAttribute("open","");
+}
+// Every pick on the books: draft-day deals and shield packages, with where each came from
+function openPicks(){
+  const d=D(), code=(inFA()?null:clockCode())||S.view, a=(d.teams[code].assets||[]).slice().sort((x,y)=>x.year-y.year||x.round-y.round);
+  const why=x=>{ if(x.shield) return "to shield its roster"; const o=(d.offers||[]).find(o=>o.for===code&&o.status==="accepted"&&o.picks.some(q=>q.year===x.year&&q.round===x.round&&q.nba===x.nba&&(q.cash||0)===(x.cash||0))); return o?(o.kind==="dump"?"for taking "+lastName(PBYKEY.get(o.key).n):"for passing on "+lastName(PBYKEY.get(o.key).n)):""; };
+  const sh=(d.shields||[]).filter(x=>x.to===code);
+  const body=a.length?`<table class="pc-t bk"><tbody>${a.map(x=>`<tr><td>${esc(pickLabel(x))}<span class="pc-sub">${esc(x.owner&&!x.cash?"From the "+nickOf(x.owner):"")}${why(x)?" · "+esc(why(x)):""}</span></td><td>${x.cash?"":x.round===1?"1st":"2nd"}</td></tr>`).join("")}</tbody></table>`:`<p class="pc-note">No picks yet. Take a salary dump or a pass deal from Trade offers${sh.length?"":", or wait for teams to shield"}.</p>`;
+  $("cardBody").innerHTML=`<div class="pc"><div class="pc-hd"><div><h3>Picks you own</h3></div></div><div class="pc-pane">${sh.length?`<p class="pc-note">${sh.length} team${sh.length>1?"s":""} paid you three seconds each to shield their rosters: ${sh.map(x=>esc(short(x.nba))).join(", ")}.</p>`:""}${body}<p class="pc-note">They count toward your franchise value and carry into Dynasty Mode.</p></div></div>`;
+  const dlg=$("card"); if(dlg.showModal&&!dlg.open) dlg.showModal(); else dlg.setAttribute("open","");
+}
+$("booksBtn").addEventListener("click",openBooks);
+$("picksBtn").addEventListener("click",openPicks);
+$("card").addEventListener("click",e=>{ const b=e.target.closest("[data-card]"); if(b&&$("cardBody").contains(b)){ openPCard(b.dataset.card); } });
 function renderCap(){
   const d=D(), code=(inFA()?null:clockCode())||S.view, pay=payrollOf(d,code), dead=deadOf(d,code);
   const left=inFA()?ROSTER_MAX-rosterKeys(d,code).length:PICKS-d.teams[code].picks.length;
@@ -1107,6 +1197,7 @@ function renderCap(){
   $("capLegend").innerHTML=`<span>${res>0?`<i class="lg-res"></i>${money(res)} held to fill ${left} spot${left===1?"":"s"}`:""}</span><span class="lg-r"><span><i class="lg-floor"></i>Floor ${money(EXP_FLOOR)}</span><span><i class="lg-cap"></i>Cap ${money(EXP_CAP)}</span></span>`;
   $("capRoomLbl").textContent=window.matchMedia&&matchMedia("(max-width:640px)").matches?"Room":"Room under cap";
   $("capPay").textContent=money(pay); $("capRoom").textContent=money(EXP_CAP-pay); $("capPicks").textContent=left;
+  $("picksCt").textContent=(d.teams[code].assets||[]).filter(a=>!a.cash).length;
   const pill=$("capPill");
   if(inFA()&&pay+dead<EXP_FLOOR){pill.textContent=money(EXP_FLOOR-pay-dead)+" under the floor";pill.className="pill c-warn";}
   else if(inFA()&&dead>0&&EXP_CAP-pay>=0.5){pill.textContent=money(dead)+" waived, floor met";pill.className="pill c-good";}
@@ -1139,7 +1230,7 @@ function renderSheet(){
     const canX=p&&editable&&(inFA()||(d.mode==="solo"&&!draftDone(d)));
     return `<li><div class="drow ${p?"":"open"} ${sel?"sel":""} ${editable?"":"static"}" ${editable?`role="button" tabindex="0" data-t="${loc.t}" data-id="${loc.id}"`:""}>
       <span class="s">${label}</span>
-      <span class="who"><b>${p?window.DSFaces?DSFaces.html({sport:"nba",name:p.n,size:22,color:"#3B4A5C"}):""+esc(p.n):"Open"}</b>${p?`<span>${posLabel(p)}${oop?` <span class="oop">out of position</span>`:""} · ${ovr(p)} · ${money(p.s)}${p.signed?" · FA":""}</span>`:""}</span>
+      <span class="who"><b>${p?`<button type="button" class="nmbtn" data-card="${esc(p.key)}">${window.DSFaces?DSFaces.html({sport:"nba",name:p.n,size:22,color:"#3B4A5C"}):""}${esc(p.n)}</button>`:"Open"}</b>${p?`<span>${posLabel(p)}${oop?` <span class="oop">out of position</span>`:""} · ${ovr(p)} · ${money(p.s)}${p.signed?" · FA":""}</span>`:""}</span>
       <span class="mins">${p?minTxt:""}</span>
       ${canX?`<button class="x" type="button" data-k="${esc(p.key)}" aria-label="${inFA()?(p.signed?"Release":"Waive"):"Release"} ${esc(p.n)}" title="${inFA()?(p.signed?"Undo this signing":"Waive: off your cap, still paid"):"Undo this pick"}">×</button>`:"<span></span>"}
     </div></li>`;
@@ -1179,6 +1270,7 @@ $("sheet").addEventListener("click",e=>{
   if(uw){ e.stopPropagation(); if(NET.on){ netAct({t:"unw",c:S.view,k:uw.dataset.unwaive}); return; } if(faUnwaive(D(),S.view,uw.dataset.unwaive)) renderDraft(); return; }
   const x=e.target.closest(".x");
   if(x){ e.stopPropagation(); if(inFA()){ if(NET.on){ netAct({t:"rel",c:S.view,k:x.dataset.k}); return; } if(faRelease(D(),S.view,x.dataset.k)){ S.sel=null; renderDraft(); } } else if(!NET.on) releasePick(x.dataset.k); return; }
+  const cb=e.target.closest("[data-card]"); if(cb){ e.stopPropagation(); openPCard(cb.dataset.card); return; }
   const r=e.target.closest(".drow[data-t]"); if(r) onDepthClick(r);
 });
 $("sheet").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches(".drow[data-t]")){e.preventDefault();onDepthClick(e.target);} });
@@ -1291,6 +1383,7 @@ function maybePhone(){
   if(phoneList().length&&S.view===c) openPhone();
 }
 $("phoneBtn").addEventListener("click",openPhone);
+$("offersBtn").addEventListener("click",openPhone);
 $("phoneNext").addEventListener("click",()=>{ PHONE.i=(PHONE.i+1)%Math.max(1,phoneList().length); renderPhone(); });
 $("phoneClose").addEventListener("click",closePhone);
 $("phoneBody").addEventListener("click",e=>{
