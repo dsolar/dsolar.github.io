@@ -2481,7 +2481,7 @@
     }
     function teamsPanel() {
       const d = D();
-      const id = ui.view != null ? ui.view : d.round1.find((x) => x !== me());
+      const id = ui.view != null ? ui.view : (d.round1.find((x) => x !== me()) ?? d.round1[0]);   // a one-team draft (the expansion draft's Seattle only) has nobody else
       return `<div style="padding:8px 12px 0"><label class="sr" for="fk-view">Team</label><select id="fk-view">${d.round1.map((x) => `<option value="${x}"${x === id ? " selected" : ""}>${esc(team(x).name)}${isMe(team(x)) ? " (you)" : ""}</option>`).join("")}</select>${canTrade() && !isMe(team(id)) && D().phase === "live" ? `<button class="btn xs" data-trade-with="${id}" style="margin-top:8px">Trade with ${esc(team(id).abbr)}</button>` : ""}</div>${rosterPanel(id)}`;
     }
 

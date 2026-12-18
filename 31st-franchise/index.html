@@ -3081,6 +3081,8 @@ function boot(data){
   if(S.screen==="draft"&&S.D){show("draft");renderDraft();maybeAI();}
   else if(S.screen==="results"&&S.D&&draftDone(S.D)){show("results");S.seed=S.seed||1;simulate();renderScoreboard(false);renderTeamResults(false);}
   else show("intro");
+  // back from the draft room (31st-franchise/draft/): its finished draft opens on the report
+  if(new URLSearchParams(location.search).get("report")){ try{ const r=JSON.parse(localStorage.getItem("dsolar-exp-report")||"null"); if(r&&r.X&&draftDone(r.X)){ S.D=r.X; S.mode=r.mode; S.human=r.human; S.seed=r.seed; openReport(); } }catch(e){} }
   renderBoard();
   initBoard().then(async()=>{ const sv=netLoadLocal(); if(sv&&sv.code&&!NET.on){ const ok=await netResume(sv); if(!ok) syncIntro(); } });
 }
