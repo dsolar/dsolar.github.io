@@ -126,7 +126,7 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
   });
   const histTax = clock.rows.filter(r => r.j >= -4 && r.j <= 0 && r.paid).length;
   // Draft picks 2027-2033: each season's own first and second (kept, or owed and to whom) and the ones it holds from others
-  const pk = (x) => ({ y: x.y, r: x.r, label: H.pickName(x) });
+  const pk = (x) => ({ y: x.y, r: x.r, from: x.from, prot: x.prot ? 1 : undefined, label: H.pickName(x) });
   const yrs = [2027, 2028, 2029, 2030, 2031, 2032, 2033];
   const own = yrs.map(y => [1, 2].map(r => {
     const x = H.W.picks.find(q => q.from === c && q.y === y && q.r === r);

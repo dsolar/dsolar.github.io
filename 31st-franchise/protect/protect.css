@@ -206,6 +206,14 @@ h1,h2{font-family:var(--cond);font-weight:800;line-height:.9;margin:0;text-trans
 .pl-pkgrid .rd{font:700 12px/1 var(--cond);color:var(--muted)}
 .pk{font:700 11px/22px var(--cond);font-style:normal;text-align:center;border-radius:5px;text-transform:uppercase;cursor:default}
 .pk.own,.pk.prot{background:#1F5E3E;color:#8FF0BC}
+.pk.got{background:#24476E;color:#A8CFFF}
+.pkc{display:flex;flex-direction:column;gap:2px}
+.pkc:empty::before{content:"–";color:var(--muted);text-align:center;font-size:11px}
+.pl-picks h3 small{font:600 11px/1 var(--body);letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.pl-pkgrid{align-items:start}
+.pl-pkgrid .rd{padding-top:4px}
+.pl-pkkey{display:flex!important;align-items:center;gap:4px;flex-wrap:wrap}
+.pl-pkkey .pk{padding:0 4px;line-height:16px}
 .pk.owed{background:#5A1A24;color:#FF9AA5}
 .pk.none{color:var(--muted)}
 .pl-extra{font-size:12px;margin:8px 0 0;color:var(--muted)}

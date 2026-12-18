@@ -174,15 +174,20 @@
       ${next ? `<p class="pl-rep"><b>${esc(next.y)}:</b> ${m(next.pay)} committed, ${statusOf(next.pay, next)[1].toLowerCase()}</p>` : ""}
     </section>`;
   }
+  // Every pick the team holds, year by year: its own (green, or red with where it went) and other teams' (blue)
   function picks(t) {
-    const nick = c => (BY[c] ? BY[c].short : c);
-    const cell = q => q.st === "none" ? `<i class="pk none">–</i>` : q.st === "owed" ? `<i class="pk owed" title="${esc(q.label)}">${q.to ? esc(q.to) : "out"}</i>` : `<i class="pk ${q.st}" title="${esc(q.label)}">${q.st === "prot" ? "own*" : "own"}</i>`;
-    return `<section class="pl-box pl-picks"><h3>Draft picks</h3>
-      <div class="pl-pkgrid"><span></span>${t.picks.own.map(y => `<span class="yr">'${String(y[0].y).slice(2)}</span>`).join("")}
-        <span class="rd">1st</span>${t.picks.own.map(y => cell(y[0])).join("")}
-        <span class="rd">2nd</span>${t.picks.own.map(y => cell(y[1])).join("")}</div>
-      <p class="pl-sub">Their own picks: green they keep, red they owe (to whom). * has a protection.</p>
-      ${t.picks.extra.length ? `<p class="pl-extra"><b>Also own:</b> ${t.picks.extra.map(q => esc(q.label)).join(" · ")}</p>` : `<p class="pl-extra"><b>Also own:</b> no one else's picks</p>`}
+    const yrs = t.picks.own.map(y => y[0].y);
+    const cell = (y, r) => {
+      const own = t.picks.own.find(x => x[0].y === y)[r - 1], extra = t.picks.extra.filter(q => q.y === y && q.r === r);
+      const mine = own.st === "none" ? "" : own.st === "owed" ? `<i class="pk owed" title="${esc(own.label)}">→${own.to ? esc(own.to) : "out"}</i>` : `<i class="pk own" title="${esc(own.label)}">${esc(t.code)}${own.st === "prot" ? "*" : ""}</i>`;
+      return `<span class="pkc">${mine}${extra.map(q => `<i class="pk got" title="${esc(q.label)}">${esc(q.from)}${q.prot ? "*" : ""}</i>`).join("")}</span>`;
+    };
+    const count = r => t.picks.own.filter(x => x[r - 1].st !== "owed" && x[r - 1].st !== "none").length + t.picks.extra.filter(q => q.r === r).length;
+    return `<section class="pl-box pl-picks"><h3>Draft picks <small>${count(1)} firsts · ${count(2)} seconds through '33</small></h3>
+      <div class="pl-pkgrid"><span></span>${yrs.map(y => `<span class="yr">'${String(y).slice(2)}</span>`).join("")}
+        <span class="rd">1st</span>${yrs.map(y => cell(y, 1)).join("")}
+        <span class="rd">2nd</span>${yrs.map(y => cell(y, 2)).join("")}</div>
+      <p class="pl-sub pl-pkkey"><i class="pk own">own</i> kept <i class="pk owed">→</i> owed to <i class="pk got">from</i> acquired · * protected · hover for details</p>
     </section>`;
   }
   function outlook(t) {
