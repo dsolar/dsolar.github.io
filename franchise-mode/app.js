@@ -502,7 +502,16 @@ function renderTrades() {
 }
 
 /* ---------- free agency ---------- */
-let mkShow = 25, mkFits = true, mkKind = '';
+let mkShow = 25, mkFits = true, mkKind = '', mkSort = 'best';
+// his last season, in a line: the save's own season (estimated from ratings) or, before there is one, his real 2025-26
+function lastLine(s, p) {
+  const l = s.lines && s.lines[p.id], h = s.history.filter(x => x.records && Object.keys(x.records).length).at(-1);
+  if (l && h) return { label: yy(h.year), pts: l[2], reb: l[3], ast: l[4], gp: l[0], min: l[1], est: true };
+  const r = RAW.get(p.id);
+  if (r && r.ppg != null) return { label: '2025-26', pts: r.ppg, reb: r.rpg, ast: r.apg, gp: r.gp, min: r.mpg };
+  return null;
+}
+const lineText = L => L ? `${L.label}: ${(+L.pts).toFixed(1)} pts, ${(+L.reb).toFixed(1)} reb, ${(+L.ast).toFixed(1)} ast${L.gp != null ? `, ${L.gp} games` : ''}${L.min != null ? `, ${Math.round(L.min)} min` : ''}${L.est ? ' (est.)' : ''}` : 'No NBA stats last season';
 // how many other teams could sign him at about his value, in words
 const interest = (s, p) => { const n = E.suitors(s, p); return n === 0 ? '<span class="dy-heat h0">No market yet</span>' : n <= 3 ? `<span class="dy-heat h1">${n} team${n === 1 ? '' : 's'} could sign him</span>` : n <= 9 ? `<span class="dy-heat h2">${n} teams interested</span>` : '<span class="dy-heat h3">Strong market</span>'; };
 function renderMarket() {
@@ -528,20 +537,23 @@ function renderMarket() {
       `<details class="dy-howrfa"><summary>How restricted free agency works${rfaN ? ` (${rfaN} on the market)` : ''}</summary><ol><li>When a rookie-scale deal (or a two-way) ends, his team can give him a <b>qualifying offer</b>: one year at 125% of his last salary. That makes him a <b>restricted</b> free agent.</li><li>Any other team can sign him to an <b>offer sheet</b> (two years or more). His team then has two market days to <b>match</b> it and keep him on those terms, or let him go.</li><li>If nobody signs him by the season, he can take the qualifying offer and play one year, then he's unrestricted.</li><li>Your own restricted free agents: decide on their qualifying offers on the Desk; when someone signs one to an offer sheet, you'll be asked to match. Without a qualifying offer he's unrestricted.</li></ol></details></div>`;
   }
   html += `<h3 class="dy-h">On the market</h3><div class="dy-form"><label>Search <input id="search" type="search" value="${esc(mkFilter)}" placeholder="Player name"></label><label><input type="checkbox" id="fits" ${mkFits ? 'checked' : ''}> Only players I can sign now</label>${E.roster(s, c).length < 14 && open ? `<button class="btn" type="button" id="fill">Fill to 14 at the minimum</button>` : ''}</div>` +
-    `<div class="chips dy-mkchips" role="group" aria-label="Filter">${[['', 'Everyone'], ['ufa', 'Unrestricted'], ['rfa', 'Restricted'], ['PG', 'PG'], ['SG', 'SG'], ['SF', 'SF'], ['PF', 'PF'], ['C', 'C']].map(([v, l]) => `<button type="button" data-mk="${v}" aria-pressed="${mkKind === v}">${l}</button>`).join('')}</div><div id="pool"></div>`;
+    `<div class="chips dy-mkchips" role="group" aria-label="Filter">${[['', 'Everyone'], ['ufa', 'Unrestricted'], ['rfa', 'Restricted'], ['PG', 'PG'], ['SG', 'SG'], ['SF', 'SF'], ['PF', 'PF'], ['C', 'C']].map(([v, l]) => `<button type="button" data-mk="${v}" aria-pressed="${mkKind === v}">${l}</button>`).join('')}<label class="dy-mksort">Sort <select id="mksort"><option value="best"${mkSort === 'best' ? ' selected' : ''}>Best players</option><option value="pts"${mkSort === 'pts' ? ' selected' : ''}>Most points last season</option><option value="cheap"${mkSort === 'cheap' ? ' selected' : ''}>Cheapest ask</option></select></label></div><div id="pool"></div>`;
   $('content').innerHTML = html;
   const pool = () => {
     const q = $('search').value.toLowerCase(); mkFilter = $('search').value;
     const ok = mkFits ? new Set(signable(s).map(p => p.id)) : null;
     const kindOk = p => !mkKind || (mkKind === 'rfa' ? p.rfa : mkKind === 'ufa' ? !p.rfa : p.pos === mkKind);
-    const all = s.players.filter(p => !p.team && p.rights !== c && !p.twoWay && p.name.toLowerCase().includes(q) && (!ok || ok.has(p.id)) && kindOk(p)).sort((a, b) => E.impact(b) - E.impact(a)), list = all.slice(0, mkShow);
+    const pts = p => { const L = lastLine(s, p); return L ? +L.pts : -1; }, cost = p => E.ask(s, p, c, quickYears(s, p));
+    const by = mkSort === 'pts' ? (a, b) => pts(b) - pts(a) : mkSort === 'cheap' ? (a, b) => cost(a) - cost(b) || E.impact(b) - E.impact(a) : (a, b) => E.impact(b) - E.impact(a);
+    const all = s.players.filter(p => !p.team && p.rights !== c && !p.twoWay && p.name.toLowerCase().includes(q) && (!ok || ok.has(p.id)) && kindOk(p)).sort(by), list = all.slice(0, mkShow);
     if (!all.length) { $('pool').innerHTML = `<p class="note">${mkFits ? 'Nobody you can afford at his asking price right now. Fill open spots at the minimum, clear cap room, or advance the market a day and watch prices drop.' : 'No one matches.'}</p>`; return; }
-    $('pool').innerHTML = `<ul class="dy-fa">${list.map(p => { const y = quickYears(s, p), a = E.ask(s, p, c, y); return `<li>${face(p, 40)}<div class="dy-fa-who"><button type="button" class="dy-fa-n" data-card="${esc(p.id)}">${esc(p.name)}</button><span class="note">${esc(p.pos)} · age ${p.age}${p.rfa ? ` · <span class="pill up" title="Restricted: the ${esc(nick(p.rights))} can match any offer sheet">RFA · ${esc(nick(p.rights))} can match</span>` : ''}</span><span class="dy-int">${interest(s, p)}</span></div>${chip(p)}<div class="dy-fa-ask"><b>${money(a)}</b><small>× ${y} yr${y === 1 ? '' : 's'}</small></div><button class="btn${ok && ok.has(p.id) ? ' red' : ''}" type="button" data-offer="${esc(p.id)}" ${open ? '' : 'disabled'}>${p.rfa ? 'Offer sheet' : 'Negotiate'}</button></li>`; }).join('')}</ul>` +
+    $('pool').innerHTML = `<ul class="dy-fa">${list.map(p => { const y = quickYears(s, p), a = E.ask(s, p, c, y); return `<li>${face(p, 40)}<div class="dy-fa-who"><button type="button" class="dy-fa-n" data-card="${esc(p.id)}">${esc(p.name)}</button><span class="note">${esc(p.pos)} · age ${p.age}${p.rfa ? ` · <span class="pill up" title="Restricted: the ${esc(nick(p.rights))} can match any offer sheet">RFA · ${esc(nick(p.rights))} can match</span>` : ''}</span><span class="dy-fa-st">${esc(lineText(lastLine(s, p)))}</span><span class="dy-int">${interest(s, p)}</span></div>${chip(p)}<div class="dy-fa-ask"><b>${money(a)}</b><small>× ${y} yr${y === 1 ? '' : 's'}</small></div><button class="btn${ok && ok.has(p.id) ? ' red' : ''}" type="button" data-offer="${esc(p.id)}" ${open ? '' : 'disabled'}>${p.rfa ? 'Offer sheet' : 'Negotiate'}</button></li>`; }).join('')}</ul>` +
       (all.length > list.length ? `<p><button class="btn" type="button" id="more">Show more (${all.length - list.length} left)</button></p>` : '') +
       `<p class="note">Asking prices fall through free agency, 2% a market day. Players often take less than they ask, most of all your own free agents; offer what you like and they'll sign or counter. A restricted free agent's team gets two days to match.</p>`;
     if ($('more')) $('more').onclick = () => { mkShow += 25; pool(); };
   };
   $('content').querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { mkKind = b.dataset.mk; mkShow = 25; $('content').querySelectorAll('[data-mk]').forEach(x => x.setAttribute('aria-pressed', x === b)); pool(); });
+  $('mksort').onchange = e => { mkSort = e.target.value; mkShow = 25; pool(); };
   pool(); $('search').oninput = () => { mkShow = 25; pool(); }; $('fits').onchange = e => { mkFits = e.target.checked; mkShow = 25; pool(); };
   if ($('fill')) $('fill').onclick = () => action(E.autofill(s, c));
   bindDecisions();
