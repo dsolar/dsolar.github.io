@@ -134,7 +134,7 @@
           : `<button class="pl-btn go big" data-act="new">File the protected lists</button>`}
         ${done === 30 ? `<button class="pl-btn ghost" data-act="report">Your report card</button>` : ""}
       </div>
-      <details class="pl-rules"><summary>The rules</summary><p>The 2004 rules: up to eight protected, at least one exposed, one player lost at most. Anyone under contract for 2027-28 counts, and so do restricted free agents: if one is taken he becomes unrestricted and can't re-sign with you, so expansion teams rarely bother. Pending unrestricted free agents and two-way players aren't in it. Rotation regulars (20+ minutes) carry a small continuity bonus to their own team, and each team's leading scorer at 25 or younger is its franchise player, worth $10M more to everyone. Graded by the NBA hub's surplus model, on the decision, not the draft-night roll. Values updated ${esc(D.updated)}.</p></details>
+      <details class="pl-rules"><summary>The rules</summary><p>The 2004 rules: up to eight protected, at least one exposed, one player lost at most. Anyone under contract for 2027-28 counts, and so do restricted free agents: if one is taken he becomes unrestricted and can't re-sign with you, so expansion teams rarely bother. Pending unrestricted free agents and two-way players aren't in it. Rotation regulars (20+ minutes) carry a small continuity bonus to their own team. Graded by the NBA hub's surplus model, on the decision, not the draft-night roll. Values updated ${esc(D.updated)}.</p></details>
     </section></div>`;
     cur = { exp };
   }
@@ -233,7 +233,7 @@
           const on = cur.shield || cur.prot.has(p.id), full = !on && n >= k;
           return `<button class="pl-tile${on ? " on" : ""}" data-p="${esc(p.id)}" ${cur.shield || full ? "disabled" : ""} aria-pressed="${on}">
             <span class="pl-face">${face(p, t, 50)}</span>
-            <span class="pl-who"><b>${esc(p.n)} <small class="pa">${esc(p.pos)} · ${p.age} · ${dealLine(p)}</small>${p.fr ? ` <em class="tag fr">Franchise</em>` : ""}${p.rfa ? ` <em class="tag rfa">RFA</em>` : ""}${p.rook ? ` <em class="tag rk">Rookie</em>` : ""}</b>
+            <span class="pl-who"><b>${esc(p.n)} <small class="pa">${esc(p.pos)} · ${p.age} · ${dealLine(p)}</small>${p.rfa ? ` <em class="tag rfa">RFA</em>` : ""}${p.rook ? ` <em class="tag rk">Rookie</em>` : ""}</b>
               <span class="pl-line">${statLine(p)}</span></span>${salCells(t, p)}
             <span class="pl-lock">${on ? LOCK : OPEN}</span></button>`;
         }).join("")}
