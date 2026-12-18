@@ -11,6 +11,7 @@ const root = new URL("..", import.meta.url).pathname;
 const read = f => JSON.parse(fs.readFileSync(root + f, "utf8"));
 
 const stats = read("hardcap/stats.json"), ratings = read("nba/data/ratings.json"), proj = read("nba/data/proj.json");
+let mk = null; try { mk = read("nba/data/award_markets.json"); } catch (e) { console.error("no award markets:", e.message); }
 let pool = { players: [] }; try { pool = read("fantasy-kit/data/nba.json"); } catch (e) { console.error("fantasy-kit/data/nba.json:", e.message); }
 const key = n => String(n || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z]/g, "");
 const PROJ_CODE = { BRK: "BKN", CHO: "CHA", PHO: "PHX" };
@@ -46,10 +47,18 @@ const odds = Awards.odds(players, { sims: 3000, rng });
 const by = new Map(odds.map(o => [o.id, o]));
 const r1 = x => Math.round(x * 10) / 10, pc = x => Math.round(x * 1000) / 1000;
 const row = (p, extra) => ({ n: p.n, t: p.t, age: p.age, gp: p.gp, tg: p.tg, mpg: r1(p.mpg), ppg: r1(p.ppg), rpg: r1(p.rpg), apg: r1(p.apg), spg: r1(p.spg), bpg: r1(p.bpg), canMiss: by.get(p.id).canMiss, inj: p.inj, ...extra });
-const board = (k, n, f) => players.map(p => [p, by.get(p.id)]).filter(([, o]) => o[k] > 0.0005).sort((a, b) => b[1][k] - a[1][k]).slice(0, n).map(([p, o]) => row(p, f(p, o)));
+// Kalshi's price for each player in an award race (percent chance), when the market has him
+const market = k => { const m = mk && mk.awards && mk.awards[k]; if (!m) return null; const x = new Map(); for (const o of m.outcomes) x.set(key(o.n), o.p / 100); return x; };
+// the model's top n, plus anyone the market gives 3% or better
+const board = (k, n, f) => {
+  const M = market(k), all = players.map(p => [p, by.get(p.id)]), top = all.filter(([, o]) => o[k] > 0.0005).sort((a, b) => b[1][k] - a[1][k]).slice(0, n);
+  if (M) for (const r of all) if (!top.includes(r) && (M.get(key(r[0].n)) || 0) >= .03) top.push(r);
+  return top.map(([p, o]) => { const x = row(p, f(p, o)); if (M) x.mk = M.has(key(p.n)) ? M.get(key(p.n)) : null; return x; });
+};
 const games = Math.round(Object.values(tg).reduce((a, b) => a + b, 0) / Object.keys(tg).length);
 const out = {
   updated: new Date().toISOString().slice(0, 16) + "Z", season: ratings.season, games, sims: 3000,
+  market: mk && mk.awards ? { source: mk.source, updated: mk.updated, urls: Object.fromEntries(Object.entries(mk.awards).map(([k, v]) => [k, v.url])) } : null,
   mvp: board("mvp", 12, (p, o) => ({ p: pc(o.mvp), nba1: pc(o.nba1), win: Math.round(p.win * 82) })),
   roy: board("roy", 10, (p, o) => ({ p: pc(o.roy), team: pc(o.allrookie) })),
   dpoy: board("dpoy", 10, (p, o) => ({ p: pc(o.dpoy), team: pc(o.alldef) })),

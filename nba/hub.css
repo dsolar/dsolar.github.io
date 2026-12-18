@@ -1326,4 +1326,5 @@ td.tt-sur{font-weight:700}td.tt-sur.pos{color:var(--good,#1a7f37)}td.tt-sur.neg{
 .aw-p{font:700 14px var(--mono,ui-monospace,monospace);text-align:right}
 .aw-team li{grid-template-columns:22px minmax(0,1fr) 48px}
 .aw-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:760px){.aw-two{grid-template-columns:1fr}.aw-list li{grid-template-columns:18px minmax(0,1fr) 56px 42px;gap:6px}.aw-team li{grid-template-columns:18px minmax(0,1fr) 42px}}
+@media (max-width:760px){.aw-two{grid-template-columns:1fr}.aw-list li{grid-template-columns:18px minmax(0,1fr) 40px 58px;gap:6px}.aw-team li{grid-template-columns:18px minmax(0,1fr) 42px}}
+.aw-p small{display:block;font:600 11px var(--body,system-ui);color:var(--muted,#6b7280);white-space:nowrap}
