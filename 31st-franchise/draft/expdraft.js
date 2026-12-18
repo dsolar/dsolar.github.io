@@ -57,6 +57,7 @@
       const top3 = new Set(list.map((p) => ({ p, s: aiScore(x.teams[c], p, pay, 0) })).sort((a, b) => b.s - a.s).slice(0, 3).map((o) => o.p.key));
       (x.offers || []).filter((o) => o.for === c && o.kind === "handsoff" && o.status === "open" && !top3.has(o.key)).forEach((o) => acceptOffer(x, c, o.id));
     });
+    (st.callDeals || []).forEach((o) => x.offers.push(Object.assign({}, o, { picks: o.picks.map((a) => Object.assign({}, a)), status: "open" })));
     (st.passes || []).forEach((id) => acceptOffer(x, st.human, id));
     return x;
   }
@@ -165,6 +166,46 @@
     U.dialog(`<h2 class="disp">Picks you own</h2>${a.length ? `<ul class="xo-picks">${a.map((x) => `<li>${esc(pickLabel(x))}${x.shield ? ` <span class="ps">(shield)</span>` : ""}</li>`).join("")}</ul>` : `<p class="ps">None yet. Salary dumps and pass deals pay in picks, and teams that shield their rosters send three seconds.</p>`}<p class="ps">They carry into Dynasty Mode.</p>`, null, {});
   }
 
+  /* ---------- the phone rings: a team calls as you're about to take its player ---------- */
+  // Only for players worth calling about, and only sometimes (about half the time for a star or a big bargain, a
+  // quarter otherwise), decided once per player so tapping again doesn't change it.
+  function beforePick(pid, go) {
+    const c = st.human, p = PBYKEY.get(pid);
+    if (!X || onClock(X) !== c || !callWorthy(p)) return false;
+    st.called = st.called || [];
+    if (st.called.includes(pid)) return false;
+    st.called.push(pid); save();
+    const big = surplus(p) >= 20 || ovr(p) >= 82;
+    if (F.hash01 ? F.hash01(`${st.seed}:call:${pid}`) >= (big ? 0.5 : 0.25) : Math.random() >= (big ? 0.5 : 0.25)) return false;
+    const call = phoneCall(X, c, p); if (!call) return false;
+    const dud = call.steer ? PBYKEY.get(call.steer.key) : null, t = TEAMS[p.t];
+    U.dialog(`<p class="xs-kick">The phone is ringing</p><h2 class="disp">The ${esc(nick(p.t))} are calling</h2>
+      <p>They don't want to lose <b>${esc(p.n)}</b> (${esc(posLabel(p))}, ${p.age}, ${ovr(p)}, ${money(p.s)}). Before you turn in the card:</p>
+      <div class="xc">${call.pass ? `<button class="btn go" type="button" data-call="pass"><b>Pass on him</b><span>They send ${esc(call.pass.map(pickLabel).join(" + "))}. You keep this pick.</span></button>` : ""}
+      ${dud ? `<button class="btn" type="button" data-call="steer"><b>Take ${esc(dud.n)} instead</b><span>${money(dud.s)}, about ${money(call.steer.dead)} more than he's worth. They add ${esc(call.steer.picks.map(pickLabel).join(" + "))}.</span></button>` : ""}
+      <button class="btn" type="button" data-call="no"><b>Draft ${esc(p.n)} anyway</b><span>The ${esc(t || p.t)} can't stop you.</span></button></div>`);
+    const D = $("#fk-dlg");
+    D.onclick = (e) => {
+      const b = e.target.closest("[data-call]"); if (!b) return;
+      D.close(); D.onclick = null;
+      const k = b.dataset.call, id = `call${(st.callDeals || []).length + 1}`;
+      if (k === "no") { go(); return; }
+      st.callDeals = st.callDeals || [];
+      if (k === "pass") {
+        const o = { id, kind: "handsoff", nba: p.t, key: p.key, picks: call.pass, for: c, status: "open" };
+        st.callDeals.push(o); X.offers.push(Object.assign({}, o, { picks: o.picks.map((a) => Object.assign({}, a)) }));
+        if (acceptOffer(X, c, id)) { st.passes.push(id); save(); U.toast(`Deal: you pass on ${p.n} and get ${call.pass.map(pickLabel).join(" + ")}.`); }
+        room.refresh(); return;
+      }
+      const o = { id, kind: "dump", steer: true, protects: p.key, nba: p.t, key: dud.key, picks: call.steer.picks, dead: call.steer.dead, why: "", for: c, status: "open" };
+      st.callDeals.push(o); X.offers.push(Object.assign({}, o, { picks: o.picks.map((a) => Object.assign({}, a)) }));
+      const r = F.pick(st.D, room.ctx, meIdx(), dud.key, now());
+      if (r && r.ok === false) { U.toast(r.why, true); return; }
+      sync(); save(); room.refresh(); U.toast(`${dud.n} is yours, with ${call.steer.picks.map(pickLabel).join(" + ")}.`);
+    };
+    return true;
+  }
+
   /* ---------- the offers above the player list ---------- */
   // The open deals, one line each, right where you pick: a salary dump can be drafted from here when you're up
   function banner() {
@@ -216,7 +257,7 @@
       brand: { name: "The 31st Franchise", mark: `<img src="../../assets/ds-mark.svg" alt="">` }, exit: { href: "../", label: "Exit" },
       tools: () => `<button class="btn sm go" type="button" data-x="offers">Trade offers${openN() ? ` (${openN()})` : ""}</button><button class="btn sm" type="button" data-x="picks">Picks you own (${(X.teams[st.human].assets || []).filter((a) => !a.cash).length})</button>`,
       extra: () => `<button class="btn sm go" type="button" data-x="report">See your draft report</button>`,
-      banner, results,
+      banner, results, beforePick,
     });
     room.render();
   }

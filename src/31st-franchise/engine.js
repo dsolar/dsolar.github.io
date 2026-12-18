@@ -663,6 +663,19 @@ function acceptOffer(D,code,id){
   }
   return true;
 }
+// The phone rings: you're about to draft a player his team hates to lose. Two ways out: pass on him for picks (a
+// second, two for a real asset), or take a bad contract of theirs instead and get paid for it. Null when they have
+// nothing to offer. Whether a team calls at all is the room's call (sometimes, for players worth calling about).
+const callWorthy=p=>p&&p.st!=="ufa"&&TEAMS[p.t]&&(surplus(p)>=10||ovr(p)>=82||p.age<=24&&ovr(p)>=74);
+function phoneCall(D,code,p){
+  if(!callWorthy(p)||lostTo(D,p.t,code)) return null;
+  const purse=pickPurse(), big=surplus(p)>=20||ovr(p)>=82;
+  const passPicks=pay(purse,p.t,0,big?2:1).filter(a=>!a.cash);
+  const dud=poolOf(D).filter(q=>q.t===p.t&&q.key!==p.key&&q.st==="con"&&q.s>=6&&deadMoney(q)>=5&&canDraft(D,code,q).ok).sort((a,b)=>deadMoney(b)-deadMoney(a))[0];
+  const steerPicks=dud?dumpPicks(dud,purse).filter(a=>!a.cash):[];
+  if(!passPicks.length&&!steerPicks.length) return null;
+  return {nba:p.t,key:p.key,pass:passPicks.length?passPicks:null,steer:steerPicks.length?{key:dud.key,picks:steerPicks,dead:Math.round(deadMoney(dud))}:null};
+}
 function declineOffer(D,code,id){ const o=D.offers.find(x=>x.id===id); if(o&&o.for===code&&o.status==="open") o.status="declined"; }
 function undoDeal(D,code,id){
   const o=D.offers.find(x=>x.id===id); if(!o||o.status!=="accepted") return;

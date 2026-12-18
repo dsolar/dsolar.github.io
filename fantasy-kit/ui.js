@@ -3480,7 +3480,7 @@
       const Dl = dialog(playerCard(sport, p, { scoring: d.scoring, actions, status, stats: cardStats(p), draft: cardDraft(p, taken, can), tab: "draft" }), null, { wide: true, dark: true });
       $$("[data-card]", Dl).forEach((b) => b.addEventListener("click", () => {
         const a = b.dataset.card;
-        if (a === "pick") { if (act(() => F.pick(D(), ctx, mine, pid, now()))) Dl.close(); }
+        if (a === "pick") { const go = () => { if (act(() => F.pick(D(), ctx, mine, pid, now()))) Dl.close(); }; if (opts.beforePick) { Dl.close(); if (opts.beforePick(pid, go)) return; } go(); }
         else if (a === "steal") { Dl.close(); const from = team(ctx.own[pid]); confirm(`Steal ${p.n}?`, stealNote(from.name), "Steal him", () => { if (act(() => F.steal(D(), ctx, mine, pid, now()))) { ui.left = "players"; render(); toast(`You stole ${p.n} from ${from.abbr}.`); } }); }
         else if (a === "nominate") { Dl.close(); nominateDialog(pid); }
         else if (a === "sale") { Dl.close(); saleDialog(pid); }
@@ -3554,7 +3554,9 @@
         if (b.dataset.pick) {
           const pid = b.dataset.pick, myst = d.packs && d.packs.mystery && d.packs.mystery[pid], cost = d.packs && d.packs.price ? F.packPrice(d, me(), pid) : null;
           const oc = enterAll() && !d.packs ? F.onClock(d, n) : null, who = oc ? oc.team : me();
-          if (act(() => F.pick(d, ctx, who, pid, n))) { const p = ctx.byId[pid]; if (myst) toast(`The mystery card: ${p.n}, ${S.positions(p)[0]} ${p.t}, ranked #${p.rank}. You paid $${cost}.`); else if (p) toast(who !== me() ? `${team(who).name} drafted ${p.n}.` : `You drafted ${p.n}.`); }
+          const go = () => { if (act(() => F.pick(D(), ctx, who, pid, now()))) { const p = ctx.byId[pid]; if (myst) toast(`The mystery card: ${p.n}, ${S.positions(p)[0]} ${p.t}, ranked #${p.rank}. You paid $${cost}.`); else if (p) toast(who !== me() ? `${team(who).name} drafted ${p.n}.` : `You drafted ${p.n}.`); } };
+          // a page hosting the room can step in before your pick goes through (opts.beforePick returns true to hold it)
+          if (!(opts.beforePick && who === me() && opts.beforePick(pid, go))) go();
         }
         else if (b.dataset.years) { const [pid, y] = b.dataset.years.split("|"); if (act(() => F.setYears(d, me(), pid, +y))) toast(`${ctx.byId[pid] ? ctx.byId[pid].n : "He"} signs for ${y} year${+y > 1 ? "s" : ""}.`); }
         else if (b.dataset.sale) saleDialog(b.dataset.sale);
