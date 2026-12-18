@@ -170,6 +170,7 @@
       <div class="pl-bigpay"><b>${m(x.pay)}</b><span class="st st-${k}">${label}</span></div>
       <p class="pl-sub">${x.n} players under contract · ${gap(x.pay, x.tax, "tax")}</p>
       <div class="pl-lines">${row("Salary cap", x.cap)}${row("Tax line", x.tax)}${row("1st apron", x.a1)}${row("2nd apron", x.a2)}</div>
+      <p class="pl-rep"><b>Dead money:</b> ${x.dead > 0 ? m(x.dead) : "none"} · <b>Cap holds:</b> ${x.holds ? `${m(x.holds)} if they keep their free agents' rights` : "none"}</p>
       <p class="pl-rep"><b>Repeater?</b> ${rep}</p>
       ${next ? `<p class="pl-rep"><b>${esc(next.y)}:</b> ${m(next.pay)} committed, ${statusOf(next.pay, next)[1].toLowerCase()}</p>` : ""}
     </section>`;
@@ -179,15 +180,16 @@
     const yrs = t.picks.own.map(y => y[0].y);
     const cell = (y, r) => {
       const own = t.picks.own.find(x => x[0].y === y)[r - 1], extra = t.picks.extra.filter(q => q.y === y && q.r === r);
-      const mine = own.st === "none" ? "" : own.st === "owed" ? `<i class="pk owed" title="${esc(own.label)}">→${own.to ? esc(own.to) : "out"}</i>` : `<i class="pk own" title="${esc(own.label)}">${esc(t.code)}${own.st === "prot" ? "*" : ""}</i>`;
-      return `<span class="pkc">${mine}${extra.map(q => `<i class="pk got" title="${esc(q.label)}">${esc(q.from)}${q.prot ? "*" : ""}</i>`).join("")}</span>`;
+      const mine = own.st === "own" || own.st === "prot" ? `<i class="pk own" title="${esc(own.label)}">${esc(t.code)}${own.st === "prot" ? "*" : ""}</i>` : "";
+      const sw = (t.picks.swaps || []).filter(q => q.y === y && q.r === r);
+      return `<span class="pkc">${mine}${extra.map(q => `<i class="pk got" title="${esc(q.label)}">${esc(q.from)}${q.prot ? "*" : ""}</i>`).join("")}${sw.map(q => `<i class="pk swap" title="Right to swap with the ${esc(BY[q.with] ? BY[q.with].short : q.with)}">⇄${esc(q.with)}</i>`).join("")}</span>`;
     };
     const count = r => t.picks.own.filter(x => x[r - 1].st !== "owed" && x[r - 1].st !== "none").length + t.picks.extra.filter(q => q.r === r).length;
     return `<section class="pl-box pl-picks"><h3>Draft picks <small>${count(1)} firsts · ${count(2)} seconds through '33</small></h3>
       <div class="pl-pkgrid"><span></span>${yrs.map(y => `<span class="yr">'${String(y).slice(2)}</span>`).join("")}
         <span class="rd">1st</span>${yrs.map(y => cell(y, 1)).join("")}
         <span class="rd">2nd</span>${yrs.map(y => cell(y, 2)).join("")}</div>
-      <p class="pl-sub pl-pkkey"><i class="pk own">own</i> kept <i class="pk owed">→</i> owed to <i class="pk got">from</i> acquired · * protected · hover for details</p>
+      <p class="pl-sub pl-pkkey"><i class="pk own">own</i> their own <i class="pk got">from</i> acquired <i class="pk swap">⇄</i> swap rights · * protected · hover for details</p>
     </section>`;
   }
   function outlook(t) {
@@ -224,16 +226,26 @@
       <div class="pl-count"><div class="pl-pips">${pips}</div><span>${cur.shield ? "Whole roster shielded" : `${n} of ${k} locked`}</span></div>
       ${shieldBox(t)}
       <div class="pl-bar"><button class="pl-btn ghost" data-act="clear" ${n || cur.shield ? "" : "disabled"}>Clear</button><button class="pl-btn go" data-act="lock">${cur.shield ? "Pay the shield" : "File the list"}</button></div>
-      </aside><div class="pl-main"><div class="pl-grid${cur.shield ? " shielded" : ""}">
+      </aside><div class="pl-main">
+      <div class="pl-tabs"><button class="${cur.view !== "off" ? "on" : ""}" data-view="in">In the draft · ${t.players.length}</button><button class="${cur.view === "off" ? "on" : ""}" data-view="off">Not in the draft · ${t.off.length}</button></div>
+      ${cur.view === "off" ? offList(t) : `<div class="pl-grid${cur.shield ? " shielded" : ""}">
         ${list.map(p => {
           const on = cur.shield || cur.prot.has(p.id), full = !on && n >= k;
           return `<button class="pl-tile${on ? " on" : ""}" data-p="${esc(p.id)}" ${cur.shield || full ? "disabled" : ""} aria-pressed="${on}">
-            <span class="pl-face">${face(p, t, 42)}</span>
+            <span class="pl-face">${face(p, t, 50)}</span>
             <span class="pl-who"><b>${esc(p.n)} <small class="pa">${esc(p.pos)} · ${p.age} · ${dealLine(p)}</small>${p.fr ? ` <em class="tag fr">Franchise</em>` : ""}${p.rfa ? ` <em class="tag rfa">RFA</em>` : ""}${p.rook ? ` <em class="tag rk">Rookie</em>` : ""}</b>
               <span class="pl-line">${statLine(p)}</span></span>${salCells(t, p)}
             <span class="pl-lock">${on ? LOCK : OPEN}</span></button>`;
         }).join("")}
-      </div></div><aside class="pl-info">${books(t)}${outlook(t)}${picks(t)}</aside></div>`;
+      </div>`}</div><aside class="pl-info">${books(t)}${outlook(t)}${picks(t)}</aside></div>`;
+  }
+  // The rest of the roster: free agents to be (with their cap holds) and two-way players, who can't be taken
+  function offList(t) {
+    if (!t.off.length) return `<div class="pl-off"><p class="pl-sub">Everyone on the roster is in the draft.</p></div>`;
+    return `<div class="pl-off">${t.off.map(p => `<div class="pl-offrow">${face(p, t, 40)}<span class="pl-who"><b>${esc(p.n)} <small class="pa">${esc(p.pos)} · ${p.age}</small></b><span class="pl-line">${p.ppg != null ? `<span><b>${p.ppg}</b> pts</span><span><b>${p.mpg}</b> min</span><span><b>${p.gp}</b> gp</span>` : "<span>No games this season</span>"}</span></span>
+      <span class="pl-offst"><em class="tag ${p.why === "Two-way" ? "rk" : "rfa"}">${esc(p.why)}</em><small>${m(p.s0)} this season</small></span>
+      <span class="pl-hold">${p.hold != null ? `<b>${m(p.hold)}</b><small>cap hold · ${esc(p.rights)}</small>` : `<b>–</b><small>${p.why === "Two-way" ? "no cap hit" : "no hold"}</small>`}</span></div>`).join("")}
+      <p class="pl-sub">They can't be protected or taken. A free agent's cap hold stays on the books until he signs or the team renounces him.</p></div>`;
   }
   function shieldBox(t) {
     return t.shield ? `<button class="pl-shield${cur.shield ? " on" : ""}" data-shield><span class="pl-ic gold">${SHIELD}</span><span><b>${cur.shield ? "Shield on" : "Buy the shield"}</b><small>Send ${t.shield.picks.map(x => esc(x.label)).join(", ")}</small></span></button>`
@@ -277,7 +289,7 @@
         ${ranked.map(p => {
           const o = r.odds[p.id] || 0, mine = r.shield || prot.has(p.id), taken = r.pick === p.id;
           return `<div class="pl-row${taken ? " gone" : ""}">
-            <span class="pl-lk ${mine ? "on" : ""}" title="${mine ? "You locked him" : "Exposed"}">${mine ? LOCK : OPEN}</span>${face(p, t, 26)}
+            <span class="pl-lk ${mine ? "on" : ""}" title="${mine ? "You locked him" : "Exposed"}">${mine ? LOCK : OPEN}</span>${face(p, t, 30)}
             <span class="pl-who"><b>${esc(p.n)}${!r.shield && r.best !== "shield" && bestP.has(p.id) !== prot.has(p.id) ? ` <em class="tag">${bestP.has(p.id) ? "lock him" : "expose him"}</em>` : ""}${taken ? ` <em class="tag lost">taken</em>` : ""}</b><small>${esc(p.pos)} · ${p.age} · ${contract(p)}</small></span>
             <span class="pl-val ${p.v[r.goal] < 0 ? "neg" : ""}">${m(p.v[r.goal])}</span>
             <span class="pl-odds"><i style="width:${Math.round(o * 100)}%"></i><b>${mine ? "–" : pct(o)}</b></span></div>`;
@@ -315,6 +327,7 @@
     if (b.dataset.exp) { cur = { exp: +b.dataset.exp }; app.querySelectorAll(".pl-modebtn").forEach(x => x.classList.toggle("on", x === b)); return; }
     if (b.dataset.go != null) { go(+b.dataset.go); return scrollTo(0, 0); }
     const deciding = cur && cur.prot;
+    if (b.dataset.view && deciding) { cur.view = b.dataset.view; return decide(t); }
     if (b.dataset.goal && deciding) { cur.goal = b.dataset.goal; return decide(t); }
     if (b.dataset.p && deciding) { const id = b.dataset.p; cur.prot.has(id) ? cur.prot.delete(id) : cur.prot.add(id); return decide(t); }
     if (b.hasAttribute("data-shield") && deciding) { cur.shield = !cur.shield; return decide(t); }

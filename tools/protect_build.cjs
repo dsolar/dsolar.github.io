@@ -121,7 +121,7 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
   const clock = H.repeaterClock(c);
   const seasons = [1, 2, 3, 4].map(j => {
     const o = H.capOutlook(j).find(x => x.code === c), rc = clock.rows.find(r => r.j === j);
-    return { y: CBA.seasonName(j), pay: M(o.committed), n: o.n, cap: M(CBA.cap(j)), tax: M(CBA.tax(j)), a1: M(CBA.a1(j)), a2: M(CBA.a2(j)),
+    return { y: CBA.seasonName(j), pay: M(o.committed), dead: M(H.dead(c, j)), holds: j === FROM ? M(o.holds) : undefined, n: o.n, cap: M(CBA.cap(j)), tax: M(CBA.tax(j)), a1: M(CBA.a1(j)), a2: M(CBA.a2(j)),
       rep: !!(rc && rc.rep), taxIn4: rc ? rc.n : null };
   });
   const histTax = clock.rows.filter(r => r.j >= -4 && r.j <= 0 && r.paid).length;
@@ -134,11 +134,21 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
     if (x.owner === c) return { y, r, st: x.prot ? "prot" : "own", label: H.pickName(x) };
     return { y, r, st: "owed", to: x.owner === "OUT" ? null : x.owner, label: H.pickName(x) };
   }));
+  const swaps = (H.W.swaps || []).filter(x => x.holder === c && x.y >= 2027 && x.y <= 2033).map(x => ({ y: x.y, r: x.r, with: x.from }));
   const extra = H.W.picks.filter(q => q.owner === c && q.from !== c && q.y >= 2027 && q.y <= 2033).sort((a, b) => a.y - b.y || a.r - b.r).map(pk);
+  // Players on the team who aren't in the expansion draft: pending unrestricted free agents (with the cap hold their
+  // Bird rights carry into the summer) and two-way players
+  const holdList = H.capOutlook(FROM).find(x => x.code === c).holdList;
+  const off = Object.values(H.W.P).filter(p => p.t === c && !eligible(p)).map(p => {
+    const h = holdList.find(x => x.id === p.id), line = p.line && p.line.gp ? p.line : null;
+    return { n: p.n, pos: (p.ps && p.ps.length ? p.ps : [p.pos]).join("/"), age: p.age + FROM, why: p.two ? "Two-way" : "Unrestricted FA",
+      s0: M(H.salary(p, 0) || raw(p, 0)), hold: h ? M(h.amt) : null, rights: h ? h.kind : null,
+      ppg: line ? +line.pts.toFixed(1) : null, mpg: line ? +line.min.toFixed(1) : null, gp: line ? line.gp : null };
+  }).sort((a, b) => (b.ppg || 0) - (a.ppg || 0));
   return {
-    code: c, name: t.name, short: t.short, espn: t.espn, color: t.color, color2: t.color2, w: t.w, l: t.l,
+    code: c, name: t.name, short: t.short, off, espn: t.espn, color: t.color, color2: t.color2, w: t.w, l: t.l,
     tier: ctx.tier, po: Math.round(ctx.po * 100), pay: seasons[0].pay, tax: seasons[0].tax, a1: seasons[0].a1, a2: seasons[0].a2, cap: seasons[0].cap,
-    seasons, histTax, picks: { own, extra }, shield, players,
+    seasons, histTax, picks: { own, extra, swaps }, shield, players,
   };
 });
 
