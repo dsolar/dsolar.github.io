@@ -303,8 +303,10 @@ function feedHTML(s) {
   if (s.phase === 'offseason' && E.draftOn(s)) {
     const x = E.onClock(s);
     if (x.owner === c) {
-      const av = E.draftAvail(s).slice(0, 5), offs = E.draftOffers(s); persist();
-      h += card(`You're on the clock: No. ${x.slot}`, av.map(p => row(`<b>${esc(p.n)}</b><span class="note">#${p.rank} on the board · ${esc([p.pos, 'age ' + Math.round(p.age), p.school].filter(Boolean).join(' · '))} · now ${E.display({ o: E.rookieNow(p.rank), d: 0 })}, ceiling ${E.display({ o: E.rookieCeil(p.rank), d: 0 })}</span>`, `<button class="btn red" type="button" data-fpick="${esc(p.id)}">Draft</button>`)).join('') +
+      // your board: the five best by what your scouts know
+      const av = E.draftAvail(s).map(p => ({ p, v: E.scoutView(s, p) })).sort((a, b) => b.v.score - a.v.score).slice(0, 5), offs = E.draftOffers(s); persist();
+      const span = r => r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`;
+      h += card(`You're on the clock: No. ${x.slot}`, `<p class="note">Your board, by what your scouts know.</p>` + av.map(({ p, v }) => row(`<b>${esc(p.n)}</b>${v.flag ? ` <span class="dy-flag ${v.flag === 'Sleeper' ? 'up' : 'down'}">${esc(v.flag)}</span>` : ''}<span class="note">#${p.rank} on the board · ${esc([p.pos, 'age ' + Math.round(p.age), p.school].filter(Boolean).join(' · '))} · now ${span(v.now)}, ceiling ${span(v.ceil)}${v.level ? '' : ' · not scouted'}</span>`, `<button class="btn red" type="button" data-fpick="${esc(p.id)}">Draft</button>`)).join('') +
         offs.map((o, i) => row(`<b>Trade down: ${esc(nick(o.team))} offer No. ${o.slot} + ${o.picks.map(pn).map(esc).join(' + ')}</b><span class="note">${money(o.value)} in pick value for your ${money(o.mine)}${o.target ? `. They want ${esc(o.target)}` : ''}.</span>`, `<button class="btn" type="button" data-ftd="${i}">Take it</button>`)).join('') +
         `<div class="dy-go">${s.draft.order.slice(s.draft.made.length + 1).some(o => o.owner === c) ? `<button class="btn" type="button" data-fauto>Auto-pick the rest of mine</button>` : ''}<a class="btn" href="#draft" data-go="draft">Full board</a></div>`);
     } else {
@@ -359,6 +361,7 @@ function bindFeed() {
   Q('[data-promise]').forEach(b => b.onclick = () => action(E.promise(s, b.dataset.promise)));
   Q('[data-shopc]').forEach(b => b.onclick = () => openCard(b.dataset.shopc, 'shop'));
   Q('[data-assistok]').forEach(b => b.onclick = () => { s.assist.seen = true; persist(); render(); });
+  Q('[data-plan]').forEach(b => b.onclick = () => action(E.choosePlan(s, b.dataset.plan)));
   Q('[data-unfire]').forEach(b => b.onclick = () => { s.fired = false; s.trust = 25; action({ why: 'One more year. Make it count.' }); });
   Q('[data-fsign]').forEach(b => b.onclick = () => { const id = b.dataset.fsign, sal = b.dataset.sal, y = b.dataset.y, p = s.players.find(x => x.id === id), r = E.sign(s, c, id, Number(sal), Number(y));
     action(r.ok ? { why: p.rfa && p.rights !== c ? `Offer sheet sent to ${p.name}: ${y} years at ${money(Number(sal))}.` : `${p.name} signed: ${y} year${y === '1' ? '' : 's'} at ${money(Number(sal))}.` } : r); });
@@ -369,11 +372,20 @@ function ownerHTML(s) {
   if (s.phase === 'results') {
     const g = s.goal && s.goal.year === s.year && s.goal.result ? s.goal : null; if (!g) return '';
     const r = g.result, verdict = s.fired ? 'You\'re fired.' : r.delta >= 8 ? 'The owner is thrilled.' : r.delta >= 0 ? 'The owner is satisfied.' : r.delta >= -6 ? 'The owner expected more.' : 'The owner is unhappy.';
-    return `<div class="dy-decide"><p class="kicker">Owner's review</p><p><b>${esc(verdict)}</b> ${r.w} wins against a target of ${g.target}. Job security ${r.before} → <b>${r.after}</b>.</p>${r.fans ? `<p class="note">Fans ${r.fans.before} → <b>${r.fans.after}</b> (${esc(E.fanLabel(r.fans.after))}): ${r.fans.parts.map(([t, v]) => `${esc(t)} ${v > 0 ? '+' : ''}${v}`).join(', ')}.${r.crowd ? ` The crowd counts with the owner: ${r.crowd > 0 ? '+' : ''}${r.crowd}.` : ''}${r.unhappy ? ` Keeping ${r.unhappy === 1 ? 'a player who wants out' : r.unhappy + ' players who want out'} cost you ${3 * r.unhappy}.` : ''}</p>` : ''}${s.fired ? `<p class="note">Pick another team under Running to keep going as a new GM, or play on here: the owner gives you one more year.</p><div class="dy-go"><button class="btn" type="button" data-unfire>Stay one more year</button></div>` : ''}</div>`;
+    return `<div class="dy-decide"><p class="kicker">Owner's review</p><p><b>${esc(verdict)}</b> ${r.w} wins against a target of ${g.target}. Job security ${r.before} → <b>${r.after}</b>.</p>${r.plan ? `<p class="dy-planend ${r.plan.hit ? 'hit' : 'miss'}"><b>${esc(r.plan.name)} plan, year three.</b> ${esc(r.plan.by)}: ${r.plan.hit ? 'done' : 'missed'} (${r.plan.bonus > 0 ? '+' : ''}${r.plan.bonus} job security). He'll ask for a new plan this summer.</p>` : ''}${r.fans ? `<p class="note">Fans ${r.fans.before} → <b>${r.fans.after}</b> (${esc(E.fanLabel(r.fans.after))}): ${r.fans.parts.map(([t, v]) => `${esc(t)} ${v > 0 ? '+' : ''}${v}`).join(', ')}.${r.crowd ? ` The crowd counts with the owner: ${r.crowd > 0 ? '+' : ''}${r.crowd}.` : ''}${r.unhappy ? ` Keeping ${r.unhappy === 1 ? 'a player who wants out' : r.unhappy + ' players who want out'} cost you ${3 * r.unhappy}.` : ''}</p>` : ''}${s.fired ? `<p class="note">Pick another team under Running to keep going as a new GM, or play on here: the owner gives you one more year.</p><div class="dy-go"><button class="btn" type="button" data-unfire>Stay one more year</button></div>` : ''}</div>`;
   }
-  if (s.phase !== 'offseason') return '';
-  const proj = E.projWins(s, s.user);
-  return `<p class="note dy-owner">Projected <b>${proj} wins</b> as the roster stands · the owner will expect about ${Math.max(12, proj - 2)} · job security <b>${t}</b> (${mood}) · ${fanLine(s)}</p>`;
+  if (s.phase !== 'offseason') return planLine(s) ? `<p class="note dy-owner">${planLine(s)}</p>` : '';
+  const proj = E.projWins(s, s.user), offer = E.planOffer(s);
+  if (offer) return `<div class="dy-decide dy-plan"><p class="kicker">The owner wants a three-year plan</p><p>Projected <b>${proj} wins</b> as the roster stands. Pick how he'll judge you through ${yy(s.year + 2)}. Job security <b>${t}</b> (${mood}).</p><div class="dy-plans">${offer.options.map(o => `<div class="dy-plancard p-${o.kind}"><p class="kicker">${esc(o.name)}</p><p><b>${esc(o.pitch)}</b></p><ul><li>This season: <b>${o.first} wins</b></li><li>${esc(o.years)}</li><li>By year three: ${esc(o.by.charAt(0).toLowerCase() + o.by.slice(1))} (${o.bonus > 0 ? '±' : ''}${o.bonus} job security)</li><li>Spending: ${esc(SPEND[o.spend])}</li></ul><button class="btn red" type="button" data-plan="${o.kind}">${esc(o.name)}</button></div>`).join('')}</div><p class="note">Skip it and he picks a steady climb when the season starts.</p></div>`;
+  const g = s.plan ? E.PLANS[s.plan.kind] : null, target = g ? (s.plan.kind === 'rebuild' ? Math.max(12, E.planYear(s) < 3 ? proj - 7 : proj - 2) : s.plan.kind === 'win' ? Math.max(44, proj) : Math.max(12, proj - 2)) : Math.max(12, proj - 2);
+  return `<p class="note dy-owner">Projected <b>${proj} wins</b> as the roster stands · the owner will expect about ${target} · job security <b>${t}</b> (${mood}) · ${fanLine(s)}</p>${planLine(s) ? `<p class="note dy-owner">${planLine(s)}</p>` : ''}`;
+}
+const SPEND = { tax: 'stay under the tax', apron: 'stay under the second apron', 'all-in': 'spend past the apron' };
+// The plan in one line: which year, what's due, and how the seasons so far went
+function planLine(s) {
+  const y = E.planYear(s); if (!y) return '';
+  const p = s.plan, P = E.PLANS[p.kind];
+  return `Owner's plan: <b>${esc(P.name)}</b>, year ${y} of 3 · by ${yy(p.start + 2)}: ${esc(P.by.charAt(0).toLowerCase() + P.by.slice(1))}${p.hit ? ' (done)' : ''}${p.log.length ? ' · ' + p.log.map(l => `${yy(l.year)} ${l.w} wins vs ${l.target}`).join(', ') : ''}`;
 }
 // Summer development: who got better and worse since last season, yours first
 function devHTML(s) {
@@ -436,6 +448,7 @@ function renderContracts() {
     `<h3 class="dy-h">Owner's plan and settings</h3><div class="dy-form"><label>Spending <select id="spend"><option value="tax">Stay under the tax</option><option value="apron">Stay under the second apron</option><option value="all-in">Spend past the apron (contenders only)</option></select></label><label>Injuries <select id="injuries"><option value="normal">Normal: players miss stretches</option><option value="off">Off: everyone healthy</option></select></label><label>Other GMs <select id="difficulty"><option value="easy">Easy: they take fair-ish trades, players sign for less</option><option value="normal">Normal</option><option value="hard">Hard: they want clear wins, players hold out for more</option></select></label><label>Player development <select id="growth"><option value="steady">Steady: players change slowly</option><option value="normal">Normal</option><option value="wild">Boom or bust: big jumps and drops</option></select></label></div>` +
     `<h3 class="dy-h">Draft picks you own</h3>${picksList(s, c)}<p class="note">PO is a player option, TO a team option: the season he or you can walk away from. Future caps grow 5% a year, a projection. Contracts and options come from the NBA hub's contract feed.</p>`;
   bindCommon();
+  { const R = { tax: 0, apron: 1, 'all-in': 2 }, cap = E.spendCap(s); [...$('spend').options].forEach(o => { o.disabled = R[o.value] > R[cap]; }); if (cap !== 'all-in') $('spend').insertAdjacentHTML('afterend', `<span class="note">Your ${esc(E.PLANS[s.plan.kind].name.toLowerCase())} plan caps this at ${esc(SPEND[cap])}.</span>`); }
   $('spend').value = s.teams[c].spend; $('spend').onchange = e => { s.teams[c].spend = e.target.value; action({ why: 'Owner’s plan updated.' }); };
   $('injuries').value = s.injuries || 'normal'; $('injuries').disabled = s.phase !== 'offseason';
   $('injuries').onchange = e => { s.injuries = e.target.value; action({ why: 'Injury setting saved for next season.' }); };
@@ -459,7 +472,7 @@ function picksList(s, c) {
 /* ---------- draft ---------- */
 function renderDraft() {
   const s = state, c = s.user, d = s.draft && s.draft.year === s.year ? s.draft : null;
-  if (!d) { $('content').innerHTML = `<div class="callout">The next draft is held at the start of the ${s.year + 1} offseason.</div><h3 class="dy-h">Your picks</h3>${picksList(s, c)}`; return; }
+  if (!d) { $('content').innerHTML = scoutHTML(s, false) + `<h3 class="dy-h">Your picks</h3>${picksList(s, c)}`; bindCommon(); bindScout(); return; }
   const on = E.draftOn(s), x = E.onClock(s), mine = x && x.owner === c, made = d.made.slice().reverse();
   let html = '';
   if (d.lottery && d.lottery.length) html += `<div class="callout"><b>Lottery.</b> ${d.lottery.map(l => `${esc(nick(l.c))} ${l.to < l.from ? `jumped from ${l.from} to ${l.to}` : `stayed at ${l.to}`}`).join(' · ')}${d.lottery.some(l => l.c === c) ? '' : ''}</div>`;
@@ -478,22 +491,36 @@ function renderDraft() {
     const offs = E.draftOffers(s); persist();
     html += `<h3 class="dy-h">Offers to move down</h3>` + (offs.length ? `<div class="dy-tds">${offs.map((o, i) => `<div class="dy-td"><p class="kicker">${esc(teamName(o.team))}</p><p><b>No. ${o.slot}${o.picks.length ? ' + ' + o.picks.map(pn).map(esc).join(' + ') : ''}</b> for No. ${x.slot}</p><p class="note">${o.target ? `They want to move up for ${esc(o.target)}. ` : ''}Worth about ${money(o.value)} on the pick curve, against ${money(o.mine)} for yours.</p><button class="btn red" type="button" data-td="${i}">Trade down to No. ${o.slot}</button></div>`).join('')}</div>` : `<p class="note">No one is calling to move up right now.</p>`);
   }
-  if (on) {
-    const av = E.draftAvail(s).slice(0, 40);
-    html += `<h3 class="dy-h">Best available</h3>` + table(['#', 'Prospect', 'Now', 'Ceiling', ''], av.map(p => `<tr><td>${p.rank}</td><td><span class="dy-prs"><b>${esc(p.n)}</b><span class="note">${esc([p.pos, 'age ' + Math.round(p.age), p.school, p.ht].filter(Boolean).join(' · '))}</span></span></td><td>${rk(E.rookieNow(p.rank))}</td><td>${rk(E.rookieCeil(p.rank))}</td><td><button class="btn${mine ? ' red' : ''}" type="button" data-dpick="${esc(p.id)}" ${mine ? '' : 'disabled'}>Draft</button></td></tr>`), 'dy-board') +
-      `<p class="note">Order is the consensus Big Board${d.year <= 2028 ? '' : '; classes past 2028 are invented'}. Now and Ceiling are projections from where a player sits on the board; every rookie develops differently.</p>`;
-  }
+  if (on) html += scoutHTML(s, mine);
   if (made.length) html += `<h3 class="dy-h">Picks so far</h3>` + table(['Pick', 'Team', 'Player'], made.map(m => { const pl = s.players.find(z => z.id === m.player); return `<tr${m.owner === c ? ' class="dy-you"' : ''}><td>${m.round === 1 ? '' : 'R2 · '}${m.slot}</td><td>${esc(nick(m.owner))}${m.orig !== m.owner ? ` <span class="note">via ${esc(nick(m.orig))}</span>` : ''}</td><td>${pl ? `<button type="button" class="pl dy-pl" data-card="${esc(pl.id)}"><span class="nm">${esc(pl.name)}</span></button>` : esc(m.name)}</td></tr>`; }), 'dy-left');
+  if (!on) html += scoutHTML(s, false);
   $('content').innerHTML = html;
-  bindCommon();
+  bindCommon(); bindScout();
   const go = r => action(r);
   if ($('d-sim')) $('d-sim').onclick = () => go(E.draftSim(s, false, false));
   if ($('d-all')) $('d-all').onclick = () => go(E.draftSim(s, true, true));
-  if ($('d-auto')) $('d-auto').onclick = () => { const best = E.draftAvail(s)[0]; go(E.draftPick(s, best.id)); };
+  if ($('d-auto')) $('d-auto').onclick = () => { const best = E.bestScouted(s); go(E.draftPick(s, best.id)); };
   $('content').querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const o = E.draftUpOffers(s).find(z => z.slot === +b.dataset.up); if (o && confirm(`Send No. ${o.give} and ${o.picks.length} future pick${o.picks.length === 1 ? '' : 's'} to the ${teamName(o.team)} for No. ${o.slot}?`)) go(E.tradeUp(s, o.slot)); });
   $('content').querySelectorAll('[data-td]').forEach(b => b.onclick = () => { const o = E.draftOffers(s)[+b.dataset.td]; if (o && confirm(`Trade No. ${E.onClock(s).slot} to the ${teamName(o.team)} for No. ${o.slot} and ${o.picks.length} future pick${o.picks.length === 1 ? '' : 's'}?`)) go(E.tradeDown(s, +b.dataset.td)); });
   $('content').querySelectorAll('[data-dpick]').forEach(b => b.onclick = () => { const p = E.draftAvail(s).find(z => z.id === b.dataset.dpick); if (p && confirm(`Draft ${p.n} at No. ${E.onClock(s).slot}?`)) go(E.draftPick(s, p.id)); });
 }
+// Scouting: the class on the board, each prospect's range (narrower the more you've seen him) and your scouts' take.
+// While the draft is on, it's the best-available board; otherwise it's next year's class.
+function scoutHTML(s, mine) {
+  const sc = s.scout, cls = E.scoutClass(s); if (!sc || !cls) return '';
+  const drafting = E.draftOn(s) && s.draft.year === sc.year, taken = new Set(drafting ? s.draft.made.map(m => m.pid) : []);
+  const left = cls.filter(p => !taken.has(p.id)), shown = left.filter((p, i) => i < 40 || sc.seen[p.id]);
+  const rng = ([a, b], mid) => a === b ? `<span class="dy-r ${tierClass(a)}">${a}</span>` : `<span class="dy-rng ${tierClass(mid)}">${a}-${b}</span>`;
+  const dots = n => `<span class="dy-dots" aria-label="${n} of 3 visits">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const row = p => { const v = E.scoutView(s, p), can = sc.left > 0 && v.level < 3;
+    const acts = `${drafting && mine ? `<button class="btn red" type="button" data-dpick="${esc(p.id)}">Draft</button>` : ''}${can ? `<button class="btn" type="button" data-scout="${esc(p.id)}">Scout</button>` : ''}`;
+    return `<tr${v.flag === 'Sleeper' ? ' class="dy-sleep"' : ''}><td>${p.rank}</td><td><span class="dy-prs"><b>${esc(p.n)}</b><span class="note">${esc([p.pos, 'age ' + Math.round(p.age), p.school, p.ht].filter(Boolean).join(' · '))}</span>${v.level ? `<span class="dy-take">${dots(v.level)} ${esc(v.take)}${v.flag ? ` <span class="dy-flag ${v.flag === 'Sleeper' ? 'up' : 'down'}">${esc(v.flag)}</span>` : ''}</span>` : ''}${acts ? `<span class="dy-acts">${acts}</span>` : ''}</span></td><td>${rng(v.now, v.mid.now)}</td><td>${rng(v.ceil, v.mid.ceil)}</td></tr>`; };
+  const top = left.map(p => ({ p, v: E.scoutView(s, p) })).filter(x => x.v.level).sort((a, b) => b.v.score - a.v.score).slice(0, 3);
+  return `<div class="dy-scouthead"><div><p class="kicker">${drafting ? 'Best available' : `Scouting the ${sc.year} class`}</p><p><b>${sc.left} of ${E.SCOUT_N} visits left.</b> Each visit narrows a prospect's range; three and you know him. The other teams' scouts know some of it too.</p>${top.length ? `<p class="note">Your scouts' top ${top.length === 1 ? 'name' : top.length}: ${top.map(x => esc(x.p.n)).join(', ')}.</p>` : ''}</div></div>` +
+    table(['#', 'Prospect', 'Now', 'Ceiling'], shown.map(row), 'dy-board') +
+    `<p class="note">Order is the consensus Big Board${sc.year <= 2028 ? '' : '; classes past 2028 are invented'}. Ranges come from his board spot until you scout him${drafting ? '; auto-pick takes the best one by what your scouts know' : ''}.</p>`;
+}
+function bindScout() { $('content').querySelectorAll('[data-scout]').forEach(b => b.onclick = () => action(E.scout(state, b.dataset.scout))); }
 const rk = v => { const r = E.display({ o: v, d: 0 }); return `<span class="dy-r ${tierClass(r)}">${r}</span>`; };
 
 /* ---------- league ---------- */
@@ -755,7 +782,7 @@ $('tabs').onclick = e => { const a = e.target.closest('[data-tab]'); if (a) { e.
 $('card').addEventListener('click', e => { if (e.target.closest('[data-close]')) $('card').close(); });
 $('sandbox').onclick = () => switchTo(E.seed(PLAYERS, TEAMS));
 $('handoff').onclick = $('load-handoff').onclick = loadExpansion;
-$('user').onchange = e => { state.user = e.target.value; state.fired = false; state.trust = 60; state.goal = null; state.cpu = null; action({ why: 'Now running the ' + state.teams[state.user].name + '.' }); };
+$('user').onchange = e => { state.user = e.target.value; state.fired = false; state.trust = 60; state.goal = null; state.plan = null; state.cpu = null; action({ why: 'Now running the ' + state.teams[state.user].name + '.' }); };
 $('save').onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `dynasty-${state.user}-${state.year}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
 async function importSave(e) { try { const f = e.target.files[0]; if (!f) return; if (f.size > 5000000) throw Error('Save is too large.'); const s = E.validate(JSON.parse(await f.text()), PLAYERS); switchTo(s); } catch (err) { message('Could not import: ' + err.message); } e.target.value = ''; }
 $('import').onchange = $('import-game').onchange = importSave;

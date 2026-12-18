@@ -31,7 +31,7 @@ function contractSchedule(p){return Array.from({length:p.years},(_,i)=>i===0?p.s
 function minimum(s,p){const scale=limits(s.year).cap/164.961;return rnd([1.358,2.185,2.449,2.538,2.626,2.846,3.066,3.286,3.507,3.524,3.877][clamp(p.yos??p.age-20,0,10)]*scale);}
 function maximum(s,p){return rnd(limits(s.year).cap*((p.yos??p.age-20)>=10?.35:(p.yos??p.age-20)>=7?.30:.25));}
 function outlook(s,c){const r=roster(s,c),avg=sum(r.map(p=>p.age))/Math.max(1,r.length),power=strength(s,c);return power>6?'Contender':avg<26.5||power<0?'Rebuilding':'Playoff chase';}
-function budget(s,c){const l=limits(s.year),t=s.teams[c],goal=outlook(s,c);return t.spend==='tax' ? l.tax-.1 : t.spend==='all-in'&&goal==='Contender'?l.second+l.cap*.06:l.second-.1;}
+function budget(s,c){const l=limits(s.year),t=s.teams[c],goal=outlook(s,c),win=c===s.user&&s.plan&&s.plan.kind==='win'&&planYear(s);return t.spend==='tax' ? l.tax-.1 : t.spend==='all-in'&&(goal==='Contender'||win)?l.second+l.cap*.06:l.second-.1;}
 function financial(s,c){const l=limits(s.year),p=payroll(s,c);return p>l.second?'Second apron':p>l.first?'First apron':p>l.tax?'Taxpayer':p>l.cap?'Over cap':'Cap space';}
 function log(s,msg){s.log.unshift({year:s.year,day:s.day,text:msg});s.log=s.log.slice(0,150);}
 // What teams actually pay: the impact-based value (the 31st Franchise's), discounted for a player who plays little (down
@@ -52,7 +52,10 @@ function migrate(s,data){
  }
  s.marketV=3;return s;
 }
-function migrateTrim(s){trimHistory(s);return s;}
+function migrateTrim(s){trimHistory(s);
+ // saves from before scouting: open the class that's next (no hidden reports for a class already made)
+ if(!s.scout&&DD()){const y=draftOn(s)?s.year:s.year+1;if(s.draft&&s.draft.year===y)s.scout={year:y,seen:{},left:SCOUT_N};else openScouting(s,y);}
+ return s;}
 function normalize(p,team){const r36=p.ppg!=null&&p.mpg>=10&&(p.gp||0)>=10&&Number.isFinite(p.o)?{pts:Math.round(p.ppg*360/p.mpg)/10,reb:Math.round((p.rpg||0)*360/p.mpg)/10,ast:Math.round((p.apg||0)*360/p.mpg)/10,o:p.o,d:p.d,m:p.mpg,g:p.gp}:undefined;return withContract(p,{r36,id:p.key||p.id||p.t+'|'+p.n,name:p.n||p.name,team,origin:p.t,age:p.age||25,pos:p.bpos||p.pos||'SF',ovr:Number.isFinite(p.o)&&Number.isFinite(p.d)?Model.ovr(p):p.ovr||65,potential:p.pot!=null?clamp(Math.round(70+3.6*p.pot),35,99):p.potr||p.ovr||65,o:p.o,d:p.d,h:clamp(p.h??.85,.4,.96),yos:p.yos??Math.max(0,(p.age||25)-20),salary:+p.s||2.6,years:Math.max(1,p.yrs||1),schedule:[p.s28,p.s29].filter(v=>v!=null),market:Math.max(2.6,roleMarket(p.mv||p.s||2.6,p.ppg,p.mpg,p.gp)),rights:null,tenure:0,rfaEligible:p.st==='rfa',twoWay:p.st==='tw',newUntil:0});}
 // The NBA hub's contract feed (via draftdata.js) has deals past 2029-30 and every player and team option. It's used when
 // its 2027-28 salary is the one the 31st Franchise has (a deal signed in that game's free agency is left alone).
@@ -179,8 +182,34 @@ function prospectsFor(s,y){
  // Later classes (and anything past the real board) are invented, ranked after the real names
  let i=out.length;while(out.length<70){const n=`${FIRSTN[Math.floor(random(s)*FIRSTN.length)]} ${LASTN[Math.floor(random(s)*LASTN.length)]}`;if(taken.has(n)||out.some(p=>p.n===n))continue;out.push({id:`${y}-${i++}`,n,pos:['PG','SG','SF','PF','C'][Math.floor(random(s)*5)],age:19+Math.floor(random(s)*4),rank:out.length+1,school:'',real:false});}
  out.sort((a,b)=>a.rank-b.rank).forEach((p,i)=>p.rank=i+1);
+ // What each one really is, hidden: how far he beats or misses his board spot now (tn) and at his peak (tp).
+ // Scouting him shows it; the other teams' scouts see some of it.
+ const g=()=>clamp(Model.gauss(()=>random(s)),-2.5,2.5);for(const p of out){p.tn=Math.round(g()*100)/100;p.tp=Math.round(g()*100)/100;}
  return out;
 }
+// ===================== Scouting =====================
+// Twelve visits a class. Each visit on a prospect narrows his range (three visits and you know him). The class opens as
+// soon as the last draft ends, so you can scout all season.
+const SCOUT_N=12,SCOUT_K=[0,.55,.85,1],SCOUT_W=[[1.1,2.2],[.7,1.4],[.35,.7],[0,0]];
+const trueNow=p=>Math.max(-4.5,rookieNow(p.rank)+(p.tn||0)*.6),trueCeil=p=>Math.max(trueNow(p)+.3,rookieCeil(p.rank)+(p.tp||0));
+function openScouting(s,y){if(s.scout&&s.scout.year===y)return s.scout;s.scout={year:y,seen:{},left:SCOUT_N};if(!(s.draft&&s.draft.year===y))s.scout.cls=prospectsFor(s,y);return s.scout;}
+function scoutClass(s){const sc=s.scout;if(!sc)return null;if(s.draft&&s.draft.year===sc.year)return s.draft.cls;return sc.cls||null;}
+function scoutView(s,p){
+ const sc=s.scout,L=sc&&String(p.id).startsWith(sc.year+'-')?(sc.seen[p.id]||0):0,k=Number.isFinite(p.tp)?SCOUT_K[L]:0;
+ const n0=rookieNow(p.rank),c0=rookieCeil(p.rank),n=n0+k*(trueNow(p)-n0),c=c0+k*(trueCeil(p)-c0),[wn,wc]=SCOUT_W[Number.isFinite(p.tp)?L:0],r=v=>display({o:v,d:0}),diff=c-c0;
+ return {level:L,now:[r(n-wn),r(n+wn)],ceil:[r(c-wc),r(Math.min(c+wc,c0+4.5))],mid:{now:r(n),ceil:r(c)},score:.45*n+.55*c-.001*p.rank,
+  take:L===0?'':diff>=.6?'Better than his board spot':diff<=-.6?'Worse than his board spot':'About where the board has him',flag:L>=2&&diff>=1.2?'Sleeper':L>=2&&diff<=-1.2?'Red flag':''};
+}
+function scout(s,pid){
+ const sc=s.scout,cls=scoutClass(s);if(!sc||!cls)return {ok:false,why:'No draft class to scout right now.'};
+ const p=cls.find(x=>x.id===pid);if(!p)return {ok:false,why:'He is not in this class.'};
+ if(s.draft&&s.draft.year===sc.year&&s.draft.made.some(m=>m.pid===pid))return {ok:false,why:'He has already been drafted.'};
+ const L=sc.seen[pid]||0;if(L>=3)return {ok:false,why:`You know all there is to know about ${p.n}.`};if(sc.left<=0)return {ok:false,why:`Your scouts are out of visits for the ${sc.year} class.`};
+ sc.seen[pid]=L+1;sc.left--;const v=scoutView(s,p);
+ return {ok:true,why:`${p.n}: ${v.take.toLowerCase()}${v.flag?` (${v.flag.toLowerCase()})`:''}. Ceiling ${v.ceil[0]===v.ceil[1]?v.ceil[0]:v.ceil[0]+'-'+v.ceil[1]}. ${sc.left} visit${sc.left===1?'':'s'} left.`};
+}
+// The best one left by what your scouts know (his board spot when they haven't seen him)
+function bestScouted(s){return draftAvail(s).map(p=>({p,v:scoutView(s,p).score})).sort((a,b)=>b.v-a.v)[0]?.p;}
 const LOTTO=[140,140,140,125,105,90,75,60,45,30,20,15,10,5,5,5,5,5];
 function makeDraft(s,y){
  const d=DD();if(!d)return null;
@@ -206,7 +235,9 @@ function makeDraft(s,y){
   order.forEach(x=>x.owner=pickOwner(s,y,x.round,x.orig));
  }
  order.forEach((x,i)=>x.slot=i+1);
- s.draft={year:y,order,made:[],cls:prospectsFor(s,y),lottery};
+ const taken=new Set(s.players.map(p=>p.name)),pre=s.scout&&s.scout.year===y&&s.scout.cls;
+ s.draft={year:y,order,made:[],cls:pre?pre.filter(p=>!taken.has(p.n)):prospectsFor(s,y),lottery};
+ if(pre)delete s.scout.cls;else if(!s.scout||s.scout.year!==y)s.scout={year:y,seen:{},left:SCOUT_N};
  return s.draft;
 }
 const draftOn=s=>!!(s.draft&&s.draft.year===s.year&&s.draft.made.length<s.draft.order.length);
@@ -215,7 +246,7 @@ function draftAvail(s){const t=new Set(s.draft.made.map(m=>m.pid));return s.draf
 const rookiePos=p=>{const t=String(p.pos||'SF').split(/[-/]/)[0];return ({G:'PG',F:'SF',W:'SF',B:'C'})[t]||(['PG','SG','SF','PF','C'].includes(t)?t:'SF');};
 function makeRookie(s,pr,slot,round,team,y){
  const noise=()=>Model.gauss(()=>random(s));
- const now=Math.max(-4.5,rookieNow(pr.rank)+noise()*.45),pot=Math.max(now+.3,rookieCeil(pr.rank)+noise()*.8),l=limits(y);
+ const known=Number.isFinite(pr.tp),now=known?trueNow(pr):Math.max(-4.5,rookieNow(pr.rank)+noise()*.45),pot=known?trueCeil(pr):Math.max(now+.3,rookieCeil(pr.rank)+noise()*.8),l=limits(y);
  const r1=round===1,salary=r1?rnd(l.cap*.078*Math.pow(.952,slot-1)):minimum(s,{yos:0}),years=r1?4:2;
  const p={id:`draft-${y}-${slot}-${pr.n}`,name:pr.n,team,origin:team,age:Math.round(pr.age||20),pos:rookiePos(pr),o:now*.55,d:now*.45,h:.9,yos:0,salary,years,
   schedule:Array.from({length:years-1},(_,i)=>rnd(salary*Math.pow(1.05,i+1))),market:Math.max(salary,l.min),rights:null,tenure:0,rfaEligible:r1,rookieScale:r1,twoWay:false,newUntil:s.day+90,
@@ -229,14 +260,14 @@ function draftPick(s,pid){
  const pl=makeRookie(s,pr,x.slot,x.round,x.owner,s.draft.year);
  s.draft.made.push({slot:x.slot,round:x.round,owner:x.owner,orig:x.orig,pid,player:pl.id,name:pr.n});
  if(x.owner===s.user||x.slot===1)log(s,`Draft, No. ${x.slot}: the ${s.teams[x.owner].name} took ${pr.n}${pr.school?' ('+pr.school+')':''}.`);
- if(!draftOn(s))log(s,`The ${s.draft.year} draft is done. Free agency is open.`);
- return {ok:true,why:`${pr.n} is a ${s.teams[x.owner].name.split(' ').pop()}.`};
+ if(!draftOn(s)){log(s,`The ${s.draft.year} draft is done. Free agency is open.`);openScouting(s,s.draft.year+1);}
+ return {ok:true,why:`${pr.n} joins the ${s.teams[x.owner].name.split(' ').pop()}.`};
 }
-function aiDraftChoice(s){const av=draftAvail(s);return av.map(p=>({p,v:-p.rank+Model.gauss(()=>random(s))*2.2})).sort((a,b)=>b.v-a.v)[0].p;}
+function aiDraftChoice(s){const av=draftAvail(s);return av.map(p=>({p,v:-p.rank+Model.gauss(()=>random(s))*2.2+(Number.isFinite(p.tp)?1.3*(p.tp+.4*p.tn):0)})).sort((a,b)=>b.v-a.v)[0].p;}
 // The computer picks until it's your turn (or to the end with all=true; your picks too when auto=true)
 function draftSim(s,all,auto){
  let n=0;while(draftOn(s)){const x=onClock(s);if(x.owner===s.user&&!auto){if(!all||n>200)break;}
-  draftPick(s,aiDraftChoice(s).id);n++;}
+  draftPick(s,(x.owner===s.user?bestScouted(s):aiDraftChoice(s)).id);n++;}
  return {ok:true,why:draftOn(s)?`You're on the clock at No. ${onClock(s).slot}.`:'The draft is done.'};
 }
 function ownedPicks(s,c){
@@ -902,7 +933,7 @@ function assistant(s){
  const c=s.user,did=[],left=[];waiting(s);
  for(const o of [...(s.options||[])]){const p=s.players.find(x=>x.id===o.player);if(!p)continue;const keep=p.market>=p.salary*.85||p.age<=23||p.age<=25&&(p.ovr>=62||p.potential>=70);optionDecide(s,p.id,keep);did.push(`${keep?'picked up':'declined'} ${p.name}'s team option`);}
  for(const p of s.players.filter(p=>p.qoPending&&p.rights===c&&!p.team)){const yes=display(p)>=72||p.age<=24&&p.potential>=72;qualify(s,p.id,yes);did.push(yes?`qualified ${p.name}`:`let ${p.name} go unrestricted`);}
- while(draftOn(s)){const x=onClock(s);if(x.owner!==c){const n0=s.draft.made.length;draftSim(s,false,false);if(draftOn(s))did.push(`ran the draft to your pick at No. ${onClock(s).slot} (${s.draft.made.length-n0} picks)`);continue;}if(x.round===1){left.push(`your pick at No. ${x.slot}`);break;}const pr=draftAvail(s).slice().sort((a,b)=>a.rank-b.rank)[0];draftPick(s,pr.id);did.push(`drafted ${pr.n} at No. ${x.slot}`);}
+ while(draftOn(s)){const x=onClock(s);if(x.owner!==c){const n0=s.draft.made.length;draftSim(s,false,false);if(draftOn(s))did.push(`ran the draft to your pick at No. ${onClock(s).slot} (${s.draft.made.length-n0} picks)`);continue;}if(x.round===1){left.push(`your pick at No. ${x.slot}`);break;}const pr=bestScouted(s);draftPick(s,pr.id);did.push(`drafted ${pr.n} at No. ${x.slot}`);}
  if(!draftOn(s)){
   for(const p of s.players.filter(p=>!p.team&&p.rights===c&&!p.twoWay&&!p.qoPending&&!s.offers.some(o=>o.player===p.id)).sort((a,b)=>impact(b)-impact(a))){
    const r=display(p);if(p.wantsOut){if(renounce(s,c,p.id).ok)did.push(`let ${p.name} go (he asked out and won't re-sign)`);continue;}if(r>=80){left.push(`re-signing ${p.name}`);continue;}
@@ -921,12 +952,38 @@ function assistant(s){
  s.assist={year:s.year,day:s.day,did,left};
  return {ok:true,why:did.length?`Your assistant handled ${did.length} thing${did.length===1?'':'s'}.${left.length?' A few calls are still yours.':''}`:left.length?'Nothing routine left. The rest are your calls.':'Nothing to do. Play when ready.'};
 }
+// ===================== The owner's three-year plan =====================
+// Every three years the owner asks for a plan. It sets how far he'll spend, how he judges each season and what he
+// expects by year three. A rebuild buys patience; win-now buys the tax bill and a short leash.
+const PLANS={
+ rebuild:{name:'Rebuild',spend:'tax',pitch:'Patience for two years, then a real team.',years:'Years one and two: a target 7 wins below your projection, and misses count half. Year three: your projection minus 2.',by:'A .500 season or a playoff spot',bonus:15,po:6},
+ climb:{name:'Steady climb',spend:'apron',pitch:'Get a little better every year.',years:'Each year: your projection minus 2.',by:'A playoff spot',bonus:12,po:6},
+ win:{name:'Win now',spend:'all-in',pitch:'Spend what it takes. He wants games in May.',years:'Each year: your projection, at least 44. Misses count half again as much.',by:'A playoff series win in any of the three seasons',bonus:20,po:8}};
+const SPEND_RANK={tax:0,apron:1,'all-in':2};
+function planYear(s){const p=s.plan;return p&&s.year>=p.start&&s.year<=p.start+2?s.year-p.start+1:0;}
+function planOffer(s){if(s.phase!=='offseason'||planYear(s))return null;const proj=projWins(s,s.user);return {proj,options:Object.entries(PLANS).map(([kind,p])=>({kind,...p,first:planTarget(s,proj,kind,1)}))};}
+function planTarget(s,proj,kind,y){if(kind==='rebuild')return Math.max(12,y<3?proj-7:proj-2);if(kind==='win')return Math.max(44,proj);return Math.max(12,proj-2);}
+function choosePlan(s,kind){
+ if(!PLANS[kind])return {ok:false,why:'Pick one of the three plans.'};if(planYear(s))return {ok:false,why:'You already have a plan. The owner asks again when it ends.'};if(s.phase!=='offseason')return {ok:false,why:'The owner sets plans in the offseason.'};
+ const P=PLANS[kind];s.plan={kind,start:s.year,log:[],hit:false};s.teams[s.user].spend=P.spend;
+ log(s,`Owner's plan for ${s.year}-${String(s.year+3).slice(2)}: ${P.name}. ${P.by}.`);
+ return {ok:true,why:`${P.name}: ${P.by.charAt(0).toLowerCase()+P.by.slice(1)}. Spending is set to match.`};
+}
+// The most the plan lets you spend (and setting it lower is always fine)
+function spendCap(s){const y=planYear(s);return y?PLANS[s.plan.kind].spend:'all-in';}
 function projWins(s,c){const codes=Object.keys(s.teams),m=sum(codes.map(x=>strength(s,x)))/codes.length;return clamp(Math.round(41+2.6*(strength(s,c)-m)),8,70);}
 function judge(s,records,playoffs,fan){
  const g=s.goal;if(!g||g.year!==s.year)return;
  const w=records[s.user].w,delta=w-g.target,po=playoffs.seeds.includes(s.user),champ=playoffs.champ===s.user;
- const before=s.trust??60,unhappy=roster(s,s.user).filter(p=>p.wantsOut).length,crowd=fan?Math.round((fan.after-50)*.12):0;s.trust=clamp(Math.round(before+delta*2.5+(po?6:0)+(champ?20:0)+crowd-3*unhappy),0,100);
- g.result={w,delta,before,after:s.trust,crowd,unhappy,fans:fan||null};
+ const py=planYear(s),pl=py?s.plan:null,P=pl?PLANS[pl.kind]:null,lab=playoffLabel(playoffs,s.user),series=po&&!/first round|Made the playoffs/.test(lab);
+ const counted=delta<0&&pl?(pl.kind==='rebuild'&&py<3?delta*.5:pl.kind==='win'?delta*1.5:delta):delta;
+ const before=s.trust??60,unhappy=roster(s,s.user).filter(p=>p.wantsOut).length,crowd=fan?Math.round((fan.after-50)*.12):0;
+ // the three-year milestone
+ let plan=null;if(pl){if(series)pl.hit=pl.hit||pl.kind==='win';if(py===3){const hit=pl.kind==='rebuild'?w>=41||po:pl.kind==='climb'?po:pl.hit||series;plan={hit,bonus:hit?P.bonus:-P.bonus,name:P.name,by:P.by};pl.result=plan;}}
+ s.trust=clamp(Math.round(before+counted*2.5+(po?(P?P.po:6):0)+(champ?20:0)+crowd-3*unhappy+(plan?plan.bonus:0)),0,100);
+ if(pl)pl.log.push({year:s.year,w,target:g.target,after:s.trust});
+ g.result={w,delta,before,after:s.trust,crowd,unhappy,fans:fan||null,plan};
+ if(plan)log(s,`The ${plan.name.toLowerCase()} plan is over. ${plan.by}: ${plan.hit?'done':'missed'}. Job security ${plan.bonus>0?'+':''}${plan.bonus}.`);
  if(s.trust<15){s.fired=true;log(s,`The owner fired the GM of the ${s.teams[s.user].name} after a ${w}-win season (target: ${g.target}).`);}
  else log(s,`Owner review: ${w} wins against a target of ${g.target}. Job security ${before} → ${s.trust}.`);
 }
@@ -969,7 +1026,8 @@ function simulate(s,stop){
  if(roster(s,s.user).length<14)return {ok:false,why:'Sign at least 14 players before playing.'};
  {let n=0;for(const c of Object.keys(s.teams)){if(c===s.user)continue;while(roster(s,c).length<14){const p=s.players.filter(x=>!x.team&&!x.twoWay&&!(x.rfa&&x.rights&&x.rights!==c)&&!s.offers.some(o=>o.player===x.id)).sort((a,b)=>impact(b)-impact(a))[0];if(!p)break;p.team=c;p.salary=minimum(s,p);p.years=1;p.schedule=[];p.opt=null;p.rights=null;p.hold=0;p.rfa=false;p.rfaEligible=false;p.qoMade=false;p.tenure=0;p.newUntil=s.day+90;n++;}}if(n)log(s,`Before the season, ${n} unsigned free agent${n===1?'':'s'} took minimum deals to fill out rosters.`);}
  const codes=Object.keys(s.teams);for(const c of codes){while(roster(s,c).length>15){const surplus=roster(s,c).sort((a,b)=>a.ovr-b.ovr)[0];release(s,c,surplus.id);}while(roster(s,c).length<14){const i=s.players.length;s.players.push({id:`replacement-${s.year}-${i}`,name:`Replacement ${i}`,team:c,age:25,pos:['PG','SG','SF','PF','C'][i%5],ovr:60,o:-1.7,d:-1.1,h:.85,yos:3,potential:62,salary:minimum(s,{yos:3}),years:1,schedule:[],market:limits(s.year).min,tenure:0});}}
- if(!s.goal||s.goal.year!==s.year)s.goal={year:s.year,target:Math.max(12,projWins(s,s.user)-2)};
+ if(!planYear(s)){choosePlan(s,'climb');log(s,`You didn't pick a plan, so the owner set a steady climb.`);}
+ if(!s.goal||s.goal.year!==s.year)s.goal={year:s.year,target:planTarget(s,projWins(s,s.user),s.plan.kind,planYear(s))};
  const records={};codes.forEach(c=>records[c]={w:0,l:0});
  const missed={},inj={},gp={},injLeft={},injWhat={};s.players.forEach(p=>{missed[p.id]=0;gp[p.id]=0;const h=clamp(p.h??.85,.4,.96);inj[p.id]=s.injuries==='off'?false:random(s)>h;if(inj[p.id])hurt(s,p,injLeft,injWhat);});
  // Each team plays every other team twice (once in each half), then the extra rounds that make 82, split between the
@@ -1026,6 +1084,8 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  if(s.dev!=null){const row=x=>obj(x)&&typeof x.id==='string'&&typeof x.name==='string'&&Number.isInteger(x.before)&&Number.isInteger(x.after)&&Number.isInteger(x.age)&&(x.team==null||s.teams[x.team]);if(!obj(s.dev)||!Number.isInteger(s.dev.year)||!['mine','risers','fallers'].every(k=>Array.isArray(s.dev[k])&&s.dev[k].every(row)))throw Error('Invalid development report.');}
  if(s.goal!=null&&(!obj(s.goal)||!Number.isInteger(s.goal.year)||!Number.isInteger(s.goal.target)||s.goal.result!=null&&(!obj(s.goal.result)||!['w','delta','before','after'].every(k=>Number.isFinite(s.goal.result[k])))))throw Error('Invalid owner goal.');
  if(s.trust!=null&&!Number.isFinite(s.trust))throw Error('Invalid job security.');
+ if(s.plan!=null&&(!obj(s.plan)||!PLANS[s.plan.kind]||!Number.isInteger(s.plan.start)||!Array.isArray(s.plan.log)))throw Error('Invalid owner plan.');
+ if(s.scout!=null&&(!obj(s.scout)||!Number.isInteger(s.scout.year)||!count(s.scout.left)||!obj(s.scout.seen)||Object.values(s.scout.seen).some(v=>!count(v)||v>3)||s.scout.cls!=null&&(!Array.isArray(s.scout.cls)||s.scout.cls.some(p=>!obj(p)||typeof p.n!=='string'||!Number.isInteger(p.rank)))))throw Error('Invalid scouting.');
  if(s.fans!=null&&!(Number.isFinite(s.fans)&&s.fans>=0&&s.fans<=100))throw Error('Invalid fan rating.');if(s.settings!=null&&(!obj(s.settings)||s.settings.difficulty!=null&&!DIFF[s.settings.difficulty]||s.settings.growth!=null&&!GROWTH[s.settings.growth]))throw Error('Invalid settings.');
  if(s.cpu!=null){const ok=k=>typeof k==='string'&&/^\d{4}-[12]-[A-Z]{2,4}$/.test(k);if(!obj(s.cpu)||typeof s.cpu.key!=='string'||!Array.isArray(s.cpu.offers)||s.cpu.offers.some(o=>!obj(o)||!s.teams[o.team]||!Array.isArray(o.give)||!Array.isArray(o.get)||!Array.isArray(o.picks)||o.give.concat(o.get).some(id=>!ids.has(id))||!o.picks.every(ok)||!num(o.gain)))throw Error('Invalid trade offers.');}
  // options, qualifying offers and draft-day offers are shown in the page too
@@ -1034,5 +1094,5 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  if(s.draft&&s.draft.td&&(!obj(s.draft.td)||!Number.isInteger(s.draft.td.slot)||!Array.isArray(s.draft.td.offers)||s.draft.td.offers.some(o=>!obj(o)||!s.teams[o.team]||!Number.isInteger(o.slot)||!Array.isArray(o.picks)||o.picks.some(k=>typeof k!=='string'||!/^\d{4}-[12]-[A-Z]{2,4}$/.test(k))||!num(o.value)||!num(o.mine)||o.target!=null&&typeof o.target!=='string')))throw Error('Invalid draft offers.');
  if(s.modelVersion!==2&&data){for(const p of s.players){const raw=data.find(x=>(x.key||x.t+'|'+x.n)===p.id);if(raw){const delta=(p.ovr-(raw.ovr||p.ovr))/3.6;p.o=raw.o+delta*.6;p.d=raw.d+delta*.4;p.h=raw.h??.85;p.ovr=Model.ovr(p);}}s.modelVersion=2;}
  if(!s.injuries)s.injuries='normal';if(!['normal','off'].includes(s.injuries))throw Error('Invalid injury setting.');return s;}
-const api={injuries,injLabel,playoffLabel,trimHistory,migrateTrim,suitors,tpesOf,justAcquired,migrate,roleMarket,seasonLines,awardOdds,est36,roseRule,rookieMax,assistant,talk,promise,moodCheck,rivalOf,fansOf,fanLabel,traitOf,moodLabel,yearsWith,qualifyEvery,packagesFor,makePackage,tradeFinder,projWins,fillNeeds,cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
+const api={PLANS,planOffer,choosePlan,planYear,spendCap,scout,scoutView,scoutClass,bestScouted,openScouting,SCOUT_N,injuries,injLabel,playoffLabel,trimHistory,migrateTrim,suitors,tpesOf,justAcquired,migrate,roleMarket,seasonLines,awardOdds,est36,roseRule,rookieMax,assistant,talk,promise,moodCheck,rivalOf,fansOf,fanLabel,traitOf,moodLabel,yearsWith,qualifyEvery,packagesFor,makePackage,tradeFinder,projWins,fillNeeds,cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
 })(typeof window!=='undefined'?window:globalThis);
