@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="../assets/hub.css?v=20261217cc">
 <link rel="stylesheet" href="../assets/pcard.css?v=20261214a">
 <link rel="stylesheet" href="../assets/navigation.css?v=20261218sm">
-<link rel="stylesheet" href="style.css?v=20261218fs">
+<link rel="stylesheet" href="style.css?v=20261218hx">
 <script src="../assets/projects.js?v=20261217nt" defer></script>
 <script src="../assets/navigation.js?v=20261214bv" defer></script>
 <link rel="manifest" href="/site.webmanifest">
@@ -39,6 +39,7 @@
       <div class="dy-actions"><button class="btn red" id="handoff" hidden type="button">Continue my expansion team</button><button class="btn" id="sandbox" type="button">Start an NBA sandbox</button><label class="btn dy-file">Import a save<input id="import" type="file" accept="application/json,.json"></label></div>
     </div>
     <p class="note"><a href="../31st-franchise/">Play The 31st Franchise</a>, finish a season and choose Continue into Dynasty Mode to bring your team here.</p>
+    <div class="dy-slots-host"></div>
   </section>
 
   <div id="game" hidden>
@@ -58,11 +59,12 @@
       <a href="#trades" data-tab="trades">Trades</a>
       <a href="#books" data-tab="contracts">Books</a>
       <a href="#league" data-tab="league">League</a>
-      <a href="#archive" data-tab="history">Archive</a>
+      <a href="#archive" data-tab="history">History</a>
     </nav>
     <section id="content" class="dy-view"></section>
 
     <section class="panel dy-wire"><h3 class="dy-h">League wire</h3><ul id="wire"></ul></section>
+    <div class="dy-slots-host"></div>
     <div class="dy-save"><button class="btn" id="save" type="button">Download save</button><label class="btn dy-file">Import save<input id="import-game" type="file" accept="application/json,.json"></label><button class="btn" id="load-handoff" type="button" hidden>Reload expansion team</button></div>
   </div>
   <p id="message" class="dy-msg" role="status" aria-live="polite"></p>
@@ -79,7 +81,7 @@
 <script src="draftdata.js?v=20261217op"></script>
 <script src="../nba/lib/model.js"></script>
 <script src="../nba/lib/awards.js?v=20261218k3"></script>
-<script src="engine.js?v=20261218fs"></script>
-<script src="app.js?v=20261218fs"></script>
+<script src="engine.js?v=20261218hx"></script>
+<script src="app.js?v=20261218hx"></script>
 <script src="../assets/card-close.js?v=20261217cc"></script>
 </body></html>

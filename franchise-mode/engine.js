@@ -52,6 +52,7 @@ function migrate(s,data){
  }
  s.marketV=3;return s;
 }
+function migrateTrim(s){trimHistory(s);return s;}
 function normalize(p,team){const r36=p.ppg!=null&&p.mpg>=10&&(p.gp||0)>=10&&Number.isFinite(p.o)?{pts:Math.round(p.ppg*360/p.mpg)/10,reb:Math.round((p.rpg||0)*360/p.mpg)/10,ast:Math.round((p.apg||0)*360/p.mpg)/10,o:p.o,d:p.d,m:p.mpg,g:p.gp}:undefined;return withContract(p,{r36,id:p.key||p.id||p.t+'|'+p.n,name:p.n||p.name,team,origin:p.t,age:p.age||25,pos:p.bpos||p.pos||'SF',ovr:Number.isFinite(p.o)&&Number.isFinite(p.d)?Model.ovr(p):p.ovr||65,potential:p.pot!=null?clamp(Math.round(70+3.6*p.pot),35,99):p.potr||p.ovr||65,o:p.o,d:p.d,h:clamp(p.h??.85,.4,.96),yos:p.yos??Math.max(0,(p.age||25)-20),salary:+p.s||2.6,years:Math.max(1,p.yrs||1),schedule:[p.s28,p.s29].filter(v=>v!=null),market:Math.max(2.6,roleMarket(p.mv||p.s||2.6,p.ppg,p.mpg,p.gp)),rights:null,tenure:0,rfaEligible:p.st==='rfa',twoWay:p.st==='tw',newUntil:0});}
 // The NBA hub's contract feed (via draftdata.js) has deals past 2029-30 and every player and team option. It's used when
 // its 2027-28 salary is the one the 31st Franchise has (a deal signed in that game's free agency is left alone).
@@ -380,6 +381,7 @@ function tradeUp(s,slot){
 function random(s){let a=s.seed|0;a=a+0x6D2B79F5|0;s.seed=a;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
 function rollover(s){
  if(s.phase!=='results')return {ok:false,why:'Play this season before opening the next offseason.'};
+ trimHistory(s);
  const expiring=roster(s,s.user).filter(p=>p.years<=1).map(p=>p.id);
  s.year++;s.day=0;s.phase='offseason';s.offers=[];
  s.recap={year:s.year,expiring,user:s.user};
@@ -560,6 +562,7 @@ const pickName=(s,k)=>{const [y,r,o]=k.split('-');return `${y} ${r==='1'?'1st':'
 function trade(s,a,b,outIds,inIds){const e=evaluateTrade(s,a,b,outIds,inIds);if(!e.ok)return e;e.out.forEach(p=>p.team=b);e.inc.forEach(p=>p.team=a);s.picks=s.picks||{};e.outP.forEach(k=>s.picks[k]=b);e.inP.forEach(k=>s.picks[k]=a);if(e.aa.hard)s.teams[a].hardCap=Math.min(s.teams[a].hardCap||Infinity,e.aa.hard);if(e.bb.hard)s.teams[b].hardCap=Math.min(s.teams[b].hardCap||Infinity,e.bb.hard);log(s,`${s.teams[a].name} sent ${e.out.map(p=>p.name).concat(e.outP.map(k=>pickName(s,k))).join(', ')||'cap room'} to ${s.teams[b].name} for ${e.inc.map(p=>p.name).concat(e.inP.map(k=>pickName(s,k))).join(', ')||'cap relief'}.`);const u=s.user;let fan='';if(a===u||b===u){const out=a===u?e.out:e.inc,inn=a===u?e.inc:e.out,loved=out.filter(p=>display(p)>=82||yearsWith(s,{...p,team:u})>=2&&display(p)>=76);
   let d=Math.max(-10,-sum(loved.map(p=>p.wantsOut?2:4)))+(inn.some(p=>display(p)>=85)?3:0);
   if(d){fanShift(s,d,d<0?`the fans loved ${loved.map(p=>p.name).join(' and ')}`:`a star is coming to town`);fan=d<0?` The fans aren't happy to see ${loved.map(p=>p.name).join(' and ')} go.`:' The fans are fired up.';}}
+ if(a===s.user||b===s.user){const me=a===s.user,sent=me?e.out:e.inc,got=me?e.inc:e.out,sp=me?e.outP:e.inP,gp=me?e.inP:e.outP;s.deals=(s.deals||[]).concat([{year:s.year,phase:s.phase,with:me?b:a,sent:sent.map(p=>[p.id,p.name,display(p),p.age]),got:got.map(p=>[p.id,p.name,display(p),p.age]),sentPicks:sp,gotPicks:gp}]).slice(-60);}
  e.out.forEach(p=>{p.acq={year:s.year,phase:s.phase,from:a};});e.inc.forEach(p=>{p.acq={year:s.year,phase:s.phase,from:b};});e.out.concat(e.inc).forEach(p=>{p.joined={team:p.team,year:s.year};clearMood(p);});
  // trade exceptions: one used takes what it absorbed; a team over the cap that sends out more salary than it takes
  // back gets one (up to its biggest outgoing salary)
@@ -738,6 +741,18 @@ function tradeFinder(s,goal){
 // Projected wins from roster strength against the league (about 2.6 wins a point of net rating). When the season
 // starts the owner sets a target a little under the projection; how you do against it moves your job security, and
 // below 15 you're fired.
+// Games played and missed are kept for last season only (the save grows about 30KB a season otherwise)
+function trimHistory(s){s.history.slice(0,-1).forEach(h=>{delete h.availability;delete h.missed;});}
+function playoffLabel(po,c){if(!po)return '';if(po.champ===c)return 'Won the title';if(!po.seeds.includes(c))return 'Missed the playoffs';const r=po.rounds.findIndex(rd=>rd.some(x=>(x[0]===c||x[1]===c)&&(x[0]===c?x[2]<4:x[3]<4)));return ['Lost in the first round','Lost in the second round','Lost in the conference finals','Lost in the Finals'][r]||'Made the playoffs';}
+// ===================== Injuries =====================
+// An injury gets its length when it happens (about 8 games on average, the same rate the model has always used, from
+// a day-to-day tweak to a season-ender) and a kind that fits the length.
+const INJ_KIND=[[2,['sore knee','ankle sprain','illness','back spasms','sore wrist']],[8,['ankle sprain','hamstring strain','calf strain','knee soreness','sprained finger']],[20,['hamstring strain','sprained knee','foot sprain','groin strain','high ankle sprain']],[999,['broken hand','torn ligament in his knee','knee surgery','stress fracture in his foot','torn meniscus']]];
+function hurt(s,p,left,what){const d=1+Math.floor(-Math.log(1-random(s)*.999)*7.5);left[p.id]=d;const k=INJ_KIND.find(([n])=>d<=n)[1];what[p.id]=k[Math.floor(random(s)*k.length)];}
+const injLabel=g=>g<=2?'day-to-day':g<=5?'out about a week':g<=12?`out about ${Math.round(g/3.5)} weeks`:g<=30?`out about ${Math.round(g/14)} month${g<21?'':'s'}`:'out for months';
+// The injury report for one team, now: who's out, what it is and about how long
+function injuries(s,c){const S=s.season;if(!S||!S.injLeft)return [];return roster(s,c).filter(p=>S.inj[p.id]&&S.injLeft[p.id]).map(p=>({id:p.id,name:p.name,what:S.injWhat[p.id]||'injury',games:S.injLeft[p.id],when:injLabel(S.injLeft[p.id]),missed:S.missed[p.id]||0})).sort((a,b)=>b.games-a.games);}
+
 // ===================== Season stat lines and awards =====================
 // The games are simulated from ratings, not box scores, so each player's line is estimated: per-36 rates from his last
 // real season (when the game has one), moved by how his offensive and defensive impact has changed since, or from his
@@ -956,7 +971,7 @@ function simulate(s,stop){
  const codes=Object.keys(s.teams);for(const c of codes){while(roster(s,c).length>15){const surplus=roster(s,c).sort((a,b)=>a.ovr-b.ovr)[0];release(s,c,surplus.id);}while(roster(s,c).length<14){const i=s.players.length;s.players.push({id:`replacement-${s.year}-${i}`,name:`Replacement ${i}`,team:c,age:25,pos:['PG','SG','SF','PF','C'][i%5],ovr:60,o:-1.7,d:-1.1,h:.85,yos:3,potential:62,salary:minimum(s,{yos:3}),years:1,schedule:[],market:limits(s.year).min,tenure:0});}}
  if(!s.goal||s.goal.year!==s.year)s.goal={year:s.year,target:Math.max(12,projWins(s,s.user)-2)};
  const records={};codes.forEach(c=>records[c]={w:0,l:0});
- const missed={},inj={},gp={};s.players.forEach(p=>{missed[p.id]=0;gp[p.id]=0;const h=clamp(p.h??.85,.4,.96);inj[p.id]=s.injuries==='off'?false:random(s)>h;});
+ const missed={},inj={},gp={},injLeft={},injWhat={};s.players.forEach(p=>{missed[p.id]=0;gp[p.id]=0;const h=clamp(p.h??.85,.4,.96);inj[p.id]=s.injuries==='off'?false:random(s)>h;if(inj[p.id])hurt(s,p,injLeft,injWhat);});
  // Each team plays every other team twice (once in each half), then the extra rounds that make 82, split between the
  // halves; each half is shuffled. Every team reaches the deadline with the same number of games (or one off).
  const one=[],two=[],extra=(82-2*(codes.length-1))/2;
@@ -964,13 +979,14 @@ function simulate(s,stop){
  for(let d=1;d<=extra;d++)for(let i=0;i<codes.length;i++)(d<=Math.floor(extra/2)?one:two).push([codes[i],codes[(i+d)%codes.length]]);
  const mix=g=>{for(let i=g.length-1;i>0;i--){const j=Math.floor(random(s)*(i+1));[g[i],g[j]]=[g[j],g[i]];}return g;};
  const games=mix(one).concat(mix(two));
- s.season={games,i:0,half:one.length,records,missed,gp,inj};
+ s.season={games,i:0,half:one.length,records,missed,gp,inj,injLeft,injWhat,injNews:[]};
  return playOn(s,stop);
 }
 function playOn(s,stop){
  const S=s.season,codes=Object.keys(s.teams),{records,missed,gp,inj}=S;
  let counting=true;
- function today(c){const out=new Set();for(const p of roster(s,c)){if(inj[p.id]==null){inj[p.id]=false;missed[p.id]=0;gp[p.id]=0;}const h=clamp(p.h??.85,.4,.96);if(s.injuries!=='off'){if(inj[p.id]){if(random(s)<1/8)inj[p.id]=false;}else if(random(s)<(1-h)/(h*8))inj[p.id]=true;}if(inj[p.id]){out.add(p.id);if(counting)missed[p.id]++;}else if(counting)gp[p.id]++;}return strength(s,c,p=>!out.has(p.id));}
+ const injLeft=S.injLeft||(S.injLeft={}),injWhat=S.injWhat||(S.injWhat={}),news=S.injNews||(S.injNews=[]);
+ function today(c){const out=new Set();for(const p of roster(s,c)){if(inj[p.id]==null){inj[p.id]=false;missed[p.id]=0;gp[p.id]=0;}const h=clamp(p.h??.85,.4,.96);if(s.injuries!=='off'){if(inj[p.id]){injLeft[p.id]=(injLeft[p.id]||1)-1;if(injLeft[p.id]<=0){inj[p.id]=false;delete injLeft[p.id];delete injWhat[p.id];}}else if(random(s)<(1-h)/(h*8)){inj[p.id]=true;hurt(s,p,injLeft,injWhat);if(c===s.user&&counting&&injLeft[p.id]>=6)news.push({id:p.id,name:p.name,what:injWhat[p.id],games:injLeft[p.id],g:records[c].w+records[c].l});}}if(inj[p.id]){out.add(p.id);if(counting)missed[p.id]++;}else if(counting)gp[p.id]++;}return strength(s,c,p=>!out.has(p.id));}
  const rv=S.rv!==undefined?S.rv:(S.rv=rivalOf(s,s.user));
  function game(a,b){const margin=today(a)-today(b)+1.5+Model.gauss(()=>random(s))*12;const win=margin>0?a:b;records[win].w++;records[win===a?b:a].l++;if(rv&&(a===s.user&&b===rv||b===s.user&&a===rv)){S.riv=S.riv||{team:rv,w:0,l:0};win===s.user?S.riv.w++:S.riv.l++;}}
  const end=stop==='deadline'?(S.half||Math.floor(S.games.length/2)):S.games.length;
@@ -993,6 +1009,8 @@ function playOn(s,stop){
  const fan=fanSeason(s,records,playoffs,S.riv,awards);judge(s,records,playoffs,fan);
  const rs=rv&&rounds.flat().find(x=>x[0]===s.user&&x[1]===rv||x[1]===s.user&&x[0]===rv);
  const avail={},miss={};for(const id of Object.keys(gp))if(s.players.some(p=>p.id===id)){avail[id]=gp[id];miss[id]=missed[id];}
+ const lost=roster(s,s.user).map(p=>({id:p.id,name:p.name,missed:miss[p.id]||0})).filter(x=>x.missed>=5).sort((a,b)=>b.missed-a.missed).slice(0,5);
+ s.mine=(s.mine||[]).concat([{year:s.year,team:s.user,w:records[s.user].w,l:records[s.user].l,po:playoffLabel(playoffs,s.user),fans:fansOf(s),trust:s.trust??60,lines:roster(s,s.user).map(p=>{const l=s.lines&&s.lines[p.id];return l?[p.id,p.name,l[0],l[2],l[3],l[4]]:null;}).filter(Boolean),lost,injuries:sum(lost.map(x=>x.missed))}]);
  delete s.season;
  s.history.push({year:s.year,records:copy(records),availability:avail,missed:miss,leader:ranked[0],playoffs,awards:awards?(({fans,...a})=>a)(awards):null,riv:S.riv||(rv?{team:rv,w:0,l:0}:null),rivPO:rs?{w:rs[0]===s.user?rs[2]:rs[3],l:rs[0]===s.user?rs[3]:rs[2]}:null});if(S.riv&&S.riv.w+S.riv.l)log(s,`${S.riv.w>S.riv.l?'You won':S.riv.w<S.riv.l?'You lost':'You split'} the season series with the ${s.teams[S.riv.team].name}, ${S.riv.w}-${S.riv.l}.`);s.phase='results';codes.forEach(c=>s.teams[c].taxHistory.push(payroll(s,c)>limits(s.year).tax));log(s,`Season finished. ${s.teams[ranked[0]].name} had the best record; the ${s.teams[playoffs.champ].name} won the title.`);return {ok:true};
 }
@@ -1016,5 +1034,5 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  if(s.draft&&s.draft.td&&(!obj(s.draft.td)||!Number.isInteger(s.draft.td.slot)||!Array.isArray(s.draft.td.offers)||s.draft.td.offers.some(o=>!obj(o)||!s.teams[o.team]||!Number.isInteger(o.slot)||!Array.isArray(o.picks)||o.picks.some(k=>typeof k!=='string'||!/^\d{4}-[12]-[A-Z]{2,4}$/.test(k))||!num(o.value)||!num(o.mine)||o.target!=null&&typeof o.target!=='string')))throw Error('Invalid draft offers.');
  if(s.modelVersion!==2&&data){for(const p of s.players){const raw=data.find(x=>(x.key||x.t+'|'+x.n)===p.id);if(raw){const delta=(p.ovr-(raw.ovr||p.ovr))/3.6;p.o=raw.o+delta*.6;p.d=raw.d+delta*.4;p.h=raw.h??.85;p.ovr=Model.ovr(p);}}s.modelVersion=2;}
  if(!s.injuries)s.injuries='normal';if(!['normal','off'].includes(s.injuries))throw Error('Invalid injury setting.');return s;}
-const api={suitors,tpesOf,justAcquired,migrate,roleMarket,seasonLines,awardOdds,est36,roseRule,rookieMax,assistant,talk,promise,moodCheck,rivalOf,fansOf,fanLabel,traitOf,moodLabel,yearsWith,qualifyEvery,packagesFor,makePackage,tradeFinder,projWins,fillNeeds,cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
+const api={injuries,injLabel,playoffLabel,trimHistory,migrateTrim,suitors,tpesOf,justAcquired,migrate,roleMarket,seasonLines,awardOdds,est36,roseRule,rookieMax,assistant,talk,promise,moodCheck,rivalOf,fansOf,fanLabel,traitOf,moodLabel,yearsWith,qualifyEvery,packagesFor,makePackage,tradeFinder,projWins,fillNeeds,cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
 })(typeof window!=='undefined'?window:globalThis);

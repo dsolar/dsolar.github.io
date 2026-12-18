@@ -13,13 +13,54 @@ const COLORS = { SEA: '#00653A', LV: '#1A1A1A' };
 let msgT = 0;
 function message(s) { $('message').textContent = s || ''; clearTimeout(msgT); if (s) msgT = setTimeout(() => { $('message').textContent = ''; }, 6000); }
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { message('Browser storage is unavailable. Download your save before leaving.'); } }
-function install(s) { E.validate(s, PLAYERS); state = E.migrate(s, PLAYERS); tab = 'desk'; persist(); render(); window.scrollTo({ top: 0 }); }
-function confirmedReplace() { return !state || confirm('Replace this browser’s current Dynasty save? Download it first if you want to keep it.'); }
+function install(s) { E.validate(s, PLAYERS); s.slotId = s.slotId || ('f' + Date.now().toString(36)); state = E.migrateTrim(E.migrate(s, PLAYERS)); tab = 'desk'; persist(); render(); window.scrollTo({ top: 0 }); }
+// Starting or loading another franchise keeps the one you're playing: it goes to Your franchises first
+function confirmedReplace() { return true; }
+/* ---------- your franchises: more than one save in this browser, each compressed ---------- */
+const SLOTS = 'dsolar-dynasty-slots-v1', slotKey = id => 'dsolar-dynasty-slot-' + id;
+const slotList = () => { try { const l = JSON.parse(localStorage.getItem(SLOTS) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+async function pack(obj) {
+  const txt = JSON.stringify(obj); if (!window.CompressionStream) return 'j:' + txt;
+  const buf = new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  return 'g:' + btoa(bin);
+}
+async function unpack(str) {
+  if (str.startsWith('j:')) return JSON.parse(str.slice(2));
+  const bin = atob(str.slice(2)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+async function stash(s) {
+  if (!s) return true;
+  s.slotId = s.slotId || ('f' + Date.now().toString(36));
+  try {
+    const data = await pack(s); localStorage.setItem(slotKey(s.slotId), data);
+    const meta = { id: s.slotId, name: s.teams[s.user].name, year: s.year, phase: s.phase, w: (s.history.at(-1) || { records: {} }).records[s.user] || null, updated: Date.now(), kb: Math.round(data.length / 1024) };
+    localStorage.setItem(SLOTS, JSON.stringify([meta].concat(slotList().filter(x => x.id !== s.slotId))));
+    return true;
+  } catch (e) { message('Browser storage is full. Download a franchise and delete it from this list to make room.'); return false; }
+}
+async function switchTo(next, note) { if (state && !(await stash(state))) return; install(next); message(note || (slotList().length ? 'Your last franchise is saved under Your franchises.' : '')); }
+async function loadSlot(id) {
+  try { const str = localStorage.getItem(slotKey(id)); if (!str) throw Error('That save is missing.'); const s = await unpack(str); E.validate(s, PLAYERS); s.slotId = id; await switchTo(s, `Back to the ${s.teams[s.user].name}, ${yy(s.year)}.`); }
+  catch (e) { message('Could not load it: ' + e.message); }
+}
+function slotsHTML() {
+  const l = slotList(); if (!l.length && !state) return '';
+  const cur = state && state.slotId, phase = x => x.phase === 'results' ? 'season over' : x.phase === 'deadline' ? 'trade deadline' : 'offseason';
+  return `<section class="panel dy-pad dy-slots"><h3 class="dy-h">Your franchises</h3>${l.length ? `<ul>${l.map(x => `<li${x.id === cur ? ' class="on"' : ''}><div><b>${esc(x.name)}</b><span class="note">${yy(x.year)}, ${phase(x)}${x.w ? ` · last season ${x.w.w}-${x.w.l}` : ''} · saved ${new Date(x.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${x.id === cur ? ' · playing now' : ''}</span></div><div class="dy-go">${x.id === cur ? '' : `<button class="btn" type="button" data-slot="${esc(x.id)}">Play</button>`}<button class="btn" type="button" data-slotdel="${esc(x.id)}" aria-label="Delete ${esc(x.name)}">Delete</button></div></li>`).join('')}</ul>` : '<p class="note">Only the franchise you\'re playing. Save it here to keep it when you start another.</p>'}${state ? `<div class="dy-go"><button class="btn" type="button" data-slotsave>Save this franchise here</button></div>` : ''}<p class="note">Starting a new franchise or loading one keeps the one you're playing here. Saves stay in this browser; Download save makes a file you can keep or send to a friend.</p></section>`;
+}
+function bindSlots(root) {
+  root.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => loadSlot(b.dataset.slot));
+  root.querySelectorAll('[data-slotdel]').forEach(b => b.onclick = () => { const x = slotList().find(y => y.id === b.dataset.slotdel); if (!x || !confirm(`Delete the ${x.name} save (${yy(x.year)})? This can't be undone.`)) return; localStorage.removeItem(slotKey(x.id)); localStorage.setItem(SLOTS, JSON.stringify(slotList().filter(y => y.id !== x.id))); if (state && state.slotId === x.id) { delete state.slotId; persist(); } drawSlots(); });
+  const sv = root.querySelector('[data-slotsave]'); if (sv) sv.onclick = async () => { if (await stash(state)) { persist(); drawSlots(); message('Saved to Your franchises.'); } };
+}
+function drawSlots() { document.querySelectorAll('.dy-slots-host').forEach(el => { el.innerHTML = slotsHTML(); bindSlots(el); }); }
 function loadExpansion() {
   try {
     const raw = JSON.parse(localStorage.getItem(HAND) || 'null');
     if (!raw || raw.version !== 1 || !raw.teams || !raw.teams[raw.user]) throw Error('No finished expansion season found. Play one in The 31st Franchise first.');
-    if (confirmedReplace()) { const ns = E.seed(PLAYERS, TEAMS, raw); ns.handoffTs = raw.ts || 0; install(ns); }
+    const ns = E.seed(PLAYERS, TEAMS, raw); ns.handoffTs = raw.ts || 0; switchTo(ns);
   } catch (e) { message(e.message); }
 }
 function action(result) { persist(); render(); message(result && result.why || ''); }
@@ -75,6 +116,18 @@ const avail = p => Math.round((p.h ?? 0.85) * 82);
 const target = s => { const t = s.teams[s.user]; return t.spend === 'tax' ? 'Stay under the tax' : t.spend === 'all-in' ? 'Spend past the apron' : 'Stay under the second apron'; };
 
 
+
+
+/* ---------- injuries ---------- */
+function injuryHTML(s) {
+  if (s.phase !== 'deadline' || !s.season) return '';
+  const mine = E.injuries(s, s.user), news = (s.season.injNews || []).filter(x => !mine.some(m => m.id === x.id)).slice(-3);
+  const big = Object.keys(s.teams).filter(c => c !== s.user).flatMap(c => E.injuries(s, c).map(x => ({ ...x, team: c }))).filter(x => { const p = s.players.find(q => q.id === x.id); return p && E.display(p) >= 84 && x.games >= 6; }).slice(0, 3);
+  if (!mine.length && !news.length && !big.length) return '';
+  return `<div class="dy-decide dy-inj"><p class="kicker">Injury report</p>${mine.length ? mine.map(x => `<div class="dy-dec"><div><b>${esc(x.name)}</b><span class="note"><span class="dy-out">Out</span> ${esc(x.what)} · ${esc(x.when)} · ${x.missed} game${x.missed === 1 ? '' : 's'} missed so far</span></div></div>`).join('') : '<p class="note">Your team is healthy.</p>'}${news.length ? `<p class="note">Back now: ${news.map(x => `${esc(x.name)} (${esc(x.what)}, ${x.games} games)`).join('; ')}.</p>` : ''}${big.length ? `<p class="note">Around the league: ${big.map(x => `${esc(x.name)}, ${esc(nick(x.team))}, ${esc(x.what)} (${esc(x.when)})`).join('; ')}.</p>` : ''}</div>`;
+}
+// a player's injury, for his card and the roster
+const outNow = (s, p) => { const S = s.season; return S && S.inj && S.inj[p.id] && S.injLeft && S.injLeft[p.id] ? { what: (S.injWhat || {})[p.id] || 'injury', when: E.injLabel(S.injLeft[p.id]), missed: S.missed[p.id] || 0 } : null; };
 
 /* ---------- awards ---------- */
 // honors on the player card: the big awards by year, team honors counted
@@ -218,6 +271,7 @@ function playoffLine(po, c) {
 /* ---------- frame ---------- */
 function render() {
   $('start').hidden = !!state; $('game').hidden = !state;
+  drawSlots();
   if (!state) return;
   const s = state, c = s.user, l = E.limits(s.year);
   $('user').innerHTML = Object.entries(s.teams).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([k, t]) => `<option value="${esc(k)}" ${k === c ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
@@ -339,11 +393,11 @@ function renderDesk() {
     const still = gone.filter(p => !p.team && p.rights === c), back = gone.filter(p => p.team === c);
     html += `<div class="callout"><b>Since last season.</b> ${rec ? `You went ${rec.w}-${rec.l} and ${esc(playoffLine(last.playoffs, c))}. ` : ''}${gone.length ? `${gone.length} contract${gone.length === 1 ? '' : 's'} ran out${back.length ? `; ${back.length} re-signed` : ''}${tw ? `, plus ${tw} two-way deal${tw === 1 ? '' : 's'}` : ''}. ` : 'No contracts ran out. '}${still.length ? `You still hold the rights to ${still.slice(0, 4).map(p => esc(p.name)).join(', ')}${still.length > 4 ? ` and ${still.length - 4} more` : ''}: re-sign them before other teams can, or let them go to clear their cap holds.` : ''}</div>`;
   }
-  html += ownerHTML(s) + assistHTML(s) + lockerHTML(s) + rookieExtHTML(s) + feedHTML(s) + racesHTML(s) + devHTML(s) + expiringHTML(s);
-  if (s.phase === 'results') { const h = s.history.at(-1); if (h && h.awards) html += awardsHTML(s, { ...h.awards, year: h.year }); }
+  html += ownerHTML(s) + assistHTML(s) + lockerHTML(s) + rookieExtHTML(s) + injuryHTML(s) + feedHTML(s) + racesHTML(s) + devHTML(s) + expiringHTML(s);
+  if (s.phase === 'results') { const h = s.history.at(-1), m = (s.mine || []).at(-1); if (m && m.year === h.year && m.lost && m.lost.length) html += `<p class="note dy-lost"><b>Games lost to injury: ${m.injuries}.</b> ${m.lost.map(x => `${esc(x.name)} ${x.missed}`).join(', ')}.</p>`; if (h && h.awards) html += awardsHTML(s, { ...h.awards, year: h.year }); }
   if (s.phase === 'results') html += renderPlayoffs(s.history.at(-1));
   if (s.phase === 'deadline') { const st = standingsNow(s); html += `<h3 class="dy-h">Standings at the deadline</h3><p class="note">Job security <b>${s.trust ?? 60}</b> · ${fanLine(s)}</p>` + table(['#', 'Team', 'W-L'], st.map(([k, r], i) => `<tr class="${k === c ? 'dy-you' : ''}${i === 15 ? ' dy-cut' : ''}"><td>${i + 1}</td><td>${esc(teamName(k))}</td><td>${r.w}-${r.l}</td></tr>`), 'dy-left'); }
-  html += `<h3 class="dy-h">Your rotation</h3>` + table(['Player', 'Rating', 'Contract'], r.slice(0, 10).map(p => `<tr><td>${pl(p)}<span class="note dy-sub">${esc(p.pos)} · age ${p.age}${moodTag(p)}</span></td><td>${chip(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}<span class="note dy-sub">${yrsLeft(p)}</span></td></tr>`), 'dy-tight');
+  html += `<h3 class="dy-h">Your rotation</h3>` + table(['Player', 'Rating', 'Contract'], r.slice(0, 10).map(p => `<tr><td>${pl(p)}<span class="note dy-sub">${esc(p.pos)} · age ${p.age}${moodTag(p)}${outNow(s, p) ? ' <span class="dy-mood bad">Out</span>' : ''}</span></td><td>${chip(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}<span class="note dy-sub">${yrsLeft(p)}</span></td></tr>`), 'dy-tight');
   if (r.length > 10) html += `<p class="note"><a href="#roster" data-go="roster">See all ${r.length} players</a></p>`;
   $('content').innerHTML = html;
   bindCommon(); bindDecisions(); bindFeed();
@@ -449,18 +503,53 @@ function renderLeague() {
   $('content').innerHTML = `<p class="note">${h ? `${yy(h.year)} records.` : ''} Cap ${money(l.cap)} · tax ${money(l.tax)} · first apron ${money(l.first)} · second apron ${money(l.second)}.</p>` +
     table(['Team', h ? 'Record' : '', 'Direction', 'Players', 'Payroll', 'Tax', 'Status'], rows.map(x => `<tr class="dy-row${x.c === s.user ? ' dy-you' : ''}" data-lteam="${esc(x.c)}" tabindex="0"><td>${esc(teamName(x.c))}</td><td>${x.rec ? `${x.rec.w}-${x.rec.l}` : ''}</td><td>${esc(E.outlook(s, x.c))}</td><td>${E.roster(s, x.c).length}</td><td>${money(x.pay)}</td><td>${money(E.tax(s, x.c))}</td><td>${esc(E.financial(s, x.c))}</td></tr>`)) + `<div id="lg-team"><p class="note">Tap a team to see its roster. Tap a player for his card, and "Trade for him" to see what he'd cost.</p></div>`;
   const show = code => { const r = E.roster(s, code).sort((a, b) => E.impact(b) - E.impact(a));
-    $('lg-team').innerHTML = `<h3 class="dy-h">${esc(teamName(code))}</h3>` + table(['Player', 'Rating', 'Contract'], r.map(p => `<tr><td>${pl(p)}<span class="note dy-sub">${esc(p.pos)} · age ${p.age}${moodTag(p)}</span></td><td>${chip(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}<span class="note dy-sub">${yrsLeft(p)}</span></td></tr>`), 'dy-tight');
+    $('lg-team').innerHTML = `<h3 class="dy-h">${esc(teamName(code))}</h3>` + table(['Player', 'Rating', 'Contract'], r.map(p => `<tr><td>${pl(p)}<span class="note dy-sub">${esc(p.pos)} · age ${p.age}${moodTag(p)}${outNow(s, p) ? ' <span class="dy-mood bad">Out</span>' : ''}</span></td><td>${chip(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}<span class="note dy-sub">${yrsLeft(p)}</span></td></tr>`), 'dy-tight');
     bindCommon(); $('lg-team').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
   $('content').querySelectorAll('[data-lteam]').forEach(tr => { tr.onclick = () => show(tr.dataset.lteam); tr.onkeydown = e => { if (e.key === 'Enter') show(tr.dataset.lteam); }; });
 }
 
 /* ---------- archive ---------- */
 function renderHistory() {
-  const s = state;
-  $('content').innerHTML = s.history.slice().reverse().map(h => {
+  const s = state, c = s.user;
+  $('content').innerHTML = franchiseHTML(s, c) + `<h3 class="dy-h">Every season</h3>` + (s.history.slice().reverse().map(h => {
     const ranked = Object.entries(h.records).sort((a, b) => b[1].w - a[1].w), me = h.records[s.user];
     return `<section class="panel dy-pad"><h3 class="dy-h">${yy(h.year)}${h.playoffs ? ` · ${esc(teamName(h.playoffs.champ))} won the title` : ''}</h3>${me ? `<p>${esc(teamName(s.user))}: <b>${me.w}-${me.l}</b>, ${esc(playoffLine(h.playoffs, s.user))}.</p>${h.riv && h.riv.w + h.riv.l ? `<p class="note">${rivNote(s, h.riv)}</p>` : ''}` : ''}${h.awards ? `<details><summary>Awards</summary>${awardsHTML(s, { ...h.awards, year: h.year })}</details>` : ''}<details><summary>All records</summary>${table(['Team', 'W', 'L'], ranked.map(([c, r]) => `<tr${c === s.user ? ' class="dy-you"' : ''}><td>${esc(teamName(c))}</td><td>${r.w}</td><td>${r.l}</td></tr>`))}</details></section>`;
-  }).join('') || '<p class="note">No seasons yet.</p>';
+  }).join('') || '<p class="note">No seasons yet.</p>');
+}
+// The franchise: what it has done, its draft picks and how they turned out, its trades graded with what's known now,
+// and its leaders (from the seasons this save has recorded)
+function franchiseHTML(s, c) {
+  const seasons = s.history.filter(h => h.records && h.records[c] && Object.keys(h.records).length > 2);
+  const W = seasons.reduce((n, h) => n + h.records[c].w, 0), L = seasons.reduce((n, h) => n + h.records[c].l, 0);
+  const po = seasons.filter(h => h.playoffs && h.playoffs.seeds.includes(c)).length, titles = seasons.filter(h => h.playoffs && h.playoffs.champ === c).length;
+  const best = seasons.slice().sort((a, b) => b.records[c].w - a.records[c].w)[0];
+  const riv = seasons.reduce((n, h) => h.riv && h.riv.team ? { w: n.w + h.riv.w, l: n.l + h.riv.l, team: h.riv.team } : n, { w: 0, l: 0, team: null });
+  const honors = [];
+  seasons.forEach(h => { const a = h.awards; if (!a) return; AWK.forEach(([k, l]) => { if (a[k] && a[k].team === c) honors.push(`${yy(h.year)} ${l}: ${a[k].name}`); }); (a.allnba || []).forEach((t, i) => t.forEach(x => { if (x.team === c) honors.push(`${yy(h.year)} All-NBA ${['1st', '2nd', '3rd'][i]}: ${x.name}`); })); });
+  const tiles = [[seasons.length, 'Seasons'], [`${W}-${L}`, 'Record'], [po, 'Playoff trips'], [titles, titles === 1 ? 'Title' : 'Titles'], [best ? `${best.records[c].w}-${best.records[c].l}` : '—', best ? `Best, ${yy(best.year)}` : 'Best season'], [riv.team ? `${riv.w}-${riv.l}` : '—', riv.team ? `vs. the ${nick(riv.team)}` : 'Rivalry']];
+  let h = `<section class="dy-fr"><p class="kicker">${esc(teamName(c))}</p><div class="dy-fr-tiles">${tiles.map(([v, l]) => `<div><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+  if (honors.length) h += `<p class="note"><b>Honors:</b> ${honors.slice(-8).map(esc).join(' · ')}</p>`;
+  // draft picks: who you took and where he is now
+  const picks = s.players.filter(p => p.rookie && p.origin === c).sort((a, b) => b.rookie.year - a.rookie.year || a.rookie.slot - b.rookie.slot);
+  if (picks.length) h += `<h3 class="dy-h">Your draft picks</h3><ul class="dy-picks">` + picks.slice(0, 16).map(p => { const r = E.display(p), tag = r >= 80 ? ' <span class="dy-grade gA">Hit</span>' : r < 64 && s.year - p.rookie.year >= 2 ? ' <span class="dy-grade gF">Miss</span>' : ''; return `<li><span class="dy-pk-n">${p.rookie.year}<small>No. ${p.rookie.slot}</small></span>${pl(p, 26)}<span class="dy-pk-r">${chip(p)}${tag}</span><span class="note">${p.team === c ? 'With you' : p.team ? esc(nick(p.team)) : 'Free agent'}</span></li>`; }).join('') + `</ul>`;
+  // trades, graded now: what you got against what you gave, by what those players are worth today
+  const deals = (s.deals || []).slice().reverse();
+  if (deals.length) {
+    const now = id => s.players.find(p => p.id === id), worth = x => { const p = now(x[0]); return p ? Math.pow(Math.max(0, E.display(p) - 64), 1.35) : 0; };
+    const pickW = ks => (ks || []).length * 6;
+    h += `<h3 class="dy-h">Your trades, graded now</h3><ul class="dy-deals">` + deals.slice(0, 12).map(d => {
+      const got = d.got.reduce((n, x) => n + worth(x), 0) + pickW(d.gotPicks), gave = d.sent.reduce((n, x) => n + worth(x), 0) + pickW(d.sentPicks), diff = got - gave, fresh = d.year === s.year;
+      const g = fresh ? ['—', 'gN'] : diff >= 25 ? ['A', 'gA'] : diff >= 8 ? ['B', 'gB'] : diff > -8 ? ['C', 'gC'] : diff > -25 ? ['D', 'gD'] : ['F', 'gF'];
+      const who = xs => xs.map(x => { const p = now(x[0]); return `${esc(x[1])} <small>${x[2]}${p ? ` → ${E.display(p)}` : ', retired'}</small>`; }).join(', ');
+      return `<li><span class="dy-grade ${g[1]}">${g[0]}</span><div><b>${yy(d.year)}${d.phase === 'deadline' ? ' deadline' : ''}, with the ${esc(nick(d.with))}</b><span class="note">Got ${who(d.got) || ''}${d.gotPicks && d.gotPicks.length ? `${d.got.length ? ' + ' : ''}${d.gotPicks.length} pick${d.gotPicks.length > 1 ? 's' : ''}` : ''}${!d.got.length && !(d.gotPicks || []).length ? 'cap relief' : ''}</span><span class="note">Gave ${who(d.sent) || ''}${d.sentPicks && d.sentPicks.length ? `${d.sent.length ? ' + ' : ''}${d.sentPicks.length} pick${d.sentPicks.length > 1 ? 's' : ''}` : ''}</span></div></li>`;
+    }).join('') + `</ul><p class="note">Graded by what the players are rated today (the rating when traded → now), with each pick counted the same. A trade made this season is too new to grade.</p>`;
+  }
+  // leaders, from the seasons this save has recorded
+  const tot = {};
+  (s.mine || []).filter(m => m.team === c).forEach(m => m.lines.forEach(([id, name, gp, pts, reb, ast]) => { const t = tot[id] || (tot[id] = { name, gp: 0, pts: 0, reb: 0, ast: 0, yrs: 0 }); t.gp += gp; t.pts += pts * gp; t.reb += reb * gp; t.ast += ast * gp; t.yrs++; }));
+  const lead = (k, l) => { const x = Object.values(tot).sort((a, b) => b[k] - a[k])[0]; return x && x[k] > 0 ? `<div><span>${l}</span><b>${esc(x.name)}</b><small>${Math.round(x[k]).toLocaleString()}</small></div>` : ''; };
+  if (Object.keys(tot).length) h += `<h3 class="dy-h">Franchise leaders</h3><div class="dy-leaders">${lead('pts', 'Points')}${lead('reb', 'Rebounds')}${lead('ast', 'Assists')}${lead('gp', 'Games')}</div><p class="note">Totals from the estimated stat lines, for seasons played since this feature started.</p>`;
+  return h + `</section>`;
 }
 
 /* ---------- trades ---------- */
@@ -629,6 +718,7 @@ function openCard(id, want) {
   const s = state, p = s.players.find(x => x.id === id); if (!p) return;
   const raw = RAW.get(p.id) || {}, sched = E.contractSchedule(p), r = E.display(p), pot = E.display({ o: (p.potential - 70) / 3.6, d: 0 });
   const over = `<div class="dy-facts">${[['Impact', (E.impact(p) >= 0 ? '+' : '') + E.impact(p).toFixed(1) + ' per 100'], ['Level', E.tier(p)], ['Ceiling', Math.max(r, pot)], ['Expected games', avail(p) + ' of 82']].map(x => `<div><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('')}</div>` +
+    (outNow(s, p) ? (o => `<p class="note"><span class="dy-out">Out</span> <b>${esc(o.what)}</b> · ${esc(o.when)} · ${o.missed} games missed this season.</p>`)(outNow(s, p)) : '') +
     (p.team === s.user && Number.isFinite(p.mood) ? `<p class="note"><b>Mood: ${p.wantsOut ? 'wants a trade' : esc(E.moodLabel(p.mood))}</b>${p.moodWhy && p.moodWhy.length ? ' · ' + esc(p.moodWhy.join(', ')) : ''}${E.traitOf(p) ? ' · ' + E.traitOf(p) : ''}.</p>` : '') +
     (s.lines && s.lines[p.id] ? (l => `<p class="note">${yy(s.history.at(-1).year)}: ${l[2].toFixed(1)} points, ${l[3].toFixed(1)} rebounds, ${l[4].toFixed(1)} assists in ${l[0]} games, ${Math.round(l[1])} minutes a night (estimated from his ratings).</p>`)(s.lines[p.id]) : '') +
     (raw.ppg != null ? `<p class="note">2025-26: ${raw.ppg} points, ${raw.rpg} rebounds, ${raw.apg} assists in ${raw.gp} games.</p>` : '');
@@ -663,11 +753,11 @@ function bindCommon() {
 fetch('../nba/data/award_weights.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d && window.Awards) Awards.setWeights(d.weights); }).catch(() => {});
 $('tabs').onclick = e => { const a = e.target.closest('[data-tab]'); if (a) { e.preventDefault(); tab = a.dataset.tab; render(); } };
 $('card').addEventListener('click', e => { if (e.target.closest('[data-close]')) $('card').close(); });
-$('sandbox').onclick = () => { if (confirmedReplace()) install(E.seed(PLAYERS, TEAMS)); };
+$('sandbox').onclick = () => switchTo(E.seed(PLAYERS, TEAMS));
 $('handoff').onclick = $('load-handoff').onclick = loadExpansion;
 $('user').onchange = e => { state.user = e.target.value; state.fired = false; state.trust = 60; state.goal = null; state.cpu = null; action({ why: 'Now running the ' + state.teams[state.user].name + '.' }); };
 $('save').onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `dynasty-${state.user}-${state.year}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
-async function importSave(e) { try { const f = e.target.files[0]; if (!f) return; if (f.size > 5000000) throw Error('Save is too large.'); const s = E.validate(JSON.parse(await f.text()), PLAYERS); if (confirmedReplace()) install(s); } catch (err) { message('Could not import: ' + err.message); } e.target.value = ''; }
+async function importSave(e) { try { const f = e.target.files[0]; if (!f) return; if (f.size > 5000000) throw Error('Save is too large.'); const s = E.validate(JSON.parse(await f.text()), PLAYERS); switchTo(s); } catch (err) { message('Could not import: ' + err.message); } e.target.value = ''; }
 $('import').onchange = $('import-game').onchange = importSave;
 try {
   const saved = localStorage.getItem(KEY); if (saved) state = E.migrate(E.validate(JSON.parse(saved), PLAYERS), PLAYERS);
