@@ -94,3 +94,13 @@ table.t.dy-board td:first-child{color:var(--muted);width:28px}
 .dy-tds{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 14px}
 .dy-td{border:1px solid var(--rule,rgba(127,127,127,.3));border-radius:10px;padding:10px 12px}
 .dy-td p{margin:0 0 6px}
+tr.dy-cut td{border-bottom:2px solid var(--red,#C60C30)}
+.dy-asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;margin:0 0 10px}
+.dy-ask{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:8px 10px;border:1px solid var(--rule,rgba(127,127,127,.35));border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.dy-ask span{font-size:12px;opacity:.75}
+.dy-ask.on{border-color:var(--red,#C60C30);box-shadow:0 0 0 1px var(--red,#C60C30)}
+.dy-read{margin:6px 0}
+.dy-meter{display:inline-block;font-weight:700;font-size:13px;padding:3px 8px;border-radius:999px}
+.dy-meter.ok{background:color-mix(in srgb,#16a34a 18%,transparent);color:#15803d}
+.dy-meter.mid{background:color-mix(in srgb,#d97706 18%,transparent);color:#b45309}
+.dy-meter.no{background:color-mix(in srgb,#C60C30 15%,transparent);color:#C60C30}

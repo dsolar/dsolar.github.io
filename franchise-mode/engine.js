@@ -60,7 +60,8 @@ function seed(data,names,expansion){
    // Last season's teams hold their free agents' rights and cap holds.
    for(const p of players)if(!p.team&&!p.twoWay&&p.origin&&teams[p.origin]&&!ids.has(p.id)){p.rights=p.origin;p.hold=rnd(p.salary*1.5);p.lastSalary=p.salary;p.tenure=3;}
    decideOptions(s);aiResign(s);makeDraft(s,2027);
-   log(s,'The expansion draft is done. Next: the 2027 NBA draft, where Las Vegas picks 4th and Seattle 5th, then free agency against all 30 NBA teams.');
+   const ex=s.draft?s.draft.order.filter(x=>teams[x.owner]&&teams[x.owner].expansion):[],at=c=>ex.filter(x=>x.owner===c).map(x=>'No. '+x.slot).join(' and ');
+   log(s,`The expansion draft is done. Next: the 2027 NBA draft${ex.length?', where '+[...new Set(ex.map(x=>x.owner))].map(c=>`${teams[c].name.split(' ').slice(0,-1).join(' ')} picks ${at(c)}`).join(' and '):''}, then free agency against all 30 NBA teams.`);
    return s;
   }
   // The draft game only signs free agents for the expansion teams. Run the 2027 market for the 30 NBA teams here,
@@ -143,6 +144,8 @@ function makeDraft(s,y){
   // The projected 2027 order, with Las Vegas 4th and Seattle 5th in round one (the league's Dec. 17 proposal)
   const r1=d.order2027.filter(x=>x[1]===1).map(x=>({round:1,orig:x[3],owner:x[2]})),r2=d.order2027.filter(x=>x[1]===2).map(x=>({round:2,orig:x[3],owner:x[2]}));
   if(exp.includes('LV'))r1.splice(3,0,{round:1,orig:'LV',owner:'LV'});if(exp.includes('SEA'))r1.splice(exp.includes('LV')?4:3,0,{round:1,orig:'SEA',owner:'SEA'});
+  // and the same spots in round two, the way past expansion teams got a second-rounder too
+  if(exp.includes('LV'))r2.splice(3,0,{round:2,orig:'LV',owner:'LV'});if(exp.includes('SEA'))r2.splice(exp.includes('LV')?4:3,0,{round:2,orig:'SEA',owner:'SEA'});
   order=r1.concat(r2);
  }else{
   const h=s.history.at(-1);if(!h)return null;
@@ -211,7 +214,7 @@ function decideOptions(s){
   if(!p.opt)continue;for(const y of Object.keys(p.opt))if(+y<s.year)delete p.opt[y];
   const k=optKind(s,p);if(!k||!p.team){if(p.opt&&!Object.keys(p.opt).length)p.opt=null;continue;}
   if(k==='TO'&&p.team===s.user){s.options.push({player:p.id,kind:'TO',salary:p.salary});continue;}
-  const c=p.team,leave=k==='PO'?p.market>p.salary*1.08&&p.age<34:!(p.market>=p.salary*.85||p.age<=23||p.age<=25&&(p.ovr>=62||p.potential>=70));
+  const worth=Math.min(p.market,maximum(s,p)),c=p.team,leave=k==='PO'?worth>=p.salary*1.2&&worth-p.salary>=3&&p.age<32:!(p.market>=p.salary*.85||p.age<=23||p.age<=25&&(p.ovr>=62||p.potential>=70));
   delete p.opt[s.year];if(!Object.keys(p.opt).length)p.opt=null;
   if(leave)endContract(s,p,k);
   if(c===s.user)log(s,k==='PO'?(leave?`${p.name} opted out of his $${p.salary.toFixed(1)}M player option. You hold his Bird rights.`:`${p.name} opted in: $${p.salary.toFixed(1)}M this season.`):'');
@@ -329,6 +332,11 @@ function rollover(s){
  const expiring=roster(s,s.user).filter(p=>p.years<=1).map(p=>p.id);
  s.year++;s.day=0;s.phase='offseason';s.offers=[];
  s.recap={year:s.year,expiring,user:s.user};
+ // Players nobody signed all last season: worth less now, and the old (or twice passed over) retire
+ const idle=s.players.filter(p=>!p.team&&!p.twoWay);let gone=0;
+ for(const p of idle){p.idle=(p.idle||0)+1;p.market=Math.max(minimum(s,p),p.market*.8);p.rights=null;p.rfa=false;p.hold=0;p.qoMade=false;p.qoPending=false;}
+ const retire=new Set(idle.filter(p=>p.age>=34||p.age>=32&&p.ovr<70||p.idle>=2).map(p=>p.id));
+ if(retire.size){gone=retire.size;s.players=s.players.filter(p=>!retire.has(p.id));log(s,`${gone} free agent${gone===1?'':'s'} who went unsigned last season retired.`);}
  for(const p of s.players){p.age++;p.newUntil=0;if(p.team){p.years--;p.tenure++;if(p.years<=0){p.rights=p.team;p.team=null;p.rfa=!!p.rfaEligible;p.hold=rnd(p.salary*(p.tenure>=3?1.5:1.2));p.lastSalary=p.salary;p.schedule=[];}else{p.salary=p.schedule.length?p.schedule.shift():p.salary;}}
   const before=p.ovr,mp=modelPlayer({...p,age:p.age-1,pot:(p.potential-70)/3.6,h:p.h??.85});Model.develop(mp,()=>random(s));p.o=mp.o;p.d=mp.d;p.h=mp.h;p.ovr=Model.ovr(mp);p.yos=(p.yos??Math.max(0,p.age-21))+1;
   p.market=clamp(p.market*Math.exp((p.ovr-before)*.035),minimum(s,p),maximum(s,p));
@@ -339,18 +347,32 @@ function rollover(s){
  makeDraft(s,s.year);
  log(s,'Offseason opened. Contracts advanced one year; other teams re-signed the free agents they wanted back, and the rest keep cap holds until they are renounced.');
 }
-function ask(s,p,c){const veteran=p.age>=30&&outlook(s,c)!=='Contender'?1.12:1;return rnd(clamp(p.market*veteran*Math.max(.6,1-s.day*(.012/7)),minimum(s,p),maximum(s,p)));}
-function signCheck(s,c,p,salary,years){
+// ===================== Free agency: a fixed window, prices that fall, players who negotiate =====================
+// Free agency runs in stages from opening day to training camp. Asking prices fall 2% a market day (down to 55% of
+// his value by camp). Older players knock a little off a year for more years; young ones want short deals.
+const FA_STAGES=[[0,'Opening day'],[3,'Day 3'],[7,'Week 1'],[14,'Week 2'],[21,'Week 3'],[30,'Training camp']];
+function marketStage(s){let i=0;FA_STAGES.forEach(([d],k)=>{if(s.day>=d)i=k;});return {i,day:s.day,label:FA_STAGES[i][1],next:FA_STAGES[i+1]?{day:FA_STAGES[i+1][0],label:FA_STAGES[i+1][1]}:null,drop:Math.round((1-priceDrop(s))*100)};}
+const priceDrop=s=>Math.max(.55,1-.02*s.day);
+function yearsFactor(p,years){if(!years)return 1;const i=Math.min(4,years-1);return p.age>=30?[1.08,1,.95,.92,.9][i]:p.age<=25?[.95,1,1.03,1.06,1.08][i]:1;}
+function ask(s,p,c,years){const veteran=p.age>=30&&outlook(s,c)!=='Contender'?1.04:1;return rnd(clamp(p.market*veteran*yearsFactor(p,years)*priceDrop(s),minimum(s,p),maximum(s,p)));}
+// What he'd really take: below his ask, more so to stay with his own team, a little more for older players, and a
+// little different for every player and team (fixed for the season, so asking twice doesn't change it)
+function hash01(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return ((h>>>0)%10000)/10000;}
+function floorPrice(s,p,c,years){return rnd(Math.max(minimum(s,p),ask(s,p,c,years)*(p.rights===c?.82:.88)*(p.age>=31?.95:1)*(.96+.08*hash01(`${p.id}:${s.year}:${c}`))));}
+// How an offer lands, without giving away his number: he signs, he counters, or it's too low to talk
+function offerRead(s,c,p,salary,years){const f=floorPrice(s,p,c,years),a=ask(s,p,c,years);return salary+.01>=a?'yes':salary+.01>=f?'yes':salary>=f*.9?'close':'low';}
+const counterOf=(s,c,p,salary,years)=>Math.min(ask(s,p,c,years),Math.ceil(Math.max(floorPrice(s,p,c,years)*1.03,salary)*10)/10);
+function signCheck(s,c,p,salary,years,skipPrice){
  if(s.phase!=='offseason')return 'Free agency is closed.';
  if(!p||p.team)return 'Player is no longer available.';
  if(s.offers.some(o=>o.player===p.id))return 'An offer sheet is pending.';
  if(p.rfa&&p.rights&&p.rights!==c&&years<2)return 'Restricted offer sheets require at least two seasons.';
  if(!Number.isFinite(salary)||!Number.isInteger(years)||years<1||years>(p.rights===c&&p.tenure>=3?5:4))return 'Choose a valid term: up to five years with Bird rights, otherwise four.';
- const l=limits(s.year);if(salary<minimum(s,p)-.01||salary>maximum(s,p)+.01)return 'Salary is outside this prototype’s minimum/maximum range.';
+ const l=limits(s.year);if(salary<minimum(s,p)-.01||salary>maximum(s,p)+.01)return `His salary has to be between his minimum ($${minimum(s,p).toFixed(1)}M) and the maximum ($${maximum(s,p).toFixed(1)}M).`;
  if(roster(s,c).length+s.offers.filter(o=>o.bidder===c).length>=15)return 'No roster slot available.';
  if(payroll(s,c)+reserved(s,c)+salary>hardCap(s,c)+.001)return 'This team is hard-capped by an earlier transaction.';
  const route=signingRoute(s,c,p,salary,years);if(!route.ok)return route.why;
- if(salary+0.01<ask(s,p,c))return 'Player declines: below his current asking price.';
+ if(!skipPrice&&salary+0.01<floorPrice(s,p,c,years))return 'He wants more.';
  return null;
 }
 function signingRoute(s,c,p,salary,years){
@@ -366,16 +388,17 @@ function signingRoute(s,c,p,salary,years){
  return {ok:false,why:'No legal signing method for this offer. Reduce salary or term, clear cap room, or use retained rights. Mid-level spending cannot cross its apron hard cap.'};
 }
 function offerSchedule(s,p,salary,years){return Array.from({length:years},(_,i)=>Math.max(salary,minimum({year:s.year+i},{...p,yos:(p.yos??Math.max(0,p.age-20))+i})));}
-function preview(s,c,p,salary,years){const why=signCheck(s,c,p,salary,years),route=signingRoute(s,c,p,salary,years);return {ok:!why,why,route:route.name||'Unavailable',total:rnd(sum(offerSchedule(s,p,salary,years))),payroll:rnd(payroll(s,c)+salary),schedule:offerSchedule(s,p,salary,years)};}
+function preview(s,c,p,salary,years){const why=signCheck(s,c,p,salary,years,true),read=p&&!p.team?offerRead(s,c,p,salary,years):null,route=signingRoute(s,c,p,salary,years);return {ok:!why,why,read,ask:p?ask(s,p,c,years):0,route:route.name||'Unavailable',total:rnd(sum(offerSchedule(s,p,salary,years))),payroll:rnd(payroll(s,c)+salary),schedule:offerSchedule(s,p,salary,years)};}
 function commitSign(s,p,c,salary,years,route){const retained=p.rights===c;route=route||signingRoute(s,c,p,salary,years);const t=s.teams[c];if(route.mle){t.mleUsed=(t.mleUsed||0)+salary;t.mleKind=route.kind;}if(route.name==='Cap room')t.usedRoom=true;if(route.hard)t.hardCap=Math.min(t.hardCap||Infinity,route.hard);p.team=c;p.salary=salary;p.years=years;p.schedule=offerSchedule(s,p,salary,years).slice(1);p.rights=null;p.hold=0;p.rfa=false;p.rfaEligible=false;p.tenure=retained?p.tenure:0;p.newUntil=s.day+90;log(s,`${s.teams[c].name} signed ${p.name}: ${years} years, $${sum(contractSchedule(p)).toFixed(1)}M total ($${salary.toFixed(1)}M first year), via ${route.name}.`);}
-function sign(s,c,id,salary,years){const p=s.players.find(p=>p.id===id),err=signCheck(s,c,p,salary,years);if(err)return {ok:false,why:err};if(p.rfa&&p.rights&&p.rights!==c){s.offers.push({player:id,bidder:c,owner:p.rights,salary,years,route:signingRoute(s,c,p,salary,years),expires:s.day+2});log(s,`${p.name} signed an offer sheet with ${s.teams[c].name}; ${s.teams[p.rights].name} has two days to match.`);}else commitSign(s,p,c,salary,years);return {ok:true};}
+function sign(s,c,id,salary,years){const p=s.players.find(p=>p.id===id),err=signCheck(s,c,p,salary,years,true);if(err)return {ok:false,why:err};
+ if(salary+0.01<floorPrice(s,p,c,years)){const k=counterOf(s,c,p,salary,years);return {ok:false,counter:{salary:k,years},why:`${p.name} counters: $${k.toFixed(1)}M a year for ${years} year${years===1?'':'s'}.`};}if(p.rfa&&p.rights&&p.rights!==c){s.offers.push({player:id,bidder:c,owner:p.rights,salary,years,route:signingRoute(s,c,p,salary,years),expires:s.day+2});log(s,`${p.name} signed an offer sheet with ${s.teams[c].name}; ${s.teams[p.rights].name} has two days to match.`);}else commitSign(s,p,c,salary,years);return {ok:true};}
 function resolve(s,id,match){const o=s.offers.find(x=>x.player===id);if(!o)return {ok:false,why:'Offer not found.'};const p=s.players.find(x=>x.id===id);if(match&&(roster(s,o.owner).length+s.offers.filter(x=>x.bidder===o.owner).length>=15||payroll(s,o.owner)+reserved(s,o.owner)+o.salary>hardCap(s,o.owner)))return {ok:false,why:'Matching would exceed a roster limit or hard cap.'};s.offers=s.offers.filter(x=>x!==o);commitSign(s,p,match?o.owner:o.bidder,o.salary,o.years,match?{name:'RFA matching rights'}:o.route);log(s,`${s.teams[o.owner].name} ${match?'matched':'declined'} the offer sheet for ${p.name}.`);return {ok:true};}
 function renounce(s,c,id){const p=s.players.find(x=>x.id===id);if(!p||p.team||p.rights!==c||s.offers.some(o=>o.player===id))return {ok:false,why:'Rights cannot be renounced now.'};p.rights=null;p.rfa=false;p.hold=0;log(s,`${s.teams[c].name} renounced ${p.name}.`);return {ok:true};}
 function release(s,c,id){const p=s.players.find(x=>x.id===id);if(!p||p.team!==c||s.phase!=='offseason')return {ok:false,why:'Player cannot be waived now.'};const t=s.teams[c];if(t.expansion&&s.year===2027&&p.expDraft){p.team=null;p.rights=null;p.rfa=false;p.hold=0;p.newUntil=0;log(s,`${t.name} waived ${p.name}. Under the expansion rule his salary comes off the cap before the first season.`);return {ok:true,why:`${p.name} waived. He's off your cap.`};}t.deadContracts=t.deadContracts||[];t.deadContracts.push({name:p.name,salary:p.salary,years:p.years,schedule:contractSchedule(p).slice(1)});t.dead=(t.dead||0)+p.salary;p.team=null;p.rights=null;p.rfa=false;p.hold=0;p.newUntil=0;if(c===s.user)log(s,`You waived ${p.name}. His guaranteed salary stays on your books.`);return {ok:true};}
 function tradeSide(s,c,out,inc){
  const l=limits(s.year),before=payroll(s,c),os=sum(out.map(p=>p.salary)),ins=sum(inc.map(p=>p.salary)),after=before-os+ins;
  if(roster(s,c).length-out.length+inc.length+s.offers.filter(o=>o.bidder===c).length>15)return {error:'Trade would exceed 15 roster spots.'};
- if(out.some(p=>p.newUntil>s.day))return {error:'A recently signed player is not trade eligible in this offseason.'};
+ if(s.phase==='offseason'&&out.some(p=>p.newUntil>s.day))return {error:'A recently signed player is not trade eligible in this offseason.'};
  if(after+reserved(s,c)>hardCap(s,c)+.001)return {error:'Trade violates the team’s existing hard cap.'};
  if(after>l.second&&out.length>1&&ins>Math.max(0,...out.map(p=>p.salary))+.001)return {error:'Second-apron team cannot aggregate salaries to acquire this package.'};
  let hard=null;
@@ -400,7 +423,7 @@ function pickValue(s,c,key){
 const pickKey=id=>id.startsWith('pick:')?id.slice(5):null;
 function tradablePick(s,c,key){const [y,r,o]=key.split('-');return !!s.teams[o]&&pickOwner(s,+y,+r,o)===c&&+y>=s.year&&+y<=s.year+6&&!(s.draft&&s.draft.year===+y);}
 function evaluateTrade(s,a,b,outIds,inIds){
- if(s.phase!=='offseason')return {ok:false,why:'Trades reopen next offseason.'};
+ if(s.phase!=='offseason'&&s.phase!=='deadline')return {ok:false,why:'Trades reopen next offseason.'};
  if(draftOn(s))return {ok:false,why:'Trades reopen once the draft is done.'};
  const outP=outIds.map(pickKey).filter(Boolean),inP=inIds.map(pickKey).filter(Boolean);
  if(outP.some(k=>!tradablePick(s,a,k))||inP.some(k=>!tradablePick(s,b,k)))return {ok:false,why:'One of those picks has moved or can no longer be traded. Select again.'};
@@ -445,7 +468,17 @@ function advance(s){
  }
  return {ok:true,why:'Market advanced one day. Other teams made offers within their budgets.'};
 }
-function simulate(s){
+// Play the season. With stop='deadline' it pauses halfway, at the trade deadline (phase 'deadline'), where trades are
+// open; calling it again plays the rest, then the playoffs.
+// Move the market to its next stage, a market day at a time (other teams sign players every day). Stops early when an
+// offer sheet for one of your players needs your answer.
+function advanceStage(s){
+ const st=marketStage(s);if(!st.next)return {ok:false,why:'Free agency is at training camp. Unsigned players are still there to sign until you play.'};
+ let r={ok:true};while(s.day<st.next.day){r=advance(s);if(!r.ok||/needs your decision/.test(r.why||''))return r;}
+ return {ok:true,why:`${st.next.label}. Asking prices are down ${marketStage(s).drop}% from opening day.`};
+}
+function simulate(s,stop){
+ if(s.phase==='deadline')return playOn(s);
  if(s.phase!=='offseason')return {ok:false,why:'This season has already been played.'};
  if(draftOn(s))return {ok:false,why:'Finish the draft first.'};
  const w=waiting(s);if(w)return {ok:false,why:w};
@@ -457,18 +490,34 @@ function simulate(s){
  if(roster(s,s.user).length<14)return {ok:false,why:'An offer sheet was matched, so you need another player to reach 14.'};
  if(roster(s,s.user).length>15)return {ok:false,why:'Your roster exceeds 15 players. Waive or trade surplus players first.'};
  if(roster(s,s.user).length<14)return {ok:false,why:'Sign at least 14 players before playing.'};
+ {let n=0;for(const c of Object.keys(s.teams)){if(c===s.user)continue;while(roster(s,c).length<14){const p=s.players.filter(x=>!x.team&&!x.twoWay&&!(x.rfa&&x.rights&&x.rights!==c)&&!s.offers.some(o=>o.player===x.id)).sort((a,b)=>impact(b)-impact(a))[0];if(!p)break;p.team=c;p.salary=minimum(s,p);p.years=1;p.schedule=[];p.opt=null;p.rights=null;p.hold=0;p.rfa=false;p.rfaEligible=false;p.qoMade=false;p.tenure=0;p.newUntil=s.day+90;n++;}}if(n)log(s,`Before the season, ${n} unsigned free agent${n===1?'':'s'} took minimum deals to fill out rosters.`);}
  const codes=Object.keys(s.teams);for(const c of codes){while(roster(s,c).length>15){const surplus=roster(s,c).sort((a,b)=>a.ovr-b.ovr)[0];release(s,c,surplus.id);}while(roster(s,c).length<14){const i=s.players.length;s.players.push({id:`replacement-${s.year}-${i}`,name:`Replacement ${i}`,team:c,age:25,pos:['PG','SG','SF','PF','C'][i%5],ovr:60,o:-1.7,d:-1.1,h:.85,yos:3,potential:62,salary:minimum(s,{yos:3}),years:1,schedule:[],market:limits(s.year).min,tenure:0});}}
  const records={};codes.forEach(c=>records[c]={w:0,l:0});
- // Each team plays the same opponent twice per round: 82 games, conserved wins/losses.
  const missed={},inj={},gp={};s.players.forEach(p=>{missed[p.id]=0;gp[p.id]=0;const h=clamp(p.h??.85,.4,.96);inj[p.id]=s.injuries==='off'?false:random(s)>h;});
+ // Each team plays every other team twice (once in each half), then the extra rounds that make 82, split between the
+ // halves; each half is shuffled. Every team reaches the deadline with the same number of games (or one off).
+ const one=[],two=[],extra=(82-2*(codes.length-1))/2;
+ for(let i=0;i<codes.length;i++)for(let j=i+1;j<codes.length;j++){one.push([codes[i],codes[j]]);two.push([codes[j],codes[i]]);}
+ for(let d=1;d<=extra;d++)for(let i=0;i<codes.length;i++)(d<=Math.floor(extra/2)?one:two).push([codes[i],codes[(i+d)%codes.length]]);
+ const mix=g=>{for(let i=g.length-1;i>0;i--){const j=Math.floor(random(s)*(i+1));[g[i],g[j]]=[g[j],g[i]];}return g;};
+ const games=mix(one).concat(mix(two));
+ s.season={games,i:0,half:one.length,records,missed,gp,inj};
+ return playOn(s,stop);
+}
+function playOn(s,stop){
+ const S=s.season,codes=Object.keys(s.teams),{records,missed,gp,inj}=S;
  let counting=true;
- function today(c){const out=new Set();for(const p of roster(s,c)){const h=clamp(p.h??.85,.4,.96);if(s.injuries!=='off'){if(inj[p.id]){if(random(s)<1/8)inj[p.id]=false;}else if(random(s)<(1-h)/(h*8))inj[p.id]=true;}if(inj[p.id]){out.add(p.id);if(counting)missed[p.id]++;}else if(counting)gp[p.id]++;}return strength(s,c,p=>!out.has(p.id));}
+ function today(c){const out=new Set();for(const p of roster(s,c)){if(inj[p.id]==null){inj[p.id]=false;missed[p.id]=0;gp[p.id]=0;}const h=clamp(p.h??.85,.4,.96);if(s.injuries!=='off'){if(inj[p.id]){if(random(s)<1/8)inj[p.id]=false;}else if(random(s)<(1-h)/(h*8))inj[p.id]=true;}if(inj[p.id]){out.add(p.id);if(counting)missed[p.id]++;}else if(counting)gp[p.id]++;}return strength(s,c,p=>!out.has(p.id));}
  function game(a,b){const margin=today(a)-today(b)+1.5+Model.gauss(()=>random(s))*12;const win=margin>0?a:b;records[win].w++;records[win===a?b:a].l++;}
-
- for(let i=0;i<codes.length;i++)for(let j=i+1;j<codes.length;j++){game(codes[i],codes[j]);game(codes[j],codes[i]);}
- const extra=(82-2*(codes.length-1))/2;
- for(let d=1;d<=extra;d++)for(let i=0;i<codes.length;i++)game(codes[i],codes[(i+d)%codes.length]);
- const ranked=codes.sort((a,b)=>records[b].w-records[a].w||random(s)-.5);
+ const end=stop==='deadline'?(S.half||Math.floor(S.games.length/2)):S.games.length;
+ while(S.i<end){const [a,b]=S.games[S.i++];game(a,b);}
+ if(S.i<S.games.length){
+  s.phase='deadline';
+  const r=records[s.user],rank=1+codes.filter(c=>records[c].w>r.w).length;
+  log(s,`Trade deadline: the ${s.teams[s.user].name} are ${r.w}-${r.l}, ${rank}${rank%100>=11&&rank%100<=13?'th':['th','st','nd','rd'][rank%10]||'th'} in the league.`);
+  return {ok:true,deadline:true,why:`The trade deadline: you're ${r.w}-${r.l} at the break.`};
+ }
+ const ranked=codes.slice().sort((a,b)=>records[b].w-records[a].w||random(s)-.5);
  counting=false; // games played and missed are regular-season numbers
  // Playoffs: the top 16 records, 1 vs. 16, best of seven, home court to the better seed
  const pgame=(a,b)=>today(a)-today(b)+1.5+Model.gauss(()=>random(s))*12>0;
@@ -476,9 +525,11 @@ function simulate(s){
  let field=[0,15,7,8,3,12,4,11,1,14,6,9,2,13,5,10].map(i=>ranked[i]).filter(Boolean);const rounds=[];
  while(field.length>1){const r=[],next=[];for(let i=0;i<field.length;i+=2){const x=series(field[i],field[i+1]);r.push(x);next.push(x[2]===4?x[0]:x[1]);}rounds.push(r);field=next;}
  const playoffs={seeds:ranked.slice(0,16),rounds,champ:field[0]};
- s.history.push({year:s.year,records,availability:copy(gp),missed:copy(missed),leader:ranked[0],playoffs});s.phase='results';codes.forEach(c=>s.teams[c].taxHistory.push(payroll(s,c)>limits(s.year).tax));log(s,`Season finished. ${s.teams[ranked[0]].name} had the best record; the ${s.teams[playoffs.champ].name} won the title.`);return {ok:true};
+ const avail={},miss={};for(const id of Object.keys(gp))if(s.players.some(p=>p.id===id)){avail[id]=gp[id];miss[id]=missed[id];}
+ delete s.season;
+ s.history.push({year:s.year,records:copy(records),availability:avail,missed:miss,leader:ranked[0],playoffs});s.phase='results';codes.forEach(c=>s.teams[c].taxHistory.push(payroll(s,c)>limits(s.year).tax));log(s,`Season finished. ${s.teams[ranked[0]].name} had the best record; the ${s.teams[playoffs.champ].name} won the title.`);return {ok:true};
 }
-function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.players)||!s.teams[s.user]||!Array.isArray(s.offers)||!Array.isArray(s.history)||!Array.isArray(s.log)||!Number.isInteger(s.year)||s.year<2027||s.year>2200||!Number.isFinite(s.day))throw Error('Unsupported or invalid save.');for(const [c,t] of Object.entries(s.teams)){if(!/^[A-Z]{2,4}$/.test(c)||typeof t.name!=='string'||!Array.isArray(t.assets)||!Array.isArray(t.taxHistory))throw Error('Invalid team data.');}const ids=new Set();for(const p of s.players){if(typeof p.id!=='string'||ids.has(p.id)||typeof p.name!=='string'||p.team&&!s.teams[p.team]||!Number.isFinite(p.salary)||p.salary<0||!Number.isFinite(p.ovr)||!Array.isArray(p.schedule))throw Error('Invalid roster data.');ids.add(p.id);}for(const o of s.offers)if(!ids.has(o.player)||!s.teams[o.bidder]||!s.teams[o.owner])throw Error('Invalid offer sheet.');if(!['offseason','results'].includes(s.phase)||s.day<0||!Number.isInteger(s.day))throw Error('Invalid season phase.');
+function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.players)||!s.teams[s.user]||!Array.isArray(s.offers)||!Array.isArray(s.history)||!Array.isArray(s.log)||!Number.isInteger(s.year)||s.year<2027||s.year>2200||!Number.isFinite(s.day))throw Error('Unsupported or invalid save.');for(const [c,t] of Object.entries(s.teams)){if(!/^[A-Z]{2,4}$/.test(c)||typeof t.name!=='string'||!Array.isArray(t.assets)||!Array.isArray(t.taxHistory))throw Error('Invalid team data.');}const ids=new Set();for(const p of s.players){if(typeof p.id!=='string'||ids.has(p.id)||typeof p.name!=='string'||p.team&&!s.teams[p.team]||!Number.isFinite(p.salary)||p.salary<0||!Number.isFinite(p.ovr)||!Array.isArray(p.schedule))throw Error('Invalid roster data.');ids.add(p.id);}for(const o of s.offers)if(!ids.has(o.player)||!s.teams[o.bidder]||!s.teams[o.owner])throw Error('Invalid offer sheet.');if(!['offseason','results','deadline'].includes(s.phase)||s.day<0||!Number.isInteger(s.day))throw Error('Invalid season phase.');
  for(const p of s.players){if(!Number.isInteger(p.years)||p.years<0||p.years>20||p.team&&p.years<1||!Number.isFinite(p.age)||p.age<16||p.schedule.some(v=>!Number.isFinite(v)||v<0)||p.rights&&!s.teams[p.rights])throw Error('Invalid contract data.');}
  // Everything else a save carries is shown in the page, so it has to be the plain numbers and text the game itself writes.
  const num=v=>Number.isFinite(v),count=v=>Number.isInteger(v)&&v>=0,obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -486,11 +537,12 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  for(const t of Object.values(s.teams)){if((t.deadContracts||[]).some(d=>!obj(d)||typeof d.name!=='string'||!num(d.salary)||!Number.isInteger(d.years)||d.schedule!=null&&(!Array.isArray(d.schedule)||!d.schedule.every(num)))||t.assets.some(a=>!obj(a)||['year','round','cash'].some(k=>a[k]!=null&&!num(a[k]))))throw Error('Invalid team data.');}
  for(const o of s.offers)if(!num(o.salary)||!Number.isInteger(o.years)||!Number.isInteger(o.expires))throw Error('Invalid offer sheet.');
  if(s.log.some(x=>!obj(x)||!Number.isInteger(x.year)||!Number.isInteger(x.day)||typeof x.text!=='string'))throw Error('Invalid news log.');
+ if(s.phase==='deadline'){const S=s.season,maps=S&&[S.missed,S.gp,S.inj];if(!obj(S)||!Array.isArray(S.games)||!Number.isInteger(S.i)||S.i<0||S.i>S.games.length||S.games.some(g=>!Array.isArray(g)||g.length!==2||!s.teams[g[0]]||!s.teams[g[1]])||!obj(S.records)||Object.entries(S.records).some(([c,r])=>!s.teams[c]||!obj(r)||!count(r.w)||!count(r.l))||maps.some(m=>!obj(m)))throw Error('Invalid season in progress.');}
  // options, qualifying offers and draft-day offers are shown in the page too
  for(const p of s.players){if(p.opt!=null&&(!obj(p.opt)||Object.entries(p.opt).some(([y,k])=>!/^\d{4}$/.test(y)||!['PO','TO'].includes(k))))throw Error('Invalid contract options.');if(p.qo!=null&&!num(p.qo))throw Error('Invalid qualifying offer.');}
  if(s.options!=null&&(!Array.isArray(s.options)||s.options.some(o=>!obj(o)||!ids.has(o.player)||o.kind!=='TO'||!num(o.salary))))throw Error('Invalid option decisions.');
  if(s.draft&&s.draft.td&&(!obj(s.draft.td)||!Number.isInteger(s.draft.td.slot)||!Array.isArray(s.draft.td.offers)||s.draft.td.offers.some(o=>!obj(o)||!s.teams[o.team]||!Number.isInteger(o.slot)||!Array.isArray(o.picks)||o.picks.some(k=>typeof k!=='string'||!/^\d{4}-[12]-[A-Z]{2,4}$/.test(k))||!num(o.value)||!num(o.mine)||o.target!=null&&typeof o.target!=='string')))throw Error('Invalid draft offers.');
  if(s.modelVersion!==2&&data){for(const p of s.players){const raw=data.find(x=>(x.key||x.t+'|'+x.n)===p.id);if(raw){const delta=(p.ovr-(raw.ovr||p.ovr))/3.6;p.o=raw.o+delta*.6;p.d=raw.d+delta*.4;p.h=raw.h??.85;p.ovr=Model.ovr(p);}}s.modelVersion=2;}
  if(!s.injuries)s.injuries='normal';if(!['normal','off'].includes(s.injuries))throw Error('Invalid injury setting.');return s;}
-const api={draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
+const api={marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
 })(typeof window!=='undefined'?window:globalThis);
