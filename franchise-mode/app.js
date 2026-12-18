@@ -48,7 +48,23 @@ function decisionsHTML(s) {
     o.map(p => row(p, 'TO', `<button class="btn red" type="button" data-opt="${esc(p.id)}" data-pick="1">Pick up ${money(p.salary)}</button>`, `<button class="btn" type="button" data-opt="${esc(p.id)}" data-pick="0">Decline</button>`, `Team option for ${yy(s.year)}. Decline it and he's an unrestricted free agent, off your books.`)).join('') +
     q.map(p => row(p, 'QO', `<button class="btn red" type="button" data-qo="${esc(p.id)}" data-yes="1">Qualify him (${money(p.qo)})</button>`, `<button class="btn" type="button" data-qo="${esc(p.id)}" data-yes="0">Let him be unrestricted</button>`, `Restricted free agent. A qualifying offer lets you match any offer sheet; if no one signs him, he can take it for one year.`)).join('') + `</div>`;
 }
+// Too many players, or a full roster with cap room you can't use: who to cut, and what it costs
+function roomHTML(s) {
+  const c = s.user, n = E.roster(s, c).length, room = Math.max(0, E.limits(s.year).cap - E.capUsed(s, c));
+  if (s.phase !== 'offseason' || E.draftOn(s)) return '';
+  const over = n > 15, stuck = n >= 15 && room >= 8;
+  if (!over && !stuck) return '';
+  const list = E.cutList(s, c).slice(0, over ? Math.max(3, n - 15 + 2) : 3);
+  return `<div class="dy-decide"><p class="kicker">${over ? `Make room: ${n} players, 15 max` : `Full roster, ${money(room)} in cap room`}</p><p class="note">${over ? `Cut ${n - 15} to play the season.` : 'Cut someone to use the room on a free agent.'}${list.some(x => x.free) ? ' This summer, players you took in the expansion draft come off your cap for free when waived.' : ' Waived players are still paid.'}</p>` +
+    list.map(x => `<div class="dy-dec"><div><b>${esc(x.name)}</b><span class="note">${x.ovr} rating · ${money(x.salary)} · ${x.years} yr${x.years === 1 ? '' : 's'} · ${x.free ? 'free to cut' : `${money(x.owed)} still owed`}</span></div><div class="dy-go"><button class="btn${x.free ? ' red' : ''}" type="button" data-cut="${esc(x.id)}">Waive</button></div></div>`).join('') + `</div>`;
+}
+function expiringHTML(s) {
+  const r = E.roster(s, s.user), ex = r.filter(p => p.years === 1);
+  if ((s.phase !== 'offseason' && s.phase !== 'deadline') || ex.length < 5) return '';
+  return `<div class="callout"><b>${ex.length} of your ${r.length} contracts end after this season.</b> Extend the players you want before they reach free agency: open a player's card, or tap Extend on the roster. ${ex.slice(0, 5).map(p => esc(p.name)).join(', ')}${ex.length > 5 ? ` and ${ex.length - 5} more` : ''}.</div>`;
+}
 function bindDecisions() {
+  $('content').querySelectorAll('[data-cut]').forEach(b => b.onclick = () => { const x = E.cutList(state, state.user).find(z => z.id === b.dataset.cut); if (x && confirm(x.free ? `Waive ${x.name}? He comes off your cap for free.` : `Waive ${x.name}? ${money(x.owed)} stays on your books.`)) action(E.release(state, state.user, x.id)); });
   const s = state;
   $('content').querySelectorAll('[data-opt]').forEach(b => b.onclick = () => action(E.optionDecide(s, b.dataset.opt, b.dataset.pick === '1')));
   $('content').querySelectorAll('[data-qo]').forEach(b => b.onclick = () => action(E.qualify(s, b.dataset.qo, b.dataset.yes === '1')));
@@ -65,11 +81,11 @@ function steps(s) {
   const nOpt = pendingOpts(s).length, nQO = pendingQOs(s).length;
   return [
     { id: 'decide', label: 'Options and qualifying offers', show: nOpt + nQO > 0, done: false, req: true, why: [nOpt ? `${nOpt} team option${nOpt === 1 ? '' : 's'}` : '', nQO ? `${nQO} qualifying offer${nQO === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ') + ' to decide.', tab: 'desk' },
-    { id: 'draft', label: `${s.year} draft`, show: !!d, done: !E.draftOn(s), req: true, why: !d ? '' : E.draftOn(s) ? (mine.length ? `You pick ${mine.map(x => 'No. ' + x.slot).join(', ')}.` : 'You have no picks this year.') : `Done. ${d.made.filter(m => m.owner === c).map(m => m.name).join(', ') || 'You had no picks.'}`, tab: 'draft' },
-    { id: 'offers', label: 'Answer offer sheets', show: offers.length > 0, done: !offers.length, req: true, why: `${offers.length} restricted free agent${offers.length === 1 ? '' : 's'} signed elsewhere. Match or let go.`, tab: 'market' },
-    { id: 'rights', label: 'Your free agents', show: rights.length > 0 || !!(s.recap && s.recap.year === s.year), done: !rights.length, req: false, why: rights.length ? `${rights.length} player${rights.length === 1 ? '' : 's'} whose deals ran out. Re-sign the ones you want; let the rest go to free up their cap holds.` : 'Done.', tab: 'market' },
-    { id: 'roster', label: 'Fill the roster', show: true, done: r.length >= 14 && r.length <= 15, req: true, why: r.length < 14 ? `${r.length} under contract. You need 14 to play, 15 at most.` : r.length > 15 ? `${r.length} under contract. Trade or waive down to 15.` : `${r.length} under contract.`, tab: r.length > 15 ? 'roster' : 'market' },
-    { id: 'fa', label: 'Free agency', show: !E.draftOn(s), done: false, req: false, opt: true, why: r.length < 15 ? `${15 - r.length} open spot${15 - r.length === 1 ? '' : 's'} and ${money(Math.max(0, E.limits(s.year).cap - E.capUsed(s, c)))} in cap room.` : `Roster is full. Waive or trade someone to sign a free agent.${s.teams[c].expansion && s.year === 2027 ? ' This summer, waived expansion players come off your cap.' : ''}`, tab: 'market' },
+    { id: 'draft', label: `${s.year} draft`, show: !!d, done: !E.draftOn(s), req: true, why: !d ? '' : E.draftOn(s) ? (mine.length ? `You pick ${mine.map(x => 'No. ' + x.slot).join(', ')}.` : 'You have no picks this year.') : `Done. ${d.made.filter(m => m.owner === c).map(m => m.name).join(', ') || 'You had no picks.'}`, tab: 'desk' },
+    { id: 'offers', label: 'Answer offer sheets', show: offers.length > 0, done: !offers.length, req: true, why: `${offers.length} restricted free agent${offers.length === 1 ? '' : 's'} signed elsewhere. Match or let go.`, tab: 'desk' },
+    { id: 'rights', label: 'Your free agents', show: rights.length > 0 || !!(s.recap && s.recap.year === s.year), done: !rights.length, req: false, why: rights.length ? `${rights.length} player${rights.length === 1 ? '' : 's'} whose deals ran out. Re-sign the ones you want; let the rest go to free up their cap holds.` : 'Done.', tab: 'desk' },
+    { id: 'roster', label: 'Fill the roster', show: true, done: r.length >= 14 && r.length <= 15, req: true, why: r.length < 14 ? `${r.length} under contract. You need 14 to play, 15 at most.` : r.length > 15 ? `${r.length} under contract. Trade or waive down to 15.` : `${r.length} under contract.`, tab: 'desk' },
+    { id: 'fa', label: 'Free agency', show: !E.draftOn(s), done: false, req: false, opt: true, why: r.length < 15 ? `${15 - r.length} open spot${15 - r.length === 1 ? '' : 's'} and ${money(Math.max(0, E.limits(s.year).cap - E.capUsed(s, c)))} in cap room.` : `Roster is full. Waive or trade someone to sign a free agent.${s.teams[c].expansion && s.year === 2027 ? ' This summer, waived expansion players come off your cap.' : ''}`, tab: 'desk' },
     { id: 'trades', label: 'Trades', show: !E.draftOn(s), done: false, req: false, opt: true, why: 'Open now: players and picks, with any team. Again at the midseason deadline.', tab: 'trades' },
     { id: 'play', label: `Play ${yy(s.year)}`, show: true, done: false, req: true, why: '82 games, then the playoffs.', tab: null }
   ].filter(x => x.show);
@@ -86,19 +102,18 @@ function nextAction(s) {
   if (s.phase === 'results') return { label: `Open the ${s.year + 1} offseason`, run: () => { E.rollover(state); tab = 'desk'; action({ why: `The ${s.year} offseason is open. Start with your free agents.` }); } };
   if (E.draftOn(s)) {
     const x = E.onClock(s), left = s.draft.order.slice(s.draft.made.length).filter(o => o.owner === s.user);
-    if (x.owner === s.user) return { label: `You're on the clock: pick No. ${x.slot}`, go: 'draft' };
-    if (left.length) return { label: `Sim to your pick (No. ${left[0].slot})`, run: () => { E.draftSim(state, false, false); tab = 'draft'; action({ why: `You're on the clock at No. ${left[0].slot}.` }); } };
+    if (x.owner === s.user) return { label: `You're on the clock: pick No. ${x.slot}`, go: 'desk' };
+    if (left.length) return { label: `Sim to your pick (No. ${left[0].slot})`, run: () => { E.draftSim(state, false, false); tab = 'desk'; action({ why: `You're on the clock at No. ${left[0].slot}.` }); } };
     return { label: 'Sim the rest of the draft', run: () => { E.draftSim(state, true, false); action({ why: 'The draft is done. Free agency is open.' }); } };
   }
   if (pendingOpts(s).length || pendingQOs(s).length) return { label: 'Decide your options and qualifying offers', go: 'desk' };
-  if (s.faSeen !== s.year) return { label: 'Open free agency', go: 'market' };
   const st = steps(s), blocking = st.find(x => x.req && !x.done && x.id !== 'play'), rights = st.find(x => x.id === 'rights' && !x.done);
-  if (blocking && blocking.id === 'offers') return { label: 'Answer offer sheets', go: 'market' };
+  if (blocking && blocking.id === 'offers') return { label: 'Answer offer sheets', go: 'desk' };
   const n = E.roster(s, s.user).length, out = s.offers.filter(o => o.bidder === s.user).length;
   if (out && n + out >= 14) return { label: `Move free agency along: ${out} offer sheet${out === 1 ? '' : 's'} pending`, run: () => action(E.advanceStage(state)) };
   if (n < 14 && !signable(s).length) return { label: `Fill ${14 - n} spot${14 - n === 1 ? '' : 's'} at the minimum`, run: () => action(E.autofill(state, state.user)) };
-  if (rights && n < 14 && signable(s).some(p => p.rights === s.user)) return { label: 'Re-sign your free agents', go: 'market' };
-  if (blocking) return { label: blocking.id === 'roster' && E.roster(s, s.user).length > 15 ? 'Cut down to 15' : `Sign players (${14 - E.roster(s, s.user).length} more)`, go: blocking.tab };
+  if (rights && n < 14 && signable(s).some(p => p.rights === s.user)) return { label: 'Re-sign your free agents', go: 'desk' };
+  if (blocking) return blocking.id === 'roster' && E.roster(s, s.user).length > 15 ? { label: 'Cut down to 15', go: 'desk' } : { label: `Sign players (${14 - E.roster(s, s.user).length} more)`, go: 'desk' };
   return { label: `Play to the trade deadline`, play: true, run: () => { const r = E.simulate(state, 'deadline'); tab = 'desk'; action(r); } };
 }
 function renderNext() {
@@ -146,12 +161,63 @@ function render() {
     [E.outlook(s, c), `Owner: ${target(s)}`]
   ].map(v => `<div><b>${esc(v[0])}</b><span>${esc(v[1])}</span></div>`).join('');
   document.querySelectorAll('#tabs [data-tab]').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('content').onclick = null;   // a tab's delegated clicks don't carry over to the next tab
   ({ draft: renderDraft, desk: renderDesk, roster: renderRoster, contracts: renderContracts, league: renderLeague, trades: renderTrades, market: renderMarket, history: renderHistory })[tab]();
   $('wire').innerHTML = s.log.slice(0, 12).map(x => `<li><span class="note">${esc(x.year)}${x.day ? ' · day ' + esc(x.day) : ''}</span> ${esc(x.text)}</li>`).join('');
   $('load-handoff').hidden = !localStorage.getItem(HAND);
 }
 
 /* ---------- desk ---------- */
+/* ---------- the decision feed: everything due now, with its buttons, on the Desk ---------- */
+const pn = k => { const [y, r, o] = k.split('-'); return `${y} ${r === '1' ? '1st' : '2nd'}${o === state.user ? '' : ' (' + nick(o) + ')'}`; };
+function quickYears(s, p) { const c = s.user; return p.rfa && p.rights && p.rights !== c ? Math.max(2, defYrs(p)) : defYrs(p); }
+function feedHTML(s) {
+  const c = s.user; let h = '';
+  const card = (kick, body) => `<div class="dy-decide"><p class="kicker">${kick}</p>${body}</div>`;
+  const row = (left, right) => `<div class="dy-dec"><div>${left}</div><div class="dy-go">${right}</div></div>`;
+  if (s.phase === 'offseason' && E.draftOn(s)) {
+    const x = E.onClock(s);
+    if (x.owner === c) {
+      const av = E.draftAvail(s).slice(0, 5), offs = E.draftOffers(s); persist();
+      h += card(`You're on the clock: No. ${x.slot}`, av.map(p => row(`<b>${esc(p.n)}</b><span class="note">#${p.rank} on the board · ${esc([p.pos, 'age ' + Math.round(p.age), p.school].filter(Boolean).join(' · '))} · now ${E.display({ o: E.rookieNow(p.rank), d: 0 })}, ceiling ${E.display({ o: E.rookieCeil(p.rank), d: 0 })}</span>`, `<button class="btn red" type="button" data-fpick="${esc(p.id)}">Draft</button>`)).join('') +
+        offs.map((o, i) => row(`<b>Trade down: ${esc(nick(o.team))} offer No. ${o.slot} + ${o.picks.map(pn).map(esc).join(' + ')}</b><span class="note">${money(o.value)} in pick value for your ${money(o.mine)}${o.target ? `. They want ${esc(o.target)}` : ''}.</span>`, `<button class="btn" type="button" data-ftd="${i}">Take it</button>`)).join('') +
+        `<p class="note"><a href="#draft" data-go="draft">Full board</a></p>`);
+    } else {
+      const ups = E.draftUpOffers(s).slice(0, 2);
+      if (ups.length) h += card('Trade up before your pick', ups.map(o => row(`<b>Move up to No. ${o.slot} (${esc(nick(o.team))})</b><span class="note">Costs No. ${o.give} + ${o.picks.map(pn).map(esc).join(' + ')}.</span>`, `<button class="btn" type="button" data-fup="${o.slot}">Do it</button>`)).join(''));
+    }
+    return h + decisionsHTML(s);
+  }
+  if (s.phase !== 'offseason') return '';
+  h += decisionsHTML(s) + roomHTML(s);
+  const sheets = s.offers.filter(o => o.owner === c);
+  if (sheets.length) h += card('Offer sheets: match or let go', sheets.map(o => { const p = s.players.find(x => x.id === o.player); return row(`<b>${esc(p.name)}</b><span class="note">${esc(nick(o.bidder))} offered ${money(o.salary)} a year for ${o.years} years. Decide by day ${o.expires}.</span>`, `<button class="btn red" type="button" data-fmatch="${esc(o.player)}">Match</button><button class="btn" type="button" data-fdecline="${esc(o.player)}">Let go</button>`); }).join(''));
+  const own = s.players.filter(p => !p.team && p.rights === c && !p.twoWay && !p.qoPending && !s.offers.some(o => o.player === p.id)).sort((a, b) => E.impact(b) - E.impact(a)).slice(0, 5);
+  if (own.length) h += card('Your free agents', own.map(p => { const y = quickYears(s, p), a = Math.ceil(E.ask(s, p, c, y) * 10) / 10, ok = E.preview(s, c, p, a, y).ok;
+    return row(`${pl(p, 24)}<span class="note">${chip(p)} · age ${p.age} · asks ${money(a)} × ${y}${p.rfa ? ' · restricted' : ''}</span>`, `${ok ? `<button class="btn red" type="button" data-fsign="${esc(p.id)}" data-sal="${a}" data-y="${y}">Re-sign</button>` : ''}<button class="btn" type="button" data-offer="${esc(p.id)}">Negotiate</button><button class="btn" type="button" data-frenounce="${esc(p.id)}">Let go</button>`); }).join(''));
+  const n = E.roster(s, c).length;
+  if (n < 15) {
+    const targets = signable(s).filter(p => p.rights !== c).sort((a, b) => E.impact(b) - E.impact(a)).slice(0, 5);
+    const m = E.marketStage(s);
+    h += card(`Free agency · ${esc(m.label)}${m.drop ? ` · prices down ${m.drop}%` : ''}`, (targets.length ? targets.map(p => { const y = quickYears(s, p), a = Math.ceil(E.ask(s, p, c, y) * 10) / 10;
+      return row(`${pl(p, 24)}<span class="note">${chip(p)} · age ${p.age} · ${esc(p.pos)} · asks ${money(a)} × ${y}${p.rfa ? ` · restricted (${esc(nick(p.rights))} can match)` : ''}</span>`, `<button class="btn red" type="button" data-fsign="${esc(p.id)}" data-sal="${a}" data-y="${y}">Sign</button><button class="btn" type="button" data-offer="${esc(p.id)}">Negotiate</button>`); }).join('') : `<p class="note">No one you can afford at his ask right now. Prices drop as free agency moves along.</p>`) +
+      `<div class="dy-go">${n < 14 ? `<button class="btn" type="button" data-ffill>Fill to 14 at the minimum</button>` : ''}<a class="btn" href="#market" data-go="market">Everyone on the market</a></div>`);
+  }
+  return h;
+}
+function bindFeed() {
+  const s = state, c = s.user, Q = sel => $('content').querySelectorAll(sel);
+  Q('[data-fpick]').forEach(b => b.onclick = () => action(E.draftPick(s, b.dataset.fpick)));
+  Q('[data-ftd]').forEach(b => b.onclick = () => action(E.tradeDown(s, +b.dataset.ftd)));
+  Q('[data-fup]').forEach(b => b.onclick = () => action(E.tradeUp(s, +b.dataset.fup)));
+  Q('[data-fmatch]').forEach(b => b.onclick = () => action(E.resolve(s, b.dataset.fmatch, true)));
+  Q('[data-fdecline]').forEach(b => b.onclick = () => action(E.resolve(s, b.dataset.fdecline, false)));
+  Q('[data-frenounce]').forEach(b => b.onclick = () => action(E.renounce(s, c, b.dataset.frenounce)));
+  Q('[data-offer]').forEach(b => b.onclick = () => openCard(b.dataset.offer, 'offer'));
+  Q('[data-ffill]').forEach(b => b.onclick = () => action(E.autofill(s, c)));
+  Q('[data-fsign]').forEach(b => b.onclick = () => { const id = b.dataset.fsign, sal = b.dataset.sal, y = b.dataset.y, p = s.players.find(x => x.id === id), r = E.sign(s, c, id, Number(sal), Number(y));
+    action(r.ok ? { why: p.rfa && p.rights !== c ? `Offer sheet sent to ${p.name}: ${y} years at ${money(Number(sal))}.` : `${p.name} signed: ${y} year${y === '1' ? '' : 's'} at ${money(Number(sal))}.` } : r); });
+}
 function renderDesk() {
   const s = state, c = s.user, r = E.roster(s, c).sort((a, b) => E.impact(b) - E.impact(a));
   let html = '';
@@ -162,13 +228,13 @@ function renderDesk() {
     const still = gone.filter(p => !p.team && p.rights === c), back = gone.filter(p => p.team === c);
     html += `<div class="callout"><b>Since last season.</b> ${rec ? `You went ${rec.w}-${rec.l} and ${esc(playoffLine(last.playoffs, c))}. ` : ''}${gone.length ? `${gone.length} contract${gone.length === 1 ? '' : 's'} ran out${back.length ? `; ${back.length} re-signed` : ''}${tw ? `, plus ${tw} two-way deal${tw === 1 ? '' : 's'}` : ''}. ` : 'No contracts ran out. '}${still.length ? `You still hold the rights to ${still.slice(0, 4).map(p => esc(p.name)).join(', ')}${still.length > 4 ? ` and ${still.length - 4} more` : ''}: re-sign them before other teams can, or let them go to clear their cap holds.` : ''}</div>`;
   }
-  if (s.phase === 'offseason') html += decisionsHTML(s);
+  html += feedHTML(s) + expiringHTML(s);
   if (s.phase === 'results') html += renderPlayoffs(s.history.at(-1));
   if (s.phase === 'deadline') { const st = standingsNow(s); html += `<h3 class="dy-h">Standings at the deadline</h3>` + table(['#', 'Team', 'W-L'], st.map(([k, r], i) => `<tr class="${k === c ? 'dy-you' : ''}${i === 15 ? ' dy-cut' : ''}"><td>${i + 1}</td><td>${esc(teamName(k))}</td><td>${r.w}-${r.l}</td></tr>`), 'dy-left'); }
   html += `<h3 class="dy-h">Your rotation</h3>` + table(['Player', 'Pos', 'Age', 'Rating', 'Salary', 'Left'], r.slice(0, 10).map(p => `<tr><td>${pl(p)}</td><td>${esc(p.pos)}</td><td>${p.age}</td><td>${chip(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}</td><td>${yrsLeft(p)}</td></tr>`));
   if (r.length > 10) html += `<p class="note"><a href="#roster" data-go="roster">See all ${r.length} players</a></p>`;
   $('content').innerHTML = html;
-  bindCommon(); bindDecisions();
+  bindCommon(); bindDecisions(); bindFeed();
 }
 function renderPlayoffs(h) {
   const po = h && h.playoffs; if (!po) return '';
@@ -180,9 +246,10 @@ function renderPlayoffs(h) {
 function renderRoster() {
   const s = state, c = s.user, r = E.roster(s, c).sort((a, b) => E.impact(b) - E.impact(a));
   $('content').innerHTML = `<p class="note">Rating is the same scale as The 31st Franchise: 84 is All-Star level, 72 average, 66 bench. Tap a player for his card.</p>` +
-    table(['Player', 'Pos', 'Age', 'Rating', 'Games', 'Salary', 'Left', ''], r.map(p => `<tr><td>${pl(p)}</td><td>${esc(p.pos)}</td><td>${p.age}</td><td>${chip(p)}</td><td>${avail(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}</td><td>${yrsLeft(p)}${p.opt ? `<span class="note dy-optn">${esc(optText(p))}</span>` : ''}</td><td><button class="btn" type="button" data-waive="${esc(p.id)}" ${s.phase !== 'offseason' ? 'disabled' : ''}>Waive</button></td></tr>`)) +
+    table(['Player', 'Pos', 'Age', 'Rating', 'Games', 'Salary', 'Left', ''], r.map(p => `<tr><td>${pl(p)}</td><td>${esc(p.pos)}</td><td>${p.age}</td><td>${chip(p)}</td><td>${avail(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}</td><td>${yrsLeft(p)}${p.opt ? `<span class="note dy-optn">${esc(optText(p))}</span>` : ''}</td><td>${p.years === 1 && (s.phase === 'offseason' || s.phase === 'deadline') ? `<button class="btn red" type="button" data-ext="${esc(p.id)}">Extend</button> ` : ''}<button class="btn" type="button" data-waive="${esc(p.id)}" ${s.phase !== 'offseason' ? 'disabled' : ''}>Waive</button></td></tr>`)) +
     `<p class="note">Games is how many he's expected to play. Waived players' guaranteed money stays on your books.</p>`;
   bindCommon();
+  $('content').querySelectorAll('[data-ext]').forEach(b => b.onclick = () => openCard(b.dataset.ext, 'extend'));
   $('content').querySelectorAll('[data-waive]').forEach(b => b.onclick = () => {
     const p = s.players.find(x => x.id === b.dataset.waive), owed = E.contractSchedule(p).reduce((a, v) => a + v, 0);
     if (confirm(`Waive ${p.name}? ${money(owed)} guaranteed over ${yrsLeft(p)} stays on your books. It doesn't clear cap room.`)) action(E.release(s, c, p.id));
@@ -221,7 +288,7 @@ function renderDraft() {
   const on = E.draftOn(s), x = E.onClock(s), mine = x && x.owner === c, made = d.made.slice().reverse();
   let html = '';
   if (d.lottery && d.lottery.length) html += `<div class="callout"><b>Lottery.</b> ${d.lottery.map(l => `${esc(nick(l.c))} ${l.to < l.from ? `jumped from ${l.from} to ${l.to}` : `stayed at ${l.to}`}`).join(' · ')}${d.lottery.some(l => l.c === c) ? '' : ''}</div>`;
-  else if (d.year === 2027) html += `<div class="callout"><b>The 2027 draft.</b> The projected order, with the expansion teams slotted in at 4 and 5 as the league proposed, and at the same spots in round two.</div>`;
+  else if (d.year === 2027) html += `<div class="callout"><b>The 2027 draft.</b> The projected order, with the expansion teams at 4 and 5 as the league proposed. Their round-two picks at the same spots are this game's assumption; the proposal doesn't cover the second round.</div>`;
   html += `<div class="dy-clock${mine ? ' you' : ''}">${on ? `<div><p class="kicker">${mine ? 'You\'re on the clock' : 'On the clock'}</p><h2 class="dy-h2">No. ${x.slot} · ${esc(teamName(x.owner))}</h2>${x.orig !== x.owner ? `<p class="note">From the ${esc(nick(x.orig))}</p>` : ''}</div><div class="dy-go">${mine ? `<button class="btn" type="button" id="d-auto">Auto-pick for me</button>` : `<button class="btn red" type="button" id="d-sim">${d.order.slice(d.made.length).some(o => o.owner === c) ? 'Sim to my pick' : 'Sim the rest'}</button>`}<button class="btn" type="button" id="d-all">Sim to the end${d.order.slice(d.made.length).some(o => o.owner === c) ? ' (auto-pick mine)' : ''}</button></div>` : `<div><p class="kicker">Done</p><h2 class="dy-h2">The ${d.year} draft is in the books</h2><p class="note">Your rookies are on the roster. Free agency is open.</p></div>`}</div>`;
   const yours = d.order.filter(o => o.owner === c);
   if (yours.length) html += `<p class="dy-yours">Your picks: ${yours.map(o => { const m = d.made.find(z => z.slot === o.slot); return `<span class="pill${m ? '' : ' dy-p1'}">No. ${o.slot}${o.orig !== c ? ' (' + esc(nick(o.orig)) + ')' : ''}${m ? ': ' + esc(m.name) : ''}</span>`; }).join(' ')}</p>`;
@@ -303,7 +370,7 @@ function renderMarket() {
   let html = '';
   if (!open) html += `<div class="callout">Free agency opens with the next offseason.</div>`;
   if (sheets.length) html += `<h3 class="dy-h">Offer sheets</h3>` + sheets.map(o => { const p = s.players.find(x => x.id === o.player); return `<div class="callout">${pl(p, 22)} · ${money(o.salary)} a year for ${o.years} years · decide by day ${o.expires}${o.owner === c ? `<div class="dy-go"><button class="btn red" data-match="${esc(o.player)}" type="button">Match</button><button class="btn" data-decline="${esc(o.player)}" type="button">Let him go</button></div>` : ' · waiting on his team'}</div>`; }).join('');
-  html += decisionsHTML(s);
+  html += decisionsHTML(s) + roomHTML(s);
   html += `<h3 class="dy-h">Your free agents</h3>` + (own.length ? `<p class="note">You hold their rights, so you can go over the cap to keep them. Each carries a cap hold until you re-sign him or let him go.</p>` +
     table(['Player', 'Age', 'Rating', 'Hold', 'Asking', ''], own.map(p => `<tr><td>${pl(p, 22)}${p.rfa ? ` <span class="pill" title="${p.qoMade ? `Qualifying offer: ${money(p.qo)}` : 'Restricted'}">RFA${p.qoMade ? ' · QO ' + money(p.qo) : ''}</span>` : ''}</td><td>${p.age}</td><td>${chip(p)}</td><td>${money(p.hold || 0)}</td><td>${money(E.ask(s, p, c, defYrs(p)))}<span class="note dy-optn">${defYrs(p)} yr${defYrs(p) === 1 ? '' : 's'}</span></td><td><button class="btn red" type="button" data-offer="${esc(p.id)}" ${open ? '' : 'disabled'}>Negotiate</button> <button class="btn" type="button" data-renounce="${esc(p.id)}" ${open ? '' : 'disabled'}>Let go</button></td></tr>`)) : '<p class="note">None left to decide on.</p>');
   html += `<h3 class="dy-h">On the market</h3><div class="dy-form"><label>Search <input id="search" type="search" value="${esc(mkFilter)}" placeholder="Player name"></label><label><input type="checkbox" id="fits" ${mkFits ? 'checked' : ''}> Only players I can sign now</label>${E.roster(s, c).length < 14 && open ? `<button class="btn" type="button" id="fill">Fill to 14 at the minimum</button>` : ''}</div><div id="pool"></div>`;
@@ -365,6 +432,29 @@ function bindOffer(p) {
   };
 }
 
+// Extending a player in the last year of his deal: same feel as a free-agent offer
+function extendPane(p) {
+  const s = state, def = Math.max(1, Math.min(4, defYrs(p)));
+  return `<p class="note">He's signed through ${yy(s.year)}. Add years now and he never reaches free agency. No cap room needed.</p><div class="dy-asks">${[1, 2, 3, 4].map(y => `<button type="button" class="dy-ask${y === def ? ' on' : ''}" data-y="${y}"><b>+${y} yr${y > 1 ? 's' : ''}</b><span>asks ${money(E.extAsk(s, p, y))}</span></button>`).join('')}</div>
+    <div class="dy-offer"><label>Your offer, a year ($M) <input id="x-sal" type="number" min="0" step="0.1" value="${Math.ceil(E.extAsk(s, p, def) * 0.9 * 10) / 10}"></label><input id="x-yrs" type="hidden" value="${def}"></div>
+    <div class="dy-read" id="x-read"></div><p class="note" id="x-pv"></p>
+    <div class="dy-go"><button class="btn red" type="button" id="x-go">Offer the extension</button><button class="btn" type="button" id="x-ask">Meet his ask</button></div><div id="x-counter"></div>`;
+}
+function bindExtend(p) {
+  const s = state, c = s.user; if (!$('x-sal')) return;
+  const yrs = () => Number($('x-yrs').value), sal = () => Number($('x-sal').value);
+  const READ = { yes: ['He\'d sign this', 'ok'], close: ['Close: expect a counter', 'mid'], low: ['Too low to start talks', 'no'] };
+  const pv = () => { const v = E.extendPreview(s, c, p, sal(), yrs()), r = READ[v.read] || READ.low; $('x-read').innerHTML = v.ok ? `<span class="dy-meter ${r[1]}">${r[0]}</span>` : ''; $('x-pv').textContent = v.ok ? `${money(v.total)} over ${yrs()} more year${yrs() === 1 ? '' : 's'}, starting ${yy(s.year + 1)}.` : v.why; $('x-go').disabled = !v.ok; };
+  $('cardBody').querySelectorAll('.dy-ask').forEach(b => b.onclick = () => { $('cardBody').querySelectorAll('.dy-ask').forEach(x => x.classList.toggle('on', x === b)); $('x-yrs').value = b.dataset.y; $('x-counter').innerHTML = ''; pv(); });
+  $('x-sal').oninput = () => { $('x-counter').innerHTML = ''; pv(); }; pv();
+  $('x-ask').onclick = () => { $('x-sal').value = Math.ceil(E.extAsk(s, p, yrs()) * 10) / 10; pv(); };
+  const done = r => { $('card').close(); action(r); };
+  $('x-go').onclick = () => { const r = E.extend(s, c, p.id, sal(), yrs());
+    if (r.counter) { $('x-counter').innerHTML = `<div class="callout"><b>${esc(r.why)}</b><div class="dy-go"><button class="btn red" type="button" id="x-take">Take it: ${money(r.counter.salary)} × ${r.counter.years}</button><button class="btn" type="button" id="x-walk">Keep talking</button></div></div>`;
+      $('x-take').onclick = () => done(E.extend(s, c, p.id, r.counter.salary, r.counter.years)); $('x-walk').onclick = () => { $('x-counter').innerHTML = ''; }; return; }
+    done(r); };
+}
+
 /* ---------- player card ---------- */
 function openCard(id, want) {
   const s = state, p = s.players.find(x => x.id === id); if (!p) return;
@@ -377,9 +467,9 @@ function openCard(id, want) {
     meta: [p.pos, `Age ${p.age}`],
     chips: [[E.tier(p), ''], p.rfa ? [p.qoMade ? `Restricted · QO ${money(p.qo)}` : 'Restricted', 'tag'] : null, p.opt ? [optText(p), 'tag'] : null, p.rookie ? [`${p.rookie.year} draft, No. ${p.rookie.slot}`, 'tag'] : null],
     head: [{ v: r, l: 'Rating' }, { v: '$' + Math.round(p.salary) + 'M', l: p.team ? 'This season' : 'Last salary' }, { v: p.team ? yrsLeft(p) : 'FA', l: 'Contract' }, { v: avail(p), l: 'Games' }],
-    tab: want, tabs: [!p.team && !p.twoWay && s.phase === 'offseason' ? { id: 'offer', label: p.rights === s.user ? 'Re-sign' : 'Offer', html: offerPane(p) } : null, { id: 'overview', label: 'Overview', html: over }, { id: 'contract', label: 'Contract', html: con }]
+    tab: want, tabs: [!p.team && !p.twoWay && s.phase === 'offseason' ? { id: 'offer', label: p.rights === s.user ? 'Re-sign' : 'Offer', html: offerPane(p) } : null, p.team === s.user && p.years === 1 && (s.phase === 'offseason' || s.phase === 'deadline') ? { id: 'extend', label: 'Extend', html: extendPane(p) } : null, { id: 'overview', label: 'Overview', html: over }, { id: 'contract', label: 'Contract', html: con }]
   }) : `<h3>${esc(p.name)}</h3>${over}${con}`;
-  $('card').showModal(); bindOffer(p);
+  $('card').showModal(); bindOffer(p); bindExtend(p);
 }
 function bindCommon() {
   $('content').querySelectorAll('[data-card]').forEach(b => b.onclick = () => openCard(b.dataset.card));

@@ -257,12 +257,22 @@ TEAM_NAMES = {"ATL":"Atlanta Hawks","BOS":"Boston Celtics","BRK":"Brooklyn Nets"
  "SAC":"Sacramento Kings","SAS":"San Antonio Spurs","TOR":"Toronto Raptors","UTA":"Utah Jazz","WAS":"Washington Wizards"}
 
 # Two-way players (July 2026 tracker). Anyone already on a standard deal keeps that row.
+# Their ages: most have no 2025-26 NBA stats, so the age comes from the NBA hub's ratings file or Draft Lab's NBA
+# player file (age in 2026-27). Without either it's estimated at 23 in 2025-26, typical for a two-way player.
+AGE2627 = {}
+for path, top in (("../../fantasy-kit/data/nba.json", "players"), ("../../nba/data/ratings.json", "players")):
+    try:
+        for q in json.load(open(path, encoding="utf-8"))[top]:
+            if q.get("age"): AGE2627[key(q["n"])] = int(q["age"])
+    except (OSError, KeyError, ValueError):
+        pass
+TW_AGE26 = 23
 have = {key(c["name"]) for c in contracts}
 for line in open("twoway.txt"):
     t, n = line.strip().split("|")
     if key(n) in have: continue
     st0 = pg.get(key(n))
-    contracts.append(dict(team=t, name=n, age=(st0["age"] + 1) if st0 else None, s26=None, s27=None, s28=None, s29=None, notes="", tw=True))
+    contracts.append(dict(team=t, name=n, age=(st0["age"] + 1) if st0 else AGE2627.get(key(n)), s26=None, s27=None, s28=None, s29=None, notes="", tw=True))
 
 # Listed positions for players with no 2025-26 NBA stats (2026 rookies, injured vets, two-way players)
 POS5 = {k: v for k, v in (x.split(":") for x in """Aday Mara:C|Thomas Sorber:C|Bennett Stirtz:PG|Christoph Tilly:C|Kingston Flemings:PG|Zuby Ejiofor:PF|Henri Veesaar:C|Chris Cenac Jr.:PF|Tucker DeVries:SF|Milos Uzan:PG|Mikel Brown Jr.:PG|Joshua Jefferson:PF|Hannes Steinbach:PF|Christian Anderson Jr.:PG|Caleb Wilson:PF|Noa Essengue:PF|Dailyn Swain:SF|Khalifa Diop:C|Meleek Thomas:SG|Kyrie Irving:PG|Morez Johnson Jr.:PF|Sergio de Larrea:PG|Tarik Biberovic:SF|Trevon Brazile:PF|Ebuka Okorie:PG|Yaxel Lendeborg:PF|Alex Toohey:SF|Bruce Thornton:PG|Tyrese Haliburton:PG|Keba Keita:C|Keaton Wagler:SG|Baba Miller:PF|Cameron Carr:SG|Cameron Boozer:PF|Karim Lopez:SF|Ryan Conwell:SG|Isaiah Evans:SF|Brayden Burries:SG|Nate Ament:SF|Bogoljub Markovic:PF|Labaron Philon Jr.:PG|Koa Peat:PF|Damian Lillard:PG|Darius Acuff Jr.:PG|Alex Karaban:PF|Emanuel Sharp:SG|Jayden Quaintance:C|Tarris Reed Jr.:C|Allen Graves:PF|Jaden Bradley:PG|Nate Bittle:C|Darryn Peterson:SG|Mo Bamba:C|AJ Dybantsa:SF|RayJ Dennis:PG|Keshon Gilbert:PG|Chaney Johnson:SF|Tyler Bilodeau:PF|Michael Ajayi:SF|Kylan Boswell:PG|Tobe Awaka:PF|Jaylin Sellers:SG|Tristan Enaruna:SF|Riley Minix:SF|Ernest Udeh Jr.:C|John Poulakidas:SG|Tyler Smith:PF|Tobi Lawal:PF|Isaac Jones:PF|Ugonna Onyenso:C|LJ Cryer:SG|Malevy Leons:SF|Tristen Newton:PG|Ethan Thompson:SG|Sean Pedulla:PG|Nick Martinelli:SF|Chris Manon:SG|AK Okereke:SF|Peter Suder:SF|Javon Small:PG|Jahmai Mashack:SG|Tre Donaldson:PG|Cormac Ryan:SG|Kam Jones:SG|Rocco Zikarsky:C|Zyon Pullin:SG|Enrique Freeman:PF|Brooks Barnhizer:SG|Josh Dix:SG|Otega Oweh:SG|Colin Castleton:C|Alex Morales:PG|Izaiyah Nelson:PF|Caleb Love:SG|CJ Huntley:C|Koby Brea:SG|Chris Youngblood:SG|Jayson Kent:SF|Isaiah Stevens:PG|Adam Flagler:SG|Jonathan Mogbo:PF|Emanuel Miller:SF|Ja'Kobi Gillespie:PG|Maliq Brown:PF|Chucky Hepburn:PG|Blake Hinson:SF|Tamar Bates:SG|Julian Reese:PF|Jamir Watkins:SF|Fred VanVleet:PG|Dejounte Murray:PG|Jayson Tatum:SF|Thomas Bryant:C|Mario Hezonja:SF|Georges Niang:PF|Trey Lyles:PF|James Wiseman:C|Dillon Jones:SF|Ben Simmons:PF|Lonnie Walker IV:SG|Jalen Smith:C""".split("|"))}
@@ -274,8 +284,9 @@ for c in contracts:
     k = key(c["name"])
     st = pg.get(k)
     age26 = st["age"] if st else (c["age"] - 1 if c["age"] else None)   # 2025-26 season age
-    if age26 is None: age26 = 25
     note = ""
+    if age26 is None and c.get("tw"): age26 = TW_AGE26; note = "Age estimated"
+    if age26 is None: age26 = 25
     r = base_rating(k)
     if k in MANUAL:
         o, d, note = MANUAL[k]; src = "manual"
@@ -285,7 +296,7 @@ for c in contracts:
     elif r:
         o, d, src = r
     elif c.get("tw"):
-        o, d = REPL_O - 0.3, REPL_D; src = "none"; note = "Two-way player with little NBA time"
+        o, d = REPL_O - 0.3, REPL_D; src = "none"; note = "Two-way player with little NBA time" + ("; age estimated" if note else "")
     elif c["s27"] or c["s26"]:
         sal = c["s27"] or c["s26"]
         if (c["age"] or 30) <= 21 or (c["s29"] and (c["age"] or 30) <= 23):
@@ -311,6 +322,13 @@ for c in contracts:
         o = sum(w * x[0] for w, x in parts) / wsum; d = sum(w * x[1] for w, x in parts) / wsum
         src = "aio" if src in ("bpm", "box", "none") else src
         note = note or ""
+    # Two-way players: an all-in-one metric on a few hundred minutes (or G League games) is mostly noise, so the
+    # rating keeps only part of its distance above replacement until he's played real NBA minutes (1,500 for all of it)
+    if c.get("tw"):
+        w = 0.35 + 0.65 * min(1.0, ((st["g"] * st["mpg"]) if st else 0) / 1500)
+        ro, rd = REPL_O - 0.3, REPL_D
+        if o > ro: o = ro + (o - ro) * w
+        if d > rd: d = rd + (d - rd) * w
     o_now, d_now = o, d
     # age to 2027-28: the blend is centered near the end of 2025-26, so about 1.75 seasons of aging
     if src != "rookie":
