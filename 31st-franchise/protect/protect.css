@@ -220,6 +220,7 @@ h1,h2{font-family:var(--cond);font-weight:800;line-height:.9;margin:0;text-trans
 .pl-tile .pl-face{grid-area:face}.pl-tile .pl-who{grid-area:who}.pl-tile .pl-sals{grid-area:sals}.pl-tile .pl-lock{grid-area:lock}
 .pl-sals i{font:700 12px/1.1 var(--cond);font-style:normal;background:var(--stage-2);border-radius:5px;padding:3px 4px;text-align:center}
 .pl-sals i small{display:block;font:600 9px/1.1 var(--body);color:var(--muted);letter-spacing:.04em}
+.pl-sals i small b{color:var(--gold);font-weight:800}
 .pl-sals i.fa{color:var(--muted);background:transparent;border:1px dashed var(--line)}
 .pl-tile.on .pl-sals i:not(.fa){background:color-mix(in srgb,var(--sea) 18%,var(--stage-2))}
 

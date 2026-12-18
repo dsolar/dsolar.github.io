@@ -39,9 +39,14 @@ const TIERS = ["contend", "middle", "rebuild"];
 const YOUTH = { contend: 0.95, middle: 1.1, rebuild: 1.3 };   // what picks are worth to each kind of team (the hub's deal finder)
 const M = v => Math.round(v / 1e5) / 10;          // dollars -> $M, one decimal
 
+// Eligible: anyone with a contract for 2027-28 as written, options and non-guaranteed seasons included (those calls come
+// after the expansion draft, so the hub's projection of them doesn't decide who's in), plus restricted free agents.
+// Pending unrestricted free agents and two-way players are out.
+const raw = (p, j) => (p.c && p.c.sal && p.c.sal[j]) || 0;
+const OPT = (p, j) => (p.c && p.c.opt && p.c.opt[j]) || null;
 function eligible(p) {
   if (p.two) return false;
-  if (H.salary(p, FROM) > 0) return true;
+  if (raw(p, FROM) > 0 || H.salary(p, FROM) > 0) return true;
   return H.lastYear(p) === FROM - 1 && H.faKind(p) === "RFA";     // his rights (a qualifying offer) can be taken
 }
 
@@ -65,18 +70,22 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
   const t = H.teams[c], ctx = H.teamCtx(c), pay = H.payroll(c, FROM);
   const roster = Object.values(H.W.P).filter(p => p.t === c && eligible(p));
   const players = roster.map(p => {
-    const sal = [1, 2, 3, 4].map(j => H.salary(p, j)), ly = H.lastYear(p), rfa = ly === FROM - 1;
+    // salaries as the contract is written (an option counts until it's turned down); value from the hub's projection
+    const sal = [1, 2, 3, 4].map(j => raw(p, j) || H.salary(p, j)), opt = [1, 2, 3, 4].map(j => OPT(p, j));
+    const ly = Math.max(H.lastYear(p), ...[1, 2, 3, 4].filter(j => sal[j - 1] > 0)), rfa = !(sal[0] > 0) && H.lastYear(p) === FROM - 1;
     const v = {}; TIERS.forEach(k => { v[k] = M(AT27 * H.teamPV(p, c, { from: FROM, tier: k })); });
-    // An expansion team builds like a rebuilding team (young players up, veterans down, picks of its own coming) under a
-    // hard cap of about $117M for 14 players, so every dollar past about $10M a season costs it a little more
+    // What an expansion team would give for him: the better of keeping him (it builds like a rebuilding team) and
+    // flipping him (80% of what the team that values him most would pay, since a flip costs something and isn't sure),
+    // less a little for room under its hard cap of about $117M for 14 players past about $10M a season
     // A restricted free agent it takes becomes unrestricted and can't go back to his old team (the 2004 rules): his old
     // team loses his rights, but the expansion team only gets a shot at signing him at market price, so it rarely bothers
-    let w = Math.round((v.rebuild - 0.25 * Math.max(0, M(sal[0]) - 10) * Math.min(3, sal.filter(x => x > 0).length || 1)) * 10) / 10;
+    const flip = rfa ? -99 : 0.8 * Math.max(...H.codes.filter(x => x !== c).map(x => M(AT27 * H.teamPV(p, x, { from: FROM }))));
+    let w = Math.round((Math.max(v.rebuild, flip) - 0.15 * Math.max(0, M(sal[0]) - 10) * Math.min(3, sal.filter(x => x > 0).length || 1)) * 10) / 10;
     if (rfa) w = Math.round(Math.min(w, 0.1 * w) * 10) / 10;
     const line = p.line && p.line.gp ? p.line : null;
     return {
       id: p.id, n: p.n, espn: p.espn || null, age: p.age + FROM, pos: (p.ps && p.ps.length ? p.ps : [p.pos]).join("/"),
-      s: M(sal[0]), sals: sal.map(M), owed: M(sal.reduce((a, x) => a + x, 0)), thru: rfa ? null : CBA.seasonName(ly), rfa: rfa || undefined,
+      s: M(sal[0]), sals: sal.map(M), opt: opt.some(Boolean) ? opt : undefined, owed: M(sal.reduce((a, x) => a + x, 0)), thru: rfa ? null : CBA.seasonName(ly), rfa: rfa || undefined,
       rook: (p.c && p.c.rk && (p.yos ?? 9) <= 3) ? 1 : undefined,
       ppg: line ? +line.pts.toFixed(1) : p.ppg ?? null, rpg: line ? +line.reb.toFixed(1) : p.rpg ?? null, apg: line ? +line.ast.toFixed(1) : p.apg ?? null,
       mpg: line ? +line.min.toFixed(1) : p.mpg ?? null, gp: line ? line.gp : p.gp ?? null, v, w,

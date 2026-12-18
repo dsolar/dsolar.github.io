@@ -192,8 +192,8 @@
       <p class="pl-sub">Salary already committed: contracts, rookie deals and dead money. Free agents they re-sign would add to it.</p>
     </section>`;
   }
-  const salCells = (t, p) => `<span class="pl-sals">${t.seasons.map((x, j) => { const v = p.sals[j]; return `<i class="${v > 0 ? "" : "fa"}"><small>${esc(x.y.slice(2))}</small>${p.rfa && j === 0 ? "RFA" : v > 0 ? m(v) : "FA"}</i>`; }).join("")}</span>`;
-  const contract = p => p.rfa ? "Restricted free agent this summer" : `${m(p.s)} a year · thru ${esc(p.thru)}`;
+  const salCells = (t, p) => `<span class="pl-sals">${t.seasons.map((x, j) => { const v = p.sals[j], o = p.opt && p.opt[j]; return `<i class="${v > 0 ? "" : "fa"}${o ? " opt" : ""}"><small>${esc(x.y.slice(2))}${o ? ` <b>${esc(o)}</b>` : ""}</small>${p.rfa && j === 0 ? "RFA" : v > 0 ? m(v) : "FA"}</i>`; }).join("")}</span>`;
+  const contract = p => p.rfa ? "Restricted free agent this summer" : `${m(p.s)} a year · thru ${esc(p.thru)}${p.opt && p.opt[0] ? ` (${esc(p.opt[0])} for 27-28)` : ""}`;
   const statLine = p => p.ppg != null && p.gp ? `<span><b>${p.ppg}</b> pts</span><span><b>${p.rpg}</b> reb</span><span><b>${p.apg}</b> ast</span><span><b>${p.mpg}</b> min</span><span><b>${p.gp}</b> gp</span>` : `<span>No games this season</span>`;
 
   function decide(t) {
