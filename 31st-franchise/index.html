@@ -86,6 +86,10 @@ a{color:var(--mark)}
 
 /* franchise banners */
 .franchises{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dyn-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--red);border-radius:12px;padding:12px 16px;background:color-mix(in srgb,var(--red) 7%,transparent)}
+.dyn-card[hidden]{display:none}
+.dyn-k{margin:0;font:700 11px/1.2 var(--mono,ui-monospace,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.dyn-t{margin:2px 0 0;font-weight:700}
 .banner{background:var(--t1);color:#fff;border-radius:12px;position:relative;overflow:hidden;isolation:isolate;transition:opacity .2s}
 .banner::before{content:"";position:absolute;inset:auto 0 0 0;height:12px;background:var(--t2);z-index:-1}
 .banner-in{padding:22px 22px 34px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -464,11 +468,12 @@ dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52p
 <div class="app">
   <header class="top">
     <div class="wordmark">The <b>31st</b> Franchise</div>
-    <div class="meta">2027 expansion draft · 2027-28 contracts · data as of Oct 13, 2026</div>
+    <div class="meta">2027 expansion draft · 2027-28 contracts · updated Dec. 18, 2026</div>
   </header>
 
   <!-- INTRO -->
   <main id="scr-intro" class="stack">
+    <div id="dynCard" class="dyn-card" hidden></div>
     <section class="expansion-hero" aria-labelledby="expansion-title">
       <div class="expansion-copy"><p class="eyebrow">SEATTLE / EXPANSION DRAFT / 2027 SCENARIO</p><h1 id="expansion-title">Seattle gets<br>another shot.</h1><p>The league protects its stars. You build with what’s left.</p><div class="draft-ticket"><span><b>14</b> picks to build with</span><span><b>30</b> rosters to scout</span><span><b>1</b> franchise to run after</span></div><a class="hero-jump" href="#draft-setup">Take the GM seat ↓</a></div>
       <svg class="expansion-art" viewBox="0 0 440 340" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor"><path d="M28 90h384v222H28zM220 90v222" stroke-width="2"/><circle cx="220" cy="201" r="40" stroke-width="2"/><path d="M28 139h69v124H28m384-124h-69v124h69M28 107c140 0 140 188 0 188m384-188c-140 0-140 188 0 188" stroke-width="2"/><path d="M28 161h23v80H28m384-80h-23v80h23" stroke-width="2"/><path d="M18 72h404M18 325h404" opacity=".5"/><path d="M322 71l10-38h16l10 38m-18-58v57m-22-40h44l-12-7h-20z" stroke-width="2"/></g><text x="220" y="237" text-anchor="middle" fill="#ffc200" font-size="132" font-weight="900" font-family="Impact,Arial Narrow,sans-serif">31</text><text x="30" y="55" fill="currentColor" font-size="13" letter-spacing="5" font-family="monospace">SEATTLE / WA</text><path d="M28 312h384" stroke="#ffc200" stroke-width="7"/></svg>
@@ -1709,6 +1714,16 @@ function historyHTML(yous){
 $("historyIntro").innerHTML=historyHTML([]);
 
 /* ---------- intro ---------- */
+// A Dynasty save on this device: offer to pick it up right here
+function dynastyCard(){
+  const el=$("dynCard"); if(!el) return;
+  let v=null; try{ v=JSON.parse(localStorage.getItem("dsolar-dynasty-v1")||"null"); }catch(e){}
+  if(!v||!v.teams||!v.user||!v.teams[v.user]){ el.hidden=true; return; }
+  const h=Array.isArray(v.history)?v.history[v.history.length-1]:null, r=h&&h.records&&h.records[v.user];
+  const yy=y=>`${y}-${String(y+1).slice(-2)}`, where=v.phase==="results"?`${yy(v.year)} season done`:v.phase==="deadline"?`${yy(v.year)} trade deadline`:`${v.year} offseason`;
+  el.innerHTML=`<div><p class="dyn-k">Your Dynasty</p><p class="dyn-t">${esc(v.teams[v.user].name||v.user)} · ${esc(where)}${r?` · last season ${Number(r.w)|0}-${Number(r.l)|0}`:""}</p></div><a class="btn-go" href="../franchise-mode/">Continue →</a>`;
+  el.hidden=false;
+}
 function syncIntro(){
   document.querySelectorAll('input[name=mode]').forEach(r=>r.checked=r.value===S.mode);
   $("humanPick").hidden=S.mode!=="ai"&&S.mode!=="online";
@@ -3100,7 +3115,7 @@ function offHost(){
 function boot(data){
   if(data&&data.S){S=Object.assign(S,data.S);}
   if(!RT()) offHost();
-  bindFilters(); syncFilterInputs(); syncIntro(); paintLogos();
+  bindFilters(); syncFilterInputs(); syncIntro(); paintLogos(); dynastyCard();
   if(S.screen==="draft"&&S.D){show("draft");renderDraft();maybeAI();}
   else if(S.screen==="results"&&S.D&&draftDone(S.D)){show("results");S.seed=S.seed||1;simulate();renderScoreboard(false);renderTeamResults(false);}
   else show("intro");
