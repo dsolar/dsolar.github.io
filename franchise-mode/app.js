@@ -13,7 +13,7 @@ const COLORS = { SEA: '#00653A', LV: '#1A1A1A' };
 let msgT = 0;
 function message(s) { $('message').textContent = s || ''; clearTimeout(msgT); if (s) msgT = setTimeout(() => { $('message').textContent = ''; }, 6000); }
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { message('Browser storage is unavailable. Download your save before leaving.'); } }
-function install(s) { E.validate(s, PLAYERS); state = s; tab = 'desk'; persist(); render(); window.scrollTo({ top: 0 }); }
+function install(s) { E.validate(s, PLAYERS); state = E.migrate(s, PLAYERS); tab = 'desk'; persist(); render(); window.scrollTo({ top: 0 }); }
 function confirmedReplace() { return !state || confirm('Replace this browser’s current Dynasty save? Download it first if you want to keep it.'); }
 function loadExpansion() {
   try {
@@ -378,7 +378,7 @@ function renderContracts() {
     `<tr class="tot"><td>Committed</td>${cells(i => players.reduce((n, p) => n + (E.contractSchedule(p)[i] || 0), 0) + deadAt(i))}</tr>`,
     `<tr><td class="note">Cap</td>${cells(i => E.limits(s.year + i).cap)}</tr>`,
     `<tr><td class="note">Tax line</td>${cells(i => E.limits(s.year + i).tax)}</tr>`,
-    `<tr><td class="note">Second apron</td>${cells(i => E.limits(s.year + i).second)}</tr>`]), 'dy-books') +
+    `<tr><td class="note">Second apron</td>${cells(i => E.limits(s.year + i).second)}</tr>`]), 'dy-books') + tpeHTML(s, c) +
     `<h3 class="dy-h">Owner's plan and settings</h3><div class="dy-form"><label>Spending <select id="spend"><option value="tax">Stay under the tax</option><option value="apron">Stay under the second apron</option><option value="all-in">Spend past the apron (contenders only)</option></select></label><label>Injuries <select id="injuries"><option value="normal">Normal: players miss stretches</option><option value="off">Off: everyone healthy</option></select></label><label>Other GMs <select id="difficulty"><option value="easy">Easy: they take fair-ish trades, players sign for less</option><option value="normal">Normal</option><option value="hard">Hard: they want clear wins, players hold out for more</option></select></label><label>Player development <select id="growth"><option value="steady">Steady: players change slowly</option><option value="normal">Normal</option><option value="wild">Boom or bust: big jumps and drops</option></select></label></div>` +
     `<h3 class="dy-h">Draft picks you own</h3>${picksList(s, c)}<p class="note">PO is a player option, TO a team option: the season he or you can walk away from. Future caps grow 5% a year, a projection. Contracts and options come from the NBA hub's contract feed.</p>`;
   bindCommon();
@@ -388,6 +388,12 @@ function renderContracts() {
   s.settings = s.settings || {};
   $('difficulty').value = s.settings.difficulty || 'normal'; $('difficulty').onchange = e => { s.settings.difficulty = e.target.value; if (s.cpu) s.cpu = null; action({ why: 'Other GMs updated.' }); };
   $('growth').value = s.settings.growth || 'normal'; $('growth').onchange = e => { s.settings.growth = e.target.value; action({ why: 'Player development applies from next offseason.' }); };
+}
+// trade exceptions: what each can absorb in a trade, and when it runs out
+const tpeWhen = x => x.phase === 'offseason' ? `before the ${yy(x.year + 1).slice(0, 4)} offseason` : `before the ${yy(x.year + 1)} deadline`;
+function tpeHTML(s, c) {
+  const t = E.tpesOf(s, c);
+  return `<h3 class="dy-h">Trade exceptions</h3>` + (t.length ? `<ul class="dy-tpe">${t.map(x => `<li><b>${money(x.amt)}</b> from trading ${esc(x.from)} <span class="note">· use it ${esc(tpeWhen(x))}</span></li>`).join('')}</ul><p class="note">A trade exception takes in a player's salary without sending matching salary back (up to its amount plus $0.25M). It can't be combined with another exception, and using it to take back more than you send hard-caps you at the first apron.</p>` : `<p class="note">None. When you're over the cap and send out more salary than you take back, you get one for the difference.</p>`);
 }
 function picksList(s, c) {
   const a = E.ownedPicks(s, c);
@@ -476,7 +482,7 @@ function renderTrades() {
   const s = state, c = s.user;
   const partners = Object.entries(s.teams).filter(([k]) => k !== c).sort((a, b) => a[1].name.localeCompare(b[1].name));
   $('content').innerHTML = finderHTML(s) + `<h3 class="dy-h">Build your own</h3><p class="note">Players and picks. Both sides must pass salary matching and the apron rules; their GM weighs talent, age, contract, payroll and what the picks project to be worth (rebuilding teams like picks more). Trades are open after the draft and again at the midseason deadline.</p>` +
-    `<label class="dy-form">Trade with <select id="partner">${partners.map(([k, t]) => `<option value="${k}">${esc(t.name)}</option>`).join('')}</select></label>` +
+    (E.tpesOf(s, c).length ? `<p class="note">Your trade exceptions: ${E.tpesOf(s, c).map(x => `${money(x.amt)} (${esc(x.from)})`).join(', ')}. They're used automatically when a deal needs one.</p>` : '') + `<label class="dy-form">Trade with <select id="partner">${partners.map(([k, t]) => `<option value="${k}">${esc(t.name)}</option>`).join('')}</select></label>` +
     `<div class="dy-two"><div class="panel dy-pad"><h3 class="dy-h">You send</h3><div id="out" class="dy-choices"></div></div><div class="panel dy-pad"><h3 class="dy-h">You get</h3><div id="in" class="dy-choices"></div></div></div>` +
     `<div class="callout" id="trade-impact" hidden></div><div class="dy-go"><button class="btn red" id="evaluate" type="button" ${s.phase !== 'offseason' && s.phase !== 'deadline' ? 'disabled' : ''}>Ask their GM</button><button class="btn" id="execute" type="button" disabled>Make the trade</button></div><p id="trade-verdict" role="status"></p>`;
   const choices = t => E.roster(s, t).sort((a, b) => E.impact(b) - E.impact(a)).map(p => `<label class="dy-pick"><input type="checkbox" value="${esc(p.id)}">${face(p, 24)}<span class="nm">${esc(p.name)}</span>${chip(p)}<span class="note">${money(p.salary)} · ${yrsLeft(p)}</span></label>`).join('') +
@@ -488,14 +494,17 @@ function renderTrades() {
   $('evaluate').onclick = () => {
     const pt = $('partner').value, r = E.evaluateTrade(s, c, pt, ids('out'), ids('in'));
     $('trade-verdict').textContent = r.why; $('execute').disabled = !r.ok;
-    if (r.legal) { $('trade-impact').hidden = false; $('trade-impact').innerHTML = `Your payroll ${money(E.payroll(s, c))} → <b>${money(r.aa.after)}</b>. ${esc(nick(pt))}: ${money(E.payroll(s, pt))} → <b>${money(r.bb.after)}</b>.${r.aa.hard ? ` This hard-caps you at ${money(r.aa.hard)}.` : ''}`; }
+    const side = (who, x, pay) => x && x.rule ? `<li><b>${esc(who)}</b>: send ${money(x.os)}, take back ${money(x.ins)}${x.allowed < 1e6 ? ` (most allowed ${money(x.allowed)})` : ''}. <span class="note">${esc(x.rule)}.</span>${pay != null ? ` Payroll ${money(pay)} → <b>${money(x.after)}</b>.` : ''}${x.os - x.ins > .5 && x.after > E.limits(s.year).cap ? ` <span class="note">Creates a ${money(Math.min(x.os - x.ins, x.big || x.os - x.ins))} trade exception.</span>` : ''}</li>` : '';
+    if (r.legal || (r.aa && r.aa.rule)) { $('trade-impact').hidden = false; $('trade-impact').innerHTML = `<p class="kicker">Salary math</p><ul class="dy-sal">${side('You', r.aa, E.payroll(s, c))}${side(nick(pt), r.bb, E.payroll(s, pt))}</ul>${r.aa && r.aa.hard ? `<p class="note">This hard-caps you at ${money(r.aa.hard)}.</p>` : ''}`; }
   };
   $('execute').onclick = () => action(E.trade(s, c, $('partner').value, ids('out'), ids('in')));
   bindFinder(s);
 }
 
 /* ---------- free agency ---------- */
-let mkShow = 25, mkFits = true;
+let mkShow = 25, mkFits = true, mkKind = '';
+// how many other teams could sign him at about his value, in words
+const interest = (s, p) => { const n = E.suitors(s, p); return n === 0 ? '<span class="dy-heat h0">No market yet</span>' : n <= 3 ? `<span class="dy-heat h1">${n} team${n === 1 ? '' : 's'} could sign him</span>` : n <= 9 ? `<span class="dy-heat h2">${n} teams interested</span>` : '<span class="dy-heat h3">Strong market</span>'; };
 function renderMarket() {
   const s = state, c = s.user, open = s.phase === 'offseason';
   if (open && !E.draftOn(s) && s.faSeen !== s.year) { s.faSeen = s.year; persist(); renderNext(); }
@@ -507,18 +516,32 @@ function renderMarket() {
   html += decisionsHTML(s) + roomHTML(s);
   html += `<h3 class="dy-h">Your free agents</h3>` + (own.length ? `<p class="note">You hold their rights, so you can go over the cap to keep them. Each carries a cap hold until you re-sign him or let him go.</p>` +
     table(['Player', 'Age', 'Rating', 'Hold', 'Asking', ''], own.map(p => `<tr><td>${pl(p, 22)}${p.rfa ? ` <span class="pill" title="${p.qoMade ? `Qualifying offer: ${money(p.qo)}` : 'Restricted'}">RFA${p.qoMade ? ' · QO ' + money(p.qo) : ''}</span>` : ''}</td><td>${p.age}</td><td>${chip(p)}</td><td>${money(p.hold || 0)}</td><td>${money(E.ask(s, p, c, defYrs(p)))}<span class="note dy-optn">${defYrs(p)} yr${defYrs(p) === 1 ? '' : 's'}</span></td><td><button class="btn red" type="button" data-offer="${esc(p.id)}" ${open ? '' : 'disabled'}>Negotiate</button> <button class="btn" type="button" data-renounce="${esc(p.id)}" ${open ? '' : 'disabled'}>Let go</button></td></tr>`)) : '<p class="note">None left to decide on.</p>');
-  html += `<h3 class="dy-h">On the market</h3><div class="dy-form"><label>Search <input id="search" type="search" value="${esc(mkFilter)}" placeholder="Player name"></label><label><input type="checkbox" id="fits" ${mkFits ? 'checked' : ''}> Only players I can sign now</label>${E.roster(s, c).length < 14 && open ? `<button class="btn" type="button" id="fill">Fill to 14 at the minimum</button>` : ''}</div><div id="pool"></div>`;
+  // the market at a glance: the best one out there, the best value you can afford, and what you have to spend
+  if (open && !E.draftOn(s)) {
+    const st = E.marketStage(s), fas = s.players.filter(p => !p.team && p.rights !== c && !p.twoWay), best = fas.slice().sort((x, y) => E.impact(y) - E.impact(x))[0];
+    const fit = signable(s).filter(p => p.rights !== c && E.display(p) >= 70), val = fit.sort((x, y) => (E.display(y) - 60) / Math.max(2, E.ask(s, y, c, defYrs(y))) - (E.display(x) - 60) / Math.max(2, E.ask(s, x, c, defYrs(x))))[0];
+    const room = Math.max(0, E.limits(s.year).cap - E.capUsed(s, c)), spots = Math.max(0, 15 - E.roster(s, c).length), rfaN = fas.filter(p => p.rfa).length;
+    const card = (k, p, big, sub) => p ? `<button type="button" class="dy-spot" data-card="${esc(p.id)}"><span class="kicker">${k}</span><span class="dy-spot-m">${face(p, 40)}<span><b>${esc(p.name)}</b><small>${esc(p.pos)} · age ${p.age} · ${E.display(p)}${p.rfa ? ' · restricted' : ''}</small></span></span><span class="dy-spot-big">${big}</span>${sub ? `<small>${sub}</small>` : ''}</button>` : '';
+    html += `<div class="dy-market-head"><p class="kicker">Free agency · ${esc(st.label)}${st.drop ? ` · prices down ${st.drop}%` : ''}${st.next ? ` · next: ${esc(st.next.label)}` : ''}</p><div class="dy-spots">` +
+      card('Best available', best, money(E.ask(s, best, c, defYrs(best))), interest(s, best)) + card('Best value you can sign', val, money(val ? E.ask(s, val, c, defYrs(val)) : 0), val ? interest(s, val) : '') +
+      `<div class="dy-spot"><span class="kicker">Your room</span><span class="dy-spot-big">${money(room)}</span><small>${spots} open spot${spots === 1 ? '' : 's'} · ${E.roster(s, c).length} under contract${room < 3 ? ' · over the cap: your mid-level exception and minimum deals still work' : ''}</small></div></div>` +
+      `<details class="dy-howrfa"><summary>How restricted free agency works${rfaN ? ` (${rfaN} on the market)` : ''}</summary><ol><li>When a rookie-scale deal (or a two-way) ends, his team can give him a <b>qualifying offer</b>: one year at 125% of his last salary. That makes him a <b>restricted</b> free agent.</li><li>Any other team can sign him to an <b>offer sheet</b> (two years or more). His team then has two market days to <b>match</b> it and keep him on those terms, or let him go.</li><li>If nobody signs him by the season, he can take the qualifying offer and play one year, then he's unrestricted.</li><li>Your own restricted free agents: decide on their qualifying offers on the Desk; when someone signs one to an offer sheet, you'll be asked to match. Without a qualifying offer he's unrestricted.</li></ol></details></div>`;
+  }
+  html += `<h3 class="dy-h">On the market</h3><div class="dy-form"><label>Search <input id="search" type="search" value="${esc(mkFilter)}" placeholder="Player name"></label><label><input type="checkbox" id="fits" ${mkFits ? 'checked' : ''}> Only players I can sign now</label>${E.roster(s, c).length < 14 && open ? `<button class="btn" type="button" id="fill">Fill to 14 at the minimum</button>` : ''}</div>` +
+    `<div class="chips dy-mkchips" role="group" aria-label="Filter">${[['', 'Everyone'], ['ufa', 'Unrestricted'], ['rfa', 'Restricted'], ['PG', 'PG'], ['SG', 'SG'], ['SF', 'SF'], ['PF', 'PF'], ['C', 'C']].map(([v, l]) => `<button type="button" data-mk="${v}" aria-pressed="${mkKind === v}">${l}</button>`).join('')}</div><div id="pool"></div>`;
   $('content').innerHTML = html;
   const pool = () => {
     const q = $('search').value.toLowerCase(); mkFilter = $('search').value;
     const ok = mkFits ? new Set(signable(s).map(p => p.id)) : null;
-    const all = s.players.filter(p => !p.team && p.rights !== c && !p.twoWay && p.name.toLowerCase().includes(q) && (!ok || ok.has(p.id))).sort((a, b) => E.impact(b) - E.impact(a)), list = all.slice(0, mkShow);
+    const kindOk = p => !mkKind || (mkKind === 'rfa' ? p.rfa : mkKind === 'ufa' ? !p.rfa : p.pos === mkKind);
+    const all = s.players.filter(p => !p.team && p.rights !== c && !p.twoWay && p.name.toLowerCase().includes(q) && (!ok || ok.has(p.id)) && kindOk(p)).sort((a, b) => E.impact(b) - E.impact(a)), list = all.slice(0, mkShow);
     if (!all.length) { $('pool').innerHTML = `<p class="note">${mkFits ? 'Nobody you can afford at his asking price right now. Fill open spots at the minimum, clear cap room, or advance the market a day and watch prices drop.' : 'No one matches.'}</p>`; return; }
-    $('pool').innerHTML = table(['Player', 'Age', 'Rating', 'Asking', ''], list.map(p => `<tr><td>${pl(p, 22)}${p.rfa ? ' <span class="pill">RFA</span>' : ''}</td><td>${p.age}</td><td>${chip(p)}</td><td>${money(E.ask(s, p, c, defYrs(p)))}</td><td><button class="btn" type="button" data-offer="${esc(p.id)}" ${open ? '' : 'disabled'}>Negotiate</button></td></tr>`)) +
+    $('pool').innerHTML = `<ul class="dy-fa">${list.map(p => { const y = quickYears(s, p), a = E.ask(s, p, c, y); return `<li>${face(p, 40)}<div class="dy-fa-who"><button type="button" class="dy-fa-n" data-card="${esc(p.id)}">${esc(p.name)}</button><span class="note">${esc(p.pos)} · age ${p.age}${p.rfa ? ` · <span class="pill up" title="Restricted: the ${esc(nick(p.rights))} can match any offer sheet">RFA · ${esc(nick(p.rights))} can match</span>` : ''}</span><span class="dy-int">${interest(s, p)}</span></div>${chip(p)}<div class="dy-fa-ask"><b>${money(a)}</b><small>× ${y} yr${y === 1 ? '' : 's'}</small></div><button class="btn${ok && ok.has(p.id) ? ' red' : ''}" type="button" data-offer="${esc(p.id)}" ${open ? '' : 'disabled'}>${p.rfa ? 'Offer sheet' : 'Negotiate'}</button></li>`; }).join('')}</ul>` +
       (all.length > list.length ? `<p><button class="btn" type="button" id="more">Show more (${all.length - list.length} left)</button></p>` : '') +
       `<p class="note">Asking prices fall through free agency, 2% a market day. Players often take less than they ask, most of all your own free agents; offer what you like and they'll sign or counter. A restricted free agent's team gets two days to match.</p>`;
     if ($('more')) $('more').onclick = () => { mkShow += 25; pool(); };
   };
+  $('content').querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { mkKind = b.dataset.mk; mkShow = 25; $('content').querySelectorAll('[data-mk]').forEach(x => x.setAttribute('aria-pressed', x === b)); pool(); });
   pool(); $('search').oninput = () => { mkShow = 25; pool(); }; $('fits').onchange = e => { mkFits = e.target.checked; mkShow = 25; pool(); };
   if ($('fill')) $('fill').onclick = () => action(E.autofill(s, c));
   bindDecisions();
@@ -541,7 +564,7 @@ function offerPane(p) {
     <div class="dy-read" id="o-read"></div><p class="note" id="o-pv"></p>
     <div class="dy-go"><button class="btn red" type="button" id="o-go">${p.rights === c ? 'Offer to re-sign him' : 'Make the offer'}</button><button class="btn" type="button" id="o-ask">Meet his ask</button></div>
     <div id="o-counter"></div>
-    <p class="note">${p.rights === c ? 'Your own free agents give a discount to stay. ' : ''}Older players take less a year for more years; young players want shorter deals.${p.rfa && p.rights !== c ? ` He's a restricted free agent: the ${esc(nick(p.rights))} get two days to match.` : ''}</p>`;
+    <p class="note">${p.rights === c ? 'Your own free agents give a discount to stay. ' : ''}Most players take less a year for more years: they want the guaranteed money. Veterans 31 and up give the most for length; a young player on the rise wants a shorter deal, or more to sign long.${p.rfa && p.rights !== c ? ` He's a restricted free agent: the ${esc(nick(p.rights))} get two days to match.` : ''}</p>`;
 }
 function bindOffer(p) {
   const s = state, c = s.user; if (!$('o-sal')) return;
@@ -635,7 +658,7 @@ $('save').onclick = () => { const url = URL.createObjectURL(new Blob([JSON.strin
 async function importSave(e) { try { const f = e.target.files[0]; if (!f) return; if (f.size > 5000000) throw Error('Save is too large.'); const s = E.validate(JSON.parse(await f.text()), PLAYERS); if (confirmedReplace()) install(s); } catch (err) { message('Could not import: ' + err.message); } e.target.value = ''; }
 $('import').onchange = $('import-game').onchange = importSave;
 try {
-  const saved = localStorage.getItem(KEY); if (saved) state = E.validate(JSON.parse(saved), PLAYERS);
+  const saved = localStorage.getItem(KEY); if (saved) state = E.migrate(E.validate(JSON.parse(saved), PLAYERS), PLAYERS);
   const has = !!localStorage.getItem(HAND); $('handoff').hidden = !has;
   // Coming straight from The 31st Franchise with nothing saved here yet: pick the team up right away
   // Coming straight from The 31st Franchise with a team newer than this save: pick it up (asking first if a save would be replaced)

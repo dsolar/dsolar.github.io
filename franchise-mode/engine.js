@@ -34,7 +34,25 @@ function outlook(s,c){const r=roster(s,c),avg=sum(r.map(p=>p.age))/Math.max(1,r.
 function budget(s,c){const l=limits(s.year),t=s.teams[c],goal=outlook(s,c);return t.spend==='tax' ? l.tax-.1 : t.spend==='all-in'&&goal==='Contender'?l.second+l.cap*.06:l.second-.1;}
 function financial(s,c){const l=limits(s.year),p=payroll(s,c);return p>l.second?'Second apron':p>l.first?'First apron':p>l.tax?'Taxpayer':p>l.cap?'Over cap':'Cap space';}
 function log(s,msg){s.log.unshift({year:s.year,day:s.day,text:msg});s.log=s.log.slice(0,150);}
-function normalize(p,team){const r36=p.ppg!=null&&p.mpg>=10&&(p.gp||0)>=10&&Number.isFinite(p.o)?{pts:Math.round(p.ppg*360/p.mpg)/10,reb:Math.round((p.rpg||0)*360/p.mpg)/10,ast:Math.round((p.apg||0)*360/p.mpg)/10,o:p.o,d:p.d,m:p.mpg,g:p.gp}:undefined;return withContract(p,{r36,id:p.key||p.id||p.t+'|'+p.n,name:p.n||p.name,team,origin:p.t,age:p.age||25,pos:p.bpos||p.pos||'SF',ovr:Number.isFinite(p.o)&&Number.isFinite(p.d)?Model.ovr(p):p.ovr||65,potential:p.pot!=null?clamp(Math.round(70+3.6*p.pot),35,99):p.potr||p.ovr||65,o:p.o,d:p.d,h:clamp(p.h??.85,.4,.96),yos:p.yos??Math.max(0,(p.age||25)-20),salary:+p.s||2.6,years:Math.max(1,p.yrs||1),schedule:[p.s28,p.s29].filter(v=>v!=null),market:Math.max(2.6,p.mv||p.s||2.6),rights:null,tenure:0,rfaEligible:p.st==='rfa',twoWay:p.st==='tw',newUntil:0});}
+// What teams actually pay: the impact-based value (the 31st Franchise's), discounted for a player who plays little (down
+// to 55% under 15 minutes) and blended a quarter of the way toward what his scoring and minutes earn on the market
+// (1.1 x points + .25 x minutes - 4, in $M). A high-impact backup is worth less than a starter with the same rating.
+function roleMarket(mv,ppg,mpg,gp){if(!mpg||(gp||0)<10)return mv;const mf=clamp(mpg/28,.55,1),role=Math.max(0,1.1*(ppg||0)+.25*mpg-4);return .75*mv*mf+.25*role;}
+// Saves started before the market used minutes and scoring get it once, from the same player data
+function migrate(s,data){
+ if((s.marketV||1)>=3||!Array.isArray(data))return s;
+ if((s.marketV||1)<2){const raw=new Map(data.map(r=>[r.key||r.id||r.t+'|'+r.n,r]));
+ for(const p of s.players){const r=raw.get(p.id);if(!r||!r.mv||p.rookie)continue;const f=roleMarket(r.mv,r.ppg,r.mpg,r.gp)/r.mv;if(f<1)p.market=Math.max(minimum(s,p),rnd(p.market*f));}
+ }
+ // v3: a 2027 save still in its first offseason gets the pool's restricted free agents on the market (see seed)
+ if(s.year===2027&&s.phase==='offseason'){
+  const yrs0=new Set(data.filter(r=>r.st==='rfa'&&!r.yrs).map(r=>r.key||r.id||r.t+'|'+r.n));let n=0;
+  for(const p of s.players)if(p.team&&s.teams[p.team]&&!s.teams[p.team].expansion&&p.rfaEligible&&yrs0.has(p.id)&&p.origin===p.team&&p.years===1){p.rights=p.team;p.team=null;p.rfa=true;p.lastSalary=clamp(rnd(p.market*.45),minimum(s,p),12);p.hold=rnd(p.lastSalary*1.25);p.salary=p.lastSalary;p.years=0;p.schedule=[];p.tenure=4;n++;}
+  if(n){qualifyAll(s);log(s,`${n} restricted free agents reached the market with their teams holding the right to match.`);}
+ }
+ s.marketV=3;return s;
+}
+function normalize(p,team){const r36=p.ppg!=null&&p.mpg>=10&&(p.gp||0)>=10&&Number.isFinite(p.o)?{pts:Math.round(p.ppg*360/p.mpg)/10,reb:Math.round((p.rpg||0)*360/p.mpg)/10,ast:Math.round((p.apg||0)*360/p.mpg)/10,o:p.o,d:p.d,m:p.mpg,g:p.gp}:undefined;return withContract(p,{r36,id:p.key||p.id||p.t+'|'+p.n,name:p.n||p.name,team,origin:p.t,age:p.age||25,pos:p.bpos||p.pos||'SF',ovr:Number.isFinite(p.o)&&Number.isFinite(p.d)?Model.ovr(p):p.ovr||65,potential:p.pot!=null?clamp(Math.round(70+3.6*p.pot),35,99):p.potr||p.ovr||65,o:p.o,d:p.d,h:clamp(p.h??.85,.4,.96),yos:p.yos??Math.max(0,(p.age||25)-20),salary:+p.s||2.6,years:Math.max(1,p.yrs||1),schedule:[p.s28,p.s29].filter(v=>v!=null),market:Math.max(2.6,roleMarket(p.mv||p.s||2.6,p.ppg,p.mpg,p.gp)),rights:null,tenure:0,rfaEligible:p.st==='rfa',twoWay:p.st==='tw',newUntil:0});}
 // The NBA hub's contract feed (via draftdata.js) has deals past 2029-30 and every player and team option. It's used when
 // its 2027-28 salary is the one the 31st Franchise has (a deal signed in that game's free agency is left alone).
 function withContract(raw,p){
@@ -49,7 +67,7 @@ function withContract(raw,p){
 function seed(data,names,expansion){
  const teams={};Object.keys(names).forEach(c=>{teams[c]={name:names[c],spend:'apron',dead:0,assets:[],taxHistory:[]};});
  const players=data.map(p=>normalize(p,p.st==='ufa'?null:p.t));
- const s={modelVersion:2,injuries:'normal',version:1,year:2027,day:0,phase:'offseason',user:Object.keys(names)[0],teams,players,offers:[],log:[],history:[],seed:4137};
+ const s={marketV:3,modelVersion:2,injuries:'normal',version:1,year:2027,day:0,phase:'offseason',user:Object.keys(names)[0],teams,players,offers:[],log:[],history:[],seed:4137};
  Object.keys(teams).forEach(c=>{const state=outlook(s,c);teams[c].spend=state==='Rebuilding'?'tax':state==='Contender'&&strength(s,c)>12?'all-in':'apron';});
  players.forEach(p=>{if(p.twoWay){p.team=null;p.rfaEligible=false;} if(p.team){p.tenure=2;} });
  initPicks(s);
@@ -68,6 +86,11 @@ function seed(data,names,expansion){
    // Straight from the expansion draft: the 2027 offseason starts here, with the NBA draft and then free agency.
    // Last season's teams hold their free agents' rights and cap holds.
    for(const p of players)if(!p.team&&!p.twoWay&&p.origin&&teams[p.origin]&&!ids.has(p.id)){p.rights=p.origin;p.hold=rnd(p.salary*1.5);p.lastSalary=p.salary;p.tenure=3;}
+   // The pool's restricted free agents (unsigned, no years left) were held on their teams; here they reach the market:
+   // their team keeps their rights, and a qualifying offer (decided now, by the computer GMs' rule) lets it match
+   const yrs0=new Set(data.filter(r=>r.st==='rfa'&&!r.yrs).map(r=>r.key||r.id||r.t+'|'+r.n));
+   for(const p of players)if(p.team&&!teams[p.team].expansion&&p.rfaEligible&&yrs0.has(p.id)){p.rights=p.team;p.team=null;p.rfa=true;p.lastSalary=clamp(rnd(p.market*.45),minimum(s,p),12);p.hold=rnd(p.lastSalary*1.25);p.salary=p.lastSalary;p.years=0;p.schedule=[];p.tenure=4;}
+   qualifyAll(s);
    decideOptions(s);aiResign(s);aiRookieExt(s);makeDraft(s,2027);
    const ex=s.draft?s.draft.order.filter(x=>teams[x.owner]&&teams[x.owner].expansion):[],at=c=>ex.filter(x=>x.owner===c).map(x=>'No. '+x.slot).join(' and ');
    log(s,`The expansion draft is done. Next: the 2027 NBA draft${ex.length?', where '+[...new Set(ex.map(x=>x.owner))].map(c=>`${teams[c].name.split(' ').slice(0,-1).join(' ')} picks ${at(c)}`).join(' and '):''}, then free agency against all 30 NBA teams.`);
@@ -102,6 +125,7 @@ function aiResign(s){
   const mine=s.players.filter(p=>!p.team&&p.rights===c&&!p.twoWay).sort((a,b)=>b.ovr-a.ovr);
   for(const p of mine){
    if(roster(s,c).length>=15)break;
+   if(p.rfa&&p.qoMade&&display(p)<80)continue;
    const salary=ask(s,p,c),years=p.age<28?3:p.age<32?2:1,keep=p.ovr>=70||roster(s,c).length<10;
    if(!keep||payroll(s,c)+salary>budget(s,c))continue;
    p.team=c;p.salary=salary;p.years=years;p.schedule=offerSchedule(s,p,salary,years).slice(1);p.rights=null;p.hold=0;p.rfa=false;p.rfaEligible=false;p.newUntil=s.day+90;
@@ -388,11 +412,32 @@ function rollover(s){
 const FA_STAGES=[[0,'Opening day'],[3,'Day 3'],[7,'Week 1'],[14,'Week 2'],[21,'Week 3'],[30,'Training camp']];
 function marketStage(s){let i=0;FA_STAGES.forEach(([d],k)=>{if(s.day>=d)i=k;});return {i,day:s.day,label:FA_STAGES[i][1],next:FA_STAGES[i+1]?{day:FA_STAGES[i+1][0],label:FA_STAGES[i+1][1]}:null,drop:Math.round((1-priceDrop(s))*100)};}
 const priceDrop=s=>Math.max(.55,1-.02*s.day);
-function yearsFactor(p,years){if(!years)return 1;const i=Math.min(4,years-1);return p.age>=30?[1.08,1,.95,.92,.9][i]:p.age<=25?[.95,1,1.03,1.06,1.08][i]:1;}
+// Players value guaranteed money: most take less a year for more years. Veterans 31 and up most of all; a young
+// player on the rise (24 or under, ceiling 4+ above his rating) wants a shorter deal or more money to sign long.
+function yearsFactor(p,years){if(!years)return 1;const i=Math.min(4,years-1),riser=p.age<=24&&ceilOf(p)-display(p)>=4;return riser?[1,1,1,1.02,1.04][i]:p.age>=31?[1.1,1.02,.96,.92,.9][i]:[1.1,1.04,1,.96,.93][i];}
 // Good players want to win: a rebuilding team pays 3% more per rating point above 78 (an 84 asks 18% more, a 90 36%),
 // and a contender gets a small discount. Your own free agents (you hold their rights) care half as much.
-function lure(s,p,c){const o=outlook(s,c),r=Math.max(0,display(p)-78),own=p.rights===c?.5:1;return o==='Rebuilding'?1+r*.03*own:o==='Contender'?1-r*.008:1;}
-function ask(s,p,c,years){const veteran=p.age>=30&&outlook(s,c)!=='Contender'?1.04:1;return rnd(clamp(p.market*veteran*lure(s,p,c)*yearsFactor(p,years)*priceDrop(s),minimum(s,p),maximum(s,p)));}
+function lure(s,p,c){const o=outlook(s,c),r=Math.max(0,display(p)-78),own=p.rights===c?.5:1;return o==='Rebuilding'?1+r*.02*own:o==='Contender'?1-r*.008:1;}
+// Demand: the other teams that could sign him at about his value (cap room or an exception, inside their owner's budget,
+// a roster spot) and that want him (he'd beat their eighth-best player, or they have fewer than 10). Fewer suitors, a
+// lower price: none 65% of his value, one 80%, two 90%, three 96%, four or more full price. Counted once a market day.
+const DEMAND=new WeakMap();
+function suitors(s,p){
+ if(p.team||p.twoWay)return 0;
+ const key=`${s.year}:${s.phase}:${s.day}`;let m=DEMAND.get(s);if(!m||m.key!==key){m={key,v:new Map()};DEMAND.set(s,m);}
+ if(m.v.has(p.id))return m.v.get(p.id);
+ const want=p.market*.85,r=display(p);let n=0;
+ for(const c of Object.keys(s.teams)){
+  if(c===s.user)continue;const ros=roster(s,c);if(ros.length+s.offers.filter(o=>o.bidder===c).length>=15)continue;
+  if(p.rfa&&p.rights&&p.rights!==c&&!p.qoMade)continue;
+  const eighth=ros.map(display).sort((a,b)=>b-a)[7]??0;if(r<eighth+1&&ros.length>=10&&p.rights!==c)continue;
+  if(payroll(s,c)+reserved(s,c)+want>budget(s,c))continue;
+  if(p.rights===c||signingRoute(s,c,p,want,2).ok)n++;
+ }
+ m.v.set(p.id,n);return n;
+}
+const demand=(s,p)=>s.phase==='offseason'&&!p.team?[.65,.8,.9,.96][suitors(s,p)]??1:1;
+function ask(s,p,c,years){const veteran=p.age>=30&&outlook(s,c)!=='Contender'?1.04:1;return rnd(clamp(p.market*veteran*lure(s,p,c)*yearsFactor(p,years)*priceDrop(s)*demand(s,p),minimum(s,p),maximum(s,p)));}
 // What he'd really take: below his ask, more so to stay with his own team, a little more for older players, and a
 // little different for every player and team (fixed for the season, so asking twice doesn't change it)
 function hash01(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return ((h>>>0)%10000)/10000;}
@@ -436,18 +481,37 @@ function renounce(s,c,id){const p=s.players.find(x=>x.id===id);if(!p||p.team||p.
 function release(s,c,id){const p=s.players.find(x=>x.id===id);if(!p||p.team!==c||s.phase!=='offseason')return {ok:false,why:'Player cannot be waived now.'};const t=s.teams[c];
  // a second-round pick's deal isn't guaranteed until the season starts: cutting him that summer costs nothing
  if(p.ngUntil===s.year){p.team=null;p.rights=null;p.rfa=false;p.hold=0;p.newUntil=0;if(c===s.user)log(s,`You released ${p.name}, this summer's second-round pick. His deal wasn't guaranteed yet.`);return {ok:true,why:`${p.name} released. His deal wasn't guaranteed, so it costs nothing.`};}if(t.expansion&&s.year===2027&&p.expDraft){p.team=null;p.rights=null;p.rfa=false;p.hold=0;p.newUntil=0;log(s,`${t.name} waived ${p.name}. Under the expansion rule his salary comes off the cap before the first season.`);return {ok:true,why:`${p.name} waived. He's off your cap.`};}t.deadContracts=t.deadContracts||[];t.deadContracts.push({name:p.name,salary:p.salary,years:p.years,schedule:contractSchedule(p).slice(1)});t.dead=(t.dead||0)+p.salary;p.team=null;p.rights=null;p.rfa=false;p.hold=0;p.newUntil=0;if(c===s.user)log(s,`You waived ${p.name}. His guaranteed salary stays on your books.`);return {ok:true,why:`${p.name} waived. His $${sum(t.deadContracts.at(-1).schedule.concat(p.salary)).toFixed(1)}M stays on your books.`};}
+// Trade exceptions a team holds now (each lasts about a year: through the same trade window a year later)
+function tpesOf(s,c){const t=s.teams[c];t.tpes=(t.tpes||[]).filter(x=>x.amt>.05&&(x.year===s.year||x.year===s.year-1&&x.phase==='deadline'&&s.phase!=='deadline'));return t.tpes;}
+// A player acquired in a trade can be traded again alone right away, but can't be packaged with other players until
+// the next trade window (the CBA's two months)
+const justAcquired=(s,p)=>p.acq&&p.acq.year===s.year&&p.acq.phase===s.phase;
 function tradeSide(s,c,out,inc){
  const l=limits(s.year),before=payroll(s,c),os=sum(out.map(p=>p.salary)),ins=sum(inc.map(p=>p.salary)),after=before-os+ins;
  if(roster(s,c).length-out.length+inc.length+s.offers.filter(o=>o.bidder===c).length>15)return {error:'Trade would exceed 15 roster spots.'};
  if(s.phase==='offseason'&&out.some(p=>p.newUntil>s.day))return {error:'A recently signed player is not trade eligible in this offseason.'};
+ const fresh=out.length>1&&out.find(p=>justAcquired(s,p));
+ if(fresh)return {error:`${fresh.name} was just acquired in a trade. He can be traded alone, but can't be packaged with other players until the next trade window.`};
  if(after+reserved(s,c)>hardCap(s,c)+.001)return {error:'Trade violates the team’s existing hard cap.'};
  if(after>l.second&&out.length>1&&ins>Math.max(0,...out.map(p=>p.salary))+.001)return {error:'Second-apron team cannot aggregate salaries to acquire this package.'};
- let hard=null;
- if(after>l.first){if(ins>os+.001)return {error:'Above the first apron, incoming salary cannot exceed outgoing salary.'};}
- else if(capUsed(s,c)-os+ins<=l.cap+.25){}
- else {const allowed=os<=l.cap*(9.096/164.961)?2*os+.25:os<=l.cap*(35.17/164.961)?os+l.match:1.25*os+.25;if(ins>allowed+.001)return {error:'Incoming salary exceeds matching allowance.'};if(ins>os+.25)hard=l.first;}
+ let hard=null,rule,allowed=Infinity,tpe=null;
+ const room=l.cap+.25-(capUsed(s,c)-os);
+ if(after>l.first){allowed=os;rule='Above the first apron after the trade: no more salary back than out';if(ins>os+.001)return {error:`Above the first apron, incoming salary ($${ins.toFixed(1)}M) can't exceed outgoing ($${os.toFixed(1)}M).`,os,ins,allowed,rule,after};}
+ else if(ins<=room){rule='Under the cap: absorbed into cap room';allowed=room;}
+ else {
+  const t1=l.cap*(9.096/164.961),t2=l.cap*(35.17/164.961);
+  allowed=os<=t1?2*os+.25:os<=t2?os+l.match:1.25*os+.25;
+  rule=os<=.05?'Nothing going out: up to $0.25M back':os<=t1?`Sending out $${t1.toFixed(1)}M or less: up to 200% back, plus $0.25M`:os<=t2?`Sending out $${t1.toFixed(1)}M to $${t2.toFixed(1)}M: up to $${l.match.toFixed(1)}M more back`:`Sending out more than $${t2.toFixed(1)}M: up to 125% back, plus $0.25M`;
+  if(ins>allowed+.001){
+   // a trade exception can take in the rest (it can't be combined with another exception)
+   const ex=tpesOf(s,c).map((x,i)=>({x,i})).filter(({x})=>x.amt+.25>=ins-allowed).sort((a,b)=>a.x.amt-b.x.amt)[0];
+   if(!ex)return {error:`Incoming salary ($${ins.toFixed(1)}M) is more than the $${allowed.toFixed(1)}M they can take back for $${os.toFixed(1)}M out.`,os,ins,allowed,rule,after};
+   tpe={i:ex.i,use:Math.min(ex.x.amt,rnd(ins-allowed))};rule+=`, plus $${tpe.use.toFixed(1)}M of the ${ex.x.from} trade exception`;
+  }
+  if(ins>os+.25)hard=l.first;
+ }
  if(out.length>1&&ins>Math.max(0,...out.map(p=>p.salary))+.25)hard=Math.min(hard||Infinity,l.second);
- return {after,hard};
+ return {after,hard,os,ins,allowed,rule,tpe,big:Math.max(0,...out.map(p=>p.salary))};
 }
 function tradeValue(s,c,p){const rebuild=outlook(s,c)==='Rebuilding',r=roster(s,c),need=r.filter(x=>x.pos===p.pos).length<2?3:0;return (p.ovr-62)*(rebuild?1:1.6)+(rebuild?Math.max(0,28-p.age)*2:0)+Math.max(0,p.potential-p.ovr)*.6+(p.market-p.salary)*Math.min(p.years,3)*.35+need;}
 // What a pick is worth to a team: the slot it projects to (from how strong its original team is now, pulled toward the
@@ -473,8 +537,10 @@ function evaluateTrade(s,a,b,outIds,inIds){
  if(new Set(outIds).size!==outIds.length||new Set(inIds).size!==inIds.length||!outIds.length&&!inIds.length&&!outP.length&&!inP.length)return {ok:false,why:'Select a valid package.'};
  const out=outIds.map(id=>s.players.find(p=>p.id===id)),inc=inIds.map(id=>s.players.find(p=>p.id===id));
  if(out.some(p=>!p||p.team!==a)||inc.some(p=>!p||p.team!==b))return {ok:false,why:'Roster changed; select again.'};
+ const back=out.find(p=>justAcquired(s,p)&&p.acq.from===b)||inc.find(p=>justAcquired(s,p)&&p.acq.from===a);
+ if(back)return {ok:false,why:`The ${s.teams[back.acq.from].name} just traded ${back.name} away. They can't take him back until the next trade window.`};
  if(!stepienOk(s,a,outP,inP)||!stepienOk(s,b,inP,outP))return {ok:false,why:`Stepien rule: the ${s.teams[!stepienOk(s,a,outP,inP)?a:b].name} can't go without a first-round pick in back-to-back future drafts.`};
- const aa=tradeSide(s,a,out,inc),bb=tradeSide(s,b,inc,out);if(aa.error||bb.error)return {ok:false,why:`${s.teams[aa.error?a:b].name}: ${aa.error||bb.error}`};
+ const aa=tradeSide(s,a,out,inc),bb=tradeSide(s,b,inc,out);if(aa.error||bb.error)return {ok:false,why:`${s.teams[aa.error?a:b].name}: ${aa.error||bb.error}`,aa,bb};
  const savings=(payroll(s,b)+tax(s,b))-(bb.after+tax(s,b,bb.after));
  const pressure=payroll(s,b)>budget(s,b)?1.1:.2;
  const delta=sum(out.map(p=>tradeValue(s,b,p)))-sum(inc.map(p=>tradeValue(s,b,p)))+sum(outP.map(k=>pickValue(s,b,k)))-sum(inP.map(k=>pickValue(s,b,k)))+savings*pressure;
@@ -488,13 +554,21 @@ function evaluateTrade(s,a,b,outIds,inIds){
  const selling=outlook(s,b)==='Rebuilding'&&inc.every(p=>p.age>=28);
  const drain=inc.some(p=>display(p)>=80)&&gives>gets*(selling?2.2:1.15)+.3;
  const cheapDump=outlook(s,b)==='Contender'&&inc.some(p=>p.ovr>=82&&p.market>=p.salary*.8)&&!out.some(p=>p.ovr>=78||p.age<=24&&p.potential>=85);
- return {ok:!rejects&&!starLoss&&!drain&&!cheapDump&&delta>=diff(s).trade,legal:true,why:drain?'They won\'t give up that much talent for what you\'re offering. Add a real player or more picks.':cheapDump?'A contender will not dump a productive core player for cap relief alone.':rejects?'Ownership rejects the added payroll.':starLoss?'Their franchise player requires a credible star return.':delta<diff(s).trade?'The return does not justify the talent, age and contract value they give up.':`Accepted: roster fit and value justify the deal; estimated payroll + tax change $${(-savings).toFixed(1)}M.`,aa,bb,out,inc,outP,inP};
+ return {ok:!rejects&&!starLoss&&!drain&&!cheapDump&&delta>=diff(s).trade,legal:true,why:drain?'They won\'t give up that much talent for what you\'re offering. Add a real player or more picks.':cheapDump?'A contender will not dump a productive core player for cap relief alone.':rejects?'Ownership rejects the added payroll.':starLoss?'Their franchise player requires a credible star return.':delta<diff(s).trade?'The return does not justify the talent, age and contract value they give up.':`Accepted: roster fit and value justify the deal. Their payroll and tax ${savings>=0?'drop':'rise'} $${Math.abs(savings).toFixed(1)}M.`,aa,bb,out,inc,outP,inP};
 }
 const pickName=(s,k)=>{const [y,r,o]=k.split('-');return `${y} ${r==='1'?'1st':'2nd'} (${s.teams[o]?s.teams[o].name.split(' ').pop():o})`;};
 function trade(s,a,b,outIds,inIds){const e=evaluateTrade(s,a,b,outIds,inIds);if(!e.ok)return e;e.out.forEach(p=>p.team=b);e.inc.forEach(p=>p.team=a);s.picks=s.picks||{};e.outP.forEach(k=>s.picks[k]=b);e.inP.forEach(k=>s.picks[k]=a);if(e.aa.hard)s.teams[a].hardCap=Math.min(s.teams[a].hardCap||Infinity,e.aa.hard);if(e.bb.hard)s.teams[b].hardCap=Math.min(s.teams[b].hardCap||Infinity,e.bb.hard);log(s,`${s.teams[a].name} sent ${e.out.map(p=>p.name).concat(e.outP.map(k=>pickName(s,k))).join(', ')||'cap room'} to ${s.teams[b].name} for ${e.inc.map(p=>p.name).concat(e.inP.map(k=>pickName(s,k))).join(', ')||'cap relief'}.`);const u=s.user;let fan='';if(a===u||b===u){const out=a===u?e.out:e.inc,inn=a===u?e.inc:e.out,loved=out.filter(p=>display(p)>=82||yearsWith(s,{...p,team:u})>=2&&display(p)>=76);
   let d=Math.max(-10,-sum(loved.map(p=>p.wantsOut?2:4)))+(inn.some(p=>display(p)>=85)?3:0);
   if(d){fanShift(s,d,d<0?`the fans loved ${loved.map(p=>p.name).join(' and ')}`:`a star is coming to town`);fan=d<0?` The fans aren't happy to see ${loved.map(p=>p.name).join(' and ')} go.`:' The fans are fired up.';}}
- e.out.concat(e.inc).forEach(p=>{p.joined={team:p.team,year:s.year};clearMood(p);});
+ e.out.forEach(p=>{p.acq={year:s.year,phase:s.phase,from:a};});e.inc.forEach(p=>{p.acq={year:s.year,phase:s.phase,from:b};});e.out.concat(e.inc).forEach(p=>{p.joined={team:p.team,year:s.year};clearMood(p);});
+ // trade exceptions: one used takes what it absorbed; a team over the cap that sends out more salary than it takes
+ // back gets one (up to its biggest outgoing salary)
+ for(const [c,side,out,inc] of [[a,e.aa,e.out,e.inc],[b,e.bb,e.inc,e.out]]){
+  if(side.tpe){const t=tpesOf(s,c)[side.tpe.i];if(t){t.amt=rnd(t.amt-side.tpe.use);}}
+  const os=sum(out.map(p=>p.salary)),ins=sum(inc.map(p=>p.salary));
+  if(out.length&&os-ins>.5&&payroll(s,c)>limits(s.year).cap){const big=out.slice().sort((x,y)=>y.salary-x.salary)[0],amt=rnd(Math.min(os-ins,big.salary));tpesOf(s,c).push({amt,from:big.name,year:s.year,phase:s.phase});if(c===s.user)fan+=` You get a $${amt.toFixed(1)}M trade exception for ${big.name}.`;}
+ }
+ tpesOf(s,a);tpesOf(s,b);
  return {ok:true,why:(e.why||'')+fan};}
 function advance(s){
  if(s.phase!=='offseason')return {ok:false,why:'Open the next offseason first.'};const w=waiting(s);if(w)return {ok:false,why:w};if(draftOn(s))return {ok:false,why:'Finish the draft first. Free agency opens after it.'};if(s.offers.some(o=>o.owner===s.user&&o.expires<=s.day))return {ok:false,why:'Decide on the pending offer sheet first.'};s.day++;
@@ -941,5 +1015,5 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  if(s.draft&&s.draft.td&&(!obj(s.draft.td)||!Number.isInteger(s.draft.td.slot)||!Array.isArray(s.draft.td.offers)||s.draft.td.offers.some(o=>!obj(o)||!s.teams[o.team]||!Number.isInteger(o.slot)||!Array.isArray(o.picks)||o.picks.some(k=>typeof k!=='string'||!/^\d{4}-[12]-[A-Z]{2,4}$/.test(k))||!num(o.value)||!num(o.mine)||o.target!=null&&typeof o.target!=='string')))throw Error('Invalid draft offers.');
  if(s.modelVersion!==2&&data){for(const p of s.players){const raw=data.find(x=>(x.key||x.t+'|'+x.n)===p.id);if(raw){const delta=(p.ovr-(raw.ovr||p.ovr))/3.6;p.o=raw.o+delta*.6;p.d=raw.d+delta*.4;p.h=raw.h??.85;p.ovr=Model.ovr(p);}}s.modelVersion=2;}
  if(!s.injuries)s.injuries='normal';if(!['normal','off'].includes(s.injuries))throw Error('Invalid injury setting.');return s;}
-const api={seasonLines,awardOdds,est36,roseRule,rookieMax,assistant,talk,promise,moodCheck,rivalOf,fansOf,fanLabel,traitOf,moodLabel,yearsWith,qualifyEvery,packagesFor,makePackage,tradeFinder,projWins,fillNeeds,cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
+const api={suitors,tpesOf,justAcquired,migrate,roleMarket,seasonLines,awardOdds,est36,roseRule,rookieMax,assistant,talk,promise,moodCheck,rivalOf,fansOf,fanLabel,traitOf,moodLabel,yearsWith,qualifyEvery,packagesFor,makePackage,tradeFinder,projWins,fillNeeds,cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
 })(typeof window!=='undefined'?window:globalThis);
