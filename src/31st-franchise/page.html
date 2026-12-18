@@ -900,6 +900,7 @@ $("modeCards").addEventListener("change",e=>{S.mode=e.target.value;syncIntro();}
 $("humanSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.human=b.dataset.v;syncIntro();});
 $("ruleSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.shield=b.dataset.v==="shield";syncIntro();});
 $("listSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mine=b.dataset.v==="mine";syncIntro();});
+if(new URLSearchParams(location.search).get("lists")==="mine") S.mine=true;
 function myLists(){ try{ const v=JSON.parse(localStorage.getItem("dsolar-protect-v2")||"null"); const n=v&&v.res?Object.keys(v.res).length:0; return n?{n}:null; }catch(e){ return null; } }
 // a draft in progress in the draft room (31st-franchise/draft/)
 function roomDraft(){ try{ const v=JSON.parse(localStorage.getItem("dsolar-exp-beta")||"null"); return v&&v.D&&v.D.kind==="fk-draft"?v:null; }catch(e){ return null; } }

@@ -218,7 +218,37 @@
   const contract = p => p.rfa ? "Restricted free agent this summer" : `${m(p.s)} a year · thru ${esc(p.thru)}${p.opt && p.opt[0] ? ` (${esc(p.opt[0])} for 27-28)` : ""}`;
   const statLine = p => p.ppg != null && p.gp ? `<span><b>${p.ppg}</b> pts</span><span><b>${p.rpg}</b> reb</span><span><b>${p.apg}</b> ast</span><span><b>${p.mpg}</b> min</span><span><b>${p.gp}</b> gp</span>` : `<span>No games this season</span>`;
 
+  // Two ways to see a team: the draft-night cards, or a plain list (a table you check off, the numbers in one line).
+  // The choice sticks between visits.
+  const LAYOUT_KEY = "dsolar-protect-layout";
+  let layout = (() => { try { return localStorage.getItem(LAYOUT_KEY) === "list" ? "list" : "cards"; } catch (e) { return "cards"; } })();
+  const layoutSwitch = () => `<div class="pl-layout" role="group" aria-label="Layout"><button class="${layout === "cards" ? "on" : ""}" data-layout="cards" aria-pressed="${layout === "cards"}">Cards</button><button class="${layout === "list" ? "on" : ""}" data-layout="list" aria-pressed="${layout === "list"}">List</button></div>`;
+  function decidePlain(t) {
+    const k = maxProt(t), n = cur.prot.size, x = t.seasons[0], [sk, label] = statusOf(x.pay, x);
+    const list = t.players.slice().sort((a, b) => (b.ppg || 0) - (a.ppg || 0) || b.s - a.s);
+    const num = v => v == null ? "–" : v;
+    app.innerHTML = `${board()}<div class="pl-plain">
+      <div class="pl-ptop"><div class="pl-pname">${logo(t, 36)}<div><h2>${esc(t.name)}</h2><p>${t.w}-${t.l} · ${t.po}% playoff odds · ${m(x.pay)} payroll, ${esc(label.toLowerCase())}</p></div></div>${layoutSwitch()}</div>
+      <div class="pl-pctl">
+        <label class="pl-plane">Lane <select data-goalsel>${GOALS.map(([g, l]) => `<option value="${g}"${cur.goal === g ? " selected" : ""}>${l}${g === t.tier ? " (model's read)" : ""}</option>`).join("")}</select></label>
+        <span class="pl-pcount"><b>${cur.shield ? "Shield" : `${n} of ${k}`}</b> ${cur.shield ? "covers the whole roster" : "protected"}</span>
+        ${t.shield ? `<button class="pl-pshield${cur.shield ? " on" : ""}" data-shield aria-pressed="${cur.shield}">${cur.shield ? "Shield on" : "Use the shield"}<small>${t.shield.picks.map(q => esc(q.label)).join(", ")}</small></button>` : `<span class="pl-pnoshield">No shield: not three qualifying seconds</span>`}
+        <span class="pl-pbtns"><button class="pl-btn ghost" data-act="clear" ${n || cur.shield ? "" : "disabled"}>Clear</button><button class="pl-btn go" data-act="lock">${cur.shield ? "Pay the shield" : "File the list"}</button></span>
+      </div>
+      <div class="pl-ptable-w"><table class="pl-ptable${cur.shield ? " shielded" : ""}"><thead><tr><th class="c"><span class="ph">Protect</span></th><th>Player</th><th class="ph">Pos</th><th class="r">Age</th><th class="r">PTS</th><th class="r ph">REB</th><th class="r ph">AST</th><th class="r ph">MIN</th><th class="r ph">GP</th><th>Contract</th></tr></thead><tbody>
+        ${list.map(p => { const on = cur.shield || cur.prot.has(p.id), full = !on && n >= k;
+          return `<tr class="${on ? "on" : ""}"><td class="c"><button class="pl-chk" data-p="${esc(p.id)}" ${cur.shield || full ? "disabled" : ""} aria-pressed="${on}" aria-label="Protect ${esc(p.n)}">${on ? "✓" : ""}</button></td>
+            <td class="pl-pn">${esc(p.n)}${p.rfa ? ` <em class="tag rfa">RFA</em>` : ""}${p.rook ? ` <em class="tag rk">Rookie</em>` : ""}<small class="pl-pp">${esc(p.pos)}</small></td><td class="ph">${esc(p.pos)}</td><td class="r">${p.age}</td>
+            <td class="r">${num(p.gp ? p.ppg : null)}</td><td class="r ph">${num(p.gp ? p.rpg : null)}</td><td class="r ph">${num(p.gp ? p.apg : null)}</td><td class="r ph">${num(p.gp ? p.mpg : null)}</td><td class="r ph">${p.gp || 0}</td>
+            <td class="pl-pc">${dealLine(p)}<small>${p.rfa ? "" : m(p.s) + " in " + esc(x.y)}</small></td></tr>`; }).join("")}
+      </tbody></table></div>
+      ${t.off.length ? `<details class="pl-pmore"><summary>Not in the draft (${t.off.length})</summary><ul>${t.off.map(p => `<li><b>${esc(p.n)}</b> ${esc(p.why)}${p.hold != null ? ` · ${m(p.hold)} cap hold` : ""}</li>`).join("")}</ul></details>` : ""}
+      <details class="pl-pmore"><summary>Books, cap outlook and draft picks</summary><div class="pl-pinfo">${books(t)}${outlook(t)}${picks(t)}</div></details>
+    </div>`;
+  }
+
   function decide(t) {
+    if (layout === "list") return decidePlain(t);
     const k = maxProt(t), n = cur.prot.size;
     // scoring order, the way a box score reads (who's scoring isn't always who's worth the most)
     const list = t.players.slice().sort((a, b) => (b.ppg || 0) - (a.ppg || 0) || b.s - a.s);
@@ -229,7 +259,7 @@
       ${shieldBox(t)}
       <div class="pl-bar"><button class="pl-btn ghost" data-act="clear" ${n || cur.shield ? "" : "disabled"}>Clear</button><button class="pl-btn go" data-act="lock">${cur.shield ? "Pay the shield" : "File the list"}</button></div>
       ${books(t)}</aside><div class="pl-main">
-      <div class="pl-tabs"><button class="${cur.view !== "off" ? "on" : ""}" data-view="in">In the draft · ${t.players.length}</button><button class="${cur.view === "off" ? "on" : ""}" data-view="off">Not in the draft · ${t.off.length}</button></div>
+      <div class="pl-tabs">${layoutSwitch()}<button class="${cur.view !== "off" ? "on" : ""}" data-view="in">In the draft · ${t.players.length}</button><button class="${cur.view === "off" ? "on" : ""}" data-view="off">Not in the draft · ${t.off.length}</button></div>
       ${cur.view === "off" ? offList(t) : `<div class="pl-grid${cur.shield ? " shielded" : ""}">
         ${list.map(p => {
           const on = cur.shield || cur.prot.has(p.id), full = !on && n >= k;
@@ -321,7 +351,7 @@
         ${worst.length ? `<p><b>Costliest calls:</b> ${worst.map(x => `${esc(x.t.short)} (${m(x.r.regret)})`).join(", ")}.</p>` : ""}
       </div>
       <div class="pl-table">${rows.map(({ t, r }) => `<button class="pl-tr" data-go="${st.order.indexOf(t.code)}">${logo(t, 26)}<span>${esc(t.short)}</span><small>${GOAL[r.goal]} · ${r.shield ? "Shield" : "Locked " + r.prot.length}</small><b class="${r.regret > 0.5 ? "neg" : "pos"}">${r.regret > 0.05 ? "-" + m(r.regret) : "best"}</b><i class="${gcls(r.grade)}">${r.grade}</i></button>`).join("")}</div>
-      <div class="pl-go"><button class="pl-btn go" data-act="copy" data-share="${esc(share)}">Copy result</button><button class="pl-btn ghost" data-act="new">Play again</button></div>
+      <div class="pl-go"><button class="pl-btn go" data-act="copy" data-share="${esc(share)}">Copy result</button><button class="pl-btn ghost" data-act="new">Play again</button><a class="pl-btn ghost" href="../?lists=mine">Draft Seattle against your lists</a></div>
     </section>`;
   }
 
@@ -354,6 +384,7 @@
     if (b.dataset.go != null) { go(+b.dataset.go); return scrollTo(0, 0); }
     const deciding = cur && cur.prot;
     if (b.dataset.view && deciding) { cur.view = b.dataset.view; return decide(t); }
+    if (b.dataset.layout && deciding) { layout = b.dataset.layout; try { localStorage.setItem(LAYOUT_KEY, layout); } catch (er) { /* */ } return decide(t); }
     if (b.dataset.goal && deciding) { cur.goal = b.dataset.goal; return decide(t); }
     if (b.dataset.p && deciding) { const id = b.dataset.p; cur.prot.has(id) ? cur.prot.delete(id) : cur.prot.add(id); return decide(t); }
     if (b.hasAttribute("data-shield") && deciding) { cur.shield = !cur.shield; return decide(t); }
@@ -367,6 +398,11 @@
       cur = null; save(); reveal(t, true); return scrollTo(0, 0);
     }
     if (a === "copy") { const s = b.dataset.share; (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => { b.textContent = "Copied"; }, () => { b.textContent = s; }); }
+  });
+
+  app.addEventListener("change", e => {
+    const sel = e.target.closest("[data-goalsel]"); if (!sel || !cur || !cur.prot) return;
+    cur.goal = sel.value; decide(BY[st.order[st.i]]);
   });
 
   fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
