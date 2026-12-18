@@ -68,11 +68,13 @@ test("the hub bar shows league logos for the pros (Draft Lab's own), drawings fo
   w.close();
 });
 
-// Dynasty Mode on a phone: its one-column layout has to be able to shrink below its tab row, or the whole page
-// scrolls sideways (a bare 1fr column grows to its widest content)
+// Dynasty Mode on a phone: nothing on its pages may push the page wider than the screen. Its tab row and wide tables
+// scroll inside themselves (the shared hub layout), and its settings and filter rows wrap, with long selects (the
+// owner's spending choices) shrinking to fit (before Dec. 18, 2026, the Books tab scrolled sideways at 375px)
 test("Dynasty Mode's phone layout can't be pushed wider than the screen by its tab row", () => {
-  const phone = /@media\(max-width:740px\)\{(.*)\}\s*@media\(prefers-reduced-motion/s.exec(read("franchise-mode/style.css"))[1];
-  assert.match(phone, /\.workspace\{grid-template-columns:minmax\(0,1fr\)\}/);
-  assert.match(phone, /\.office-nav\{min-width:0\}/);
-  assert.match(read("franchise-mode/style.css"), /#tabs\{[^}]*overflow-x:auto|\.office-nav nav\{[^}]*overflow-x:auto/, "the tab row scrolls inside itself instead");
+  const hub = read("assets/hub.css"), css = read("franchise-mode/style.css");
+  assert.match(hub, /\.tabs\{[^}]*flex-wrap:nowrap;overflow-x:auto/, "the tab row scrolls inside itself");
+  assert.match(read("franchise-mode/index.html"), /assets\/hub\.css/, "Dynasty Mode uses the shared hub layout");
+  assert.match(css, /\.dy-form label\{[^}]*flex-wrap:wrap[^}]*max-width:100%/, "a settings row wraps inside the screen");
+  assert.match(css, /\.dy-form select,[^{]*\{max-width:100%;min-width:0\}/, "a long select shrinks to fit");
 });

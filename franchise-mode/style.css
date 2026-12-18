@@ -34,7 +34,8 @@ table.t td:first-child{white-space:nowrap}
 tr.dy-you td{background:var(--paper-2);font-weight:700}
 .dy-books td:first-child{min-width:150px}
 .dy-form{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:4px 0 12px;font-size:14px}
-.dy-form label{display:flex;gap:8px;align-items:center}
+.dy-form label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%;min-width:0}
+.dy-form select,.dy-form input:not([type=checkbox]){max-width:100%;min-width:0}
 .dy-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .dy-pad{padding:10px 14px}
 .dy-choices{display:flex;flex-direction:column;gap:2px;max-height:420px;overflow:auto}
