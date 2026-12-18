@@ -1,4 +1,4 @@
-/* The 31st Franchise, beta: the expansion draft run in Draft Lab's draft room (fantasy-kit/ui.js room on
+/* The 31st Franchise: the expansion draft run in Draft Lab's draft room (fantasy-kit/ui.js room on
    fantasy-kit/draft.js), with the expansion game's own rules plugged in.
 
    Two drafts run side by side and never disagree:
@@ -233,8 +233,8 @@
   function setup() {
     document.body.classList.remove("fk-room");
     $("#app").innerHTML = `<div class="wrap page xs-setup">
-      <p class="xs-kick">The 31st Franchise · beta</p><h1 class="disp">The expansion draft</h1>
-      <p>The NBA's 30 teams protect their best players. You build an expansion team from what's left: 14 players, one from any team, under a ${money(EXP_CAP)} hard cap, while teams call with salary dumps and pass deals. This beta runs in Draft Lab's draft room.</p>
+      <p class="xs-kick">The 31st Franchise</p><h1 class="disp">The expansion draft</h1>
+      <p>The NBA's 30 teams protect their best players. You build an expansion team from what's left: 14 players, one from any team, under a ${money(EXP_CAP)} hard cap, while teams call with salary dumps and pass deals. </p>
       <form id="xs-form" class="xs-form">
         <fieldset><legend>Format</legend>
           <label><input type="radio" name="mode" value="solo" checked> Seattle only</label>
@@ -250,7 +250,7 @@
           <label><input type="radio" name="clock" value="60"> 60 seconds</label></fieldset>
         <button class="btn go" type="submit">Start the draft</button>
       </form>
-      <p class="ps"><a href="../">Back to the current version</a></p></div>`;
+      <p class="ps"><a href="../">Back to The 31st Franchise</a></p></div>`;
     $("#xs-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
@@ -259,6 +259,14 @@
     });
   }
 
+  // Started from the game's main page: the settings come in the address, and the draft starts right away
+  if (q.get("mode") && ["solo", "ai"].includes(q.get("mode"))) {
+    const mode = q.get("mode"), human = mode === "solo" ? "SEA" : q.get("human") === "LV" ? "LV" : "SEA";
+    create({ mode, human, shield: q.get("shield") !== "0", clock: 0 });
+    history.replaceState(null, "", location.pathname);
+    mount();
+    return;
+  }
   st = q.get("new") ? null : load();
   if (st) { X = buildX(); players = poolFor(X); sync(); mount(); } else setup();
 })();

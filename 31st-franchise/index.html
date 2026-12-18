@@ -1726,16 +1726,29 @@ function syncIntro(){
     $("resumeNote").innerHTML=sv&&sv.code?`<button class="btn" type="button" data-netresume>Rejoin draft ${esc(sv.code)}</button>`:"";
     return;
   }
-  $("resumeNote").textContent=S.D&&!draftDone(S.D)&&S.D.log.length?`Draft in progress: pick ${S.D.turn+1} of ${S.D.order.length}.`:"";
+  if(ROOM_MODES.includes(S.mode)&&!S.classic){
+    const v=roomDraft(), n=v?v.D.board.filter(Boolean).length:0, same=v&&v.D.phase!=="done"&&n>0&&v.mode===S.mode&&v.human===(S.mode==="solo"?"SEA":S.human)&&!!v.shield===S.shield;
+    $("resumeNote").innerHTML=(same?`Draft in progress: pick ${n+1} of ${v.D.board.length}. `:"")+`<button class="btn" type="button" data-classic>Use the classic draft room</button>`;
+    $("startBtn").textContent=same?"Resume the draft":"Start the draft";
+    return;
+  }
+  $("resumeNote").innerHTML=(S.D&&!draftDone(S.D)&&S.D.log.length?`Draft in progress: pick ${S.D.turn+1} of ${S.D.order.length}. `:"")+(ROOM_MODES.includes(S.mode)?`<button class="btn" type="button" data-classic>Use the new draft room</button>`:"");
   $("startBtn").textContent=S.D&&!draftDone(S.D)&&S.D.log.length?"Resume the draft":"Start the draft";
 }
 $("joinBtn").addEventListener("click",()=>{ $("netNote").textContent="Joining"; netJoin($("joinCode").value); });
 $("joinCode").addEventListener("keydown",e=>{ if(e.key==="Enter") $("joinBtn").click(); });
-$("resumeNote").addEventListener("click",async e=>{ if(!e.target.closest("[data-netresume]")) return; $("netNote").textContent="Rejoining"; const ok=await netResume(netLoadLocal()); if(!ok){ $("netNote").textContent="That draft is gone or you aren't in it."; netSaveLocal(); syncIntro(); } else $("netNote").textContent=""; });
+$("resumeNote").addEventListener("click",async e=>{ if(e.target.closest("[data-classic]")){ S.classic=!S.classic; syncIntro(); return; } if(!e.target.closest("[data-netresume]")) return; $("netNote").textContent="Rejoining"; const ok=await netResume(netLoadLocal()); if(!ok){ $("netNote").textContent="That draft is gone or you aren't in it."; netSaveLocal(); syncIntro(); } else $("netNote").textContent=""; });
 $("modeCards").addEventListener("change",e=>{S.mode=e.target.value;syncIntro();});
 $("humanSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.human=b.dataset.v;syncIntro();});
 $("ruleSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.shield=b.dataset.v==="shield";syncIntro();});
+// a draft in progress in the draft room (31st-franchise/draft/)
+function roomDraft(){ try{ const v=JSON.parse(localStorage.getItem("dsolar-exp-beta")||"null"); return v&&v.D&&v.D.kind==="fk-draft"?v:null; }catch(e){ return null; } }
+const ROOM_MODES=["solo","ai"];
 $("startBtn").addEventListener("click",()=>{
+  if(ROOM_MODES.includes(S.mode)&&!S.classic){
+    const v=roomDraft(), same=v&&v.D.phase!=="done"&&v.mode===S.mode&&v.human===(S.mode==="solo"?"SEA":S.human)&&!!v.shield===S.shield;
+    location.href=same?"draft/":`draft/?mode=${S.mode}&human=${S.mode==="solo"?"SEA":S.human}&shield=${S.shield?1:0}`; return;
+  }
   if(S.mode==="online"){ $("netNote").textContent="Setting up"; netHost(S.human).then(()=>{ if(NET.on) $("netNote").textContent=""; }); return; }
   const resume=S.D&&!draftDone(S.D)&&S.D.log.length&&S.D.mode===S.mode&&!!(S.D.rules&&S.D.rules.shield)===S.shield&&(S.mode!=="ai"||S.D.teams[S.human].human);
   if(!resume){ S.D=newDraft(S.mode,S.human,Math.random,{shield:S.shield}); S.view=humanCodes()[0]||"SEA"; S.sel=null; }
@@ -2462,7 +2475,7 @@ function openReport(){
 }
 $("scr-report").addEventListener("click",e=>{ const b=e.target.closest("[data-card]"); if(b) openPCard(b.dataset.card); });
 $("rpGo").addEventListener("click",()=>$("dynastyNow").click());
-$("rpBack").addEventListener("click",()=>{ show("draft"); renderDraft(); window.scrollTo({top:0}); });
+$("rpBack").addEventListener("click",()=>{ if(S.fromRoom){ location.href="draft/"; return; } show("draft"); renderDraft(); window.scrollTo({top:0}); });
 $("dynastyBtn").addEventListener("click",()=>{
   if(!D()||!R)return;
   const user=NET.on?NET.my:(isHuman(S.resView)?S.resView:humanCodes()[0]);
@@ -3082,7 +3095,7 @@ function boot(data){
   else if(S.screen==="results"&&S.D&&draftDone(S.D)){show("results");S.seed=S.seed||1;simulate();renderScoreboard(false);renderTeamResults(false);}
   else show("intro");
   // back from the draft room (31st-franchise/draft/): its finished draft opens on the report
-  if(new URLSearchParams(location.search).get("report")){ try{ const r=JSON.parse(localStorage.getItem("dsolar-exp-report")||"null"); if(r&&r.X&&draftDone(r.X)){ S.D=r.X; S.mode=r.mode; S.human=r.human; S.seed=r.seed; openReport(); } }catch(e){} }
+  if(new URLSearchParams(location.search).get("report")){ try{ const r=JSON.parse(localStorage.getItem("dsolar-exp-report")||"null"); if(r&&r.X&&draftDone(r.X)){ S.D=r.X; S.mode=r.mode; S.human=r.human; S.seed=r.seed; S.fromRoom=true; openReport(); } }catch(e){} }
   renderBoard();
   initBoard().then(async()=>{ const sv=netLoadLocal(); if(sv&&sv.code&&!NET.on){ const ok=await netResume(sv); if(!ok) syncIntro(); } });
 }
