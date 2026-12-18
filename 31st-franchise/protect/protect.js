@@ -70,11 +70,16 @@
     const best = shieldCost != null && shieldCost < bl.cost ? "shield" : "protect", bestCost = Math.min(bl.cost, shieldCost ?? Infinity);
     const o = shield ? new Map(t.players.map(p => [p.id, 0])) : odds(t, prot, exp), cost = shield ? shieldCost : costOf(t, goal, o);
     const regret = Math.max(0, Math.round((cost - bestCost) * 10) / 10), [, g, pts] = gradeOf(regret);
+    // the best list's trick, when it has one: players worth real money to you that it leaves exposed anyway, because
+    // the expansion GM won't take them (an old contract, or a restricted free agent)
+    const bo = odds(t, bl.prot, exp), safe = t.players.filter(p => !bl.prot.has(p.id) && p.v[goal] >= 3 && bo.get(p.id) < 0.05).map(p => p.id);
+    const likely = t.players.filter(p => !bl.prot.has(p.id)).sort((a, b) => bo.get(b.id) - bo.get(a.id))[0];
     // draft night: one roll of the odds, for the story (the grade doesn't use it)
     const r = rng(seed); let pick = null, by = 0;
     if (!shield) { let u = r(); for (const p of t.players) { u -= o.get(p.id); if (u < 0) { pick = p.id; break; } } by = exp === 2 && r() < 0.5 ? 1 : 0; }
     return { goal, shield, prot: [...prot], exp, cost, best, bestCost, bestProt: [...bl.prot], protBest: bl.cost, shieldCost, regret, grade: g, pts,
-      odds: Object.fromEntries([...o].map(([k, x]) => [k, Math.round(x * 1000) / 1000])), pick, by };
+      odds: Object.fromEntries([...o].map(([k, x]) => [k, Math.round(x * 1000) / 1000])), pick, by, safe,
+      likely: likely ? { id: likely.id, p: Math.round(bo.get(likely.id) * 1000) / 1000 } : null };
   }
 
   /* ---------- the scoreboard ---------- */
@@ -101,32 +106,33 @@
   /* ---------- screens ---------- */
   function start() {
     const done = st ? Object.keys(st.res).length : 0, exp = st ? st.exp : 2;
-    app.innerHTML = `<section class="pl-hero">
+    app.innerHTML = `<div class="pl-land">
+    <section class="pl-hero">
       <div class="pl-wall" aria-hidden="true">${D.teams.map(t => logo(t, 40)).join("")}</div>
       <div class="pl-hero-in">
-        <p class="pl-kick">The 31st Franchise · draft night, June 2027</p>
-        <h1>Protected<br>List</h1>
-        <p class="pl-lede">The expansion draft is tonight. You're the front office for all 30 NBA teams. Lock up eight players or buy the shield, then see who the new teams come for.</p>
+        <p class="pl-kick">The 31st Franchise · June 2027</p>
+        <h1>Protected List</h1>
+        <p class="pl-lede">Before Seattle drafts, all 30 NBA teams file their protected lists. You file every one of them.</p>
+        <ul class="pl-how">
+          <li><span class="pl-ic lock">${LOCK}</span><span><b>Lock eight.</b> Everyone else is exposed, and the expansion GM goes after who <i>it</i> wants.</span></li>
+          <li><span class="pl-ic gold">${SHIELD}</span><span><b>Or buy the shield.</b> Three real seconds and nobody can be taken.</span></li>
+          <li><span class="pl-ic goal">${TARGET}</span><span><b>Pick a lane.</b> Win now, in between or rebuild changes what everyone's worth.</span></li>
+        </ul>
       </div>
-    </section>
-    <section class="pl-how">
-      <div><span class="pl-ic lock">${LOCK}</span><b>Lock eight</b><p>Everyone else is exposed. The expansion GM goes after the players <i>it</i> wants, not always the ones you'd miss most.</p></div>
-      <div><span class="pl-ic gold">${SHIELD}</span><b>Or buy the shield</b><p>Three real second-round picks and nobody can be taken. Worth it only when what you stand to lose costs more.</p></div>
-      <div><span class="pl-ic goal">${TARGET}</span><b>Pick a lane</b><p>Win now, in between or rebuild. The same player and the same picks are worth different things to each.</p></div>
     </section>
     <section class="pl-mode">
       <p class="pl-kick">Who's drafting</p>
       <div class="pl-modes">
-        <button class="pl-modebtn${exp === 1 ? " on" : ""}" data-exp="1"><span class="sws"><span class="sw sea"></span></span><b>Seattle</b><small>One expansion team, 14 picks. About half the league loses nobody.</small></button>
-        <button class="pl-modebtn${exp === 2 ? " on" : ""}" data-exp="2"><span class="sws"><span class="sw sea"></span><span class="sw lv"></span></span><b>Seattle + Las Vegas</b><small>Two teams, 28 picks. Nearly everyone loses one player.</small></button>
+        <button class="pl-modebtn${exp === 1 ? " on" : ""}" data-exp="1"><span class="sws"><span class="sw sea"></span></span><b>Seattle</b><small>14 picks. About half the league loses nobody.</small></button>
+        <button class="pl-modebtn${exp === 2 ? " on" : ""}" data-exp="2"><span class="sws"><span class="sw sea"></span><span class="sw lv"></span></span><b>Seattle + Las Vegas</b><small>28 picks. Nearly everyone loses one player.</small></button>
       </div>
       <div class="pl-go">
         ${done && done < 30 ? `<button class="pl-btn go big" data-act="resume">Back to team ${done + 1} of 30</button><button class="pl-btn ghost" data-act="new">Start over</button>`
-          : `<button class="pl-btn go big" data-act="new">Start the draft</button>`}
+          : `<button class="pl-btn go big" data-act="new">File the protected lists</button>`}
         ${done === 30 ? `<button class="pl-btn ghost" data-act="report">Your report card</button>` : ""}
       </div>
-      <p class="pl-fine">The 2004 rules: up to eight protected, at least one exposed, one player lost at most. Anyone under contract for 2027-28 counts, and so do restricted free agents: if one is taken he becomes unrestricted and can't re-sign with you, so expansion teams rarely bother. Pending unrestricted free agents and two-way players aren't in it. Graded by the NBA hub's surplus model: each player's worth from 2027-28 on, minus his pay, and each pick's worth in the same dollars. Graded on the decision, not the draft-night roll. Values updated ${esc(D.updated)}.</p>
-    </section>`;
+      <details class="pl-rules"><summary>The rules</summary><p>The 2004 rules: up to eight protected, at least one exposed, one player lost at most. Anyone under contract for 2027-28 counts, and so do restricted free agents: if one is taken he becomes unrestricted and can't re-sign with you, so expansion teams rarely bother. Pending unrestricted free agents and two-way players aren't in it. Graded by the NBA hub's surplus model, on the decision, not the draft-night roll. Values updated ${esc(D.updated)}.</p></details>
+    </section></div>`;
     cur = { exp };
   }
   function begin(fresh) {
@@ -145,36 +151,71 @@
   }
 
   function teamHead(t) {
-    const pay = t.pay, band = pay >= t.a2 ? "Over 2nd apron" : pay >= t.a1 ? "Over 1st apron" : pay >= t.tax ? "Over the tax" : pay >= t.tax - 15 ? "Near the tax" : "Under the tax";
     const city = t.name.slice(0, t.name.length - t.short.length).trim();
     return `<header class="pl-team" style="--tc:${esc(t.color)};--tc2:${esc(t.color2 || t.color)}">
       <div class="pl-team-in">${logo(t, 64)}<div><p class="pl-city">${esc(city)}</p><h2>${esc(t.short)}</h2></div></div>
-      <div class="pl-facts"><p><b>${t.w}-${t.l}</b><span>Record</span></p><p><b>${t.po}%</b><span>Playoff odds</span></p><p><b>${m(pay)}</b><span>27-28 pay · ${band}</span></p></div>
+      <div class="pl-facts"><p><b>${t.w}-${t.l}</b><span>Record now</span></p><p><b>${t.po}%</b><span>Playoff odds</span></p></div>
     </header>`;
   }
+  const statusOf = (pay, x) => pay >= x.a2 ? ["a2", "Over the 2nd apron"] : pay >= x.a1 ? ["a1", "Over the 1st apron"] : pay >= x.tax ? ["tax", "In the tax"] : pay >= x.cap ? ["over", "Over the cap"] : ["room", "Under the cap"];
+  const gap = (pay, line, name) => pay >= line ? `${m(pay - line)} over the ${name}` : `${m(line - pay)} under the ${name}`;
+  function books(t) {
+    const x = t.seasons[0], [k, label] = statusOf(x.pay, x), next = t.seasons[1];
+    const rep = x.rep ? "Yes: any tax bill this season comes at repeater rates" : x.taxIn4 >= 2 ? `No, but ${x.taxIn4} of the last 4 seasons were tax years: one more makes them a repeater` : `No (${x.taxIn4 || 0} tax years in the last 4)`;
+    const row = (n, line) => `<p><span>${n}</span><b>${m(line)}</b><small class="${x.pay >= line ? "neg" : "pos"}">${x.pay >= line ? "+" + m(x.pay - line) : "-" + m(line - x.pay)}</small></p>`;
+    return `<section class="pl-box pl-books"><h3>The books, ${esc(x.y)}</h3>
+      <div class="pl-bigpay"><b>${m(x.pay)}</b><span class="st st-${k}">${label}</span></div>
+      <p class="pl-sub">${x.n} players under contract · ${gap(x.pay, x.tax, "tax")}</p>
+      <div class="pl-lines">${row("Salary cap", x.cap)}${row("Tax line", x.tax)}${row("1st apron", x.a1)}${row("2nd apron", x.a2)}</div>
+      <p class="pl-rep"><b>Repeater?</b> ${rep}</p>
+      ${next ? `<p class="pl-rep"><b>${esc(next.y)}:</b> ${m(next.pay)} committed, ${statusOf(next.pay, next)[1].toLowerCase()}</p>` : ""}
+    </section>`;
+  }
+  function picks(t) {
+    const nick = c => (BY[c] ? BY[c].short : c);
+    const cell = q => q.st === "none" ? `<i class="pk none">–</i>` : q.st === "owed" ? `<i class="pk owed" title="${esc(q.label)}">${q.to ? esc(q.to) : "out"}</i>` : `<i class="pk ${q.st}" title="${esc(q.label)}">${q.st === "prot" ? "own*" : "own"}</i>`;
+    return `<section class="pl-box pl-picks"><h3>Draft picks</h3>
+      <div class="pl-pkgrid"><span></span>${t.picks.own.map(y => `<span class="yr">'${String(y[0].y).slice(2)}</span>`).join("")}
+        <span class="rd">1st</span>${t.picks.own.map(y => cell(y[0])).join("")}
+        <span class="rd">2nd</span>${t.picks.own.map(y => cell(y[1])).join("")}</div>
+      <p class="pl-sub">Their own picks: green they keep, red they owe (to whom). * has a protection.</p>
+      ${t.picks.extra.length ? `<p class="pl-extra"><b>Also own:</b> ${t.picks.extra.map(q => esc(q.label)).join(" · ")}</p>` : `<p class="pl-extra"><b>Also own:</b> no one else's picks</p>`}
+    </section>`;
+  }
+  function outlook(t) {
+    const top = Math.max(...t.seasons.map(x => Math.max(x.a2 * 1.06, x.pay)));
+    const at = v => (v / top * 100).toFixed(1) + "%";
+    return `<section class="pl-box pl-outlook"><div class="pl-oh"><h3>Cap outlook</h3><span class="pl-key"><i class="k cap"></i>Cap<i class="k tax"></i>Tax<i class="k a1"></i>1st apron<i class="k a2"></i>2nd apron</span></div>
+      ${t.seasons.map(x => { const [k, label] = statusOf(x.pay, x); return `<div class="pl-orow"><span class="pl-oy"><b>${esc(x.y)}</b><small>${x.n} signed</small></span>
+        <span class="pl-otrack"><i class="fill st-${k}" style="width:${at(x.pay)}"></i><i class="ln cap" style="left:${at(x.cap)}"></i><i class="ln tax" style="left:${at(x.tax)}"></i><i class="ln a1" style="left:${at(x.a1)}"></i><i class="ln a2" style="left:${at(x.a2)}"></i></span>
+        <span class="pl-ov"><b>${m(x.pay)}</b><small>${label}</small></span></div>`; }).join("")}
+      <p class="pl-sub">Salary already committed: contracts, rookie deals and dead money. Free agents they re-sign would add to it.</p>
+    </section>`;
+  }
+  const salCells = (t, p) => `<span class="pl-sals">${t.seasons.map((x, j) => { const v = p.sals[j]; return `<i class="${v > 0 ? "" : "fa"}"><small>${esc(x.y.slice(2))}</small>${p.rfa && j === 0 ? "RFA" : v > 0 ? m(v) : "FA"}</i>`; }).join("")}</span>`;
   const contract = p => p.rfa ? "Restricted free agent this summer" : `${m(p.s)} a year · thru ${esc(p.thru)}`;
   const statLine = p => p.ppg != null && p.gp ? `<span><b>${p.ppg}</b> pts</span><span><b>${p.rpg}</b> reb</span><span><b>${p.apg}</b> ast</span><span><b>${p.mpg}</b> min</span><span><b>${p.gp}</b> gp</span>` : `<span>No games this season</span>`;
 
   function decide(t) {
     const k = maxProt(t), n = cur.prot.size;
-    // rotation order: who's playing the minutes now
-    const list = t.players.slice().sort((a, b) => (b.mpg || 0) - (a.mpg || 0) || b.s - a.s);
+    // scoring order, the way a box score reads (who's scoring isn't always who's worth the most)
+    const list = t.players.slice().sort((a, b) => (b.ppg || 0) - (a.ppg || 0) || b.s - a.s);
     const pips = Array.from({ length: k }, (_, i) => `<i class="${cur.shield || i < n ? "on" : ""}">${LOCK}</i>`).join("");
     app.innerHTML = `${board()}<div class="pl-deck"><aside class="pl-side">${teamHead(t)}
       <div class="pl-goal"><span>Lane</span>${GOALS.map(([g, l]) => `<button class="pl-seg${cur.goal === g ? " on" : ""}" data-goal="${g}">${l}${g === t.tier ? "<small>model's read</small>" : ""}</button>`).join("")}</div>
       <div class="pl-count"><div class="pl-pips">${pips}</div><span>${cur.shield ? "Whole roster shielded" : `${n} of ${k} locked`}</span></div>
       ${shieldBox(t)}
-      <div class="pl-bar"><button class="pl-btn ghost" data-act="clear" ${n || cur.shield ? "" : "disabled"}>Clear</button><button class="pl-btn go" data-act="lock">${cur.shield ? "Pay the shield" : "Send in the list"}</button></div>
-      </aside><div class="pl-grid${cur.shield ? " shielded" : ""}">
+      <div class="pl-bar"><button class="pl-btn ghost" data-act="clear" ${n || cur.shield ? "" : "disabled"}>Clear</button><button class="pl-btn go" data-act="lock">${cur.shield ? "Pay the shield" : "File the list"}</button></div>
+      </aside><div class="pl-main"><div class="pl-grid${cur.shield ? " shielded" : ""}">
         ${list.map(p => {
           const on = cur.shield || cur.prot.has(p.id), full = !on && n >= k;
           return `<button class="pl-tile${on ? " on" : ""}" data-p="${esc(p.id)}" ${cur.shield || full ? "disabled" : ""} aria-pressed="${on}">
             <span class="pl-face">${face(p, t, 46)}<em class="pl-age">${p.age}</em></span>
             <span class="pl-who"><b>${esc(p.n)}${p.rfa ? ` <em class="tag rfa">RFA</em>` : ""}</b><small>${esc(p.pos)} · age ${p.age} in 27-28${p.rook ? " · rookie deal" : ""}</small>
-              <small class="pl-con">${contract(p)}</small><span class="pl-line">${statLine(p)}</span></span>
+              <span class="pl-line">${statLine(p)}</span></span>${salCells(t, p)}
             <span class="pl-lock">${on ? LOCK : OPEN}</span></button>`;
         }).join("")}
-      </div></div>`;
+      </div></div><aside class="pl-info">${books(t)}${outlook(t)}${picks(t)}</aside></div>`;
   }
   function shieldBox(t) {
     return t.shield ? `<button class="pl-shield${cur.shield ? " on" : ""}" data-shield><span class="pl-ic gold">${SHIELD}</span><span><b>${cur.shield ? "Shield on" : "Buy the shield"}</b><small>Send ${t.shield.picks.map(x => esc(x.label)).join(", ")}</small></span></button>`
@@ -196,11 +237,13 @@
     else if (r.shield) why = `<b>Best call: a list.</b> The shield cost ${m(r.shieldCost)} in picks; the best list only stood to lose ${m(r.protBest)}.`;
     else if (r.regret <= 0.05) why = `<b>That's the best list.</b>${r.shieldCost != null ? ` The shield's ${m(r.shieldCost)} would have cost more.` : ""}`;
     else why = `<b>Best list:</b> ${swapIn.length ? `lock ${nm(swapIn)}` : ""}${swapIn.length && swapOut.length ? " instead of " : ""}${swapOut.length ? (swapIn.length ? nm(swapOut) : `leave ${nm(swapOut)} exposed`) : ""}. Expected loss ${m(r.protBest)}.`;
+    const L = r.likely && P[r.likely.id], safeT = (r.safe || []).filter(id => P[id]);
+    if (r.best !== "shield" && r.regret > 0.05 && (L || safeT.length)) why += `${L && r.likely.p >= 0.05 ? ` On that list the likeliest to go is ${esc(L.n)} (${pct(r.likely.p)}, ${m(L.v[r.goal])} to you).` : ""}${safeT.length ? ` It can leave ${nm(safeT)} exposed because the expansion teams won't take ${safeT.length > 1 ? "them" : "him"} (under 5%).` : ""}`;
     const risk = !r.shield && top.length ? ` From your list, the expansion GM wanted ${top.map(p => `${esc(P[p.id].n)} (${pct(r.odds[p.id])})`).join(" and ")} most.` : "";
     const read = r.goal === t.tier ? `Graded as ${GOAL_AS[r.goal]}, the model's read.` : `Graded as ${GOAL_AS[r.goal]}, your call (the model says ${GOAL_AS[t.tier]}).`;
     const done = Object.keys(st.res).length === 30;
     app.innerHTML = `${board()}<div class="pl-deck"><aside class="pl-side">${teamHead(t)}
-      <section class="pl-night${live ? " live" : ""}">${live && !r.shield ? `<p class="pl-clock">${esc(teams.join(" and "))} on the clock…</p>` : ""}${night}</section>
+      <section class="pl-night${live ? " live" : ""}">${!r.shield && top.length ? `<p class="pl-clock">Most likely to go: ${esc(P[top[0].id].n)}, ${pct(r.odds[top[0].id])}</p>` : ""}${night}</section>
       <section class="pl-verdict${live ? " live" : ""}">
         <div class="pl-stamp ${gcls(r.grade)}">${r.grade}</div>
         <div class="pl-nums">
@@ -211,7 +254,7 @@
       </section>
       <div class="pl-bar">${st.i > 0 ? `<button class="pl-btn ghost" data-go="${st.i - 1}">Back</button>` : "<span></span>"}
         ${done ? `<button class="pl-btn go" data-act="report">Report card</button>` : `<button class="pl-btn go" data-go="${nextOpen()}">Next team</button>`}</div>
-      </aside><div class="pl-rank">
+      </aside><div class="pl-main"><div class="pl-rank">
         <div class="pl-rh"><span>Surplus value to ${GOAL_AS[r.goal]}</span><span>Chance taken</span></div>
         ${ranked.map(p => {
           const o = r.odds[p.id] || 0, mine = r.shield || prot.has(p.id), taken = r.pick === p.id;
@@ -222,7 +265,7 @@
             <span class="pl-odds"><i style="width:${Math.round(o * 100)}%"></i><b>${mine ? "–" : pct(o)}</b></span></div>`;
         }).join("")}
         ${t.shield ? `<div class="pl-row sh"><span class="pl-lk gold">${SHIELD}</span><span class="pl-who"><b>The shield</b><small>${t.shield.picks.map(x => esc(x.label)).join(" · ")}</small></span><span class="pl-val">${m(r.shieldCost)}</span><span class="pl-odds"></span></div>` : ""}
-      </div></div>`;
+      </div></div><aside class="pl-info">${books(t)}${outlook(t)}${picks(t)}</aside></div>`;
   }
 
   function report() {

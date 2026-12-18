@@ -76,7 +76,7 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
     const line = p.line && p.line.gp ? p.line : null;
     return {
       id: p.id, n: p.n, espn: p.espn || null, age: p.age + FROM, pos: (p.ps && p.ps.length ? p.ps : [p.pos]).join("/"),
-      s: M(sal[0]), owed: M(sal.reduce((a, x) => a + x, 0)), thru: rfa ? null : CBA.seasonName(ly), rfa: rfa || undefined,
+      s: M(sal[0]), sals: sal.map(M), owed: M(sal.reduce((a, x) => a + x, 0)), thru: rfa ? null : CBA.seasonName(ly), rfa: rfa || undefined,
       rook: (p.c && p.c.rk && (p.yos ?? 9) <= 3) ? 1 : undefined,
       ppg: line ? +line.pts.toFixed(1) : p.ppg ?? null, rpg: line ? +line.reb.toFixed(1) : p.rpg ?? null, apg: line ? +line.ast.toFixed(1) : p.apg ?? null,
       mpg: line ? +line.min.toFixed(1) : p.mpg ?? null, gp: line ? line.gp : p.gp ?? null, v, w,
@@ -89,10 +89,29 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
     const cost = {}; TIERS.forEach(k => { cost[k] = M(picks.reduce((s, x) => s + x.base * YOUTH[k], 0)); });
     shield = { picks: picks.map(x => ({ label: x.label, v: M(x.base) })), cost };
   }
+  // The books, 2027-28 through 2030-31: salary already committed (contracts, rookie deals, dead money) against the cap,
+  // the tax and both aprons, and whether a tax bill that season would come at repeater rates
+  const clock = H.repeaterClock(c);
+  const seasons = [1, 2, 3, 4].map(j => {
+    const o = H.capOutlook(j).find(x => x.code === c), rc = clock.rows.find(r => r.j === j);
+    return { y: CBA.seasonName(j), pay: M(o.committed), n: o.n, cap: M(CBA.cap(j)), tax: M(CBA.tax(j)), a1: M(CBA.a1(j)), a2: M(CBA.a2(j)),
+      rep: !!(rc && rc.rep), taxIn4: rc ? rc.n : null };
+  });
+  const histTax = clock.rows.filter(r => r.j >= -4 && r.j <= 0 && r.paid).length;
+  // Draft picks 2027-2033: each season's own first and second (kept, or owed and to whom) and the ones it holds from others
+  const pk = (x) => ({ y: x.y, r: x.r, label: H.pickName(x) });
+  const yrs = [2027, 2028, 2029, 2030, 2031, 2032, 2033];
+  const own = yrs.map(y => [1, 2].map(r => {
+    const x = H.W.picks.find(q => q.from === c && q.y === y && q.r === r);
+    if (!x) return { y, r, st: "none" };
+    if (x.owner === c) return { y, r, st: x.prot ? "prot" : "own", label: H.pickName(x) };
+    return { y, r, st: "owed", to: x.owner === "OUT" ? null : x.owner, label: H.pickName(x) };
+  }));
+  const extra = H.W.picks.filter(q => q.owner === c && q.from !== c && q.y >= 2027 && q.y <= 2033).sort((a, b) => a.y - b.y || a.r - b.r).map(pk);
   return {
     code: c, name: t.name, short: t.short, espn: t.espn, color: t.color, color2: t.color2, w: t.w, l: t.l,
-    tier: ctx.tier, po: Math.round(ctx.po * 100), pay: M(pay), tax: M(CBA.tax(FROM)), a1: M(CBA.a1(FROM)), a2: M(CBA.a2(FROM)),
-    shield, players,
+    tier: ctx.tier, po: Math.round(ctx.po * 100), pay: seasons[0].pay, tax: seasons[0].tax, a1: seasons[0].a1, a2: seasons[0].a2, cap: seasons[0].cap,
+    seasons, histTax, picks: { own, extra }, shield, players,
   };
 });
 
