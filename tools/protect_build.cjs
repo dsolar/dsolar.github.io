@@ -78,13 +78,16 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
     // team than his surplus says: he knows the system and the guys next to him. Small on purpose, to tip close calls:
     // $1M to a contender, $0.75M in the middle, $0.5M to a rebuilding team.
     const rot = line0 && line0.gp >= 10 && line0.min >= 20, CONT = { contend: 1, middle: 0.75, rebuild: 0.5 };
-    const v = {}; TIERS.forEach(k => { v[k] = M(AT27 * H.teamPV(p, c, { from: FROM, tier: k })) + (rot ? CONT[k] : 0); v[k] = Math.round(v[k] * 10) / 10; });
+    // A rookie-scale player's value leans on his draft slot only while there's little NBA evidence: through his first
+    // season. After that his play decides (a #1 pick two years in isn't still worth a #1 pick)
+    const PV = (team, o) => H.teamPV(p, team, Object.assign({ from: FROM, priorYos: 1 }, o));
+    const v = {}; TIERS.forEach(k => { v[k] = M(AT27 * PV(c, { tier: k })) + (rot ? CONT[k] : 0); v[k] = Math.round(v[k] * 10) / 10; });
     // What an expansion team would give for him: the better of keeping him (it builds like a rebuilding team) and
     // flipping him (80% of what the team that values him most would pay, since a flip costs something and isn't sure),
     // less a little for room under its hard cap of about $117M for 14 players past about $10M a season
     // A restricted free agent it takes becomes unrestricted and can't go back to his old team (the 2004 rules): his old
     // team loses his rights, but the expansion team only gets a shot at signing him at market price, so it rarely bothers
-    const flip = rfa ? -99 : 0.8 * Math.max(...H.codes.filter(x => x !== c).map(x => M(AT27 * H.teamPV(p, x, { from: FROM }))));
+    const flip = rfa ? -99 : 0.8 * Math.max(...H.codes.filter(x => x !== c).map(x => M(AT27 * PV(x, {}))));
     let w = Math.round((Math.max(v.rebuild, flip) - 0.15 * Math.max(0, M(sal[0]) - 10) * Math.min(3, sal.filter(x => x > 0).length || 1)) * 10) / 10;
     if (rfa) w = Math.round(Math.min(w, 0.1 * w) * 10) / 10;
     const line = p.line && p.line.gp ? p.line : null;

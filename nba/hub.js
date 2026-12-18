@@ -1972,7 +1972,7 @@
     // (o.from: count seasons from that index on, as if it were the summer before it, so the 2027 expansion draft reads
     // 2027-28 as the season at hand; o.tier: value him as a team in that tier would, for "what if they're contending")
     const TIER_PO = { contend: 0.85, middle: 0.5, rebuild: 0.1 };
-    H.teamPV = (p, c, o) => cache("tpv" + p.id + c + cfg.disc + cfg.growth + cfg.salW + "/" + cfg.tradeSalW + "|" + cfg.lean + cfg.value + cfg.tradeMix + cfg.starPrem + (o ? "|" + (o.from || 0) + (o.tier || "") : ""), () => {
+    H.teamPV = (p, c, o) => cache("tpv" + p.id + c + cfg.disc + cfg.growth + cfg.salW + "/" + cfg.tradeSalW + "|" + cfg.lean + cfg.value + cfg.tradeMix + cfg.starPrem + (o ? "|" + (o.from || 0) + (o.tier || "") + (o.priorYos ?? "") : ""), () => {
       // (with on-court value on: the trade views, the star premium included, as in H.tradeParts)
       const from = (o && o.from) || 0, base = H.teamCtx(c), tierO = o && o.tier && o.tier !== base.tier ? o.tier : null;
       const ctx0 = tierO ? Object.assign({}, base, { tier: tierO, po: TIER_PO[tierO] }) : base;
@@ -1996,7 +1996,8 @@
         }
         pv += traded(sw * mul * v - H.salWeight(c, r.j) * (r.over ?? r.sal), p) * discAt(r.j);
       });
-      if (sp.prior && sm.prior) {
+      // (o.priorYos: blend the draft slot in only through that many seasons of NBA evidence; past it, his play decides)
+      if (sp.prior && sm.prior && !(o && o.priorYos != null && (p.yos ?? 0) > o.priorYos)) {
         const w = sp.prior.w, slotV = (sp.prior.value + sm.prior.value) / 2;
         pv = w * pv + (1 - w) * slotV * mul;
       }
