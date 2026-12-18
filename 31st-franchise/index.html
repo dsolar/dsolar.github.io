@@ -436,6 +436,20 @@ dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52p
 .pc-t.bk td:first-child{font-weight:600}.pc-t.bk tr.tot td{border-top:2px solid var(--line);font-weight:800}
 .pc-sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .pc-pane{padding:4px 16px 16px}
+.rp-head{display:flex;gap:16px;align-items:center}.rp-head h1{font:800 clamp(30px,5vw,48px)/1 var(--display);margin:4px 0}.rp-head .badge{width:72px;height:72px;flex:none}
+.rp-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rp-tile{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--tmark);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.rp-tile b{font:800 34px/1 var(--cond);color:var(--ink)}.rp-tile span{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.rp-tile small{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:4px}
+.rp-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.rp-t{width:100%;border-collapse:collapse;font-size:14px}.rp-t th{font:600 11px/1 var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:6px 4px}
+.rp-t td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:middle}.rp-t .rp-n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rp-t th:nth-child(n+3){text-align:right}
+.rp-t .rp-s{font:700 12px var(--cond);color:var(--muted);width:34px}.rp-t .nmbtn{display:inline-flex;align-items:center;gap:6px}.rp-sub{display:block;font-size:12px;color:var(--muted)}.rp-open{font-style:italic;color:var(--muted)}
+.rp-t tr.rp-gap td{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:14px}
+.rp-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4}.rp-list.sm{gap:4px;font-size:13.5px}
+.rp-warn{border-top:4px solid var(--warn)}.rp-good{border-top:4px solid var(--good)}
+.rp-chips{display:flex;flex-wrap:wrap;gap:8px}.rp-chip{background:var(--surface-2);border-radius:999px;padding:4px 10px;font-size:13px}.rp-chip b{font-family:var(--cond);font-size:16px}
+.rp-next{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;border-left:4px solid var(--mark)}.rp-next p{margin:4px 0 0;max-width:640px}
+@media(max-width:860px){.rp-grid{grid-template-columns:1fr}.rp-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-tile b{font-size:28px}}
 </style>
 </head>
 <body>
@@ -456,7 +470,7 @@ dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52p
   <!-- INTRO -->
   <main id="scr-intro" class="stack">
     <section class="expansion-hero" aria-labelledby="expansion-title">
-      <div class="expansion-copy"><p class="eyebrow">SEATTLE / EXPANSION DRAFT / 2027 SCENARIO</p><h1 id="expansion-title">Seattle gets<br>another shot.</h1><p>The league protects its stars. You build with what’s left.</p><div class="draft-ticket"><span><b>14</b> picks to build with</span><span><b>30</b> rosters to scout</span><span><b>82</b> games to prove it</span></div><a class="hero-jump" href="#draft-setup">Take the GM seat ↓</a></div>
+      <div class="expansion-copy"><p class="eyebrow">SEATTLE / EXPANSION DRAFT / 2027 SCENARIO</p><h1 id="expansion-title">Seattle gets<br>another shot.</h1><p>The league protects its stars. You build with what’s left.</p><div class="draft-ticket"><span><b>14</b> picks to build with</span><span><b>30</b> rosters to scout</span><span><b>1</b> franchise to run after</span></div><a class="hero-jump" href="#draft-setup">Take the GM seat ↓</a></div>
       <svg class="expansion-art" viewBox="0 0 440 340" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor"><path d="M28 90h384v222H28zM220 90v222" stroke-width="2"/><circle cx="220" cy="201" r="40" stroke-width="2"/><path d="M28 139h69v124H28m384-124h-69v124h69M28 107c140 0 140 188 0 188m384-188c-140 0-140 188 0 188" stroke-width="2"/><path d="M28 161h23v80H28m384-80h-23v80h23" stroke-width="2"/><path d="M18 72h404M18 325h404" opacity=".5"/><path d="M322 71l10-38h16l10 38m-18-58v57m-22-40h44l-12-7h-20z" stroke-width="2"/></g><text x="220" y="237" text-anchor="middle" fill="#ffc200" font-size="132" font-weight="900" font-family="Impact,Arial Narrow,sans-serif">31</text><text x="30" y="55" fill="currentColor" font-size="13" letter-spacing="5" font-family="monospace">SEATTLE / WA</text><path d="M28 312h384" stroke="#ffc200" stroke-width="7"/></svg>
     </section>
     <div class="franchises">
@@ -488,7 +502,7 @@ dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52p
         </div>
         <p class="hint" id="netNote"></p>
       </section>
-      <div class="setup-sidebar"><section class="draft-brief"><p class="eyebrow">THE ASSIGNMENT</p><h3>Build the first<br>starting five.</h3><p>Draft 14 players, with no more than one from any NBA team. Stay under the projected $117.2M expansion cap, then finish your roster in free agency.</p></section>
+      <div class="setup-sidebar"><section class="draft-brief"><p class="eyebrow">THE ASSIGNMENT</p><h3>Build the first<br>starting five.</h3><p>Draft 14 players, with no more than one from any NBA team. Stay under the projected $117.2M expansion cap. Then take your team to Dynasty Mode for the NBA draft, free agency and the seasons ahead.</p></section>
       <details class="panel setup-reference"><summary>The draft rules</summary><div class="reference-body">
         <dl class="rules">
           <dt>Picks</dt><dd><b>14 per team</b>, no more than one player from any NBA team.</dd>
@@ -596,7 +610,7 @@ dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52p
           <div class="field"><label for="coachSel">Coach</label><select id="coachSel"></select></div>
           <button class="btn-go" id="finishBtn" type="button" disabled>Play the season</button>
           <button class="btn" id="dynastyNow" type="button" hidden>Or take this roster to Dynasty Mode</button>
-          <p class="hint" id="dynastyNowHint" hidden>Run the 2027 NBA draft (you pick 4th or 5th) and free agency against all 30 NBA teams in Dynasty Mode, then play the season there.</p>
+          <p class="hint" id="dynastyNowHint" hidden>Your roster moves to Dynasty Mode for the 2027 NBA draft (the expansion teams pick 4th and 5th), free agency against all 30 NBA teams and your first season.</p>
         </section>
         <section class="panel" id="offersPanel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>Draft-day offers</h3><button class="btn" id="phoneBtn" type="button" hidden>Take calls</button></div>
@@ -618,6 +632,21 @@ dialog#card .x{position:sticky;top:8px;z-index:5;float:right;margin:8px 8px -52p
   </main>
 
   <!-- RESULTS -->
+  <!-- REPORT: the end of the expansion draft -->
+  <main id="scr-report" class="stack" hidden>
+    <section class="rp-head" id="rpHead"></section>
+    <section class="rp-tiles" id="rpTiles"></section>
+    <div class="rp-grid">
+      <section class="panel"><h3>The roster</h3><div id="rpRoster"></div></section>
+      <div class="stack">
+        <section class="panel rp-warn"><h3>Holes and weaknesses</h3><ul class="rp-list" id="rpHoles"></ul></section>
+        <section class="panel rp-good"><h3>Strengths</h3><ul class="rp-list" id="rpGood"></ul></section>
+        <section class="panel"><h3>Future assets</h3><div id="rpAssets"></div></section>
+      </div>
+    </div>
+    <section class="panel rp-next"><div><p class="eyebrow">Next, in Dynasty Mode</p><p>The 2027 NBA draft, where the expansion teams pick 4th and 5th. Then free agency against all 30 NBA teams, with cap room to fix what's listed above, and your first season.</p></div><div class="btn-row"><button class="btn-go" id="rpGo" type="button">Continue to the NBA draft →</button><button class="btn" id="rpBack" type="button">Back to the draft room</button></div></section>
+  </main>
+
   <main id="scr-results" class="stack" hidden>
     <div class="netbar" id="netBar2" hidden></div>
     <div class="score" id="scoreboard"></div>
@@ -1634,7 +1663,7 @@ const NET={on:false,code:null,role:null,my:null,game:null,applied:-1,seedApplied
 const myCodes=()=>NET.on?(NET.my?[NET.my]:[]):humanCodes();
 const canAct=c=>NET.on?(!!c&&c===NET.my&&!!(NET.game&&NET.game.guest)):isHuman(c);
 
-function show(name){S.screen=name;["intro","draft","results"].forEach(k=>$("scr-"+k).hidden=k!==name);}
+function show(name){S.screen=name;["intro","draft","report","results"].forEach(k=>$("scr-"+k).hidden=k!==name);}
 function setTeamAttr(el,code){el.setAttribute("data-team",code);}
 /* ---------- marks ----------
    Seattle: an original roundel in the SuperSonics' green and gold. A sonic boom: nested shock-wave chevrons trailing
@@ -1968,7 +1997,7 @@ $("autoPick").addEventListener("click",()=>{
     const c=clockCode(); if(c&&canAct(c)) netAct({t:"auto",c}); return;
   }
   if(inFA()){ faNextDay(D()); renderDraft(); return; }
-  if(draftDone(D())){ openFA(); return; }
+  if(draftDone(D())){ openReport(); return; }
   const code=clockCode(); if(!code||!isHuman(code)||aiTimer) return;
   const m=bestMove(D(),code,null);
   if(m.type==="fa"){ signFA(D(),code); D().log[D().log.length-1].grade="fa"; afterPick(); return; }
@@ -2014,10 +2043,10 @@ function renderClock(){
   }
   if(!code){
     setTeamAttr(clock,S.view); $("clockBadge").innerHTML=logoSVG(S.view,true);
-    $("clockTitle").textContent="Draft complete";
-    $("clockSub").textContent="Free agency opens June 30. Sign free agents with your room, or skip straight to the season.";
-    $("autoPick").hidden=false; $("autoPick").textContent="Open free agency";
-    $("autoRest").hidden=false; $("autoRest").textContent="Skip to the season";
+    $("clockTitle").textContent="Expansion draft complete";
+    $("clockSub").textContent=NET.on?"Free agency opens June 30. Sign free agents with your room, or skip straight to the season.":"Next, in Dynasty Mode: the 2027 NBA draft, where the expansion teams pick 4th and 5th, then free agency and your first season.";
+    $("autoPick").hidden=false; $("autoPick").textContent=NET.on?"Open free agency":"Continue to the NBA draft →";
+    $("autoRest").hidden=!NET.on; $("autoRest").textContent="Skip to the season";
     if(NET.on){ const r=d.ready||{}, me=NET.my; if(r[me]==="play") $("autoRest").textContent="Waiting for your friend"; }
     return;
   }
@@ -2120,8 +2149,8 @@ function renderSheet(){
   $("coachSel").value=t.coach; $("coachSel").disabled=!editable;
   const done=draftDone(d);
   $("finishBtn").disabled=!done;
-  { const show=done&&!inFA()&&!NET.on&&humanCodes().length>0; $("dynastyNow").hidden=!show; $("dynastyNowHint").hidden=!show; }
-  $("finishBtn").textContent=inFA()?"Play the season":done?"Open free agency":`${d.order.length-d.turn} pick${d.order.length-d.turn===1?"":"s"} to go`;
+  { const show=done&&!inFA()&&!NET.on&&humanCodes().length>0; $("dynastyNow").hidden=true; $("dynastyNowHint").hidden=!show; }
+  $("finishBtn").textContent=inFA()?"Play the season":done?(NET.on?"Open free agency":"Continue to the NBA draft →"):`${d.order.length-d.turn} pick${d.order.length-d.turn===1?"":"s"} to go`;
   if(NET.on&&done){ const r=d.ready||{}; $("finishBtn").textContent=d.season?"Play it again":!inFA()?"Open free agency":r[NET.my]==="play"?"Waiting for your friend":"Ready to play the season"; $("finishBtn").disabled=!NET.my; }
 }
 function depthGet(dp,loc){return loc.t==="s"?dp.slots[loc.id]:(dp.bench[loc.id]||null);}
@@ -2382,6 +2411,58 @@ $("dynastyNow").addEventListener("click",()=>{
   try{ localStorage.setItem("dsolar-expansion-handoff-v1",JSON.stringify({version:1,stage:"drafted",user,teams,seed:S.seed,ts:Date.now()})); location.href="../franchise-mode/"; }
   catch(e){ alert("Browser storage is unavailable. Allow storage for this site to transfer your roster."); }
 });
+// ---------- the draft report ----------
+// A projection of the roster as drafted: average wins over simulated seasons gives the grade and the over/under line
+function projectTeams(){
+  const d=D(), rng=mulberry32((S.seed||7)^0x9e3779b9);
+  const expTeams=d.codes.map(c=>({code:c,roster:rosterOf(d,c),depth:d.teams[c].depth,coach:d.teams[c].coach,waived:d.teams[c].waived||[]}));
+  const lg=buildLeague(expTeams), opp=expectedOppNets(lg,rng,30); lg.nba.forEach((t,i)=>t.expNet=opp[i]);
+  lg.exp.forEach(et=>{et.expNet=expectedNet(et,rng,120);});
+  const fw=fieldWins(opp.concat(lg.exp.map(e=>e.expNet))), nbaWins=fw.slice(0,30), two=lg.exp.length===2, out={};
+  lg.exp.forEach((et,ei)=>{ const rival=two?lg.exp[1-ei]:null, sched=buildSchedule(rng,rival?rival.code:null);
+    out[et.code]={et,mc:monteCarlo(lg,et,et.expNet,o=>typeof o==="number"?opp[o]:rival.expNet,sched,nbaWins,rival?{code:rival.code,net:rival.expNet,w:fw[30+(1-ei)]}:null,500,mulberry32(((S.seed||7)^(et.code==="LV"?0x27d4eb2f:0x5bd1e995))>>>0))}; });
+  return out;
+}
+function openReport(){
+  const d=D(); if(!d||!draftDone(d)) return;
+  d.codes.forEach(c=>{ if(!d.teams[c].human) autoCoach(c); });
+  const P=projectTeams(), code=isHuman(S.view)?S.view:(humanCodes()[0]||d.codes[0]), r=P[code], mc=r.mc, t=d.teams[code];
+  const ros=rosterOf(d,code), pay=payrollOf(d,code), byK=new Map(ros.map(p=>[p.key,p])), chem=chemistry(t,k=>byK.get(k));
+  const line=Math.floor(mc.mean)+0.5, g=grade(mc.mean), pct=x=>Math.round(x*100)+"%";
+  setTeamAttr($("scr-report"),code);
+  $("rpHead").innerHTML=`<div class="badge logo" aria-hidden="true">${logoSVG(code)}</div><div><p class="eyebrow">Expansion draft report</p><h1>${esc(fullName(code))}</h1><p class="muted">${ros.length} players, ${money(pay)} payroll${d.codes.length>1?` · ${esc(fullName(d.codes.find(c=>c!==code)))} drafted too`:""}</p></div>`;
+  $("rpTiles").innerHTML=[[g,"Draft grade","On the expansion curve: a C is a typical first-year team, an A+ tops the 1966-67 Bulls."],
+    [`O/U ${line}`,"Vegas win total",`Projected ${mc.mean.toFixed(1)} wins as drafted; 80% of seasons land between ${mc.p10} and ${mc.p90}.`],
+    [pct(mc.playoffs),"Playoff odds",mc.title>=.005?`${pct(mc.title)} to win the title.`:"A title is a long shot this year."],
+    [pct(mc.beatBulls),"Beat the 1966-67 Bulls","The best expansion debut ever: 33 wins."]].map(x=>`<div class="rp-tile"><b>${esc(x[0])}</b><span>${esc(x[1])}</span><small>${esc(x[2])}</small></div>`).join("");
+  // the roster by depth chart
+  const mins=minutesMap(code), row=(slot,k)=>{ const p=k?byK.get(k):null; return `<tr><td class="rp-s">${slot}</td><td>${p?`<button type="button" class="nmbtn" data-card="${esc(p.key)}">${window.DSFaces?DSFaces.html({sport:"nba",name:p.n,size:24,color:"#3B4A5C"}):""} ${esc(p.n)}</button><span class="rp-sub">${posLabel(p)} · age ${p.age}${p.tier?" · "+esc(p.tier):""}</span>`:`<span class="rp-open">Open</span>`}</td><td class="rp-n">${p?ovr(p):""}</td><td class="rp-n">${p?money(p.s):""}</td><td class="rp-n">${p&&mins[k]?mins[k]:""}</td></tr>`; };
+  $("rpRoster").innerHTML=`<table class="rp-t"><thead><tr><th></th><th>Player</th><th>OVR</th><th>27-28</th><th>Min</th></tr></thead><tbody>${POS5.map(s=>row(s,t.depth.slots[s])).join("")}<tr class="rp-gap"><td colspan="5">Bench</td></tr>${t.depth.bench.map((k,i)=>k?row("B"+(i+1),k):"").join("")}</tbody></table>`;
+  // holes and weaknesses
+  const holes=[], good=[];
+  POS5.filter(s=>!t.depth.slots[s]).forEach(s=>holes.push(`<b>No starting ${s}.</b> The spot is empty.`));
+  chem.filter(n=>n.v<0&&n.k!=="Year one").forEach(n=>holes.push(`<b>${esc(n.k)}.</b> ${esc(n.t)}`));
+  const starters=POS5.map(s=>byK.get(t.depth.slots[s])).filter(Boolean), weakest=starters.slice().sort((a,b)=>ovr(a)-ovr(b))[0];
+  if(weakest&&ovr(weakest)<72) holes.push(`<b>Weakest starter.</b> ${esc(weakest.n)} (${ovr(weakest)}) is below an average starter.`);
+  const hurt=ros.filter(p=>p.h<0.78); if(hurt.length) holes.push(`<b>Injury risk.</b> ${hurt.map(p=>esc(p.n)).join(", ")} ${hurt.length>1?"have":"has"} missed real time.`);
+  if(pay<EXP_FLOOR) holes.push(`<b>Under the floor.</b> ${money(EXP_FLOOR-pay)} short of ${money(EXP_FLOOR)}. Spend it in free agency or pay it to the players anyway.`);
+  const expiring=ros.filter(p=>p.s28==null&&p.st!=="rfa"&&p.st!=="tw"); if(expiring.length>=4) holes.push(`<b>Short-term roster.</b> ${expiring.length} contracts run out after this season.`);
+  chem.filter(n=>n.v>0||(n.v===0&&!["Year one","Coach"].includes(n.k))).forEach(n=>good.push(`<b>${esc(n.k)}.</b> ${esc(n.t)}`));
+  const best=ros.slice().sort((a,b)=>ovr(b)-ovr(a))[0]; if(best) good.unshift(`<b>Best player.</b> ${esc(best.n)}, ${ovr(best)}${best.tier?" ("+esc(best.tier)+")":""}.`);
+  const bargains=ros.filter(p=>surplus(p)>=8).sort((a,b)=>surplus(b)-surplus(a)); if(bargains.length) good.push(`<b>Bargains.</b> ${bargains.slice(0,3).map(p=>`${esc(p.n)} (+${money(surplus(p))})`).join(", ")}.`);
+  $("rpHoles").innerHTML=holes.map(h=>`<li>${h}</li>`).join("")||"<li>No glaring holes.</li>";
+  $("rpGood").innerHTML=good.map(h=>`<li>${h}</li>`).join("")||"<li>Nothing stands out yet.</li>";
+  // future assets: picks and the young core
+  const picks=(t.assets||[]).slice().sort((a,b)=>a.year-b.year||a.round-b.round), f1=picks.filter(a=>a.round===1), young=ros.filter(p=>p.age<=24).sort((a,b)=>(b.potr||0)-(a.potr||0));
+  $("rpAssets").innerHTML=`<div class="rp-chips"><span class="rp-chip"><b>${f1.length}</b> first${f1.length===1?"":"s"}</span><span class="rp-chip"><b>${picks.filter(a=>a.round===2).length}</b> second${picks.filter(a=>a.round===2).length===1?"":"s"}</span><span class="rp-chip"><b>No. ${d.codes.length>1?(code==="LV"?4:5):4}</b> pick in the 2027 draft</span></div>`+
+    (picks.length?`<ul class="rp-list sm">${picks.slice(0,8).map(a=>`<li>${esc(pickLabel(a))}</li>`).join("")}${picks.length>8?`<li><button class="btn" type="button" id="rpPicks">All ${picks.length} picks</button></li>`:""}</ul>`:"")+
+    (young.length?`<p class="eyebrow" style="margin-top:8px">Young core</p><ul class="rp-list sm">${young.slice(0,5).map(p=>`<li><button type="button" class="nmbtn" data-card="${esc(p.key)}">${esc(p.n)}</button>, ${p.age}: ${ovr(p)} now, ceiling ${p.potr||ovr(p)}</li>`).join("")}</ul>`:"");
+  if($("rpPicks")) $("rpPicks").onclick=openPicks;
+  show("report"); window.scrollTo({top:0});
+}
+$("scr-report").addEventListener("click",e=>{ const b=e.target.closest("[data-card]"); if(b) openPCard(b.dataset.card); });
+$("rpGo").addEventListener("click",()=>$("dynastyNow").click());
+$("rpBack").addEventListener("click",()=>{ show("draft"); renderDraft(); window.scrollTo({top:0}); });
 $("dynastyBtn").addEventListener("click",()=>{
   if(!D()||!R)return;
   const user=NET.on?NET.my:(isHuman(S.resView)?S.resView:humanCodes()[0]);
@@ -2972,7 +3053,7 @@ $("finishBtn").addEventListener("click",()=>{
     if(!d.season) netAct({t:"ready",c:NET.my,ph:"play"}); else netAct({t:"again",c:NET.my});
     return;
   }
-  if(!inFA()&&!skip&&d.phase!=="season"){ openFA(); return; }
+  if(!inFA()&&d.phase!=="season"){ openReport(); return; }
   d.codes.forEach(c=>{ if(!d.teams[c].human) autoCoach(c); const t=d.teams[c]; if(POS5.some(s=>!t.depth.slots[s])) t.depth=autoDepth(rosterOf(d,c)); });
   S.resView=humanCodes()[0]||d.codes[0];
   show("results"); playSeasonNow(); window.scrollTo({top:0});
