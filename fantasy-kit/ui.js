@@ -716,8 +716,9 @@
     return (opts.lead || []).concat(cols);
   }
   // Position chips across the top of a player list; groups (Hitters, Pitchers) when the sport has them.
-  // the lineup's spots that take more than one position (FLEX, SFLEX), as chips of their own; not one that takes anyone
-  const flexChips = (sport, lineup) => [...new Set(lineup || [])].filter((sl) => { const v = sport.slots[sl]; return Array.isArray(v) && v.length > 1 && sport.positions.some((x) => !v.includes(x) && x !== "UT"); }).map((sl) => ["s:" + sl, sl]);
+  // the lineup's spots that take more than one position (FLEX, SFLEX), as chips of their own; not one that takes anyone,
+// and not one named for a position (the expansion draft's PG spot also takes an SG), which already has its chip
+  const flexChips = (sport, lineup) => [...new Set(lineup || [])].filter((sl) => { const v = sport.slots[sl]; return !sport.positions.includes(sl) && Array.isArray(v) && v.length > 1 && sport.positions.some((x) => !v.includes(x) && x !== "UT"); }).map((sl) => ["s:" + sl, sl]);
   // `need`: chip value -> starting spots still open there; those chips get a count, so a phone shows what you need
   function posFilter(sport, cur, extra = [], lineup, need) {
     extra = flexChips(sport, lineup).concat(extra);
@@ -2106,6 +2107,15 @@
         }
         return `${myTurn && ok && !d.packs ? `<button class="btn xs go" data-pick="${esc(p.id)}"${forTeam !== mine ? ` title="Draft for ${esc(team(forTeam).name)}" aria-label="Draft ${esc(p.n)} for ${esc(team(forTeam).name)}"` : ""}>Draft</button> ` : ""}${myNom && ok ? `<button class="btn xs go" data-nominate="${esc(p.id)}">Nominate</button> ` : ""}<button class="star${q ? " on" : ""}" data-queue="${esc(p.id)}" aria-label="${q ? "Remove" : "Add"} ${esc(p.n)} ${q ? "from" : "to"} your queue" aria-pressed="${!!q}" title="${q ? "In your queue" : "Add to queue"}">${q ? "&#9733;" : "&#9734;"}</button>`;
       };
+      // a hard cap: players you can't fit under it can be hidden (opts.capHide hides them to start); anyone you can't
+      // take for another reason (protected, his team already lost a player) stays, dimmed
+      let capN = 0, capHid = false;
+      if (d.hardCap && mine != null && d.phase !== "done" && ui.show !== "all") {
+        const af = opts.hooks && opts.hooks.afford;   // a host's own salary test (hooks.afford), else the cap reasons canAdd gives
+        const over = rows.filter((p) => { if (ctx.own[p.id] != null) return false; if (af) return !af(d, team(mine), p); const r = F.canAdd(d, ctx, mine, p); return !r.ok && /over the cap|under the cap|leaves \$|cap room|\bcap\b/i.test(r.why || ""); });
+        capN = over.length; capHid = ui.capShow == null ? !!opts.capHide : !ui.capShow;
+        if (capHid && capN) { const ov = new Set(over); rows = rows.filter((p) => !ov.has(p)); }
+      }
       // your board, when you've made one: its place and tier, sortable, and the sort the room opens on
       const bd = mine != null ? myBoard.of(sport.key, opts.players) : null, at = bd && bd.custom ? myBoard.places(bd) : null;
       const lead = at ? [{ k: "my", label: "Mine", cls: "r num", title: "Your board, from the Rankings page", sort: (p) => (at[p.id] ? at[p.id].n : 1e4), asc: true, html: (p) => (at[p.id] ? `<b>${at[p.id].n}</b><span class="tier-n">T${at[p.id].tier}</span>` : "") }] : [];
@@ -2125,7 +2135,7 @@
       // Hard Cap: your payroll against the line, and what's left for each open spot
       const capBar = d.hardCap && mine != null ? (() => {
         const h = d.hardCap, pay = F.payroll(d, ctx, mine), open = Math.max(0, F.sizeOf ? F.sizeOf(d, mine) - F.rosters(d)[mine].length : 0), room = h.line - pay;
-        return `<div class="pkd-money hc-bar"><span><b>${S.money(room)}</b> room under the ${S.money(h.line)} line</span><span>${S.money(pay)} paid${open ? `, ${open} spot${open === 1 ? "" : "s"} to fill: about ${S.money(room / open)} each` : ""}</span><span class="ps">Players you can't fit are dimmed</span></div>`;
+        return `<div class="pkd-money hc-bar"><span><b>${S.money(room)}</b> room under the ${S.money(h.line)} line</span><span>${S.money(pay)} paid${open ? `, ${open} spot${open === 1 ? "" : "s"} to fill: about ${S.money(room / open)} each` : ""}</span>${capN ? `<button class="btn xs" type="button" data-act="capshow" aria-pressed="${!capHid}">${capHid ? `Show ${capN} you can't afford` : `Hide ${capN} you can't afford`}</button>` : `<span class="ps">Everyone left fits under the line</span>`}</div>`;
       })() : "";
       // the phone's sort list skips name (tap the header), games played and points per game (total points covers it)
       const sortable = cols.filter((c) => c.sort && c.label && !c.raw && !c.gp && !c.fpg && c.k !== "name");
@@ -3644,6 +3654,7 @@
           else if (a === "sortdir") { ui.sort = { k: ui.sort.k, dir: -ui.sort.dir }; render(); }
           else if (a === "projsort") { ui.projSort = b.dataset.k || null; render(); }
           else if (a === "fitall") { ui.fitAll = !ui.fitAll; render(); }
+          else if (a === "capshow") { ui.capShow = ui.capShow == null ? !!opts.capHide : !ui.capShow; render(); }
           else if (a === "rip") {
             const q = F.packAt(d, F.packTurnNow(d)).q;
             (ui.opened = ui.opened || {})[q] = true; try { sessionStorage.setItem(packKey(q), "1"); } catch (e) { /* private mode */ }

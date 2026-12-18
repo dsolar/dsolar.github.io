@@ -102,6 +102,15 @@
       const a = canDraft(X, code, xp);
       return a.ok ? { ok: true } : { ok: false, why: a.why };
     },
+    // whether his salary fits: under the cap, with enough left to fill the spots after him (the cap part of canDraft)
+    afford(D, team, p) {
+      const code = codeOf(team), xp = PBYKEY.get(p.id), t = X && X.teams[code];
+      if (!xp || !t) return true;
+      const pay = payrollOf(X, code) + xp.s; if (pay > EXP_CAP + 1e-9) return false;
+      const left = PICKS - t.picks.length - 1; if (left <= 0) return true;
+      const usedT = new Set(); (X.rules && X.rules.perFranchise ? [code] : X.codes).forEach((c) => rosterOf(X, c).forEach((x) => usedT.add(x.t))); usedT.add(xp.t);
+      return pay + cheapestFill(X, usedT, left, new Set([xp.key])) <= EXP_CAP + 1e-9;
+    },
     // a computer GM wants who the expansion game's GM wants, and a salary dump's picks make its player worth more
     worth(D, team, p) {
       const code = codeOf(team), xp = PBYKEY.get(p.id), t = X && X.teams[code];
@@ -257,7 +266,7 @@
       brand: { name: "The 31st Franchise", mark: `<img src="../../assets/ds-mark.svg" alt="">` }, exit: { href: "../", label: "Exit" },
       tools: () => `<button class="btn sm go" type="button" data-x="offers">Trade offers${openN() ? ` (${openN()})` : ""}</button><button class="btn sm" type="button" data-x="picks">Picks you own (${(X.teams[st.human].assets || []).filter((a) => !a.cash).length})</button>`,
       extra: () => `<button class="btn sm go" type="button" data-x="report">See your draft report</button>`,
-      banner, results, beforePick,
+      banner, results, beforePick, capHide: true,
     });
     room.render();
   }
