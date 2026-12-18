@@ -110,10 +110,16 @@ test("a finished draft: standings, a morning draft with a captain, bingo taps an
   const { w, errs, app } = await boot(S);
   try {
     await tab(app, "standings");
-    const rows = [...app.querySelectorAll(".sl-st tbody tr")];
+    const rows = [...app.querySelectorAll(".sl-trip tbody tr")];
     assert.equal(rows.length, 4);
     // every higher seed won its first-round game: each drafter has one team on lines 1-8 and scores 1+2+...+8
-    assert.deepEqual(rows.map((r) => +r.querySelector("td:nth-child(3)").textContent), [36, 36, 36, 36]);
+    // the Seed Line table (the second .sl-st; the trip table comes first)
+    const seedRows = [...app.querySelectorAll(".sl-st")][1].querySelectorAll("tbody tr");
+    assert.deepEqual([...seedRows].map((r) => +r.querySelector("td:nth-child(3)").textContent), [36, 36, 36, 36]);
+    // the trip table: a four-way tie for the Seed Line shares 10+6+3+0
+    const trip = app.querySelector(".sl-trip");
+    assert.ok(trip, "the trip table");
+    assert.deepEqual([...trip.querySelectorAll("tbody .sl-trip-pts")].map((x) => x.textContent), ["4.8", "4.8", "4.8", "4.8"]);
     await tab(app, "am");
     w.document.querySelector('[data-slday="am|2099-03-22"]').click(); await pause(80);
     assert.match(app.textContent, /Draft order, worst in the Seed Line standings first/);

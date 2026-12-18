@@ -134,3 +134,37 @@ test('the pools list line says whose pick it is', () => {
   assert.equal(x.tone, 'ok'); assert.match(x.text, /pick 2 of 64/);
   assert.equal(K.status({ games: [], members, pool: { extra: {} } }, 0, P).tone, 'wait');
 });
+
+test('saved final lines win over the live box score', () => {
+  const am = { order: ['A', 'B'], picks: [{ p: '1', t: 'E1', u: 'A' }, { p: '2', t: 'E2', u: 'B' }], cap: {}, lines: { 1: { pts: 30, reb: 10, ast: 0, stl: 0, blk: 0, tov: 0 } } };
+  const R = K.morningScore({ members, pool: { extra: { sl: { size: 1, am: { d: am } } } } }, 'd', { 1: 5, 2: 20 });
+  assert.equal(R.rows.find((r) => r.id === 'A').pts, 84);   // captain (first pick) x2 of 30 + 12
+  assert.equal(K.mmffPts({ pts: 10, reb: 5, ast: 2, stl: 1, blk: 1, tov: 2 }), 10 + 6 + 3 + 3 + 3 - 2);
+});
+
+test('the trip table: finish points for every game, ties shared, bingo ties to the first line', () => {
+  assert.deepEqual(K.placePts([{ id: 'a', place: 1 }, { id: 'b', place: 2 }, { id: 'c', place: 2 }, { id: 'd', place: 4 }], [10, 6, 3, 0]), { a: 10, b: 4.5, c: 4.5, d: 0 });
+  const games = field();
+  // the higher seed wins every first-round game, and the 12 over the 5 in the East
+  games.filter((g) => g.round === 1).forEach((g) => { Object.assign(g, { w: g.a || g.b, final: true, ap: 80, bp: 60 }); });
+  const up = games.find((x) => x.id === 'gEast5'); up.w = up.b;
+  const { sl } = drafted(games);
+  const lots = P.calLots(games), day = '2027-03-18';
+  sl.am = { [day]: { order: ['A', 'B', 'C', 'D'], picks: ['A', 'B', 'C', 'D', 'D', 'C', 'B', 'A'].map((u, i) => ({ p: String(i + 1), t: 'E1', u })), cap: {} } };
+  sl.size = 2;
+  sl.bfirst = { [day]: { B: '2027-03-18T20:00:00Z', C: '2027-03-18T19:00:00Z' } };
+  const board = { games, members, pool: { id: 'X', extra: { sl } } };
+  const am = { [day]: { 1: 40, 2: 30, 3: 20, 4: 10, 5: 10, 6: 0, 7: 0, 8: 0 } };   // A 40, B 30, C 20+0, D 10+10
+  const T = K.trip(board, lots, am, { [day]: { A: 0, B: 1, C: 1, D: 0 } });
+  assert.equal(T.events.length, 3);
+  const by = Object.fromEntries(T.rows.map((r) => [r.id, r]));
+  // bingo: B and C tie on lines; C got there first
+  assert.equal(by.C.by['bingo:' + day], 2); assert.equal(by.B.by['bingo:' + day] || 0, 0);
+  // the morning draft: A 80 (captain 40 x2), B 60, C 40, D 20 -> 4, 2, 1, 0
+  assert.equal(by.A.by['am:' + day], 4); assert.equal(by.D.by['am:' + day], 0);
+  const S = K.standings(board, lots);
+  const seedTop = S.rows[0].id;
+  assert.equal(by[seedTop].by.seed, S.rows[1].place === 1 ? (S.rows[2].place === 1 ? (S.rows[3].place === 1 ? 4.75 : 19 / 3) : 8) : 10);
+  assert.equal(T.rows[0].place, 1);
+  assert.equal(T.rows.reduce((a, r) => a + r.pts, 0), 19 + 7 + 2, 'every point handed out once');
+});

@@ -6,7 +6,8 @@
 --   size   players each in a morning draft (3 to 8, 5 by default)       field 'proj' | 'real': what the draft ran on
 --   order  [member ids], the Seed Line Draft's order (a snake)          picks [{ k: lot key, u, at }]
 --   am     { 'YYYY-MM-DD': { order, picks: [{ p, t, n, u, at }], cap: { member: player } } }   a morning draft a day
---   bingo  { 'YYYY-MM-DD': { member: [square ids tapped] } }
+--   bingo  { 'YYYY-MM-DD': { member: [square ids tapped] } }      bfirst { 'YYYY-MM-DD': { member: when that card first had a line } }
+--   am.lines { player: { pts, reb, ast, stl, blk, tov } }: a drafted player's final box score, kept once his game is over
 --   seq    bumps on every change, which sends a realtime nudge on topic mm:<pool> ("sl", { seq })
 -- Lots are the Calcutta's (mm_cal_lots): 64 first-round slots, an Opening Round pair being one, four on every seed line.
 -- A practice draft can run on the college hub's projected field; it clears itself when the real field comes out.
@@ -34,7 +35,7 @@ create or replace function mm_sl_fresh(s jsonb, p_season int) returns jsonb lang
 begin
   s := mm_sl_default() || coalesce(s, '{}'::jsonb);
   if s ->> 'field' = 'proj' and mm_cal_real(p_season) then
-    s := (s - 'order' - 'picks' - 'am' - 'bingo' - 'field') || jsonb_build_object('state', 'setup', 'cleared', true);
+    s := (s - 'order' - 'picks' - 'am' - 'bingo' - 'bfirst' - 'field') || jsonb_build_object('state', 'setup', 'cleared', true);
   end if;
   return s;
 end $$;
@@ -57,7 +58,9 @@ end $$;
    mpick { day, player, team, name, for }  whoever is up in that morning draft (or the owner for them)
    mundo { day } | mreset { day }       owner
    cap { day, player, for }             name your captain, until his game (or your current captain's) tips
-   mark { day, sq, on }                 tap a bingo square on your own card */
+   mark { day, sq, on }                 tap a bingo square on your own card
+   mlines { day, lines: { player: line } }  keep drafted players' final box scores (any member; the owner can correct one)
+   bingo { day, u }                     a card that has a line: keeps the first time it was seen (any member, for anyone) */
 CREATE OR REPLACE FUNCTION public.mm_sl(p_pool text, p_do text, p_args jsonb DEFAULT '{}'::jsonb)
  RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
 AS $function$
@@ -139,10 +142,10 @@ begin
 
   elsif p_do = 'reset' then
     if not boss then return jsonb_build_object('error', 'Only the pool''s owner can start over.'); end if;
-    s := (s - 'order' - 'picks' - 'am' - 'bingo' - 'field' - 'cleared') || jsonb_build_object('state', 'setup');
+    s := (s - 'order' - 'picks' - 'am' - 'bingo' - 'bfirst' - 'field' - 'cleared') || jsonb_build_object('state', 'setup');
     insert into mm_log (pool, actor, target, what) values (p.id, uid, null, 'cleared the Seed Line Draft');
 
-  elsif p_do in ('mstart', 'mpick', 'mundo', 'mreset', 'cap', 'mark') then
+  elsif p_do in ('mstart', 'mpick', 'mundo', 'mreset', 'cap', 'mark', 'mlines', 'bingo') then
     d := ar ->> 'day';
     if d is null or not exists (select 1 from mm_games where season = p.season and round >= 1 and day::text = d) then return jsonb_build_object('error', 'There are no tournament games that day.'); end if;
     am := s -> 'am' -> d;
@@ -155,6 +158,29 @@ begin
       if coalesce((ar ->> 'on')::boolean, true) then v := v || to_jsonb(k); end if;
       if jsonb_array_length(v) > 25 then return jsonb_build_object('error', 'That card is full.'); end if;
       s := jsonb_set(s, '{bingo}', coalesce(s -> 'bingo', '{}'::jsonb) || jsonb_build_object(d, coalesce(s -> 'bingo' -> d, '{}'::jsonb) || jsonb_build_object(uid::text, v)));
+
+    elsif p_do = 'bingo' then
+      k := ar ->> 'u';
+      if k is null or not coalesce(s -> 'order', '[]'::jsonb) ? k then return jsonb_build_object('error', 'They aren''t in the Seed Line Draft.'); end if;
+      if not exists (select 1 from mm_games where season = p.season and round >= 1 and day::text = d and tip <= now()) then return jsonb_build_object('error', 'That day hasn''t started.'); end if;
+      if coalesce(s -> 'bfirst' -> d, '{}'::jsonb) ? k then return jsonb_build_object('ok', true, 'now', now(), 'sl', s); end if;
+      s := jsonb_set(s, '{bfirst}', coalesce(s -> 'bfirst', '{}'::jsonb) || jsonb_build_object(d, coalesce(s -> 'bfirst' -> d, '{}'::jsonb) || jsonb_build_object(k, now())));
+
+    elsif p_do = 'mlines' then
+      if am is null then return jsonb_build_object('error', 'That day''s draft hasn''t started.'); end if;
+      if jsonb_typeof(ar -> 'lines') is distinct from 'object' then return jsonb_build_object('error', 'No lines.'); end if;
+      v := coalesce(am -> 'lines', '{}'::jsonb);
+      for k in select jsonb_object_keys(ar -> 'lines') loop
+        if (v ? k) and not boss then continue; end if;
+        -- a drafted player, whose game that day is over
+        if not exists (select 1 from jsonb_array_elements(am -> 'picks') x, mm_games g where x ->> 'p' = k and g.season = p.season and g.round >= 1 and g.day::text = d
+                         and x ->> 't' in (g.a, g.b) and g.final) then continue; end if;
+        v := v || jsonb_build_object(k, (select coalesce(jsonb_object_agg(f, round(coalesce((ar -> 'lines' -> k ->> f)::numeric, 0))), '{}'::jsonb)
+                                         from unnest(array['pts', 'reb', 'ast', 'stl', 'blk', 'tov']) f));
+      end loop;
+      if v is not distinct from coalesce(am -> 'lines', '{}'::jsonb) then return jsonb_build_object('ok', true, 'now', now(), 'sl', s); end if;
+      am := jsonb_set(am, '{lines}', v);
+      s := jsonb_set(s, array['am', d], am);
 
     elsif p_do = 'mstart' then
       if not boss then return jsonb_build_object('error', 'Only the pool''s owner starts a morning draft.'); end if;

@@ -163,3 +163,6 @@ body.sl-tv-on #app{max-width:none;padding:0}
 @media (max-width:900px){.sl-tv-split{grid-template-columns:1fr}.sl-tv h1{font-size:12vw}.sl-tv-k,.sl-tv-sub{font-size:16px}.sl-tv .sl-grid td{font-size:12px}}
 .sl-otc b{font:inherit}.sl-otc i{display:none;font-style:normal}
 @media (max-width:640px){.sl-otc b{display:none}.sl-otc i{display:inline}}
+.sl-trip .sl-trip-pts{font-size:18px;color:var(--sl-or)}
+.sl-trip th small{font-weight:600;color:var(--muted)}
+.sl-tv-st li small{line-height:1.25}

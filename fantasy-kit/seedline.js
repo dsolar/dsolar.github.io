@@ -72,6 +72,12 @@
       }));
     }
     const boxLines = (games) => { const o = {}; games.forEach((g) => { const x = (st.slBox || {})[g.id]; if (x) Object.assign(o, x.lines); }); return o; };
+    // a morning's lines: the saved final lines (am.lines) over the live box scores
+    const amLines = (b, d) => {
+      const o = boxLines(d.games), saved = (((slOf(b).am || {})[d.day]) || {}).lines || {};
+      Object.keys(saved).forEach((p) => { o[p] = Object.assign({}, saved[p], { fp: K.mmffPts(saved[p]), saved: true }); });
+      return o;
+    };
     // halftime scores and overtime for a day's games, from ESPN's scoreboard: { gameId: { ot, half: [a, b] } }
     async function loadSb(day, games) {
       st.slSb = st.slSb || {};
@@ -100,6 +106,34 @@
       if (Object.keys(sl.am || {}).length || st.tab === "am") await loadPlayers();
       const now = Date.now(), days = D.filter((d) => (sl.am || {})[d.day] || d.day === pickDay(b, "bingo") || d.day === todayET() || (st.tab === "standings" && d.round <= 2 && d.first <= now));
       await Promise.all(days.map(async (d) => { await loadBox(d.games); if (st.tab === "bingo" || st.tab === "standings" || st.tv) await loadSb(d.day, d.games); }));
+      sync(b, days);
+    }
+    /* Lock in what the page can see: drafted players' final box score lines once their games are over, and the first
+       time each card has a line. Any member's page does it (the server keeps the first and ignores the rest), once each. */
+    function sync(b, days) {
+      const sl = slOf(b), now = Date.now();
+      st.slSent = st.slSent || {};
+      days.forEach((d) => {
+        const am = (sl.am || {})[d.day];
+        if (am) {
+          const box = boxLines(d.games), saved = am.lines || {}, out = {};
+          (am.picks || []).forEach((p) => {
+            const g = d.games.find((x) => x.a === p.t || x.b === p.t), key = d.day + "|" + p.p;
+            if (!g || !g.final || saved[p.p] || !box[p.p] || st.slSent[key]) return;
+            const l = box[p.p]; out[p.p] = { pts: l.pts, reb: l.reb, ast: l.ast, stl: l.stl, blk: l.blk, tov: l.tov }; st.slSent[key] = 1;
+          });
+          if (Object.keys(out).length) C.rpc("mm_sl", { p_pool: st.code, p_do: "mlines", p_args: { day: d.day, lines: out } }).then((r) => { if (r && r.sl) { apply(r); redraw(); } }).catch(() => {});
+        }
+        if (d.round <= 2 && d.first <= now) {
+          const first = ((sl.bfirst || {})[d.day]) || {};
+          (sl.order || []).forEach((u) => {
+            const key = "b|" + d.day + "|" + u;
+            if (first[u] || st.slSent[key] || !cardOf(b, u, d.day).L.n) return;
+            st.slSent[key] = 1;
+            C.rpc("mm_sl", { p_pool: st.code, p_do: "bingo", p_args: { day: d.day, u } }).then((r) => { if (r && r.sl) apply(r); }).catch(() => {});
+          });
+        }
+      });
     }
 
     // ---------- the shared bits ----------
@@ -257,7 +291,7 @@
     }
     // each person's players that day, live points, and captains
     function amBoard(b, d, X) {
-      const lines = boxLines(d.games), stats = {}; Object.keys(lines).forEach((k) => { stats[k] = lines[k].fp; });
+      const lines = amLines(b, d), stats = {}; Object.keys(lines).forEach((k) => { stats[k] = lines[k].fp; });
       const R = K.morningScore(b, d.day, stats), uid = meId(b), now = Date.now(), owner = isOwner(b), sl = slOf(b);
       const tipOf = (t) => { const g = d.games.find((x) => x.a === t || x.b === t); return g ? Date.parse(g.tip) : 0; };
       const capLocked = (u) => { const c = X.cap[u], p = (X.byUser[u] || []).find((x) => x.p === c); return !!(p && tipOf(p.t) <= now); };
@@ -273,7 +307,7 @@
     function bingoCtx(b, day, uid) {
       const sl = slOf(b), lots = lotsOf(b), own = K.owners(sl, lots), d = K.days(b.games || []).find((x) => x.day === day);
       const mine = {}; Object.keys(own).forEach((t) => { if (own[t] === uid) mine[t] = true; });
-      const am = (sl.am || {})[day], X = am ? K.morning(am, sl.size) : null, lb = d ? boxLines(d.games) : {};
+      const am = (sl.am || {})[day], X = am ? K.morning(am, sl.size) : null, lb = d ? amLines(b, d) : {};
       const finalTeam = {}; (d ? d.games : []).forEach((g) => { if (g.final) { finalTeam[g.a] = true; finalTeam[g.b] = true; } });
       const myLines = X ? (X.byUser[uid] || []).map((p) => ({ cap: X.cap[uid] === p.p, final: !!finalTeam[p.t], line: lb[p.p] || null })) : [];
       return { games: d ? d.games : [], sb: ((st.slSb || {})[day] || {}).by || {}, mine, lines: myLines, hasMine: Object.keys(mine).length > 0, hasAm: !!X };
@@ -297,6 +331,25 @@
         ${others ? `<section class="card sl-others"><div class="mod-h"><h2>Everyone's cards</h2></div><ul>${others}</ul></section>` : ""}`;
     }
 
+    // ---------- the trip table: every game scored on where you finish ----------
+    function tripOf(b) {
+      const sl = slOf(b), D = K.days(b.games || []), now = Date.now(), am = {}, bingo = {};
+      Object.keys(sl.am || {}).forEach((day) => { const d = D.find((x) => x.day === day); if (!d) return; const l = amLines(b, d), o = {}; Object.keys(l).forEach((k) => { o[k] = l[k].fp; }); am[day] = o; });
+      D.filter((d) => d.round <= 2 && d.first <= now).forEach((d) => { const o = {}; (sl.order || []).forEach((u) => { o[u] = cardOf(b, u, d.day).L.n; }); bingo[d.day] = o; });
+      return K.trip(b, lotsOf(b), am, bingo);
+    }
+    const sum = (r, kind) => Object.keys(r.by).filter((k) => k.indexOf(kind + ":") === 0).reduce((a, k) => a + r.by[k], 0);
+    const pt = (v) => (Math.round(v * 10) / 10).toString();
+    function tripTable(b, T) {
+      if (!T.rows.length) return "";
+      const live = T.events.some((e) => e.live), nAm = T.events.filter((e) => e.kind === "am").length, nB = T.events.filter((e) => e.kind === "bingo").length;
+      return `<section class="card sl-trip"><div class="mod-h"><h2>Trip standings</h2><span class="grow"></span><span class="ps">${T.over ? "Final" : live ? "Live: unfinished games count on today's order" : "Every game so far"}</span></div>
+        <div class="table-wrap"><table class="t pl-st sl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Trip</th><th class="r" title="10-6-3-0 for where you finish">Seed Line</th><th class="r" title="4-2-1-0 a morning">Mornings${nAm ? ` <small>(${nAm})</small>` : ""}</th><th class="r" title="2 a day to the winner">Bingo${nB ? ` <small>(${nB})</small>` : ""}</th></tr></thead><tbody>
+        ${T.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm">${who(r)}</td><td class="r num"><b class="sl-trip-pts">${pt(r.pts)}</b></td>
+          <td class="r num">${pt(r.by.seed || 0)} <small class="ps">${r.seed} pts</small></td><td class="r num">${pt(sum(r, "am"))}</td><td class="r num">${pt(sum(r, "bingo"))}</td></tr>`).join("")}</tbody></table></div>
+        <p class="ps bd">Each game is scored on where you finish: the Seed Line Draft 10, 6, 3, 0; each morning draft 4, 2, 1, 0; each day's bingo 2 to whoever has the most lines (first to a line breaks a tie). A tie shares the points.</p></section>`;
+    }
+
     // ---------- standings ----------
     function standingsTab(b) {
       const sl = slOf(b), lots = lotsOf(b);
@@ -310,7 +363,7 @@
         <p class="ps bd">A win in the first two rounds scores the team's seed${sl.end === "weekend" ? "" : "; from the Sweet 16 on, its seed times (round - 1)"}. Alive is how many slots can still score.</p></section>`;
       const mornings = Object.keys(sl.am || {}).sort().map((day) => {
         const d = D.find((x) => x.day === day); if (!d) return "";
-        const lb = boxLines(d.games), stats = {}; Object.keys(lb).forEach((k) => { stats[k] = lb[k].fp; });
+        const lb = amLines(b, d), stats = {}; Object.keys(lb).forEach((k) => { stats[k] = lb[k].fp; });
         const R = K.morningScore(b, day, stats), done = d.games.every((g) => g.final);
         return `<li><span class="sl-md">${esc(dayName(day))}</span>${R.rows.map((r) => `<span class="${r.place === 1 && done ? "win" : ""}${r.me ? " me" : ""}">${esc(first(r.name))} <b class="num">${r.pts}</b></span>`).join("")}${done ? "" : `<small class="ps">in progress</small>`}</li>`;
       }).join("");
@@ -318,7 +371,7 @@
         const rows = b.members.map((m) => ({ m, n: cardOf(b, m.id, d.day).L.n })).sort((x, y) => y.n - x.n);
         return `<li><span class="sl-md">${esc(dayName(d.day))}</span>${rows.map((x) => `<span class="${x.n && x.n === rows[0].n ? "win" : ""}${x.m.me ? " me" : ""}">${esc(first(x.m.name))} <b class="num">${x.n}</b></span>`).join("")}</li>`;
       }).join("");
-      return (today ? sweat(b, today, S) : "") + seed
+      return tripTable(b, tripOf(b)) + (today ? sweat(b, today, S) : "") + seed
         + (mornings ? `<section class="card sl-days-t"><div class="mod-h"><h2>Morning drafts</h2><span class="grow"></span><span class="ps">Points that day</span></div><ul class="sl-dl">${mornings}</ul></section>` : "")
         + (bingo ? `<section class="card sl-days-t"><div class="mod-h"><h2>Chaos Bingo</h2><span class="grow"></span><span class="ps">Lines that day</span></div><ul class="sl-dl">${bingo}</ul></section>` : "");
     }
@@ -350,8 +403,8 @@
         const d = days.find((x) => x.day === openAm), X = K.morning(sl.am[openAm], sl.size);
         main = `<div class="sl-tv-top"><div><p class="sl-tv-k">${esc(dayName(openAm))} morning draft &middot; Pick ${X.n + 1} of ${X.total}</p><h1>${esc(nameOf(b, X.up))}</h1><p class="sl-tv-sub">is on the clock</p></div></div>${amBoard(b, d, X)}`;
       } else if (sl.state === "done") {
-        const S = K.standings(b, lots), today = days.find((x) => x.day === t);
-        main = `<div class="sl-tv-split"><section class="card sl-tv-st"><h2>Seed Line standings</h2><ol>${S.rows.map((r) => `<li><span class="sl-tv-pl">${r.place}</span>${who(r)}<b class="num">${r.pts}</b><small>${r.alive} alive</small></li>`).join("")}</ol></section>
+        const S = K.standings(b, lots), today = days.find((x) => x.day === t), T = tripOf(b), al = {}; S.rows.forEach((r) => { al[r.id] = r.alive; });
+        main = `<div class="sl-tv-split"><section class="card sl-tv-st"><h2>Trip standings</h2><ol>${T.rows.map((r) => `<li><span class="sl-tv-pl">${r.place}</span>${who(r)}<b class="num">${pt(r.pts)}</b><small>Seed Line ${r.seed}<br>${al[r.id]} alive</small></li>`).join("")}</ol></section>
           ${today ? sweat(b, today, S, true) : `<section class="card"><div class="bd"><p>No games today.</p></div></section>`}</div>`;
       } else main = `<div class="sl-tv-top"><div><p class="sl-tv-k">Seed Line Draft</p><h1>${esc(b.pool.name)}</h1><p class="sl-tv-sub">The draft starts when the owner starts it.</p></div></div>`;
       return `<div class="sl-tv">${main}<p class="sl-tv-foot">${esc(b.pool.name)} &middot; davidsolar.dev/pools</p></div>`;

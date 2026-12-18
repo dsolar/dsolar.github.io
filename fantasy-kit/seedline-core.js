@@ -16,7 +16,13 @@
    sl = { state: "setup" | "live" | "done", end: "title" | "weekend", dir: "up" | "down", size, seq, field: "proj" | "real",
           order: [member ids], picks: [{ k: lot key, u, at }],
           am: { "YYYY-MM-DD": { order: [ids], picks: [{ p: player id, t: team id, n: name, u, at }], cap: { u: player id } } },
-          bingo: { "YYYY-MM-DD": { u: [square ids] } } } */
+          bingo: { "YYYY-MM-DD": { u: [square ids] } }, bfirst: { "YYYY-MM-DD": { u: when that card first had a line } } }
+   A morning draft's am.lines keeps each drafted player's final box score line ({ pts, reb, ast, stl, blk, tov }) once
+   his game is over, so the points stay put whatever ESPN's feed does later.
+
+   4. The trip table. Every game is an event scored on where you finish, so winning counts for more than a steady middle
+      finish: the Seed Line Draft 10-6-3-0, each morning draft 4-2-1-0, each day's bingo 2 to the winner (most lines,
+      then first to a line). A tie shares the places' points. Unfinished events count on today's order, marked live. */
 (function (root) {
   "use strict";
   var ms = function (t) { return typeof t === "number" ? t : Date.parse(t); };
@@ -120,7 +126,9 @@
   function morningScore(board, day, stats) {
     var sl = slOf(board), am = (sl.am || {})[day], X = morning(am, sl.size);
     var names = {}; (board.members || []).forEach(function (m) { names[m.id] = m; });
-    stats = stats || {};
+    stats = Object.assign({}, stats || {});
+    var saved = (am && am.lines) || {};
+    Object.keys(saved).forEach(function (p) { stats[p] = mmffPts(saved[p]); });
     var rows = X.order.map(function (u) {
       var players = (X.byUser[u] || []).map(function (p) {
         var v = stats[p.p], cap = X.cap[u] === p.p;
@@ -133,6 +141,62 @@
     var place = 0;
     rows.forEach(function (r, i) { if (!i || rows[i - 1].pts !== r.pts) place = i + 1; r.place = place; });
     return { rows: rows, draft: X };
+  }
+
+  var MMFF = { pts: 1, reb: 1.2, ast: 1.5, stl: 3, blk: 3, tov: -1 };
+  function mmffPts(line) { var t = 0; Object.keys(MMFF).forEach(function (k) { t += (+(line || {})[k] || 0) * MMFF[k]; }); return Math.round(t * 10) / 10; }
+
+  // ---------- the trip table ----------
+  var TRIP = { seed: [10, 6, 3, 0], am: [4, 2, 1, 0], bingo: 2 };
+  // points for places: a tie shares the points of the places it covers (two tied for 1st split 10 and 6)
+  function placePts(rows, scale) {
+    var out = {}, i = 0;
+    while (i < rows.length) {
+      var j = i; while (j + 1 < rows.length && rows[j + 1].place === rows[i].place) j++;
+      var sum = 0; for (var k = i; k <= j; k++) sum += scale[k] || 0;
+      for (k = i; k <= j; k++) out[rows[k].id] = Math.round((sum / (j - i + 1)) * 10) / 10;
+      i = j + 1;
+    }
+    return out;
+  }
+  /* The trip table: { events: [{ key, name, live, pts: { u: points } }], rows: [{ id, name, me, pts, by: { key: points }, place }] }.
+     am: { day: { player: fantasy points } } (live box scores; saved lines win); bingo: { day: { u: lines } } from each card. */
+  function trip(board, lots, am, bingo) {
+    var sl = slOf(board), games = board.games || [], events = [], names = {};
+    (board.members || []).forEach(function (m) { names[m.id] = m; });
+    if (sl.state !== "live" && sl.state !== "done") return { events: [], rows: [] };
+    var S = standings(board, lots), ids = S.rows.map(function (r) { return r.id; });
+    events.push({ key: "seed", name: "Seed Line", live: !S.over, pts: placePts(S.rows, TRIP.seed) });
+    var D = days(games);
+    Object.keys(sl.am || {}).sort().forEach(function (day) {
+      var d = D.filter(function (x) { return x.day === day; })[0]; if (!d) return;
+      var R = morningScore(board, day, (am || {})[day]);
+      if (!R.draft.done) return;
+      events.push({ key: "am:" + day, name: day, kind: "am", live: !d.games.every(function (g) { return g.final; }), pts: placePts(R.rows, TRIP.am) });
+    });
+    Object.keys(bingo || {}).sort().forEach(function (day) {
+      var d = D.filter(function (x) { return x.day === day; })[0], b = bingo[day], first = ((sl.bfirst || {})[day]) || {};
+      if (!d) return;
+      var best = Math.max.apply(null, ids.map(function (u) { return b[u] || 0; }));
+      if (!(best > 0)) return;
+      var top = ids.filter(function (u) { return (b[u] || 0) === best; });
+      if (top.length > 1) {
+        var when = top.map(function (u) { return first[u] ? Date.parse(first[u]) : Infinity; }), early = Math.min.apply(null, when);
+        if (early < Infinity) top = top.filter(function (u, i) { return when[i] === early; });
+      }
+      var pts = {}; top.forEach(function (u) { pts[u] = Math.round((TRIP.bingo / top.length) * 10) / 10; });
+      events.push({ key: "bingo:" + day, name: day, kind: "bingo", live: !d.games.every(function (g) { return g.final; }), pts: pts });
+    });
+    var rows = ids.map(function (u) {
+      var by = {}, tot = 0;
+      events.forEach(function (e) { var v = e.pts[u] || 0; by[e.key] = v; tot += v; });
+      var m = names[u] || { name: "Former member" };
+      return { id: u, name: m.name, me: !!m.me, by: by, pts: Math.round(tot * 10) / 10, seed: (S.rows.filter(function (r) { return r.id === u; })[0] || {}).pts || 0 };
+    });
+    rows.sort(function (a, b) { return (b.pts - a.pts) || ((b.by.seed || 0) - (a.by.seed || 0)) || (b.seed - a.seed); });
+    var place = 0;
+    rows.forEach(function (r, i) { if (!i || rows[i - 1].pts !== r.pts) place = i + 1; r.place = place; });
+    return { events: events, rows: rows, over: S.over && events.every(function (e) { return !e.live; }) };
   }
 
   // ---------- Chaos Bingo ----------
@@ -245,7 +309,7 @@
   }
 
   var api = { PER_LINE: PER_LINE, LINES: LINES, SLOTS: SLOTS, picker: picker, lineAt: lineAt, winPts: winPts, slOf: slOf, draft: draft, standings: standings, owners: owners,
-    days: days, morningOrder: morningOrder, morning: morning, morningScore: morningScore, SQUARES: SQUARES, card: card, marks: marks, lines: lines, status: status };
+    days: days, morningOrder: morningOrder, TRIP: TRIP, placePts: placePts, trip: trip, mmffPts: mmffPts, morning: morning, morningScore: morningScore, SQUARES: SQUARES, card: card, marks: marks, lines: lines, status: status };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.FK = root.FK || {}; root.FK.slCore = api; }
 })(typeof window !== "undefined" ? window : this);
