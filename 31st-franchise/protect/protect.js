@@ -134,7 +134,7 @@
           : `<button class="pl-btn go big" data-act="new">File the protected lists</button>`}
         ${done === 30 ? `<button class="pl-btn ghost" data-act="report">Your report card</button>` : ""}
       </div>
-      <details class="pl-rules"><summary>The rules</summary><p>The 2004 rules: up to eight protected, at least one exposed, one player lost at most. Anyone under contract for 2027-28 counts, and so do restricted free agents: if one is taken he becomes unrestricted and can't re-sign with you, so expansion teams rarely bother. Pending unrestricted free agents and two-way players aren't in it. Rotation regulars (20+ minutes) carry a small continuity bonus to their own team. Graded by the NBA hub's surplus model, on the decision, not the draft-night roll. Values updated ${esc(D.updated)}.</p></details>
+      <details class="pl-rules"><summary>The rules</summary><p>The 2004 rules: up to eight protected, at least one exposed, one player lost at most. Anyone under contract for 2027-28 counts, and so do restricted free agents: if one is taken he becomes unrestricted and can't re-sign with you, so expansion teams rarely bother. Pending unrestricted free agents and two-way players aren't in it. What losing a player costs: his contract surplus (production minus his salary in full, above the minimum, read through your lane), plus whatever of his production you couldn't buy back with the cap room or exception you'd have left. Rotation regulars (20+ minutes) add a small continuity bonus. Graded on the decision, not the draft-night roll. Values updated ${esc(D.updated)}.</p></details>
     </section></div>`;
     cur = { exp };
   }
@@ -280,7 +280,7 @@
           <p><span>Your call</span><b>${m(r.cost)}</b></p><p><span>Best call</span><b>${m(r.bestCost)}</b></p><p><span>Given away</span><b class="${r.regret > 0.5 ? "neg" : "pos"}">${r.regret > 0.05 ? m(r.regret) : "None"}</b></p>
         </div>
         <p class="pl-why">${why}${risk}</p>
-        <p class="pl-read">${read} Costs are expected losses: what each player is worth to you, times the chance he goes.</p>
+        <p class="pl-read">${read} Costs are expected losses: what each player is worth to you (surplus plus what you couldn't replace), times the chance he goes.</p>
       </section>
       <div class="pl-bar">${st.i > 0 ? `<button class="pl-btn ghost" data-go="${st.i - 1}">Back</button>` : "<span></span>"}
         ${done ? `<button class="pl-btn go" data-act="report">Report card</button>` : `<button class="pl-btn go" data-go="${nextOpen()}">Next team</button>`}</div>
@@ -290,7 +290,7 @@
           const o = r.odds[p.id] || 0, mine = r.shield || prot.has(p.id), taken = r.pick === p.id;
           return `<div class="pl-row${taken ? " gone" : ""}">
             <span class="pl-lk ${mine ? "on" : ""}" title="${mine ? "You locked him" : "Exposed"}">${mine ? LOCK : OPEN}</span>${face(p, t, 30)}
-            <span class="pl-who"><b>${esc(p.n)}${!r.shield && r.best !== "shield" && bestP.has(p.id) !== prot.has(p.id) ? ` <em class="tag">${bestP.has(p.id) ? "lock him" : "expose him"}</em>` : ""}${taken ? ` <em class="tag lost">taken</em>` : ""}</b><small>${esc(p.pos)} · ${p.age} · ${contract(p)}</small></span>
+            <span class="pl-who"><b>${esc(p.n)}${!r.shield && r.best !== "shield" && bestP.has(p.id) !== prot.has(p.id) ? ` <em class="tag">${bestP.has(p.id) ? "lock him" : "expose him"}</em>` : ""}${taken ? ` <em class="tag lost">taken</em>` : ""}${p.gap && p.gap[r.goal] >= 0.5 ? ` <em class="tag hard" title="${m(p.gap[r.goal])} of his production you couldn't buy back with what you'd have to spend">hard to replace</em>` : ""}</b><small>${esc(p.pos)} · ${p.age} · ${contract(p)}</small></span>
             <span class="pl-val ${p.v[r.goal] < 0 ? "neg" : ""}">${m(p.v[r.goal])}</span>
             <span class="pl-them ${p.w < 0 ? "neg" : ""}" title="What he's worth to an expansion team: to keep, or to flip to whoever values him most">${m(p.w)}</span>
             <span class="pl-odds"><i style="width:${Math.round(o * 100)}%"></i><b>${mine ? "–" : pct(o)}</b></span></div>`;

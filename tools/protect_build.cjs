@@ -1,6 +1,6 @@
 // Protected List (31st-franchise/protect/): the other side of the expansion draft. For each of the 30 NBA teams,
 // every player it could expose in the June 2027 expansion draft, each one's value to his own team from 2027-28 on
-// (the NBA hub's surplus model, H.teamPV, read as a contender, a team in the middle and a rebuilding team), and what
+// (contract surplus from the NBA hub's model plus replacement cost, read as a contender, a team in the middle and a rebuilding team), and what
 // the shield costs the team: its three best qualifying seconds, valued by the same hub.
 // It also writes what the expansion teams want: each player's worth to a new team (w), and the bar a team's best
 // exposed player has to clear to be worth one of the expansion team's 14 picks (bar), so the game can play the
@@ -66,6 +66,57 @@ function pickLabel(y, orig, fav) {
   return fav ? `${y} 2nd, better of ${fav.split("/").map(nick).join("/")}` : `${y} 2nd (${nick(orig)})`;
 }
 
+// ---------- A player's value to his own team (Dec. 18, 2026 rebuild) ----------
+// Not the hub's trade view (which counts salary at 65%, marks role players down and adds a star premium: right for what
+// a player trades for, wrong for what losing one costs). Three parts:
+//   1. Contract surplus, the hub card's way: each season's production value minus his salary in full above the minimum.
+//   2. Team context: the lane's age lean and fit, a contender counting the playoffs for more, a rebuilding team counting
+//      the coming season at 40%, Bird rights after the deal (or a first-year player's draft slot), every season after
+//      2027-28 discounted 10% a year.
+//   3. Replacement: what it takes to buy his 2027-28 production back. His market price, against what the team could
+//      actually offer once he's gone and his salary is off the books: cap room, the non-taxpayer mid-level under the
+//      first apron, the taxpayer mid-level under the second, or a minimum deal over it. The part it can't afford is lost
+//      production surplus doesn't count (a win-now team feels all of it, a team in the middle 60%, a rebuilder 25%).
+const TIER_PO = { contend: 0.85, middle: 0.5, rebuild: 0.1 }, GAP_W = { contend: 1, middle: 0.6, rebuild: 0.25 };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function spendable(c, freed) {
+  const pay = H.capOutlook(FROM).find(x => x.code === c).committed - freed;
+  if (pay < CBA.cap(FROM)) return Math.max(CBA.cap(FROM) - pay, CBA.line("rmle", FROM));
+  if (pay < CBA.a1(FROM)) return CBA.line("ntmle", FROM);
+  if (pay < CBA.a2(FROM)) return CBA.line("tmle", FROM);
+  return CBA.minSal(5, FROM);
+}
+function ownValue(p, c, tier) {
+  const base = H.teamCtx(c), po = tier === base.tier ? base.po : TIER_PO[tier];
+  const sp = H.surplus(p, "prod"), sm = H.surplus(p, "market");
+  let mul = H.ageMul(p, c, tier) * (0.95 + 0.3 * H.fit(p, c).score);
+  if (tier === "rebuild" && H.lastYear(p) <= FROM && H.faKind(p) !== "RFA") mul = Math.min(mul, 0.5);
+  let pv = 0, first = null;
+  for (const r of sp.rows) {
+    if (r.j < FROM) continue;
+    let val = r.value;
+    const w = H.warAt(p, r.j);
+    if (w.av > 0) {
+      const phi = 0.3 + (clamp(0.3 * po / 0.65, 0, 0.45) - 0.3) * Math.pow(0.5, r.j - FROM);
+      if (Math.abs(phi - 0.3) > 1e-6) val *= H.playoffK(p, r.j, w, phi) / H.playoffK(p, r.j, w, 0.3);
+    }
+    const sw = r.j === FROM && tier === "rebuild" ? 0.4 : 1, disc = Math.pow(1 + DISC, -(r.j - FROM));
+    pv += (sw * mul * val - (r.over ?? r.sal)) * disc;
+    if (r.j === FROM) first = { val: sw * mul * val, sal: r.sal };
+  }
+  if (sp.prior && (p.yos ?? 0) <= 1) {
+    const w = sp.prior.w, slotV = (sp.prior.value + (sm.prior ? sm.prior.value : sp.prior.value)) / 2;
+    pv = w * pv + (1 - w) * slotV * mul;
+  } else pv += H.birdValue(p, c) * mul * (1 + DISC);
+  // replacement: his 2027-28 production at market price, against what the team could offer for it
+  let gap = 0;
+  if (first && first.val > 0) {
+    const price = Math.min(first.val, Math.max(0, H.Mo.market(p, FROM, H.W) || 0));
+    gap = Math.max(0, price - spendable(c, first.sal)) * GAP_W[tier];
+  }
+  return { v: M(pv + gap), gap: M(gap) };
+}
+
 const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.teams[b].name)).map(c => {
   const t = H.teams[c], ctx = H.teamCtx(c), pay = H.payroll(c, FROM);
   const roster = Object.values(H.W.P).filter(p => p.t === c && eligible(p));
@@ -81,14 +132,17 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
     // A rookie-scale player's value leans on his draft slot only while there's little NBA evidence: through his first
     // season. After that his play decides (a #1 pick two years in isn't still worth a #1 pick)
     const PV = (team, o) => H.teamPV(p, team, Object.assign({ from: FROM, priorYos: 1 }, o));
-    const v = {}; TIERS.forEach(k => { v[k] = M(AT27 * PV(c, { tier: k })) + (rot ? CONT[k] : 0); v[k] = Math.round(v[k] * 10) / 10; });
+    // What losing him costs his team: contract surplus (his production minus his salary in full, above the minimum),
+    // read through the team's lane, plus the part of his production it couldn't buy back on the open market
+    const v = {}, gapOf = {};
+    TIERS.forEach(k => { const o = ownValue(p, c, k); gapOf[k] = o.gap; v[k] = Math.round((o.v + (rot ? CONT[k] : 0)) * 10) / 10; });
     // What an expansion team would give for him: the better of keeping him (it builds like a rebuilding team) and
     // flipping him (80% of what the team that values him most would pay, since a flip costs something and isn't sure),
     // less a little for room under its hard cap of about $117M for 14 players past about $10M a season
     // A restricted free agent it takes becomes unrestricted and can't go back to his old team (the 2004 rules): his old
     // team loses his rights, but the expansion team only gets a shot at signing him at market price, so it rarely bothers
     const flip = rfa ? -99 : 0.8 * Math.max(...H.codes.filter(x => x !== c).map(x => M(AT27 * PV(x, {}))));
-    let w = Math.round((Math.max(v.rebuild, flip) - 0.15 * Math.max(0, M(sal[0]) - 10) * Math.min(3, sal.filter(x => x > 0).length || 1)) * 10) / 10;
+    let w = Math.round((Math.max(v.rebuild - (gapOf.rebuild || 0), flip) - 0.15 * Math.max(0, M(sal[0]) - 10) * Math.min(3, sal.filter(x => x > 0).length || 1)) * 10) / 10;
     if (rfa) w = Math.round(Math.min(w, 0.1 * w) * 10) / 10;
     const line = p.line && p.line.gp ? p.line : null;
     return {
@@ -97,6 +151,7 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
       rook: (p.c && p.c.rk && (p.yos ?? 9) <= 3) ? 1 : undefined,
       ppg: line ? +line.pts.toFixed(1) : p.ppg ?? null, rpg: line ? +line.reb.toFixed(1) : p.rpg ?? null, apg: line ? +line.ast.toFixed(1) : p.apg ?? null,
       mpg: line ? +line.min.toFixed(1) : p.mpg ?? null, gp: line ? line.gp : p.gp ?? null, rot: rot ? 1 : undefined, v, w,
+      gap: Object.values(gapOf).some(x => x > 0.05) ? gapOf : undefined,
     };
   });
   players.sort((a, b) => b.v[ctx.tier] - a.v[ctx.tier]);   // (the protection pass below reads this order)
