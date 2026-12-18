@@ -557,7 +557,7 @@ function shieldPackage(t){
   }).sort((a,b)=>a.value-b.value).slice(0,3);   // a team pays with the three it values least
 }
 const canShield=t=>(SHIELD_SECONDS[t]||[]).length>=3;
-const SHIELD_MAX=12;   // leaves 18 NBA teams to draft from, enough to fill 14 spots under the cap
+const SHIELD_MAX=6;    // three seconds is a steep price (a full-roster deal has usually cost about one), so few teams pay
 // 2027-28 tax line and aprons, at the same ratios to the cap as 2026-27
 const TAX_LINE=Math.round(LEAGUE_CAP*1.219*10)/10, APRON1=Math.round(LEAGUE_CAP*1.271*10)/10, APRON2=Math.round(LEAGUE_CAP*1.348*10)/10;
 const nbaPayroll=t=>PLAYERS.filter(p=>p.t===t&&p.st!=="ufa").reduce((s,p)=>s+(p.s||0),0);
@@ -578,7 +578,8 @@ function shieldRisk(D,t){
   const two=D.rules&&D.rules.perFranchise;
   return (vals[0]||0)+(two?0.7:0.5)*(vals[1]||0)+0.25*(vals[2]||0);
 }
-const shieldOdds=risk=>Math.max(0,Math.min(1,(risk-4)/12));
+// Only the teams with the most to lose pay it: the three deepest exposed rosters usually do, a few more sometimes.
+const shieldOdds=risk=>Math.max(0,Math.min(0.92,(risk-13)/20));
 // A team with a bad contract on the dump list usually wants you to take it. If the deal runs out after one season,
 // though, it can just ride it out, so a deep team (Boston with Paul George) may shield instead. Longer dumps never shield.
 function shieldTeams(D,rng){
@@ -589,7 +590,7 @@ function shieldTeams(D,rng){
     if(!canShield(t)) return null;
     const mine=dumps.filter(p=>p.t===t), risk=shieldRisk(D,t);
     if(mine.some(p=>yearsLeft(p)>1)) return null;
-    return {t,risk,odds:mine.length?shieldOdds(risk-12):shieldOdds(risk),roll:rng()};
+    return {t,risk,odds:mine.length?shieldOdds(risk-6):shieldOdds(risk),roll:rng()};
   }).filter(x=>x&&x.roll<x.odds).sort((a,b)=>b.risk-a.risk).slice(0,SHIELD_MAX);
   const to=D.codes.length===2?[D.codes.find(c=>c!==D.first),D.first]:[D.codes[0]];
   cands.forEach((x,i)=>{

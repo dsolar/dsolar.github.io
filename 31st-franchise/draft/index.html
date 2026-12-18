@@ -37,6 +37,19 @@
 .xb-tm{font:700 11px/1 ui-monospace,monospace;min-width:58px;opacity:.75}
 .xb-w{flex:1;min-width:0}
 .xb .btn.link{padding:0;font-weight:700}
+/* phones: one line of offers, and the panel scrolls as a whole so the player list always gets the screen */
+@media (max-width:760px){
+.xb{margin:6px 8px;padding:6px 8px}
+.xb li:nth-child(n+2){display:none}
+.xb li{font-size:12px;padding:2px 0}
+.xb-h{margin-bottom:2px}
+.xb-h b{font-size:13px}
+.xb-tm{min-width:0}
+.fk-room .dr-left{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.fk-room .dr-left>*{flex-shrink:0}
+.fk-room .dr-left #fk-pool{flex:none;height:auto;overflow:visible;min-height:0}
+.fk-room .hc-bar .ps{display:none}
+}
 .xr-go{margin:10px;padding:14px 16px;border:1px solid var(--accent,#C60C30)}
 .xr-go p{margin:6px 0 10px}
 .xr{margin:10px;padding:12px 14px}
@@ -62,6 +75,6 @@
 <script src="../../fantasy-kit/ui.js?v=20261217x3"></script>
 <script src="../../src/31st-franchise/data.js"></script>
 <script src="../../src/31st-franchise/engine.js"></script>
-<script src="expdraft.js?v=4"></script>
+<script src="expdraft.js?v=5"></script>
 </body>
 </html>

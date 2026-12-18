@@ -9,7 +9,8 @@ function player(id,team,salary,ovr=75){return {id,name:id,team,salary,ovr,age:26
 s=fixture();const l=E.limits(s.year);s.players=[player('a',c,20),player('b',b,30)];s.teams[c].dead=l.first;assert(!E.evaluateTrade(s,c,b,['a'],['b']).legal,'first apron incoming excess blocked');
 s=fixture();s.players=[player('a',c,20),player('a2',c,20),player('b',b,35)];s.teams[c].dead=l.second;assert(!E.evaluateTrade(s,c,b,['a','a2'],['b']).legal,'second apron aggregation blocked');
 // RFA reservation, deadline and matching.
-s=fixture();s.players=[{...player('rfa',null,5,80),rights:b,rfa:true,tenure:3,hold:7.5}];let r=E.sign(s,c,'rfa',5,2);assert(r.ok);assert.equal(s.offers.length,1);assert.equal(s.players[0].team,null);assert(!E.sign(s,c,'rfa',5,2).ok);assert(E.resolve(s,'rfa',true).ok);assert.equal(s.players[0].team,b);assert.equal(s.offers.length,0);
+s=fixture();s.players=[{...player('rfa',null,5,80),rights:b,rfa:true,tenure:3,hold:7.5}];// (an 80 asks a rebuilding team more: offer his full ask)
+const rfaAsk=Math.ceil(E.ask(s,s.players[0],c,2)*10)/10;let r=E.sign(s,c,'rfa',rfaAsk,2);assert(r.ok);assert.equal(s.offers.length,1);assert.equal(s.players[0].team,null);assert(!E.sign(s,c,'rfa',rfaAsk,2).ok);assert(E.resolve(s,'rfa',true).ok);assert.equal(s.players[0].team,b);assert.equal(s.offers.length,0);
 s=fixture();s.players=[{...player('ufa',null,5),rights:null}];assert(!E.sign(s,c,'ufa',NaN,2).ok);assert(!E.sign(s,c,'ufa',5,9).ok);assert(E.sign(s,c,'ufa',5,2).ok);assert(!E.sign(s,b,'ufa',5,2).ok);
 // Import actual player identity, remove from original club, retain assets.
 let data=JSON.parse(JSON.stringify(ctx.data)),names=JSON.parse(JSON.stringify(ctx.names));let raws=data.filter(p=>p.t!=='BOS'&&p.st==='con').slice(0,14);const ex={version:1,user:'SEA',teams:{SEA:{name:'Seattle SuperSonics',roster:raws,assets:[{year:2029,round:1,nba:'PHI'}],waived:[],depth:{},coach:'balanced'}},results:{SEA:{w:31,l:51}}};

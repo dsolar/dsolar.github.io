@@ -356,7 +356,10 @@ const FA_STAGES=[[0,'Opening day'],[3,'Day 3'],[7,'Week 1'],[14,'Week 2'],[21,'W
 function marketStage(s){let i=0;FA_STAGES.forEach(([d],k)=>{if(s.day>=d)i=k;});return {i,day:s.day,label:FA_STAGES[i][1],next:FA_STAGES[i+1]?{day:FA_STAGES[i+1][0],label:FA_STAGES[i+1][1]}:null,drop:Math.round((1-priceDrop(s))*100)};}
 const priceDrop=s=>Math.max(.55,1-.02*s.day);
 function yearsFactor(p,years){if(!years)return 1;const i=Math.min(4,years-1);return p.age>=30?[1.08,1,.95,.92,.9][i]:p.age<=25?[.95,1,1.03,1.06,1.08][i]:1;}
-function ask(s,p,c,years){const veteran=p.age>=30&&outlook(s,c)!=='Contender'?1.04:1;return rnd(clamp(p.market*veteran*yearsFactor(p,years)*priceDrop(s),minimum(s,p),maximum(s,p)));}
+// Good players want to win: a rebuilding team pays 3% more per rating point above 78 (an 84 asks 18% more, a 90 36%),
+// and a contender gets a small discount. Your own free agents (you hold their rights) care half as much.
+function lure(s,p,c){const o=outlook(s,c),r=Math.max(0,display(p)-78),own=p.rights===c?.5:1;return o==='Rebuilding'?1+r*.03*own:o==='Contender'?1-r*.008:1;}
+function ask(s,p,c,years){const veteran=p.age>=30&&outlook(s,c)!=='Contender'?1.04:1;return rnd(clamp(p.market*veteran*lure(s,p,c)*yearsFactor(p,years)*priceDrop(s),minimum(s,p),maximum(s,p)));}
 // What he'd really take: below his ask, more so to stay with his own team, a little more for older players, and a
 // little different for every player and team (fixed for the season, so asking twice doesn't change it)
 function hash01(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return ((h>>>0)%10000)/10000;}
@@ -500,6 +503,58 @@ function cutList(s,c){
  const free=p=>s.teams[c].expansion&&s.year===2027&&p.expDraft;
  return roster(s,c).map(p=>({id:p.id,name:p.name,ovr:display(p),salary:p.salary,years:p.years,free:free(p),owed:free(p)?0:rnd(sum(contractSchedule(p)))})).sort((a,b)=>(a.ovr-b.ovr)||(b.free-a.free)||(a.owed-b.owed));
 }
+// ===================== Trade calls =====================
+// Computer teams call with offers: one of your players they want, for one or two of theirs at about the same salary
+// (they give up the ones they value least), sometimes with a pick to sweeten it. Each offer is one they'd accept and
+// legal for both sides. New calls come with each free-agency stage and at the deadline.
+const tradeOpen=s=>s.phase==='offseason'&&!draftOn(s)||s.phase==='deadline';
+const movable=(s,p)=>s.phase==='deadline'||p.newUntil<=s.day;
+function buildOffer(s,c,p){
+ const u=s.user,theirs=roster(s,c).filter(q=>movable(s,q)).sort((a,b)=>tradeValue(s,c,a)-tradeValue(s,c,b)).slice(0,9),sets=[];
+ if(p.salary<=limits(s.year).min*1.6&&payroll(s,c)+p.salary<=limits(s.year).cap)sets.push([]);
+ theirs.forEach((q,i)=>{sets.push([q]);theirs.slice(i+1,i+5).forEach(r=>sets.push([q,r]));});
+ let best=null;
+ for(const set of sets){
+  const sal=sum(set.map(q=>q.salary));if(set.length&&Math.abs(sal-p.salary)>Math.max(3,p.salary*.3))continue;
+  // they won't give back more on-court value (impact above replacement) than they get, unless they're rebuilding
+  // and getting younger
+  const lift=x=>Math.max(0,impact(x)+2.5),gets=lift(p),gives=sum(set.map(lift)),younger=p.age+2<Math.min(...set.map(q=>q.age),99);
+  if(gives>gets*(outlook(s,c)==='Rebuilding'&&younger?1.25:1.05)+.2)continue;
+  const ids=set.map(q=>q.id);if(!evaluateTrade(s,u,c,[p.id],ids).ok)continue;
+  const gain=sum(set.map(q=>tradeValue(s,u,q)))-tradeValue(s,u,p);
+  if(!best||gain>best.gain)best={team:c,give:[p.id],get:ids,picks:[],gain};
+ }
+ if(!best)return null;
+ // a pick to sweeten it, if they'd still say yes
+ const sweet=ownedPicks(s,c).filter(x=>x.year>s.year).map(x=>`${x.year}-${x.round}-${x.orig}`).filter(k=>tradablePick(s,c,k)).sort((a,b)=>pickValue(s,c,a)-pickValue(s,c,b));
+ for(const k of sweet.slice(0,4))if(evaluateTrade(s,u,c,[p.id],best.get.concat('pick:'+k)).ok){best.picks=[k];best.gain+=pickValue(s,u,k);break;}
+ best.gain=rnd(best.gain);
+ return best.gain>-8?best:null;
+}
+function cpuOffers(s){
+ if(!tradeOpen(s))return [];
+ const key=`${s.year}:${s.phase}:${marketStage(s).i}`;
+ if(s.cpu&&s.cpu.key===key)return s.cpu.offers.filter(o=>!o.done);
+ const mine=roster(s,s.user).filter(p=>movable(s,p)),teams=Object.keys(s.teams).filter(c=>c!==s.user),offers=[];
+ for(let i=teams.length-1;i>0;i--){const j=Math.floor(random(s)*(i+1));[teams[i],teams[j]]=[teams[j],teams[i]];}
+ for(const c of teams){
+  if(offers.length>=3)break;
+  const want=mine.filter(p=>!offers.some(o=>o.give.includes(p.id))).map(p=>({p,v:tradeValue(s,c,p)})).sort((a,b)=>b.v-a.v).slice(0,2);
+  for(const {p} of want){const o=buildOffer(s,c,p);if(o){offers.push(o);break;}}
+ }
+ s.cpu={key,offers};
+ return offers;
+}
+// What every team would give for one of your players, best for you first
+function shopOffers(s,id){
+ const p=s.players.find(x=>x.id===id);if(!tradeOpen(s)||!p||p.team!==s.user||!movable(s,p))return [];
+ return Object.keys(s.teams).filter(c=>c!==s.user).map(c=>buildOffer(s,c,p)).filter(Boolean).sort((a,b)=>b.gain-a.gain).slice(0,4);
+}
+function acceptOffer(s,o){
+ const r=trade(s,s.user,o.team,o.give,o.get.concat(o.picks.map(k=>'pick:'+k)));
+ if(r.ok&&s.cpu)s.cpu.offers.forEach(x=>{if(x.team===o.team||x.give.some(id=>o.give.includes(id)))x.done=true;});
+ return r;
+}
 // Move the market to its next stage, a market day at a time (other teams sign players every day). Stops early when an
 // offer sheet for one of your players needs your answer.
 function advanceStage(s){
@@ -568,11 +623,12 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  for(const o of s.offers)if(!num(o.salary)||!Number.isInteger(o.years)||!Number.isInteger(o.expires))throw Error('Invalid offer sheet.');
  if(s.log.some(x=>!obj(x)||!Number.isInteger(x.year)||!Number.isInteger(x.day)||typeof x.text!=='string'))throw Error('Invalid news log.');
  if(s.phase==='deadline'){const S=s.season,maps=S&&[S.missed,S.gp,S.inj];if(!obj(S)||!Array.isArray(S.games)||!Number.isInteger(S.i)||S.i<0||S.i>S.games.length||S.games.some(g=>!Array.isArray(g)||g.length!==2||!s.teams[g[0]]||!s.teams[g[1]])||!obj(S.records)||Object.entries(S.records).some(([c,r])=>!s.teams[c]||!obj(r)||!count(r.w)||!count(r.l))||maps.some(m=>!obj(m)))throw Error('Invalid season in progress.');}
+ if(s.cpu!=null){const ok=k=>typeof k==='string'&&/^\d{4}-[12]-[A-Z]{2,4}$/.test(k);if(!obj(s.cpu)||typeof s.cpu.key!=='string'||!Array.isArray(s.cpu.offers)||s.cpu.offers.some(o=>!obj(o)||!s.teams[o.team]||!Array.isArray(o.give)||!Array.isArray(o.get)||!Array.isArray(o.picks)||o.give.concat(o.get).some(id=>!ids.has(id))||!o.picks.every(ok)||!num(o.gain)))throw Error('Invalid trade offers.');}
  // options, qualifying offers and draft-day offers are shown in the page too
  for(const p of s.players){if(p.opt!=null&&(!obj(p.opt)||Object.entries(p.opt).some(([y,k])=>!/^\d{4}$/.test(y)||!['PO','TO'].includes(k))))throw Error('Invalid contract options.');if(p.qo!=null&&!num(p.qo))throw Error('Invalid qualifying offer.');}
  if(s.options!=null&&(!Array.isArray(s.options)||s.options.some(o=>!obj(o)||!ids.has(o.player)||o.kind!=='TO'||!num(o.salary))))throw Error('Invalid option decisions.');
  if(s.draft&&s.draft.td&&(!obj(s.draft.td)||!Number.isInteger(s.draft.td.slot)||!Array.isArray(s.draft.td.offers)||s.draft.td.offers.some(o=>!obj(o)||!s.teams[o.team]||!Number.isInteger(o.slot)||!Array.isArray(o.picks)||o.picks.some(k=>typeof k!=='string'||!/^\d{4}-[12]-[A-Z]{2,4}$/.test(k))||!num(o.value)||!num(o.mine)||o.target!=null&&typeof o.target!=='string')))throw Error('Invalid draft offers.');
  if(s.modelVersion!==2&&data){for(const p of s.players){const raw=data.find(x=>(x.key||x.t+'|'+x.n)===p.id);if(raw){const delta=(p.ovr-(raw.ovr||p.ovr))/3.6;p.o=raw.o+delta*.6;p.d=raw.d+delta*.4;p.h=raw.h??.85;p.ovr=Model.ovr(p);}}s.modelVersion=2;}
  if(!s.injuries)s.injuries='normal';if(!['normal','off'].includes(s.injuries))throw Error('Invalid injury setting.');return s;}
-const api={extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
+const api={cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
 })(typeof window!=='undefined'?window:globalThis);

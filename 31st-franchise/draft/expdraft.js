@@ -178,7 +178,7 @@
       const what = dump ? `take <button class="btn link" type="button" data-player="${esc(p.key)}">${esc(p.n)}</button> (${money(p.s)})` : `pass on <button class="btn link" type="button" data-player="${esc(p.key)}">${esc(p.n)}</button>`;
       return `<li><span class="xb-tm">${esc(nick(o.nba))}</span><span class="xb-w">${what}, you get ${esc(get)}</span>${ok ? `<button class="btn xs go" type="button" data-xq="${esc(o.id)}">${dump ? "Draft + picks" : "Accept"}</button>` : `<small class="ps">${dump ? "When you're up" : ""}</small>`}</li>`;
     };
-    return `<div class="xb"><div class="xb-h"><b>${open.length} trade offer${open.length === 1 ? "" : "s"} on the table</b><button class="btn xs" type="button" data-x="offers">See all</button></div><ul>${top.map(line).join("")}</ul></div>`;
+    return `<div class="xb"><div class="xb-h"><b>${open.length} trade offer${open.length === 1 ? "" : "s"}</b><button class="btn xs" type="button" data-x="offers">See all</button></div><ul>${top.map(line).join("")}</ul></div>`;
   }
   // a quick accept from the banner: a dump is your pick (made in the room), a pass deal just takes him off your board
   function quickAccept(id) {

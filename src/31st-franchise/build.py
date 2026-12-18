@@ -29,6 +29,39 @@ for line in open("contracts.txt"):
     contracts.append(dict(team=team, name=name, age=int(age) if age.strip() else None,
                           s26=s[0], s27=s[1], s28=s[2], s29=s[3], notes=notes))
 
+# ---------- refresh from the NBA hub's nightly contract feed (hardcap/stats.json, Basketball-Reference) ----------
+# contracts.txt is the Oct 13, 2026 pull. Since then: rookie-scale extensions (Cason Wallace, Brandon Miller),
+# declined 2027-28 rookie options (Nikola Topic, Dalton Knecht, Walter Clayton...) and trades. Where the feed has the
+# player on one team (two rows means one is dead money, so those stay as they are), its salaries and team win.
+FEED_TEAM = {"CHA": "CHO", "BKN": "BRK", "PHX": "PHO"}
+REFRESH = {"salary": [], "team": [], "declined": [], "extended": []}
+try:
+    _st = json.load(open("../../hardcap/stats.json", encoding="utf-8"))
+    _byname = {}
+    for slug, row in _st["contracts"].items():
+        nm = (_st.get("names", {}).get(slug) or [slug.replace("-", " ")])[0]
+        _byname.setdefault(key(nm), row)
+    for c in contracts:
+        row = _byname.get(key(c["name"]))
+        if not row or len(row) != 3: continue
+        t, sal = FEED_TEAM.get(row[0], row[0]), [round(v / 1e6, 1) if v else None for v in row[1]]
+        new = dict(s26=sal[0], s27=sal[1], s28=sal[2], s29=sal[3])
+        if c["s27"] and not new["s27"] and "ng" not in c["notes"]:
+            c["declined"] = True; REFRESH["declined"].append(c["name"])
+        elif not c["s27"] and new["s27"]:
+            REFRESH["extended"].append(c["name"])
+        if any(abs((new[k] or 0) - (c[k] or 0)) > 0.25 for k in new):
+            REFRESH["salary"].append(c["name"]); c.update(new)
+        if len(t) == 3 and t != c["team"] and t in ("ATL BOS BRK CHO CHI CLE DAL DEN DET GSW HOU IND LAC LAL MEM MIA MIL MIN NOP NYK OKC ORL PHI PHO POR SAC SAS TOR UTA WAS".split()):
+            REFRESH["team"].append(f'{c["name"]} {c["team"]}->{t}'); c["team"] = t
+except (OSError, KeyError, ValueError) as e:
+    print("contract feed not used:", e)
+# Declined 2027-28 rookie options reported Nov. 2026 (Hoops Rumors recap) that the feed hasn't caught yet
+for c in contracts:
+    if c["name"] in ("Cody Williams", "Devin Carter", "DaRon Holmes II", "AJ Johnson", "Pacome Dadiet", "Isaiah Collier") and c["s27"]:
+        c.update(s27=None, s28=None, s29=None, declined=True); REFRESH["declined"].append(c["name"])
+print("feed refresh:", {k: len(v) for k, v in REFRESH.items()}, "| declined:", REFRESH["declined"], "| extended:", REFRESH["extended"], "| moved:", REFRESH["team"])
+
 # ---------- per-game stats (combine stints) ----------
 pg = {}
 for line in open("stats_pg.txt"):
@@ -358,7 +391,8 @@ for c in contracts:
     # Restricted free agents: 2023 first-rounders coming off rookie deals, plus young players (23 or under in
     # 2026-27) whose deals end after 2026-27 and who would get a qualifying offer
     young_fa = c["s27"] is None and not c.get("tw") and (c["age"] or 99) <= 23 and (c["s26"] or 0) <= 10
-    rfa = c["s27"] is None and not c.get("tw") and (k in RFA_2023 or young_fa)
+    # a declined rookie option makes him an unrestricted free agent, not a restricted one
+    rfa = c["s27"] is None and not c.get("tw") and not c.get("declined") and (k in RFA_2023 or young_fa)
     if c.get("tw"):
         status = "tw"
     elif c["s27"] is None and not rfa:
@@ -376,7 +410,9 @@ for c in contracts:
     mv29 = noh_value(r29, games, role_minutes(r29) if not st else 0.5 * min(st["mpg"], 34) + 0.5 * role_minutes(r29), 2029)
     # potential: where today's player is headed by age 27 on the same curve
     pot = o_now + d_now + sum(age_step(a) for a in range(age26 + 1, 27)) if age26 < 26 else max(o_now + d_now, bpm)
-    cap = round(max(mv, 2.0), 1) if rfa else (TWO_WAY_CAP if status == "tw" else c["s27"])
+    # a restricted free agent's new deal: his team can match any offer, which holds prices down (about 15% under his
+    # open-market value), and never below 125% of what he made this season (roughly his qualifying offer)
+    cap = round(max(mv * 0.85, (c["s26"] or 0) * 1.25, 2.0), 1) if rfa else (TWO_WAY_CAP if status == "tw" else c["s27"])
     p5 = st["pos"] if st else POS5.get(c["name"], "")
     pos = pos_bucket(st["pos"], st["rpg"], st["mpg"]) if st else ({"PG": "G", "SG": "G", "SF": "W", "PF": "W", "C": "B"}[p5] if p5 else None) or ("B" if c["name"] in ("Cameron Boozer", "Chris Cenac Jr.", "Aday Mara", "Thomas Sorber", "Joan Beringer", "Hannes Steinbach", "Khaman Maluach", "Henri Veesaar", "Zuby Ejiofor", "Yang Hansen", "Tarris Reed Jr.", "Morez Johnson Jr.", "Jayden Quaintance", "Yanic Konan Niederhauser") else ("G" if c["name"] in ("Kingston Flemings", "Mikel Brown Jr.", "Darius Acuff Jr.", "Labaron Philon Jr.", "Darryn Peterson", "Keaton Wagler", "Ebuka Okorie", "Christian Anderson Jr.", "Bennett Stirtz", "Jase Richardson", "Nikola Topic", "Tyrese Haliburton", "Fred VanVleet", "Kyrie Irving", "Damian Lillard", "Dejounte Murray", "Bruce Thornton", "Meleek Thomas", "Isaiah Evans", "Emanuel Sharp", "Jaden Bradley", "Ryan Conwell", "Kasparas Jakucionis") else "W"))
     bpos = p5 or {"G": "SG", "W": "SF", "B": "C"}[pos]

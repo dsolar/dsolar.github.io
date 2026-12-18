@@ -188,6 +188,9 @@ function feedHTML(s) {
     }
     return h + decisionsHTML(s);
   }
+  const calls = E.cpuOffers(s); if (calls.length) persist();
+  const callsHTML = calls.length ? card('Trade calls', calls.map(o => row(offerLine(s, o), `<button class="btn red" type="button" data-facc="${calls.indexOf(o)}">Accept</button>`)).join('') + `<p class="note">New calls come with each stage of free agency and at the deadline. Shop any player from his card.</p>`) : '';
+  if (s.phase === 'deadline') return callsHTML;
   if (s.phase !== 'offseason') return '';
   h += decisionsHTML(s) + roomHTML(s);
   const sheets = s.offers.filter(o => o.owner === c);
@@ -195,6 +198,7 @@ function feedHTML(s) {
   const own = s.players.filter(p => !p.team && p.rights === c && !p.twoWay && !p.qoPending && !s.offers.some(o => o.player === p.id)).sort((a, b) => E.impact(b) - E.impact(a)).slice(0, 5);
   if (own.length) h += card('Your free agents', own.map(p => { const y = quickYears(s, p), a = Math.ceil(E.ask(s, p, c, y) * 10) / 10, ok = E.preview(s, c, p, a, y).ok;
     return row(`${pl(p, 24)}<span class="note">${chip(p)} · age ${p.age} · asks ${money(a)} × ${y}${p.rfa ? ' · restricted' : ''}</span>`, `${ok ? `<button class="btn red" type="button" data-fsign="${esc(p.id)}" data-sal="${a}" data-y="${y}">Re-sign</button>` : ''}<button class="btn" type="button" data-offer="${esc(p.id)}">Negotiate</button><button class="btn" type="button" data-frenounce="${esc(p.id)}">Let go</button>`); }).join(''));
+  h += callsHTML;
   const n = E.roster(s, c).length;
   if (n < 15) {
     const targets = signable(s).filter(p => p.rights !== c).sort((a, b) => E.impact(b) - E.impact(a)).slice(0, 5);
@@ -205,8 +209,14 @@ function feedHTML(s) {
   }
   return h;
 }
+// one trade offer, in a line: what they send for what of yours
+function offerLine(s, o) {
+  const nm = id => { const p = s.players.find(x => x.id === id); return p ? `${esc(p.name)} (${E.display(p)}, ${money(p.salary)})` : ''; };
+  return `<b>${esc(nick(o.team))}: ${o.get.map(nm).concat(o.picks.map(k => esc(pn(k)))).join(' + ') || 'cap relief'}</b><span class="note">for ${o.give.map(nm).join(' + ')}${o.gain > 3 ? ' · a good return' : o.gain < -3 ? ' · they come out ahead' : ' · about even'}</span>`;
+}
 function bindFeed() {
   const s = state, c = s.user, Q = sel => $('content').querySelectorAll(sel);
+  Q('[data-facc]').forEach(b => b.onclick = () => { const o = E.cpuOffers(s)[+b.dataset.facc]; if (o) action(E.acceptOffer(s, o)); });
   Q('[data-fpick]').forEach(b => b.onclick = () => action(E.draftPick(s, b.dataset.fpick)));
   Q('[data-ftd]').forEach(b => b.onclick = () => action(E.tradeDown(s, +b.dataset.ftd)));
   Q('[data-fup]').forEach(b => b.onclick = () => action(E.tradeUp(s, +b.dataset.fup)));
@@ -467,9 +477,16 @@ function openCard(id, want) {
     meta: [p.pos, `Age ${p.age}`],
     chips: [[E.tier(p), ''], p.rfa ? [p.qoMade ? `Restricted · QO ${money(p.qo)}` : 'Restricted', 'tag'] : null, p.opt ? [optText(p), 'tag'] : null, p.rookie ? [`${p.rookie.year} draft, No. ${p.rookie.slot}`, 'tag'] : null],
     head: [{ v: r, l: 'Rating' }, { v: '$' + Math.round(p.salary) + 'M', l: p.team ? 'This season' : 'Last salary' }, { v: p.team ? yrsLeft(p) : 'FA', l: 'Contract' }, { v: avail(p), l: 'Games' }],
-    tab: want, tabs: [!p.team && !p.twoWay && s.phase === 'offseason' ? { id: 'offer', label: p.rights === s.user ? 'Re-sign' : 'Offer', html: offerPane(p) } : null, p.team === s.user && p.years === 1 && (s.phase === 'offseason' || s.phase === 'deadline') ? { id: 'extend', label: 'Extend', html: extendPane(p) } : null, { id: 'overview', label: 'Overview', html: over }, { id: 'contract', label: 'Contract', html: con }]
+    tab: want, tabs: [!p.team && !p.twoWay && s.phase === 'offseason' ? { id: 'offer', label: p.rights === s.user ? 'Re-sign' : 'Offer', html: offerPane(p) } : null, p.team === s.user && p.years === 1 && (s.phase === 'offseason' || s.phase === 'deadline') ? { id: 'extend', label: 'Extend', html: extendPane(p) } : null, p.team === s.user && (s.phase === 'deadline' || s.phase === 'offseason' && !E.draftOn(s)) ? { id: 'shop', label: 'Shop him', html: `<div id="shop-list"><p class="note">Calling around…</p></div>` } : null, { id: 'overview', label: 'Overview', html: over }, { id: 'contract', label: 'Contract', html: con }]
   }) : `<h3>${esc(p.name)}</h3>${over}${con}`;
   $('card').showModal(); bindOffer(p); bindExtend(p);
+  // the Shop tab fills in when it's opened (it asks all 30 teams)
+  const shop = () => { const el = $('shop-list'); if (!el || el.dataset.done) return; el.dataset.done = 1; const offs = E.shopOffers(s, p.id);
+    el.innerHTML = offs.length ? offs.map((o, i) => `<div class="dy-dec"><div>${offerLine(s, o)}</div><div class="dy-go"><button class="btn red" type="button" data-shop="${i}">Accept</button></div></div>`).join('') : `<p class="note">No team would make a deal for him that works for both sides right now.</p>`;
+    el.querySelectorAll('[data-shop]').forEach(b => b.onclick = () => { $('card').close(); action(E.acceptOffer(s, offs[+b.dataset.shop])); }); };
+  if (want === 'shop') shop();
+  $('cardBody').addEventListener('click', e => { if (e.target.closest('[data-ctab="shop"]')) setTimeout(shop, 0); });
+  setTimeout(() => { const el = $('shop-list'); if (el && el.offsetParent) shop(); }, 0);
 }
 function bindCommon() {
   $('content').querySelectorAll('[data-card]').forEach(b => b.onclick = () => openCard(b.dataset.card));
