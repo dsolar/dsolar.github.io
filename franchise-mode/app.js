@@ -241,7 +241,7 @@ function renderDesk() {
   html += feedHTML(s) + expiringHTML(s);
   if (s.phase === 'results') html += renderPlayoffs(s.history.at(-1));
   if (s.phase === 'deadline') { const st = standingsNow(s); html += `<h3 class="dy-h">Standings at the deadline</h3>` + table(['#', 'Team', 'W-L'], st.map(([k, r], i) => `<tr class="${k === c ? 'dy-you' : ''}${i === 15 ? ' dy-cut' : ''}"><td>${i + 1}</td><td>${esc(teamName(k))}</td><td>${r.w}-${r.l}</td></tr>`), 'dy-left'); }
-  html += `<h3 class="dy-h">Your rotation</h3>` + table(['Player', 'Pos', 'Age', 'Rating', 'Salary', 'Left'], r.slice(0, 10).map(p => `<tr><td>${pl(p)}</td><td>${esc(p.pos)}</td><td>${p.age}</td><td>${chip(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}</td><td>${yrsLeft(p)}</td></tr>`));
+  html += `<h3 class="dy-h">Your rotation</h3>` + table(['Player', 'Rating', 'Contract'], r.slice(0, 10).map(p => `<tr><td>${pl(p)}<span class="note dy-sub">${esc(p.pos)} · age ${p.age}</span></td><td>${chip(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}<span class="note dy-sub">${yrsLeft(p)}</span></td></tr>`), 'dy-tight');
   if (r.length > 10) html += `<p class="note"><a href="#roster" data-go="roster">See all ${r.length} players</a></p>`;
   $('content').innerHTML = html;
   bindCommon(); bindDecisions(); bindFeed();
@@ -256,7 +256,7 @@ function renderPlayoffs(h) {
 function renderRoster() {
   const s = state, c = s.user, r = E.roster(s, c).sort((a, b) => E.impact(b) - E.impact(a));
   $('content').innerHTML = `<p class="note">Rating is the same scale as The 31st Franchise: 84 is All-Star level, 72 average, 66 bench. Tap a player for his card.</p>` +
-    table(['Player', 'Pos', 'Age', 'Rating', 'Games', 'Salary', 'Left', ''], r.map(p => `<tr><td>${pl(p)}</td><td>${esc(p.pos)}</td><td>${p.age}</td><td>${chip(p)}</td><td>${avail(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}</td><td>${yrsLeft(p)}${p.opt ? `<span class="note dy-optn">${esc(optText(p))}</span>` : ''}</td><td>${p.years === 1 && (s.phase === 'offseason' || s.phase === 'deadline') ? `<button class="btn red" type="button" data-ext="${esc(p.id)}">Extend</button> ` : ''}<button class="btn" type="button" data-waive="${esc(p.id)}" ${s.phase !== 'offseason' ? 'disabled' : ''}>Waive</button></td></tr>`)) +
+    table(['Player', 'Rating', 'Contract', ''], r.map(p => `<tr><td>${pl(p)}<span class="note dy-sub">${esc(p.pos)} · age ${p.age} · ${avail(p)} games</span></td><td>${chip(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}<span class="note dy-sub">${yrsLeft(p)}${p.opt ? ` · ${esc(optText(p))}` : ''}</span></td><td class="dy-acts">${p.years === 1 && (s.phase === 'offseason' || s.phase === 'deadline') ? `<button class="btn red" type="button" data-ext="${esc(p.id)}">Extend</button>` : ''}<button class="btn" type="button" data-waive="${esc(p.id)}" ${s.phase !== 'offseason' ? 'disabled' : ''}>Waive</button></td></tr>`), 'dy-tight') +
     `<p class="note">Games is how many he's expected to play. Waived players' guaranteed money stays on your books.</p>`;
   bindCommon();
   $('content').querySelectorAll('[data-ext]').forEach(b => b.onclick = () => openCard(b.dataset.ext, 'extend'));
@@ -277,12 +277,15 @@ function renderContracts() {
     `<tr><td class="note">Cap</td>${cells(i => E.limits(s.year + i).cap)}</tr>`,
     `<tr><td class="note">Tax line</td>${cells(i => E.limits(s.year + i).tax)}</tr>`,
     `<tr><td class="note">Second apron</td>${cells(i => E.limits(s.year + i).second)}</tr>`]), 'dy-books') +
-    `<h3 class="dy-h">Owner's plan</h3><div class="dy-form"><label>Spending <select id="spend"><option value="tax">Stay under the tax</option><option value="apron">Stay under the second apron</option><option value="all-in">Spend past the apron (contenders only)</option></select></label><label>Injuries <select id="injuries"><option value="normal">Normal: players miss stretches</option><option value="off">Off: everyone healthy</option></select></label></div>` +
+    `<h3 class="dy-h">Owner's plan and settings</h3><div class="dy-form"><label>Spending <select id="spend"><option value="tax">Stay under the tax</option><option value="apron">Stay under the second apron</option><option value="all-in">Spend past the apron (contenders only)</option></select></label><label>Injuries <select id="injuries"><option value="normal">Normal: players miss stretches</option><option value="off">Off: everyone healthy</option></select></label><label>Other GMs <select id="difficulty"><option value="easy">Easy: they take fair-ish trades, players sign for less</option><option value="normal">Normal</option><option value="hard">Hard: they want clear wins, players hold out for more</option></select></label><label>Player development <select id="growth"><option value="steady">Steady: players change slowly</option><option value="normal">Normal</option><option value="wild">Boom or bust: big jumps and drops</option></select></label></div>` +
     `<h3 class="dy-h">Draft picks you own</h3>${picksList(s, c)}<p class="note">PO is a player option, TO a team option: the season he or you can walk away from. Future caps grow 5% a year, a projection. Contracts and options come from the NBA hub's contract feed.</p>`;
   bindCommon();
   $('spend').value = s.teams[c].spend; $('spend').onchange = e => { s.teams[c].spend = e.target.value; action({ why: 'Owner’s plan updated.' }); };
   $('injuries').value = s.injuries || 'normal'; $('injuries').disabled = s.phase !== 'offseason';
   $('injuries').onchange = e => { s.injuries = e.target.value; action({ why: 'Injury setting saved for next season.' }); };
+  s.settings = s.settings || {};
+  $('difficulty').value = s.settings.difficulty || 'normal'; $('difficulty').onchange = e => { s.settings.difficulty = e.target.value; if (s.cpu) s.cpu = null; action({ why: 'Other GMs updated.' }); };
+  $('growth').value = s.settings.growth || 'normal'; $('growth').onchange = e => { s.settings.growth = e.target.value; action({ why: 'Player development applies from next offseason.' }); };
 }
 function picksList(s, c) {
   const a = E.ownedPicks(s, c);

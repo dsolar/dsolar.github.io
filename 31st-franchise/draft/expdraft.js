@@ -64,7 +64,8 @@
   function poolFor(x) {
     const list = poolOf(x).map((p) => ({
       id: p.key, n: p.n, t: p.t, pos: plays(p).filter((z) => POS.includes(z)).length ? plays(p).filter((z) => POS.includes(z)) : ["SF"], age: p.age,
-      sal: Math.round(p.s * 1e6), sals: salsOf(p), v: ovr(p), vor: Math.max(0, rating(p) + 3), $: 0, ovr: ovr(p), tier: p.tier,
+      sal: Math.round(p.s * 1e6), sals: salsOf(p), v: ovr(p),
+      salNote: p.st === "rfa" ? "Restricted free agent: an estimate of his next deal, since his contract ends after 2026-27" : p.st === "tw" ? "Two-way player: drafted onto a minimum deal" : undefined, vor: Math.max(0, rating(p) + 3), $: 0, ovr: ovr(p), tier: p.tier,
     }));
     list.sort((a, b) => b.v - a.v);
     list.forEach((p, i) => { p.rank = i + 1; });
@@ -178,7 +179,7 @@
       const what = dump ? `take <button class="btn link" type="button" data-player="${esc(p.key)}">${esc(p.n)}</button> (${money(p.s)})` : `pass on <button class="btn link" type="button" data-player="${esc(p.key)}">${esc(p.n)}</button>`;
       return `<li><span class="xb-tm">${esc(nick(o.nba))}</span><span class="xb-w">${what}, you get ${esc(get)}</span>${ok ? `<button class="btn xs go" type="button" data-xq="${esc(o.id)}">${dump ? "Draft + picks" : "Accept"}</button>` : `<small class="ps">${dump ? "When you're up" : ""}</small>`}</li>`;
     };
-    return `<div class="xb"><div class="xb-h"><b>${open.length} trade offer${open.length === 1 ? "" : "s"}</b><button class="btn xs" type="button" data-x="offers">See all</button></div><ul>${top.map(line).join("")}</ul></div>`;
+    return `<div class="xb"><div class="xb-h"><b>${open.length} trade offer${open.length === 1 ? "" : "s"}</b><span class="xb-b"><button class="btn xs" type="button" data-x="picks">Picks (${(X.teams[st.human].assets || []).filter((a) => !a.cash).length})</button><button class="btn xs" type="button" data-x="offers">See all</button></span></div><ul>${top.map(line).join("")}</ul></div>`;
   }
   // a quick accept from the banner: a dump is your pick (made in the room), a pass deal just takes him off your board
   function quickAccept(id) {

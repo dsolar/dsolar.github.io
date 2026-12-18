@@ -7,6 +7,10 @@ const sum=xs=>xs.reduce((a,b)=>a+b,0);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rnd=x=>Math.round(x*100)/100;
 function limits(year){const cap=176*Math.pow(1.05,year-2027),scale=cap/164.961;return {cap,tax:200.428*scale,first:209.015*scale,second:221.686*scale,min:1.358*scale,bracket:6.064*scale,match:8.527*cap/154.647};}
+// Game settings: how hard the other GMs bargain, and how much players change year to year
+const DIFF={easy:{trade:-2,floor:.94},normal:{trade:2,floor:1},hard:{trade:6,floor:1.05}};
+const diff=s=>DIFF[(s.settings&&s.settings.difficulty)||'normal']||DIFF.normal;
+const GROWTH={steady:.6,normal:1,wild:1.7};
 function roster(s,c){return s.players.filter(p=>p.team===c);}
 function payroll(s,c){return sum(roster(s,c).map(p=>p.salary))+(s.teams[c].dead||0);}
 function reserved(s,c){return sum(s.offers.filter(o=>o.bidder===c).map(o=>o.salary));}
@@ -340,7 +344,7 @@ function rollover(s){
  const retire=new Set(idle.filter(p=>p.age>=34||p.age>=32&&p.ovr<70||p.idle>=2).map(p=>p.id));
  if(retire.size){gone=retire.size;s.players=s.players.filter(p=>!retire.has(p.id));log(s,`${gone} free agent${gone===1?'':'s'} who went unsigned last season retired.`);}
  for(const p of s.players){p.age++;p.newUntil=0;if(p.team){p.years--;p.tenure++;if(p.years<=0){p.rights=p.team;p.team=null;p.rfa=!!p.rfaEligible;p.hold=rnd(p.salary*(p.tenure>=3?1.5:1.2));p.lastSalary=p.salary;p.schedule=[];}else{p.salary=p.schedule.length?p.schedule.shift():p.salary;}}
-  const before=p.ovr,mp=modelPlayer({...p,age:p.age-1,pot:(p.potential-70)/3.6,h:p.h??.85});Model.develop(mp,()=>random(s));p.o=mp.o;p.d=mp.d;p.h=mp.h;p.ovr=Model.ovr(mp);p.yos=(p.yos??Math.max(0,p.age-21))+1;
+  const before=p.ovr,mp=modelPlayer({...p,age:p.age-1,pot:(p.potential-70)/3.6,h:p.h??.85});const o0=mp.o,d0=mp.d;Model.develop(mp,()=>random(s));const g=GROWTH[(s.settings&&s.settings.growth)||'normal']||1;if(g!==1){mp.o=o0+(mp.o-o0)*g;mp.d=d0+(mp.d-d0)*g;}p.o=mp.o;p.d=mp.d;p.h=mp.h;p.ovr=Model.ovr(mp);p.yos=(p.yos??Math.max(0,p.age-21))+1;
   p.market=clamp(p.market*Math.exp((p.ovr-before)*.035),minimum(s,p),maximum(s,p));
  }
  for(const t of Object.values(s.teams)){t.hardCap=null;t.mleUsed=0;t.mleKind=null;t.usedRoom=false;t.deadContracts=(t.deadContracts||[]).map(d=>({...d,years:d.years-1,salary:d.schedule?.[0]??d.salary,schedule:(d.schedule||[]).slice(1)})).filter(d=>d.years>0);t.dead=sum(t.deadContracts.map(d=>d.salary));}
@@ -363,7 +367,7 @@ function ask(s,p,c,years){const veteran=p.age>=30&&outlook(s,c)!=='Contender'?1.
 // What he'd really take: below his ask, more so to stay with his own team, a little more for older players, and a
 // little different for every player and team (fixed for the season, so asking twice doesn't change it)
 function hash01(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return ((h>>>0)%10000)/10000;}
-function floorPrice(s,p,c,years){return rnd(Math.max(minimum(s,p),ask(s,p,c,years)*(p.rights===c?.82:.88)*(p.age>=31?.95:1)*(.96+.08*hash01(`${p.id}:${s.year}:${c}`))));}
+function floorPrice(s,p,c,years){return rnd(Math.max(minimum(s,p),ask(s,p,c,years)*Math.min(1/.88,(c===s.user?diff(s).floor:1))*(p.rights===c?.82:.88)*(p.age>=31?.95:1)*(.96+.08*hash01(`${p.id}:${s.year}:${c}`))));}
 // How an offer lands, without giving away his number: he signs, he counters, or it's too low to talk
 function offerRead(s,c,p,salary,years){const f=floorPrice(s,p,c,years),a=ask(s,p,c,years);return salary+.01>=a?'yes':salary+.01>=f?'yes':salary>=f*.9?'close':'low';}
 const counterOf=(s,c,p,salary,years)=>Math.min(ask(s,p,c,years),Math.ceil(Math.max(floorPrice(s,p,c,years)*1.03,salary)*10)/10);
@@ -445,7 +449,7 @@ function evaluateTrade(s,a,b,outIds,inIds){
  const rejects=bb.after>budget(s,b)&&bb.after>payroll(s,b)+.01;
  const starLoss=inc.some(p=>p.ovr>=90)&&!out.some(p=>p.ovr>=86);
  const cheapDump=outlook(s,b)==='Contender'&&inc.some(p=>p.ovr>=82&&p.market>=p.salary*.8)&&!out.some(p=>p.ovr>=78||p.age<=24&&p.potential>=85);
- return {ok:!rejects&&!starLoss&&!cheapDump&&delta>=2,legal:true,why:cheapDump?'A contender will not dump a productive core player for cap relief alone.':rejects?'Ownership rejects the added payroll.':starLoss?'Their franchise player requires a credible star return.':delta<2?'The return does not justify the talent, age and contract value they give up.':`Accepted: roster fit and value justify the deal; estimated payroll + tax change $${(-savings).toFixed(1)}M.`,aa,bb,out,inc,outP,inP};
+ return {ok:!rejects&&!starLoss&&!cheapDump&&delta>=diff(s).trade,legal:true,why:cheapDump?'A contender will not dump a productive core player for cap relief alone.':rejects?'Ownership rejects the added payroll.':starLoss?'Their franchise player requires a credible star return.':delta<diff(s).trade?'The return does not justify the talent, age and contract value they give up.':`Accepted: roster fit and value justify the deal; estimated payroll + tax change $${(-savings).toFixed(1)}M.`,aa,bb,out,inc,outP,inP};
 }
 const pickName=(s,k)=>{const [y,r,o]=k.split('-');return `${y} ${r==='1'?'1st':'2nd'} (${s.teams[o]?s.teams[o].name.split(' ').pop():o})`;};
 function trade(s,a,b,outIds,inIds){const e=evaluateTrade(s,a,b,outIds,inIds);if(!e.ok)return e;e.out.forEach(p=>p.team=b);e.inc.forEach(p=>p.team=a);s.picks=s.picks||{};e.outP.forEach(k=>s.picks[k]=b);e.inP.forEach(k=>s.picks[k]=a);if(e.aa.hard)s.teams[a].hardCap=Math.min(s.teams[a].hardCap||Infinity,e.aa.hard);if(e.bb.hard)s.teams[b].hardCap=Math.min(s.teams[b].hardCap||Infinity,e.bb.hard);log(s,`${s.teams[a].name} sent ${e.out.map(p=>p.name).concat(e.outP.map(k=>pickName(s,k))).join(', ')||'cap room'} to ${s.teams[b].name} for ${e.inc.map(p=>p.name).concat(e.inP.map(k=>pickName(s,k))).join(', ')||'cap relief'}.`);return {ok:true,why:e.why};}
@@ -479,7 +483,7 @@ function advance(s){
 // offseason or at the deadline. No cap room needed. His price is his value for that length (no free-agency discount by
 // day), and like a free agent he'll take a bit less, and counter below that.
 function extAsk(s,p,years){return rnd(clamp(p.market*yearsFactor(p,years),minimum({year:s.year+1},{...p,yos:(p.yos??Math.max(0,p.age-20))+1}),maximum({year:s.year+1},p)));}
-const extFloor=(s,p,c,years)=>rnd(Math.max(minimum({year:s.year+1},{...p,yos:(p.yos??0)+1}),extAsk(s,p,years)*.86*(.96+.08*hash01(`${p.id}:${s.year}:ext`))));
+const extFloor=(s,p,c,years)=>rnd(Math.max(minimum({year:s.year+1},{...p,yos:(p.yos??0)+1}),extAsk(s,p,years)*.86*diff(s).floor*(.96+.08*hash01(`${p.id}:${s.year}:ext`))));
 function extendCheck(s,c,p,salary,years){
  if(s.phase!=='offseason'&&s.phase!=='deadline')return 'Extensions open in the offseason and at the trade deadline.';
  if(!p||p.team!==c)return 'He isn\'t on your roster.';
@@ -623,6 +627,7 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  for(const o of s.offers)if(!num(o.salary)||!Number.isInteger(o.years)||!Number.isInteger(o.expires))throw Error('Invalid offer sheet.');
  if(s.log.some(x=>!obj(x)||!Number.isInteger(x.year)||!Number.isInteger(x.day)||typeof x.text!=='string'))throw Error('Invalid news log.');
  if(s.phase==='deadline'){const S=s.season,maps=S&&[S.missed,S.gp,S.inj];if(!obj(S)||!Array.isArray(S.games)||!Number.isInteger(S.i)||S.i<0||S.i>S.games.length||S.games.some(g=>!Array.isArray(g)||g.length!==2||!s.teams[g[0]]||!s.teams[g[1]])||!obj(S.records)||Object.entries(S.records).some(([c,r])=>!s.teams[c]||!obj(r)||!count(r.w)||!count(r.l))||maps.some(m=>!obj(m)))throw Error('Invalid season in progress.');}
+ if(s.settings!=null&&(!obj(s.settings)||s.settings.difficulty!=null&&!DIFF[s.settings.difficulty]||s.settings.growth!=null&&!GROWTH[s.settings.growth]))throw Error('Invalid settings.');
  if(s.cpu!=null){const ok=k=>typeof k==='string'&&/^\d{4}-[12]-[A-Z]{2,4}$/.test(k);if(!obj(s.cpu)||typeof s.cpu.key!=='string'||!Array.isArray(s.cpu.offers)||s.cpu.offers.some(o=>!obj(o)||!s.teams[o.team]||!Array.isArray(o.give)||!Array.isArray(o.get)||!Array.isArray(o.picks)||o.give.concat(o.get).some(id=>!ids.has(id))||!o.picks.every(ok)||!num(o.gain)))throw Error('Invalid trade offers.');}
  // options, qualifying offers and draft-day offers are shown in the page too
  for(const p of s.players){if(p.opt!=null&&(!obj(p.opt)||Object.entries(p.opt).some(([y,k])=>!/^\d{4}$/.test(y)||!['PO','TO'].includes(k))))throw Error('Invalid contract options.');if(p.qo!=null&&!num(p.qo))throw Error('Invalid qualifying offer.');}
