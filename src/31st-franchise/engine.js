@@ -435,6 +435,7 @@ function pickLabel(a){
   if(a.round===1&&a.prot) bits.push(`top-${a.prot} protected`);
   if(a.round===1&&a.year<=2029) bits.push("proj. #"+a.slot);
   if(a.round===2&&a.year===2027&&a.slot) bits.push(`this June, proj. #${30+a.slot}`);
+  if(a.fav) return `${a.year} 2nd, more favorable of ${a.fav.split("/").map(nickOf).join("/")}${bits.length?` (${bits.join(", ")})`:""}`;
   return `${a.year} ${a.round===1?"1st":"2nd"} from the ${nickOf(a.nba)}${bits.length?` (${bits.join(", ")})`:""}`;
 }
 const protNote=a=>a.prot?`Top-${a.prot} protected: about a ${a.conv}% chance it conveys. If it lands in the top ${a.prot}, you get two seconds instead.`:"";
@@ -515,12 +516,47 @@ function chooseSideDumps(D,rng){
 }
 // ===================== The shield rule (NBA proposal, Dec. 17, 2026) =====================
 // At the Board of Governors meeting the league proposed letting any team send three future second-round picks to an
-// expansion team to protect its entire roster (ESPN, Shams Charania). The seconds come from drafts well into the 2030s,
-// unconditional, so every team can pay; here it's each team's own 2033, 2034 and 2035 seconds.
+// expansion team to protect its entire roster (ESPN, Shams Charania). The picks have to be real: unconditional seconds,
+// or the more favorable side of a swap. Protected picks and the worse side of a swap don't count.
 // Who shields: a team weighs what it would lose (value contracts, young upside, cheap rotation depth, all worth more
 // to a team over the tax or aprons) against three far-off seconds. With two expansion teams the packages alternate,
 // starting with the team that picks second.
-const SHIELD_YEARS=[2033,2034,2035];
+// Seconds each team really holds that qualify, 2027-2033, from RealGM's future pick tracker (Dec. 17, 2026):
+// [year, original team] or [year, best-projected-to-convey team, "the teams in the swap"] for the more favorable of a swap.
+// Teams that don't have three can't shield: Cleveland, Dallas, Golden State, Houston, Miami, Minnesota, New Orleans,
+// Phoenix and Sacramento.
+const SHIELD_SECONDS={
+  ATL:[[2033,"ATL"],[2033,"SAC"],[2030,"NYK"],[2029,"CLE"]],
+  BOS:[[2033,"BOS"],[2032,"BOS"],[2030,"PHO","PHO/POR/WAS"],[2028,"GSW","GSW/MIL/OKC"]],
+  BRK:[[2033,"BRK"],[2032,"BRK"],[2032,"DEN"],[2032,"MIA"],[2032,"TOR"],[2031,"BRK"],[2031,"LAL"]],
+  CHO:[[2033,"CHO"],[2033,"HOU"],[2033,"MIN"],[2032,"CHO"],[2032,"MIL"],[2032,"MIN"]],
+  CHI:[[2033,"CHI"],[2032,"CHI"],[2031,"CHI"],[2031,"DEN"],[2031,"NYK"]],
+  DEN:[[2033,"DEN"],[2032,"SAC"],[2031,"SAC"],[2028,"MIN"]],
+  DET:[[2032,"DET"],[2031,"DAL"],[2030,"DET"],[2027,"DET"]],
+  IND:[[2033,"IND"],[2032,"IND"],[2029,"IND","IND/WAS"],[2027,"UTA"]],
+  LAC:[[2033,"LAC"],[2033,"TOR"],[2032,"LAC"],[2031,"LAC"]],
+  LAL:[[2033,"LAL"],[2032,"WAS"],[2031,"WAS"]],
+  MEM:[[2033,"MEM"],[2033,"OKC"],[2033,"WAS"],[2029,"HOU"],[2029,"LAL"],[2029,"POR"]],
+  MIL:[[2033,"MIL"],[2033,"MIA"],[2027,"MIL"]],
+  NYK:[[2033,"NYK"],[2033,"PHO"],[2032,"NYK"],[2032,"DAL"]],
+  OKC:[[2032,"OKC"],[2032,"ATL"],[2032,"LAL"],[2031,"OKC"],[2031,"DET"],[2030,"OKC"],[2030,"ATL"]],
+  ORL:[[2033,"ORL"],[2032,"ORL"],[2031,"ORL","NOP/ORL"],[2030,"MIL"],[2028,"WAS","LAL/WAS"]],
+  PHI:[[2033,"PHI"],[2031,"PHI"],[2029,"PHI"],[2027,"PHI"]],
+  POR:[[2033,"POR"],[2032,"POR"],[2031,"POR"],[2028,"POR"],[2028,"SAC"],[2027,"MIN"]],
+  SAS:[[2033,"SAS"],[2032,"SAS"],[2031,"SAS"],[2030,"SAS"],[2030,"CLE"],[2030,"SAC"]],
+  TOR:[[2029,"TOR"],[2028,"TOR"],[2027,"TOR"]],
+  UTA:[[2033,"UTA"],[2032,"CLE"],[2031,"UTA"],[2031,"BOS","BOS/CLE"],[2029,"UTA"],[2028,"CLE"]],
+  WAS:[[2033,"DAL"],[2031,"MIA","IND/MIA"],[2027,"BRK","BRK/DAL"]],
+};
+// A swap pick is valued as the better of its picks: the one from the team projected to finish worst
+function shieldPackage(t){
+  const r=nbaRanks();
+  return (SHIELD_SECONDS[t]||[]).map(([y,o,fav])=>{
+    const orig=fav?fav.split("/").sort((a,b)=>r[b]-r[a])[0]:o, a=pickAsset(orig,y,2,t);
+    a.shield=true; if(fav) a.fav=fav; return a;
+  }).sort((a,b)=>a.value-b.value).slice(0,3);   // a team pays with the three it values least
+}
+const canShield=t=>(SHIELD_SECONDS[t]||[]).length>=3;
 const SHIELD_MAX=12;   // leaves 18 NBA teams to draft from, enough to fill 14 spots under the cap
 // 2027-28 tax line and aprons, at the same ratios to the cap as 2026-27
 const TAX_LINE=Math.round(LEAGUE_CAP*1.219*10)/10, APRON1=Math.round(LEAGUE_CAP*1.271*10)/10, APRON2=Math.round(LEAGUE_CAP*1.348*10)/10;
@@ -550,13 +586,14 @@ function shieldTeams(D,rng){
   // contract drops out of the rotation for this draft
   const dumps=CORE_DUMPS.concat(D.exposed||[]).map(k=>PBYKEY.get(k)).filter(Boolean);
   const cands=Object.keys(TEAMS).map(t=>{
+    if(!canShield(t)) return null;
     const mine=dumps.filter(p=>p.t===t), risk=shieldRisk(D,t);
     if(mine.some(p=>yearsLeft(p)>1)) return null;
     return {t,risk,odds:mine.length?shieldOdds(risk-12):shieldOdds(risk),roll:rng()};
   }).filter(x=>x&&x.roll<x.odds).sort((a,b)=>b.risk-a.risk).slice(0,SHIELD_MAX);
   const to=D.codes.length===2?[D.codes.find(c=>c!==D.first),D.first]:[D.codes[0]];
   cands.forEach((x,i)=>{
-    const code=to[i%to.length], picks=SHIELD_YEARS.map(y=>Object.assign(pickAsset(x.t,y,2,x.t),{shield:true}));
+    const code=to[i%to.length], picks=shieldPackage(x.t);
     D.shields.push({nba:x.t,to:code,picks,risk:Math.round(x.risk)});
     D.teams[code].assets.push(...picks);
   });
