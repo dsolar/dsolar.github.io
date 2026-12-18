@@ -217,10 +217,15 @@ function renderDraft() {
   html += `<div class="dy-clock${mine ? ' you' : ''}">${on ? `<div><p class="kicker">${mine ? 'You\'re on the clock' : 'On the clock'}</p><h2 class="dy-h2">No. ${x.slot} · ${esc(teamName(x.owner))}</h2>${x.orig !== x.owner ? `<p class="note">From the ${esc(nick(x.orig))}</p>` : ''}</div><div class="dy-go">${mine ? `<button class="btn" type="button" id="d-auto">Auto-pick for me</button>` : `<button class="btn red" type="button" id="d-sim">${d.order.slice(d.made.length).some(o => o.owner === c) ? 'Sim to my pick' : 'Sim the rest'}</button>`}<button class="btn" type="button" id="d-all">Sim to the end${d.order.slice(d.made.length).some(o => o.owner === c) ? ' (auto-pick mine)' : ''}</button></div>` : `<div><p class="kicker">Done</p><h2 class="dy-h2">The ${d.year} draft is in the books</h2><p class="note">Your rookies are on the roster. Free agency is open.</p></div>`}</div>`;
   const yours = d.order.filter(o => o.owner === c);
   if (yours.length) html += `<p class="dy-yours">Your picks: ${yours.map(o => { const m = d.made.find(z => z.slot === o.slot); return `<span class="pill${m ? '' : ' dy-p1'}">No. ${o.slot}${o.orig !== c ? ' (' + esc(nick(o.orig)) + ')' : ''}${m ? ': ' + esc(m.name) : ''}</span>`; }).join(' ')}</p>`;
+  const pn = k => { const [y, r, o] = k.split('-'); return `${y} ${r === '1' ? '1st' : '2nd'}${o === c ? '' : ' (' + nick(o) + ')'}`; };
+  if (on && !mine) {
+    // the teams picking ahead of you will swap spots, for your pick plus future picks
+    const ups = E.draftUpOffers(s);
+    if (ups.length) html += `<h3 class="dy-h">Trade up</h3><div class="dy-tds">${ups.map(o => `<div class="dy-td"><p class="kicker">${esc(teamName(o.team))}${o.now ? ' · on the clock' : ''}</p><p><b>Move up to No. ${o.slot}</b></p><p class="note">Costs No. ${o.give} + ${o.picks.map(pn).map(esc).join(' + ')}. Best available now: ${esc((E.draftAvail(s)[0] || {}).n || '')}.</p><button class="btn red" type="button" data-up="${o.slot}">Move up to No. ${o.slot}</button></div>`).join('')}</div><p class="note">Pick trades follow the Stepien rule: no team can go without a first-round pick in back-to-back future drafts.</p>`;
+  }
   if (on && mine) {
     // teams picking later call to move up
     const offs = E.draftOffers(s); persist();
-    const pn = k => { const [y, r, o] = k.split('-'); return `${y} ${r === '1' ? '1st' : '2nd'}${o === c ? '' : ' (' + nick(o) + ')'}`; };
     html += `<h3 class="dy-h">Offers to move down</h3>` + (offs.length ? `<div class="dy-tds">${offs.map((o, i) => `<div class="dy-td"><p class="kicker">${esc(teamName(o.team))}</p><p><b>No. ${o.slot}${o.picks.length ? ' + ' + o.picks.map(pn).map(esc).join(' + ') : ''}</b> for No. ${x.slot}</p><p class="note">${o.target ? `They want to move up for ${esc(o.target)}. ` : ''}Worth about ${money(o.value)} on the pick curve, against ${money(o.mine)} for yours.</p><button class="btn red" type="button" data-td="${i}">Trade down to No. ${o.slot}</button></div>`).join('')}</div>` : `<p class="note">No one is calling to move up right now.</p>`);
   }
   if (on) {
@@ -235,6 +240,7 @@ function renderDraft() {
   if ($('d-sim')) $('d-sim').onclick = () => go(E.draftSim(s, false, false));
   if ($('d-all')) $('d-all').onclick = () => go(E.draftSim(s, true, true));
   if ($('d-auto')) $('d-auto').onclick = () => { const best = E.draftAvail(s)[0]; go(E.draftPick(s, best.id)); };
+  $('content').querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const o = E.draftUpOffers(s).find(z => z.slot === +b.dataset.up); if (o && confirm(`Send No. ${o.give} and ${o.picks.length} future pick${o.picks.length === 1 ? '' : 's'} to the ${teamName(o.team)} for No. ${o.slot}?`)) go(E.tradeUp(s, o.slot)); });
   $('content').querySelectorAll('[data-td]').forEach(b => b.onclick = () => { const o = E.draftOffers(s)[+b.dataset.td]; if (o && confirm(`Trade No. ${E.onClock(s).slot} to the ${teamName(o.team)} for No. ${o.slot} and ${o.picks.length} future pick${o.picks.length === 1 ? '' : 's'}?`)) go(E.tradeDown(s, +b.dataset.td)); });
   $('content').querySelectorAll('[data-dpick]').forEach(b => b.onclick = () => { const p = E.draftAvail(s).find(z => z.id === b.dataset.dpick); if (p && confirm(`Draft ${p.n} at No. ${E.onClock(s).slot}?`)) go(E.draftPick(s, p.id)); });
 }

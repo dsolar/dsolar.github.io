@@ -262,8 +262,7 @@ function draftOffers(s){
   if(offers.length>=3)break;if(seen.has(o.owner))continue;seen.add(o.owner);
   const gap=V(x.slot)-V(o.slot);if(gap<=.2)continue;
   const fut=ownedPicks(s,o.owner).filter(p=>p.year>s.year).map(p=>{const key=`${p.year}-${p.round}-${p.orig}`;return {key,v:pickValue(s,s.user,key)};}).sort((a,b)=>a.v-b.v);
-  const want=gap*(1.05+random(s)*.2);let add=fut.find(f=>f.v>=want)?[fut.find(f=>f.v>=want)]:null;
-  if(!add)for(let i=0;i<fut.length&&!add;i++)for(let j=i+1;j<fut.length;j++)if(fut[i].v+fut[j].v>=want){add=[fut[i],fut[j]];break;}
+  const add=cover(fut,gap*(1.05+random(s)*.2),ks=>stepienOk(s,o.owner,ks,[]));
   if(!add)continue;
   offers.push({team:o.owner,slot:o.slot,picks:add.map(f=>f.key),value:rnd(V(o.slot)+add.reduce((a,f)=>a+f.v,0)),mine:rnd(V(x.slot)),target:target?target.n:null});
  }
@@ -279,6 +278,50 @@ function tradeDown(s,i){
  o.picks.forEach(k=>s.picks[k]=s.user);d.td=null;
  log(s,`Draft-day trade: the ${s.teams[o.team].name} moved up to No. ${x.slot}. You got No. ${o.slot} and ${o.picks.map(k=>pickName(s,k)).join(' and ')}.`);
  return {ok:true,why:`You're down to No. ${o.slot}, with ${o.picks.map(k=>pickName(s,k)).join(' and ')}.`};
+}
+// The cheapest one or two future picks that cover a price (fut sorted any way; ok screens a set for the Stepien rule)
+function cover(fut,want,ok){
+ let best=null;const take=(set)=>{const v=set.reduce((a,f)=>a+f.v,0);if(v>=want&&(!best||v<best.v)&&ok(set.map(f=>f.key)))best={set,v};};
+ for(let i=0;i<fut.length;i++){take([fut[i]]);for(let j=i+1;j<fut.length;j++)take([fut[i],fut[j]]);}
+ return best&&best.set;
+}
+// The Stepien rule: a team can't trade away its first-round picks so that it has none in two straight future drafts.
+// A trade only fails it if it creates that gap (some real teams already have one in the data's simplified ownership).
+function stepienGap(s,c,lose,gain){
+ const from=s.year+1,to=s.year+6,lose1=new Set((lose||[]).filter(k=>k.split('-')[1]==='1')),has={};
+ for(const p of ownedPicks(s,c))if(p.round===1&&p.year>=from){const k=`${p.year}-1-${p.orig}`;if(!lose1.has(k))has[p.year]=(has[p.year]||0)+1;}
+ for(const k of gain||[]){const [y,r]=k.split('-');if(r==='1')has[+y]=(has[+y]||0)+1;}
+ for(let y=from;y<to;y++)if(!has[y]&&!has[y+1])return y;
+ return null;
+}
+const stepienOk=(s,c,lose,gain)=>(lose||[]).every(k=>k.split('-')[1]!=='1')||stepienGap(s,c,lose,gain)==null;
+// Trading up: the teams picking before your next pick will swap spots for your pick plus future picks worth about 10%
+// more than the gap on the pick curve, valued their way (rebuilders want more).
+function draftUpOffers(s){
+ if(!draftOn(s))return [];
+ const d=s.draft,x=onClock(s),mineAt=d.order.slice(d.made.length).find(o=>o.owner===s.user);if(!mineAt||x.owner===s.user)return [];
+ const curve=(DD()&&DD().curve)||[],V=slot=>(curve[Math.min(59,slot-1)]??0)*.8;
+ const ahead=d.order.slice(d.made.length).filter(o=>o.slot<mineAt.slot&&o.owner!==s.user&&o.round===mineAt.round&&o.slot>=mineAt.slot-10);
+ const out=[];
+ for(const o of ahead.reverse()){
+  const gap=V(o.slot)-V(mineAt.slot);if(gap<=.2)continue;
+  const fut=ownedPicks(s,s.user).filter(p=>p.year>s.year).map(p=>{const key=`${p.year}-${p.round}-${p.orig}`;return {key,v:pickValue(s,o.owner,key)};}).sort((a,b)=>a.v-b.v);
+  const add=cover(fut,gap*1.1,ks=>stepienOk(s,s.user,ks,[]));
+  if(!add)continue;
+  out.push({team:o.owner,slot:o.slot,give:mineAt.slot,picks:add.map(f=>f.key),now:o.slot===x.slot});
+  if(out.length>=4)break;
+ }
+ return out;
+}
+function tradeUp(s,slot){
+ const o=draftUpOffers(s).find(z=>z.slot===slot);if(!o)return {ok:false,why:'That team won\'t move that pick now.'};
+ const d=s.draft,theirs=d.order.find(z=>z.slot===o.slot),mine=d.order.find(z=>z.slot===o.give);
+ if(o.picks.some(k=>!tradablePick(s,s.user,k)))return {ok:false,why:'One of those picks has moved.'};
+ theirs.owner=s.user;mine.owner=o.team;s.picks=s.picks||{};
+ s.picks[`${d.year}-${theirs.round}-${theirs.orig}`]=s.user;s.picks[`${d.year}-${mine.round}-${mine.orig}`]=o.team;
+ o.picks.forEach(k=>s.picks[k]=o.team);d.td=null;
+ log(s,`Draft-day trade: you moved up to No. ${o.slot} from the ${s.teams[o.team].name}, sending No. ${o.give} and ${o.picks.map(k=>pickName(s,k)).join(' and ')}.`);
+ return {ok:true,why:`You're up to No. ${o.slot}.`};
 }
 function random(s){let a=s.seed|0;a=a+0x6D2B79F5|0;s.seed=a;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
 function rollover(s){
@@ -366,6 +409,7 @@ function evaluateTrade(s,a,b,outIds,inIds){
  if(new Set(outIds).size!==outIds.length||new Set(inIds).size!==inIds.length||!outIds.length&&!inIds.length&&!outP.length&&!inP.length)return {ok:false,why:'Select a valid package.'};
  const out=outIds.map(id=>s.players.find(p=>p.id===id)),inc=inIds.map(id=>s.players.find(p=>p.id===id));
  if(out.some(p=>!p||p.team!==a)||inc.some(p=>!p||p.team!==b))return {ok:false,why:'Roster changed; select again.'};
+ if(!stepienOk(s,a,outP,inP)||!stepienOk(s,b,inP,outP))return {ok:false,why:`Stepien rule: the ${s.teams[!stepienOk(s,a,outP,inP)?a:b].name} can't go without a first-round pick in back-to-back future drafts.`};
  const aa=tradeSide(s,a,out,inc),bb=tradeSide(s,b,inc,out);if(aa.error||bb.error)return {ok:false,why:`${s.teams[aa.error?a:b].name}: ${aa.error||bb.error}`};
  const savings=(payroll(s,b)+tax(s,b))-(bb.after+tax(s,b,bb.after));
  const pressure=payroll(s,b)>budget(s,b)?1.1:.2;
@@ -448,5 +492,5 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  if(s.draft&&s.draft.td&&(!obj(s.draft.td)||!Number.isInteger(s.draft.td.slot)||!Array.isArray(s.draft.td.offers)||s.draft.td.offers.some(o=>!obj(o)||!s.teams[o.team]||!Number.isInteger(o.slot)||!Array.isArray(o.picks)||o.picks.some(k=>typeof k!=='string'||!/^\d{4}-[12]-[A-Z]{2,4}$/.test(k))||!num(o.value)||!num(o.mine)||o.target!=null&&typeof o.target!=='string')))throw Error('Invalid draft offers.');
  if(s.modelVersion!==2&&data){for(const p of s.players){const raw=data.find(x=>(x.key||x.t+'|'+x.n)===p.id);if(raw){const delta=(p.ovr-(raw.ovr||p.ovr))/3.6;p.o=raw.o+delta*.6;p.d=raw.d+delta*.4;p.h=raw.h??.85;p.ovr=Model.ovr(p);}}s.modelVersion=2;}
  if(!s.injuries)s.injuries='normal';if(!['normal','off'].includes(s.injuries))throw Error('Invalid injury setting.');return s;}
-const api={draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
+const api={draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
 })(typeof window!=='undefined'?window:globalThis);
