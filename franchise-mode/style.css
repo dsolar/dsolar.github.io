@@ -122,3 +122,5 @@ tr.dy-row{cursor:pointer}
 .dy-mood{font:600 11px/1 var(--sans,system-ui);padding:2px 5px;border-radius:4px;color:#b45309;background:color-mix(in srgb,#f59e0b 16%,transparent)}
 .dy-mood.bad{color:#C60C30;background:color-mix(in srgb,#C60C30 13%,transparent)}
 .dy-assist ul{margin:4px 0 8px;padding-left:18px}.dy-assist li{margin:2px 0}.dy-assist details{margin:0 0 8px}
+.dy-awl{list-style:none;margin:4px 0 10px;padding:0}.dy-awl li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent)}.dy-awl li:first-child{border-top:0}.dy-awl li>span:first-child{min-width:0}.dy-awl li.dy-you b{color:#00653A}
+.dy-awards details,.dy-races details{margin:6px 0}

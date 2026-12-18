@@ -1312,3 +1312,18 @@ td.tt-sur{font-weight:700}td.tt-sur.pos{color:var(--good,#1a7f37)}td.tt-sur.neg{
 .tt-bi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;color:var(--ink,inherit)}.tt-bi span{white-space:nowrap}
 .tpanel-targets td .tt-fill, table td .tt-fill{white-space:normal;max-width:230px;margin-left:auto}
 .vsteps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 12px}.vstep{border:1px solid var(--line,#e3e3e3);border-radius:8px;padding:8px 10px}.vstep span{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.vstep b{display:block;font-size:18px;margin:2px 0}.vstep small{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}.vstep:last-child{background:var(--tint,#f4f6fa)}
+
+/* award races */
+.aw-list{list-style:none;margin:0;padding:0;counter-reset:aw}
+.aw-list li{display:grid;grid-template-columns:22px minmax(0,1fr) 90px 48px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line,rgba(0,0,0,.08));counter-increment:aw}
+.aw-list li:first-child{border-top:0}
+.aw-list li::before{content:counter(aw);font:700 12px var(--mono,ui-monospace,monospace);color:var(--muted,#6b7280);text-align:right}
+.aw-who{min-width:0;display:flex;flex-direction:column;gap:2px}
+.aw-who small{color:var(--muted,#6b7280);font-size:12px;line-height:1.3}
+.aw-who .pill{align-self:flex-start}
+.aw-bar{height:8px;border-radius:4px;background:color-mix(in srgb,currentColor 8%,transparent);overflow:hidden}
+.aw-bar i{display:block;height:100%;background:var(--red,#C60C30);border-radius:4px}
+.aw-p{font:700 14px var(--mono,ui-monospace,monospace);text-align:right}
+.aw-team li{grid-template-columns:22px minmax(0,1fr) 48px}
+.aw-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.aw-two{grid-template-columns:1fr}.aw-list li{grid-template-columns:18px minmax(0,1fr) 56px 42px;gap:6px}.aw-team li{grid-template-columns:18px minmax(0,1fr) 42px}}

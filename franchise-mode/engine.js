@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const Model=typeof module!=='undefined'?require('../nba/lib/model.js'):root.Model;
+const AwardsLib=typeof module!=='undefined'?require('../nba/lib/awards.js'):root.Awards;
 const copy=x=>JSON.parse(JSON.stringify(x));
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -33,7 +34,7 @@ function outlook(s,c){const r=roster(s,c),avg=sum(r.map(p=>p.age))/Math.max(1,r.
 function budget(s,c){const l=limits(s.year),t=s.teams[c],goal=outlook(s,c);return t.spend==='tax' ? l.tax-.1 : t.spend==='all-in'&&goal==='Contender'?l.second+l.cap*.06:l.second-.1;}
 function financial(s,c){const l=limits(s.year),p=payroll(s,c);return p>l.second?'Second apron':p>l.first?'First apron':p>l.tax?'Taxpayer':p>l.cap?'Over cap':'Cap space';}
 function log(s,msg){s.log.unshift({year:s.year,day:s.day,text:msg});s.log=s.log.slice(0,150);}
-function normalize(p,team){return withContract(p,{id:p.key||p.id||p.t+'|'+p.n,name:p.n||p.name,team,origin:p.t,age:p.age||25,pos:p.bpos||p.pos||'SF',ovr:Number.isFinite(p.o)&&Number.isFinite(p.d)?Model.ovr(p):p.ovr||65,potential:p.pot!=null?clamp(Math.round(70+3.6*p.pot),35,99):p.potr||p.ovr||65,o:p.o,d:p.d,h:clamp(p.h??.85,.4,.96),yos:p.yos??Math.max(0,(p.age||25)-20),salary:+p.s||2.6,years:Math.max(1,p.yrs||1),schedule:[p.s28,p.s29].filter(v=>v!=null),market:Math.max(2.6,p.mv||p.s||2.6),rights:null,tenure:0,rfaEligible:p.st==='rfa',twoWay:p.st==='tw',newUntil:0});}
+function normalize(p,team){const r36=p.ppg!=null&&p.mpg>=10&&(p.gp||0)>=10&&Number.isFinite(p.o)?{pts:Math.round(p.ppg*360/p.mpg)/10,reb:Math.round((p.rpg||0)*360/p.mpg)/10,ast:Math.round((p.apg||0)*360/p.mpg)/10,o:p.o,d:p.d,m:p.mpg,g:p.gp}:undefined;return withContract(p,{r36,id:p.key||p.id||p.t+'|'+p.n,name:p.n||p.name,team,origin:p.t,age:p.age||25,pos:p.bpos||p.pos||'SF',ovr:Number.isFinite(p.o)&&Number.isFinite(p.d)?Model.ovr(p):p.ovr||65,potential:p.pot!=null?clamp(Math.round(70+3.6*p.pot),35,99):p.potr||p.ovr||65,o:p.o,d:p.d,h:clamp(p.h??.85,.4,.96),yos:p.yos??Math.max(0,(p.age||25)-20),salary:+p.s||2.6,years:Math.max(1,p.yrs||1),schedule:[p.s28,p.s29].filter(v=>v!=null),market:Math.max(2.6,p.mv||p.s||2.6),rights:null,tenure:0,rfaEligible:p.st==='rfa',twoWay:p.st==='tw',newUntil:0});}
 // The NBA hub's contract feed (via draftdata.js) has deals past 2029-30 and every player and team option. It's used when
 // its 2027-28 salary is the one the 31st Franchise has (a deal signed in that game's free agency is left alone).
 function withContract(raw,p){
@@ -41,6 +42,8 @@ function withContract(raw,p){
  if(c.sal.length>p.years){p.years=c.sal.length;p.schedule=c.sal.slice(1);}
  const opt={};for(const [y,k] of Object.entries(c.opt||{}))if(+y>=2027&&+y<2027+p.years)opt[y]=k;
  if(Object.keys(opt).length)p.opt=opt;
+ // a young player with team options left is on his rookie-scale deal: extension-eligible in its last year, then restricted
+ if(Object.values(c.opt||{}).includes('TO')&&p.age<=24){p.rookieScale=true;p.rfaEligible=true;}
  return p;
 }
 function seed(data,names,expansion){
@@ -65,7 +68,7 @@ function seed(data,names,expansion){
    // Straight from the expansion draft: the 2027 offseason starts here, with the NBA draft and then free agency.
    // Last season's teams hold their free agents' rights and cap holds.
    for(const p of players)if(!p.team&&!p.twoWay&&p.origin&&teams[p.origin]&&!ids.has(p.id)){p.rights=p.origin;p.hold=rnd(p.salary*1.5);p.lastSalary=p.salary;p.tenure=3;}
-   decideOptions(s);aiResign(s);makeDraft(s,2027);
+   decideOptions(s);aiResign(s);aiRookieExt(s);makeDraft(s,2027);
    const ex=s.draft?s.draft.order.filter(x=>teams[x.owner]&&teams[x.owner].expansion):[],at=c=>ex.filter(x=>x.owner===c).map(x=>'No. '+x.slot).join(' and ');
    log(s,`The expansion draft is done. Next: the 2027 NBA draft${ex.length?', where '+[...new Set(ex.map(x=>x.owner))].map(c=>`${teams[c].name.split(' ').slice(0,-1).join(' ')} picks ${at(c)}`).join(' and '):''}, then free agency against all 30 NBA teams.`);
    return s;
@@ -77,11 +80,22 @@ function seed(data,names,expansion){
   s.history.push({year:2027,records:copy(expansion.results||{}),playoffs:expansion.playoffs||null,note:'Expansion season imported'});
   log(s,'Imported expansion rosters, contracts, picks, depth charts and season records.');
   s.phase='results';rollover(s);
- }else{ s.user='BOS';decideOptions(s);log(s,'Sandbox starts from the expansion game’s projected 2027 player pool. Ownership budgets and contract rights are modeled assumptions.'); }
+ }else{ s.user='BOS';decideOptions(s);aiRookieExt(s);log(s,'Sandbox starts from the expansion game’s projected 2027 player pool. Ownership budgets and contract rights are modeled assumptions.'); }
  return s;
 }
 // Before the market opens, each computer-run team re-signs its own free agents worth keeping, best first, within its
 // ownership target (with Bird rights it can go over the cap to do it)
+// Computer teams extend their best young players in the last year of a rookie-scale deal, before they reach restricted
+// free agency: anyone rated 76+, or 72+ with a ceiling of 82+. Five years if he's 23 or younger, else four.
+function aiRookieExt(s){
+ for(const p of s.players){
+  if(!p.team||p.team===s.user||!p.rookieScale||p.years!==1)continue;
+  const r=display(p);if(!(r>=76||r>=72&&ceilOf(p)>=82))continue;
+  const y=p.age<=23?5:4,sal=extAsk(s,p,y);
+  p.schedule=p.schedule.concat(Array.from({length:y},()=>sal));p.years+=y;p.rfaEligible=false;p.rookieScale=false;p.extStart=s.year+1;
+  if(r>=80)log(s,`The ${s.teams[p.team].name} signed ${p.name} to a rookie extension: ${y} years at $${sal.toFixed(1)}M a year.`);
+ }
+}
 function aiResign(s){
  for(const c of Object.keys(s.teams)){
   if(c===s.user)continue;
@@ -179,7 +193,7 @@ function makeRookie(s,pr,slot,round,team,y){
  const now=Math.max(-4.5,rookieNow(pr.rank)+noise()*.45),pot=Math.max(now+.3,rookieCeil(pr.rank)+noise()*.8),l=limits(y);
  const r1=round===1,salary=r1?rnd(l.cap*.078*Math.pow(.952,slot-1)):minimum(s,{yos:0}),years=r1?4:2;
  const p={id:`draft-${y}-${slot}-${pr.n}`,name:pr.n,team,origin:team,age:Math.round(pr.age||20),pos:rookiePos(pr),o:now*.55,d:now*.45,h:.9,yos:0,salary,years,
-  schedule:Array.from({length:years-1},(_,i)=>rnd(salary*Math.pow(1.05,i+1))),market:Math.max(salary,l.min),rights:null,tenure:0,rfaEligible:r1,twoWay:false,newUntil:s.day+90,
+  schedule:Array.from({length:years-1},(_,i)=>rnd(salary*Math.pow(1.05,i+1))),market:Math.max(salary,l.min),rights:null,tenure:0,rfaEligible:r1,rookieScale:r1,twoWay:false,newUntil:s.day+90,
   rookie:{year:y,slot,round},joined:{team,year:y},school:pr.school||'',ngUntil:r1?undefined:y};
  p.ovr=Model.ovr(p);p.potential=clamp(Math.round(70+3.6*pot),35,99);
  s.players.push(p);return p;
@@ -361,9 +375,10 @@ function rollover(s){
  const mine=moves.filter(x=>x.team===s.user),league=moves.filter(x=>x.team&&x.team!==s.user);
  s.dev={year:s.year,mine:mine.sort((a,b)=>(b.after-b.before)-(a.after-a.before)),risers:league.filter(x=>x.after>x.before).sort((a,b)=>(b.after-b.before)-(a.after-a.before)).slice(0,6),fallers:league.filter(x=>x.after<x.before&&x.before>=78).sort((a,b)=>(a.after-a.before)-(b.after-b.before)).slice(0,4)};
  moodCheck(s,'summer');
+ for(const p of s.players){if(p.extStart===s.year&&p.roseEsc){if(p.team&&roseRule(s,p)){p.salary=rnd(p.salary*1.2);p.schedule=p.schedule.map(x=>rnd(x*1.2));log(s,`${p.name} made All-NBA (or won MVP or Defensive Player): under the Rose Rule his max rookie extension rises to 30% of the cap, $${p.salary.toFixed(1)}M this season.`);}delete p.roseEsc;}}
  for(const t of Object.values(s.teams)){t.hardCap=null;t.mleUsed=0;t.mleKind=null;t.usedRoom=false;t.deadContracts=(t.deadContracts||[]).map(d=>({...d,years:d.years-1,salary:d.schedule?.[0]??d.salary,schedule:(d.schedule||[]).slice(1)})).filter(d=>d.years>0);t.dead=sum(t.deadContracts.map(d=>d.salary));}
  qualifyAll(s);decideOptions(s);
- aiResign(s);
+ aiResign(s);aiRookieExt(s);
  makeDraft(s,s.year);
  log(s,'Offseason opened. Contracts advanced one year; other teams re-signed the free agents they wanted back, and the rest keep cap holds until they are renounced.');
 }
@@ -510,15 +525,19 @@ function advance(s){
 // Extensions: a player in the last year of his deal can sign on for more years before he reaches free agency, in the
 // offseason or at the deadline. No cap room needed. His price is his value for that length (no free-agency discount by
 // day), and like a free agent he'll take a bit less, and counter below that.
-function extAsk(s,p,years){return rnd(clamp(p.market*yearsFactor(p,years),minimum({year:s.year+1},{...p,yos:(p.yos??Math.max(0,p.age-20))+1}),maximum({year:s.year+1},p)));}
+// A player on his rookie scale bets on himself: his ask adds 1.2% for every point his ceiling is above his rating (up to 30%)
+const ceilOf=p=>display({o:(p.potential-70)/3.6,d:0});
+function extAsk(s,p,years){const bet=p.rookieScale?1+clamp((ceilOf(p)-display(p))*.012,0,.3):1;return rnd(clamp(p.market*bet*yearsFactor(p,years),minimum({year:s.year+1},{...p,yos:(p.yos??Math.max(0,p.age-20))+1}),p.rookieScale?rookieMax(s,p):maximum({year:s.year+1},p)));}
 const extFloor=(s,p,c,years)=>rnd(Math.max(minimum({year:s.year+1},{...p,yos:(p.yos??0)+1}),extAsk(s,p,years)*.86*diff(s).floor*moodPay(p)*(.96+.08*hash01(`${p.id}:${s.year}:ext`))));
 function extendCheck(s,c,p,salary,years){
  if(s.phase!=='offseason'&&s.phase!=='deadline')return 'Extensions open in the offseason and at the trade deadline.';
  if(!p||p.team!==c)return 'He isn\'t on your roster.';
  if(p.wantsOut)return `${p.name} has asked for a trade. He won't talk about an extension.`;
  if(p.years!==1)return 'Only a player in the last year of his deal can be extended.';
- if(!Number.isInteger(years)||years<1||years>4)return 'Extend him one to four more years.';
- const lo=minimum({year:s.year+1},{...p,yos:(p.yos??0)+1}),hi=maximum({year:s.year+1},p);
+ const rs=!!p.rookieScale;
+ if(rs&&s.phase==='deadline')return `Rookie-scale extensions close when the season starts. ${p.name} will be a restricted free agent this summer.`;
+ if(!Number.isInteger(years)||years<1||years>(rs?5:4))return `Extend him one to ${rs?'five':'four'} more years.`;
+ const lo=minimum({year:s.year+1},{...p,yos:(p.yos??0)+1}),hi=rs?rookieMax(s,p):maximum({year:s.year+1},p);
  if(!Number.isFinite(salary)||salary<lo-.01||salary>hi+.01)return `His salary has to be between $${lo.toFixed(1)}M and $${hi.toFixed(1)}M.`;
  return null;
 }
@@ -526,8 +545,9 @@ function extendPreview(s,c,p,salary,years){const why=extendCheck(s,c,p,salary,ye
 function extend(s,c,id,salary,years){
  const p=s.players.find(x=>x.id===id),why=extendCheck(s,c,p,salary,years);if(why)return {ok:false,why};
  const f=extFloor(s,p,c,years);if(salary+.01<f){const k=Math.min(extAsk(s,p,years),Math.ceil(Math.max(f*1.03,salary)*10)/10);return {ok:false,counter:{salary:k,years},why:`${p.name} counters: $${k.toFixed(1)}M a year for ${years} more year${years===1?'':'s'}.`};}
- p.schedule=p.schedule.concat(Array.from({length:years},()=>rnd(salary)));p.years+=years;p.rfaEligible=false;p.twoWay=false;
- log(s,`${s.teams[c].name} extended ${p.name}: ${years} more year${years===1?'':'s'} at $${salary.toFixed(1)}M a year, starting ${s.year+1}-${String(s.year+2).slice(-2)}.`);
+ const rs=p.rookieScale;p.schedule=p.schedule.concat(Array.from({length:years},()=>rnd(salary)));p.years+=years;p.rfaEligible=false;p.twoWay=false;p.rookieScale=false;p.extStart=s.year+1;
+ if(rs&&salary>=limits(s.year+1).cap*.25-.05&&!roseRule(s,p))p.roseEsc=true;
+ log(s,`${s.teams[c].name} ${rs?'signed a rookie extension with':'extended'} ${p.name}: ${years} more year${years===1?'':'s'} at $${salary.toFixed(1)}M a year, starting ${s.year+1}-${String(s.year+2).slice(-2)}.`);
  return {ok:true,why:`${p.name} is signed through ${s.year+years}-${String(s.year+years+1).slice(-2)}.`};
 }
 // Who to cut to make room: the least useful players first, with what each costs. Expansion-draft players waived the
@@ -644,6 +664,76 @@ function tradeFinder(s,goal){
 // Projected wins from roster strength against the league (about 2.6 wins a point of net rating). When the season
 // starts the owner sets a target a little under the projection; how you do against it moves your job security, and
 // below 15 you're fired.
+// ===================== Season stat lines and awards =====================
+// The games are simulated from ratings, not box scores, so each player's line is estimated: per-36 rates from his last
+// real season (when the game has one), moved by how his offensive and defensive impact has changed since, or from his
+// impact and position alone; times his minutes in the rotation. The awards then vote the same way the NBA Hub's award
+// odds do (nba/lib/awards.js): MVP, Rookie of the Year, Defensive Player, Sixth Man, Most Improved, All-NBA (three teams
+// of five), All-Defense and All-Rookie (two each).
+const AW=()=>AwardsLib||(root&&root.Awards)||null;
+const R36={PG:4.2,SG:4.8,SF:6.2,PF:8.2,C:11},A36={PG:7.5,SG:4.5,SF:3.5,PF:3,C:2.8},B36={PG:.3,SG:.4,SF:.6,PF:.9,C:1.6};
+function est36(p){
+ const o=Number.isFinite(p.o)?p.o:impact(p)*.6,d=Number.isFinite(p.d)?p.d:impact(p)*.4,pos=R36[p.pos]!=null?p.pos:'SF',k=p.r36;
+ // young players with room to grow get shots beyond what their impact earns (the way rebuilding teams play them)
+ const use=p.age<=24&&!k?2.5*clamp((display({o:(p.potential-70)/3.6,d:0})-display(p))/8,0,1.6):0;
+ const pts=(k?k.pts+3*(o-k.o):13+3*o)+use,reb=k?k.reb+.5*(d-k.d)+.2*(o-k.o):R36[pos]+.5*d+.2*o,ast=k?k.ast+.55*(o-k.o):A36[pos]+.55*o;
+ return {pts:Math.max(2,pts),reb:Math.max(1,reb),ast:Math.max(.3,ast),stl:Math.max(.2,1+.15*d+(/G/.test(pos)?.2:0)),blk:Math.max(.05,B36[pos]+.25*d)};
+}
+const r1=x=>Math.round(x*10)/10;
+// Every rostered player's season so far (or the whole season): games from the simulation, minutes from his team's
+// rotation, his team's record. Lines kept for the save: [gp, mpg, ppg, rpg, apg, spg, bpg, o, d].
+function seasonLines(s){
+ const S=s.season,out=[];if(!S)return out;
+ for(const c of Object.keys(s.teams)){
+  const r=roster(s,c),rec=S.records[c]||{w:0,l:0},g=rec.w+rec.l;if(!r.length||!g)continue;
+  const rot=Model.autoRotation(r.map(modelPlayer)),start=new Set(rot.order.slice(0,5));
+  // losing teams give their young players with upside development minutes (up to 8 more a night), taken evenly from
+  // everyone else in the rotation. The games use the plain rotation; this only shapes the stat lines.
+  if(rec.w/g<.42){const dev=r.filter(p=>p.age<=22&&rot.mins[p.id]>0&&ceilOf(p)-display(p)>=8);let add=0;for(const p of dev){const x=Math.min(8,30-rot.mins[p.id]);if(x>0){rot.mins[p.id]+=x;add+=x;}}
+   const rest=r.filter(p=>rot.mins[p.id]>0&&!dev.includes(p)),pool=sum(rest.map(p=>rot.mins[p.id]));if(add&&pool)rest.forEach(p=>{rot.mins[p.id]=Math.max(0,rot.mins[p.id]*(1-add/pool));});}
+  const rows=[];
+  for(const p of r){
+   const gp=S.gp[p.id]||0,mpg=rot.mins[p.id]||0;if(!gp||mpg<4)continue;const e=est36(p),f=mpg/36,m=modelPlayer(p),k=p.r36,pv=s.lines&&s.lines[p.id]||(!s.lines&&k&&k.m?[k.g,k.m,k.pts*k.m/36,k.reb*k.m/36,k.ast*k.m/36,0,0,k.o,k.d]:null);
+   out.push({id:p.id,name:p.name,team:c,age:p.age,gp:Math.min(gp,g),tg:g,mpg,ppg:e.pts*f,rpg:e.reb*f,apg:e.ast*f,spg:e.stl*f,bpg:e.blk*f,o:m.o,d:m.d,win:rec.w/g,
+    rookie:!!(p.rookie&&p.rookie.year===s.year),starter:start.has(p.id),prev:pv?{gp:pv[0],mpg:pv[1],ppg:pv[2],rpg:pv[3],apg:pv[4],spg:pv[5],bpg:pv[6],o:pv[7],d:pv[8]}:null,
+    pPlay:clamp(gp/Math.max(1,g),.3,.97)});rows.push(out.at(-1));
+  }
+  // a team's lines add up to a real team's night: about 114 points, 44 rebounds and 26 assists (each player weighted by
+  // the share of games he played, and for the minutes the rotation covers), so the shots on a bad team go to someone
+  const cover=Math.min(1,sum(rows.map(x=>x.mpg*x.gp/g))/240);
+  for(const [k,t] of [['ppg',114],['rpg',44],['apg',26]]){const tot=sum(rows.map(x=>x[k]*x.gp/g));if(tot>0){const f=clamp(t*cover/tot,.85,1.25);rows.forEach(x=>x[k]*=f);}}
+ }
+ return out;
+}
+const HONOR={mvp:'MVP',dpoy:'Defensive Player of the Year',roy:'Rookie of the Year',smoy:'Sixth Man of the Year',mip:'Most Improved Player'};
+function voteAwards(s){
+ const A=AW(),L=seasonLines(s);if(!A||!L.length)return null;
+ const v=A.vote(L,()=>random(s)),who=id=>{if(!id)return null;const x=L.find(z=>z.id===id);return x?{id,name:x.name,team:x.team}:null;};
+ const res={};for(const k of Object.keys(HONOR))res[k]=who(v[k]);
+ res.allnba=v.allnba.map(t=>t.map(who).filter(Boolean));res.alldef=v.alldef.map(t=>t.map(who).filter(Boolean));res.allrookie=v.allrookie.map(t=>t.map(who).filter(Boolean));
+ const give=(id,a,bump)=>{const p=s.players.find(x=>x.id===id);if(!p)return;p.honors=(p.honors||[]).concat([[s.year,a]]);if(bump)p.market=clamp(p.market*bump,minimum(s,p),maximum(s,p));if(p.team===s.user&&Number.isFinite(p.mood))p.mood=clamp(p.mood+8,0,100);};
+ for(const k of Object.keys(HONOR))if(res[k])give(res[k].id,HONOR[k],k==='mvp'?1.12:k==='dpoy'?1.05:k==='smoy'||k==='mip'?1.04:0);
+ const nth=['1st','2nd','3rd'];
+ res.allnba.forEach((t,i)=>t.forEach(x=>give(x.id,`All-NBA ${nth[i]} team`,[1.08,1.05,1.04][i])));
+ res.alldef.forEach((t,i)=>t.forEach(x=>give(x.id,`All-Defense ${nth[i]} team`,0)));
+ res.allrookie.forEach((t,i)=>t.forEach(x=>give(x.id,`All-Rookie ${nth[i]} team`,0)));
+ s.lines={};for(const x of L)s.lines[x.id]=[x.gp,r1(x.mpg),r1(x.ppg),r1(x.rpg),r1(x.apg),r1(x.spg),r1(x.bpg),Math.round(x.o*100)/100,Math.round(x.d*100)/100];
+ const mine=L.filter(x=>x.team===s.user).map(x=>x.id),n=(res.mvp&&mine.includes(res.mvp.id)?6:0)+['dpoy','roy','smoy','mip'].filter(k=>res[k]&&mine.includes(res[k].id)).length*3+res.allnba.flat().filter(x=>mine.includes(x.id)).length*2;
+ res.fans=Math.min(8,n);
+ log(s,`Awards: MVP ${res.mvp?res.mvp.name:'none'}${res.roy?`, Rookie of the Year ${res.roy.name}`:''}${res.dpoy?`, Defensive Player ${res.dpoy.name}`:''}.`);
+ return res;
+}
+// The races at the deadline (or any time in the season): odds from the same model, a few hundred simulated finishes
+function awardOdds(s,sims){
+ const A=AW(),L=seasonLines(s);if(!A||!L.length)return null;let x=hash01(`${s.year}:races`)*4294967296>>>0;
+ const rng=()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296;};
+ const o=A.odds(L,{sims:sims||400,rng}),by=new Map(o.map(z=>[z.id,z]));
+ return L.map(l=>({...l,...by.get(l.id)}));
+}
+// Rose Rule: a rookie-scale player who made All-NBA last season (or twice in the last three), or won MVP or Defensive
+// Player of the Year in any of them, can extend for up to 30% of the cap instead of 25%.
+function roseRule(s,p){const h=(p.honors||[]).filter(([y])=>y>=s.year-3),nba=h.filter(([,a])=>/^All-NBA/.test(a));return nba.some(([y])=>y===s.year-1)||nba.length>=2||h.some(([,a])=>a==='MVP'||a==='Defensive Player of the Year');}
+const rookieMax=(s,p)=>rnd(limits(s.year+1).cap*(roseRule(s,p)?.30:.25));
 // ===================== The locker room, the fans and the rivalry =====================
 // Mood (your players only): a check each summer and at the deadline. Role: a good player buried in the rotation wants
 // more minutes. Winning: veterans who are good (27+, rated 80+) hate losing; young players mind it much less. Pay: a
@@ -702,13 +792,14 @@ function promise(s,id){
 }
 // Fans: up with wins over the owner's target, the playoffs, stars and beating your rival; down with losing, players
 // who want out and trading away the ones they love. They drift back toward the middle each year.
-function fanSeason(s,records,playoffs,riv){
+function fanSeason(s,records,playoffs,riv,awards){
  const c=s.user,f0=fansOf(s),w=records[c].w,g=s.goal&&s.goal.year===s.year?s.goal.target:41,r=roster(s,c),parts=[];
  const add=(v,t)=>{v=Math.round(v);if(v){parts.push([t,v]);}return v;};
  let d=add((w-g)*.9,w>=g?'beat the target':'fell short of the target')+add((w-41)*.25,w>=41?'a winning season':'a losing season')+add(playoffs.seeds.includes(c)?8:0,'made the playoffs')+add(playoffs.champ===c?15:0,'won the title');
  if(riv&&riv.w+riv.l)d+=add(riv.w>riv.l?5:riv.w<riv.l?-3:0,`${riv.w>riv.l?'won':riv.w<riv.l?'lost':'split'} the season series with the ${s.teams[riv.team].name.split(' ').pop()}`);
  d+=add(Math.min(6,2*r.filter(p=>display(p)>=85).length),'stars on the roster');
  d+=add(-4*r.filter(p=>p.wantsOut).length,'a player who wants out');
+ if(awards&&awards.fans)d+=add(awards.fans,'awards for your players');
  if(s.teams[c].expansion&&s.year<=2028)d+=add(4,'new-team excitement');
  const after=clamp(Math.round(f0+d-(f0-50)*.15),0,100);s.fans=after;
  return {before:f0,after,parts};
@@ -735,6 +826,7 @@ function assistant(s){
   while(roster(s,c).length>15){const x=cutList(s,c)[0];if(!x||!release(s,c,x.id).ok)break;did.push(`waived ${x.name}${x.free?'':` ($${x.owed.toFixed(1)}M owed)`}`);}
   if(roster(s,c).length+s.offers.filter(o=>o.bidder===c).length<14){const f=fillNeeds(s,c);if(/^Signed/.test(f.why))did.push(f.why.replace(/^Signed/,'signed').replace(/\.$/,''));const a=autofill(s,c);if(/^Signed/.test(a.why))did.push(a.why.replace(/^Signed \d+ at the minimum: /,'filled at the minimum with ').replace(/\.$/,''));}
  }
+ for(const p of roster(s,c).filter(p=>p.rookieScale&&p.years===1&&display(p)>=70))left.push(`a rookie extension for ${p.name}`);
  for(const p of roster(s,c).filter(p=>p.wantsOut))left.push(`${p.name}'s trade request`);
  s.assist={year:s.year,day:s.day,did,left};
  return {ok:true,why:did.length?`Your assistant handled ${did.length} thing${did.length===1?'':'s'}.${left.length?' A few calls are still yours.':''}`:left.length?'Nothing routine left. The rest are your calls.':'Nothing to do. Play when ready.'};
@@ -822,11 +914,12 @@ function playOn(s,stop){
  let field=[0,15,7,8,3,12,4,11,1,14,6,9,2,13,5,10].map(i=>ranked[i]).filter(Boolean);const rounds=[];
  while(field.length>1){const r=[],next=[];for(let i=0;i<field.length;i+=2){const x=series(field[i],field[i+1]);r.push(x);next.push(x[2]===4?x[0]:x[1]);}rounds.push(r);field=next;}
  const playoffs={seeds:ranked.slice(0,16),rounds,champ:field[0]};
- const fan=fanSeason(s,records,playoffs,S.riv);judge(s,records,playoffs,fan);
+ const awards=voteAwards(s);
+ const fan=fanSeason(s,records,playoffs,S.riv,awards);judge(s,records,playoffs,fan);
  const rs=rv&&rounds.flat().find(x=>x[0]===s.user&&x[1]===rv||x[1]===s.user&&x[0]===rv);
  const avail={},miss={};for(const id of Object.keys(gp))if(s.players.some(p=>p.id===id)){avail[id]=gp[id];miss[id]=missed[id];}
  delete s.season;
- s.history.push({year:s.year,records:copy(records),availability:avail,missed:miss,leader:ranked[0],playoffs,riv:S.riv||(rv?{team:rv,w:0,l:0}:null),rivPO:rs?{w:rs[0]===s.user?rs[2]:rs[3],l:rs[0]===s.user?rs[3]:rs[2]}:null});if(S.riv&&S.riv.w+S.riv.l)log(s,`${S.riv.w>S.riv.l?'You won':S.riv.w<S.riv.l?'You lost':'You split'} the season series with the ${s.teams[S.riv.team].name}, ${S.riv.w}-${S.riv.l}.`);s.phase='results';codes.forEach(c=>s.teams[c].taxHistory.push(payroll(s,c)>limits(s.year).tax));log(s,`Season finished. ${s.teams[ranked[0]].name} had the best record; the ${s.teams[playoffs.champ].name} won the title.`);return {ok:true};
+ s.history.push({year:s.year,records:copy(records),availability:avail,missed:miss,leader:ranked[0],playoffs,awards:awards?(({fans,...a})=>a)(awards):null,riv:S.riv||(rv?{team:rv,w:0,l:0}:null),rivPO:rs?{w:rs[0]===s.user?rs[2]:rs[3],l:rs[0]===s.user?rs[3]:rs[2]}:null});if(S.riv&&S.riv.w+S.riv.l)log(s,`${S.riv.w>S.riv.l?'You won':S.riv.w<S.riv.l?'You lost':'You split'} the season series with the ${s.teams[S.riv.team].name}, ${S.riv.w}-${S.riv.l}.`);s.phase='results';codes.forEach(c=>s.teams[c].taxHistory.push(payroll(s,c)>limits(s.year).tax));log(s,`Season finished. ${s.teams[ranked[0]].name} had the best record; the ${s.teams[playoffs.champ].name} won the title.`);return {ok:true};
 }
 function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.players)||!s.teams[s.user]||!Array.isArray(s.offers)||!Array.isArray(s.history)||!Array.isArray(s.log)||!Number.isInteger(s.year)||s.year<2027||s.year>2200||!Number.isFinite(s.day))throw Error('Unsupported or invalid save.');for(const [c,t] of Object.entries(s.teams)){if(!/^[A-Z]{2,4}$/.test(c)||typeof t.name!=='string'||!Array.isArray(t.assets)||!Array.isArray(t.taxHistory))throw Error('Invalid team data.');}const ids=new Set();for(const p of s.players){if(typeof p.id!=='string'||ids.has(p.id)||typeof p.name!=='string'||p.team&&!s.teams[p.team]||!Number.isFinite(p.salary)||p.salary<0||!Number.isFinite(p.ovr)||!Array.isArray(p.schedule))throw Error('Invalid roster data.');ids.add(p.id);}for(const o of s.offers)if(!ids.has(o.player)||!s.teams[o.bidder]||!s.teams[o.owner])throw Error('Invalid offer sheet.');if(!['offseason','results','deadline'].includes(s.phase)||s.day<0||!Number.isInteger(s.day))throw Error('Invalid season phase.');
  for(const p of s.players){if(!Number.isInteger(p.years)||p.years<0||p.years>20||p.team&&p.years<1||!Number.isFinite(p.age)||p.age<16||p.schedule.some(v=>!Number.isFinite(v)||v<0)||p.rights&&!s.teams[p.rights])throw Error('Invalid contract data.');}
@@ -848,5 +941,5 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  if(s.draft&&s.draft.td&&(!obj(s.draft.td)||!Number.isInteger(s.draft.td.slot)||!Array.isArray(s.draft.td.offers)||s.draft.td.offers.some(o=>!obj(o)||!s.teams[o.team]||!Number.isInteger(o.slot)||!Array.isArray(o.picks)||o.picks.some(k=>typeof k!=='string'||!/^\d{4}-[12]-[A-Z]{2,4}$/.test(k))||!num(o.value)||!num(o.mine)||o.target!=null&&typeof o.target!=='string')))throw Error('Invalid draft offers.');
  if(s.modelVersion!==2&&data){for(const p of s.players){const raw=data.find(x=>(x.key||x.t+'|'+x.n)===p.id);if(raw){const delta=(p.ovr-(raw.ovr||p.ovr))/3.6;p.o=raw.o+delta*.6;p.d=raw.d+delta*.4;p.h=raw.h??.85;p.ovr=Model.ovr(p);}}s.modelVersion=2;}
  if(!s.injuries)s.injuries='normal';if(!['normal','off'].includes(s.injuries))throw Error('Invalid injury setting.');return s;}
-const api={assistant,talk,promise,moodCheck,rivalOf,fansOf,fanLabel,traitOf,moodLabel,yearsWith,qualifyEvery,packagesFor,makePackage,tradeFinder,projWins,fillNeeds,cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
+const api={seasonLines,awardOdds,est36,roseRule,rookieMax,assistant,talk,promise,moodCheck,rivalOf,fansOf,fanLabel,traitOf,moodLabel,yearsWith,qualifyEvery,packagesFor,makePackage,tradeFinder,projWins,fillNeeds,cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
 })(typeof window!=='undefined'?window:globalThis);

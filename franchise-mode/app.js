@@ -75,6 +75,47 @@ const avail = p => Math.round((p.h ?? 0.85) * 82);
 const target = s => { const t = s.teams[s.user]; return t.spend === 'tax' ? 'Stay under the tax' : t.spend === 'all-in' ? 'Spend past the apron' : 'Stay under the second apron'; };
 
 
+
+/* ---------- awards ---------- */
+// honors on the player card: the big awards by year, team honors counted
+function honorChips(p) {
+  const h = p.honors || []; if (!h.length) return [];
+  const big = h.filter(([, a]) => !/team$/.test(a)).map(([y, a]) => [`${yy(y)} ${a === 'Defensive Player of the Year' ? 'DPOY' : a === 'Rookie of the Year' ? 'ROY' : a === 'Sixth Man of the Year' ? 'Sixth Man' : a === 'Most Improved Player' ? 'MIP' : a}`, 'tag']);
+  const cnt = {}; h.filter(([, a]) => /team$/.test(a)).forEach(([, a]) => { const k = a.replace(/ (1st|2nd|3rd) team$/, ''); cnt[k] = (cnt[k] || 0) + 1; });
+  return big.concat(Object.entries(cnt).map(([k, n]) => [`${n}× ${k}`, 'tag']));
+}
+const AWK = [['mvp', 'MVP'], ['roy', 'Rookie of the Year'], ['dpoy', 'Defensive Player'], ['smoy', 'Sixth Man'], ['mip', 'Most Improved']];
+const awName = x => x ? `<span><b>${esc(x.name)}</b> <span class="note">${esc(nick(x.team))}</span></span>` : '<span class="note">none</span>';
+function awardsHTML(s, a, open) {
+  if (!a) return '';
+  const mine = x => x && state.teams[x.team] && x.team === s.user, yours = [];
+  AWK.forEach(([k, l]) => { if (mine(a[k])) yours.push(`${a[k].name}, ${l}`); });
+  ['1st', '2nd', '3rd'].forEach((t, i) => (a.allnba[i] || []).forEach(x => { if (mine(x)) yours.push(`${x.name}, All-NBA ${t} team`); }));
+  (a.alldef || []).forEach((tm, i) => tm.forEach(x => { if (mine(x)) yours.push(`${x.name}, All-Defense ${i ? '2nd' : '1st'} team`); }));
+  (a.allrookie || []).forEach((tm, i) => tm.forEach(x => { if (mine(x)) yours.push(`${x.name}, All-Rookie ${i ? '2nd' : '1st'} team`); }));
+  const team = (t, lbl) => t && t.length ? `<p class="note"><b>${lbl}:</b> ${t.map(x => `${mine(x) ? '<b>' : ''}${esc(x.name)}${mine(x) ? '</b>' : ''}`).join(', ')}</p>` : '';
+  return `<div class="dy-decide dy-awards"><p class="kicker">${yy(a.year || s.year)} awards</p><ul class="dy-awl">${AWK.map(([k, l]) => `<li><span>${l}</span>${awName(a[k])}</li>`).join('')}</ul>${yours.length ? `<p><b>Your honors:</b> ${yours.map(esc).join('; ')}.</p>` : ''}<details${open ? ' open' : ''}><summary>All-NBA, All-Defense and All-Rookie teams</summary>${team(a.allnba[0], 'All-NBA 1st')}${team(a.allnba[1], 'All-NBA 2nd')}${team(a.allnba[2], 'All-NBA 3rd')}${team(a.alldef[0], 'All-Defense 1st')}${team(a.alldef[1], 'All-Defense 2nd')}${team(a.allrookie[0], 'All-Rookie 1st')}${team(a.allrookie[1], 'All-Rookie 2nd')}</details><p class="note">Voted with the same model as the <a href="../nba/#/awards">NBA Hub's award odds</a>. Stat lines are estimated from ratings and minutes.</p></div>`;
+}
+let racesKey = '', racesVal = null;
+function racesHTML(s) {
+  if (s.phase !== 'deadline' || !s.season) return '';
+  const k = `${s.year}:${s.season.i}`; if (racesKey !== k) { racesKey = k; racesVal = E.awardOdds(s, 400); }
+  const o = racesVal; if (!o) return '';
+  const pc = x => x >= .995 ? '>99%' : x < .005 ? '<1%' : Math.round(x * 100) + '%';
+  const top = (key, n) => o.filter(x => x[key] > .004).sort((a, b) => b[key] - a[key]).slice(0, n);
+  const row = (x, key) => `<li class="${x.team === s.user ? 'dy-you' : ''}"><span><b>${esc(x.name)}</b> <span class="note">${esc(nick(x.team))} · ${x.ppg.toFixed(1)} pts, ${x.rpg.toFixed(1)} reb, ${x.apg.toFixed(1)} ast</span></span><b>${pc(x[key])}</b></li>`;
+  const mine = o.filter(x => x.team === s.user && (x.allnba > .02 || x.roy > .02 || x.allrookie > .3)).sort((a, b) => b.allnba - a.allnba).slice(0, 3);
+  return `<div class="dy-decide dy-races"><p class="kicker">Award races at the break</p><p class="note"><b>MVP</b></p><ol class="dy-awl">${top('mvp', 3).map(x => row(x, 'mvp')).join('')}</ol><p class="note"><b>Rookie of the Year</b></p><ol class="dy-awl">${top('roy', 3).map(x => row(x, 'roy')).join('')}</ol><p class="note"><b>Defensive Player of the Year</b></p><ol class="dy-awl">${top('dpoy', 2).map(x => row(x, 'dpoy')).join('')}</ol>${mine.length ? `<p class="note">Yours: ${mine.map(x => `${esc(x.name)}, ${[x.allnba > .02 ? `All-NBA ${pc(x.allnba)}` : '', x.roy > .02 ? `Rookie of the Year ${pc(x.roy)}` : '', x.allrookie > .3 ? `All-Rookie ${pc(x.allrookie)}` : ''].filter(Boolean).join(', ')}`).join('; ')}.</p>` : ''}<p class="note">Odds from 400 simulated finishes, the same model as the <a href="../nba/#/awards">NBA Hub's award odds</a>.</p></div>`;
+}
+// your players in the last year of a rookie-scale deal: extend now, or they're restricted free agents next summer
+function rookieExtHTML(s) {
+  if (s.phase !== 'offseason') return '';
+  const r = E.roster(s, s.user).filter(p => p.rookieScale && p.years === 1).sort((a, b) => E.impact(b) - E.impact(a));
+  if (!r.length) return '';
+  return `<div class="dy-decide"><p class="kicker">Rookie extensions</p>${r.map(p => { const y = p.age <= 23 ? 5 : 4, a = Math.ceil(E.extAsk(s, p, y) * 10) / 10, ok = E.extendPreview(s, s.user, p, a, y).ok;
+    return `<div class="dy-dec"><div>${pl(p, 28)}<span class="note">${chip(p)} · age ${p.age} · ceiling ${Math.max(E.display(p), E.display({ o: (p.potential - 70) / 3.6, d: 0 }))} · asks ${money(a)} × ${y}${E.roseRule(s, p) ? ' · Rose Rule: up to 30%' : ''}</span></div><div class="dy-go">${ok ? `<button class="btn red" type="button" data-rext="${esc(p.id)}" data-sal="${a}" data-y="${y}">Extend</button>` : ''}<button class="btn" type="button" data-xcard="${esc(p.id)}">Negotiate</button></div></div>`; }).join('')}<p class="note">Rookie-scale extensions close when the season starts. Wait and he's a restricted free agent: you can match any offer, but the price may be higher. A max extension rises from 25% to 30% of the cap if he makes All-NBA this season (the Rose Rule).</p></div>`;
+}
+
 /* ---------- the locker room, the fans, the rivalry, the assistant ---------- */
 const rivNote = (s, r, sofar) => r && r.team ? `Season series with the ${esc(nick(r.team))}: ${r.w}-${r.l}${sofar ? ' so far' : ''}${sofar && s.user === 'SEA' && r.team === 'OKC' && s.year === 2027 ? ' (the franchise that left Seattle in 2008)' : ''}.` : '';
 const fanLine = s => { const f = E.fansOf(s); return `fans <b>${f}</b> (${esc(E.fanLabel(f))})`; };
@@ -258,6 +299,8 @@ function bindFeed() {
   Q('[data-offer]').forEach(b => b.onclick = () => openCard(b.dataset.offer, 'offer'));
   Q('[data-ffill]').forEach(b => b.onclick = () => action(E.autofill(s, c)));
   Q('[data-fneeds]').forEach(b => b.onclick = () => action(E.fillNeeds(s, c)));
+  Q('[data-rext]').forEach(b => b.onclick = () => { const p = s.players.find(x => x.id === b.dataset.rext), r = E.extend(s, c, p.id, Number(b.dataset.sal), Number(b.dataset.y)); action(r.ok ? r : r.counter ? { why: r.why + ' Tap Negotiate to answer.' } : r); });
+  Q('[data-xcard]').forEach(b => b.onclick = () => openCard(b.dataset.xcard, 'extend'));
   Q('[data-talk]').forEach(b => b.onclick = () => action(E.talk(s, b.dataset.talk)));
   Q('[data-promise]').forEach(b => b.onclick = () => action(E.promise(s, b.dataset.promise)));
   Q('[data-shopc]').forEach(b => b.onclick = () => openCard(b.dataset.shopc, 'shop'));
@@ -296,7 +339,8 @@ function renderDesk() {
     const still = gone.filter(p => !p.team && p.rights === c), back = gone.filter(p => p.team === c);
     html += `<div class="callout"><b>Since last season.</b> ${rec ? `You went ${rec.w}-${rec.l} and ${esc(playoffLine(last.playoffs, c))}. ` : ''}${gone.length ? `${gone.length} contract${gone.length === 1 ? '' : 's'} ran out${back.length ? `; ${back.length} re-signed` : ''}${tw ? `, plus ${tw} two-way deal${tw === 1 ? '' : 's'}` : ''}. ` : 'No contracts ran out. '}${still.length ? `You still hold the rights to ${still.slice(0, 4).map(p => esc(p.name)).join(', ')}${still.length > 4 ? ` and ${still.length - 4} more` : ''}: re-sign them before other teams can, or let them go to clear their cap holds.` : ''}</div>`;
   }
-  html += ownerHTML(s) + assistHTML(s) + lockerHTML(s) + feedHTML(s) + devHTML(s) + expiringHTML(s);
+  html += ownerHTML(s) + assistHTML(s) + lockerHTML(s) + rookieExtHTML(s) + feedHTML(s) + racesHTML(s) + devHTML(s) + expiringHTML(s);
+  if (s.phase === 'results') { const h = s.history.at(-1); if (h && h.awards) html += awardsHTML(s, { ...h.awards, year: h.year }); }
   if (s.phase === 'results') html += renderPlayoffs(s.history.at(-1));
   if (s.phase === 'deadline') { const st = standingsNow(s); html += `<h3 class="dy-h">Standings at the deadline</h3><p class="note">Job security <b>${s.trust ?? 60}</b> · ${fanLine(s)}</p>` + table(['#', 'Team', 'W-L'], st.map(([k, r], i) => `<tr class="${k === c ? 'dy-you' : ''}${i === 15 ? ' dy-cut' : ''}"><td>${i + 1}</td><td>${esc(teamName(k))}</td><td>${r.w}-${r.l}</td></tr>`), 'dy-left'); }
   html += `<h3 class="dy-h">Your rotation</h3>` + table(['Player', 'Rating', 'Contract'], r.slice(0, 10).map(p => `<tr><td>${pl(p)}<span class="note dy-sub">${esc(p.pos)} · age ${p.age}${moodTag(p)}</span></td><td>${chip(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}<span class="note dy-sub">${yrsLeft(p)}</span></td></tr>`), 'dy-tight');
@@ -409,7 +453,7 @@ function renderHistory() {
   const s = state;
   $('content').innerHTML = s.history.slice().reverse().map(h => {
     const ranked = Object.entries(h.records).sort((a, b) => b[1].w - a[1].w), me = h.records[s.user];
-    return `<section class="panel dy-pad"><h3 class="dy-h">${yy(h.year)}${h.playoffs ? ` · ${esc(teamName(h.playoffs.champ))} won the title` : ''}</h3>${me ? `<p>${esc(teamName(s.user))}: <b>${me.w}-${me.l}</b>, ${esc(playoffLine(h.playoffs, s.user))}.</p>${h.riv && h.riv.w + h.riv.l ? `<p class="note">${rivNote(s, h.riv)}</p>` : ''}` : ''}<details><summary>All records</summary>${table(['Team', 'W', 'L'], ranked.map(([c, r]) => `<tr${c === s.user ? ' class="dy-you"' : ''}><td>${esc(teamName(c))}</td><td>${r.w}</td><td>${r.l}</td></tr>`))}</details></section>`;
+    return `<section class="panel dy-pad"><h3 class="dy-h">${yy(h.year)}${h.playoffs ? ` · ${esc(teamName(h.playoffs.champ))} won the title` : ''}</h3>${me ? `<p>${esc(teamName(s.user))}: <b>${me.w}-${me.l}</b>, ${esc(playoffLine(h.playoffs, s.user))}.</p>${h.riv && h.riv.w + h.riv.l ? `<p class="note">${rivNote(s, h.riv)}</p>` : ''}` : ''}${h.awards ? `<details><summary>Awards</summary>${awardsHTML(s, { ...h.awards, year: h.year })}</details>` : ''}<details><summary>All records</summary>${table(['Team', 'W', 'L'], ranked.map(([c, r]) => `<tr${c === s.user ? ' class="dy-you"' : ''}><td>${esc(teamName(c))}</td><td>${r.w}</td><td>${r.l}</td></tr>`))}</details></section>`;
   }).join('') || '<p class="note">No seasons yet.</p>';
 }
 
@@ -524,8 +568,8 @@ function bindOffer(p) {
 
 // Extending a player in the last year of his deal: same feel as a free-agent offer
 function extendPane(p) {
-  const s = state, def = Math.max(1, Math.min(4, defYrs(p)));
-  return `<p class="note">He's signed through ${yy(s.year)}. Add years now and he never reaches free agency. No cap room needed.</p><div class="dy-asks">${[1, 2, 3, 4].map(y => `<button type="button" class="dy-ask${y === def ? ' on' : ''}" data-y="${y}"><b>+${y} yr${y > 1 ? 's' : ''}</b><span>asks ${money(E.extAsk(s, p, y))}</span></button>`).join('')}</div>
+  const s = state, rs = !!p.rookieScale, def = rs ? (p.age <= 23 ? 5 : 4) : Math.max(1, Math.min(4, defYrs(p)));
+  return `<p class="note">${rs ? `Rookie-scale extension. Sign him now, before the season starts, or he's a restricted free agent next summer. Up to five more years and ${money(E.rookieMax(s, p))} a year (${E.roseRule(s, p) ? '30% of the cap: he qualifies under the Rose Rule' : '25% of the cap, rising to 30% if he makes All-NBA this season'}).` : `He's signed through ${yy(s.year)}. Add years now and he never reaches free agency.`} No cap room needed.</p><div class="dy-asks">${(rs ? [2, 3, 4, 5] : [1, 2, 3, 4]).map(y => `<button type="button" class="dy-ask${y === def ? ' on' : ''}" data-y="${y}"><b>+${y} yr${y > 1 ? 's' : ''}</b><span>asks ${money(E.extAsk(s, p, y))}</span></button>`).join('')}</div>
     <div class="dy-offer"><label>Your offer, a year ($M) <input id="x-sal" type="number" min="0" step="0.1" value="${Math.ceil(E.extAsk(s, p, def) * 0.9 * 10) / 10}"></label><input id="x-yrs" type="hidden" value="${def}"></div>
     <div class="dy-read" id="x-read"></div><p class="note" id="x-pv"></p>
     <div class="dy-go"><button class="btn red" type="button" id="x-go">Offer the extension</button><button class="btn" type="button" id="x-ask">Meet his ask</button></div><div id="x-counter"></div>`;
@@ -551,12 +595,13 @@ function openCard(id, want) {
   const raw = RAW.get(p.id) || {}, sched = E.contractSchedule(p), r = E.display(p), pot = E.display({ o: (p.potential - 70) / 3.6, d: 0 });
   const over = `<div class="dy-facts">${[['Impact', (E.impact(p) >= 0 ? '+' : '') + E.impact(p).toFixed(1) + ' per 100'], ['Level', E.tier(p)], ['Ceiling', Math.max(r, pot)], ['Expected games', avail(p) + ' of 82']].map(x => `<div><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('')}</div>` +
     (p.team === s.user && Number.isFinite(p.mood) ? `<p class="note"><b>Mood: ${p.wantsOut ? 'wants a trade' : esc(E.moodLabel(p.mood))}</b>${p.moodWhy && p.moodWhy.length ? ' · ' + esc(p.moodWhy.join(', ')) : ''}${E.traitOf(p) ? ' · ' + E.traitOf(p) : ''}.</p>` : '') +
+    (s.lines && s.lines[p.id] ? (l => `<p class="note">${yy(s.history.at(-1).year)}: ${l[2].toFixed(1)} points, ${l[3].toFixed(1)} rebounds, ${l[4].toFixed(1)} assists in ${l[0]} games, ${Math.round(l[1])} minutes a night (estimated from his ratings).</p>`)(s.lines[p.id]) : '') +
     (raw.ppg != null ? `<p class="note">2025-26: ${raw.ppg} points, ${raw.rpg} rebounds, ${raw.apg} assists in ${raw.gp} games.</p>` : '');
   const con = p.team ? table(['Season', 'Salary'], sched.map((v, i) => `<tr><td>${yy(s.year + i)}</td><td>${money(v)}${optOf(p, s.year + i) ? ` <span class="note">${optOf(p, s.year + i) === 'PO' ? 'player option' : 'team option'}</span>` : ''}</td></tr>`).concat([`<tr class="tot"><td>Total</td><td>${money(sched.reduce((a, b) => a + b, 0))}</td></tr>`])) : `<p class="note">Free agent${p.rights ? `; the ${esc(nick(p.rights))} hold his rights (cap hold ${money(p.hold || 0)})` : ''}. Asking about ${money(E.ask(s, p, s.user))} a year.</p>`;
   $('cardBody').innerHTML = window.PCard ? PCard.html({
     face: face(p, 72), name: p.name, color: COLORS[p.team] || '#002244', team: esc(p.team ? teamName(p.team) : 'Free agent'),
     meta: [p.pos, `Age ${p.age}`],
-    chips: [[E.tier(p), ''], p.rfa ? [p.qoMade ? `Restricted · QO ${money(p.qo)}` : 'Restricted', 'tag'] : null, p.opt ? [optText(p), 'tag'] : null, p.rookie ? [`${p.rookie.year} draft, No. ${p.rookie.slot}`, 'tag'] : null, p.wantsOut && p.team === s.user ? ['Wants out', 'tag'] : null],
+    chips: [[E.tier(p), ''], p.rfa ? [p.qoMade ? `Restricted · QO ${money(p.qo)}` : 'Restricted', 'tag'] : null, p.opt ? [optText(p), 'tag'] : null, p.rookie ? [`${p.rookie.year} draft, No. ${p.rookie.slot}`, 'tag'] : null, p.wantsOut && p.team === s.user ? ['Wants out', 'tag'] : null, p.rookieScale ? ['Rookie scale', 'tag'] : null].concat(honorChips(p)),
     head: [{ v: r, l: 'Rating' }, { v: '$' + Math.round(p.salary) + 'M', l: p.team ? 'This season' : 'Last salary' }, { v: p.team ? yrsLeft(p) : 'FA', l: 'Contract' }],
     tab: want, tabs: [!p.team && !p.twoWay && s.phase === 'offseason' ? { id: 'offer', label: p.rights === s.user ? 'Re-sign' : 'Offer', html: offerPane(p) } : null, p.team === s.user && p.years === 1 && (s.phase === 'offseason' || s.phase === 'deadline') ? { id: 'extend', label: 'Extend', html: extendPane(p) } : null, p.team === s.user && (s.phase === 'deadline' || s.phase === 'offseason' && !E.draftOn(s)) ? { id: 'shop', label: 'Shop him', html: `<div id="shop-list"><p class="note">Calling around…</p></div>` } : null, p.team && p.team !== s.user && (s.phase === 'deadline' || s.phase === 'offseason' && !E.draftOn(s)) ? { id: 'get', label: 'Trade for him', html: `<div id="get-list"><p class="note">Asking the ${esc(nick(p.team))}…</p></div>` } : null, { id: 'overview', label: 'Overview', html: over }, { id: 'contract', label: 'Contract', html: con }]
   }) : `<h3>${esc(p.name)}</h3>${over}${con}`;

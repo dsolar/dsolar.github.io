@@ -104,12 +104,12 @@
   }
   new MutationObserver(function () { scrollA11y(view); }).observe(view, { childList: true, subtree: true });
   var subtabs = $("#subtabs");
-  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", record: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", trade: "trades", targets: "trades", deals: "trades", value: "trades", fa: "trades", draft: "draft", picks: "draft" };
+  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", record: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", awards: "players", trade: "trades", targets: "trades", deals: "trades", value: "trades", fa: "trades", draft: "draft", picks: "draft" };
   // Six sections (Dec. 2026: Lines went under Tonight, Free Agents and Contracts under Trades, Rankings became a view
   // of Ratings and Traded picks a view of the lottery page). A page with a twin view shows a switch under its title
   var SUBS = {
     tonight: [["tonight", "Tonight"], ["lines", "Line maker"]],
-    players: [["ratings", "Ratings"], ["track", "Tracking"], ["lineups", "Lineups"]],
+    players: [["ratings", "Ratings"], ["track", "Tracking"], ["lineups", "Lineups"], ["awards", "Awards"]],
     trades: [["trade", "Trade Builder", "", "Builder"], ["targets", "Trade Targets", "", "Targets"], ["deals", "Trade Grades", "", "Grades"], ["value", "Contracts"], ["fa", "Free agents", "", "FA"]],
     draft: [["draft", "Lottery & picks", "", "Picks"], ["", "Big Board", "../draft/#nba", "Board"], ["", "Simulator", "../draft/#nba/mock", "Sim"], ["", "Challenge", "../draft/#nba/challenge"], ["", "Markets", "../draft/#nba/markets"]]
   };
@@ -153,7 +153,7 @@
     yearbar.hidden = !withYears;
     if (withYears) drawYears();
     if ((state.route === "team" || state.route === "style") && state.arg) save("team", state.arg.toUpperCase());
-    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, trade: tradePage, targets: targetsPage, deals: dealsPage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, record: recordPage, lineups: lineupsPage, style: stylePage, method: methodPage }[state.route] || standings;
+    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, trade: tradePage, targets: targetsPage, deals: dealsPage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, record: recordPage, lineups: lineupsPage, awards: awardsPage, style: stylePage, method: methodPage }[state.route] || standings;
     fn();
     yoursSlot();
   }
@@ -1438,6 +1438,49 @@
   }
   function luSection(title, sub, body, more) {
     return '<section class="lusec"><div class="lusec-h"><h3>' + esc(title) + "</h3>" + (sub ? "<small>" + sub + "</small>" : "") + (more || "") + "</div>" + body + "</section>";
+  }
+
+  // ---------- award races: odds from nba/data/awards.json (tools/nba_awards.mjs, model in lib/awards.js) ----------
+  var AW = null, AWBY = null;
+  function awKey(n) { return String(n || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z]/g, ""); }
+  function awPct(x) { return x >= 0.995 ? ">99%" : x < 0.005 ? "<1%" : Math.round(x * 100) + "%"; }
+  function awWho(x) {
+    if (!AWBY) { AWBY = {}; Object.keys(H.W.P).forEach(function (id) { var p = H.W.P[id]; if (p && p.n && !p.fill) AWBY[awKey(p.n)] = p; }); }
+    var p = AWBY[awKey(x.n)];
+    return p ? pname(p, 28) : '<span class="pl static"><span class="nm">' + esc(x.n) + "</span></span>";
+  }
+  function awLine(x, kind) {
+    var b = kind === "dpoy" || kind === "alldef" ? [x.bpg.toFixed(1) + " blk", x.spg.toFixed(1) + " stl", x.rpg.toFixed(1) + " reb"] : [x.ppg.toFixed(1) + " pts", x.rpg.toFixed(1) + " reb", x.apg.toFixed(1) + " ast"];
+    return b.join(" · ") + " · " + x.gp + " of " + x.tg + " games";
+  }
+  function awGames(x, big) {
+    if (!big) return "";
+    if (x.canMiss < 0) return '<span class="pill warn">Out of the 65-game race</span>';
+    return x.canMiss <= 4 ? '<span class="pill warn">Can miss ' + x.canMiss + " more</span>" : "";
+  }
+  function awRows(list, kind, big, n, extra) {
+    var max = Math.max.apply(null, list.slice(0, n).map(function (x) { return x.p; }).concat([0.01]));
+    return '<ol class="aw-list">' + list.slice(0, n).map(function (x) {
+      return '<li><span class="aw-who">' + awWho(x) + "<small>" + esc(team(x.t) ? team(x.t).short || x.t : x.t) + " · " + esc(awLine(x, kind)) + (extra ? extra(x) : "") + "</small>" + awGames(x, big) + '</span><span class="aw-bar"><i style="width:' + Math.max(2, x.p / max * 100).toFixed(0) + '%"></i></span><b class="aw-p">' + awPct(x.p) + "</b></li>";
+    }).join("") + "</ol>";
+  }
+  function awTeam(list, n) {
+    return '<ol class="aw-list aw-team">' + list.slice(0, n).map(function (x) { return '<li><span class="aw-who">' + awWho(x) + "<small>" + esc(team(x.t) ? team(x.t).short || x.t : x.t) + (x.first != null ? " · first team " + awPct(x.first) : "") + "</small>" + awGames(x, x.first != null) + '</span><b class="aw-p">' + awPct(x.p) + "</b></li>"; }).join("") + "</ol>";
+  }
+  function awardsPage() {
+    var head = '<h2 class="sec">Award races</h2>';
+    if (!AW) { view.innerHTML = head + '<p class="loading">Loading the award races…</p>'; get("data/awards.json", true).then(function (d) { AW = d || { none: 1 }; if (state.route === "awards") render(); }); return; }
+    if (AW.none || !AW.mvp) { view.innerHTML = head + '<p class="lede">The award odds haven\'t loaded. They rebuild with the ratings twice a day; try again in a bit.</p>'; return; }
+    var html = head + '<p class="lede">Each award\'s odds, from ' + AW.sims.toLocaleString() + " simulated finishes to the season, " + AW.games + " games in. Stats are this season's per game; the model weighs impact, the box score and team success the way voters do, and the 65-game rule for MVP, All-NBA and Defensive Player of the Year. Dynasty Mode votes with the same model.</p>";
+    html += luSection("Most Valuable Player", "Projected team wins beside each", awRows(AW.mvp, "mvp", true, 8, function (x) { return " · team on pace for " + x.win + " wins"; }));
+    html += luSection("Rookie of the Year", "", awRows(AW.roy, "roy", false, 6));
+    html += luSection("Defensive Player of the Year", "", awRows(AW.dpoy, "dpoy", true, 6));
+    html += luSection("Sixth Man of the Year", "More games off the bench than started", awRows(AW.smoy, "smoy", false, 6, function (x) { return x.gs != null ? " · " + x.gs + " starts" : ""; }));
+    html += luSection("Most Improved Player", "", awRows(AW.mip, "mip", false, 6, function (x) { return x.was != null ? " · " + x.was.toFixed(1) + " pts last season" : ""; }));
+    html += luSection("All-NBA", "Chance to make any of the three teams (15 players, no positions)", awTeam(AW.allnba, 20));
+    html += '<div class="aw-two">' + luSection("All-Defense", "Two teams of five", awTeam(AW.alldef, 12)) + luSection("All-Rookie", "Two teams of five", awTeam(AW.allrookie, 12)) + "</div>";
+    html += '<details class="panel"><summary><h3 style="display:inline">How the odds work</h3></summary><p class="note">Every award is a weighted score of a few parts, each measured against the league\'s rotation players: <b>value</b> (offensive plus defensive impact per 100 possessions above replacement, times minutes), <b>box</b> (points + .45 rebounds + .8 assists + 1.3 steals and blocks), <b>defense</b> (defensive impact times minutes), <b>stocks</b> (steals, blocks and a little rebounding) and <b>team</b> (projected winning percentage). Value, box and defense are discounted for missed games.</p><p class="note">MVP: 42% value, 33% box, 25% team. All-NBA: 45% value, 42% box, 13% team, top 15. Defensive Player of the Year: 55% defense, 35% stocks, 10% team; All-Defense is the top 10. Rookie of the Year: 55% box, 30% value, 15% minutes; All-Rookie is the top 10. Sixth Man: 55% box, 45% value, among players with more games off the bench than started. Most Improved: 75% the gain in box score, 25% the gain in value, among players 29 or younger who played 20+ games and 10+ minutes (and under 22 points) last season.</p><p class="note">Each simulated finish plays out every player\'s remaining games (at his rate of playing so far, a little lower if he\'s out now), lets each score drift with the share of the season left and adds a little voter disagreement. Under the 65-game rule, a player who has already missed 18 games is out of the MVP, All-NBA and Defensive Player of the Year races. Impact comes from the hub\'s ratings; per-game stats, starts and injuries from ESPN box scores; rookies from Draft Lab\'s pool. Updated ' + esc(AW.updated.replace("T", " ").replace("Z", " UTC")) + ".</p></details>";
+    view.innerHTML = html;
   }
   function lineupsPage() {
     if (!H.lu) { view.innerHTML = '<h2 class="sec">Lineups</h2><p class="lede">Lineups haven\'t loaded. They rebuild daily; try again in a bit.</p>'; return; }
