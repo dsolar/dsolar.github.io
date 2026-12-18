@@ -153,6 +153,8 @@
     yearbar.hidden = !withYears;
     if (withYears) drawYears();
     if ((state.route === "team" || state.route === "style") && state.arg) save("team", state.arg.toUpperCase());
+    // the big masthead on Tonight, the landing page; a compact one everywhere else, so the page starts higher
+    document.body.classList.toggle("nba-inner", state.route !== "tonight");
     var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, trade: tradePage, targets: targetsPage, deals: dealsPage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, record: recordPage, lineups: lineupsPage, awards: awardsPage, style: stylePage, method: methodPage }[state.route] || standings;
     fn();
     yoursSlot();
@@ -674,7 +676,7 @@
       html += '<div class="div"><h3>' + (conf === "E" ? "Eastern" : "Western") + ' Conference</h3><div class="scroll"><table class="t tstand' + (first ? " now" : "") + '"><thead><tr><th>Team</th>' + (first ? "<th>Now</th>" : "") + '<th>Proj</th><th class="xs">Net</th>' + (bp ? '<th class="xs" title="ESPN Basketball Power Index: points per game better than an average team, and ESPN\'s projected record">ESPN BPI</th>' : "") + '<th>Playoffs</th><th class="xs">Play-in</th><th class="xs">Conf</th><th>Title</th>' + (first ? '<th class="xs">Avg pick</th>' : "") + "</tr></thead><tbody>";
       d.forEach(function (r, k) {
         var w = Math.round(r.projW);
-        html += '<tr class="go' + (k === 6 || k === 10 ? " cut" : "") + '" data-team="' + r.code + '"><td class="tm"><span class="srk">' + (k + 1) + ".</span>" + logo(r.code) + '<span class="nm"><span class="nmf">' + esc(r.name) + '</span><span class="nms">' + esc(team(r.code).short) + "</span></span></td>" +
+        html += '<tr class="go' + (k === 6 || k === 10 ? " cut" : "") + '" data-team="' + r.code + '" style="--tc:' + esc(team(r.code).color) + '"><td class="tm"><span class="srk">' + (k + 1) + ".</span>" + logo(r.code) + '<span class="nm"><span class="nmf">' + esc(r.name) + '</span><span class="nms">' + esc(team(r.code).short) + "</span></span></td>" +
           // class xs: the columns a phone leaves out (it keeps Now, Proj, Playoffs and Title)
           (first ? "<td>" + r.w + "-" + r.l + "</td>" : "") + "<td><b>" + w + "-" + (82 - w) + '</b></td><td class="xs ' + (r.net >= 0 ? "pos" : "neg") + '">' + rt(r.net) + "</td>" +
           (bp ? (bp[r.code] ? '<td class="xs" title="BPI rank ' + bp[r.code].rank + "; ESPN title odds " + (bp[r.code].title != null ? bp[r.code].title.toFixed(1) + "%" : "—") + '">' + (bp[r.code].bpi >= 0 ? "+" : "") + bp[r.code].bpi.toFixed(1) + ' <small class="bpw">' + Math.round(bp[r.code].projW) + "-" + Math.round(bp[r.code].projL) + "</small></td>" : '<td class="xs">—</td>') : "") +
@@ -791,7 +793,7 @@
       html += '<h3 class="subsec">' + (conf === "E" ? "East" : "West") + '</h3><div class="teamgrid">';
       H.codes.filter(function (c) { return team(c).conf === conf; }).sort(function (a, b) { return team(a).name.localeCompare(team(b).name); }).forEach(function (c) {
         var r = by[c], w = Math.round(r.projW);
-        html += '<a href="#/team/' + c + '">' + logo(c, 34) + "<div><b>" + esc(team(c).name) + "</b><span>" + r.w + "-" + r.l + " now · projected " + w + "-" + (82 - w) + "</span></div></a>";
+        html += '<a class="tgc" href="#/team/' + c + '" style="--tc:' + esc(team(c).color) + '">' + logo(c, 40) + '<div class="tgc-b"><b>' + esc(team(c).name) + "</b><span>" + r.w + "-" + r.l + " now · on pace for <strong>" + w + "-" + (82 - w) + '</strong></span><i class="tgc-bar" title="Projected wins: ' + w + '"><em style="width:' + (w / 70 * 100).toFixed(0) + '%"></em></i><span class="tgc-odds">Playoffs ' + pct(r.playoffs) + (r.title >= 0.005 ? " · title " + pct(r.title) : "") + "</span></div></a>";
       });
       html += "</div>";
     });
@@ -1597,10 +1599,10 @@
   }
   function styleZoneTable(side, st) {
     var nm = { rim: "At the rim", smid: "Short mid-range", lmid: "Long mid-range", c3: "Corner 3", a3: "Above-the-break 3" }, lg = H.lu.lgZones || {};
-    return '<table class="t sz"><thead><tr><th>Zone</th><th>Share</th><th title="League rank by share of shots">Rank</th><th>FG%</th><th>NBA</th></tr></thead><tbody>' + ["rim", "smid", "lmid", "c3", "a3"].map(function (z) {
+    return '<div class="scroll"><table class="t sz"><thead><tr><th>Zone</th><th>Share</th><th title="League rank by share of shots">Rank</th><th>FG%</th><th>NBA</th></tr></thead><tbody>' + ["rim", "smid", "lmid", "c3", "a3"].map(function (z) {
       var v = st[side].zones[z], l = lg[z] || [], dlt = v[1] != null && l[1] != null ? (v[1] - l[1]) * (side === "d" ? -1 : 1) : null;
       return "<tr><td>" + nm[z] + "</td><td>" + pct(v[0]) + '</td><td class="note">' + ORD(st[side].zrk ? st[side].zrk[z] : null) + '</td><td class="' + (dlt == null ? "" : dlt >= 0 ? "pos" : "neg") + '"><b>' + pct(v[1], 1) + "</b></td><td>" + pct(l[1], 1) + "</td></tr>";
-    }).join("") + "</tbody></table>";
+    }).join("") + "</tbody></table></div>";
   }
   function stylePage() {
     var code = (state.arg || load("team", "BOS")).toUpperCase();
@@ -2928,6 +2930,14 @@
   }
 
   // ---------- how it works ----------
+  // How it works is long: chips at the top jump to each section
+  function methodToc() {
+    var hs = [].slice.call(view.querySelectorAll(".method h3")); if (hs.length < 4) return;
+    var nav = document.createElement("nav"); nav.className = "mtoc"; nav.setAttribute("aria-label", "Sections on this page");
+    nav.innerHTML = hs.map(function (h, i) { if (!h.id) h.id = "m-" + i + "-" + h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30); return '<a href="#" data-mjump="' + h.id + '">' + esc(h.textContent.replace(/\s+/g, " ").trim()) + "</a>"; }).join("");
+    var m = view.querySelector(".method"); m.parentNode.insertBefore(nav, m);
+    nav.addEventListener("click", function (e) { var a = e.target.closest("[data-mjump]"); if (!a) return; e.preventDefault(); var t = document.getElementById(a.dataset.mjump); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  }
   function methodPage() {
     var pk = H.curve;
     var html = '<h2 class="sec">How it works</h2><div class="method">' +
@@ -2961,6 +2971,7 @@
       "<h3>What it doesn't do</h3><p>Aggregation windows and other timing rules aren't enforced (players signed this summer and the deadline get a warning). No second-round rookies on the slider, and the most tangled pick conditions (Oklahoma City's chain of 2027 swaps) stay with whoever holds them today. Mid-level use after mid-July isn't tracked.</p>" +
       '<p class="note">Built on the shared NBA library (nba/lib) that Banner 19 and Hard Cap also run on, so a cap rule or contract fix lands in all three.</p></div>';
     view.innerHTML = html;
+    methodToc();
   }
 
   // ---------- start ----------

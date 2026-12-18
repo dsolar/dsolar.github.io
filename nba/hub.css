@@ -1328,3 +1328,31 @@ td.tt-sur{font-weight:700}td.tt-sur.pos{color:var(--good,#1a7f37)}td.tt-sur.neg{
 .aw-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:760px){.aw-two{grid-template-columns:1fr}.aw-list li{grid-template-columns:18px minmax(0,1fr) 40px 58px;gap:6px}.aw-team li{grid-template-columns:18px minmax(0,1fr) 42px}}
 .aw-p small{display:block;font:600 11px var(--body,system-ui);color:var(--muted,#6b7280);white-space:nowrap}
+
+/* compact masthead on every page but Tonight */
+body.nba-inner .mast{padding:14px 0 2px}
+body.nba-inner .mast h1{font-size:34px}
+body.nba-inner .mast .sub{display:none}
+@media (max-width:760px){body.nba-inner .mast{padding:6px 0 0}body.nba-inner .mast h1{font-size:26px}body.nba-inner .mast .kicker{display:none}}
+/* team header numbers fit a phone */
+@media (max-width:760px){body.ds-page-nba #view .pc-head b{font-size:21px}body.ds-page-nba #view .pc-head div{padding-left:10px;padding-right:8px}body.ds-page-nba #view .pc-head div:first-child{padding-left:0}}
+/* trade grade cards fit a phone */
+@media (max-width:760px){.tgx-card{padding:14px}.tgx-cn{flex:1}.dl-w{white-space:normal}.tgx-card .grade{width:50px;height:50px;font-size:24px}}
+/* standings: each team's color down the left, and the playoff bar narrower on a phone */
+table.tstand tr[style] td.tm{box-shadow:inset 3px 0 0 var(--tc)}
+@media (max-width:760px){body.ds-page-nba table.tstand td>.bar{width:44px;padding:0 4px;font-size:12px}body.ds-page-nba table.tstand th,body.ds-page-nba table.tstand td{padding-left:4px;padding-right:4px}body.ds-page-nba table.tstand td{font-size:13px}body.ds-page-nba table.tstand th{font-size:10px}body.ds-page-nba table.tstand td.tm .nm{max-width:64px}body.ds-page-nba table.tstand .srk{min-width:15px}}
+/* teams index: team color, projected wins bar, odds */
+.teamgrid a.tgc{position:relative;align-items:flex-start;padding:12px 12px 12px 14px;border-left:4px solid var(--tc);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 8%,var(--card)),var(--card) 60%)}
+.teamgrid a.tgc:hover{border-color:var(--tc);box-shadow:0 2px 10px color-mix(in srgb,var(--tc) 22%,transparent)}
+.tgc-b{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.tgc-b strong{color:var(--ink)}
+.tgc-bar{display:block;height:5px;border-radius:3px;background:var(--rule-2,rgba(0,0,0,.08));overflow:hidden;margin:3px 0 1px}
+.tgc-bar em{display:block;height:100%;background:var(--tc);border-radius:3px}
+.teamgrid .tgc-odds{font-size:11.5px;font-weight:700;color:var(--muted)}
+@media (max-width:760px){.teamgrid{grid-template-columns:1fr 1fr}.teamgrid a.tgc{flex-direction:column;gap:6px}}
+/* How it works: jump links */
+.mtoc{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 16px}
+.mtoc a{padding:5px 11px;border-radius:999px;border:1px solid var(--rule);background:var(--card);font-size:12.5px;font-weight:700;color:var(--ink);text-decoration:none}
+.mtoc a:hover{border-color:var(--ink)}
+.method h3{scroll-margin-top:70px}
+@media (max-width:380px){body.ds-page-nba table.tstand td.tm .nm{max-width:48px}body.ds-page-nba table.tstand td.tm{gap:3px}}
