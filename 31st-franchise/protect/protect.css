@@ -37,6 +37,15 @@ h1,h2{font-family:var(--cond);font-weight:800;line-height:.9;margin:0;text-trans
 .pl-ic.goal{background:color-mix(in srgb,var(--gb) 22%,transparent);color:#8CC0FF}
 .pl-mode{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column}
 .pl-modes{display:grid;gap:8px;margin:0 0 12px}
+.pl-board{margin:0 0 14px}
+.pl-bh{display:flex;justify-content:space-between;align-items:baseline}
+.pl-bh span{font-size:12px;color:var(--muted)}
+.pl-logos{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.pl-lg{position:relative;aspect-ratio:1;max-height:52px;border-radius:10px;background:var(--stage-2);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.pl-lg img{width:70%;height:auto}
+.pl-lg.done img{opacity:.35}
+.pl-lg i{position:absolute;left:0;right:0;bottom:0;font:800 11px/1.3 var(--cond);font-style:normal;color:#fff;text-align:center}
+@media (max-width:899px){.pl-board{display:none}}
 .pl-modebtn{text-align:left;background:var(--stage-2);border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
 .pl-modebtn .sws{grid-row:span 2}
 .pl-modebtn b{font:800 19px/1 var(--cond);text-transform:uppercase}
@@ -54,6 +63,7 @@ h1,h2{font-family:var(--cond);font-weight:800;line-height:.9;margin:0;text-trans
   .pl-lede{font-size:19px}
   .pl-how li{font-size:16px}
   .pl-mode{padding:24px;justify-content:center}
+  .pl-logos{gap:6px}
 }
 .pl-btn{font:800 17px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--line);background:var(--panel-2);border-radius:10px;padding:14px 20px;cursor:pointer;min-height:50px;transition:transform .08s,filter .15s}
 .pl-btn:active{transform:translateY(1px)}
@@ -243,72 +253,91 @@ h1,h2{font-family:var(--cond);font-weight:800;line-height:.9;margin:0;text-trans
 @keyframes stamp{from{opacity:0;transform:rotate(-4deg) scale(2.2)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.pl-night.live .pl-pick,.pl-verdict.live,.pl-verdict.live .pl-stamp,.pl-clock{animation:none}}
 
-/* ---------- desktop: one team on one screen ---------- */
+/* ---------- desktop: team top left, roster top right, the books in a strip across the bottom ---------- */
 .pl-deck{display:grid;gap:12px}
+.pl-who .pa{font:600 12px/1 var(--body);color:var(--muted);margin-left:4px;white-space:nowrap}
+.tag.rk{border-color:var(--line);color:var(--muted)}
+.tag.fr{border-color:var(--gold);color:#1C1500;background:var(--gold)}
 @media (min-width:1000px){
-  .pl{max-width:1760px;padding:6px 18px 20px}
-  .pl-score{margin:4px 0 6px}.pl-score>div{padding:5px 12px}.pl-score b{font-size:22px}
-  .pl-strip{padding-bottom:8px}
-  .pl-deck{grid-template-columns:340px 1fr;align-items:start}
+  .pl{max-width:1760px;padding:6px 18px 16px}
+  .pl-score{margin:4px 0 6px}.pl-score>div{padding:4px 12px}.pl-score b{font-size:21px}
+  .pl-strip{padding-bottom:6px}
+  .pl-deck{grid-template-columns:330px 1fr;gap:10px 12px;align-items:start}
   .pl-side{grid-column:1;grid-row:1}
-  .pl-info{grid-column:1;grid-row:2}
-  .pl-main{grid-column:2;grid-row:1 / span 2}
-  .pl-team{padding:12px 14px}
-  .pl-team-in img{width:58px;height:58px}
-  .pl-team h2{font-size:40px}
-  .pl-facts{grid-template-columns:1fr 1fr;gap:8px 14px;margin:10px 0 2px}
-  .pl-facts b{font-size:19px}
+  .pl-main{grid-column:2;grid-row:1}
+  .pl-info{grid-column:1 / -1;grid-row:2;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:12px}
+  .pl-info .pl-box{margin:0}
+  .pl-info .pl-sub{display:none}
+  .pl-team{padding:10px 14px}
+  .pl-team-in img{width:52px;height:52px}
+  .pl-team h2{font-size:38px}
+  .pl-facts{grid-template-columns:1fr 1fr;gap:6px 14px;margin:8px 0 2px}
+  .pl-facts b{font-size:18px}
   .pl-goal,.pl-count{margin-bottom:8px}
-  .pl-seg{padding:7px 4px}
-  .pl-shield{margin:8px 0;padding:9px 12px}
+  .pl-seg{padding:6px 4px}
+  .pl-shield{margin:8px 0;padding:8px 12px}
   .pl-bar{position:static;background:none;border:0;padding:0;margin:8px 0 0;backdrop-filter:none}
   .pl-bar .pl-btn.go{max-width:none}
   .pl-grid{grid-template-columns:repeat(2,1fr);gap:6px}
-  .pl-tile{padding:7px 10px;gap:10px}
+  .pl-tile{grid-template-columns:auto 1fr 196px auto;grid-template-areas:"face who sals lock";column-gap:10px;padding:6px 10px;border-width:1.5px}
   .pl-who b{font-size:15px}
-  .pl-who small{font-size:12px}
-  .pl-line{font-size:11px;margin-top:1px}
+  .pl-line{font-size:11px;margin-top:2px}
   .pl-line b{font-size:13px}
-  .pl-tile{grid-template-columns:auto 1fr 200px auto;grid-template-areas:"face who sals lock";column-gap:10px}
   .pl-sals i{font-size:11px;padding:2px 3px}
-  .pl-lock{width:34px;height:34px}
-  .pl-info .pl-box:first-child{margin-top:0}
+  .pl-lock{width:32px;height:32px}
   .pl-box{padding:10px 12px}
-  .pl-bigpay b{font-size:26px}
-  .pl-lines p{padding:3px 0}
-  .pl-orow{grid-template-columns:58px 1fr 96px;gap:8px;padding:4px 0}
-  .pl-rank .pl-row{padding:5px 14px}
+  .pl-box h3{margin-bottom:8px}
+  .pl-bigpay b{font-size:24px}
+  .pl-lines{grid-template-columns:1fr 1fr;column-gap:12px;margin-top:6px}
+  .pl-lines p{grid-template-columns:1fr auto;padding:2px 0}
+  .pl-lines p small{grid-column:2}
+  .pl-rep{margin-top:6px;font-size:12px}
+  .pl-orow{grid-template-columns:64px 1fr 110px;gap:10px;padding:3px 0}
+  .pl-oy b{font-size:15px;white-space:nowrap}
+  .pl-oy small{display:none}
+  .pl-ov b{font-size:15px;display:inline}
+  .pl-ov small{margin-left:6px}
+  .pl-otrack{height:14px}
+  .pl-rank .pl-row{padding:3px 12px}
+  .pl-rank .pl-who small{display:none}
+  .pl-lk{width:24px;height:24px}
+  .pl-val{font-size:17px}
+  .pl-odds{height:18px}
   .pl-night{margin-bottom:8px}
-  .pl-pick{padding:10px 14px}
-  .pl-pick b{font-size:26px}
-  .pl-verdict{padding:12px;margin-bottom:0}
-  .pl-stamp{width:56px;height:56px;font-size:32px}
-  .pl-verdict{gap:8px 12px}
-  .pl-side .pl-nums b{font-size:19px}
-  .pl-why{font-size:14px}
-  .pl-read{font-size:12px}
+  .pl-clock{font-size:12px;margin-bottom:6px}
+  .pl-pick{padding:8px 12px;gap:10px}
   .pl-pick b{font-size:22px}
   .pl-pick small{font-size:12px;margin-top:2px}
-  .pl-clock{font-size:13px;margin-bottom:6px}
-  .pl-lines{grid-template-columns:1fr 1fr;column-gap:12px}
-  .pl-lines p{grid-template-columns:1fr auto;row-gap:0}
-  .pl-lines p small{grid-column:2}
-  .pl-orow{grid-template-columns:62px 1fr 88px}
-  .pl-oy b{font-size:15px;white-space:nowrap}
-  .pl-ov b{font-size:16px}
+  .pl-verdict{padding:10px 12px;margin-bottom:0;gap:6px 12px}
+  .pl-stamp{width:52px;height:52px;font-size:30px}
+  .pl-side .pl-nums b{font-size:18px}
+  .pl-why{font-size:13px}
+  .pl-read{font-size:11px}
   .pl-table{grid-template-columns:1fr 1fr;column-gap:0}
   .pl-table .pl-tr:nth-child(2){border-top:0}
   .pl-table .pl-tr:nth-child(odd){border-right:1px solid var(--line)}
+  .pl-read{display:none}
+  .pl-rank .pl-row{min-height:0}
+  .pl-rank .pl-who b{font-size:14px}
+  .pl-rh{padding:6px 12px}
+  .pl-bigpay b{font-size:22px}
+  .pl-books .pl-rep + .pl-rep{display:none}
+  .pl-lines{grid-template-columns:repeat(4,1fr);column-gap:8px}
+  .pl-lines p{grid-template-columns:1fr;border-top:0;padding:0}
+  .pl-lines p small{grid-column:1;text-align:left;font-size:12px}
+  .pl-lines span{font-size:11px}
+  .pl-lines b{font-size:15px}
+  .pl-orow{padding:2px 0}
+  .pl-otrack{height:12px}
+  .pl-ov small{display:none}
+  .pl-pkgrid{gap:2px}
+  .pk{line-height:19px}
 }
-@media (min-width:1440px){
-  .pl-deck{grid-template-columns:330px 1fr 330px}
-  .pl-info{grid-column:3;grid-row:1}
-  .pl-main{grid-row:1}
-  .pl-info .pl-box{margin-top:8px}
-}
-@media (min-width:1000px) and (max-height:860px){
-  .pl-info .pl-sub{display:none}
-  .pl-rep + .pl-rep{display:none}
+@media (min-width:1400px){
+  .pl-deck{grid-template-columns:350px 1fr}
+  .pl-grid{grid-template-columns:repeat(3,1fr)}
+  .pl-tile{grid-template-columns:auto 1fr auto;grid-template-areas:"face who lock" "face sals lock";row-gap:4px}
+  .pl-tile .pl-face{align-self:center}
 }
 @media (max-width:760px){
   .pl-how{grid-template-columns:1fr}

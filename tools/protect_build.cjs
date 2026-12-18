@@ -95,7 +95,17 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
       ppg: line ? +line.pts.toFixed(1) : p.ppg ?? null, rpg: line ? +line.reb.toFixed(1) : p.rpg ?? null, apg: line ? +line.ast.toFixed(1) : p.apg ?? null,
       mpg: line ? +line.min.toFixed(1) : p.mpg ?? null, gp: line ? line.gp : p.gp ?? null, rot: rot ? 1 : undefined, v, w,
     };
-  }).sort((a, b) => b.v[ctx.tier] - a.v[ctx.tier]);   // (the protection pass below reads this order)
+  });
+  // The face of the franchise: a team's leading scorer at 25 or younger (15+ points a game) is worth more than his
+  // surplus says, to his own team (the player it built around, tickets, the timeline) and to an expansion team that
+  // needs a face just as badly. A $10M premium on both sides, so a young star on a big deal (Brandon Miller) gets
+  // protected even when his contract reads slightly under water.
+  const face = players.filter(p => p.age <= 25 && (p.ppg || 0) >= 15).sort((a, b) => b.ppg - a.ppg)[0];
+  if (face && players.every(q => (q.ppg || 0) <= face.ppg)) {
+    TIERS.forEach(k => { face.v[k] = Math.round((face.v[k] + 10) * 10) / 10; });
+    face.w = Math.round((face.w + 10) * 10) / 10; face.fr = 1;
+  }
+  players.sort((a, b) => b.v[ctx.tier] - a.v[ctx.tier]);   // (the protection pass below reads this order)
   const qual = SHIELD_SECONDS[c] || [];
   let shield = null;
   if (qual.length >= 3) {

@@ -35,7 +35,8 @@
 
   let D = null, BY = {}, st = null, cur = null;
   const logo = (t, size) => `<img class="pl-logo" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/${esc(t.espn)}.png&w=${size * 2}&h=${size * 2}" alt="" width="${size}" height="${size}" loading="lazy" onerror="this.style.visibility='hidden'">`;
-  const face = (p, t, size) => window.DSFaces ? DSFaces.html({ sport: "nba", id: p.espn, name: p.n, color: t.color, size }) : "";
+  // by name: the site's faces registry knows which photo works for each player (ESPN's, or NBA.com's when ESPN has none)
+  const face = (p, t, size) => window.DSFaces ? DSFaces.html({ sport: "nba", name: p.n, color: t.color, size }) : "";
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private mode */ } }
   function load() { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); return v && v.order && v.res ? v : null; } catch (e) { return null; } }
   function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -121,6 +122,8 @@
       </div>
     </section>
     <section class="pl-mode">
+      <div class="pl-board"><div class="pl-bh"><p class="pl-kick">30 lists to file</p><span>${done ? `${done} of 30 filed` : "None filed yet"}</span></div>
+        <div class="pl-logos">${D.teams.map(t => { const r = st && st.res[t.code]; return `<span class="pl-lg${r ? " done" : ""}" title="${esc(t.name)}">${logo(t, 34)}${r ? `<i class="${gcls(r.grade)}">${r.grade}</i>` : ""}</span>`; }).join("")}</div></div>
       <p class="pl-kick">Who's drafting</p>
       <div class="pl-modes">
         <button class="pl-modebtn${exp === 1 ? " on" : ""}" data-exp="1"><span class="sws"><span class="sw sea"></span></span><b>Seattle</b><small>14 picks. About half the league loses nobody.</small></button>
@@ -131,7 +134,7 @@
           : `<button class="pl-btn go big" data-act="new">File the protected lists</button>`}
         ${done === 30 ? `<button class="pl-btn ghost" data-act="report">Your report card</button>` : ""}
       </div>
-      <details class="pl-rules"><summary>The rules</summary><p>The 2004 rules: up to eight protected, at least one exposed, one player lost at most. Anyone under contract for 2027-28 counts, and so do restricted free agents: if one is taken he becomes unrestricted and can't re-sign with you, so expansion teams rarely bother. Pending unrestricted free agents and two-way players aren't in it. Rotation regulars (20+ minutes) carry a small continuity bonus to their own team. Graded by the NBA hub's surplus model, on the decision, not the draft-night roll. Values updated ${esc(D.updated)}.</p></details>
+      <details class="pl-rules"><summary>The rules</summary><p>The 2004 rules: up to eight protected, at least one exposed, one player lost at most. Anyone under contract for 2027-28 counts, and so do restricted free agents: if one is taken he becomes unrestricted and can't re-sign with you, so expansion teams rarely bother. Pending unrestricted free agents and two-way players aren't in it. Rotation regulars (20+ minutes) carry a small continuity bonus to their own team, and each team's leading scorer at 25 or younger is its franchise player, worth $10M more to everyone. Graded by the NBA hub's surplus model, on the decision, not the draft-night roll. Values updated ${esc(D.updated)}.</p></details>
     </section></div>`;
     cur = { exp };
   }
@@ -193,6 +196,16 @@
     </section>`;
   }
   const salCells = (t, p) => `<span class="pl-sals">${t.seasons.map((x, j) => { const v = p.sals[j], o = p.opt && p.opt[j]; return `<i class="${v > 0 ? "" : "fa"}${o ? " opt" : ""}"><small>${esc(x.y.slice(2))}${o ? ` <b>${esc(o)}</b>` : ""}</small>${p.rfa && j === 0 ? "RFA" : v > 0 ? m(v) : "FA"}</i>`; }).join("")}</span>`;
+  // the whole deal left in one line: "3 yrs, $105M + TO" (option and non-guaranteed seasons named, not counted)
+  const mm = v => v >= 10 ? "$" + Math.round(v) + "M" : "$" + v.toFixed(1) + "M";
+  function dealLine(p) {
+    if (p.rfa) return "RFA";
+    const s = p.sals || [], o = p.opt || [], g = s.map((v, j) => v > 0 && !o[j] ? v : 0).filter(v => v > 0);
+    const extra = [...new Set(s.map((v, j) => v > 0 && o[j] ? o[j] : null).filter(Boolean))];
+    const tot = g.reduce((a, b) => a + b, 0), optTot = s.reduce((a, v, j) => a + (v > 0 && o[j] ? v : 0), 0);
+    if (!g.length) return `${extra.join("/")} ${mm(optTot)}`;
+    return `${g.length} yr${g.length > 1 ? "s" : ""}, ${mm(tot)}${extra.length ? " + " + extra.join("/") : ""}`;
+  }
   const contract = p => p.rfa ? "Restricted free agent this summer" : `${m(p.s)} a year · thru ${esc(p.thru)}${p.opt && p.opt[0] ? ` (${esc(p.opt[0])} for 27-28)` : ""}`;
   const statLine = p => p.ppg != null && p.gp ? `<span><b>${p.ppg}</b> pts</span><span><b>${p.rpg}</b> reb</span><span><b>${p.apg}</b> ast</span><span><b>${p.mpg}</b> min</span><span><b>${p.gp}</b> gp</span>` : `<span>No games this season</span>`;
 
@@ -210,8 +223,8 @@
         ${list.map(p => {
           const on = cur.shield || cur.prot.has(p.id), full = !on && n >= k;
           return `<button class="pl-tile${on ? " on" : ""}" data-p="${esc(p.id)}" ${cur.shield || full ? "disabled" : ""} aria-pressed="${on}">
-            <span class="pl-face">${face(p, t, 46)}<em class="pl-age">${p.age}</em></span>
-            <span class="pl-who"><b>${esc(p.n)}${p.rfa ? ` <em class="tag rfa">RFA</em>` : ""}</b><small>${esc(p.pos)} · age ${p.age} in 27-28${p.rook ? " · rookie deal" : ""}</small>
+            <span class="pl-face">${face(p, t, 42)}</span>
+            <span class="pl-who"><b>${esc(p.n)} <small class="pa">${esc(p.pos)} · ${p.age} · ${dealLine(p)}</small>${p.fr ? ` <em class="tag fr">Franchise</em>` : ""}${p.rfa ? ` <em class="tag rfa">RFA</em>` : ""}${p.rook ? ` <em class="tag rk">Rookie</em>` : ""}</b>
               <span class="pl-line">${statLine(p)}</span></span>${salCells(t, p)}
             <span class="pl-lock">${on ? LOCK : OPEN}</span></button>`;
         }).join("")}
@@ -243,7 +256,7 @@
     const read = r.goal === t.tier ? `Graded as ${GOAL_AS[r.goal]}, the model's read.` : `Graded as ${GOAL_AS[r.goal]}, your call (the model says ${GOAL_AS[t.tier]}).`;
     const done = Object.keys(st.res).length === 30;
     app.innerHTML = `${board()}<div class="pl-deck"><aside class="pl-side">${teamHead(t)}
-      <section class="pl-night${live ? " live" : ""}">${!r.shield && top.length ? `<p class="pl-clock">Most likely to go: ${esc(P[top[0].id].n)}, ${pct(r.odds[top[0].id])}</p>` : ""}${night}</section>
+      <section class="pl-night${live ? " live" : ""}">${!r.shield ? (() => { const any = Object.values(r.odds).reduce((a, b) => a + b, 0); return `<p class="pl-clock">${any < 0.5 ? `Good chance they take nobody: ${pct(any)} they take anyone` : `${pct(any)} they take someone`}${top.length ? ` · likeliest ${esc(P[top[0].id].n)}, ${pct(r.odds[top[0].id])}` : ""}</p>`; })() : ""}${night}</section>
       <section class="pl-verdict${live ? " live" : ""}">
         <div class="pl-stamp ${gcls(r.grade)}">${r.grade}</div>
         <div class="pl-nums">
@@ -259,7 +272,7 @@
         ${ranked.map(p => {
           const o = r.odds[p.id] || 0, mine = r.shield || prot.has(p.id), taken = r.pick === p.id;
           return `<div class="pl-row${taken ? " gone" : ""}">
-            <span class="pl-lk ${mine ? "on" : ""}" title="${mine ? "You locked him" : "Exposed"}">${mine ? LOCK : OPEN}</span>${face(p, t, 32)}
+            <span class="pl-lk ${mine ? "on" : ""}" title="${mine ? "You locked him" : "Exposed"}">${mine ? LOCK : OPEN}</span>${face(p, t, 26)}
             <span class="pl-who"><b>${esc(p.n)}${!r.shield && r.best !== "shield" && bestP.has(p.id) !== prot.has(p.id) ? ` <em class="tag">${bestP.has(p.id) ? "lock him" : "expose him"}</em>` : ""}${taken ? ` <em class="tag lost">taken</em>` : ""}</b><small>${esc(p.pos)} · ${p.age} · ${contract(p)}</small></span>
             <span class="pl-val ${p.v[r.goal] < 0 ? "neg" : ""}">${m(p.v[r.goal])}</span>
             <span class="pl-odds"><i style="width:${Math.round(o * 100)}%"></i><b>${mine ? "–" : pct(o)}</b></span></div>`;
