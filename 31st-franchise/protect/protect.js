@@ -125,7 +125,7 @@
           : `<button class="pl-btn go big" data-act="new">Start the draft</button>`}
         ${done === 30 ? `<button class="pl-btn ghost" data-act="report">Your report card</button>` : ""}
       </div>
-      <p class="pl-fine">Every team loses one player at most. Graded by the NBA hub's surplus model: each player's worth from 2027-28 on, minus his pay, and each pick's worth in the same dollars. Graded on the decision, not the draft-night roll. Values updated ${esc(D.updated)}.</p>
+      <p class="pl-fine">The 2004 rules: up to eight protected, at least one exposed, one player lost at most. Anyone under contract for 2027-28 counts, and so do restricted free agents: if one is taken he becomes unrestricted and can't re-sign with you, so expansion teams rarely bother. Pending unrestricted free agents and two-way players aren't in it. Graded by the NBA hub's surplus model: each player's worth from 2027-28 on, minus his pay, and each pick's worth in the same dollars. Graded on the decision, not the draft-night roll. Values updated ${esc(D.updated)}.</p>
     </section>`;
     cur = { exp };
   }
@@ -152,7 +152,7 @@
       <div class="pl-facts"><p><b>${t.w}-${t.l}</b><span>Record</span></p><p><b>${t.po}%</b><span>Playoff odds</span></p><p><b>${m(pay)}</b><span>27-28 pay · ${band}</span></p></div>
     </header>`;
   }
-  const contract = p => p.rfa ? "Restricted FA: his rights" : `${m(p.s)} a year · thru ${esc(p.thru)}`;
+  const contract = p => p.rfa ? "Restricted free agent this summer" : `${m(p.s)} a year · thru ${esc(p.thru)}`;
   const statLine = p => p.ppg != null && p.gp ? `<span><b>${p.ppg}</b> pts</span><span><b>${p.rpg}</b> reb</span><span><b>${p.apg}</b> ast</span><span><b>${p.mpg}</b> min</span><span><b>${p.gp}</b> gp</span>` : `<span>No games this season</span>`;
 
   function decide(t) {
@@ -170,7 +170,7 @@
           const on = cur.shield || cur.prot.has(p.id), full = !on && n >= k;
           return `<button class="pl-tile${on ? " on" : ""}" data-p="${esc(p.id)}" ${cur.shield || full ? "disabled" : ""} aria-pressed="${on}">
             <span class="pl-face">${face(p, t, 46)}<em class="pl-age">${p.age}</em></span>
-            <span class="pl-who"><b>${esc(p.n)}</b><small>${esc(p.pos)} · age ${p.age} in 27-28${p.rook ? " · rookie deal" : ""}</small>
+            <span class="pl-who"><b>${esc(p.n)}${p.rfa ? ` <em class="tag rfa">RFA</em>` : ""}</b><small>${esc(p.pos)} · age ${p.age} in 27-28${p.rook ? " · rookie deal" : ""}</small>
               <small class="pl-con">${contract(p)}</small><span class="pl-line">${statLine(p)}</span></span>
             <span class="pl-lock">${on ? LOCK : OPEN}</span></button>`;
         }).join("")}
@@ -187,7 +187,7 @@
     const nm = ids => { const a = ids.map(id => esc(P[id].n)); return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
     const teams = EXPN[r.exp], who = teams[r.by || 0], gone = r.pick ? P[r.pick] : null;
     const night = r.shield ? `<div class="pl-pick shield"><span class="pl-ic gold">${SHIELD}</span><div><p class="pl-kick">Shielded</p><b>Nobody can touch the ${esc(t.short)}</b><small>${t.shield.picks.map(x => esc(x.label)).join(" · ")} go to ${esc(teams.join(" and "))}</small></div></div>`
-      : gone ? `<div class="pl-pick ${r.by ? "lv" : "sea"}">${face(gone, t, 60)}<div><p class="pl-kick">${esc(who)} selects</p><b>${esc(gone.n)}</b><small>${esc(gone.pos)} · ${gone.age} · ${contract(gone)}</small><small class="${gone.v[r.goal] >= 0 ? "neg" : "pos"}">${gone.v[r.goal] >= 0 ? `You lose ${m(gone.v[r.goal])} of value` : `${m(-gone.v[r.goal])} of bad money off your books`}</small></div></div>`
+      : gone ? `<div class="pl-pick ${r.by ? "lv" : "sea"}">${face(gone, t, 60)}<div><p class="pl-kick">${esc(who)} selects</p><b>${esc(gone.n)}</b><small>${esc(gone.pos)} · ${gone.age} · ${contract(gone)}</small><small class="${gone.v[r.goal] >= 0 ? "neg" : "pos"}">${gone.rfa ? `He's an unrestricted free agent now, and you lose his rights (${m(gone.v[r.goal])})` : gone.v[r.goal] >= 0 ? `You lose ${m(gone.v[r.goal])} of value` : `${m(-gone.v[r.goal])} of bad money off your books`}</small></div></div>`
       : `<div class="pl-pick pass"><span class="pl-ic">✓</span><div><p class="pl-kick">${esc(teams.join(" and "))}</p><b>Pass on the ${esc(t.short)}</b><small>Nothing you left exposed was worth a pick this time</small></div></div>`;
     const top = ranked.filter(p => (r.odds[p.id] || 0) >= 0.05).sort((a, b) => r.odds[b.id] - r.odds[a.id]).slice(0, 2);
     const swapIn = [...bestP].filter(id => !prot.has(id)), swapOut = [...prot].filter(id => !bestP.has(id));

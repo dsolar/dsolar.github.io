@@ -20,6 +20,13 @@ const inputs = { data: R("celtics/data.json"), stats: O("hardcap/stats.json") ||
   moves: O("nba/data/moves.json"), trades: O("nba/data/trades.json"), board2028: O("draft/nba2028.json"), ringer: O("nba/data/ringer100.json"),
   valueModel: O("nba/data/value_model.json"), deals: O("nba/data/deals.json") };
 const H = Hub.build(inputs, { sims: 600, futureSims: 150 });
+// Time: a dollar of value years out is worth less than one now, so a 2028 second beats the same slot in 2033. The hub
+// reads in real dollars by default (no discount, and the production view grows with the cap), which priced far-off
+// seconds at or above near ones. Here every future dollar, a player's later seasons and every pick, is discounted 10% a
+// year (about the cap's 7% growth plus the wait), then stated in 2027-28 dollars.
+const DISC = 0.10;
+H.set("disc", DISC);
+const AT27 = 1 + DISC;
 const CBA = H.CBA;
 
 // The seconds that qualify for the shield (unconditional, or the better side of a swap), as The 31st Franchise
@@ -44,7 +51,7 @@ function secondValue(team, y, orig, fav) {
   const from = fav ? fav.split("/") : [orig];
   let c = allSeconds.filter(pk => pk.y === y && from.includes(pk.from) && pk.owner === team);
   if (!c.length) c = allSeconds.filter(pk => pk.y === y && from.includes(pk.from));
-  const val = pk => (H.pickValue(pk, "prod") + H.pickValue(pk, "market")) / 2;
+  const val = pk => AT27 * (H.pickValue(pk, "prod") + H.pickValue(pk, "market")) / 2;
   if (c.length) return Math.max(...c.map(val));
   const yr = allSeconds.filter(pk => pk.y === y).map(val).sort((a, b) => a - b);
   return yr.length ? yr[yr.length >> 1] : 1.5e6;
@@ -59,10 +66,13 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
   const roster = Object.values(H.W.P).filter(p => p.t === c && eligible(p));
   const players = roster.map(p => {
     const sal = [1, 2, 3, 4].map(j => H.salary(p, j)), ly = H.lastYear(p), rfa = ly === FROM - 1;
-    const v = {}; TIERS.forEach(k => { v[k] = M(H.teamPV(p, c, { from: FROM, tier: k })); });
+    const v = {}; TIERS.forEach(k => { v[k] = M(AT27 * H.teamPV(p, c, { from: FROM, tier: k })); });
     // An expansion team builds like a rebuilding team (young players up, veterans down, picks of its own coming) under a
     // hard cap of about $117M for 14 players, so every dollar past about $10M a season costs it a little more
-    const w = Math.round((v.rebuild - 0.25 * Math.max(0, M(sal[0]) - 10) * Math.min(3, sal.filter(x => x > 0).length || 1)) * 10) / 10;
+    // A restricted free agent it takes becomes unrestricted and can't go back to his old team (the 2004 rules): his old
+    // team loses his rights, but the expansion team only gets a shot at signing him at market price, so it rarely bothers
+    let w = Math.round((v.rebuild - 0.25 * Math.max(0, M(sal[0]) - 10) * Math.min(3, sal.filter(x => x > 0).length || 1)) * 10) / 10;
+    if (rfa) w = Math.round(Math.min(w, 0.1 * w) * 10) / 10;
     const line = p.line && p.line.gp ? p.line : null;
     return {
       id: p.id, n: p.n, espn: p.espn || null, age: p.age + FROM, pos: (p.ps && p.ps.length ? p.ps : [p.pos]).join("/"),

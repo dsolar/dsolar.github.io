@@ -159,6 +159,7 @@ h1,h2{font-family:var(--cond);font-weight:800;line-height:.9;margin:0;text-trans
 .pl-row .pl-who b{font-size:15px}
 .tag{font:700 10px/1 var(--cond);font-style:normal;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);border-radius:4px;padding:2px 4px;vertical-align:2px;margin-left:4px}
 .tag.lost{border-color:var(--bad);color:var(--bad)}
+.tag.rfa{border-color:var(--muted);color:var(--muted)}
 .pl-val{flex:none;width:78px;text-align:right;font:800 19px/1 var(--cond);font-variant-numeric:tabular-nums}
 .pl-odds{flex:none;width:96px;position:relative;height:22px;border-radius:6px;background:var(--stage-2);overflow:hidden;display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
 .pl-odds i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8A2733,var(--bad))}
