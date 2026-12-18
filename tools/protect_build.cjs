@@ -101,7 +101,9 @@ function ownValue(p, c, tier) {
       if (Math.abs(phi - 0.3) > 1e-6) val *= H.playoffK(p, r.j, w, phi) / H.playoffK(p, r.j, w, 0.3);
     }
     const sw = r.j === FROM && tier === "rebuild" ? 0.4 : 1, disc = Math.pow(1 + DISC, -(r.j - FROM));
-    pv += (sw * mul * val - (r.over ?? r.sal)) * disc;
+    // salary in full, whether or not he plays (r.over scales it by the odds he's still playing, which let an injured
+    // player on a big option read cheap); his health shows up in his production
+    pv += (sw * mul * val - r.sal) * disc;
     if (r.j === FROM) first = { val: sw * mul * val, sal: r.sal };
   }
   if (sp.prior && (p.yos ?? 0) <= 1) {
@@ -134,19 +136,24 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
     const PV = (team, o) => H.teamPV(p, team, Object.assign({ from: FROM, priorYos: 1 }, o));
     // What losing him costs his team: contract surplus (his production minus his salary in full, above the minimum),
     // read through the team's lane, plus the part of his production it couldn't buy back on the open market
+    // His trade value: 80% of what the team that values him most would give (a move costs something and isn't sure).
+    // It's also his own team's floor: a team that doesn't need him (a rebuilder with an expiring veteran) trades him
+    // instead of counting him at a loss
+    const flip = rfa ? -99 : 0.8 * Math.max(...H.codes.filter(x => x !== c).map(x => { const o = ownValue(p, x, H.teamCtx(x).tier); return o.v - o.gap; }));
     const v = {}, gapOf = {};
-    TIERS.forEach(k => { const o = ownValue(p, c, k); gapOf[k] = o.gap; v[k] = Math.round((o.v + (rot ? CONT[k] : 0)) * 10) / 10; });
+    TIERS.forEach(k => { const o = ownValue(p, c, k); gapOf[k] = o.gap; v[k] = Math.round((Math.max(o.v, flip) + (rot ? CONT[k] : 0)) * 10) / 10; });
     // What an expansion team would give for him: the better of keeping him (it builds like a rebuilding team) and
     // flipping him (80% of what the team that values him most would pay, since a flip costs something and isn't sure),
     // less a little for room under its hard cap of about $117M for 14 players past about $10M a season
     // A restricted free agent it takes becomes unrestricted and can't go back to his old team (the 2004 rules): his old
     // team loses his rights, but the expansion team only gets a shot at signing him at market price, so it rarely bothers
-    const flip = rfa ? -99 : 0.8 * Math.max(...H.codes.filter(x => x !== c).map(x => M(AT27 * PV(x, {}))));
     let w = Math.round((Math.max(v.rebuild - (gapOf.rebuild || 0), flip) - 0.15 * Math.max(0, M(sal[0]) - 10) * Math.min(3, sal.filter(x => x > 0).length || 1)) * 10) / 10;
     if (rfa) w = Math.round(Math.min(w, 0.1 * w) * 10) / 10;
     const line = p.line && p.line.gp ? p.line : null;
     return {
       id: p.id, n: p.n, espn: p.espn || null, age: p.age + FROM, pos: (p.ps && p.ps.length ? p.ps : [p.pos]).join("/"),
+      // what he'll be when the written deal ends: a restricted free agent (rookie scale, four years or fewer in) or not
+      end: (() => { const c0 = p.c || {}, rk = (c0.rk && c0.rk[1] > 0 && c0.rk[1] <= 30) || c0.rfa, n = ly + 1; return rk && (p.yos || 0) + n - 1 <= 4 ? "RFA" : "FA"; })(),
       s: M(sal[0]), sals: sal.map(M), opt: opt.some(Boolean) ? opt : undefined, owed: M(sal.reduce((a, x) => a + x, 0)), thru: rfa ? null : CBA.seasonName(ly), rfa: rfa || undefined,
       rook: (p.c && p.c.rk && (p.yos ?? 9) <= 3) ? 1 : undefined,
       ppg: line ? +line.pts.toFixed(1) : p.ppg ?? null, rpg: line ? +line.reb.toFixed(1) : p.rpg ?? null, apg: line ? +line.ast.toFixed(1) : p.apg ?? null,

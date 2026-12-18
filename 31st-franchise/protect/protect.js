@@ -34,6 +34,8 @@
   const TARGET = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>`;
 
   let D = null, BY = {}, st = null, cur = null;
+  // The data uses Basketball-Reference's codes; show the NBA's own (Brooklyn BKN, Charlotte CHA, Phoenix PHX)
+  const NBA_CODE = { BRK: "BKN", CHO: "CHA", PHO: "PHX" }, code = c => NBA_CODE[c] || c;
   const logo = (t, size) => `<img class="pl-logo" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/${esc(t.espn)}.png&w=${size * 2}&h=${size * 2}" alt="" width="${size}" height="${size}" loading="lazy" onerror="this.style.visibility='hidden'">`;
   // by name: the site's faces registry knows which photo works for each player (ESPN's, or NBA.com's when ESPN has none)
   const face = (p, t, size) => window.DSFaces ? DSFaces.html({ sport: "nba", name: p.n, color: t.color, size }) : "";
@@ -180,9 +182,9 @@
     const yrs = t.picks.own.map(y => y[0].y);
     const cell = (y, r) => {
       const own = t.picks.own.find(x => x[0].y === y)[r - 1], extra = t.picks.extra.filter(q => q.y === y && q.r === r);
-      const mine = own.st === "own" || own.st === "prot" ? `<i class="pk own" title="${esc(own.label)}">${esc(t.code)}${own.st === "prot" ? "*" : ""}</i>` : "";
+      const mine = own.st === "own" || own.st === "prot" ? `<i class="pk own" title="${esc(own.label)}">${esc(code(t.code))}${own.st === "prot" ? "*" : ""}</i>` : "";
       const sw = (t.picks.swaps || []).filter(q => q.y === y && q.r === r);
-      return `<span class="pkc">${mine}${extra.map(q => `<i class="pk got" title="${esc(q.label)}">${esc(q.from)}${q.prot ? "*" : ""}</i>`).join("")}${sw.map(q => `<i class="pk swap" title="Right to swap with the ${esc(BY[q.with] ? BY[q.with].short : q.with)}">⇄${esc(q.with)}</i>`).join("")}</span>`;
+      return `<span class="pkc">${mine}${extra.map(q => `<i class="pk got" title="${esc(q.label)}">${esc(code(q.from))}${q.prot ? "*" : ""}</i>`).join("")}${sw.map(q => `<i class="pk swap" title="Right to swap with the ${esc(BY[q.with] ? BY[q.with].short : q.with)}">⇄${esc(code(q.with))}</i>`).join("")}</span>`;
     };
     const count = r => t.picks.own.filter(x => x[r - 1].st !== "owed" && x[r - 1].st !== "none").length + t.picks.extra.filter(q => q.r === r).length;
     return `<section class="pl-box pl-picks"><h3>Draft picks <small>${count(1)} firsts · ${count(2)} seconds through '33</small></h3>
@@ -202,7 +204,7 @@
       <p class="pl-sub">Salary already committed: contracts, rookie deals and dead money. Free agents they re-sign would add to it.</p>
     </section>`;
   }
-  const salCells = (t, p) => `<span class="pl-sals">${t.seasons.map((x, j) => { const v = p.sals[j], o = p.opt && p.opt[j]; return `<i class="${v > 0 ? "" : "fa"}${o ? " opt" : ""}"><small>${esc(x.y.slice(2))}${o ? ` <b>${esc(o)}</b>` : ""}</small>${p.rfa && j === 0 ? "RFA" : v > 0 ? m(v) : "FA"}</i>`; }).join("")}</span>`;
+  const salCells = (t, p) => `<span class="pl-sals">${t.seasons.map((x, j) => { const v = p.sals[j], o = p.opt && p.opt[j]; return `<i class="${v > 0 ? "" : "fa"}${o ? " opt" : ""}"><small>${esc(x.y.slice(2))}${o ? ` <b>${esc(o)}</b>` : ""}</small>${p.rfa && j === 0 ? "RFA" : v > 0 ? m(v) : j > 0 && p.sals[j - 1] > 0 || (j === 0) ? (p.end || "FA") : "–"}</i>`; }).join("")}</span>`;
   // the whole deal left in one line: "3 yrs, $105M + TO" (option and non-guaranteed seasons named, not counted)
   const mm = v => v >= 10 ? "$" + Math.round(v) + "M" : "$" + v.toFixed(1) + "M";
   function dealLine(p) {
@@ -226,18 +228,18 @@
       <div class="pl-count"><div class="pl-pips">${pips}</div><span>${cur.shield ? "Whole roster shielded" : `${n} of ${k} locked`}</span></div>
       ${shieldBox(t)}
       <div class="pl-bar"><button class="pl-btn ghost" data-act="clear" ${n || cur.shield ? "" : "disabled"}>Clear</button><button class="pl-btn go" data-act="lock">${cur.shield ? "Pay the shield" : "File the list"}</button></div>
-      </aside><div class="pl-main">
+      ${books(t)}</aside><div class="pl-main">
       <div class="pl-tabs"><button class="${cur.view !== "off" ? "on" : ""}" data-view="in">In the draft · ${t.players.length}</button><button class="${cur.view === "off" ? "on" : ""}" data-view="off">Not in the draft · ${t.off.length}</button></div>
       ${cur.view === "off" ? offList(t) : `<div class="pl-grid${cur.shield ? " shielded" : ""}">
         ${list.map(p => {
           const on = cur.shield || cur.prot.has(p.id), full = !on && n >= k;
           return `<button class="pl-tile${on ? " on" : ""}" data-p="${esc(p.id)}" ${cur.shield || full ? "disabled" : ""} aria-pressed="${on}">
             <span class="pl-face">${face(p, t, 50)}</span>
-            <span class="pl-who"><b>${esc(p.n)} <small class="pa">${esc(p.pos)} · ${p.age} · ${dealLine(p)}</small>${p.rfa ? ` <em class="tag rfa">RFA</em>` : ""}${p.rook ? ` <em class="tag rk">Rookie</em>` : ""}</b>
+            <span class="pl-who"><b>${esc(p.n)} <small class="pa">${esc(p.pos)} · ${p.age} · ${dealLine(p)}</small>${p.rfa ? ` <em class="tag rfa">RFA</em>` : ""}</b>
               <span class="pl-line">${statLine(p)}</span></span>${salCells(t, p)}
             <span class="pl-lock">${on ? LOCK : OPEN}</span></button>`;
         }).join("")}
-      </div>`}</div><aside class="pl-info">${books(t)}${outlook(t)}${picks(t)}</aside></div>`;
+      </div>`}</div><aside class="pl-info">${outlook(t)}${picks(t)}</aside></div>`;
   }
   // The rest of the roster: free agents to be (with their cap holds) and two-way players, who can't be taken
   function offList(t) {
@@ -254,7 +256,7 @@
 
   function reveal(t, live) {
     const r = st.res[t.code], P = Object.fromEntries(t.players.map(p => [p.id, p])), prot = new Set(r.prot), bestP = new Set(r.bestProt);
-    const ranked = t.players.slice().sort((a, b) => b.v[r.goal] - a.v[r.goal]);
+    const ranked = t.players.slice().sort((a, b) => b.v[r.goal] - a.v[r.goal]), k = maxProt(t);
     const nm = ids => { const a = ids.map(id => esc(P[id].n)); return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
     const teams = EXPN[r.exp], who = teams[r.by || 0], gone = r.pick ? P[r.pick] : null;
     const night = r.shield ? `<div class="pl-pick shield"><span class="pl-ic gold">${SHIELD}</span><div><p class="pl-kick">Shielded</p><b>Nobody can touch the ${esc(t.short)}</b><small>${t.shield.picks.map(x => esc(x.label)).join(" · ")} go to ${esc(teams.join(" and "))}</small></div></div>`
@@ -285,18 +287,21 @@
       <div class="pl-bar">${st.i > 0 ? `<button class="pl-btn ghost" data-go="${st.i - 1}">Back</button>` : "<span></span>"}
         ${done ? `<button class="pl-btn go" data-act="report">Report card</button>` : `<button class="pl-btn go" data-go="${nextOpen()}">Next team</button>`}</div>
       </aside><div class="pl-main"><div class="pl-rank">
-        <div class="pl-rh"><span>Player</span><span class="pl-rhc"><span>To you</span><span>To them</span><span>Chance taken</span></span></div>
-        ${ranked.map(p => {
+        <div class="pl-rh"><span>Player ${r.shield ? "· dotted line: where the eight-man cutoff would have been" : ""}</span><span class="pl-rhc"><span>To you</span><span>To them</span><span>Chance taken</span></span></div>
+        ${ranked.map((p, i) => {
           const o = r.odds[p.id] || 0, mine = r.shield || prot.has(p.id), taken = r.pick === p.id;
-          return `<div class="pl-row${taken ? " gone" : ""}">
+          const cut = i === k - 1 ? (r.shield ? " cut dotted" : " cut") : "";
+          return `<div class="pl-row click${taken ? " gone" : ""}${cut}" data-card="${esc(p.id)}" role="button" tabindex="0">
             <span class="pl-lk ${mine ? "on" : ""}" title="${mine ? "You locked him" : "Exposed"}">${mine ? LOCK : OPEN}</span>${face(p, t, 30)}
             <span class="pl-who"><b>${esc(p.n)}${!r.shield && r.best !== "shield" && bestP.has(p.id) !== prot.has(p.id) ? ` <em class="tag">${bestP.has(p.id) ? "lock him" : "expose him"}</em>` : ""}${taken ? ` <em class="tag lost">taken</em>` : ""}${p.gap && p.gap[r.goal] >= 0.5 ? ` <em class="tag hard" title="${m(p.gap[r.goal])} of his production you couldn't buy back with what you'd have to spend">hard to replace</em>` : ""}</b><small>${esc(p.pos)} · ${p.age} · ${contract(p)}</small></span>
+            <span class="pl-mid"><small class="pa">${esc(p.pos)} · ${p.age} · ${dealLine(p)}</small><span class="pl-line">${p.ppg != null && p.gp ? `<span><b>${p.ppg}</b> pts</span><span><b>${p.mpg}</b> min</span>` : "<span>No games</span>"}</span></span>
+            ${salCells(t, p)}
             <span class="pl-val ${p.v[r.goal] < 0 ? "neg" : ""}">${m(p.v[r.goal])}</span>
             <span class="pl-them ${p.w < 0 ? "neg" : ""}" title="What he's worth to an expansion team: to keep, or to flip to whoever values him most">${m(p.w)}</span>
             <span class="pl-odds"><i style="width:${Math.round(o * 100)}%"></i><b>${mine ? "–" : pct(o)}</b></span></div>`;
         }).join("")}
         ${t.shield ? `<div class="pl-row sh"><span class="pl-lk gold">${SHIELD}</span><span class="pl-who"><b>The shield</b><small>${t.shield.picks.map(x => esc(x.label)).join(" · ")}</small></span><span class="pl-val">${m(r.shieldCost)}</span><span class="pl-them"></span><span class="pl-odds"></span></div>` : ""}
-      </div></div><aside class="pl-info">${books(t)}${outlook(t)}${picks(t)}</aside></div>`;
+      </div></div><aside class="pl-info three">${books(t)}${outlook(t)}${picks(t)}</aside></div>`;
   }
 
   function report() {
@@ -320,8 +325,28 @@
     </section>`;
   }
 
+  /* ---------- a player's card ---------- */
+  function playerCard(t, p, r) {
+    const dlg = document.getElementById("pcard"), body = document.getElementById("pcardBody");
+    const o = r && r.odds ? r.odds[p.id] || 0 : null, mine = r && (r.shield || r.prot.includes(p.id));
+    body.innerHTML = `<div class="pc-top" style="--tc:${esc(t.color)}">${face(p, t, 72)}<div><p class="pl-kick">${esc(t.name)}</p><h2>${esc(p.n)}</h2>
+        <p class="pc-meta">${esc(p.pos)} · age ${p.age} in 27-28 · ${dealLine(p)}${p.rfa ? " · restricted free agent" : ""}</p></div></div>
+      <div class="pc-sec"><h3>Contract</h3>${salCells(t, p)}</div>
+      <div class="pc-sec"><h3>This season</h3><span class="pl-line">${statLine(p)}</span>${p.rpg != null && p.gp ? "" : ""}</div>
+      <div class="pc-sec"><h3>What he's worth</h3><div class="pc-vals">
+        ${GOALS.map(([g, l]) => `<p class="${r && r.goal === g ? "on" : ""}"><span>To ${esc(t.short)}, ${l.toLowerCase()}</span><b class="${p.v[g] < 0 ? "neg" : ""}">${m(p.v[g])}</b>${p.gap && p.gap[g] >= 0.05 ? `<small>incl. ${m(p.gap[g])} they couldn't replace</small>` : ""}</p>`).join("")}
+        <p><span>To an expansion team</span><b class="${p.w < 0 ? "neg" : ""}">${m(p.w)}</b><small>to keep, or to flip</small></p>
+        ${r ? `<p><span>Chance he's taken</span><b>${mine ? "Locked" : pct(o)}</b><small>${r.pick === p.id ? "taken on draft night" : "with your list"}</small></p>` : ""}
+      </div></div>
+      <p class="pl-sub">To a team: contract surplus (production minus salary in full) through its lane, plus production it couldn't buy back, and never below what a trade would bring.</p>`;
+    dlg.showModal();
+  }
+  document.addEventListener("click", e => { const d = document.getElementById("pcard"); if (e.target.closest("[data-close]") || e.target === d) d.close(); });
+
   /* ---------- taps ---------- */
   app.addEventListener("click", e => {
+    const cardEl = e.target.closest("[data-card]");
+    if (cardEl && st) { const t0 = BY[st.order[st.i]], p0 = t0.players.find(q => q.id === cardEl.dataset.card); if (p0) playerCard(t0, p0, st.res[t0.code]); return; }
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
     const t = st && BY[st.order[st.i]];
