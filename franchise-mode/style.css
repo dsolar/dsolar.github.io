@@ -69,3 +69,15 @@ tr.dy-you td{background:var(--paper-2);font-weight:700}
 .dy-offer{display:flex;flex-wrap:wrap;gap:10px 16px;margin:6px 0}
 .dy-offer label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .dy-offer input{width:120px}
+.dy-clock{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.dy-clock.you{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.dy-yours{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.pill.dy-p1{background:var(--ink);color:var(--paper)}
+.dy-prs{display:flex;flex-direction:column;line-height:1.25}
+.dy-prs .note{font-size:12px}
+.dy-pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:4px 0 8px}
+.dy-pickgrid div{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:8px 0;border-top:1px solid var(--rule-2)}
+.dy-pickgrid b{width:100%;font:700 15px/1 var(--cond)}
+table.t.dy-board td:nth-child(2),table.t.dy-board th:nth-child(2),table.t.dy-left td,table.t.dy-left th{text-align:left}
+table.t.dy-board td:nth-child(2){white-space:normal;min-width:150px}
+table.t.dy-board td:first-child{color:var(--muted);width:28px}

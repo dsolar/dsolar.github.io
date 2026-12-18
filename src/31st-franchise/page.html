@@ -544,6 +544,8 @@ dialog.card-dlg::backdrop{background:rgba(0,0,0,.55)}
           <div class="sheet-foot"><span>Payroll</span><span class="num" id="sheetPay">$0.0M</span></div>
           <div class="field"><label for="coachSel">Coach</label><select id="coachSel"></select></div>
           <button class="btn-go" id="finishBtn" type="button" disabled>Play the season</button>
+          <button class="btn" id="dynastyNow" type="button" hidden>Or take this roster to Dynasty Mode</button>
+          <p class="hint" id="dynastyNowHint" hidden>Run the 2027 NBA draft (you pick 4th or 5th) and free agency against all 30 NBA teams in Dynasty Mode, then play the season there.</p>
         </section>
         <section class="panel" id="offersPanel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>Draft-day offers</h3><button class="btn" id="phoneBtn" type="button" hidden>Take calls</button></div>
@@ -1153,6 +1155,7 @@ function renderSheet(){
   $("coachSel").value=t.coach; $("coachSel").disabled=!editable;
   const done=draftDone(d);
   $("finishBtn").disabled=!done;
+  { const show=done&&!inFA()&&!NET.on&&humanCodes().length>0; $("dynastyNow").hidden=!show; $("dynastyNowHint").hidden=!show; }
   $("finishBtn").textContent=inFA()?"Play the season":done?"Open free agency":`${d.order.length-d.turn} pick${d.order.length-d.turn===1?"":"s"} to go`;
   if(NET.on&&done){ const r=d.ready||{}; $("finishBtn").textContent=d.season?"Play it again":!inFA()?"Open free agency":r[NET.my]==="play"?"Waiting for your friend":"Ready to play the season"; $("finishBtn").disabled=!NET.my; }
 }
@@ -1404,6 +1407,14 @@ function renderScoreboard(animate){
   } else { $("seriesLine").hidden=true; $("resTabs").hidden=true; }
 }
 $("resTabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;S.resView=b.dataset.c;renderScoreboard(false);renderTeamResults(false);});
+// Straight from the expansion draft into Dynasty Mode: free agency and the 2027 NBA draft happen there
+$("dynastyNow").addEventListener("click",()=>{
+  const d=D(); if(!d||!draftDone(d)||inFA()) return;
+  const user=isHuman(S.view)?S.view:humanCodes()[0]; if(!user) return;
+  const teams={}; d.codes.forEach(c=>{ teams[c]={name:fullName(c),roster:rosterOf(d,c),assets:d.teams[c].assets||[],depth:d.teams[c].depth,coach:d.teams[c].coach,waived:[]}; });
+  try{ localStorage.setItem("dsolar-expansion-handoff-v1",JSON.stringify({version:1,stage:"drafted",user,teams,seed:S.seed,ts:Date.now()})); location.href="../franchise-mode/"; }
+  catch(e){ alert("Browser storage is unavailable. Allow storage for this site to transfer your roster."); }
+});
 $("dynastyBtn").addEventListener("click",()=>{
   if(!D()||!R)return;
   const user=NET.on?NET.my:(isHuman(S.resView)?S.resView:humanCodes()[0]);
@@ -1411,7 +1422,7 @@ $("dynastyBtn").addEventListener("click",()=>{
   const teams={};
   D().codes.forEach(c=>{teams[c]={name:fullName(c),roster:rosterOf(D(),c),assets:D().teams[c].assets||[],depth:D().teams[c].depth,coach:D().teams[c].coach,waived:D().teams[c].waived||[]};});
   const results={};D().codes.forEach(c=>{results[c]={w:R.res[c].W,l:82-R.res[c].W};});
-  try{localStorage.setItem("dsolar-expansion-handoff-v1",JSON.stringify({version:1,user,teams,results,seed:S.seed}));location.href="../franchise-mode/";}
+  try{localStorage.setItem("dsolar-expansion-handoff-v1",JSON.stringify({version:1,user,teams,results,seed:S.seed,ts:Date.now()}));location.href="../franchise-mode/";}
   catch(e){alert("Browser storage is unavailable. Allow storage for this site to transfer your roster.");}
 });
 function renderTeamResults(animate){
