@@ -42,6 +42,38 @@ for (const [slug, r] of Object.entries(cur)) {
 // last season's impact isn't stored apart from this season's, so the improvement in value is mostly minutes; the box
 // score carries most of the Most Improved race
 
+// ---------- fit the weights to the market ----------
+// Where Kalshi has a race with real money on it, find the weights (and how spread out the field is) that best match its
+// prices: each candidate's chance is a softmax of his score, and the weights are searched in steps of .05 for the lowest
+// cross-entropy against the market. The fit counts for 70%, the default weights for 30%, so one quiet market can't swing
+// the model. The weights go to nba/data/award_weights.json, which the hub and Dynasty Mode both read.
+const DEF = JSON.parse(JSON.stringify(Awards.W)), fits = {};
+const simplex = (n, step) => { const out = []; const go = (pre, left, k) => { if (k === 1) { out.push(pre.concat([Math.round(left * 100) / 100])); return; } for (let x = 0; x <= left + 1e-9; x += step) go(pre.concat([Math.round(x * 100) / 100]), left - x, k - 1); }; go([], 1, n); return out; };
+const candNow = (k, p) => k === "roy" ? p.rookie : k === "smoy" ? p.gs != null && p.gs * 2 < p.gp && p.mpg >= 15 : (p.tg - p.gp) <= 82 - Awards.NEED && p.mpg >= 20 && (k !== "mip" || Awards.eligible(p, "mip", 82));
+if (mk && mk.awards) {
+  const Z = Awards.zparts(players);
+  for (const k of ["mvp", "roy", "dpoy", "smoy", "mip"]) {
+    const m = mk.awards[k]; if (!m) continue;
+    const price = new Map(m.outcomes.map(o => [key(o.n), o.p])), vol = m.outcomes.reduce((a, o) => a + (o.v || 0), 0);
+    const c = Z.filter(r => candNow(k, r.p) && Object.keys(DEF[k]).every(f => r.z[f] != null));
+    const listed = c.filter(r => (price.get(key(r.p.n)) || 0) >= 1);
+    if (listed.length < 4 || vol < 5000) { fits[k] = { skipped: listed.length < 4 ? "too few priced players" : "too little volume", n: listed.length, vol }; continue; }
+    const tot = listed.reduce((a, r) => a + price.get(key(r.p.n)), 0), P = new Map(listed.map(r => [r, price.get(key(r.p.n)) / tot]));
+    const parts = Object.keys(DEF[k]);
+    const loss = (w, tau) => { const sc = c.map(r => parts.reduce((a, f, i) => a + w[i] * r.z[f], 0) / tau), mx = Math.max(...sc), den = sc.reduce((a, x) => a + Math.exp(x - mx), 0); let L = 0; c.forEach((r, i) => { const p = P.get(r); if (p) L -= p * (sc[i] - mx - Math.log(den)); }); return L; };
+    let best = null;
+    for (const w of simplex(parts.length, .05)) for (const tau of [.1, .15, .2, .3, .4, .55, .75, 1]) { const L = loss(w, tau); if (!best || L < best.L) best = { w, tau, L }; }
+    const before = Math.min(...[.1, .15, .2, .3, .4, .55, .75, 1].map(t => loss(parts.map(f => DEF[k][f]), t)));
+    const w = Object.fromEntries(parts.map((f, i) => [f, Math.round((.7 * best.w[i] + .3 * DEF[k][f]) * 1000) / 1000]));
+    const t = Object.values(w).reduce((a, b) => a + b, 0); for (const f of parts) w[f] = Math.round(w[f] / t * 1000) / 1000;
+    fits[k] = { weights: w, market: best.w, n: listed.length, vol, fitBefore: Math.round(before * 1000) / 1000, fitAfter: Math.round(best.L * 1000) / 1000 };
+  }
+  const W = Object.fromEntries(Object.entries(fits).filter(([, f]) => f.weights).map(([k, f]) => [k, f.weights]));
+  Awards.setWeights(W);
+  fs.writeFileSync(root + "nba/data/award_weights.json", JSON.stringify({ updated: new Date().toISOString().slice(0, 16) + "Z", source: "Kalshi " + (mk.updated || ""), defaults: DEF, weights: W, fits }));
+  console.log("fitted:", JSON.stringify(fits));
+}
+
 let seed = 20261218; const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const odds = Awards.odds(players, { sims: 3000, rng });
 const by = new Map(odds.map(o => [o.id, o]));
@@ -58,6 +90,7 @@ const board = (k, n, f) => {
 const games = Math.round(Object.values(tg).reduce((a, b) => a + b, 0) / Object.keys(tg).length);
 const out = {
   updated: new Date().toISOString().slice(0, 16) + "Z", season: ratings.season, games, sims: 3000,
+  weights: Awards.W, fits,
   market: mk && mk.awards ? { source: mk.source, updated: mk.updated, urls: Object.fromEntries(Object.entries(mk.awards).map(([k, v]) => [k, v.url])) } : null,
   mvp: board("mvp", 12, (p, o) => ({ p: pc(o.mvp), nba1: pc(o.nba1), win: Math.round(p.win * 82) })),
   roy: board("roy", 10, (p, o) => ({ p: pc(o.roy), team: pc(o.allrookie) })),

@@ -11,7 +11,7 @@
      DPOY         .55 def    .35 stocks  .10 win       65 games, 20+ minutes; All-Defense is the top 10
      ROY          .55 box    .30 value  .15 minutes    rookies; All-Rookie is the top 10
      Sixth Man    .55 box    .45 value                 more games off the bench than started
-     MIP          .75 gain in box  .25 gain in value   20+ games, 10+ minutes and under 22 points a game last season, 22+ minutes now, 29 or younger
+     MIP          .75 gain in box  .25 gain in value   65 games; 20+ games, 10+ minutes and under 22 points a game last season, 22+ minutes now, 29 or younger
    Voters disagree a little: each ballot adds noise of 0.12 (in z units). While the season is being played, each score
    can also drift by 0.6 times the square root of the share of the season left, and games played are simulated, so
    the 65-game rule can knock a player out. */
@@ -48,20 +48,36 @@
     var sd = Math.sqrt(v.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / v.length) || 1;
     return [m, sd];
   }
-  // scores for every award, as of now. Players: {id, gp, tg, mpg, ppg, rpg, apg, spg, bpg, o, d, win, rookie, gs, prev, age}
-  function score(players) {
+  // each player's parts as z-scores against the league's rotation players
+  function zparts(players) {
     var P = players.map(function (p) { return { p: p, x: parts(p) }; });
     var pool = P.filter(function (r) { return r.p.mpg >= 18 && r.p.gp >= Math.max(5, .4 * (r.p.tg || SEASON)); }).map(function (r) { return r.x; });
     var mip = P.filter(function (r) { return r.x.dbox != null && r.p.mpg >= 22; }).map(function (r) { return r.x; });
     var Z = {};
     ["value", "box", "def", "stocks", "win", "mpg"].forEach(function (k) { Z[k] = stats(pool, k); });
     ["dbox", "dvalue"].forEach(function (k) { Z[k] = stats(mip, k); });
-    return P.map(function (r) {
-      var z = {}, s = {};
-      Object.keys(Z).forEach(function (k) { if (r.x[k] != null) z[k] = (r.x[k] - Z[k][0]) / Z[k][1]; });
+    return P.map(function (r) { var z = {}; Object.keys(Z).forEach(function (k) { if (r.x[k] != null) z[k] = (r.x[k] - Z[k][0]) / Z[k][1]; }); return { p: r.p, z: z }; });
+  }
+  // scores for every award, as of now. Players: {id, gp, tg, mpg, ppg, rpg, apg, spg, bpg, o, d, win, rookie, gs, prev, age}
+  function score(players) {
+    return zparts(players).map(function (r) {
+      var z = r.z, s = {};
       Object.keys(W).forEach(function (a) { var t = 0, ok = true; Object.keys(W[a]).forEach(function (k) { if (z[k] == null) ok = false; else t += W[a][k] * z[k]; }); s[a] = ok ? t : null; });
       return { p: r.p, s: s };
     });
+  }
+  // Weights fitted to the betting market (nba/data/award_weights.json): each award's weights must use the same parts,
+  // be zero or more and add up to 1, or that award keeps its defaults
+  function setWeights(w) {
+    var used = [];
+    Object.keys(w || {}).forEach(function (a) {
+      var x = w[a]; if (!W[a] || !x) return;
+      var keys = Object.keys(W[a]), ok = Object.keys(x).length === keys.length && keys.every(function (k) { return typeof x[k] === "number" && x[k] >= 0; });
+      var tot = keys.reduce(function (t, k) { return t + (x[k] || 0); }, 0);
+      if (!ok || Math.abs(tot - 1) > .02) return;
+      keys.forEach(function (k) { W[a][k] = x[k] / tot; }); used.push(a);
+    });
+    return used;
   }
   // who can win what, given games played for the season
   function eligible(p, a, gp) {
@@ -69,7 +85,7 @@
     if (big) return gp >= NEED && (p.mpg || 0) >= 20;
     if (a === "roy") return !!p.rookie;
     if (a === "smoy") return p.gs != null ? p.gs * 2 < p.gp && (p.mpg || 0) >= 15 : !p.starter && (p.mpg || 0) >= 15;
-    if (a === "mip") return p.prev && (p.prev.gp || 0) >= 20 && (p.prev.mpg || 0) >= 10 && (p.prev.ppg || 0) < 22 && (p.mpg || 0) >= 22 && (p.age == null || p.age <= 29);
+    if (a === "mip") return gp >= NEED && p.prev && (p.prev.gp || 0) >= 20 && (p.prev.mpg || 0) >= 10 && (p.prev.ppg || 0) < 22 && (p.mpg || 0) >= 22 && (p.age == null || p.age <= 29);
     return true;
   }
   function gauss(rng) { var u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -125,6 +141,6 @@
       return o;
     });
   }
-  var api = { score: score, vote: vote, odds: odds, eligible: eligible, box: box, value: value, NAMES: NAMES, SHORT: SHORT, W: W, NEED: NEED };
+  var api = { zparts: zparts, setWeights: setWeights, score: score, vote: vote, odds: odds, eligible: eligible, box: box, value: value, NAMES: NAMES, SHORT: SHORT, W: W, NEED: NEED };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Awards = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

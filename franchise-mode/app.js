@@ -624,6 +624,8 @@ function bindCommon() {
 }
 
 /* ---------- wiring ---------- */
+// award voting uses the weights fitted to the betting market each day (the NBA Hub's award races), when they load
+fetch('../nba/data/award_weights.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d && window.Awards) Awards.setWeights(d.weights); }).catch(() => {});
 $('tabs').onclick = e => { const a = e.target.closest('[data-tab]'); if (a) { e.preventDefault(); tab = a.dataset.tab; render(); } };
 $('card').addEventListener('click', e => { if (e.target.closest('[data-close]')) $('card').close(); });
 $('sandbox').onclick = () => { if (confirmedReplace()) install(E.seed(PLAYERS, TEAMS)); };

@@ -18,6 +18,9 @@ import urllib.request
 BASE = "https://api.elections.kalshi.com/trade-api/v2"
 UA = "Mozilla/5.0 (compatible; davidsolar-nbahub/1.0; +https://davidsolar.dev/nba/)"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "nba", "data", "award_markets.json")
+# the regular-season award markets (tried first), then any other series whose title names the award
+KNOWN = {"mvp": "KXNBAMVP", "roy": "KXNBAROY", "dpoy": "KXNBADPOY", "smoy": "KXNBASMOY", "mip": "KXNBAMIMP"}
+SKIP = r"final|conference|all-star|all star|clutch|cup|summer|coach|week|month|draft|series"
 AWARDS = [("mvp", r"most valuable|\bmvp\b"), ("roy", r"rookie of the year"), ("dpoy", r"defensive player"),
           ("smoy", r"sixth man|6th man"), ("mip", r"most improved")]
 
@@ -65,25 +68,31 @@ def main():
                 continue
             if not (re.search(r"\bnba\b|pro basketball", title, re.I) or tk.startswith("KXNBA")):
                 continue
+            if re.search(SKIP, title, re.I):
+                continue
             for k, pat in AWARDS:
-                if re.search(pat, title, re.I) and k not in series:
-                    series[k] = s
+                if re.search(pat, title, re.I):
+                    series.setdefault(k, []).append(tk)
         cursor = d.get("cursor")
         if not cursor:
             break
         time.sleep(0.2)
     out = {}
-    for k, s in series.items():
-        tk = s["ticker"]
-        try:
-            d = get("/events", series_ticker=tk, status="open", with_nested_markets="true", limit=50)
-        except Exception as e:
-            print(f"{tk}: {e}", file=sys.stderr)
+    for k, _ in AWARDS:
+        e = tk = None
+        for tk in [KNOWN[k]] + [t for t in series.get(k, []) if t != KNOWN[k]]:
+            try:
+                d = get("/events", series_ticker=tk, status="open", with_nested_markets="true", limit=50)
+            except Exception as err:
+                print(f"{tk}: {err}", file=sys.stderr)
+                continue
+            evs = [x for x in d.get("events") or [] if not re.search(SKIP, x.get("title") or "", re.I) and (label in (x.get("sub_title") or "") + (x.get("title") or "") or (x.get("event_ticker") or "").endswith("-" + str(end)[2:]))]
+            if evs:
+                e = evs[0]
+                break
+            time.sleep(0.2)
+        if not e:
             continue
-        evs = [e for e in d.get("events") or [] if label in (e.get("sub_title") or "") + (e.get("title") or "") or (e.get("event_ticker") or "").endswith("-" + str(end)[2:])]
-        if not evs:
-            continue
-        e = evs[0]
         outs = []
         for m in e.get("markets") or []:
             name = (m.get("yes_sub_title") or m.get("subtitle") or "").strip()
