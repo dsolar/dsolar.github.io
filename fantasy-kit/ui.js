@@ -1671,7 +1671,7 @@
     function top() {
       const d = D(), n = now();
       const brand = opts.brand || {};
-      const lg = `<a class="lg" href="${esc((opts.exit && opts.exit.href) || "#")}">${brand.mark || ""}<span><h1 class="lg-h">${esc(d.name || brand.name || "Draft")}</h1><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} teams, ${auction() && d.auction && d.auction.budget ? `$${d.auction.budget} budgets` : `${d.rounds} rounds`}</small></span></a>`;
+      const lg = `<a class="lg" href="${esc((opts.exit && opts.exit.href) || "#")}">${brand.mark || ""}<span><h1 class="lg-h">${esc(d.name || brand.name || "Draft")}</h1><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} team${d.teams.length === 1 ? "" : "s"}, ${auction() && d.auction && d.auction.budget ? `$${d.auction.budget} budgets` : `${d.rounds} rounds`}</small></span></a>`;
       // Up front: what you do mid-draft (start, sim, trade, autodraft). Beside them on a wide screen, the league's own
       // tools and Exit; on a phone those fold into More. Settings (sound, bot speed, pause, undo) always live in More.
       const prim = [], side = [], menu = [];
@@ -2133,7 +2133,9 @@
       const sortSel = `<div class="psort show-m"><label for="fk-psort">Sort by</label><select id="fk-psort">${sortable.map((c) => `<option value="${esc(c.k)}"${ui.sort.k === c.k ? " selected" : ""} title="${esc(c.title || "")}">Sort: ${esc(SORT_NAME[c.k] || (/^<|\s{2}/.test(c.label) ? c.title : c.label) || c.title)}</option>`).join("")}</select></div>`;
       const roomBar = enterAll() && c && !auction() ? `<div class="rl-bar"><span>${F.inRoom(d, c.team) ? `In-person draft: tap Draft next to a player to enter ${esc(team(c.team).name)}'s pick.` : `<b>${esc(team(c.team).name)}</b> is picking remotely${F.isBot(team(c.team)) ? "; its bot will pick" : ", from their own device"}. If they tell you the pick, you can enter it here.`}</span><button type="button" class="btn xs ghost" data-act="shot">${d.shot && d.shot.k === c.index ? "Stop the shot clock" : "Shot clock"}</button>${F.inRoom(d, c.team) ? `<button type="button" class="btn xs${c.softLeft != null && c.softLeft <= 0 ? " go" : " ghost"}" data-act="bestavail" title="Draft the best player available for ${esc(team(c.team).name)}, as autodraft would">Pick best available</button>` : ""}<button type="button" class="btn xs ghost" data-act="room">Who's in the room</button></div>`
         : inPerson() && !enterAll() && c && !auction() ? `<div class="rl-bar"><span>${c.team === mine ? "You're up. Make your pick here, or tell the commissioner." : `In-person draft: the commissioner enters picks for the teams in the room.`}</span></div>` : "";
-      return draftCoach() + roomBar + fitBar + capBar + rlBar + sortSel + table({ cols, rows, sort: ui.sort, dense: true, id: "fk-pool", cls: (ui.sort.k && !["rank", "name", "my"].includes(ui.sort.k) ? "srtd" : "") + (myTurn && !d.packs ? " turn" : ""), limit: ui.limit || POOL_ROWS, step: 100, empty: "No one matches.",
+      // a page that hosts the room can put its own notice above the list (opts.banner)
+      const hostBar = opts.banner ? opts.banner() || "" : "";
+      return draftCoach() + roomBar + fitBar + hostBar + capBar + rlBar + sortSel + table({ cols, rows, sort: ui.sort, dense: true, id: "fk-pool", cls: (ui.sort.k && !["rank", "name", "my"].includes(ui.sort.k) ? "srtd" : "") + (myTurn && !d.packs ? " turn" : ""), limit: ui.limit || POOL_ROWS, step: 100, empty: "No one matches.",
         rowAttr: (p) => `data-player="${esc(p.id)}" class="${mine != null && ctx.own[p.id] == null && !F.canAdd(d, ctx, mine, p).ok ? "dim" : ""}"` });
     }
     // a board cell's name: first initial and last name ("J. Smith-Njigba"); a defense by its team
@@ -2248,6 +2250,8 @@
         <ul class="rslots" style="padding:4px 16px 12px">${mine.concat(rest).map((e) => `<li class="${isMe(team(e.by)) || isMe(team(e.on)) ? "me" : ""}"><span class="txi ${e.ok ? (e.type === "steal" ? "add" : "drop") : ""}" aria-hidden="true">${e.ok ? (e.type === "steal" ? "&#8644;" : "&#9660;") : "&#9632;"}</span><span>${line(e)}</span></li>`).join("") || `<li class="ps">Nobody made a move.</li>`}</ul></div>`;
     }
     function results() {
+      // a page that hosts the room can show its own results instead (opts.results)
+      if (opts.results) return `<div style="overflow:auto;flex:1;min-height:0">${opts.results()}</div>`;
       // your team's grade first, then everyone by projected finish
       const d = D(), st = F.standings(d, ctx).sort((a, b) => (isMe(team(b.team)) - isMe(team(a.team))) || a.rank - b.rank), R = F.recap(d, ctx);
       // your own card leads, full width, above the league's recap; everyone else follows in the grid
@@ -3313,7 +3317,7 @@
       const trB = d.phase === "live" ? tvTradeNow() : null;
       const reveal = trB ? `<div class="tv-pick">${tradeGraphic(trB)}</div>` : shP ? `<div class="tv-pick">${pickGraphic(sh, true)}</div>` : "";
       el.innerHTML = `<div class="droom fk-dark tv">
-        <header class="tv-h"><div class="tv-lg">${brand.mark || ""}<span><b>${esc(d.name || brand.name || "Draft")}</b><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} teams, ${auction() && d.auction && d.auction.budget ? `$${d.auction.budget} budgets` : `${d.rounds} rounds`}</small></span></div>
+        <header class="tv-h"><div class="tv-lg">${brand.mark || ""}<span><b>${esc(d.name || brand.name || "Draft")}</b><small>${esc(F.FORMATS[F.formatOf(d)])}, ${d.teams.length} team${d.teams.length === 1 ? "" : "s"}, ${auction() && d.auction && d.auction.budget ? `$${d.auction.budget} budgets` : `${d.rounds} rounds`}</small></span></div>
           <div class="tv-otc">${clock}<div class="tv-who">${who}</div></div>${next}
           <span class="tv-x"><button type="button" class="btn sm ghost" data-act="tvview">Pick screen</button><button type="button" class="btn sm ghost" data-act="tvpop" aria-pressed="${!ui.tvNoPop}">Pick pop-ups: ${ui.tvNoPop ? "off" : "on"}</button>${tvVoiceSel()}<button type="button" class="btn sm ghost" data-act="tvexit">Exit TV mode</button></span>${tvSoundGate()}</header>
         <div class="tv-b">${d.phase === "done" && d.teams.length > 1 ? tvShowGrades() : board(true)}${d.phase === "live" ? tvSide() : d.phase === "done" ? "" : `<aside class="tv-side">${tvJoin()}</aside>`}</div>

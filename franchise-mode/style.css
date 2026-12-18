@@ -82,3 +82,15 @@ table.t.dy-board td:nth-child(2),table.t.dy-board th:nth-child(2),table.t.dy-lef
 table.t.dy-board td:nth-child(2){white-space:normal;min-width:150px}
 table.t.dy-board td:first-child{color:var(--muted);width:28px}
 .dy-pk{margin:10px 0 4px;font-size:10.5px}
+
+/* options, qualifying offers, draft-day trades */
+.dy-opt{display:inline-block;font:700 10px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:2px 4px;margin-left:4px;border-radius:4px;border:1px solid currentColor;opacity:.8;vertical-align:1px}
+.dy-optn{display:block;font-size:11px}
+.dy-decide{border:1px solid var(--red,#C60C30);border-radius:10px;padding:12px 14px;margin:0 0 16px;background:color-mix(in srgb,var(--red,#C60C30) 6%,transparent)}
+.dy-dec{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--rule,rgba(127,127,127,.25))}
+.dy-dec:first-of-type{border-top:0}
+.dy-dec>div:first-child{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
+.dy-dec .dy-go{margin:0}
+.dy-tds{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 14px}
+.dy-td{border:1px solid var(--rule,rgba(127,127,127,.3));border-radius:10px;padding:10px 12px}
+.dy-td p{margin:0 0 6px}

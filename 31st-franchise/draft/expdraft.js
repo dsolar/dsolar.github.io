@@ -64,22 +64,28 @@
   function poolFor(x) {
     const list = poolOf(x).map((p) => ({
       id: p.key, n: p.n, t: p.t, pos: plays(p).filter((z) => POS.includes(z)).length ? plays(p).filter((z) => POS.includes(z)) : ["SF"], age: p.age,
-      sal: Math.round(p.s * 1e6), v: ovr(p), vor: Math.max(0, rating(p) + 3), $: 0, ovr: ovr(p), tier: p.tier,
+      sal: Math.round(p.s * 1e6), sals: salsOf(p), v: ovr(p), vor: Math.max(0, rating(p) + 3), $: 0, ovr: ovr(p), tier: p.tier,
     }));
     list.sort((a, b) => b.v - a.v);
     list.forEach((p, i) => { p.rank = i + 1; });
     return list;
   }
 
+  // every season left on his deal, in dollars (the room tags a one-year deal "exp" and a longer one "3y")
+  function salsOf(p) {
+    const yrs = Math.max(1, p.yrs || [p.s, p.s28, p.s29].filter((v) => v != null).length);
+    return Array.from({ length: yrs }, (_, i) => Math.round(([p.s, p.s28, p.s29][i] != null ? [p.s, p.s28, p.s29][i] : (p.s29 || p.s28 || p.s) * 1.05 ** (i - 2)) * 1e6));
+  }
+
   function create(opts) {
     st = { mode: opts.mode, human: opts.human, shield: opts.shield, seed: (Math.random() * 2 ** 31) | 0, passes: [] };
     X = buildX();
     players = poolFor(X);
-    const first = CODES.indexOf(X.first), order = [first, 1 - first];
+    const solo = st.mode === "solo", first = CODES.indexOf(X.first), order = solo ? [0] : [first, 1 - first];
     st.D = F.create({
       sport, name: "2027 expansion draft", type: "linear", rounds: PICKS, lineup: POS.slice(), bench: 9, clock: opts.clock, botDelay: 900,
-      teams: [{ name: "Seattle SuperSonics", abbr: "SEA", owner: st.human === "SEA" ? "You" : null, auto: st.human !== "SEA" }, { name: "Las Vegas Outlaws", abbr: "LV", owner: st.human === "LV" ? "You" : null, auto: st.human !== "LV" }],
-      order, sit: st.mode === "solo" ? [1] : undefined, trades: false, hardCap: { line: Math.round(EXP_CAP * 1e6), min: 1500000, year: 2027 }, seed: st.seed, now: now(),
+      teams: [{ name: "Seattle SuperSonics", abbr: "SEA", owner: st.human === "SEA" ? "You" : null, auto: st.human !== "SEA" }].concat(solo ? [] : [{ name: "Las Vegas Outlaws", abbr: "LV", owner: st.human === "LV" ? "You" : null, auto: st.human !== "LV" }]),
+      order, trades: false, hardCap: { line: Math.round(EXP_CAP * 1e6), min: 1500000, year: 2027 }, seed: st.seed, now: now(),
     });
     F.start(st.D, now(), F.context(st.D, players, sport, hooks));
     save();
@@ -158,6 +164,45 @@
     U.dialog(`<h2 class="disp">Picks you own</h2>${a.length ? `<ul class="xo-picks">${a.map((x) => `<li>${esc(pickLabel(x))}${x.shield ? ` <span class="ps">(shield)</span>` : ""}</li>`).join("")}</ul>` : `<p class="ps">None yet. Salary dumps and pass deals pay in picks, and teams that shield their rosters send three seconds.</p>`}<p class="ps">They carry into Dynasty Mode.</p>`, null, {});
   }
 
+  /* ---------- the offers above the player list ---------- */
+  // The open deals, one line each, right where you pick: a salary dump can be drafted from here when you're up
+  function banner() {
+    if (!X || F.made(st.D).length >= st.D.board.length) return "";
+    const c = st.human, open = (X.offers || []).filter((o) => o.for === c && o.status === "open");
+    if (!open.length) return "";
+    const up = onClock(X) === c && F.onClock(st.D, now()) && F.onClock(st.D, now()).team === meIdx();
+    const val = (o) => o.picks.reduce((a, x) => a + (x.value || 0), 0);
+    const top = open.slice().sort((a, b) => val(b) - val(a)).slice(0, 3);
+    const line = (o) => {
+      const p = PBYKEY.get(o.key), get = o.picks.map(pickLabel).join(" + "), dump = o.kind === "dump", ok = dump ? up && canDraft(X, c, p).ok : true;
+      const what = dump ? `take <button class="btn link" type="button" data-player="${esc(p.key)}">${esc(p.n)}</button> (${money(p.s)})` : `pass on <button class="btn link" type="button" data-player="${esc(p.key)}">${esc(p.n)}</button>`;
+      return `<li><span class="xb-tm">${esc(nick(o.nba))}</span><span class="xb-w">${what}, you get ${esc(get)}</span>${ok ? `<button class="btn xs go" type="button" data-xq="${esc(o.id)}">${dump ? "Draft + picks" : "Accept"}</button>` : `<small class="ps">${dump ? "When you're up" : ""}</small>`}</li>`;
+    };
+    return `<div class="xb"><div class="xb-h"><b>${open.length} trade offer${open.length === 1 ? "" : "s"} on the table</b><button class="btn xs" type="button" data-x="offers">See all</button></div><ul>${top.map(line).join("")}</ul></div>`;
+  }
+  // a quick accept from the banner: a dump is your pick (made in the room), a pass deal just takes him off your board
+  function quickAccept(id) {
+    const c = st.human, o = (X.offers || []).find((z) => z.id === id); if (!o || o.status !== "open") return;
+    if (o.kind === "handsoff") { if (acceptOffer(X, c, o.id)) { st.passes.push(o.id); save(); U.toast(`Deal: you'll pass on ${PBYKEY.get(o.key).n}.`); } room.refresh(); return; }
+    const r = F.pick(st.D, room.ctx, meIdx(), o.key, now());
+    if (r && r.ok === false) { U.toast(r.why, true); return; }
+    sync(); save(); room.refresh(); U.toast(`${PBYKEY.get(o.key).n} is yours, and so are the picks.`);
+  }
+
+  /* ---------- the Results tab: the expansion draft's own numbers, not a fantasy grade ---------- */
+  function results() {
+    const cards = X.codes.map((code) => {
+      const t = X.teams[code], ros = rosterOf(X, code).slice().sort((a, b) => ovr(b) - ovr(a)), pay = payrollOf(X, code);
+      const picks = (t.assets || []).filter((a) => !a.cash), f1 = picks.filter((a) => a.round === 1).length, mine = code === st.human;
+      const best = ros[0], young = ros.filter((p) => p.age <= 24).length;
+      return `<div class="card xr${mine ? " me" : ""}"><div class="xr-h"><b class="disp">${esc(TEAMS[code] || (code === "SEA" ? "Seattle SuperSonics" : "Las Vegas Outlaws"))}</b>${mine ? ` <span class="tag you">You</span>` : ""}</div>
+        <div class="xr-k"><span><b>${ros.length}</b> players</span><span><b>${money(pay)}</b> payroll</span><span><b>${money(Math.max(0, EXP_CAP - pay))}</b> under the cap</span><span><b>${f1}</b> first-round pick${f1 === 1 ? "" : "s"}, <b>${picks.length - f1}</b> second-rounder${picks.length - f1 === 1 ? "" : "s"}</span><span><b>${young}</b> age 24 or under</span></div>
+        ${best ? `<p class="ps">Best player: ${esc(best.n)}, ${ovr(best)}.</p>` : ""}
+        <table class="t dense xr-t"><thead><tr><th>Player</th><th class="r">OVR</th><th class="r">Age</th><th class="r">27-28</th></tr></thead><tbody>${ros.map((p) => `<tr><td><button class="btn link" type="button" data-player="${esc(p.key)}">${esc(p.n)}</button><small class="ps xr-sub">${esc(posLabel(p))} · from the ${esc(nick(p.t))}</small></td><td class="r">${ovr(p)}</td><td class="r">${p.age}</td><td class="r">${money(p.s)}</td></tr>`).join("")}</tbody></table></div>`;
+    });
+    return `<div class="card xr-go"><b class="disp">The draft is in.</b><p>Your report has the grade, the Vegas over/under on wins, playoff odds, holes and weaknesses, and every pick you own. From there, Dynasty Mode picks up at the 2027 NBA draft, where the expansion teams pick 4th and 5th.</p><button class="btn go" type="button" data-x="report">See your draft report</button></div>${cards.join("")}`;
+  }
+
   /* ---------- the room ---------- */
   function mount() {
     document.body.classList.add("fk-room");
@@ -170,13 +215,15 @@
       brand: { name: "The 31st Franchise", mark: `<img src="../../assets/ds-mark.svg" alt="">` }, exit: { href: "../", label: "Exit" },
       tools: () => `<button class="btn sm go" type="button" data-x="offers">Trade offers${openN() ? ` (${openN()})` : ""}</button><button class="btn sm" type="button" data-x="picks">Picks you own (${(X.teams[st.human].assets || []).filter((a) => !a.cash).length})</button>`,
       extra: () => `<button class="btn sm go" type="button" data-x="report">See your draft report</button>`,
+      banner, results,
     });
     room.render();
   }
   document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-x]"); if (!b) return;
+    const b = e.target.closest("[data-x],[data-xq]"); if (!b) return;
     e.preventDefault();
     if (b.dataset.x === "offers") openOffers();
+    if (b.dataset.xq) quickAccept(b.dataset.xq);
     if (b.dataset.x === "picks") openPicks();
     if (b.dataset.x === "report") { try { localStorage.setItem("dsolar-exp-report", JSON.stringify({ v: 1, mode: st.mode, human: st.human, seed: st.seed, X })); } catch (err) { /* private mode */ } location.href = "../?report=1"; }
     if (b.dataset.x === "new") { localStorage.removeItem(KEY); location.reload(); }
