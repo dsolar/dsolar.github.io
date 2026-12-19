@@ -858,14 +858,13 @@ test('rankings count health and minutes: a player out for the season adds nothin
   delete p.injury; H.setAdj('__clear', 0);
 });
 
-test('trades count salary at 65%, contract surplus in full', () => {
+test('trades count salary in full, like contract surplus (Dec. 19, 2026)', () => {
   assert.equal(H.cfg.salW ?? 1, 1);
-  assert.equal(H.cfg.tradeSalW, 0.65);
+  assert.equal(H.cfg.tradeSalW, 1);
   const p = Object.values(H.W.P).filter(q => !q.rook && H.salary(q, 0) > 40e6).sort((a, b) => H.salary(b, 0) - H.salary(a, 0))[3];
   const full = H.surplus(p, 'tprod').pv, s0 = H.cfg.tradeSalW;
-  H.set('tradeSalW', 1); const atFull = H.surplus(p, 'tprod').pv; H.set('tradeSalW', s0);
-  assert.ok(full > atFull + 10e6, p.n + ': ' + full + ' vs ' + atFull);
-  assert.ok(H.surplus(p, 'prod').pv < full, 'contract surplus still counts every dollar');
+  H.set('tradeSalW', 0.65); const at65 = H.surplus(p, 'tprod').pv; H.set('tradeSalW', s0);
+  assert.ok(at65 > full + 10e6, p.n + ': ' + at65 + ' vs ' + full);
 });
 
 test('draft class strength: a 2027 No. 1 counts less than an average No. 1, a 2028 No. 1 a bit more, later drafts as average', () => {

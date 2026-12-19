@@ -52,11 +52,13 @@
                          // counts it (production starts at the replacement's pay, so the replacement nets out). Was 50% (and
                          // 75% before that), which halved the overpaid part of big deals too: De'Aaron Fox and Jaylen Brown
                          // read as positive.
-    tradeSalW: 0.65,     // the same, for what a player trades for (the trade views, a team's own value, Bird rights). Contract
-                         // surplus counts salary in full; trades don't. Dec. 2026: fit to 15 real trades (the 2026 offseason's
-                         // biggest and this season's), which balance best with salary at 55-65% (RMS imbalance $18.5M at 65%
-                         // against $28.9M in full). In full, Trey Murphy III read -$7M when teams were offering multiple
-                         // firsts for him; Jaylen Brown, Mikal Bridges and Aaron Gordon still read negative at 65%.
+    tradeSalW: 1,        // the same, for what a player trades for (the trade views, a team's own value, Bird rights). Dec. 19,
+                         // 2026: in full, with trade value on on-court value alone ("an overpaid scorer reads as the cost he
+                         // is"). It was 65%, fit to 15 real trades (RMS imbalance $18.5M at 65% against $28.9M in full); that
+                         // matches what teams paid, but it let Trae Young's $46M and $49M read as a small plus on court value
+                         // of about $25M a season. The grades judge whether a team was right, not whether it paid the going
+                         // rate. (A team well under the tax, or rebuilding, still counts this season's salary for a little
+                         // less: H.salWeight.)
     gapFade: 1,          // market view: what is left each season of a veteran's scoring and minutes above what his rating implies (M.statLine); 1 = his role holds
     paid: 0.8,           // market view: share of the gap between a player's salary and the fitted price that counts as evidence (see paidUp)
     ringerOut: true,     // a player with under 10 games this season isn't marked down for missing an in-season Top 100
