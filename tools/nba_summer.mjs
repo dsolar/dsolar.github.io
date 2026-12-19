@@ -29,7 +29,7 @@ for (const f of ["contracts", "league", "season", "offseason", "model"]) require
 
 const DIR = "tools/asof/2026-summer";
 const args = process.argv.slice(2), DRY = args.includes("--dry"), ONLY = args.includes("--id") ? args[args.indexOf("--id") + 1] : null;
-const DL = read(`${DIR}/deals.json`), deals = DL.deals;
+const DL = read(`${DIR}/deals.json`), deals = DL.deals, SLOTS = DL.slots || {};
 const MON = { Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11" };
 const signed = {}, sntTo = {};   // player -> date he signed his 2026 free-agent deal (and from and to whom)
 for (const tok of readFileSync(path.join(ROOT, DIR, "fa2026_signed.txt"), "utf8").trim().split(/\s+/)) {
@@ -70,10 +70,27 @@ for (const d of deals) {
   d.mv = d.moves.flatMap(([t, f, to]) => resolve(t, f, to));
   // Draft rights to a pick who never signed (or is on a two-way now) still changed hands: d.rights names them, and he's
   // put back on the board the day of the deal as a rookie from his slot (see inputsAt)
-  const R = d.rights || {};
+  const R = Object.assign({}, d.rights || {}, d.restore || {});
+  // On draft night a team trades a pick, not a player: a 2026 draftee traded in the draft window is graded as his slot,
+  // valued like any pick there (what that slot's players turn into, halfway to what teams pay for it), not as the
+  // rookie he became. (DL.slots: where each was taken.)
+  if (d.window === "2026 draft") d.mv = d.mv.map((m) => m.kind === "p" && SLOTS[m.id] ? { kind: "k", id: "draft2026-" + SLOTS[m.id], from: m.from, to: m.to, draft: SLOTS[m.id], pid: m.id } : m);
   const gone = d.mv.filter((m) => m.kind === "p" && !R[m.id] && (!H0.W.P[m.id] || H0.W.P[m.id].two));
   if (gone.length) { d.note = [d.note, gone.map((m) => (H0.W.P[m.id] ? H0.W.P[m.id].n : m.id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "))).join(", ") + (gone.length > 1 ? " are" : " is") + " on a two-way deal or not in the league now, so left out of the grade."].filter(Boolean).join(" "); }
   d.mv = d.mv.filter((m) => !(m.kind === "p" && !R[m.id] && (!H0.W.P[m.id] || H0.W.P[m.id].two)));
+}
+
+// Draft-night picks in a deal: each a pick that lands at its slot for certain, valued the way the hub values any pick
+// (no class adjustment or discount: it's being made tonight), named for the player taken there
+function draftNight(H, d) {
+  const dn = d.mv.filter((m) => m.draft);
+  if (!dn.length) return;
+  const sd0 = H.slotDist, pn0 = H.pickName, pr0 = H.pickRange, name = (id) => (H.W.P[id] && H.W.P[id].n) || id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+  for (const m of dn) if (!H.W.picks.some((p) => p.id === m.id))
+    H.W.picks.push({ id: m.id, y: 2027 + 1e-9, r: m.draft <= 30 ? 1 : 2, from: "D" + m.draft, owner: m.from, draftNight: true, n: name(m.pid) });
+  H.slotDist = (from, y, r) => (/^D\d+$/.test(from) ? [[+from.slice(1) - (r === 2 ? 30 : 0), 1]] : sd0(from, y, r));
+  H.pickName = (pk) => (pk && pk.draftNight ? `No. ${pk.from.slice(1)} (${pk.n})` : pn0(pk));
+  H.pickRange = (pk) => (pk && pk.draftNight ? null : pr0(pk));
 }
 
 // Every move after deal i (later summer deals, this season's deals and roster log), in order
@@ -96,7 +113,8 @@ function inputsAt(date, i) {
   // draft rights in this deal for a player who isn't in the league now: on the board as a rookie from his slot, like
   // every other 2026 second-rounder (a first-rounder would need his slot's rookie scale; none so far)
   if (i >= 0) for (const [id, r] of Object.entries(deals[i].rights || {})) {
-    const from = deals[i].mv.find((m) => m.kind === "p" && m.id === id).from;
+    const mv = deals[i].mv.find((m) => m.kind === "p" && m.id === id); if (!mv) continue;   // (a draft-night pick: graded as the pick)
+    const from = mv.from;
     const tmpl = data.players.find((p) => /^2026 draft, about No\. 45/.test(p.note || ""));
     data.players = data.players.filter((p) => p.id !== id);
     data.players.push(Object.assign(JSON.parse(JSON.stringify(tmpl)), { id, n: r.n, t: from, pos: r.pos || tmpl.pos, ps: undefined, note: `2026 draft, No. ${r.slot}. Draft rights.` }));
@@ -104,6 +122,21 @@ function inputsAt(date, i) {
     const tc = stats.contracts && stats.contracts[tmpl.id], tr = stats.rosters && stats.rosters[tmpl.id];
     if (tc) stats.contracts[id] = [from, tc[1].slice(), Object.assign({}, tc[2] || {})];
     if (tr) stats.rosters[id] = [from, r.n].concat(tr.slice(2, 3), [null], tr.slice(4));
+  }
+  // players traded on a standard contract who've since been waived or moved to a two-way: back on the board the day of
+  // the deal with the contract they had then (d.restore), rated by June's DARKO like everyone else that summer
+  if (i >= 0) for (const [id, r] of Object.entries(deals[i].restore || {})) {
+    const mv = deals[i].mv.find((m) => m.kind === "p" && m.id === id); if (!mv) continue;
+    const from = mv.from, jn = (opt("nba/data/darko.json") || {}).june || {};
+    const key = Object.keys(jn).find((k) => k.toLowerCase().replace(/[^a-z]/g, "") === r.n.toLowerCase().replace(/[^a-z]/g, ""));
+    const o = key ? jn[key][0] : -1.6, dd = key ? jn[key][1] : -0.4;
+    const sal = r.sal.concat([0, 0, 0, 0, 0]).slice(0, 5), opt0 = r.opt || {};
+    data.players = data.players.filter((p) => p.id !== id);
+    data.players.push({ id, n: r.n, t: from, age: r.age, yos: r.yos ?? 4, c: { sal, opt: opt0, signed: -1 }, o, d: dd, pot: o + dd, h: 0.9, pos: r.pos, gp: 0, note: "Restored for the grade: " + (r.why || "since waived") });
+    stats.contracts = stats.contracts || {}; stats.rosters = stats.rosters || {};
+    stats.contracts[id] = [from, sal.concat([0]), opt0];
+    stats.rosters[id] = [from, r.n, r.pos, null, 0, 0];
+    if (stats.inj) delete stats.inj[id];
   }
   for (const id of Object.keys(stats.rosters || {})) if (isOff(id)) delete stats.rosters[id];
   for (const id of Object.keys(stats.contracts || {})) if (isOff(id)) delete stats.contracts[id];
@@ -161,6 +194,7 @@ for (let i = 0; i < deals.length; i++) {
   // picks back with the team that had them then
   const owner = {}; for (const m of laterMoves(i)) if (m.kind === "k" && !(m.id in owner)) owner[m.id] = m.from;
   for (const [id, o] of Object.entries(owner)) { const pk = H.pickById(id); if (pk) pk.owner = o; }
+  draftNight(H, d);
   const deal = { id: d.id, teams: [...new Set(d.mv.flatMap((m) => [m.from, m.to]))], moves: d.mv.map(({ kind, id, from, to, amt, label }) => ({ kind, id, from, to, ...(kind === "c" ? { amt } : {}), ...(label ? { label } : {}) })) };
   if (process.env.PAY) for (const c of deal.teams) console.log("   pay", c, (H.payroll(c, 0) / 1e6).toFixed(1), (H.payroll(c, 1) / 1e6).toFixed(1), H.tools(c, 0).rep ? "repeater" : "");
   const g = gradeDeal(H, deal, { base: 2026, rotation: false });
