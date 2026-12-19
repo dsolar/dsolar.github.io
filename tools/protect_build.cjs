@@ -134,6 +134,24 @@ function ownValue(p, c, tier, trade) {
   return { v: M(pv + gap), gap: M(gap) };
 }
 
+// Rookies with little NBA evidence. A first-round pick's value already leans on his draft slot through his first season;
+// a second-rounder or undrafted rookie has nothing behind his rating but this season's minutes, and a +0.5 over 170 of
+// them isn't a +0.5 player. His rating is pulled toward what a rookie on his salary usually is (the same draft-slot line
+// The 31st Franchise uses, -0.8 for a top pick's salary down to -2.7 at the minimum), by how much he's played: 500
+// minutes count about as much as the prior.
+const ROOKIE_K = 500, rookPrior = s => s >= 12 ? -0.8 : s >= 8 ? -1.4 : s >= 5 ? -1.9 : s >= 3 ? -2.3 : -2.7;
+{
+  const adj = [];
+  for (const p of Object.values(H.W.P)) {
+    if ((p.yos ?? 9) !== 0 || !H.vmIn(p) || H.surplus(p, "prod").prior) continue;
+    const mins = p.line && p.line.gp ? p.line.gp * p.line.min : 0, r = H.warAt(p, 1).r;
+    const prior = rookPrior(M(raw(p, 1) || H.salary(p, 1) || 0)), a = (1 - mins / (mins + ROOKIE_K)) * (prior - r);
+    if (Math.abs(a) >= 0.05) adj.push([p.id, Math.round(a * 100) / 100]);
+  }
+  adj.forEach(([id, a]) => { H.adj[id] = a; });
+  if (adj.length) H.setAdj(adj[0][0], adj[0][1]);   // (clears the hub's caches once)
+}
+
 const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.teams[b].name)).map(c => {
   const t = H.teams[c], ctx = H.teamCtx(c), pay = H.payroll(c, FROM);
   const roster = Object.values(H.W.P).filter(p => p.t === c && eligible(p));
