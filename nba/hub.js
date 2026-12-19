@@ -40,7 +40,7 @@
     starPrem: 0.1,       // star scarcity (Dec. 2026, kept small): the league's top 15 by rating almost never become available,
                          // so trades pay a little extra: +10% for No. 1, tapering to nothing past No. 15 (prodT). The old
                          // per-point premium (0.3 a point past +3) put Wembanyama at $790M
-    tradeMix: "blend",   // with on-court value on: trade value averages it with the market view ("blend") or uses it alone ("court")
+    tradeMix: "court",   // with on-court value on: trade value uses it alone ("court", the default) or averages it with the market view ("blend")
     value: "war",        // how production is priced: "war" (wins over replacement at the league's price of a win, fit to
                          // history: nba/data/value_model.json) or "legacy" (impact^convex scaled to payroll, before Dec. 2026)
     mode: "prod",        // "prod": what he should produce; "market": what teams would pay him
@@ -1487,11 +1487,10 @@
     // Plus his Bird rights, valued for a typical trading partner (over the cap), the same piece the trade grades and the
     // finder add for the team getting him, so the list and the trade card agree. A rookie's draft-slot value already
     // counts his second deal, so his rights aren't added on top.
-    // With on-court value on (cfg.value "war"), trade value still averages it with the market (cfg.tradeMix "blend", the
-    // default): checked against six 2026 star trades, on-court value alone called Jaylen Brown even with Paul George (Philly
-    // paid about $49M of picks on top) and had Trae Young at -$36M (Washington gave up no picks for him) and Jaren Jackson
-    // Jr. at -$34M (Utah paid three firsts). Teams trade on scoring and reputation as well as wins, the same way they pay
-    // in free agency. "court" uses on-court value alone.
+    // With on-court value on (cfg.value "war"), trade value uses it alone (cfg.tradeMix "court", the default since Dec
+    // 2026). Averaging in the market view ("blend") lined up better with what teams paid in 2026 (Utah's three firsts for
+    // Jaren Jackson Jr., no picks back for Trae Young), but that's teams paying for scoring and reputation, and some of them
+    // will regret it: the hub prices a player on the wins he adds. An overpaid scorer reads as the cost he is.
     H.tradeParts = p => cache("tvp" + p.id + cfg.value + cfg.tradeMix + cfg.starPrem + cfg.disc + cfg.growth + cfg.salW + "/" + cfg.tradeSalW + cfg.vblend + cfg.posAdj + adjKey(), () => {
       const sp = H.surplus(p, warOn() ? "tprod" : "prod"), sm = warOn() ? (cfg.tradeMix === "court" ? sp : H.surplus(p, "tmarket")) : H.surplus(p, "market");
       const contract = (sum(sp.rows.map(r => r.pv)) + sum(sm.rows.map(r => r.pv))) / 2, rfa = ((sp.rights || 0) + (sm.rights || 0)) / 2;
