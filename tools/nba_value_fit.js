@@ -184,7 +184,11 @@
   for (const c of TL.filter((t) => t.s === NOW)) {
     const p1 = T[key(c.id, NOW - 1)], p2 = T[key(c.id, NOW - 2)], p3 = T[key(c.id, NOW - 3)];
     const mpS = (c.mp || 0) + (p1 ? p1.mp : 0), bpm = mpS ? ((c.bpm || 0) * (c.mp || 0) + (p1 ? (p1.bpm || 0) * p1.mp : 0)) / mpS : c.bpm;
-    const gr = p1 && p1.mp > c.mp ? p1.gr : c.gr, lb = c.lb ?? (p1 ? p1.lb : null);
+    // LEBRON the same way: this season and last by minutes. This season's alone runs compressed early on (in mid-December
+    // its spread was about half DARKO's), and the fit learned from full seasons, so on its own it marked stars down.
+    const lmp = (c.lb != null ? c.mp || 0 : 0) + (p1 && p1.lb != null ? p1.mp || 0 : 0);
+    const lb = lmp ? ((c.lb != null ? c.lb * (c.mp || 0) : 0) + (p1 && p1.lb != null ? p1.lb * p1.mp : 0)) / lmp : c.lb ?? (p1 ? p1.lb : null);
+    const gr = p1 && p1.mp > c.mp ? p1.gr : c.gr;
     // [last season's games share, the season before, two before, LEBRON, BPM (this season and last, by minutes), size, group]
     players[c.id] = [p1 ? +p1.av.toFixed(3) : null, p2 ? +p2.av.toFixed(3) : null, p3 ? +p3.av.toFixed(3) : null, lb != null ? +lb.toFixed(2) : null,
       bpm != null ? +bpm.toFixed(2) : null, +(c.big ?? 0.1).toFixed(2), gr];
