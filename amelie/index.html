@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Amélie: A Ballet World Tour | David Solar</title>
+<meta name="description" content="Charlotte's ballet game: dress Amélie, practice in her Paris studio, and dance Swan Lake on the stage of the Paris opera.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://davidsolar.dev/amelie/">
+<meta property="og:title" content="Amélie: A Ballet World Tour">
+<meta property="og:description" content="Dress Amélie, practice in her Paris studio, and dance on the stage of the Paris opera.">
+<meta property="og:image" content="https://davidsolar.dev/assets/og/amelie.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://davidsolar.dev/assets/og/amelie.jpg">
+<meta name="theme-color" content="#3b2530">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A9%B0%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/bar.css">
+<script src="../assets/analytics.js" defer></script>
+<link rel="stylesheet" href="../assets/navigation.css?v=20261218sm">
+<script src="../assets/projects.js?v=20261219lv" defer></script>
+<script src="../assets/navigation.js?v=20261214bv" defer></script>
+<link rel="manifest" href="/site.webmanifest">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" as="image" href="img/stage.webp">
+<style>
+:root{--cream:#fbf6ef;--paper:#fffdf9;--blush:#f3dcd8;--rose:#b8667a;--rose-d:#8f4458;--gold:#b48a4c;--gold-l:#e6cf9f;--ink:#3b2a2f;--muted:#7a6468;--plum:#3b2530;--line:#e7d6cf}
+*{box-sizing:border-box}
+html{background:var(--plum)}
+body{margin:0;min-width:320px;color:var(--ink);font-family:Jost,system-ui,-apple-system,sans-serif;background:var(--cream)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.game{max-width:1120px;margin:0 auto;padding:14px 14px 48px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0;color:var(--plum)}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.topline h2{font-size:clamp(1.5rem,4.5vw,2.2rem)}
+.back{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.9rem;color:var(--muted)}
+.back:hover{border-color:var(--gold);color:var(--ink)}
+.sound{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.9rem;color:var(--muted);white-space:nowrap}
+
+/* scenes */
+.scene{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#2a1b22 center/cover no-repeat;box-shadow:0 18px 40px -22px rgba(59,37,48,.55);container-type:inline-size;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.scene.stage{background-image:url(img/stage.webp)}
+.scene.studio{background-image:url(img/studio.webp)}
+.dancer{position:absolute;left:0;bottom:0;pointer-events:none;z-index:5}
+.dancer img{display:block;width:100%;height:auto;will-change:transform;filter:drop-shadow(0 .4cqw .5cqw rgba(60,30,20,.25))}
+.shadow{position:absolute;z-index:4;height:2.2cqw;border-radius:50%;background:rgba(70,35,20,.28);filter:blur(.5cqw);pointer-events:none}
+.layer{position:absolute;inset:0;pointer-events:none}
+
+/* home */
+.home .scene{aspect-ratio:16/9}
+.title-card{position:absolute;left:4%;top:7%;z-index:6;max-width:44%;background:rgba(255,251,245,.9);border:1px solid rgba(180,138,76,.5);border-radius:2cqw;padding:2.2cqw 2.6cqw;backdrop-filter:blur(3px)}
+.title-card h1{font-size:7.2cqw;line-height:.9;font-style:italic;font-weight:600;color:var(--rose-d)}
+.title-card p{margin:.8cqw 0 0;font-family:"Cormorant Garamond",serif;font-size:2.3cqw;color:var(--plum)}
+.title-card small{display:block;margin-top:1cqw;font-size:1.35cqw;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.menu button{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:left;box-shadow:0 6px 18px -14px rgba(59,37,48,.6);transition:transform .15s,border-color .15s}
+.menu button:hover{transform:translateY(-2px);border-color:var(--gold)}
+.menu b{display:block;font-family:"Cormorant Garamond",serif;font-size:1.45rem;color:var(--rose-d);line-height:1.05}
+.menu span{display:block;margin-top:4px;font-size:.86rem;color:var(--muted);line-height:1.3}
+.menu .main{background:var(--plum);border-color:var(--plum)}
+.menu .main b{color:var(--gold-l)}
+.menu .main span{color:#e9d9dc}
+.credit{margin:16px 2px 0;font-size:.9rem;color:var(--muted)}
+.credit em{font-family:"Cormorant Garamond",serif;font-size:1.1rem;color:var(--rose-d)}
+.stamps{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stamp{font-family:"Cormorant Garamond",serif;font-size:.95rem;border:1.5px dashed var(--line);border-radius:10px;padding:4px 10px;color:var(--muted)}
+.stamp.got{border:1.5px solid var(--rose);color:var(--rose-d);background:#fff4f4;transform:rotate(-2deg)}
+
+/* dressing room */
+.dress{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.mirror{background:radial-gradient(ellipse at 50% 35%,#fff 0,#f7ebe6 55%,#ecd8d1 100%);border:6px solid var(--gold-l);outline:1px solid var(--gold);border-radius:200px 200px 22px 22px;aspect-ratio:3/4;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;padding-top:6%}
+.mirror img{height:94%;width:auto;filter:drop-shadow(0 10px 12px rgba(60,30,20,.2))}
+.outfits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.outfit{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:8px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.outfit .thumb{height:150px;width:100%;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.outfit .thumb img{height:100%;width:auto}
+.outfit b{font-family:"Cormorant Garamond",serif;font-size:1.12rem;color:var(--plum);line-height:1.1;text-align:center}
+.outfit small{font-size:.75rem;color:var(--muted)}
+.outfit[aria-pressed="true"]{border-color:var(--rose);background:#fff4f2;box-shadow:0 0 0 3px #f4d5d7}
+.note{font-size:.88rem;color:var(--muted);margin:10px 2px 0}
+
+/* studio */
+.studio-name{position:absolute;left:3%;top:4%;z-index:12;background:rgba(255,251,245,.88);border:1px solid rgba(180,138,76,.55);border-radius:1.4cqw;padding:.6cqw 1.8cqw;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:3.4cqw;color:var(--rose-d);pointer-events:none}
+.frame{position:absolute;z-index:3;background:#fbf4e8;border:.45cqw solid #c9a464;box-shadow:inset 0 0 0 .2cqw #8a6a36,0 .4cqw .6cqw rgba(60,30,20,.25);overflow:hidden;display:flex;align-items:flex-start;justify-content:center}
+.frame img{width:150%;height:auto;margin-top:6%}
+.rug{position:absolute;z-index:2;pointer-events:none}
+.vase{position:absolute;z-index:3;pointer-events:none}
+.light{position:absolute;inset:0;z-index:8;pointer-events:none;transition:background .6s}
+.light.golden{background:rgba(255,190,130,.28);mix-blend-mode:multiply}
+.light.evening{background:rgba(70,78,150,.5);mix-blend-mode:multiply}
+.glow{position:absolute;inset:0;z-index:9;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .6s;background:radial-gradient(circle at 51% 19%,rgba(255,214,150,.75) 0,rgba(255,200,130,.25) 12%,transparent 30%),radial-gradient(ellipse at 50% 90%,rgba(255,200,140,.25) 0,transparent 40%)}
+.glow.on{opacity:1}
+.floor-hit{position:absolute;left:0;right:0;bottom:0;height:32%;z-index:6;cursor:pointer}
+.tip{font-size:.85rem;color:var(--muted);margin:8px 2px 0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px}
+.panel h3{font-size:1.3rem;margin:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 13px;font-size:.88rem}
+.opt[aria-pressed="true"]{border-color:var(--rose);background:#fff1f1;color:var(--rose-d)}
+.opt .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.namebox{display:flex;gap:8px}
+.namebox input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+
+/* moves */
+.moves{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.move{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s,border-color .12s}
+.move:hover{border-color:var(--gold)}
+.move:active{transform:scale(.96)}
+.move .mi{height:54px;display:flex;align-items:flex-end;justify-content:center}
+.move .mi img{max-height:54px;max-width:64px;width:auto}
+.move b{font-family:"Cormorant Garamond",serif;font-size:1.05rem;line-height:1.05;color:var(--plum)}
+.move small{font-size:.68rem;color:var(--muted);line-height:1.15;text-align:center}
+.move.hit{border-color:var(--rose);background:#fff1f1}
+.say{position:absolute;left:0;right:0;top:16%;text-align:center;z-index:12;pointer-events:none;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:700;font-size:5.4cqw;color:#fff8ec;text-shadow:0 .3cqw 1cqw rgba(60,20,30,.6);opacity:0}
+.say.show{animation:say 1.1s ease-out}
+@keyframes say{0%{opacity:0;transform:translateY(1.5cqw) scale(.9)}15%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-2cqw)}}
+.move-name{position:absolute;left:0;right:0;bottom:3%;text-align:center;z-index:11;pointer-events:none;font-family:"Cormorant Garamond",serif;font-size:3cqw;color:#fff8ec;text-shadow:0 .2cqw .8cqw rgba(40,10,20,.7);opacity:0;transition:opacity .3s}
+.move-name.on{opacity:1}
+
+/* performance lane */
+.lane{position:relative;height:64px;margin-top:12px;background:var(--plum);border-radius:16px;overflow:hidden}
+.lane .target{position:absolute;left:14%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:2px solid var(--gold-l);box-shadow:0 0 0 6px rgba(230,207,159,.15)}
+.lane .target.flash{box-shadow:0 0 0 10px rgba(230,207,159,.45)}
+.cue{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;background:var(--paper);border-radius:999px;padding:4px 12px 4px 4px;white-space:nowrap;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:1.05rem;color:var(--plum)}
+.cue img{height:40px;width:40px;object-fit:contain;background:#f6ece6;border-radius:50%}
+.cue.done{opacity:.35}
+.cue.good{background:#e9f4e6}
+.cue.miss{background:#f4e2e2}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:.95rem;color:var(--muted)}
+.hud b{color:var(--plum);font-family:"Cormorant Garamond",serif;font-size:1.3rem}
+.bigbtn{background:var(--plum);color:var(--gold-l);border:0;border-radius:14px;padding:12px 20px;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:1.3rem}
+.bigbtn.alt{background:#fff;color:var(--plum);border:1.5px solid var(--line)}
+.overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(40,20,28,.35)}
+.result{background:rgba(255,251,245,.96);border:1px solid var(--gold);border-radius:2cqw;padding:2.4cqw 3.2cqw;text-align:center;min-width:44%}
+.result h3{font-size:5cqw;font-style:italic;color:var(--rose-d)}
+.result p{margin:.6cqw 0;font-size:1.9cqw;color:var(--muted)}
+.bouquets{display:flex;justify-content:center;gap:1.2cqw;margin:1cqw 0}
+.bouquets svg{width:6cqw;height:6cqw}
+.bouquets svg.off{opacity:.18;filter:grayscale(1)}
+.result .row{display:flex;gap:1cqw;justify-content:center;margin-top:1.2cqw}
+.result .row button{font-size:1.9cqw;padding:.9cqw 1.8cqw;border-radius:1.2cqw}
+.rose{position:absolute;top:-6%;z-index:15;width:3.2cqw;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(95cqw) rotate(540deg)}}
+.modes{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+
+/* tour */
+.cities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.city{position:relative;border-radius:18px;overflow:hidden;min-height:170px;border:1px solid var(--line);background:#efe4dc;text-align:left;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
+.city.paris{background:url(img/stage.webp) center/cover}
+.city::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(40,20,30,.78))}
+.city>*{position:relative}
+.city b{font-family:"Cormorant Garamond",serif;font-size:1.7rem;line-height:1}
+.city span{font-size:.85rem;opacity:.9;margin-top:3px}
+.city em{position:absolute;top:12px;right:12px;font-style:normal;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.88);color:var(--plum);border-radius:999px;padding:3px 9px}
+.city.locked{cursor:default}
+.city.petersburg{background:linear-gradient(160deg,#9fb6d6,#4c6491)}
+.city.london{background:linear-gradient(160deg,#c4b2a6,#6c5b66)}
+.city.milan{background:linear-gradient(160deg,#e3c9a4,#9a6f52)}
+.city.newyork{background:linear-gradient(160deg,#b8c2d8,#4f5a78)}
+.city.madrid{background:linear-gradient(160deg,#e8b48f,#a8483e)}
+
+@media (max-width:760px){
+  .menu{grid-template-columns:1fr 1fr}
+  .dress{grid-template-columns:1fr}
+  .mirror{max-width:300px;margin:0 auto;width:72%}
+  .outfit .thumb{height:118px}
+  .moves{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .move small{display:none}
+  .move .mi{height:44px}.move .mi img{max-height:44px}
+  .move b{font-size:.92rem}
+  .grid2{grid-template-columns:1fr}
+  .cities{grid-template-columns:1fr 1fr}
+  .city{min-height:130px}
+  .lane{height:58px}
+  .cue{font-size:.92rem}.cue img{height:34px;width:34px}
+}
+</style>
+</head>
+<body>
+<nav class="ds-bar ds-navigation" data-ds-navigation aria-label="Main">
+  <a class="ds-brand" href="../" aria-label="David Solar, home"><img src="../assets/nav-mark.svg" alt="" width="38" height="38"><span>David Solar</span></a>
+  <a href="../kids/">← Kids</a>
+  <a href="../#projects">Explore all projects</a>
+</nav>
+
+<main class="game">
+
+  <!-- home -->
+  <section id="home" class="home" aria-labelledby="t-home">
+    <div class="scene stage" id="homeScene">
+      <div class="title-card">
+        <h1 id="t-home">Amélie</h1>
+        <p>A ballet world tour</p>
+        <small>Paris · St. Petersburg · London · Milan · New York · Madrid</small>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="main" data-go="perform"><b>Perform in Paris</b><span>Dance Swan Lake on the stage of the Paris opera</span></button>
+      <button data-go="studio"><b>Her dance studio</b><span>Decorate it and practice every move</span></button>
+      <button data-go="dress"><b>Dressing room</b><span>Tutus, rehearsal clothes and cozy outfits</span></button>
+      <button data-go="tour"><b>World tour</b><span>Collect a stamp from every city</span></button>
+    </div>
+    <div class="stamps" id="stamps"></div>
+    <p class="credit"><em>Designed by Charlotte Solar, age 8.</em> Built with her dad. Music by Tchaikovsky and Satie, played right in your browser.</p>
+  </section>
+
+  <!-- dressing room -->
+  <section id="dress" class="hidden" aria-labelledby="t-dress">
+    <div class="topline"><button class="back" data-go="home">← Back</button><h2 id="t-dress">Dressing room</h2><button class="sound" data-sound>Music on</button></div>
+    <div class="dress">
+      <div class="mirror"><img id="mirrorImg" alt="Amélie in her chosen outfit"></div>
+      <div>
+        <div class="outfits" id="outfits"></div>
+        <p class="note">Her outfit follows her into the studio. On stage she dances in her white tutu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- studio -->
+  <section id="studio" class="hidden" aria-labelledby="t-studio">
+    <div class="topline"><button class="back" data-go="home">← Back</button><h2 id="t-studio">Her dance studio</h2><button class="sound" data-sound>Music on</button></div>
+    <div class="scene studio" id="studioScene">
+      <div class="studio-name" id="studioName">Studio Amélie</div>
+      <div id="studioDecor"></div>
+      <div class="light" id="light"></div>
+      <div class="glow" id="glow"></div>
+      <div class="floor-hit" id="floorHit" aria-hidden="true"></div>
+      <div class="say" id="studioSay"></div>
+      <div class="move-name" id="studioMoveName"></div>
+    </div>
+    <p class="tip">Tap the floor to move Amélie. Tap a move to practice it.</p>
+    <div class="panel">
+      <h3>Practice</h3>
+      <div class="moves" id="studioMoves"></div>
+    </div>
+    <div class="panel">
+      <h3>Decorate</h3>
+      <div class="grid2">
+        <div><p class="tip" style="margin:0 0 6px">Studio name</p><div class="namebox"><input id="nameInput" maxlength="24" aria-label="Studio name"><button class="opt" id="nameSave">Save</button></div></div>
+        <div><p class="tip" style="margin:0 0 6px">Light</p><div class="opts" id="optLight"></div></div>
+        <div><p class="tip" style="margin:0 0 6px">Rug</p><div class="opts" id="optRug"></div></div>
+        <div><p class="tip" style="margin:0 0 6px">Flowers on the piano</p><div class="opts" id="optFlowers"></div></div>
+        <div><p class="tip" style="margin:0 0 6px">Left painting</p><div class="opts" id="optFrame0"></div></div>
+        <div><p class="tip" style="margin:0 0 6px">Right painting</p><div class="opts" id="optFrame1"></div></div>
+        <div><p class="tip" style="margin:0 0 6px">What she's wearing</p><div class="opts" id="optOutfit"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- tour -->
+  <section id="tour" class="hidden" aria-labelledby="t-tour">
+    <div class="topline"><button class="back" data-go="home">← Back</button><h2 id="t-tour">World tour</h2><span></span></div>
+    <div class="cities" id="cities"></div>
+  </section>
+
+  <!-- stage -->
+  <section id="perform" class="hidden" aria-labelledby="t-perform">
+    <div class="topline"><button class="back" data-go="home">← Back</button><h2 id="t-perform">Paris Opera</h2><button class="sound" data-sound>Music on</button></div>
+    <div class="scene stage" id="stageScene">
+      <div class="say" id="stageSay"></div>
+      <div class="move-name" id="stageMoveName"></div>
+    </div>
+    <div class="modes">
+      <button class="bigbtn" id="startShow">Perform Swan Lake</button>
+      <button class="bigbtn alt" id="freeDance">Free dance</button>
+    </div>
+    <div id="laneWrap" class="hidden">
+      <div class="lane" id="lane"><div class="target" id="target"></div></div>
+      <div class="hud"><span>Tap the move when it reaches the circle</span><span>Score <b id="score">0</b></span></div>
+    </div>
+    <div class="panel">
+      <div class="moves" id="stageMoves"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+var KEY="amelie:v1";
+var S={outfit:"classic",studio:{name:"Studio Amélie",light:"morning",rug:"blush",flowers:"peonies",frames:["swan","arabesque"]},stamps:{},best:0,muted:false};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&typeof saved==="object"){for(var k in saved)S[k]=saved[k];}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* sprite sheet data: size, centroid and where the feet sit in the source sheet */
+var SPR={"poses-plie":{w:388,h:535,cx:194.3,bottom:902},"poses-saute":{w:311,h:740,cx:159,bottom:854},"poses-passe":{w:308,h:645,cx:155.3,bottom:927},"poses-arabesque":{w:549,h:603,cx:258.9,bottom:926},"poses-jete":{w:472,h:370,cx:312,bottom:621},
+"wardrobe-classic":{w:388,h:942,cx:167.9,bottom:1007},"wardrobe-swan":{w:372,h:972,cx:188.3,bottom:1009},"wardrobe-spanish":{w:417,h:945,cx:211.2,bottom:1009},"wardrobe-lilac":{w:467,h:946,cx:226.3,bottom:1009},"wardrobe-rehearsal":{w:294,h:948,cx:170.6,bottom:1014},"wardrobe-cozy":{w:255,h:953,cx:129.8,bottom:1016}};
+Object.keys(SPR).forEach(function(k){var im=new Image();im.src="img/"+k+".webp";SPR[k].src=im.src;});
+
+var OUTFITS=[
+ {id:"classic",name:"White tutu",sub:"Giselle"},
+ {id:"swan",name:"Black swan",sub:"Swan Lake"},
+ {id:"spanish",name:"Spanish red",sub:"Don Quixote"},
+ {id:"lilac",name:"Lilac fairy",sub:"Romantic tutu"},
+ {id:"rehearsal",name:"Rehearsal",sub:"Leg warmers"},
+ {id:"cozy",name:"Cozy",sub:"I ♥ Dance"}];
+
+/* moves: each returns the frame to draw at progress p (0..1) */
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+var MOVES={
+ plie:{name:"Plié",tip:"Soft knee bend",icon:"poses-plie",dur:1100,f:function(p){return{k:"poses-plie",dy:-.008*Math.sin(Math.PI*p)};}},
+ releve:{name:"Relevé",tip:"Rise up high",icon:"idle",dur:1000,f:function(p){return{k:"idle",dy:.03*Math.sin(Math.PI*p)};}},
+ saute:{name:"Sauté",tip:"Jump, toes pointed",icon:"poses-saute",dur:950,f:function(p){if(p<.15||p>.82)return{k:"poses-plie"};return{k:"poses-saute",dy:.09*Math.sin(Math.PI*(p-.15)/.67)};}},
+ pirouette:{name:"Pirouette",tip:"Spin on one foot",icon:"poses-passe",dur:1300,f:function(p){if(p<.12)return{k:"poses-plie"};if(p>.88)return{k:"idle"};return{k:"poses-passe",ry:ease((p-.12)/.76)*720};}},
+ arabesque:{name:"Arabesque",tip:"Balance, leg high",icon:"poses-arabesque",dur:1700,f:function(p){return{k:"poses-arabesque",dy:.012*Math.sin(Math.PI*p)};}},
+ jete:{name:"Grand jeté",tip:"Big leap, legs split",icon:"poses-jete",dur:1300,travel:.24,f:function(p){if(p<.14)return{k:"poses-plie",dx:0};if(p>.8)return{k:"poses-plie",dx:1};var q=(p-.14)/.66;return{k:"poses-jete",dx:ease(q),dy:.05*Math.sin(Math.PI*q),mirrorTravel:true};}},
+ fouette:{name:"Fouetté",tip:"Whipping turns",icon:"poses-passe",dur:2100,f:function(p){if(p<.08)return{k:"poses-plie"};if(p>.92)return{k:"idle"};return{k:"poses-passe",ry:((p-.08)/.84)*1440};}},
+ bourree:{name:"Bourrée",tip:"Tiny steps on pointe",icon:"idle",dur:1900,travel:.18,f:function(p){return{k:"idle",dx:p,dy:.012+.004*Math.abs(Math.sin(p*70))};}},
+ chaine:{name:"Chaîné turns",tip:"Turning across",icon:"idle",dur:1700,travel:.22,f:function(p){return{k:"idle",dx:ease(p),ry:p*1080,dy:.01};}},
+ bow:{name:"Révérence",tip:"A graceful bow",icon:"poses-plie",dur:1700,f:function(p){return{k:"poses-plie",dy:-.012*Math.sin(Math.PI*p),rot:-3*Math.sin(Math.PI*p)};}}
+};
+var MOVE_ORDER=["plie","releve","saute","pirouette","arabesque","jete","fouette","bourree","chaine","bow"];
+var SAY={plie:"Plié",releve:"Relevé",saute:"Sauté!",pirouette:"Pirouette!",arabesque:"Arabesque",jete:"Grand jeté!",fouette:"Fouettés!",bourree:"Bourrée",chaine:"Chaînés!",bow:"Merci!"};
+
+/* a dancer living in a scene */
+function Dancer(scene,opts){
+ this.scene=scene;this.x=opts.x;this.ground=opts.ground;this.fig=opts.fig;this.idleKey=opts.idle;
+ this.wrap=document.createElement("div");this.wrap.className="dancer";
+ this.img=document.createElement("img");this.img.alt="Amélie";this.img.draggable=false;
+ this.wrap.appendChild(this.img);
+ this.sh=document.createElement("div");this.sh.className="shadow";
+ scene.appendChild(this.sh);scene.appendChild(this.wrap);
+ this.anim=null;this.face=1;this.cur=null;this.draw({k:"idle"});
+}
+Dancer.prototype.idle=function(){return typeof this.idleKey==="function"?this.idleKey():this.idleKey;};
+Dancer.prototype.draw=function(fr){
+ var key=fr.k==="idle"?this.idle():fr.k, s=SPR[key]; if(!s)return;
+ var W=this.scene.clientWidth,H=this.scene.clientHeight; if(!W||!H)return;
+ var ref=key.indexOf("poses")===0?645:942, base=key.indexOf("poses")===0?927:s.bottom;
+ var sc=H*this.fig/ref;
+ if(this.cur!==key){this.img.src=s.src;this.cur=key;}
+ var x=this.x+(fr.dx||0)*(this.anim&&this.anim.travel||0)*(this.anim?this.anim.dir:1);
+ var lift=(base-s.bottom)*sc+(fr.dy||0)*H;
+ this.wrap.style.width=(s.w*sc)+"px";
+ this.wrap.style.left=(x*W-s.cx*sc)+"px";
+ this.wrap.style.bottom=((1-this.ground)*H+lift)+"px";
+ var mir=(fr.mirrorTravel&&this.anim&&this.anim.dir<0)||(this.face<0&&!fr.mirrorTravel)?-1:1;
+ this.img.style.transformOrigin=(s.cx*sc)+"px 100%";
+ this.img.style.transform="perspective(900px) scaleX("+mir+") rotateY("+(fr.ry||0)+"deg) rotate("+(fr.rot||0)+"deg)";
+ var shw=Math.max(.04,.09-(fr.dy||0)*.4-(lift/H)*.25)*W;
+ this.sh.style.width=shw+"px";this.sh.style.left=(x*W-shw/2)+"px";this.sh.style.bottom=((1-this.ground)*H-.012*H)+"px";
+ this.sh.style.opacity=Math.max(.25,1-(lift/H)*2.2);
+};
+Dancer.prototype.play=function(id,done){
+ var m=MOVES[id]; if(!m)return;
+ if(this.anim&&this.anim.travel){this.x=this.x+this.anim.travel*this.anim.dir*this.anim.lastDx;}
+ var dir=this.x>.55?-1:1;
+ this.anim={id:id,t0:performance.now(),dur:m.dur,travel:m.travel||0,dir:dir,lastDx:0,done:done};
+ if(m.travel)this.face=dir;
+};
+Dancer.prototype.tick=function(now){
+ if(!this.anim){this.draw({k:"idle"});return;}
+ var a=this.anim,p=Math.min(1,(now-a.t0)/a.dur),fr=MOVES[a.id].f(p);
+ if(fr.dx!==undefined)a.lastDx=fr.dx;
+ this.draw(fr);
+ if(p>=1){ if(a.travel){this.x=Math.max(.18,Math.min(.82,this.x+a.travel*a.dir*a.lastDx));}
+  var d=a.done;this.anim=null;this.draw({k:"idle"});if(d)d();}
+};
+Dancer.prototype.moveTo=function(x){if(this.anim)return;this.face=x<this.x?-1:1;var from=this.x,to=Math.max(.16,Math.min(.84,x)),self=this;
+ this.anim={id:"bourree",t0:performance.now(),dur:Math.max(500,Math.abs(to-from)*3200),travel:Math.abs(to-from)/1,dir:to>from?1:-1,lastDx:0};
+};
+
+/* audio: soft piano voices playing public-domain ballet music */
+var ac=null,master=null,songTimer=null,songNodes=[];
+function audio(){
+ if(!ac){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ac=new AC();master=ac.createGain();master.gain.value=S.muted?0:.55;
+  var lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3800;var comp=ac.createDynamicsCompressor();master.connect(lp);lp.connect(comp);comp.connect(ac.destination);}
+ if(ac.state==="suspended")ac.resume();return ac;
+}
+function tone(m,t,dur,vel){
+ var f=440*Math.pow(2,(m-69)/12),len=Math.max(.7,dur*1.5);
+ var g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+.012);g.gain.exponentialRampToValueAtTime(vel*.4,t+.3);g.gain.exponentialRampToValueAtTime(.0006,t+len);
+ var o1=ac.createOscillator();o1.type="triangle";o1.frequency.value=f;
+ var o2=ac.createOscillator();o2.type="sine";o2.frequency.value=f*2;var g2=ac.createGain();g2.gain.value=.22;
+ o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);
+ o1.start(t);o2.start(t);o1.stop(t+len+.05);o2.stop(t+len+.05);songNodes.push(o1,o2);
+}
+function arp(ev,startBeat,bars,chords,beatsPerBar){
+ chords.forEach(function(c,i){var b=startBeat+i*beatsPerBar;ev.push([b,c[0]-12,beatsPerBar,.11]);
+  if(beatsPerBar===4){[1,2,3,2,1,2,3,2].forEach(function(n,j){ev.push([b+j*.5,c[n],.5,.055]);});}
+  else{ev.push([b+1,c[1],1,.06],[b+1,c[2],1,.05],[b+1,c[3],1,.05],[b+2,c[1],1,.045],[b+2,c[2],1,.04],[b+2,c[3],1,.04]);}
+ });
+}
+var Bm=[47,59,62,66],G=[43,55,59,62],Em=[40,52,55,59],Fs=[42,54,58,61];
+function swanLake(){
+ var ev=[],A=[[0,78,4],[4,71,1],[5,73,1],[6,74,1],[7,76,1],[8,78,1.5],[9.5,74,.5],[10,78,1.5],[11.5,74,.5],[12,78,1.5],[13.5,71,.5],[14,74,.5],[14.5,71,.5],[15,67,.5],[15.5,71,.5],[16,71,4]];
+ var B=[[0,76,2],[2,74,1],[3,73,1],[4,74,2],[6,73,1],[7,71,1],[8,73,2],[10,71,1],[11,70,1],[12,71,4]];
+ [0,20].forEach(function(o){A.forEach(function(n){ev.push([o+n[0],n[1],n[2],.26]);});arp(ev,o,5,[Bm,Bm,Bm,G,Bm],4);});
+ B.forEach(function(n){ev.push([40+n[0],n[1],n[2],.26]);});arp(ev,40,4,[Em,Bm,Fs,Bm],4);
+ ev.push([56,71,4,.24],[56,66,4,.12],[56,62,4,.12],[56,47,4,.14]);
+ return{bpm:76,len:60,ev:ev};
+}
+function gymnopedie(){
+ var ev=[],GM=[43,59,62,66],DM=[50,57,61,66];
+ for(var b=0;b<12;b++)arp(ev,b*3,1,[b%2?DM:GM],3);
+ [[13,78,1],[14,81,1],[15,79,1],[16,78,1],[17,73,1],[18,71,1],[19,73,1],[20,74,1],[21,69,3],[24,66,6]].forEach(function(n){ev.push([n[0],n[1],n[2],.2]);});
+ ev.forEach(function(e){e[0]+=0;});
+ return{bpm:64,len:36,ev:ev,loop:true};
+}
+var song=null;
+function playSong(def,onEnd){
+ stopSong(); if(S.muted)return null; var c=audio(); if(!c)return null;
+ var spb=60/def.bpm,t0=c.currentTime+.15,next=0,ev=def.ev.slice().sort(function(a,b){return a[0]-b[0];}),loopN=0;
+ song={def:def,t0:t0,spb:spb};
+ function pump(){var now=c.currentTime,horizon=now+.6;
+  while(true){ if(next>=ev.length){ if(def.loop){next=0;loopN++;continue;} break; }
+   var e=ev[next],t=t0+(e[0]+loopN*def.len)*spb; if(t>horizon)break; if(t>=now-.05)tone(e[1],t,e[2]*spb,e[3]); next++; }
+  if(!def.loop&&next>=ev.length&&now>t0+def.len*spb+.5){stopSong();if(onEnd)onEnd();}
+ }
+ pump();songTimer=setInterval(pump,120);return song;
+}
+function stopSong(){ if(songTimer){clearInterval(songTimer);songTimer=null;} if(ac){var t=ac.currentTime;songNodes.forEach(function(o){try{o.stop(t+.05);}catch(e){}});} songNodes=[];song=null;}
+function soundLabels(){document.querySelectorAll("[data-sound]").forEach(function(b){b.textContent=S.muted?"Music off":"Music on";});}
+document.querySelectorAll("[data-sound]").forEach(function(b){b.addEventListener("click",function(){S.muted=!S.muted;save();soundLabels();
+ if(ac)master.gain.value=S.muted?0:.55; if(S.muted)stopSong(); else if(screen==="studio"||screen==="dress")playSong(gymnopedie());});});
+
+/* screens */
+var screen="home",dancers=[];
+function show(id){
+ if(show.leaving)show.leaving();show.leaving=null;
+ ["home","dress","studio","tour","perform"].forEach(function(s){document.getElementById(s).classList.toggle("hidden",s!==id);});
+ screen=id;window.scrollTo({top:0,behavior:"smooth"});
+ if(id==="studio"||id==="dress"){ if(!S.muted&&!(song&&song.def.loop))playSong(gymnopedie()); } else if(!(id==="perform"&&showState))stopSong();
+ if(id==="home")renderHome(); if(id==="dress")renderDress(); if(id==="studio")renderStudio(); if(id==="tour")renderTour(); if(id==="perform")renderStage();
+ requestAnimationFrame(function(){dancers.forEach(function(d){d.draw({k:"idle"});});});
+}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(!b)return;audio();show(b.getAttribute("data-go"));});
+
+/* home */
+var homeD=new Dancer(document.getElementById("homeScene"),{x:.66,ground:.865,fig:.5,idle:function(){return "wardrobe-"+S.outfit;}});
+dancers.push(homeD);
+function renderHome(){homeD.cur=null;var st=document.getElementById("stamps");st.innerHTML="";
+ [["paris","Paris"],["petersburg","St. Petersburg"],["london","London"],["milan","Milan"],["newyork","New York"],["madrid","Madrid"]].forEach(function(c){var s=document.createElement("span");s.className="stamp"+(S.stamps[c[0]]?" got":"");s.textContent=(S.stamps[c[0]]?"✓ ":"")+c[1];st.appendChild(s);});}
+
+/* dressing room */
+function renderDress(){var box=document.getElementById("outfits");box.innerHTML="";
+ OUTFITS.forEach(function(o){var b=document.createElement("button");b.className="outfit";b.setAttribute("aria-pressed",S.outfit===o.id);
+  b.innerHTML='<span class="thumb"><img alt="" src="img/wardrobe-'+o.id+'.webp"></span><b>'+o.name+'</b><small>'+o.sub+'</small>';
+  b.addEventListener("click",function(){S.outfit=o.id;save();renderDress();});box.appendChild(b);});
+ document.getElementById("mirrorImg").src="img/wardrobe-"+S.outfit+".webp";}
+
+/* studio */
+var studioScene=document.getElementById("studioScene");
+var studioD=new Dancer(studioScene,{x:.36,ground:.885,fig:.47,idle:function(){return "wardrobe-"+S.outfit;}});
+dancers.push(studioD);
+var RUGS={none:null,blush:["#e9bfbb","#f7e3dc"],lavender:["#cdbbe0","#efe6f6"],sage:["#b8c9ad","#e8efe1"],gold:["#e2c88f","#f6ecd2"]};
+var FLOWERS={none:null,peonies:["#f1a9b8","#e57f98"],roses:["#c9364b","#e0566a"],lilies:["#fffaf2","#f3e6c8"],lavender:["#a98bd0","#c7b0e6"]};
+var FRAMES={none:null,swan:"wardrobe-swan",spanish:"wardrobe-spanish",lilac:"wardrobe-lilac",arabesque:"poses-arabesque",jete:"poses-jete",cozy:"wardrobe-cozy"};
+var FRAME_NAMES={none:"Empty",swan:"Black swan",spanish:"Spanish",lilac:"Lilac fairy",arabesque:"Arabesque",jete:"Grand jeté",cozy:"Cozy"};
+function rugSVG(c){return '<svg viewBox="0 0 200 60" width="100%" height="100%" preserveAspectRatio="none"><ellipse cx="100" cy="30" rx="98" ry="28" fill="'+c[0]+'" opacity=".8"/><ellipse cx="100" cy="30" rx="88" ry="23" fill="none" stroke="'+c[1]+'" stroke-width="2.4"/><ellipse cx="100" cy="30" rx="80" ry="19" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2 3"/><ellipse cx="100" cy="30" rx="34" ry="9" fill="'+c[1]+'" opacity=".8"/><ellipse cx="100" cy="30" rx="22" ry="5.5" fill="'+c[0]+'"/></svg>';}
+function vaseSVG(c){var p='';[[30,22,11],[18,30,9],[42,30,9],[24,14,8],[38,16,8],[30,34,8]].forEach(function(q,i){p+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+q[2]+'" fill="'+(i%2?c[1]:c[0])+'"/><circle cx="'+(q[0]-2)+'" cy="'+(q[1]-2)+'" r="'+(q[2]*.45)+'" fill="#fff" opacity=".25"/>';});
+ return '<svg viewBox="0 0 60 90" width="100%" height="100%"><path d="M14 36 Q8 30 6 40 M46 36 Q54 30 55 42" stroke="#6f8f63" stroke-width="3" fill="none"/>'+p+'<path d="M20 50 Q18 70 22 88 L38 88 Q42 70 40 50 Z" fill="#f4efe6" stroke="#c9a464" stroke-width="2"/><path d="M22 58 H38" stroke="#c9a464" stroke-width="1.5"/></svg>';}
+function renderDecor(){
+ var st=S.studio,el=document.getElementById("studioDecor"),h="";
+ if(RUGS[st.rug])h+='<div class="rug" style="left:24%;width:52%;bottom:3%;height:16%">'+rugSVG(RUGS[st.rug])+'</div>';
+ [[.561,.305],[.623,.305]].forEach(function(pos,i){var f=FRAMES[st.frames[i]];if(!f)return;
+  h+='<div class="frame" style="left:'+(pos[0]*100)+'%;top:'+(pos[1]*100)+'%;width:4.9%;height:13.5%"><img alt="" src="img/'+f+'.webp"'+(f.indexOf("poses")===0?' style="width:120%;margin-top:4%"':'')+'></div>';});
+ if(FLOWERS[st.flowers])h+='<div class="vase" style="left:64.6%;width:3.2%;bottom:48.6%;height:9%">'+vaseSVG(FLOWERS[st.flowers])+'</div>';
+ el.innerHTML=h;
+ document.getElementById("studioName").textContent=st.name||"Studio Amélie";
+ var L=document.getElementById("light");L.className="light"+(st.light==="golden"?" golden":st.light==="evening"?" evening":"");
+ document.getElementById("glow").classList.toggle("on",st.light==="evening");
+}
+function opts(id,list,cur,set,swatch){var box=document.getElementById(id);box.innerHTML="";
+ list.forEach(function(o){var b=document.createElement("button");b.className="opt";b.setAttribute("aria-pressed",cur()===o[0]);
+  b.innerHTML=(swatch&&swatch(o[0])?'<span class="dot" style="background:'+swatch(o[0])+'"></span>':'')+o[1];
+  b.addEventListener("click",function(){set(o[0]);save();renderStudio();});box.appendChild(b);});}
+function renderStudio(){
+ renderDecor();studioD.cur=null;
+ document.getElementById("nameInput").value=S.studio.name;
+ opts("optLight",[["morning","Morning"],["golden","Golden hour"],["evening","Evening"]],function(){return S.studio.light;},function(v){S.studio.light=v;});
+ opts("optRug",[["none","None"],["blush","Blush"],["lavender","Lavender"],["sage","Sage"],["gold","Gold"]],function(){return S.studio.rug;},function(v){S.studio.rug=v;},function(v){return RUGS[v]&&RUGS[v][0];});
+ opts("optFlowers",[["none","None"],["peonies","Peonies"],["roses","Roses"],["lilies","Lilies"],["lavender","Lavender"]],function(){return S.studio.flowers;},function(v){S.studio.flowers=v;},function(v){return FLOWERS[v]&&FLOWERS[v][0];});
+ [0,1].forEach(function(i){opts("optFrame"+i,Object.keys(FRAMES).map(function(k){return[k,FRAME_NAMES[k]];}),function(){return S.studio.frames[i];},function(v){S.studio.frames[i]=v;});});
+ opts("optOutfit",OUTFITS.map(function(o){return[o.id,o.name];}),function(){return S.outfit;},function(v){S.outfit=v;});
+}
+document.getElementById("nameSave").addEventListener("click",function(){var v=document.getElementById("nameInput").value.trim().slice(0,24);S.studio.name=v||"Studio Amélie";save();renderDecor();});
+document.getElementById("nameInput").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("nameSave").click();});
+document.getElementById("floorHit").addEventListener("click",function(e){var r=studioScene.getBoundingClientRect();studioD.moveTo((e.clientX-r.left)/r.width);});
+
+function say(el,txt){el.textContent=txt;el.classList.remove("show");void el.offsetWidth;el.classList.add("show");}
+function nameFlash(el,txt){el.textContent=txt;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("on");},1400);}
+function moveButtons(boxId,list,onTap){var box=document.getElementById(boxId);box.innerHTML="";
+ list.forEach(function(id){var m=MOVES[id],b=document.createElement("button");b.className="move";b.setAttribute("data-move",id);
+  var ic=m.icon==="idle"?"wardrobe-classic":m.icon;
+  b.innerHTML='<span class="mi"><img alt="" src="img/'+ic+'.webp"></span><b>'+m.name+'</b><small>'+m.tip+'</small>';
+  b.addEventListener("click",function(){audio();onTap(id,b);});box.appendChild(b);});}
+moveButtons("studioMoves",MOVE_ORDER,function(id){studioD.play(id);nameFlash(document.getElementById("studioMoveName"),MOVES[id].name+": "+MOVES[id].tip.toLowerCase());});
+
+/* tour */
+function renderTour(){var box=document.getElementById("cities");box.innerHTML="";
+ [["paris","Paris","The Paris Opera · Swan Lake",true],["petersburg","St. Petersburg","The Mariinsky · The Nutcracker",false],["london","London","Covent Garden · Sleeping Beauty",false],["milan","Milan","La Scala · Coppélia",false],["newyork","New York","Lincoln Center · Giselle",false],["madrid","Madrid","Teatro Real · Don Quixote",false]].forEach(function(c){
+  var b=document.createElement(c[3]?"button":"div");b.className="city "+c[0]+(c[3]?"":" locked");
+  b.innerHTML='<em>'+(S.stamps[c[0]]?"Stamped ✓":c[3]?"Open":"Coming soon")+'</em><b>'+c[1]+'</b><span>'+c[2]+'</span>';
+  if(c[3])b.addEventListener("click",function(){show("perform");});box.appendChild(b);});}
+
+/* stage */
+var stageScene=document.getElementById("stageScene");
+var stageD=new Dancer(stageScene,{x:.5,ground:.865,fig:.5,idle:"wardrobe-classic"});
+dancers.push(stageD);
+var stageSay=document.getElementById("stageSay"),stageName=document.getElementById("stageMoveName");
+var SHOW_MOVES=["plie","saute","pirouette","arabesque","jete"];
+var CUE_SEQ=["plie","saute","plie","pirouette","arabesque","plie","saute","pirouette","arabesque","jete","saute","pirouette","arabesque","jete"];
+var showState=null;
+function renderStage(){stageD.cur=null;setMode(showState?"show":"free");}
+function setMode(mode){
+ document.getElementById("laneWrap").classList.toggle("hidden",mode!=="show");
+ moveButtons("stageMoves",mode==="show"?SHOW_MOVES:MOVE_ORDER,mode==="show"?showTap:function(id){stageD.play(id);nameFlash(stageName,MOVES[id].name);});
+}
+document.getElementById("freeDance").addEventListener("click",function(){endShow(false);setMode("free");say(stageSay,"Free dance");});
+document.getElementById("startShow").addEventListener("click",function(){audio();startShow();});
+function startShow(){
+ endShow(false);setMode("show");
+ var lane=document.getElementById("lane");lane.querySelectorAll(".cue").forEach(function(c){c.remove();});
+ var def=swanLake(),spb=60/def.bpm;
+ var useAudio=!S.muted&&audio();
+ var startT=useAudio?ac.currentTime+.15:performance.now()/1000+.15;
+ if(useAudio)playSong(def,function(){});
+ var cues=CUE_SEQ.map(function(id,i){var beat=4+i*4,el=document.createElement("div");el.className="cue";
+  var ic=MOVES[id].icon==="idle"?"wardrobe-classic":MOVES[id].icon;
+  el.innerHTML='<img alt="" src="img/'+ic+'.webp">'+MOVES[id].name;lane.appendChild(el);
+  return{id:id,t:startT+beat*spb,el:el,judged:false};});
+ showState={cues:cues,startT:startT,useAudio:useAudio,score:0,perfect:0,good:0,end:startT+def.len*spb,bowed:false,spb:spb};
+ document.getElementById("score").textContent="0";
+ stageD.x=.5;say(stageSay,"Swan Lake");
+}
+function clock(){return showState&&showState.useAudio&&ac?ac.currentTime:performance.now()/1000;}
+function showTap(id,btn){
+ if(!showState)return;
+ var now=clock(),best=null,bd=9;
+ showState.cues.forEach(function(c){if(c.judged)return;var d=Math.abs(c.t-now);if(d<bd){bd=d;best=c;}});
+ stageD.play(id);
+ if(!best||bd>.5){say(stageSay,"Wait for it");return;}
+ if(best.id!==id){say(stageSay,"Try "+MOVES[best.id].name);return;}
+ best.judged=true;
+ var pts=bd<=.2?100:60;showState.score+=pts;if(pts===100){showState.perfect++;best.el.classList.add("good");say(stageSay,"Parfait!");}else{showState.good++;best.el.classList.add("good");say(stageSay,"Bien!");}
+ best.el.classList.add("done");btn.classList.add("hit");setTimeout(function(){btn.classList.remove("hit");},250);
+ var tg=document.getElementById("target");tg.classList.add("flash");setTimeout(function(){tg.classList.remove("flash");},180);
+ document.getElementById("score").textContent=showState.score;
+}
+function laneTick(){
+ if(!showState)return;var now=clock(),lane=document.getElementById("lane"),W=lane.clientWidth,tx=W*.14,pxs=W*.86/3.2;
+ showState.cues.forEach(function(c){var x=tx+(c.t-now)*pxs;c.el.style.left=x+"px";c.el.style.display=(x>W+120||x<-140)?"none":"";
+  if(!c.judged&&now-c.t>.5){c.judged=true;c.el.classList.add("miss","done");say(stageSay,"Oups");}});
+ if(!showState.bowed&&now>showState.end-4*showState.spb){showState.bowed=true;setTimeout(function(){stageD.play("bow");},300);}
+ if(now>showState.end+.4)finishShow();
+}
+function finishShow(){
+ var st=showState;if(!st)return;showState=null;stopSong();
+ var max=st.cues.length*100,pct=st.score/max,n=pct>=.8?3:pct>=.5?2:1;
+ S.stamps.paris=true;S.best=Math.max(S.best||0,st.score);save();
+ roses();
+ var ov=document.createElement("div");ov.className="overlay";
+ var bq="";for(var i=0;i<3;i++)bq+=bouquet(i<n);
+ ov.innerHTML='<div class="result"><h3>Brava, Amélie!</h3><div class="bouquets">'+bq+'</div><p>Score '+st.score+' · '+st.perfect+' parfait, '+st.good+' bien</p><p>Paris stamp in her passport. Best score '+S.best+'</p><div class="row"><button class="bigbtn" data-again>Dance again</button><button class="bigbtn alt" data-go="tour">World tour</button></div></div>';
+ stageScene.appendChild(ov);
+ ov.querySelector("[data-again]").addEventListener("click",function(){ov.remove();startShow();});
+ ov.querySelector("[data-go]").addEventListener("click",function(){ov.remove();});
+}
+function endShow(){ if(showState){showState=null;stopSong();} var ov=stageScene.querySelector(".overlay");if(ov)ov.remove(); document.getElementById("lane").querySelectorAll(".cue").forEach(function(c){c.remove();}); }
+show.leaving=null;
+function bouquet(on){return '<svg viewBox="0 0 40 40" class="'+(on?"":"off")+'"><path d="M20 22 L14 38 M20 22 L20 38 M20 22 L26 38" stroke="#5f8a57" stroke-width="2"/><path d="M12 24 L20 34 L28 24 Z" fill="#f4efe6" stroke="#c9a464"/><circle cx="14" cy="15" r="6" fill="#e06b84"/><circle cx="26" cy="15" r="6" fill="#e06b84"/><circle cx="20" cy="10" r="6.5" fill="#c9364b"/><circle cx="20" cy="20" r="5.5" fill="#f1a9b8"/></svg>';}
+function roses(){for(var i=0;i<16;i++){var r=document.createElement("div");r.className="rose";r.style.left=(15+Math.random()*70)+"%";r.style.animationDuration=(1.8+Math.random()*1.4)+"s";r.style.animationDelay=(Math.random()*.8)+"s";
+ r.innerHTML='<svg viewBox="0 0 30 40"><path d="M15 16 L15 38" stroke="#5f8a57" stroke-width="2"/><circle cx="15" cy="11" r="8" fill="'+(i%2?"#c9364b":"#e06b84")+'"/><circle cx="13" cy="9" r="3" fill="#fff" opacity=".25"/></svg>';
+ stageScene.appendChild(r);(function(el){setTimeout(function(){el.remove();},4200);})(r);}}
+
+/* leaving a screen stops its show */
+var origShow=show;
+show=function(id){ if(screen==="perform"&&id!=="perform")endShow(); origShow(id); };
+
+function frame(now){dancers.forEach(function(d){if(d.scene.offsetParent!==null)d.tick(now);});laneTick();requestAnimationFrame(frame);}
+window.addEventListener("resize",function(){dancers.forEach(function(d){d.cur=null;d.draw({k:"idle"});});});
+soundLabels();renderHome();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

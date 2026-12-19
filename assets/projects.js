@@ -493,5 +493,18 @@ window.PROJECTS = [
     summary: "Lucy’s game, designed by Lucy and built with her dad. Pick Solar's jersey (black, red, white or turquoise), play as the kicker or the goalie, pick Rookie, Pro or Superstar, and time your kick past the goalie in neon yellow, or dive to stop the other team's shots. Every goal gets a round of applause and a disco dance under the lights, and every three goals brings a new level: defenders, wind, new kick spots, golden balls and a goalie who dives (and curveballs and fake kicks when Solar is in goal).",
     stack: ["JavaScript", "SVG"],
     cover: { image: "assets/covers/fighting-warriors.webp", bg: "#0F2238", band: "#1FC3C0" }
+  },
+  {
+    title: "Amélie",
+    line: "Charlotte's ballet world tour",
+    section: "kids",
+    type: "Games",
+    released: "2026-12",
+    url: "amelie/",
+    action: "Take the stage",
+    question: "Can Amélie dance Swan Lake at the Paris opera?",
+    summary: "Charlotte’s game, designed by Charlotte and built with her dad. Dress Amélie, a stylish French ballerina, in tutus, rehearsal clothes or her cozy ballerina pants, decorate her Paris dance studio and practice ten moves, then dance Swan Lake on the stage of the Paris opera to earn bouquets and a passport stamp. More cities are on the way.",
+    stack: ["JavaScript", "Web Audio"],
+    cover: { image: "assets/covers/amelie.webp", bg: "#FBF6EF", band: "#B8667A" }
   }
 ];
