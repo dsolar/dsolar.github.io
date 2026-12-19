@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../assets/bar.css">
 <script src="../assets/analytics.js" defer></script>
 <link rel="stylesheet" href="../assets/navigation.css?v=20261218sm">
-<script src="../assets/projects.js?v=20261219lu" defer></script>
+<script src="../assets/projects.js?v=20261219lv" defer></script>
 <script src="../assets/navigation.js?v=20261214bv" defer></script>
 <link rel="manifest" href="/site.webmanifest">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -60,6 +60,12 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
 .swatch{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #b8c2cf}
 .swatch[aria-pressed="true"]{box-shadow:0 0 0 3px #000;transform:scale(1.08)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lvl{background:#fff;border:3px solid #cfd6e0;border-radius:14px;padding:9px 10px;color:var(--ink);text-align:left}
+.lvl i{display:block;font-style:normal;color:#e0a100;letter-spacing:2px;font-size:.85rem}
+.lvl b{display:block;font-family:Bungee,sans-serif;font-weight:400;font-size:1rem;margin:1px 0 2px}
+.lvl span{display:block;font-size:.76rem;font-weight:700;color:#5b6a84;line-height:1.25}
+.lvl[aria-pressed="true"]{border-color:#000;background:#fff7c2;box-shadow:0 4px 0 #000;transform:translateY(-2px)}
 .play-btn{font-family:Bungee,sans-serif;font-size:1.5rem;padding:16px 20px;border-radius:16px;border:3px solid #000;background:var(--neon);color:#111;box-shadow:0 6px 0 #000;width:100%}
 .play-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #000}
 .how{margin:0;font-weight:700;color:#3d4a63;line-height:1.45}
@@ -100,6 +106,7 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
 .ball-spin{animation:spin 3s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #discoBg,.tile{transition:fill .25s}
+#ball.golden{filter:drop-shadow(0 0 7px #ffd23e)}
 .pop{animation:pop .35s ease-out}
 @keyframes pop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
 .msg{font-family:Bungee,Impact,sans-serif;paint-order:stroke fill;stroke:#000;stroke-linejoin:round}
@@ -141,11 +148,15 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
           <h2>Pick your jersey</h2>
           <div class="shirts" id="shirts"></div>
         </div>
+        <div>
+          <h2>How hard?</h2>
+          <div class="levels" id="diffs"></div>
+        </div>
         <div class="row2">
           <div><h2>Hair</h2><div class="swatches" id="hairs"></div></div>
           <div><h2>Skin</h2><div class="swatches" id="skins"></div></div>
         </div>
-        <p class="how">Kick when the goalie in yellow is out of the way. Score a goal and Solar does her disco dance.</p>
+        <p class="how">Kick when the goalie in yellow is out of the way. Every goal gets a disco dance, and every 3 goals takes you to a new level with a new surprise.</p>
         <button class="play-btn" id="playBtn">Let's play</button>
         <p class="best" id="best"></p>
       </div>
@@ -159,7 +170,7 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
       <div class="board">
         <div class="stat"><b id="goals">0</b><span>Goals</span></div>
         <div class="stat saves"><b id="saves">0</b><span>Saves</span></div>
-        <div class="stat"><b id="level">1</b><span>Level</span></div>
+        <div class="stat"><b id="level">1</b><span id="levelLabel">Level</span></div>
       </div>
       <div class="tools">
         <button class="tool" id="jerseyBtn">Change jersey</button>
@@ -206,6 +217,13 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
           </g>
         </g>
 
+        <!-- wind sign -->
+        <g id="wind" class="hidden">
+          <rect x="700" y="146" width="156" height="34" rx="10" fill="rgba(0,0,0,.5)"/>
+          <text x="712" y="170" font-family="Bungee" font-size="16" fill="#fff">WIND</text>
+          <g id="windArrows" fill="none" stroke="#e4ff1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></g>
+        </g>
+        <g id="defenders"></g>
         <g id="goalie"></g>
         <g id="lucy"></g>
 
@@ -213,7 +231,7 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
         <ellipse id="ballShadow" cx="296" cy="350" rx="13" ry="4" fill="rgba(0,0,0,.25)"/>
         <g id="ball" transform="translate(296 338)">
           <g id="ballSpin">
-            <circle r="13" fill="#fff" stroke="#111" stroke-width="2"/>
+            <circle id="ballBody" r="13" fill="#fff" stroke="#111" stroke-width="2"/>
             <path d="M0 -5L4.8 -1.5L3 4.1H-3L-4.8 -1.5Z" fill="#111"/>
             <path d="M0 -13V-5M4.8 -1.5L12.2 -4M3 4.1L7.6 10.3M-3 4.1L-7.6 10.3M-4.8 -1.5L-12.2 -4" stroke="#111" stroke-width="1.6"/>
           </g>
@@ -267,11 +285,13 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
   var SHORTS = "#18191d";
 
   var KEY = "fighting-warriors:v1";
-  var prefs = { jersey: "white", hair: "brown", skin: 0, sound: true, bestStreak: 0 };
+  var prefs = { jersey: "white", hair: "brown", skin: 0, sound: true, bestStreak: 0, difficulty: "pro", best: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) for (var k in prefs) if (k in saved) prefs[k] = saved[k]; } catch (e) {}
   if (!JERSEYS[prefs.jersey]) prefs.jersey = "white";
   if (!HAIR[prefs.hair]) prefs.hair = "brown";
   if (!SKIN[prefs.skin]) prefs.skin = 0;
+  if (["rookie", "pro", "superstar"].indexOf(prefs.difficulty) < 0) prefs.difficulty = "pro";
+  if (!prefs.best || typeof prefs.best !== "object") prefs.best = {};
   function save() { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {} }
 
   function kit() { return { j: JERSEYS[prefs.jersey], skin: SKIN[prefs.skin], hair: HAIR[prefs.hair] }; }
@@ -396,6 +416,41 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
       + '<text x="50" y="76" text-anchor="middle" font-family="Bungee" font-size="38" fill="' + j.num + '">7</text></svg>';
   }
 
+  /* ---------- how hard: each level brings something new ---------- */
+  // size: how much of the goal the goalie covers. speed/step: how fast she slides, and how much faster per level.
+  // sweep: seconds for the pink target to cross the goal. The *At numbers are the level each wrinkle shows up.
+  var DIFF = {
+    rookie:    { name: "Rookie",    stars: "★",   blurb: "Slow goalie, lots of goals", size: .68, defSize: .6, speed: .85, step: .2,  sweep: 2.1,  sweepStep: .1,  defenderAt: 4, windAt: 5, spotsAt: 6, diveAt: 8, twoDefAt: 99, wind: 32, diveSpeed: 40 },
+    pro:       { name: "Pro",       stars: "★★",  blurb: "The goalie means business",  size: .78, defSize: .7, speed: 1.15, step: .28, sweep: 1.7,  sweepStep: .12, defenderAt: 3, windAt: 4, spotsAt: 5, diveAt: 6, twoDefAt: 8,  wind: 45, diveSpeed: 50 },
+    superstar: { name: "Superstar", stars: "★★★", blurb: "She dives. Good luck!",      size: .8, defSize: .74, speed: 1.5,  step: .3,  sweep: 1.35, sweepStep: .1,  defenderAt: 2, windAt: 3, spotsAt: 4, diveAt: 1, twoDefAt: 5,  wind: 55, diveSpeed: 62 }
+  };
+  function D() { return DIFF[prefs.difficulty]; }
+
+  /* ---------- the defenders, in purple ---------- */
+  var DEF_KIT = "#7b3fe4", DEF_EDGE = "#4a1fa0", DEF_SKIN = ["#e9b994", "#8c5a3c"], DEF_HAIR = ["#e2b65c", "#231a16"];
+  function defenderSvg(i, step) {
+    var skin = DEF_SKIN[i], hair = DEF_HAIR[i], a = step ? 4 : -4;
+    return '<ellipse cx="0" cy="2" rx="28" ry="6" fill="rgba(0,0,0,.2)"/>'
+      + '<line x1="-8" y1="-46" x2="' + (-11 + a) + '" y2="-3" stroke="' + skin + '" stroke-width="9" stroke-linecap="round"/>'
+      + '<line x1="8" y1="-46" x2="' + (11 - a) + '" y2="-3" stroke="' + skin + '" stroke-width="9" stroke-linecap="round"/>'
+      + '<line x1="' + (-10 + a * .5) + '" y1="-22" x2="' + (-11 + a) + '" y2="-3" stroke="' + DEF_KIT + '" stroke-width="10" stroke-linecap="round"/>'
+      + '<line x1="' + (10 - a * .5) + '" y1="-22" x2="' + (11 - a) + '" y2="-3" stroke="' + DEF_KIT + '" stroke-width="10" stroke-linecap="round"/>'
+      + '<ellipse cx="' + (-13 + a) + '" cy="1" rx="8" ry="4" fill="#111"/><ellipse cx="' + (13 - a) + '" cy="1" rx="8" ry="4" fill="#111"/>'
+      + '<rect x="-16" y="-56" width="32" height="15" rx="5" fill="#ffffff" stroke="#c8c2d8"/>'
+      + '<line x1="-15" y1="-80" x2="-25" y2="-52" stroke="' + skin + '" stroke-width="7" stroke-linecap="round"/>'
+      + '<line x1="15" y1="-80" x2="25" y2="-52" stroke="' + skin + '" stroke-width="7" stroke-linecap="round"/>'
+      + '<rect x="-18" y="-92" width="36" height="40" rx="9" fill="' + DEF_KIT + '" stroke="' + DEF_EDGE + '" stroke-width="2"/>'
+      + '<text x="0" y="-62" text-anchor="middle" font-family="Bungee" font-size="16" fill="#fff">' + (i ? 5 : 4) + '</text>'
+      + '<rect x="-4" y="-98" width="8" height="8" fill="' + skin + '"/>'
+      + '<ellipse cx="-17" cy="-104" rx="6" ry="12" fill="' + hair + '" transform="rotate(18 -17 -104)"/>'
+      + '<circle cx="0" cy="-110" r="16" fill="' + hair + '"/>'
+      + '<circle cx="0" cy="-106" r="14" fill="' + skin + '"/>'
+      + '<path d="M-13 -112Q0 -124 13 -112Q4 -116 -13 -112Z" fill="' + hair + '"/>'
+      + '<path d="M-8 -111L-3 -109M8 -111L3 -109" stroke="#1d1d24" stroke-width="1.6" stroke-linecap="round"/>'
+      + '<circle cx="-5" cy="-106" r="2" fill="#1d1d24"/><circle cx="5" cy="-106" r="2" fill="#1d1d24"/>'
+      + '<path d="M-4 -98H4" stroke="#7a2e2e" stroke-width="1.8" stroke-linecap="round"/>';
+  }
+
   /* ---------- setup screen ---------- */
   function renderSetup() {
     $("shirts").innerHTML = Object.keys(JERSEYS).map(function (key) {
@@ -407,14 +462,22 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
     $("skins").innerHTML = SKIN.map(function (col, i) {
       return '<button class="swatch" data-skin="' + i + '" style="background:' + col + '" aria-label="Skin tone ' + (i + 1) + '" aria-pressed="' + (prefs.skin === i) + '"></button>';
     }).join("");
+    $("diffs").innerHTML = Object.keys(DIFF).map(function (key) {
+      var d = DIFF[key];
+      return '<button class="lvl" data-diff="' + key + '" aria-pressed="' + (prefs.difficulty === key) + '"><i aria-hidden="true">' + d.stars + '</i><b>' + d.name + '</b><span>' + d.blurb + '</span></button>';
+    }).join("");
     $("previewSvg").innerHTML = '<g transform="translate(0 -4)">' + dancerSvg("up") + '</g>';
-    $("best").textContent = prefs.bestStreak > 1 ? "Best streak: " + prefs.bestStreak + " goals in a row" : "";
+    var bits = [], best = prefs.best[prefs.difficulty];
+    if (best > 1) bits.push("Best on " + D().name + ": level " + best);
+    if (prefs.bestStreak > 1) bits.push("Best streak: " + prefs.bestStreak + " goals in a row");
+    $("best").textContent = bits.join(" · ");
   }
   $("setup").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.jersey) prefs.jersey = b.dataset.jersey;
     else if (b.dataset.hair) prefs.hair = b.dataset.hair;
     else if (b.dataset.skin) prefs.skin = +b.dataset.skin;
+    else if (b.dataset.diff) prefs.difficulty = b.dataset.diff;
     else return;
     save(); renderSetup();
   });
@@ -465,6 +528,9 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
     save: function () { if (!audio()) return; var t = ac.currentTime + 0.005;
       tone(t, 0.18, { from: 120, to: 60, gain: 0.6 });
       noise(t + 0.1, 0.9, { type: "lowpass", freq: 520, q: 0.7, gain: 0.22, attack: 0.25 }); },
+    aww: function () { if (!audio()) return; noise(ac.currentTime + 0.02, 0.9, { type: "lowpass", freq: 480, q: 0.7, gain: 0.22, attack: 0.25 }); },
+    sparkle: function () { if (!audio()) return; var t = ac.currentTime + 0.02;
+      [1568, 2093, 2637].forEach(function (f, i) { tone(t + i * 0.07, 0.25, { type: "triangle", from: f, gain: 0.08 }); }); },
     // the crowd claps: lots of little hand claps at once, busiest right after the goal
     claps: function () { if (!audio()) return; var t0 = ac.currentTime + 0.02;
       for (var i = 0; i < 90; i++) {
@@ -531,27 +597,38 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
   })();
 
   /* ---------- the match ---------- */
-  var LUCY = { x: 244, y: 352 }, SPOT = { x: 296, y: 338 };
+  var HOME = { x: 296, y: 338 };
+  var SPOTS = [HOME, { x: 420, y: 302 }, { x: 420, y: 452 }, { x: 520, y: 380 }, { x: 252, y: 468 }, { x: 350, y: 410 }, { x: 505, y: 312 }, { x: 340, y: 318 }];
   var GOALIE_X = 834, GOAL_TOP = 180, GOAL_BOTTOM = 420, POST_GAP = 4;
+  var DEFENDERS = [{ x: 600, speed: 1.0, phase: 0.8, y: 360, step: 0, stepT: 0 }, { x: 706, speed: 1.35, phase: 2.6, y: 360, step: 0, stepT: 0 }];
   var S = {
-    state: "setup", goals: 0, saves: 0, level: 1, streak: 0,
-    gPhase: 0, aPhase: 0.3, gy: 357, aimY: 300,
+    state: "setup", diff: null, goals: 0, saves: 0, level: 1, streak: 0,
+    gPhase: 0, aPhase: 0.3, gy: 357, aimY: 300, spot: HOME, wind: 0, golden: false,
     flight: null, bounce: null, last: 0, dance: null, timers: []
   };
   function later(fn, ms) { S.timers.push(setTimeout(fn, ms)); }
   function clearTimers() { S.timers.forEach(clearTimeout); S.timers = []; }
 
-  var lucyPose = "";
+  function on(what) { return S.level >= D()[what + "At"]; }
+  function defenderCount() { return S.level >= D().twoDefAt ? 2 : S.level >= D().defenderAt ? 1 : 0; }
+  function goalieH() { return 126 * D().size; }                       // how tall she is, head to toe
+  function goalieLo() { return GOAL_TOP + goalieH(); }                  // her feet when her head is at the top post
+  function goalieCenter() { return (goalieLo() + GOAL_BOTTOM) / 2; }
+  function goalieAmp() { return (GOAL_BOTTOM - goalieLo()) / 2; }
+  function goalieSpeed() { return Math.min(D().speed + D().step * (S.level - 1), 3.4); }
+  function aimSweep() { return Math.max(D().sweep - D().sweepStep * (S.level - 1), 0.85); } // seconds from top to bottom
+  function syncPhase() { S.gPhase = Math.asin(Math.max(-1, Math.min(1, (S.gy - goalieCenter()) / goalieAmp()))); }
+
+  var lucyPose = "", lucyAt = "";
   function setLucy(pose) {
-    if (pose === lucyPose) return; lucyPose = pose;
-    $("lucy").innerHTML = '<g transform="translate(' + LUCY.x + ' ' + LUCY.y + ') scale(1.18)">' + kicker(pose) + '</g>';
+    var at = S.spot.x + "," + S.spot.y;
+    if (pose === lucyPose && at === lucyAt) return; lucyPose = pose; lucyAt = at;
+    $("lucy").innerHTML = '<g transform="translate(' + (S.spot.x - 52) + ' ' + (S.spot.y + 14) + ') scale(1.18)">' + kicker(pose) + '</g>';
   }
   var goaliePose = "";
   function setGoalie(pose) { if (pose !== goaliePose) { goaliePose = pose; $("goalieArt").innerHTML = goalieSvg(pose); } }
   $("goalie").innerHTML = '<g id="goalieAt"><g id="goalieArt"></g></g>';
-
-  function goalieSpeed() { return Math.min(1.15 + 0.28 * (S.level - 1), 3.4); }
-  function aimSweep() { return Math.max(1.7 - 0.12 * (S.level - 1), 0.9); } // seconds from top to bottom
+  $("defenders").innerHTML = DEFENDERS.map(function (d, i) { return '<g id="def' + i + '" class="hidden"><g id="defArt' + i + '">' + defenderSvg(i, 0) + '</g></g>'; }).join("");
 
   function placeBall(x, y, lift) {
     $("ball").setAttribute("transform", "translate(" + x.toFixed(1) + " " + (y - lift).toFixed(1) + ") scale(" + (1 + lift / 70).toFixed(3) + ")");
@@ -564,16 +641,40 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
     $("msg1").setAttribute("fill", color || "#e4ff1a");
     if (a) { $("msg1").classList.remove("pop"); void $("msg1").getBBox(); $("msg1").classList.add("pop"); }
   }
+  function readyNote() { return S.golden ? "Golden ball! This goal counts as 2" : ""; }
   function announce(t) { $("live").textContent = t; }
-  function updateBoard() { $("goals").textContent = S.goals; $("saves").textContent = S.saves; $("level").textContent = S.level; }
+  function updateBoard() {
+    $("goals").textContent = S.goals; $("saves").textContent = S.saves; $("level").textContent = S.level;
+    $("levelLabel").textContent = D().name;
+  }
+
+  function showWind() {
+    if (!S.wind) { $("wind").classList.add("hidden"); return; }
+    $("wind").classList.remove("hidden");
+    var n = Math.max(1, Math.ceil(Math.abs(S.wind) / D().wind * 3 - 0.01)), up = S.wind < 0, out = "";
+    for (var i = 0; i < n; i++) {
+      var x = 790 + i * 20;
+      out += up ? '<path d="M' + (x - 8) + ' 172L' + x + ' 158L' + (x + 8) + ' 172"/>' : '<path d="M' + (x - 8) + ' 158L' + x + ' 172L' + (x + 8) + ' 158"/>';
+    }
+    $("windArrows").innerHTML = out;
+  }
 
   function resetShot() {
     S.flight = null; S.bounce = null;
+    if (on("spots")) { var next; do { next = SPOTS[Math.floor(Math.random() * SPOTS.length)]; } while (next === S.spot); S.spot = next; }
+    else S.spot = HOME;
+    S.wind = on("wind") ? (Math.random() < .5 ? -1 : 1) * (0.35 + 0.65 * Math.random()) * D().wind : 0;
+    S.golden = S.level >= 2 && Math.random() < 0.18;
     setLucy("stand"); setGoalie("ready");
-    placeBall(SPOT.x, SPOT.y, 0); spinBall(0);
+    $("ballBody").setAttribute("fill", S.golden ? "#ffd23e" : "#fff");
+    $("ball").classList.toggle("golden", S.golden);
+    placeBall(S.spot.x, S.spot.y, 0); spinBall(0);
     $("ball").classList.remove("pop"); void $("ball").getBBox(); $("ball").classList.add("pop");
+    $("aimLine").setAttribute("x1", S.spot.x); $("aimLine").setAttribute("y1", S.spot.y);
+    showWind();
     $("aim").classList.remove("hidden");
-    say("", "");
+    say("", readyNote());
+    if (S.golden) sfx.sparkle();
     S.state = "ready";
   }
 
@@ -581,46 +682,63 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
     if (S.state !== "ready") return;
     S.state = "windup";
     $("aim").classList.add("hidden");
+    say("", "");
     setLucy("windup");
     later(function () {
       setLucy("kick"); sfx.kick();
-      var ty = S.aimY, post = ty < GOAL_TOP + POST_GAP || ty > GOAL_BOTTOM - POST_GAP;
-      S.flight = { t: 0, dur: 0.6, sx: SPOT.x, sy: SPOT.y, tx: post ? 856 : 902, ty: ty, post: post, checked: false };
+      var ty = S.aimY, fy = ty + S.wind, kind;
+      if (fy < GOAL_TOP - 9 || fy > GOAL_BOTTOM + 9) kind = "wide";
+      else if (fy < GOAL_TOP + POST_GAP || fy > GOAL_BOTTOM - POST_GAP) { kind = "post"; fy = fy < 300 ? GOAL_TOP + 2 : GOAL_BOTTOM - 2; }
+      else kind = "goal";
+      S.flight = { t: 0, dur: 0.6, sx: S.spot.x, sy: S.spot.y, tx: kind === "goal" ? 902 : kind === "post" ? 856 : 952,
+                   ty: ty, fy: fy, bend: fy - ty, kind: kind, passed: {}, dive: on("dive") };
       S.state = "flying";
       later(function () { if (S.state !== "dance") setLucy("stand"); }, 420);
     }, 150);
   }
 
-  function goalieTop() { return S.gy - 98; }
-  function blocked(y) { return y > goalieTop() - 6 && y < S.gy + 4; }
+  function inGoalie(y) { return y > S.gy - goalieH() - 6 && y < S.gy + 4; }
+  function inDefender(d, y) { return y > d.y - 126 * D().defSize - 6 && y < d.y + 4; }
 
   function bounceBack(x, y) {
     S.bounce = { t: 0, dur: 0.5, sx: x, sy: y, tx: x - 150 - Math.random() * 60, ty: Math.max(170, Math.min(510, y + (Math.random() * 140 - 70))) };
   }
+  function miss(x, y) { S.state = "result"; S.streak = 0; syncPhase(); bounceBack(x, y); later(resetShot, 1500); }
 
   function onSave(x, y) {
-    S.state = "result"; S.saves++; S.streak = 0; updateBoard();
-    setGoalie("save"); sfx.save(); bounceBack(x, y);
+    miss(x, y); S.saves++; updateBoard();
+    setGoalie("save"); sfx.save();
     say("SAVE!", "The goalie got it. Try again!", "#ff8a8a");
     announce("Saved by the goalie.");
-    later(resetShot, 1500);
+  }
+  function onBlock(x, y) {
+    miss(x, y); S.saves++; updateBoard();
+    sfx.save();
+    say("BLOCKED!", "The defender got in the way!", "#c9a6ff");
+    announce("Blocked by a defender.");
   }
   function onPost(x, y) {
-    S.state = "result"; S.streak = 0;
-    sfx.clang(); bounceBack(x, y);
+    miss(x, y); sfx.clang();
     say("DOINK!", "Off the post. So close!", "#ffffff");
     announce("Off the post.");
-    later(resetShot, 1500);
+  }
+  function onWide() {
+    S.state = "result"; S.streak = 0; syncPhase(); sfx.aww();
+    say("WIDE!", S.wind ? "The wind blew it wide!" : "Just missed!", "#ffffff");
+    announce("Wide of the goal.");
+    later(resetShot, 1400);
   }
   function onGoal() {
-    S.state = "result"; S.goals++; S.streak++;
+    var pts = S.golden ? 2 : 1;
+    S.state = "result"; S.goals += pts; S.streak++; syncPhase();
     if (S.streak > prefs.bestStreak) { prefs.bestStreak = S.streak; save(); }
     updateBoard();
     var net = $("goal"); net.classList.remove("shake"); void net.getBBox(); net.classList.add("shake");
     $("crowd").classList.add("cheer");
-    sfx.claps();
-    say("GOAL!", "Solar scores!", "#e4ff1a");
-    announce("Goal! Solar scores. That's " + S.goals + ".");
+    sfx.claps(); if (S.golden) sfx.sparkle();
+    if (S.golden) say("GOLDEN GOAL!", "That one counts as 2!", "#ffd23e");
+    else say("GOAL!", "Solar scores!", "#e4ff1a");
+    announce((S.golden ? "Golden goal, worth 2! " : "Goal! Solar scores. ") + "That's " + S.goals + ".");
     later(startDance, 900);
   }
 
@@ -643,18 +761,33 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
     var tiles = document.querySelectorAll("#floor .tile");
     for (var i = 0; i < tiles.length; i++) tiles[i].setAttribute("fill", (i + b) % 3 === 0 ? DISCO[(i + b) % DISCO.length] : "#1d1d26");
   }
+
+  /* ---------- levels: every 3 goals, and what each one brings ---------- */
+  function levelNews(L) {
+    var d = D();
+    if (L === d.diveAt) return L === 1 ? "Watch out: this goalie can dive!" : "The goalie can dive now!";
+    if (L === d.defenderAt) return "A defender joins in!";
+    if (L === d.windAt) return "Wind! Watch the arrows.";
+    if (L === d.spotsAt) return "Kick from new spots!";
+    if (L === d.twoDefAt) return "Now there are two defenders!";
+    return L === 1 ? "Kick it past the goalie!" : "The goalie got faster!";
+  }
+  function banner() {
+    say("LEVEL " + S.level, levelNews(S.level), "#1fc3c0");
+    announce("Level " + S.level + ". " + levelNews(S.level));
+    S.state = "levelup";
+    later(function () { if (S.state === "levelup") { say("", readyNote()); S.state = "ready"; } }, 2200);
+  }
   function endDance() {
     if (S.state !== "dance") return;
     clearTimers(); sfx.stopDisco();
     $("disco").classList.add("hidden"); $("crowd").classList.remove("cheer");
     S.dance = null;
-    if (S.goals % 3 === 0) {
-      S.level++; updateBoard();
-      resetShot();
-      say("LEVEL " + S.level, "The goalie got faster!", "#1fc3c0");
-      announce("Level " + S.level + ". The goalie got faster.");
-      S.state = "levelup";
-      later(function () { if (S.state === "levelup") { say("", ""); S.state = "ready"; } }, 1600);
+    var target = 1 + Math.floor(S.goals / 3);
+    if (target > S.level) {
+      S.level = target;
+      if ((prefs.best[prefs.difficulty] || 1) < S.level) { prefs.best[prefs.difficulty] = S.level; save(); }
+      updateBoard(); resetShot(); banner();
     } else resetShot();
   }
 
@@ -662,10 +795,30 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
   function frame(now) {
     var dt = Math.min((now - (S.last || now)) / 1000, 0.05); S.last = now;
     if (S.state !== "setup" && S.state !== "dance") {
-      // goalie slides back and forth (pauses for a moment after a save)
-      if (S.state !== "result" || !goaliePose || goaliePose === "ready") S.gPhase += dt * goalieSpeed();
-      S.gy = 348 + 70 * Math.sin(S.gPhase);
-      $("goalieAt").setAttribute("transform", "translate(" + GOALIE_X + " " + S.gy.toFixed(1) + ") scale(.78)");
+      var f = S.flight;
+
+      // goalie: slides back and forth, or dives at the ball once it's kicked (when she's allowed to)
+      if (S.state === "flying" && f && f.dive && f.t * f.dur > 0.18) {
+        var want = Math.max(goalieLo(), Math.min(GOAL_BOTTOM, f.fy + goalieH() / 2)), stepPx = D().diveSpeed * dt;
+        S.gy += Math.max(-stepPx, Math.min(stepPx, want - S.gy));
+        if (Math.abs(want - S.gy) > 3) setGoalie("save");
+      } else if (S.state !== "result" || goaliePose === "ready") {
+        S.gPhase += dt * goalieSpeed();
+        S.gy = goalieCenter() + goalieAmp() * Math.sin(S.gPhase);
+      }
+      $("goalieAt").setAttribute("transform", "translate(" + GOALIE_X + " " + S.gy.toFixed(1) + ") scale(" + D().size + ")");
+
+      // defenders walk up and down the field
+      var count = defenderCount();
+      DEFENDERS.forEach(function (d, i) {
+        var g = $("def" + i);
+        if (i >= count) { g.classList.add("hidden"); return; }
+        g.classList.remove("hidden");
+        d.phase += dt * (d.speed + 0.06 * S.level);
+        d.y = 362 + 95 * Math.sin(d.phase);
+        d.stepT += dt; if (d.stepT > 0.22) { d.stepT = 0; d.step = 1 - d.step; $("defArt" + i).innerHTML = defenderSvg(i, d.step); }
+        g.setAttribute("transform", "translate(" + d.x + " " + d.y.toFixed(1) + ") scale(" + D().defSize + ")");
+      });
 
       // the pink target sweeps up and down the goal at a steady speed
       if (S.state === "ready" || S.state === "levelup") {
@@ -676,15 +829,20 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
         $("aimLine").setAttribute("y2", S.aimY.toFixed(1));
       }
 
-      var f = S.flight;
       if (S.state === "flying" && f) {
         f.t = Math.min(f.t + dt / f.dur, 1);
         var p = 1 - Math.pow(1 - f.t, 1.5);
-        var x = f.sx + (f.tx - f.sx) * p, y = f.sy + (f.ty - f.sy) * p;
+        // the wind bends the ball late in its flight
+        var x = f.sx + (f.tx - f.sx) * p, y = f.sy + (f.ty - f.sy) * p + f.bend * p * p;
         placeBall(x, y, Math.sin(Math.PI * p) * 16); spinBall(p * 900);
-        if (!f.post && !f.checked && x >= GOALIE_X - 6) { f.checked = true; if (blocked(y)) { onSave(x, y); return requestAnimationFrame(frame); } }
+        for (var i = 0; i < count; i++) {
+          var d = DEFENDERS[i];
+          if (!f.passed[i] && x >= d.x - 4) { f.passed[i] = true; if (inDefender(d, y)) { onBlock(x, y); return requestAnimationFrame(frame); } }
+        }
+        if (!f.passed.g && x >= GOALIE_X - 6) { f.passed.g = true; if (inGoalie(y)) { onSave(x, y); return requestAnimationFrame(frame); } }
         if (f.t >= 1) {
-          if (f.post) onPost(x, y);
+          if (f.kind === "post") onPost(x, y);
+          else if (f.kind === "wide") onWide();
           else { placeBall(912, y, 0); onGoal(); }
         }
       }
@@ -704,9 +862,12 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
   /* ---------- controls ---------- */
   function startMatch() {
     $("setup").classList.add("hidden"); $("play").classList.remove("hidden");
+    var fresh = S.diff !== prefs.difficulty;
+    if (fresh) { S.diff = prefs.difficulty; S.goals = 0; S.saves = 0; S.level = 1; S.streak = 0; }
     lucyPose = ""; goaliePose = "";
     clearTimers(); $("disco").classList.add("hidden"); $("crowd").classList.remove("cheer");
-    resetShot(); sfx.whistle();
+    updateBoard(); resetShot(); sfx.whistle();
+    if (fresh) banner();
     window.scrollTo({ top: 0 });
     $("kickBtn").focus({ preventScroll: true });
   }

@@ -490,7 +490,7 @@ window.PROJECTS = [
     url: "fighting-warriors/",
     action: "Take the kick",
     question: "Can Solar get it past the goalie in neon yellow?",
-    summary: "Lucy’s game, designed by Lucy and built with her dad. Pick Solar's jersey (black, red, white or turquoise), time your kick past the goalie in neon yellow, and every goal gets a round of applause and a disco dance under the lights. The goalie gets faster every three goals.",
+    summary: "Lucy’s game, designed by Lucy and built with her dad. Pick Solar's jersey (black, red, white or turquoise), pick Rookie, Pro or Superstar, and time your kick past the goalie in neon yellow. Every goal gets a round of applause and a disco dance under the lights, and every three goals brings a new level: defenders, wind, new kick spots, golden balls and a goalie who dives.",
     stack: ["JavaScript", "SVG"],
     cover: { image: "assets/covers/fighting-warriors.webp", bg: "#0F2238", band: "#1FC3C0" }
   }
