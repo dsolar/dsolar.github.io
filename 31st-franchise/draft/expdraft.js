@@ -85,9 +85,9 @@
     players = poolFor(X);
     const solo = st.mode === "solo", first = CODES.indexOf(X.first), order = solo ? [0] : [first, 1 - first];
     st.D = F.create({
-      sport, name: "2027 expansion draft", type: "linear", rounds: PICKS, lineup: POS.slice(), bench: 9, clock: opts.clock, botDelay: 900,
+      sport, name: "2027 expansion draft", type: "linear", rounds: X.picksPer || PICKS, lineup: POS.slice(), bench: (X.picksPer || PICKS) - POS.length, clock: opts.clock, botDelay: 900,
       teams: [{ name: "Seattle SuperSonics", abbr: "SEA", owner: st.human === "SEA" ? "You" : null, auto: st.human !== "SEA" }].concat(solo ? [] : [{ name: "Las Vegas Outlaws", abbr: "LV", owner: st.human === "LV" ? "You" : null, auto: st.human !== "LV" }]),
-      order, trades: false, hardCap: { line: Math.round(EXP_CAP * 1e6), min: 1500000, year: 2027 }, seed: st.seed, now: now(),
+      order, trades: false, hardCap: { line: Math.round((EXP_CAP - (PICKS - (X.picksPer || PICKS)) * MIN_FA) * 1e6), min: 1500000, year: 2027 }, seed: st.seed, now: now(),
     });
     F.start(st.D, now(), F.context(st.D, players, sport, hooks));
     save();
@@ -97,6 +97,7 @@
   const hooks = {
     // legal only if the expansion game says so: exposed, one per NBA team, under the cap with room for the rest
     check(D, team, p) {
+      sync(); // autodraft can make several picks before the room saves: catch the expansion game up first
       const code = codeOf(team), xp = PBYKEY.get(p.id);
       if (!X || !xp) return { ok: false, why: "Not in the expansion pool" };
       const a = canDraft(X, code, xp);
@@ -104,15 +105,18 @@
     },
     // whether his salary fits: under the cap, with enough left to fill the spots after him (the cap part of canDraft)
     afford(D, team, p) {
+      sync();
       const code = codeOf(team), xp = PBYKEY.get(p.id), t = X && X.teams[code];
       if (!xp || !t) return true;
       const pay = payrollOf(X, code) + xp.s; if (pay > EXP_CAP + 1e-9) return false;
-      const left = PICKS - t.picks.length - 1; if (left <= 0) return true;
+      const per = X.picksPer || PICKS, mins = (PICKS - per) * MIN_FA, left = per - t.picks.length - 1;
+      if (pay + mins > EXP_CAP + 1e-9) return false; if (left <= 0) return true;
       const usedT = new Set(); (X.rules && X.rules.perFranchise ? [code] : X.codes).forEach((c) => rosterOf(X, c).forEach((x) => usedT.add(x.t))); usedT.add(xp.t);
-      return pay + cheapestFill(X, usedT, left, new Set([xp.key])) <= EXP_CAP + 1e-9;
+      return pay + mins + cheapestFill(X, usedT, left, new Set([xp.key]), typeof oppLeft === "function" ? oppLeft(X, code, left) : 0) <= EXP_CAP + 1e-9;
     },
     // a computer GM wants who the expansion game's GM wants, and a salary dump's picks make its player worth more
     worth(D, team, p) {
+      sync();
       const code = codeOf(team), xp = PBYKEY.get(p.id), t = X && X.teams[code];
       if (!xp || !t) return -1e9;
       let s = aiScore(t, xp, payrollOf(X, code), 0);
@@ -124,6 +128,7 @@
 
   // Play the room's picks into the expansion game's draft (and rebuild it after an undo)
   function sync() {
+    if (!X || !st || !st.D) return;
     const made = F.made(st.D).filter((x) => x.pid).sort((a, b) => a.n - b.n);
     if (made.length < X.log.length) { X = buildX(); }
     for (let i = X.log.length; i < made.length; i++) {
@@ -251,7 +256,7 @@
         ${best ? `<p class="ps">Best player: ${esc(best.n)}, ${ovr(best)}.</p>` : ""}
         <table class="t dense xr-t"><thead><tr><th>Player</th><th class="r">OVR</th><th class="r">Age</th><th class="r">27-28</th></tr></thead><tbody>${ros.map((p) => `<tr><td><button class="btn link" type="button" data-player="${esc(p.key)}">${esc(p.n)}</button><small class="ps xr-sub">${esc(posLabel(p))} · from the ${esc(nick(p.t))}</small></td><td class="r">${ovr(p)}</td><td class="r">${p.age}</td><td class="r">${money(p.s)}</td></tr>`).join("")}</tbody></table></div>`;
     });
-    return `<div class="card xr-go"><b class="disp">The draft is in.</b><p>Your report has the grade, the Vegas over/under on wins, playoff odds, holes and weaknesses, and every pick you own. From there, Dynasty Mode picks up at the 2027 NBA draft, where the expansion teams pick 4th and 5th.</p><button class="btn go" type="button" data-x="report">See your draft report</button></div>${cards.join("")}`;
+    return `<div class="card xr-go"><b class="disp">The draft is in.</b>${(X.picksPer || PICKS) < PICKS ? `<p>Shields left ${X.openTeams} teams to pick from, so each expansion team made ${X.picksPer} picks and signed ${PICKS - X.picksPer} players to minimum contracts.</p>` : ""}<p>Your report has the grade, the Vegas over/under on wins, playoff odds, holes and weaknesses, and every pick you own. From there, Dynasty Mode picks up at the 2027 NBA draft, where the expansion teams pick 4th and 5th.</p><button class="btn go" type="button" data-x="report">See your draft report</button></div>${cards.join("")}`;
   }
 
   /* ---------- the room ---------- */

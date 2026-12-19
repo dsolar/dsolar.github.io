@@ -322,7 +322,7 @@ function aiScore(team, p, payroll, noise){
 }
 function pickGrade(rank){ return rank<=1?"A":rank<=3?"A-":rank<=6?"B":rank<=12?"C":"D"; }
 
-if(typeof module!=="undefined") module.exports={LEAGUE_CAP,EXP_CAP,EXP_FLOOR,PICKS,MIN_FA,POS5,EXP,emptyDepth,autoDepth,addToDepth,removeFromDepth,lineup,lineupRaw,chemistry,buildLeague,expectedNet,expectedOppNets,developed,buildSchedule,playSeason,simH2H,fieldWins,playoffs,monteCarlo,grade,franchiseValue,aiScore,pickGrade,mulberry32,rating,minimumFA,gauss};
+if(typeof module!=="undefined") module.exports={LEAGUE_CAP,oppLeft,EXP_CAP,EXP_FLOOR,PICKS,MIN_FA,POS5,EXP,emptyDepth,autoDepth,addToDepth,removeFromDepth,lineup,lineupRaw,chemistry,buildLeague,expectedNet,expectedOppNets,developed,buildSchedule,playSeason,simH2H,fieldWins,playoffs,monteCarlo,grade,franchiseValue,aiScore,pickGrade,mulberry32,rating,minimumFA,gauss};
 
 // ===================== Draft controller =====================
 function newDraft(mode, human, rng, opts){
@@ -333,17 +333,29 @@ function newDraft(mode, human, rng, opts){
   const teams={};
   codes.forEach(c=>teams[c]={code:c,picks:[],depth:emptyDepth(),coach:"balanced",human:mode!=="ai"||c===human,assets:[],handsOff:[]});
   const shield=!opts||opts.shield!==false;
-  // Under the shield rule with two expansion teams, a team that doesn't shield can lose one player to each of them
+  // A team loses one player at most, with one expansion team or two (the 2004 rule, and Protected List's). With two
+  // teams and several shields there can be fewer than 28 teams to pick from: then each team gets an equal share of the
+  // picks and fills the rest of its 14 with minimum free agents.
   const D={mode,codes,first,order,turn:0,teams,log:[],fa:{},exposed:[],protExtra:[],shields:[],
-    rules:{shield,perFranchise:shield&&codes.length===2}};
+    rules:{shield,perFranchise:false}};
   if(opts&&opts.lists) applyLists(D,opts.lists);
   wildcardExposure(D,rng);
   // Shields are decided first, so a deep team with an expiring bad contract (Memphis with Jerami Grant) can keep its
   // depth instead; the rotating dumps then come from teams that didn't shield
   if(shield) shieldTeams(D,rng);
+  // picks per expansion team: 14, or an equal share of the teams still open if shields leave fewer than that
+  const open=Object.keys(TEAMS).filter(t=>!isShielded(D,t)&&poolOf(D).some(p=>p.t===t&&p.st!=="ufa")).length;
+  D.openTeams=open; D.picksPer=Math.max(1,Math.min(PICKS,Math.floor(open/codes.length)));
+  if(D.picksPer<PICKS) D.order=D.order.slice(0,D.picksPer*codes.length);
   D.sideDumps=chooseSideDumps(D,rng);
   D.offers=genOffers(D,rng);
   return D;
+}
+const picksPer=D=>D.picksPer||PICKS;
+// After the draft: any expansion team short of 14 (fewer teams to pick from than spots) signs minimum free agents
+function fillMinimums(D){
+  for(const c of D.codes){ const t=D.teams[c]; t.fas=t.fas||[];
+    while(t.picks.length+t.fas.length<PICKS){ const open=POS5.find(s=>!t.depth.slots[s])||"SF"; const fa=minimumFA(open,Object.keys(D.fa).length+1); D.fa[fa.key]=fa; t.fas.push(fa.key); t.depth=addToDepth(t.depth,fa,rosterOf(D,c)); } }
 }
 
 // ===================== Draft-day side deals =====================
@@ -588,9 +600,9 @@ function keepValue(p,pay){
 function shieldRisk(D,t){
   const pay=nbaPayroll(t);
   const vals=poolOf(D).filter(p=>p.t===t&&p.st!=="tw"&&p.st!=="ufa").map(p=>keepValue(p,pay)).sort((a,b)=>b-a);
-  // Depth: the more useful players a team leaves exposed, the surer it is to lose a good one, and with two expansion
-  // teams picking it can lose two
-  const two=D.rules&&D.rules.perFranchise;
+  // Depth: the more useful players a team leaves exposed, the surer it is to lose a good one (with two expansion teams
+  // picking, the surer still)
+  const two=D.codes.length===2;
   return (vals[0]||0)+(two?0.7:0.5)*(vals[1]||0)+0.25*(vals[2]||0);
 }
 // Only the teams with the most to lose pay it: the three deepest exposed rosters usually do, a few more sometimes.
@@ -710,13 +722,17 @@ function payrollOf(D,code){ return rosterOf(D,code).reduce((s,p)=>s+p.s,0); }
 function deadOf(D,code){ return (D.teams[code].waived||[]).reduce((s,k)=>s+getPlayer(D,k).s,0); }
 function takenBy(D,k){ for(const c of D.codes) if(D.teams[c].picks.includes(k)) return c; return null; }
 function teamUsedBy(D,nba){ for(const c of D.codes) if(rosterOf(D,c).some(p=>p.t===nba)) return c; return null; }
-function cheapestFill(D,usedTeams,left,exclude){
+function cheapestFill(D,usedTeams,left,exclude,opp){
   const mins={}, taken=new Set(); D.codes.forEach(c=>D.teams[c].picks.forEach(k=>taken.add(k)));
   poolOf(D).forEach(x=>{ if(!usedTeams.has(x.t)&&!exclude.has(x.key)&&!taken.has(x.key)) mins[x.t]=Math.min(mins[x.t]??1e9,x.s); });
-  const arr=Object.values(mins).sort((a,b)=>a-b);
-  if(arr.length<left) return Infinity;
-  return arr.slice(0,left).reduce((a,b)=>a+b,0);
+  let arr=Object.values(mins).sort((a,b)=>a-b);
+  // the other expansion team picks from the same teams, next: plan as if it takes every other cheap team
+  if(opp>0){ const mine=[]; let o=opp, theirs=true; arr.forEach(v=>{ if(theirs&&o>0){o--;theirs=false;} else {mine.push(v);theirs=true;} }); arr=mine; }
+  // too few teams left: the rest of the spots go to minimum free agents
+  return arr.slice(0,left).reduce((a,b)=>a+b,0)+Math.max(0,left-arr.length)*MIN_FA;
 }
+// picks the other expansion team makes before this team's last one (it picks next, then the two alternate)
+function oppLeft(D,code,left){ const o=D.codes.find(c=>c!==code); return o&&!(D.rules&&D.rules.perFranchise)?Math.min(left,Math.max(0,picksPer(D)-D.teams[o].picks.length)):0; }
 function canDraft(D,code,p){
   if(!code) return {ok:false,why:"The draft is over"};
   if(isShielded(D,p.t)) return {ok:false,why:`The ${TEAMS[p.t].split(" ").pop()} paid three seconds to shield their roster`};
@@ -724,16 +740,18 @@ function canDraft(D,code,p){
   const tb=takenBy(D,p.key); if(tb) return {ok:false,why:(tb===code?"Already on your roster":"Taken by "+EXP[tb].city)};
   const team=D.teams[code];
   if(team.handsOff&&team.handsOff.includes(p.key)) return {ok:false,why:"You agreed not to take him"};
-  if(team.picks.length>=PICKS) return {ok:false,why:"All 14 spots are full"};
+  if(team.picks.length>=picksPer(D)) return {ok:false,why:picksPer(D)<PICKS?`All ${picksPer(D)} of your picks are used`:"All 14 spots are full"};
   const used=lostTo(D,p.t,code);
   if(used) return {ok:false,why:`The ${TEAMS[p.t].split(" ").pop()} already lost a player${D.codes.length>1?" to "+EXP[used].city:""}`};
   const pay=payrollOf(D,code)+p.s;
   if(pay>EXP_CAP+1e-9) return {ok:false,why:"$"+(pay-EXP_CAP).toFixed(1)+"M over the cap"};
-  const left=PICKS-team.picks.length-1;
+  // spots still to fill after him: picks left, plus minimum free agents for any spots the picks can't reach
+  const left=picksPer(D)-team.picks.length-1, mins=(PICKS-picksPer(D))*MIN_FA;
+  if(pay+mins>EXP_CAP+1e-9) return {ok:false,why:"$"+(pay+mins-EXP_CAP).toFixed(1)+"M over the cap once your minimum signings are in"};
   if(left>0){
     const usedT=new Set(); (D.rules&&D.rules.perFranchise?[code]:D.codes).forEach(c=>rosterOf(D,c).forEach(x=>usedT.add(x.t))); usedT.add(p.t);
-    const need=cheapestFill(D,usedT,left,new Set([p.key]));
-    if(pay+need>EXP_CAP+1e-9) return {ok:false,why:`Leaves $${Math.max(0,EXP_CAP-pay).toFixed(1)}M for ${left} more spot${left>1?"s":""}`};
+    const need=cheapestFill(D,usedT,left,new Set([p.key]),oppLeft(D,code,left));
+    if(pay+need+mins>EXP_CAP+1e-9) return {ok:false,why:`Leaves $${Math.max(0,EXP_CAP-pay).toFixed(1)}M for ${left} more spot${left>1?"s":""}`};
   }
   return {ok:true};
 }
@@ -749,6 +767,7 @@ function makePick(D,code,p,meta){
   t.depth=addToDepth(t.depth,p,rosterOf(D,code));
   D.log.push(Object.assign({no:D.turn+1,code,key:p.key},meta||{}));
   D.turn++;
+  if(draftDone(D)) fillMinimums(D);
   refreshOffers(D);
 }
 function signFA(D,code){
