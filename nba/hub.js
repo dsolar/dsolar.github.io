@@ -1232,13 +1232,16 @@
         // night it's made because a 19-year-old's first box scores are rough. Start from what his slot has produced
         // (or, in the market view, what teams pay for it) over the part of a draftee's first eight seasons still ahead,
         // which also counts the restricted free agency and Bird rights after the rookie deal, and let his own projection
-        // take over as he plays: about half after one full season, most of it by his fourth (his value rating already
+        // take over as he plays: 70% after one full season and 90% after two (his value rating already
         // leans on the box score and the Ringer, and his own value now counts his restricted free agency too).
         let prior = null;
         if (rk && rk[1] >= 1 && (p.yos ?? 9) <= 3) {
           const a = stats.avg && stats.avg[String(2027)] && stats.avg[String(2027)][p.id];
           const xp = (p.yos || 0) + (a ? a[0] * a[1] : 0) / 2000;           // seasons of evidence (about 2,000 minutes a season)
-          const w = clamp(xp / (xp + 1), 0, 0.9);
+          // his own projection's weight: about a third after a partial rookie season, 70% after one full season and 90%
+          // after two (until Dec. 2026 it was xp / (xp + 1), which left a third-year No. 1 pick 30% his draft slot:
+          // Zaccharie Risacher at +$12M on a projection of his own that was about even)
+          const w = clamp(xp * xp / (xp * xp + 0.45), 0, 0.95);
           const left = clamp((8 - (p.yos || 0) - (1 - frac0)) / 8, 0, 1);
           const slotV = (mode === "market" || mode === "tmarket" ? MARKET_PICK(rk[1], 1) : pickCurve(rk[1])) * left;
           prior = { slot: rk[1], year: rk[0], value: slotV, w, model: pv };
