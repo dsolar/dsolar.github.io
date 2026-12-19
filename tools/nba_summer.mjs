@@ -52,6 +52,7 @@ const H0 = Hub.build(inputsAt("2026-12-31", -1), { sims: 60, futureSims: 20 });
 const used = new Set();
 const resolve = (tok, from, to) => {
   if (tok === "cash") return [{ kind: "c", id: "cash", amt: 0, from, to }];
+  if (tok.startsWith("cash:")) { const amt = +tok.slice(5); return [{ kind: "c", id: String(amt), amt, from, to }]; }
   if (tok.startsWith("swap:")) { const [y, r, c] = tok.slice(5).split("-"), nk = (H0.W.T[c] && H0.W.T[c].name || c).split(" ").pop(); return [{ kind: "s", id: tok.slice(5), from, to, label: `${y} ${r === "1" ? "1st" : "2nd"}-round swap (${nk})` }]; }
   if (isPick(tok)) return [{ kind: "k", id: tok, from, to }];
   if (tok.startsWith("2nd:")) {
@@ -67,9 +68,12 @@ const resolve = (tok, from, to) => {
 };
 for (const d of deals) {
   d.mv = d.moves.flatMap(([t, f, to]) => resolve(t, f, to));
-  const gone = d.mv.filter((m) => m.kind === "p" && (!H0.W.P[m.id] || H0.W.P[m.id].two));
+  // Draft rights to a pick who never signed (or is on a two-way now) still changed hands: d.rights names them, and he's
+  // put back on the board the day of the deal as a rookie from his slot (see inputsAt)
+  const R = d.rights || {};
+  const gone = d.mv.filter((m) => m.kind === "p" && !R[m.id] && (!H0.W.P[m.id] || H0.W.P[m.id].two));
   if (gone.length) { d.note = [d.note, gone.map((m) => (H0.W.P[m.id] ? H0.W.P[m.id].n : m.id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "))).join(", ") + (gone.length > 1 ? " are" : " is") + " on a two-way deal or not in the league now, so left out of the grade."].filter(Boolean).join(" "); }
-  d.mv = d.mv.filter((m) => !(m.kind === "p" && (!H0.W.P[m.id] || H0.W.P[m.id].two)));
+  d.mv = d.mv.filter((m) => !(m.kind === "p" && !R[m.id] && (!H0.W.P[m.id] || H0.W.P[m.id].two)));
 }
 
 // Every move after deal i (later summer deals, this season's deals and roster log), in order
@@ -89,6 +93,18 @@ function inputsAt(date, i) {
   for (const m of logMoves) if (m.kind === "sign" && m.date > date) off.add(base(m.id));
   const isOff = (id) => off.has(base(id)) && !keep.has(id);
   data.players = data.players.filter((p) => !isOff(p.id));
+  // draft rights in this deal for a player who isn't in the league now: on the board as a rookie from his slot, like
+  // every other 2026 second-rounder (a first-rounder would need his slot's rookie scale; none so far)
+  if (i >= 0) for (const [id, r] of Object.entries(deals[i].rights || {})) {
+    const from = deals[i].mv.find((m) => m.kind === "p" && m.id === id).from;
+    const tmpl = data.players.find((p) => /^2026 draft, about No\. 45/.test(p.note || ""));
+    data.players = data.players.filter((p) => p.id !== id);
+    data.players.push(Object.assign(JSON.parse(JSON.stringify(tmpl)), { id, n: r.n, t: from, pos: r.pos || tmpl.pos, ps: undefined, note: `2026 draft, No. ${r.slot}. Draft rights.` }));
+    // and on the cap sheet and roster feed, with the same second-round deal
+    const tc = stats.contracts && stats.contracts[tmpl.id], tr = stats.rosters && stats.rosters[tmpl.id];
+    if (tc) stats.contracts[id] = [from, tc[1].slice(), Object.assign({}, tc[2] || {})];
+    if (tr) stats.rosters[id] = [from, r.n].concat(tr.slice(2, 3), [null], tr.slice(4));
+  }
   for (const id of Object.keys(stats.rosters || {})) if (isOff(id)) delete stats.rosters[id];
   for (const id of Object.keys(stats.contracts || {})) if (isOff(id)) delete stats.contracts[id];
   // undo every later trade: each player back on the team that sent him (the earliest 'from' after this point)

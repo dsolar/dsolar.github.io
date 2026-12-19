@@ -12630,8 +12630,8 @@
   {
    "id": "atl-lac-2026-06-24",
    "date": "2026-06-24",
-   "title": "Hawks trade up to No. 52",
-   "src": "https://www.nba.com/news/2026-offseason-trade-tracker",
+   "title": "Hawks trade No. 57 and cash to the Clippers for No. 52",
+   "src": "https://www.nba.com/news/hawks-clippers-trade-second-round-2026-nba-draft",
    "asof": "2026-06-24",
    "window": "2026 draft",
    "teams": [
@@ -12644,27 +12644,39 @@
      "id": "henri-veesaar",
      "from": "LAC",
      "to": "ATL"
+    },
+    {
+     "kind": "p",
+     "id": "narcisse-ngoy",
+     "from": "ATL",
+     "to": "LAC"
+    },
+    {
+     "kind": "c",
+     "id": "1500000",
+     "from": "ATL",
+     "to": "LAC",
+     "amt": 1500000
     }
    ],
-   "note": "Narcisse Ngoy is on a two-way deal or not in the league now, so left out of the grade.",
    "graded": {
-    "at": "2026-12-18",
+    "at": "2026-12-19",
     "teams": {
      "LAC": {
-      "letter": "C+",
-      "total": -5.3,
-      "gross": 9.4,
-      "value": -7.3,
-      "wins": 2,
-      "dw": 0.7,
+      "letter": "B",
+      "total": 1.5,
+      "gross": 16.1,
+      "value": 1.5,
+      "wins": 0,
+      "dw": 0,
       "odds": {
        "title": [
         0.006,
-        0.01
+        0.006
        ],
        "po": [
         0.835,
-        0.861
+        0.835
        ]
       },
       "tax": 0,
@@ -12681,17 +12693,36 @@
         "name": "Henri Veesaar",
         "sal": 1357763,
         "thru": "through 2029-30 (team option)",
-        "court0": 2887378,
+        "court0": 2887907,
         "sal0": 1357763,
         "surplus": 7.3
+       },
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "narcisse-ngoy",
+        "name": "Narcisse Ngoy",
+        "sal": 1357763,
+        "thru": "through 2029-30 (team option)",
+        "court0": 2887907,
+        "sal0": 1357763,
+        "surplus": 7.3
+       },
+       {
+        "dir": "in",
+        "kind": "c",
+        "name": "$1.5M cash",
+        "sal": 1500000,
+        "thru": null,
+        "surplus": 1.5
        }
       ],
       "years": [
        {
         "season": "2026-27",
-        "clears": 1357763,
+        "clears": 0,
         "payBefore": 142585030,
-        "payAfter": 141227267,
+        "payAfter": 142585030,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -12702,65 +12733,15 @@
          "a1": 209015000,
          "a2": 221686000
         }
-       },
-       {
-        "season": "2027-28",
-        "clears": 2294370,
-        "payBefore": 179454415,
-        "payAfter": 177160045,
-        "taxBefore": 0,
-        "taxAfter": 0,
-        "lineBefore": "cap",
-        "lineAfter": "cap",
-        "lines": {
-         "cap": 176508000,
-         "tax": 214458000,
-         "a1": 223646000,
-         "a2": 237204000
-        }
-       },
-       {
-        "season": "2028-29",
-        "clears": 2694363,
-        "payBefore": 189464647,
-        "payAfter": 186770284,
-        "signedAfter": 77687118,
-        "taxBefore": 0,
-        "taxAfter": 0,
-        "lineBefore": "cap",
-        "lineAfter": "room",
-        "lines": {
-         "cap": 188864000,
-         "tax": 229470000,
-         "a1": 239301000,
-         "a2": 253808000
-        }
-       },
-       {
-        "season": "2029-30",
-        "clears": 2918152,
-        "payBefore": 205194333,
-        "payAfter": 202276181,
-        "signedAfter": 16401516,
-        "taxBefore": 0,
-        "taxAfter": 0,
-        "lineBefore": "cap",
-        "lineAfter": "cap",
-        "lines": {
-         "cap": 202084000,
-         "tax": 245533000,
-         "a1": 256052000,
-         "a2": 271575000
-        }
        }
       ],
       "keys": []
      },
      "ATL": {
-      "letter": "A",
-      "total": 7.3,
-      "gross": 7.3,
-      "value": 7.3,
+      "letter": "B",
+      "total": -1.5,
+      "gross": 19.2,
+      "value": -1.5,
       "wins": 0,
       "dw": 0,
       "odds": {
@@ -12775,7 +12756,7 @@
       },
       "tax": 0,
       "line": 0,
-      "tier": "contend",
+      "tier": "middle",
       "before": "under the tax",
       "after": "under the tax",
       "adj": 0,
@@ -12787,16 +12768,35 @@
         "name": "Henri Veesaar",
         "sal": 1357763,
         "thru": "through 2029-30 (team option)",
-        "court0": 2887378,
+        "court0": 2887907,
         "sal0": 1357763,
-        "surplus": 7.3
+        "surplus": 8.9
+       },
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "narcisse-ngoy",
+        "name": "Narcisse Ngoy",
+        "sal": 1357763,
+        "thru": "through 2029-30 (team option)",
+        "court0": 2887907,
+        "sal0": 1357763,
+        "surplus": 8.9
+       },
+       {
+        "dir": "out",
+        "kind": "c",
+        "name": "$1.5M cash",
+        "sal": 1500000,
+        "thru": null,
+        "surplus": 1.5
        }
       ],
       "years": [
        {
         "season": "2026-27",
-        "clears": -1357763,
-        "payBefore": 165749091,
+        "clears": 0,
+        "payBefore": 167106854,
         "payAfter": 167106854,
         "taxBefore": 0,
         "taxAfter": 0,
@@ -12807,56 +12807,6 @@
          "tax": 200428000,
          "a1": 209015000,
          "a2": 221686000
-        }
-       },
-       {
-        "season": "2027-28",
-        "clears": -2294370,
-        "payBefore": 162989740,
-        "payAfter": 165284110,
-        "taxBefore": 0,
-        "taxAfter": 0,
-        "lineBefore": "room",
-        "lineAfter": "room",
-        "lines": {
-         "cap": 176508000,
-         "tax": 214458000,
-         "a1": 223646000,
-         "a2": 237204000
-        }
-       },
-       {
-        "season": "2028-29",
-        "clears": -2694363,
-        "payBefore": 184424596,
-        "payAfter": 187118959,
-        "signedAfter": 75619217,
-        "taxBefore": 0,
-        "taxAfter": 0,
-        "lineBefore": "room",
-        "lineAfter": "room",
-        "lines": {
-         "cap": 188864000,
-         "tax": 229470000,
-         "a1": 239301000,
-         "a2": 253808000
-        }
-       },
-       {
-        "season": "2029-30",
-        "clears": -2918152,
-        "payBefore": 193624759,
-        "payAfter": 196542911,
-        "signedAfter": 74646411,
-        "taxBefore": 0,
-        "taxAfter": 0,
-        "lineBefore": "room",
-        "lineAfter": "room",
-        "lines": {
-         "cap": 202084000,
-         "tax": 245533000,
-         "a1": 256052000,
-         "a2": 271575000
         }
        }
       ],
