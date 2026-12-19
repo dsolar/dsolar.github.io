@@ -86,7 +86,10 @@ function spendable(c, freed) {
   if (pay < CBA.a2(FROM)) return CBA.line("tmle", FROM);
   return CBA.minSal(5, FROM);
 }
-function ownValue(p, c, tier) {
+// trade: what another team would pay in a trade, not what he's worth to it on the court. Trades price production
+// the way the shield's picks do, halfway between what it's worth on the court and what the market pays for it, and
+// don't count the right to re-sign him (a team trading for a one-year deal can't count on keeping him)
+function ownValue(p, c, tier, trade) {
   const base = H.teamCtx(c), po = tier === base.tier ? base.po : TIER_PO[tier];
   const sp = H.surplus(p, "prod"), sm = H.surplus(p, "market");
   let mul = H.ageMul(p, c, tier) * (0.95 + 0.3 * H.fit(p, c).score);
@@ -94,7 +97,8 @@ function ownValue(p, c, tier) {
   let pv = 0, first = null;
   for (const r of sp.rows) {
     if (r.j < FROM) continue;
-    let val = r.value;
+    const mr = trade ? sm.rows.find(x => x.j === r.j) : null;
+    let val = mr ? (r.value + mr.value) / 2 : r.value;
     const w = H.warAt(p, r.j);
     if (w.av > 0) {
       const phi = 0.3 + (clamp(0.3 * po / 0.65, 0, 0.45) - 0.3) * Math.pow(0.5, r.j - FROM);
@@ -109,7 +113,7 @@ function ownValue(p, c, tier) {
   if (sp.prior && (p.yos ?? 0) <= 1) {
     const w = sp.prior.w, slotV = (sp.prior.value + (sm.prior ? sm.prior.value : sp.prior.value)) / 2;
     pv = w * pv + (1 - w) * slotV * mul;
-  } else pv += H.birdValue(p, c) * mul * (1 + DISC);
+  } else if (!trade) pv += H.birdValue(p, c) * mul * (1 + DISC);
   // replacement: his 2027-28 production at market price, against what the team could offer for it
   let gap = 0;
   if (first && first.val > 0) {
@@ -139,7 +143,7 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
     // His trade value: 80% of what the team that values him most would give (a move costs something and isn't sure).
     // It's also his own team's floor: a team that doesn't need him (a rebuilder with an expiring veteran) trades him
     // instead of counting him at a loss
-    const flip = rfa ? -99 : 0.8 * Math.max(...H.codes.filter(x => x !== c).map(x => { const o = ownValue(p, x, H.teamCtx(x).tier); return o.v - o.gap; }));
+    const flip = rfa ? -99 : 0.8 * Math.max(...H.codes.filter(x => x !== c).map(x => { const o = ownValue(p, x, H.teamCtx(x).tier, true); return o.v - o.gap; }));
     const v = {}, gapOf = {};
     TIERS.forEach(k => { const o = ownValue(p, c, k); gapOf[k] = o.gap; v[k] = Math.round((Math.max(o.v, flip) + (rot ? CONT[k] : 0)) * 10) / 10; });
     // What an expansion team would give for him: the better of keeping him (it builds like a rebuilding team) and
