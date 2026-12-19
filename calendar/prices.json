@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T05:36:43Z",
+ "updated": "2026-12-19T00:40:49Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -1740,29 +1740,47 @@
    "url": "https://www.ticketmaster.com/gianmarco-soresi-the-misery-loves-tour-boston-massachusetts-03-07-2027/event/0100658FE236E11D",
    "src": null,
    "low": null
+  },
+  "tm-vv1k7Z_b0dG7mZNK": {
+   "history": [],
+   "sg": 19084189,
+   "title": "Dark Star Orchestra",
+   "date": "2027-03-12",
+   "venue": "State Theatre",
+   "url": "https://www.ticketmaster.com/dark-star-orchestra-portland-maine-03-12-2027/event/0100658903B808D3",
+   "src": null,
+   "low": null
+  },
+  "tm-vv1k7Z_b0dG7mOND": {
+   "history": [],
+   "sg": 19084188,
+   "title": "Dark Star Orchestra",
+   "date": "2027-03-13",
+   "venue": "State Theatre",
+   "url": "https://www.ticketmaster.com/dark-star-orchestra-portland-maine-03-13-2027/event/0100658903BA08FB",
+   "src": null,
+   "low": null
   }
  },
  "misses": {
-  "tm-rZ7HnEZ1AfuNZ7": "2026-12-16",
-  "tm-rZ7HnEZ1AfuYF0": "2026-12-16",
-  "tm-rZ7HnEZ1Af83Qf": "2026-12-16",
-  "tm-rZ7HnEZ1Af83j0": "2026-12-16",
-  "tm-rZ7HnEZ1Af83qf": "2026-12-16",
-  "tm-rZ7HnEZ1AfCa-f": "2026-12-16",
-  "tm-rZ7HnEZ1AfCa0f": "2026-12-16",
-  "tm-vvG17Z_CTNmdDP": "2026-12-16",
-  "tm-vv177Z_KGknM09Yr": "2026-12-16",
-  "tm-k7vGF_KBmAa9o": "2026-12-16",
-  "tm-1AdZZ_KGklJMams": "2026-12-16",
-  "tm-vv177Z_pGklqR-Eh": "2026-12-16",
-  "tm-vv1AvZkfSGkdTcSmB": "2026-12-16",
-  "tm-rZ7HnEZ1A4v9FN": "2026-12-16",
-  "tm-rZ7HnEZ1A4vg-d": "2026-12-16",
-  "tm-rZ7HnEZ1A4eZvd": "2026-12-16",
-  "tm-rZ7HnEZ1Af89G0": "2026-12-16",
-  "tm-rZ7HnEZ1A4e3AK": "2026-12-16",
-  "tm-vv1k7Z_b0dG7mZNK": "2026-12-16",
-  "tm-vv1k7Z_b0dG7mOND": "2026-12-16"
+  "tm-rZ7HnEZ1AfuNZ7": "2026-12-18",
+  "tm-rZ7HnEZ1AfuYF0": "2026-12-18",
+  "tm-rZ7HnEZ1Af83Qf": "2026-12-18",
+  "tm-rZ7HnEZ1Af83j0": "2026-12-18",
+  "tm-rZ7HnEZ1Af83qf": "2026-12-18",
+  "tm-rZ7HnEZ1AfCa-f": "2026-12-18",
+  "tm-rZ7HnEZ1AfCa0f": "2026-12-18",
+  "tm-vvG17Z_CTNmdDP": "2026-12-18",
+  "tm-vv177Z_KGknM09Yr": "2026-12-18",
+  "tm-k7vGF_KBmAa9o": "2026-12-18",
+  "tm-1AdZZ_KGklJMams": "2026-12-18",
+  "tm-vv177Z_pGklqR-Eh": "2026-12-18",
+  "tm-vv1AvZkfSGkdTcSmB": "2026-12-18",
+  "tm-rZ7HnEZ1A4v9FN": "2026-12-18",
+  "tm-rZ7HnEZ1A4vg-d": "2026-12-18",
+  "tm-rZ7HnEZ1A4eZvd": "2026-12-18",
+  "tm-rZ7HnEZ1Af89G0": "2026-12-18",
+  "tm-rZ7HnEZ1A4e3AK": "2026-12-18"
  },
  "drops": []
 }
