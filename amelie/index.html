@@ -155,18 +155,13 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 /* tour */
 .cities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .city{position:relative;border-radius:18px;overflow:hidden;min-height:170px;border:1px solid var(--line);background:#efe4dc;text-align:left;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
-.city.paris{background:url(img/stage.webp) center/cover}
 .city::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(40,20,30,.78))}
 .city>*{position:relative}
 .city b{font-family:"Cormorant Garamond",serif;font-size:1.7rem;line-height:1}
 .city span{font-size:.85rem;opacity:.9;margin-top:3px}
 .city em{position:absolute;top:12px;right:12px;font-style:normal;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.88);color:var(--plum);border-radius:999px;padding:3px 9px}
-.city.locked{cursor:default}
-.city.petersburg{background:linear-gradient(160deg,#9fb6d6,#4c6491)}
-.city.london{background:linear-gradient(160deg,#c4b2a6,#6c5b66)}
-.city.milan{background:linear-gradient(160deg,#e3c9a4,#9a6f52)}
-.city.newyork{background:linear-gradient(160deg,#b8c2d8,#4f5a78)}
-.city.madrid{background:linear-gradient(160deg,#e8b48f,#a8483e)}
+.city{background-size:cover;background-position:center 70%;transition:transform .15s}
+.city:hover{transform:translateY(-2px)}
 
 @media (max-width:760px){
   .menu{grid-template-columns:1fr 1fr}
@@ -204,10 +199,10 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
       </div>
     </div>
     <div class="menu">
-      <button class="main" data-go="perform"><b>Perform in Paris</b><span>Dance Swan Lake on the stage of the Paris opera</span></button>
+      <button class="main" data-city="paris"><b>Perform in Paris</b><span>Dance Swan Lake on the stage of the Paris opera</span></button>
       <button data-go="studio"><b>Her dance studio</b><span>Decorate it and practice every move</span></button>
       <button data-go="dress"><b>Dressing room</b><span>Tutus, rehearsal clothes and cozy outfits</span></button>
-      <button data-go="tour"><b>World tour</b><span>Collect a stamp from every city</span></button>
+      <button data-go="tour"><b>World tour</b><span>Six stages, from Paris to Madrid. Collect every stamp</span></button>
     </div>
     <div class="stamps" id="stamps"></div>
     <p class="credit"><em>Designed by Charlotte Solar, age 8.</em> Built with her dad. Music by Tchaikovsky and Satie, played right in your browser.</p>
@@ -288,7 +283,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 (function(){
 "use strict";
 var KEY="amelie:v1";
-var S={outfit:"classic",studio:{name:"Studio Amélie",light:"morning",rug:"blush",flowers:"peonies",frames:["swan","arabesque"]},stamps:{},best:0,muted:false};
+var S={city:"paris",outfit:"classic",studio:{name:"Studio Amélie",light:"morning",rug:"blush",flowers:"peonies",frames:["swan","arabesque"]},stamps:{},best:0,muted:false};
 try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&typeof saved==="object"){for(var k in saved)S[k]=saved[k];}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
@@ -498,41 +493,59 @@ function moveButtons(boxId,list,onTap){var box=document.getElementById(boxId);bo
 moveButtons("studioMoves",MOVE_ORDER,function(id){studioD.play(id);nameFlash(document.getElementById("studioMoveName"),MOVES[id].name+": "+MOVES[id].tip.toLowerCase());});
 
 /* tour */
+var CITIES=[
+ {id:"paris",name:"Paris",venue:"Paris Opera",ballet:"Swan Lake",bg:"stage",ground:.865,lvl:0},
+ {id:"petersburg",name:"St. Petersburg",venue:"The Mariinsky",ballet:"The Nutcracker",bg:"stage-petersburg",ground:.875,lvl:1},
+ {id:"london",name:"London",venue:"Covent Garden",ballet:"Sleeping Beauty",bg:"stage-london",ground:.885,lvl:2},
+ {id:"milan",name:"Milan",venue:"La Scala",ballet:"Coppélia",bg:"stage-milan",ground:.87,lvl:3},
+ {id:"newyork",name:"New York",venue:"Lincoln Center",ballet:"Giselle",bg:"stage-newyork",ground:.895,lvl:4},
+ {id:"madrid",name:"Madrid",venue:"Teatro Real",ballet:"Don Quixote",bg:"stage-madrid",ground:.88,lvl:5}];
+function cityById(id){for(var i=0;i<CITIES.length;i++)if(CITIES[i].id===id)return CITIES[i];return CITIES[0];}
+var LEVELS=["Debut","Rising star","Soloist","Principal","Prima","Étoile"];
 function renderTour(){var box=document.getElementById("cities");box.innerHTML="";
- [["paris","Paris","The Paris Opera · Swan Lake",true],["petersburg","St. Petersburg","The Mariinsky · The Nutcracker",false],["london","London","Covent Garden · Sleeping Beauty",false],["milan","Milan","La Scala · Coppélia",false],["newyork","New York","Lincoln Center · Giselle",false],["madrid","Madrid","Teatro Real · Don Quixote",false]].forEach(function(c){
-  var b=document.createElement(c[3]?"button":"div");b.className="city "+c[0]+(c[3]?"":" locked");
-  b.innerHTML='<em>'+(S.stamps[c[0]]?"Stamped ✓":c[3]?"Open":"Coming soon")+'</em><b>'+c[1]+'</b><span>'+c[2]+'</span>';
-  if(c[3])b.addEventListener("click",function(){show("perform");});box.appendChild(b);});}
+ CITIES.forEach(function(c){var b=document.createElement("button");b.className="city";b.style.backgroundImage="url(img/"+c.bg+".webp)";
+  b.innerHTML='<em>'+(S.stamps[c.id]?"Stamped ✓":LEVELS[c.lvl])+'</em><b>'+c.name+'</b><span>'+c.venue+'</span>';
+  b.addEventListener("click",function(){goCity(c.id);});box.appendChild(b);});}
+function goCity(id){S.city=id;save();show("perform");}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-city]");if(!b)return;audio();goCity(b.getAttribute("data-city"));});
 
 /* stage */
 var stageScene=document.getElementById("stageScene");
 var stageD=new Dancer(stageScene,{x:.5,ground:.865,fig:.5,idle:"wardrobe-classic"});
 dancers.push(stageD);
 var stageSay=document.getElementById("stageSay"),stageName=document.getElementById("stageMoveName");
-var SHOW_MOVES=["plie","saute","pirouette","arabesque","jete"];
-var CUE_SEQ=["plie","saute","plie","pirouette","arabesque","plie","saute","pirouette","arabesque","jete","saute","pirouette","arabesque","jete"];
 var showState=null;
-function renderStage(){stageD.cur=null;setMode(showState?"show":"free");}
+function renderStage(){var c=cityById(S.city);stageScene.style.backgroundImage="url(img/"+c.bg+".webp)";stageD.ground=c.ground;stageD.cur=null;
+ document.getElementById("t-perform").textContent=c.venue+", "+c.name;document.getElementById("startShow").textContent="Perform in "+c.name;setMode(showState?"show":"free");}
+function cityPlan(c){
+ var pool=["plie","saute","pirouette","arabesque","jete"];if(c.lvl>=1)pool.push("releve");if(c.lvl>=3)pool.push("fouette");if(c.lvl>=5)pool.push("chaine");
+ var beats=[];for(var b=4;b<=56;b+=4)beats.push(b);
+ if(c.lvl>=2)[22,30,38].forEach(function(b){beats.push(b);});
+ if(c.lvl>=4)[10,18,26,34,42,50].forEach(function(b){beats.push(b);});
+ beats.sort(function(a,b){return a-b;});
+ var seed=7+c.lvl*31;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
+ var prev="",seq=beats.map(function(){var m;do{m=pool[Math.floor(rnd()*pool.length)];}while(m===prev);prev=m;return m;});
+ seq[0]="plie";return{pool:pool,beats:beats,seq:seq,bpm:76+c.lvl*4};}
 function setMode(mode){
  document.getElementById("laneWrap").classList.toggle("hidden",mode!=="show");
- moveButtons("stageMoves",mode==="show"?SHOW_MOVES:MOVE_ORDER,mode==="show"?showTap:function(id){stageD.play(id);nameFlash(stageName,MOVES[id].name);});
+ moveButtons("stageMoves",mode==="show"?cityPlan(cityById(S.city)).pool:MOVE_ORDER,mode==="show"?showTap:function(id){stageD.play(id);nameFlash(stageName,MOVES[id].name);});
 }
 document.getElementById("freeDance").addEventListener("click",function(){endShow(false);setMode("free");say(stageSay,"Free dance");});
 document.getElementById("startShow").addEventListener("click",function(){audio();startShow();});
 function startShow(){
  endShow(false);setMode("show");
  var lane=document.getElementById("lane");lane.querySelectorAll(".cue").forEach(function(c){c.remove();});
- var def=swanLake(),spb=60/def.bpm;
+ var city=cityById(S.city),plan=cityPlan(city),def=swanLake();def.bpm=plan.bpm;var spb=60/def.bpm;
  var useAudio=!S.muted&&audio();
  var startT=useAudio?ac.currentTime+.15:performance.now()/1000+.15;
  if(useAudio)playSong(def,function(){});
- var cues=CUE_SEQ.map(function(id,i){var beat=4+i*4,el=document.createElement("div");el.className="cue";
+ var cues=plan.seq.map(function(id,i){var beat=plan.beats[i],el=document.createElement("div");el.className="cue";
   var ic=MOVES[id].icon==="idle"?"wardrobe-classic":MOVES[id].icon;
   el.innerHTML='<img alt="" src="img/'+ic+'.webp">'+MOVES[id].name;lane.appendChild(el);
   return{id:id,t:startT+beat*spb,el:el,judged:false};});
- showState={cues:cues,startT:startT,useAudio:useAudio,score:0,perfect:0,good:0,end:startT+def.len*spb,bowed:false,spb:spb};
+ showState={city:city.id,cues:cues,startT:startT,useAudio:useAudio,score:0,perfect:0,good:0,end:startT+def.len*spb,bowed:false,spb:spb};
  document.getElementById("score").textContent="0";
- stageD.x=.5;say(stageSay,"Swan Lake");
+ stageD.x=.5;say(stageSay,city.venue);
 }
 function clock(){return showState&&showState.useAudio&&ac?ac.currentTime:performance.now()/1000;}
 function showTap(id,btn){
@@ -558,11 +571,11 @@ function laneTick(){
 function finishShow(){
  var st=showState;if(!st)return;showState=null;stopSong();
  var max=st.cues.length*100,pct=st.score/max,n=pct>=.8?3:pct>=.5?2:1;
- S.stamps.paris=true;S.best=Math.max(S.best||0,st.score);save();
+ S.stamps[st.city]=true;S.bests=S.bests||{};S.bests[st.city]=Math.max(S.bests[st.city]||0,st.score);save();var cname=cityById(st.city).name;
  roses();
  var ov=document.createElement("div");ov.className="overlay";
  var bq="";for(var i=0;i<3;i++)bq+=bouquet(i<n);
- ov.innerHTML='<div class="result"><h3>Brava, Amélie!</h3><div class="bouquets">'+bq+'</div><p>Score '+st.score+' · '+st.perfect+' parfait, '+st.good+' bien</p><p>Paris stamp in her passport. Best score '+S.best+'</p><div class="row"><button class="bigbtn" data-again>Dance again</button><button class="bigbtn alt" data-go="tour">World tour</button></div></div>';
+ ov.innerHTML='<div class="result"><h3>Brava, Amélie!</h3><div class="bouquets">'+bq+'</div><p>Score '+st.score+' · '+st.perfect+' parfait, '+st.good+' bien</p><p>'+cname+' stamp in her passport. Best score '+S.bests[st.city]+'</p><div class="row"><button class="bigbtn" data-again>Dance again</button><button class="bigbtn alt" data-go="tour">World tour</button></div></div>';
  stageScene.appendChild(ov);
  ov.querySelector("[data-again]").addEventListener("click",function(){ov.remove();startShow();});
  ov.querySelector("[data-go]").addEventListener("click",function(){ov.remove();});
