@@ -2539,7 +2539,7 @@ function openReport(){
   const ros=rosterOf(d,code), pay=payrollOf(d,code), byK=new Map(ros.map(p=>[p.key,p])), chem=chemistry(t,k=>byK.get(k));
   const line=Math.floor(mc.mean)+0.5, g=grade(mc.mean), pct=x=>Math.round(x*100)+"%";
   setTeamAttr($("scr-report"),code);
-  $("rpHead").innerHTML=`<div class="badge logo" aria-hidden="true">${logoSVG(code)}</div><div><p class="eyebrow">Expansion draft report</p><h1>${esc(fullName(code))}</h1><p class="muted">${ros.length} players, ${money(pay)} payroll${d.codes.length>1?` · ${esc(fullName(d.codes.find(c=>c!==code)))} drafted too`:""}</p></div>`;
+  $("rpHead").innerHTML=`<div class="badge logo" aria-hidden="true">${logoSVG(code)}</div><div><p class="eyebrow">Expansion draft report</p><h1>${esc(fullName(code))}</h1><p class="muted">${ros.length} players, ${money(pay)} payroll${d.codes.length>1?` · ${esc(fullName(d.codes.find(c=>c!==code)))} drafted too`:""}${(d.lists||[]).length?` · drafted against your Protected List calls for ${d.lists.length} team${d.lists.length===1?"":"s"}`:""}</p></div>`;
   $("rpTiles").innerHTML=[[g,"Draft grade","On the expansion curve: a C is a typical first-year team, an A+ tops the 1966-67 Bulls."],
     [`O/U ${line}`,"Vegas win total",`Projected ${mc.mean.toFixed(1)} wins as drafted; 80% of seasons land between ${mc.p10} and ${mc.p90}.`],
     [pct(mc.playoffs),"Playoff odds",mc.title>=.005?`${pct(mc.title)} to win the title.`:"A title is a long shot this year."],

@@ -26,7 +26,10 @@ function display(p){const v=impact(p);if(v<=OVR_ANCH[0][0])return OVR_ANCH[0][1]
 function tier(p){const v=impact(p);return v>=6?'MVP level':v>=4?'All-NBA':v>=2?'All-Star':v>=1?'Quality starter':v>=-.9?'Average':v>=-2?'Bench':'Replacement';}
 function impact(p){return Number.isFinite(p.o)&&Number.isFinite(p.d)?p.o+p.d:(p.ovr-70)/3.6;}
 function modelPlayer(p){return {...p,o:Number.isFinite(p.o)?p.o:impact(p)*.6,d:Number.isFinite(p.d)?p.d:impact(p)*.4,pos:/G/.test(p.pos)?'G':p.pos==='C'?'B':'W'};}
-function strength(s,c,available=()=>true){const ps=roster(s,c).filter(available).map(p=>{const m=modelPlayer(p);if(p.wantsOut)m.o-=.4;return m;});return Model.raw(ps,Model.autoRotation(ps).mins);}
+// An expansion team's first season: nobody has played together and there are no systems yet. Teams with no continuity
+// play about three points worse (the same year-one hit the 31st Franchise's report and Vegas line use).
+const yearOne=(s,c)=>{const t=s.teams[c];return t&&t.expansion&&s.year===(t.since??2027)?3:0;};
+function strength(s,c,available=()=>true){const ps=roster(s,c).filter(available).map(p=>{const m=modelPlayer(p);if(p.wantsOut)m.o-=.4;return m;});return Model.raw(ps,Model.autoRotation(ps).mins)-yearOne(s,c);}
 function contractSchedule(p){return Array.from({length:p.years},(_,i)=>i===0?p.salary:(p.schedule[i-1]??p.salary));}
 function minimum(s,p){const scale=limits(s.year).cap/164.961;return rnd([1.358,2.185,2.449,2.538,2.626,2.846,3.066,3.286,3.507,3.524,3.877][clamp(p.yos??p.age-20,0,10)]*scale);}
 function maximum(s,p){return rnd(limits(s.year).cap*((p.yos??p.age-20)>=10?.35:(p.yos??p.age-20)>=7?.30:.25));}
@@ -78,7 +81,7 @@ function seed(data,names,expansion){
  if(expansion){
   s.user=expansion.user;const ids=new Set();
   for(const [code,t] of Object.entries(expansion.teams)){
-   teams[code]={name:t.name,spend:'tax',expansion:true,dead:0,assets:copy(t.assets||[]),taxHistory:[],depth:copy(t.depth),coach:t.coach};
+   teams[code]={name:t.name,spend:'tax',expansion:true,since:2027,dead:0,assets:copy(t.assets||[]),taxHistory:[],depth:copy(t.depth),coach:t.coach};
    for(const raw of t.roster){const p=normalize(raw,code),i=players.findIndex(x=>x.id===p.id);p.expDraft=!raw.signed;p.tenure=raw.signed?1:2;
     // a two-way player drafted onto a standard minimum deal; when it runs out he's a restricted free agent
     if(raw.st==='tw'){p.twoWay=false;p.rfaEligible=true;} if(i>=0)players[i]=p;else players.push(p);ids.add(p.id);}
@@ -506,7 +509,7 @@ function signingRoute(s,c,p,salary,years){
 }
 function offerSchedule(s,p,salary,years){return Array.from({length:years},(_,i)=>Math.max(salary,minimum({year:s.year+i},{...p,yos:(p.yos??Math.max(0,p.age-20))+i})));}
 function preview(s,c,p,salary,years){const why=signCheck(s,c,p,salary,years,true),read=p&&!p.team?offerRead(s,c,p,salary,years):null,route=signingRoute(s,c,p,salary,years);return {ok:!why,why,read,ask:p?ask(s,p,c,years):0,route:route.name||'Unavailable',total:rnd(sum(offerSchedule(s,p,salary,years))),payroll:rnd(payroll(s,c)+salary),schedule:offerSchedule(s,p,salary,years)};}
-function commitSign(s,p,c,salary,years,route){const retained=p.rights===c;route=route||signingRoute(s,c,p,salary,years);const t=s.teams[c];if(route.mle){t.mleUsed=(t.mleUsed||0)+salary;t.mleKind=route.kind;}if(route.name==='Cap room')t.usedRoom=true;if(route.hard)t.hardCap=Math.min(t.hardCap||Infinity,route.hard);p.team=c;p.salary=salary;p.years=years;p.schedule=offerSchedule(s,p,salary,years).slice(1);p.rights=null;p.hold=0;p.rfa=false;p.rfaEligible=false;p.tenure=retained?p.tenure:0;if(!retained){p.joined={team:c,year:s.year};clearMood(p);if(c===s.user&&display(p)>=82)fanShift(s,3,`${p.name} picked ${s.teams[c].name.split(' ').slice(0,-1).join(' ')}`);}p.newUntil=s.day+90;log(s,`${s.teams[c].name} signed ${p.name}: ${years} years, $${sum(contractSchedule(p)).toFixed(1)}M total ($${salary.toFixed(1)}M first year), via ${route.name}.`);}
+function commitSign(s,p,c,salary,years,route){const retained=p.rights===c;route=route||signingRoute(s,c,p,salary,years);const t=s.teams[c];if(route.mle){t.mleUsed=(t.mleUsed||0)+salary;t.mleKind=route.kind;}if(route.name==='Cap room')t.usedRoom=true;if(route.hard)t.hardCap=Math.min(t.hardCap||Infinity,route.hard);p.team=c;p.salary=salary;p.years=years;p.schedule=offerSchedule(s,p,salary,years).slice(1);p.rights=null;p.hold=0;p.rfa=false;p.rfaEligible=false;p.tenure=retained?p.tenure:0;if(!retained){p.joined={team:c,year:s.year,fa:true};clearMood(p);if(c===s.user&&display(p)>=82)fanShift(s,3,`${p.name} picked ${s.teams[c].name.split(' ').slice(0,-1).join(' ')}`);}p.newUntil=s.day+90;log(s,`${s.teams[c].name} signed ${p.name}: ${years} years, $${sum(contractSchedule(p)).toFixed(1)}M total ($${salary.toFixed(1)}M first year), via ${route.name}.`);}
 function sign(s,c,id,salary,years){const p=s.players.find(p=>p.id===id),err=signCheck(s,c,p,salary,years,true);if(err)return {ok:false,why:err};
  if(salary+0.01<floorPrice(s,p,c,years)){const k=counterOf(s,c,p,salary,years);return {ok:false,counter:{salary:k,years},why:`${p.name} counters: $${k.toFixed(1)}M a year for ${years} year${years===1?'':'s'}.`};}if(p.rfa&&p.rights&&p.rights!==c){s.offers.push({player:id,bidder:c,owner:p.rights,salary,years,route:signingRoute(s,c,p,salary,years),expires:s.day+2});log(s,`${p.name} signed an offer sheet with ${s.teams[c].name}; ${s.teams[p.rights].name} has two days to match.`);}else commitSign(s,p,c,salary,years);return {ok:true};}
 function resolve(s,id,match){const o=s.offers.find(x=>x.player===id);if(!o)return {ok:false,why:'Offer not found.'};const p=s.players.find(x=>x.id===id);if(match&&(roster(s,o.owner).length+s.offers.filter(x=>x.bidder===o.owner).length>=15||payroll(s,o.owner)+reserved(s,o.owner)+o.salary>hardCap(s,o.owner)))return {ok:false,why:'Matching would exceed a roster limit or hard cap.'};s.offers=s.offers.filter(x=>x!==o);commitSign(s,p,match?o.owner:o.bidder,o.salary,o.years,match?{name:'RFA matching rights'}:o.route);log(s,`${s.teams[o.owner].name} ${match?'matched':'declined'} the offer sheet for ${p.name}.`);return {ok:true};}
@@ -548,13 +551,17 @@ function tradeSide(s,c,out,inc){
 }
 function tradeValue(s,c,p){const rebuild=outlook(s,c)==='Rebuilding',r=roster(s,c),need=r.filter(x=>x.pos===p.pos).length<2?3:0;return (p.ovr-62)*(rebuild?1:1.6)+(rebuild?Math.max(0,28-p.age)*2:0)+Math.max(0,p.potential-p.ovr)*.6+(p.market-p.salary)*Math.min(p.years,3)*.35+need;}
 // What a pick is worth to a team: the slot it projects to (from how strong its original team is now, pulled toward the
-// middle for later years), valued on the NBA hub's pick curve, discounted 8% a year. Rebuilders like picks more.
+// middle for later years), valued on the NBA hub's pick curve, discounted 5% a year. Rebuilders like picks more.
 let RANKC=null;
 function pickValue(s,c,key){
  const [y,r,orig]=key.split('-'),yr=+y,rd=+r,d=DD();
  const k=s.year+':'+s.day+':'+s.players.length;if(!RANKC||RANKC.k!==k){const codes=Object.keys(s.teams).sort((x,z)=>strength(s,x)-strength(s,z));RANKC={k,rank:Object.fromEntries(codes.map((x,i)=>[x,i+1])),n:codes.length};}
- const raw=RANKC.rank[orig]||15,w=Math.max(0,1-(yr-s.year)*.3),slot=Math.round(raw*w+(RANKC.n/2)*(1-w))+(rd===2?RANKC.n:0);
- const curve=(d&&d.curve)||[];const m=(curve[Math.min(59,slot-1)]??1)*Math.pow(.92,Math.max(0,yr-s.year));
+ const ahead=Math.max(0,yr-s.year),raw=RANKC.rank[orig]||15,w=Math.max(0,1-ahead*.3),mid=raw*w+(RANKC.n/2)*(1-w);
+ // the curve is steep at the top, so a pick's worth is its value averaged over where it could land, not the value of
+ // the average slot: a 2031 first could be No. 2 or No. 28 (the further out, the wider)
+ const curve=(d&&d.curve)||[],n=RANKC.n,sd=(rd===2?2.5:2)+Math.min(ahead,3)*2.6;let tot=0,wt=0;
+ for(let k=1;k<=n;k++){const g=Math.exp(-((k-mid)**2)/(2*sd*sd));tot+=g*(curve[Math.min(59,k-1+(rd===2?n:0))]??1);wt+=g;}
+ const m=(wt?tot/wt:1)*Math.pow(.95,ahead);
  const mood=outlook(s,c)==='Rebuilding'?1.3:outlook(s,c)==='Contender'?.75:1;
  return m*.8*mood;
 }
@@ -780,7 +787,7 @@ function playoffLabel(po,c){if(!po)return '';if(po.champ===c)return 'Won the tit
 // a day-to-day tweak to a season-ender) and a kind that fits the length.
 const INJ_KIND=[[2,['sore knee','ankle sprain','illness','back spasms','sore wrist']],[8,['ankle sprain','hamstring strain','calf strain','knee soreness','sprained finger']],[20,['hamstring strain','sprained knee','foot sprain','groin strain','high ankle sprain']],[999,['broken hand','torn ligament in his knee','knee surgery','stress fracture in his foot','torn meniscus']]];
 function hurt(s,p,left,what){const d=1+Math.floor(-Math.log(1-random(s)*.999)*7.5);left[p.id]=d;const k=INJ_KIND.find(([n])=>d<=n)[1];what[p.id]=k[Math.floor(random(s)*k.length)];}
-const injLabel=g=>g<=2?'day-to-day':g<=5?'out about a week':g<=12?`out about ${Math.round(g/3.5)} weeks`:g<=30?`out about ${Math.round(g/14)} month${g<21?'':'s'}`:'out for months';
+const injLabel=g=>g<=2?'day-to-day':g<=5?'back in about a week':g<=12?`back in about ${Math.round(g/3.5)} weeks`:g<=30?`back in about ${Math.round(g/14)} month${g<21?'':'s'}`:'out for months';
 // The injury report for one team, now: who's out, what it is and about how long
 function injuries(s,c){const S=s.season;if(!S||!S.injLeft)return [];return roster(s,c).filter(p=>S.inj[p.id]&&S.injLeft[p.id]).map(p=>({id:p.id,name:p.name,what:S.injWhat[p.id]||'injury',games:S.injLeft[p.id],when:injLabel(S.injLeft[p.id]),missed:S.missed[p.id]||0})).sort((a,b)=>b.games-a.games);}
 
@@ -891,7 +898,8 @@ function moodCheck(s,when){
   if(yearsWith(s,p)>=4)m+=8;if(t==='Loyal')m+=6;
   const prev=Number.isFinite(p.mood)?p.mood:60,next=clamp(Math.round(prev*.35+m*.65),0,100);
   p.mood=next;p.moodWhy=why.slice(0,2);p.sour=next<45?(p.sour||0)+1:0;
-  if(!p.wantsOut&&p.sour>=2&&display(p)>=78){p.wantsOut=true;news.push(p);log(s,`${p.name} asked the ${s.teams[c].name} for a trade (${why[0]||'unhappy'}).`);}
+  // a free agent who chose you gives it two seasons before asking out (he knew what he signed up for)
+  if(!p.wantsOut&&p.sour>=2&&display(p)>=78&&!(p.joined&&p.joined.fa&&p.joined.team===p.team&&s.year-p.joined.year<2)){p.wantsOut=true;news.push(p);log(s,`${p.name} asked the ${s.teams[c].name} for a trade (${why[0]||'unhappy'}).`);}
   else if(p.wantsOut&&next>=50){p.wantsOut=false;log(s,`${p.name} has dropped his trade request.`);}
  }
  return news;
@@ -950,7 +958,8 @@ function assistant(s){
  for(const p of roster(s,c).filter(p=>p.rookieScale&&p.years===1&&display(p)>=70))left.push(`a rookie extension for ${p.name}`);
  for(const p of roster(s,c).filter(p=>p.wantsOut))left.push(`${p.name}'s trade request`);
  s.assist={year:s.year,day:s.day,did,left};
- return {ok:true,why:did.length?`Your assistant handled ${did.length} thing${did.length===1?'':'s'}.${left.length?' A few calls are still yours.':''}`:left.length?'Nothing routine left. The rest are your calls.':'Nothing to do. Play when ready.'};
+ const yours=left.length?` Still your call: ${left.slice(0,3).join('; ')}${left.length>3?` and ${left.length-3} more`:''}.`:'';
+ return {ok:true,why:did.length?`Your assistant handled ${did.length} thing${did.length===1?'':'s'}.${yours}`:left.length?`Nothing routine left.${yours}`:'Nothing to do. Play when ready.'};
 }
 // ===================== The owner's three-year plan =====================
 // Every three years the owner asks for a plan. It sets how far he'll spend, how he judges each season and what he
