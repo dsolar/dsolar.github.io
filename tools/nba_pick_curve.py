@@ -17,13 +17,16 @@ Method, for every pick in those 18 drafts:
      dollars, with the hub's league-wide K. Seasons he didn't play are worth nothing.
   3. Surplus against what his pick would pay today:
        First round: the 2026-27 rookie scale. Years 1-2 are guaranteed (value minus salary, which can be negative);
-       years 3-4 are team options, picked up only when he's worth it. Years 5-7 are his second contract with his
-       drafting team holding his rights: only the part of his value above the max (25% of the cap) counts, since a
-       star on a max deal is still underpaid. Everyone else costs about what he's worth by then.
+       years 3-4 are team options, picked up only when he's worth it. Years 5-8 are restricted free agency and Bird
+       rights, valued the way the hub values them for a young player today: his team can match any offer, so it keeps
+       75% of whatever he's worth above what the market would pay him (the hub's salary model, from his rating,
+       scoring, minutes and age, never more than the max), and nothing when he's worth less (it can let him walk).
+       Until Dec. 2026 only value above the max counted here, so a good starter's second deal added nothing.
        Second round: minimum-salary deals. Year 1 counts either way; after that he's kept only while he's worth it.
-  4. Each later season is discounted 8% a year back to draft night.
+  4. Each later season is discounted 7% a year back to draft night (the hub's own discount; 8% until Dec. 2026).
 The curve is fit to the average surplus at each slot across the 18 drafts (each career capped at $350M so one LeBron
-can't bend it): a steep early drop plus a straight decline to zero at No. 60. Busts count: a slot's value includes
+can't bend it): a steep early drop plus a straight decline to zero at No. 60. No. 1 keeps its own average where the
+fit comes in under it. Busts count: a slot's value includes
 every miss at that slot.
 """
 import argparse, csv, io, json, math, os, sys, urllib.parse, urllib.request
@@ -35,7 +38,7 @@ OUT = os.path.join(ROOT, "nba", "data", "picks.json")
 BASE = "https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/"
 FIRST, LAST = 2001, 2018
 YEARS = 8
-DISC = 0.08
+DISC = 0.07
 CAP0, CAP_2526 = 164_961_000, 154_647_000
 REPL, SHRINK_MIN = -2.5, 500
 CAP_ONE = 350e6
@@ -59,6 +62,21 @@ def num(x, d=0.0):
         return d
 
 
+def market_pay(s, cba, cap, maxsal):
+    """What the market pays a player for a season, from the hub's salary model (celtics/data.json cba.market): a share of
+    the cap from his rating (box plus/minus shrunk the same way), points, minutes and age, the max for a star."""
+    lo = cba["min_scale"][4]
+    if not s or s["mp"] <= 0:
+        return lo
+    b = cba["market"]
+    r = (s["bpm"] * s["mp"] + REPL * SHRINK_MIN) / (s["mp"] + SHRINK_MIN)
+    ppg, mpg, age = s.get("ppg", 0.0), s.get("mpg", 0.0), s["age"]
+    v = math.exp(b[0] + b[1] * max(r, -3) + b[2] * ppg + b[3] * mpg + b[4] * max(0, age - 30) + b[5] * max(0, 25 - age)) * cap
+    if r >= 3.2 or (r >= 2.5 and ppg >= 19):
+        v = max(v, 0.95 * maxsal)
+    return min(maxsal, max(lo, v))
+
+
 def season_value(mp, bpm):
     r = (bpm * mp + REPL * SHRINK_MIN) / (mp + SHRINK_MIN)
     return K_PROD * mp * max(0.0, r - REPL_PROD) ** CONVEX * CAP0 / CAP_2526
@@ -75,6 +93,7 @@ def main():
 
     draft = load("Draft Pick History.csv", a.src)
     adv = load("Advanced.csv", a.src)
+    pergame = load("Player Per Game.csv", a.src)
     # one line per player-season: the combined row when he was traded
     seasons = defaultdict(dict)
     for r in adv:
@@ -84,7 +103,14 @@ def main():
         multi = r["team"].endswith("TM") or r["team"] == "TOT"
         if pid in seasons and y in seasons[pid] and not multi:
             continue
-        seasons[pid][y] = (num(r["mp"]), num(r["bpm"]), int(num(r["g"])))
+        seasons[pid][y] = {"mp": num(r["mp"]), "bpm": num(r["bpm"]), "g": int(num(r["g"])), "age": num(r["age"], 25.0)}
+    for r in pergame:
+        if r["lg"] != "NBA":
+            continue
+        s = seasons.get(r["player_id"], {}).get(int(r["season"]))
+        if s is None or ("ppg" in s and not (r["team"].endswith("TM") or r["team"] == "TOT")):
+            continue
+        s["ppg"], s["mpg"] = num(r["pts_per_game"]), num(r["mp_per_game"])
 
     by_slot = defaultdict(list)
     examples = defaultdict(list)
@@ -98,7 +124,8 @@ def main():
         total, prod = 0.0, 0.0
         kept = True
         for k in range(1, YEARS + 1):
-            mp, bpm, g = s.get(y + k, (0.0, REPL, 0))
+            ss = s.get(y + k)
+            mp, bpm = (ss["mp"], ss["bpm"]) if ss else (0.0, REPL)
             v = season_value(mp, bpm) if mp > 0 else 0.0
             disc = (1 + DISC) ** -(k - 1)
             prod += v * disc
@@ -110,10 +137,8 @@ def main():
                     surplus = max(0.0, v - sal) if kept else 0.0
                     if v < sal:
                         kept = False
-                elif k <= 7:
-                    surplus = max(0.0, v - maxsal)
                 else:
-                    surplus = 0.0
+                    surplus = 0.75 * max(0.0, v - market_pay(ss, cba, CAP0, maxsal))
             else:
                 sal = mins[min(k - 1, 3)]
                 if k == 1:
@@ -144,10 +169,16 @@ def main():
         return sum((A * x + C * y - r) ** 2 for x, y, r in zip(e, l, capped)), A, C, B
     _, A, C, B = min(fit(b / 10) for b in range(30, 121))
     curve = [max(0.0, A * math.exp(-k / B) + C * (59 - k) / 59) for k in range(60)]
+    # No. 1 is its own market: the consensus top prospect, not just the next step down the curve. The smooth shape
+    # pulled it to $55M against a $72M average (capped) for the 18 No. 1 picks, so No. 1 takes its own average when
+    # that's higher. The rest of the curve stays smooth: slot by slot, 18 picks is too few (No. 2 averaged $7M, No. 3 $54M).
+    curve[0] = max(curve[0], capped[0])
     best = {k: sorted(examples[k], reverse=True)[:2] for k in (1, 2, 3, 5, 10, 15, 20, 30, 45)}
     out = {
-        "_about": "Draft-night value of each NBA pick (surplus over the pick's salary, 2026-27 cap dollars, discounted 8% a "
-                  "year) from what picks 1-60 in the 2001-2018 drafts produced. Built by tools/nba_pick_curve.py.",
+        "_about": "Draft-night value of each NBA pick (surplus over the pick's salary through his rookie deal, then 75% of "
+                  "his value above his market price through his eighth season for restricted free agency and Bird rights; "
+                  "2026-27 cap dollars, discounted 7% a year) from what picks 1-60 in the 2001-2018 drafts produced. "
+                  "Built by tools/nba_pick_curve.py.",
         "drafts": [FIRST, LAST], "years": YEARS, "disc": DISC,
         "curve": [round(x) for x in curve],
         "raw": [round(x) for x in raw],

@@ -1391,3 +1391,6 @@ table.tpicks tr.yrbrk td{background:var(--paper-2);font:800 12px var(--body);let
 .ppill.grp{background:var(--t-elite);color:var(--t-elite-i)}
 .pnote{display:block;max-width:300px;white-space:normal;font-size:11.5px;line-height:1.35;color:var(--muted);margin-top:3px;font-weight:500}
 @media (max-width:760px){.pnote{max-width:180px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+/* Contracts and value, draft picks: a phone keeps pick, owner, slot and value; the long notes and conveys columns
+   (marked xs) made every row several lines tall and pushed the value off the screen */
+@media (max-width:760px){ table.tpicks{min-width:0;width:100%} table.tpicks th.xs,table.tpicks td.xs{display:none} table.tpicks td{white-space:nowrap} table.tpicks td:first-child,table.tpicks td:nth-child(2){white-space:normal} }
