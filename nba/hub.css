@@ -536,6 +536,8 @@ details.capdet>summary h3{border:0;padding:0}
 .sty-two>div{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:10px 12px}
 .sty-two .card-sec{margin-top:2px}
 table.sz{width:100%;font-size:13px}
+.sz td:first-child{white-space:normal;text-align:left;min-width:6.5em}
+@media(max-width:520px){.t.sz th,.t.sz td{padding-left:3px;padding-right:3px}.t.sz th{letter-spacing:0}}
 .sty-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .sty-nums>div{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
 .sty-nums b{font:800 24px/1 var(--display)}
