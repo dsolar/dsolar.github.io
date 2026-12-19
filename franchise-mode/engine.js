@@ -7,11 +7,20 @@ const copy=x=>JSON.parse(JSON.stringify(x));
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rnd=x=>Math.round(x*100)/100;
-function limits(year){const cap=176*Math.pow(1.05,year-2027),scale=cap/164.961;return {cap,tax:200.428*scale,first:209.015*scale,second:221.686*scale,min:1.358*scale,bracket:6.064*scale,match:8.527*cap/154.647};}
+// Cap growth is a setting (3%, 5% or 8% a year from 2027-28's $176M); configure() sets it from the save in play
+// (5% a year through the season it was set in, then the new rate, so changing it never moves a season already under way)
+const CAPG={slow:.03,normal:.05,fast:.08};let capRate=.05,capFrom=2027;
+function configure(s){const st=s&&s.settings||{};capRate=CAPG[st.cap||'normal']??.05;capFrom=Number.isInteger(st.capFrom)?st.capFrom:2027;return s;}
+function limits(year){const y0=Math.max(2027,Math.min(year,capFrom)),cap=176*Math.pow(1.05,y0-2027)*Math.pow(1+capRate,Math.max(0,year-y0)),scale=cap/164.961;return {cap,tax:200.428*scale,first:209.015*scale,second:221.686*scale,min:1.358*scale,bracket:6.064*scale,match:8.527*cap/154.647};}
 // Game settings: how hard the other GMs bargain, and how much players change year to year
 const DIFF={easy:{trade:-2,floor:.94},normal:{trade:2,floor:1},hard:{trade:6,floor:1.05}};
 const diff=s=>DIFF[(s.settings&&s.settings.difficulty)||'normal']||DIFF.normal;
 const GROWTH={steady:.6,normal:1,wild:1.7};
+// how hard a miss lands with the owner, and the job security where he fires you
+const PATIENCE={patient:{miss:.6,fire:8},normal:{miss:1,fire:15},demanding:{miss:1.5,fire:25}};
+const patience=s=>PATIENCE[(s.settings&&s.settings.owner)||'normal']||PATIENCE.normal;
+// injuries: off, fewer (half as many, a bit shorter) or normal
+const injRate=s=>s.injuries==='off'?0:s.injuries==='fewer'?.5:1;
 function roster(s,c){return s.players.filter(p=>p.team===c);}
 function payroll(s,c){return sum(roster(s,c).map(p=>p.salary))+(s.teams[c].dead||0);}
 function reserved(s,c){return sum(s.offers.filter(o=>o.bidder===c).map(o=>o.salary));}
@@ -786,7 +795,7 @@ function playoffLabel(po,c){if(!po)return '';if(po.champ===c)return 'Won the tit
 // An injury gets its length when it happens (about 8 games on average, the same rate the model has always used, from
 // a day-to-day tweak to a season-ender) and a kind that fits the length.
 const INJ_KIND=[[2,['sore knee','ankle sprain','illness','back spasms','sore wrist']],[8,['ankle sprain','hamstring strain','calf strain','knee soreness','sprained finger']],[20,['hamstring strain','sprained knee','foot sprain','groin strain','high ankle sprain']],[999,['broken hand','torn ligament in his knee','knee surgery','stress fracture in his foot','torn meniscus']]];
-function hurt(s,p,left,what){const d=1+Math.floor(-Math.log(1-random(s)*.999)*7.5);left[p.id]=d;const k=INJ_KIND.find(([n])=>d<=n)[1];what[p.id]=k[Math.floor(random(s)*k.length)];}
+function hurt(s,p,left,what){const d=1+Math.floor(-Math.log(1-random(s)*.999)*(s.injuries==='fewer'?5.5:7.5));left[p.id]=d;const k=INJ_KIND.find(([n])=>d<=n)[1];what[p.id]=k[Math.floor(random(s)*k.length)];}
 const injLabel=g=>g<=2?'day-to-day':g<=5?'back in about a week':g<=12?`back in about ${Math.round(g/3.5)} weeks`:g<=30?`back in about ${Math.round(g/14)} month${g<21?'':'s'}`:'out for months';
 // The injury report for one team, now: who's out, what it is and about how long
 function injuries(s,c){const S=s.season;if(!S||!S.injLeft)return [];return roster(s,c).filter(p=>S.inj[p.id]&&S.injLeft[p.id]).map(p=>({id:p.id,name:p.name,what:S.injWhat[p.id]||'injury',games:S.injLeft[p.id],when:injLabel(S.injLeft[p.id]),missed:S.missed[p.id]||0})).sort((a,b)=>b.games-a.games);}
@@ -986,14 +995,15 @@ function judge(s,records,playoffs,fan){
  const w=records[s.user].w,delta=w-g.target,po=playoffs.seeds.includes(s.user),champ=playoffs.champ===s.user;
  const py=planYear(s),pl=py?s.plan:null,P=pl?PLANS[pl.kind]:null,lab=playoffLabel(playoffs,s.user),series=po&&!/first round|Made the playoffs/.test(lab);
  const counted=delta<0&&pl?(pl.kind==='rebuild'&&py<3?delta*.5:pl.kind==='win'?delta*1.5:delta):delta;
- const before=s.trust??60,unhappy=roster(s,s.user).filter(p=>p.wantsOut).length,crowd=fan?Math.round((fan.after-50)*.12):0;
+ const before=s.trust??60,unhappy=roster(s,s.user).filter(p=>p.wantsOut).length,crowd=fan?Math.round((fan.after-50)*.12):0,pat=patience(s);
  // the three-year milestone
  let plan=null;if(pl){if(series)pl.hit=pl.hit||pl.kind==='win';if(py===3){const hit=pl.kind==='rebuild'?w>=41||po:pl.kind==='climb'?po:pl.hit||series;plan={hit,bonus:hit?P.bonus:-P.bonus,name:P.name,by:P.by};pl.result=plan;}}
- s.trust=clamp(Math.round(before+counted*2.5+(po?(P?P.po:6):0)+(champ?20:0)+crowd-3*unhappy+(plan?plan.bonus:0)),0,100);
+ const raw=counted*2.5+(po?(P?P.po:6):0)+(champ?20:0)+crowd-3*unhappy+(plan?plan.bonus:0);
+ s.trust=clamp(Math.round(before+(raw<0?raw*pat.miss:raw)),0,100);
  if(pl)pl.log.push({year:s.year,w,target:g.target,after:s.trust});
  g.result={w,delta,before,after:s.trust,crowd,unhappy,fans:fan||null,plan};
  if(plan)log(s,`The ${plan.name.toLowerCase()} plan is over. ${plan.by}: ${plan.hit?'done':'missed'}. Job security ${plan.bonus>0?'+':''}${plan.bonus}.`);
- if(s.trust<15){s.fired=true;log(s,`The owner fired the GM of the ${s.teams[s.user].name} after a ${w}-win season (target: ${g.target}).`);}
+ if(s.trust<pat.fire){s.fired=true;log(s,`The owner fired the GM of the ${s.teams[s.user].name} after a ${w}-win season (target: ${g.target}).`);}
  else log(s,`Owner review: ${w} wins against a target of ${g.target}. Job security ${before} → ${s.trust}.`);
 }
 // Free agency on autopilot: sign the best player you can afford at your thinnest position, then the next, up to 14
@@ -1038,7 +1048,7 @@ function simulate(s,stop){
  if(!planYear(s)){choosePlan(s,'climb');log(s,`You didn't pick a plan, so the owner set a steady climb.`);}
  if(!s.goal||s.goal.year!==s.year)s.goal={year:s.year,target:planTarget(s,projWins(s,s.user),s.plan.kind,planYear(s))};
  const records={};codes.forEach(c=>records[c]={w:0,l:0});
- const missed={},inj={},gp={},injLeft={},injWhat={};s.players.forEach(p=>{missed[p.id]=0;gp[p.id]=0;const h=clamp(p.h??.85,.4,.96);inj[p.id]=s.injuries==='off'?false:random(s)>h;if(inj[p.id])hurt(s,p,injLeft,injWhat);});
+ const missed={},inj={},gp={},injLeft={},injWhat={};s.players.forEach(p=>{missed[p.id]=0;gp[p.id]=0;const h=clamp(p.h??.85,.4,.96);inj[p.id]=s.injuries==='off'?false:random(s)>1-(1-h)*injRate(s);if(inj[p.id])hurt(s,p,injLeft,injWhat);});
  // Each team plays every other team twice (once in each half), then the extra rounds that make 82, split between the
  // halves; each half is shuffled. Every team reaches the deadline with the same number of games (or one off).
  const one=[],two=[],extra=(82-2*(codes.length-1))/2;
@@ -1053,7 +1063,7 @@ function playOn(s,stop){
  const S=s.season,codes=Object.keys(s.teams),{records,missed,gp,inj}=S;
  let counting=true;
  const injLeft=S.injLeft||(S.injLeft={}),injWhat=S.injWhat||(S.injWhat={}),news=S.injNews||(S.injNews=[]);
- function today(c){const out=new Set();for(const p of roster(s,c)){if(inj[p.id]==null){inj[p.id]=false;missed[p.id]=0;gp[p.id]=0;}const h=clamp(p.h??.85,.4,.96);if(s.injuries!=='off'){if(inj[p.id]){injLeft[p.id]=(injLeft[p.id]||1)-1;if(injLeft[p.id]<=0){inj[p.id]=false;delete injLeft[p.id];delete injWhat[p.id];}}else if(random(s)<(1-h)/(h*8)){inj[p.id]=true;hurt(s,p,injLeft,injWhat);if(c===s.user&&counting&&injLeft[p.id]>=6)news.push({id:p.id,name:p.name,what:injWhat[p.id],games:injLeft[p.id],g:records[c].w+records[c].l});}}if(inj[p.id]){out.add(p.id);if(counting)missed[p.id]++;}else if(counting)gp[p.id]++;}return strength(s,c,p=>!out.has(p.id));}
+ function today(c){const out=new Set();for(const p of roster(s,c)){if(inj[p.id]==null){inj[p.id]=false;missed[p.id]=0;gp[p.id]=0;}const h=clamp(p.h??.85,.4,.96);if(s.injuries!=='off'){if(inj[p.id]){injLeft[p.id]=(injLeft[p.id]||1)-1;if(injLeft[p.id]<=0){inj[p.id]=false;delete injLeft[p.id];delete injWhat[p.id];}}else if(random(s)<injRate(s)*(1-h)/(h*8)){inj[p.id]=true;hurt(s,p,injLeft,injWhat);if(c===s.user&&counting&&injLeft[p.id]>=6)news.push({id:p.id,name:p.name,what:injWhat[p.id],games:injLeft[p.id],g:records[c].w+records[c].l});}}if(inj[p.id]){out.add(p.id);if(counting)missed[p.id]++;}else if(counting)gp[p.id]++;}return strength(s,c,p=>!out.has(p.id));}
  const rv=S.rv!==undefined?S.rv:(S.rv=rivalOf(s,s.user));
  function game(a,b){const margin=today(a)-today(b)+1.5+Model.gauss(()=>random(s))*12;const win=margin>0?a:b;records[win].w++;records[win===a?b:a].l++;if(rv&&(a===s.user&&b===rv||b===s.user&&a===rv)){S.riv=S.riv||{team:rv,w:0,l:0};win===s.user?S.riv.w++:S.riv.l++;}}
  const end=stop==='deadline'?(S.half||Math.floor(S.games.length/2)):S.games.length;
@@ -1095,13 +1105,13 @@ function validate(s,data){if(!s||s.version!==1||!s.teams||!Array.isArray(s.playe
  if(s.trust!=null&&!Number.isFinite(s.trust))throw Error('Invalid job security.');
  if(s.plan!=null&&(!obj(s.plan)||!PLANS[s.plan.kind]||!Number.isInteger(s.plan.start)||!Array.isArray(s.plan.log)))throw Error('Invalid owner plan.');
  if(s.scout!=null&&(!obj(s.scout)||!Number.isInteger(s.scout.year)||!count(s.scout.left)||!obj(s.scout.seen)||Object.values(s.scout.seen).some(v=>!count(v)||v>3)||s.scout.cls!=null&&(!Array.isArray(s.scout.cls)||s.scout.cls.some(p=>!obj(p)||typeof p.n!=='string'||!Number.isInteger(p.rank)))))throw Error('Invalid scouting.');
- if(s.fans!=null&&!(Number.isFinite(s.fans)&&s.fans>=0&&s.fans<=100))throw Error('Invalid fan rating.');if(s.settings!=null&&(!obj(s.settings)||s.settings.difficulty!=null&&!DIFF[s.settings.difficulty]||s.settings.growth!=null&&!GROWTH[s.settings.growth]))throw Error('Invalid settings.');
+ if(s.fans!=null&&!(Number.isFinite(s.fans)&&s.fans>=0&&s.fans<=100))throw Error('Invalid fan rating.');if(s.settings!=null&&(!obj(s.settings)||s.settings.difficulty!=null&&!DIFF[s.settings.difficulty]||s.settings.growth!=null&&!GROWTH[s.settings.growth]||s.settings.owner!=null&&!PATIENCE[s.settings.owner]||s.settings.cap!=null&&!CAPG[s.settings.cap]||s.settings.capFrom!=null&&!Number.isInteger(s.settings.capFrom)||s.settings.hide!=null&&typeof s.settings.hide!=='boolean'))throw Error('Invalid settings.');
  if(s.cpu!=null){const ok=k=>typeof k==='string'&&/^\d{4}-[12]-[A-Z]{2,4}$/.test(k);if(!obj(s.cpu)||typeof s.cpu.key!=='string'||!Array.isArray(s.cpu.offers)||s.cpu.offers.some(o=>!obj(o)||!s.teams[o.team]||!Array.isArray(o.give)||!Array.isArray(o.get)||!Array.isArray(o.picks)||o.give.concat(o.get).some(id=>!ids.has(id))||!o.picks.every(ok)||!num(o.gain)))throw Error('Invalid trade offers.');}
  // options, qualifying offers and draft-day offers are shown in the page too
  for(const p of s.players){if(p.opt!=null&&(!obj(p.opt)||Object.entries(p.opt).some(([y,k])=>!/^\d{4}$/.test(y)||!['PO','TO'].includes(k))))throw Error('Invalid contract options.');if(p.qo!=null&&!num(p.qo))throw Error('Invalid qualifying offer.');}
  if(s.options!=null&&(!Array.isArray(s.options)||s.options.some(o=>!obj(o)||!ids.has(o.player)||o.kind!=='TO'||!num(o.salary))))throw Error('Invalid option decisions.');
  if(s.draft&&s.draft.td&&(!obj(s.draft.td)||!Number.isInteger(s.draft.td.slot)||!Array.isArray(s.draft.td.offers)||s.draft.td.offers.some(o=>!obj(o)||!s.teams[o.team]||!Number.isInteger(o.slot)||!Array.isArray(o.picks)||o.picks.some(k=>typeof k!=='string'||!/^\d{4}-[12]-[A-Z]{2,4}$/.test(k))||!num(o.value)||!num(o.mine)||o.target!=null&&typeof o.target!=='string')))throw Error('Invalid draft offers.');
  if(s.modelVersion!==2&&data){for(const p of s.players){const raw=data.find(x=>(x.key||x.t+'|'+x.n)===p.id);if(raw){const delta=(p.ovr-(raw.ovr||p.ovr))/3.6;p.o=raw.o+delta*.6;p.d=raw.d+delta*.4;p.h=raw.h??.85;p.ovr=Model.ovr(p);}}s.modelVersion=2;}
- if(!s.injuries)s.injuries='normal';if(!['normal','off'].includes(s.injuries))throw Error('Invalid injury setting.');return s;}
-const api={PLANS,planOffer,choosePlan,planYear,spendCap,scout,scoutView,scoutClass,bestScouted,openScouting,SCOUT_N,injuries,injLabel,playoffLabel,trimHistory,migrateTrim,suitors,tpesOf,justAcquired,migrate,roleMarket,seasonLines,awardOdds,est36,roseRule,rookieMax,assistant,talk,promise,moodCheck,rivalOf,fansOf,fanLabel,traitOf,moodLabel,yearsWith,qualifyEvery,packagesFor,makePackage,tradeFinder,projWins,fillNeeds,cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
+ if(!s.injuries)s.injuries='normal';if(!['normal','fewer','off'].includes(s.injuries))throw Error('Invalid injury setting.');return configure(s);}
+const api={configure,PATIENCE,CAPG,PLANS,planOffer,choosePlan,planYear,spendCap,scout,scoutView,scoutClass,bestScouted,openScouting,SCOUT_N,injuries,injLabel,playoffLabel,trimHistory,migrateTrim,suitors,tpesOf,justAcquired,migrate,roleMarket,seasonLines,awardOdds,est36,roseRule,rookieMax,assistant,talk,promise,moodCheck,rivalOf,fansOf,fanLabel,traitOf,moodLabel,yearsWith,qualifyEvery,packagesFor,makePackage,tradeFinder,projWins,fillNeeds,cpuOffers,shopOffers,acceptOffer,extend,extendPreview,extAsk,cutList,marketStage,advanceStage,floorPrice,offerRead,yearsFactor,draftUpOffers,tradeUp,stepienGap,draftOffers,tradeDown,optionDecide,qualify,waiting,qoAmount,pickValue,tradablePick,draftOn,onClock,draftAvail,draftPick,draftSim,ownedPicks,pickOwner,rookieNow,rookieCeil,autofill,display,tier,impact,strength,contractSchedule,minimum,maximum,preview,signingRoute,seed,limits,roster,payroll,capUsed,tax,outlook,budget,financial,ask,sign,resolve,renounce,release,evaluateTrade,trade,advance,simulate,rollover,validate,copy};if(typeof module!=='undefined')module.exports=api;else root.Dynasty=api;
 })(typeof window!=='undefined'?window:globalThis);

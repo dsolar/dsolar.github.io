@@ -67,7 +67,11 @@ function action(result) { persist(); render(); message(result && result.why || '
 
 /* ---------- small pieces ---------- */
 const tierClass = r => r >= 90 ? 'T-Elite' : r >= 84 ? 'T-Strong' : r >= 72 ? 'T-Average' : r >= 66 ? 'T-Weak' : 'T-Fringe';
-const chip = p => { const r = E.display(p); return `<span class="dy-r ${tierClass(r)}" title="${esc(E.tier(p))}">${r}</span>`; };
+// Hidden ratings (a setting): you judge players by age, stats and contract, like a real front office. Scouting ranges for
+// draft prospects still show; that's what the scouts are for.
+const HID = () => !!(state && state.settings && state.settings.hide);
+const rn = p => HID() ? '?' : E.display(p);
+const chip = p => { if (HID()) return `<span class="dy-r dy-hid" title="Ratings are hidden">?</span>`; const r = E.display(p); return `<span class="dy-r ${tierClass(r)}" title="${esc(E.tier(p))}">${r}</span>`; };
 const face = (p, size) => window.DSFaces ? DSFaces.html({ sport: 'nba', name: p.name, size: size || 28, color: COLORS[p.team] || '#002244' }) : '';
 const pl = (p, size) => `<button type="button" class="pl dy-pl" data-card="${esc(p.id)}">${face(p, size)}<span class="nm">${esc(p.name)}</span></button>`;
 const teamName = c => state.teams[c] ? state.teams[c].name : c;
@@ -166,7 +170,7 @@ function rookieExtHTML(s) {
   const r = E.roster(s, s.user).filter(p => p.rookieScale && p.years === 1).sort((a, b) => E.impact(b) - E.impact(a));
   if (!r.length) return '';
   return `<div class="dy-decide"><p class="kicker">Rookie extensions</p>${r.map(p => { const y = p.age <= 23 ? 5 : 4, a = Math.ceil(E.extAsk(s, p, y) * 10) / 10, ok = E.extendPreview(s, s.user, p, a, y).ok;
-    return `<div class="dy-dec"><div>${pl(p, 28)}<span class="note">${chip(p)} · age ${p.age} · ceiling ${Math.max(E.display(p), E.display({ o: (p.potential - 70) / 3.6, d: 0 }))} · asks ${money(a)} × ${y}${E.roseRule(s, p) ? ' · Rose Rule: up to 30%' : ''}</span></div><div class="dy-go">${ok ? `<button class="btn red" type="button" data-rext="${esc(p.id)}" data-sal="${a}" data-y="${y}">Extend</button>` : ''}<button class="btn" type="button" data-xcard="${esc(p.id)}">Negotiate</button></div></div>`; }).join('')}<p class="note">Rookie-scale extensions close when the season starts. Wait and he's a restricted free agent: you can match any offer, but the price may be higher. A max extension rises from 25% to 30% of the cap if he makes All-NBA this season (the Rose Rule).</p></div>`;
+    return `<div class="dy-dec"><div>${pl(p, 28)}<span class="note">${chip(p)} · age ${p.age} ${HID() ? '' : ` · ceiling ${Math.max(E.display(p), E.display({ o: (p.potential - 70) / 3.6, d: 0 }))}`} · asks ${money(a)} × ${y}${E.roseRule(s, p) ? ' · Rose Rule: up to 30%' : ''}</span></div><div class="dy-go">${ok ? `<button class="btn red" type="button" data-rext="${esc(p.id)}" data-sal="${a}" data-y="${y}">Extend</button>` : ''}<button class="btn" type="button" data-xcard="${esc(p.id)}">Negotiate</button></div></div>`; }).join('')}<p class="note">Rookie-scale extensions close when the season starts. Wait and he's a restricted free agent: you can match any offer, but the price may be higher. A max extension rises from 25% to 30% of the cap if he makes All-NBA this season (the Rose Rule).</p></div>`;
 }
 
 /* ---------- the locker room, the fans, the rivalry, the assistant ---------- */
@@ -339,7 +343,7 @@ function feedHTML(s) {
 }
 // one trade offer, in a line: what they send for what of yours
 function offerLine(s, o) {
-  const nm = id => { const p = s.players.find(x => x.id === id); return p ? `${esc(p.name)} (${E.display(p)}, ${money(p.salary)})` : ''; };
+  const nm = id => { const p = s.players.find(x => x.id === id); return p ? `${esc(p.name)} (${HID() ? `age ${p.age}` : E.display(p)}, ${money(p.salary)})` : ''; };
   const got = o.get.map(nm).concat((o.picks || []).map(k => esc(pn(k)))).join(' + ') || (o.saves ? `${money(o.saves)} off your payroll` : 'cap relief'), sent = o.give.map(nm).concat((o.pay || []).map(k => esc(pn(k)))).join(' + ');
   return `<b>${esc(nick(o.team))}: ${got}</b><span class="note">for ${sent}${o.saves ? '' : o.gain > 3 ? ' · a good return' : o.gain < -3 ? ' · they come out ahead' : ' · about even'}</span>`;
 }
@@ -426,7 +430,7 @@ function renderPlayoffs(h) {
 /* ---------- roster ---------- */
 function renderRoster() {
   const s = state, c = s.user, r = E.roster(s, c).sort((a, b) => E.impact(b) - E.impact(a));
-  $('content').innerHTML = `<p class="note">Rating is the same scale as The 31st Franchise: 84 is All-Star level, 72 average, 66 bench. Tap a player for his card.</p>` +
+  $('content').innerHTML = `<p class="note">${HID() ? 'Ratings are hidden (Settings): judge players by age, stats and contract. Tap a player for his card.' : `Rating is the same scale as The 31st Franchise: 84 is All-Star level, 72 average, 66 bench. Tap a player for his card.`}</p>` +
     table(['Player', 'Rating', 'Contract', ''], r.map(p => `<tr><td>${pl(p)}<span class="note dy-sub">${esc(p.pos)} · age ${p.age} · ${avail(p)} games</span></td><td>${chip(p)}</td><td>${money(p.salary)}${optTag(optOf(p, s.year))}<span class="note dy-sub">${yrsLeft(p)}${p.opt ? ` · ${esc(optText(p))}` : ''}</span></td><td class="dy-acts">${p.years === 1 && (s.phase === 'offseason' || s.phase === 'deadline') ? `<button class="btn red" type="button" data-ext="${esc(p.id)}">Extend</button>` : ''}<button class="btn" type="button" data-waive="${esc(p.id)}" ${s.phase !== 'offseason' ? 'disabled' : ''}>Waive</button></td></tr>`), 'dy-tight') +
     `<p class="note">Games is how many he's expected to play. Waived players' guaranteed money stays on your books.</p>`;
   bindCommon();
@@ -448,16 +452,12 @@ function renderContracts() {
     `<tr><td class="note">Cap</td>${cells(i => E.limits(s.year + i).cap)}</tr>`,
     `<tr><td class="note">Tax line</td>${cells(i => E.limits(s.year + i).tax)}</tr>`,
     `<tr><td class="note">Second apron</td>${cells(i => E.limits(s.year + i).second)}</tr>`]), 'dy-books') + tpeHTML(s, c) +
-    `<h3 class="dy-h">Owner's plan and settings</h3><div class="dy-form"><label>Spending <select id="spend"><option value="tax">Stay under the tax</option><option value="apron">Stay under the second apron</option><option value="all-in">Spend past the apron (contenders only)</option></select></label><label>Injuries <select id="injuries"><option value="normal">Normal: players miss stretches</option><option value="off">Off: everyone healthy</option></select></label><label>Other GMs <select id="difficulty"><option value="easy">Easy: they take fair-ish trades, players sign for less</option><option value="normal">Normal</option><option value="hard">Hard: they want clear wins, players hold out for more</option></select></label><label>Player development <select id="growth"><option value="steady">Steady: players change slowly</option><option value="normal">Normal</option><option value="wild">Boom or bust: big jumps and drops</option></select></label></div>` +
+    `<h3 class="dy-h">Spending and settings</h3><div class="dy-form"><label>Spending <select id="spend"><option value="tax">Stay under the tax</option><option value="apron">Stay under the second apron</option><option value="all-in">Spend past the apron (contenders only)</option></select></label><button class="btn" type="button" id="booksSettings">Game settings: GMs, owner, injuries, cap, ratings</button></div>` +
     `<h3 class="dy-h">Draft picks you own</h3>${picksList(s, c)}<p class="note">PO is a player option, TO a team option: the season he or you can walk away from. Future caps grow 5% a year, a projection. Contracts and options come from the NBA hub's contract feed.</p>`;
   bindCommon();
   { const R = { tax: 0, apron: 1, 'all-in': 2 }, cap = E.spendCap(s); [...$('spend').options].forEach(o => { o.disabled = R[o.value] > R[cap]; }); if (cap !== 'all-in') $('spend').insertAdjacentHTML('afterend', `<span class="note">Your ${esc(E.PLANS[s.plan.kind].name.toLowerCase())} plan caps this at ${esc(SPEND[cap])}.</span>`); }
   $('spend').value = s.teams[c].spend; $('spend').onchange = e => { s.teams[c].spend = e.target.value; action({ why: 'Owner’s plan updated.' }); };
-  $('injuries').value = s.injuries || 'normal'; $('injuries').disabled = s.phase !== 'offseason';
-  $('injuries').onchange = e => { s.injuries = e.target.value; action({ why: 'Injury setting saved for next season.' }); };
-  s.settings = s.settings || {};
-  $('difficulty').value = s.settings.difficulty || 'normal'; $('difficulty').onchange = e => { s.settings.difficulty = e.target.value; if (s.cpu) s.cpu = null; action({ why: 'Other GMs updated.' }); };
-  $('growth').value = s.settings.growth || 'normal'; $('growth').onchange = e => { s.settings.growth = e.target.value; action({ why: 'Player development applies from next offseason.' }); };
+  $('booksSettings').onclick = openSettings;
 }
 // trade exceptions: what each can absorb in a trade, and when it runs out
 const tpeWhen = x => x.phase === 'offseason' ? `before the ${yy(x.year + 1).slice(0, 4)} offseason` : `before the ${yy(x.year + 1)} deadline`;
@@ -561,7 +561,7 @@ function franchiseHTML(s, c) {
   if (honors.length) h += `<p class="note"><b>Honors:</b> ${honors.slice(-8).map(esc).join(' · ')}</p>`;
   // draft picks: who you took and where he is now
   const picks = s.players.filter(p => p.rookie && p.origin === c).sort((a, b) => b.rookie.year - a.rookie.year || a.rookie.slot - b.rookie.slot);
-  if (picks.length) h += `<h3 class="dy-h">Your draft picks</h3><ul class="dy-picks">` + picks.slice(0, 16).map(p => { const r = E.display(p), tag = r >= 80 ? ' <span class="dy-grade gA">Hit</span>' : r < 64 && s.year - p.rookie.year >= 2 ? ' <span class="dy-grade gF">Miss</span>' : ''; return `<li><span class="dy-pk-n">${p.rookie.year}<small>No. ${p.rookie.slot}</small></span>${pl(p, 26)}<span class="dy-pk-r">${chip(p)}${tag}</span><span class="note">${p.team === c ? 'With you' : p.team ? esc(nick(p.team)) : 'Free agent'}</span></li>`; }).join('') + `</ul>`;
+  if (picks.length) h += `<h3 class="dy-h">Your draft picks</h3><ul class="dy-picks">` + picks.slice(0, 16).map(p => { const r = rn(p), tag = HID() ? '' : r >= 80 ? ' <span class="dy-grade gA">Hit</span>' : r < 64 && s.year - p.rookie.year >= 2 ? ' <span class="dy-grade gF">Miss</span>' : ''; return `<li><span class="dy-pk-n">${p.rookie.year}<small>No. ${p.rookie.slot}</small></span>${pl(p, 26)}<span class="dy-pk-r">${chip(p)}${tag}</span><span class="note">${p.team === c ? 'With you' : p.team ? esc(nick(p.team)) : 'Free agent'}</span></li>`; }).join('') + `</ul>`;
   // trades, graded now: what you got against what you gave, by what those players are worth today
   const deals = (s.deals || []).slice().reverse();
   if (deals.length) {
@@ -570,7 +570,7 @@ function franchiseHTML(s, c) {
     h += `<h3 class="dy-h">Your trades, graded now</h3><ul class="dy-deals">` + deals.slice(0, 12).map(d => {
       const got = d.got.reduce((n, x) => n + worth(x), 0) + pickW(d.gotPicks), gave = d.sent.reduce((n, x) => n + worth(x), 0) + pickW(d.sentPicks), diff = got - gave, fresh = d.year === s.year;
       const g = fresh ? ['—', 'gN'] : diff >= 25 ? ['A', 'gA'] : diff >= 8 ? ['B', 'gB'] : diff > -8 ? ['C', 'gC'] : diff > -25 ? ['D', 'gD'] : ['F', 'gF'];
-      const who = xs => xs.map(x => { const p = now(x[0]); return `${esc(x[1])} <small>${x[2]}${p ? ` → ${E.display(p)}` : ', retired'}</small>`; }).join(', ');
+      const who = xs => xs.map(x => { const p = now(x[0]); return `${esc(x[1])} <small>${HID() ? '' : x[2]}${p ? (HID() ? '' : ` → ${E.display(p)}`) : ', retired'}</small>`; }).join(', ');
       return `<li><span class="dy-grade ${g[1]}">${g[0]}</span><div><b>${yy(d.year)}${d.phase === 'deadline' ? ' deadline' : ''}, with the ${esc(nick(d.with))}</b><span class="note">Got ${who(d.got) || ''}${d.gotPicks && d.gotPicks.length ? `${d.got.length ? ' + ' : ''}${d.gotPicks.length} pick${d.gotPicks.length > 1 ? 's' : ''}` : ''}${!d.got.length && !(d.gotPicks || []).length ? 'cap relief' : ''}</span><span class="note">Gave ${who(d.sent) || ''}${d.sentPicks && d.sentPicks.length ? `${d.sent.length ? ' + ' : ''}${d.sentPicks.length} pick${d.sentPicks.length > 1 ? 's' : ''}` : ''}</span></div></li>`;
     }).join('') + `</ul><p class="note">Graded by what the players are rated today (the rating when traded → now), with each pick counted the same. A trade made this season is too new to grade.</p>`;
   }
@@ -747,7 +747,7 @@ function bindExtend(p) {
 function openCard(id, want) {
   const s = state, p = s.players.find(x => x.id === id); if (!p) return;
   const raw = RAW.get(p.id) || {}, sched = E.contractSchedule(p), r = E.display(p), pot = E.display({ o: (p.potential - 70) / 3.6, d: 0 });
-  const over = `<div class="dy-facts">${[['Impact', (E.impact(p) >= 0 ? '+' : '') + E.impact(p).toFixed(1) + ' per 100'], ['Level', E.tier(p)], ['Ceiling', Math.max(r, pot)], ['Expected games', avail(p) + ' of 82']].map(x => `<div><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('')}</div>` +
+  const over = `<div class="dy-facts">${(HID() ? [['Age', p.age], ['Expected games', avail(p) + ' of 82']] : [['Impact', (E.impact(p) >= 0 ? '+' : '') + E.impact(p).toFixed(1) + ' per 100'], ['Level', E.tier(p)], ['Ceiling', Math.max(r, pot)], ['Expected games', avail(p) + ' of 82']]).map(x => `<div><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('')}</div>` +
     (outNow(s, p) ? (o => `<p class="note"><span class="dy-out">Out</span> <b>${esc(o.what)}</b> · ${esc(o.when)} · ${o.missed} games missed this season.</p>`)(outNow(s, p)) : '') +
     (p.team === s.user && Number.isFinite(p.mood) ? `<p class="note"><b>Mood: ${p.wantsOut ? 'wants a trade' : esc(E.moodLabel(p.mood))}</b>${p.moodWhy && p.moodWhy.length ? ' · ' + esc(p.moodWhy.join(', ')) : ''}${E.traitOf(p) ? ' · ' + E.traitOf(p) : ''}.</p>` : '') +
     (s.lines && s.lines[p.id] ? (l => `<p class="note">${yy(s.history.at(-1).year)}: ${l[2].toFixed(1)} points, ${l[3].toFixed(1)} rebounds, ${l[4].toFixed(1)} assists in ${l[0]} games, ${Math.round(l[1])} minutes a night (estimated from his ratings).</p>`)(s.lines[p.id]) : '') +
@@ -756,8 +756,8 @@ function openCard(id, want) {
   $('cardBody').innerHTML = window.PCard ? PCard.html({
     face: face(p, 72), name: p.name, color: COLORS[p.team] || '#002244', team: esc(p.team ? teamName(p.team) : 'Free agent'),
     meta: [p.pos, `Age ${p.age}`],
-    chips: [[E.tier(p), ''], p.rfa ? [p.qoMade ? `Restricted · QO ${money(p.qo)}` : 'Restricted', 'tag'] : null, p.opt ? [optText(p), 'tag'] : null, p.rookie ? [`${p.rookie.year} draft, No. ${p.rookie.slot}`, 'tag'] : null, p.wantsOut && p.team === s.user ? ['Wants out', 'tag'] : null, p.rookieScale ? ['Rookie scale', 'tag'] : null].concat(honorChips(p)),
-    head: [{ v: r, l: 'Rating' }, { v: '$' + Math.round(p.salary) + 'M', l: p.team ? 'This season' : 'Last salary' }, { v: p.team ? yrsLeft(p) : 'FA', l: 'Contract' }],
+    chips: [HID() ? null : [E.tier(p), ''], p.rfa ? [p.qoMade ? `Restricted · QO ${money(p.qo)}` : 'Restricted', 'tag'] : null, p.opt ? [optText(p), 'tag'] : null, p.rookie ? [`${p.rookie.year} draft, No. ${p.rookie.slot}`, 'tag'] : null, p.wantsOut && p.team === s.user ? ['Wants out', 'tag'] : null, p.rookieScale ? ['Rookie scale', 'tag'] : null].concat(honorChips(p)),
+    head: [{ v: HID() ? '?' : r, l: 'Rating' }, { v: '$' + Math.round(p.salary) + 'M', l: p.team ? 'This season' : 'Last salary' }, { v: p.team ? yrsLeft(p) : 'FA', l: 'Contract' }],
     tab: want, tabs: [!p.team && !p.twoWay && s.phase === 'offseason' ? { id: 'offer', label: p.rights === s.user ? 'Re-sign' : 'Offer', html: offerPane(p) } : null, p.team === s.user && p.years === 1 && (s.phase === 'offseason' || s.phase === 'deadline') ? { id: 'extend', label: 'Extend', html: extendPane(p) } : null, p.team === s.user && (s.phase === 'deadline' || s.phase === 'offseason' && !E.draftOn(s)) ? { id: 'shop', label: 'Shop him', html: `<div id="shop-list"><p class="note">Calling around…</p></div>` } : null, p.team && p.team !== s.user && (s.phase === 'deadline' || s.phase === 'offseason' && !E.draftOn(s)) ? { id: 'get', label: 'Trade for him', html: `<div id="get-list"><p class="note">Asking the ${esc(nick(p.team))}…</p></div>` } : null, { id: 'overview', label: 'Overview', html: over }, { id: 'contract', label: 'Contract', html: con }]
   }) : `<h3>${esc(p.name)}</h3>${over}${con}`;
   $('card').showModal(); bindOffer(p); bindExtend(p);
@@ -784,6 +784,32 @@ fetch('../nba/data/award_weights.json', { cache: 'no-cache' }).then(r => r.ok ? 
 $('tabs').onclick = e => { const a = e.target.closest('[data-tab]'); if (a) { e.preventDefault(); tab = a.dataset.tab; render(); } };
 $('card').addEventListener('click', e => { if (e.target.closest('[data-close]')) $('card').close(); });
 $('sandbox').onclick = () => switchTo(E.seed(PLAYERS, TEAMS));
+// ---------- game settings ----------
+// Everything that changes how the game plays, in one place. Most apply right away; injuries change in the offseason
+// (before a season starts), and cap growth moves every season after this one.
+const SETTINGS = [
+  ['difficulty', 'Other GMs', [['easy', 'Easy', 'They take fair-ish trades, and free agents sign for less.'], ['normal', 'Normal', ''], ['hard', 'Hard', 'They want clear wins, and free agents hold out for more.']]],
+  ['owner', 'Owner patience', [['patient', 'Patient', 'Misses cost 40% less job security, and he fires you only below 8.'], ['normal', 'Normal', 'He fires you below 15.'], ['demanding', 'Demanding', 'Misses cost 50% more, and he fires you below 25.']]],
+  ['injuries', 'Injuries', [['normal', 'Normal', 'Players miss stretches, about 8 games an injury.'], ['fewer', 'Fewer', 'Half as many, and a little shorter.'], ['off', 'Off', 'Everyone stays healthy.']]],
+  ['growth', 'Player development', [['steady', 'Steady', 'Players change slowly.'], ['normal', 'Normal', ''], ['wild', 'Boom or bust', 'Big jumps and big drops.']]],
+  ['cap', 'Cap growth', [['slow', '3% a year', 'Money stays tight.'], ['normal', '5% a year', 'About the league\'s projection.'], ['fast', '8% a year', 'Room opens up fast, like 2016.']]],
+  ['hide', 'Ratings', [[false, 'Shown', ''], [true, 'Hidden', 'Judge players by age, stats and contract. Prospects keep their scouting ranges.']]]];
+const setOf = (s, k) => k === 'injuries' ? (s.injuries || 'normal') : k === 'hide' ? !!(s.settings && s.settings.hide) : ((s.settings && s.settings[k]) || 'normal');
+function openSettings() {
+  const s = state; if (!s) return;
+  $('settingsBody').innerHTML = `<h2 class="dy-h2">Game settings</h2><p class="note">Change these any time. Injuries switch in the offseason; cap growth moves every season after this one.</p>` +
+    SETTINGS.map(([k, label, opts]) => { const cur = setOf(s, k), lock = k === 'injuries' && s.phase !== 'offseason';
+      return `<fieldset class="dy-set"><legend>${esc(label)}${lock ? ' <small>(changes in the offseason)</small>' : ''}</legend>${opts.map(([v, name, why]) => `<label class="dy-opt${String(cur) === String(v) ? ' on' : ''}"><input type="radio" name="set-${k}" value="${v}" ${String(cur) === String(v) ? 'checked' : ''} ${lock ? 'disabled' : ''}><span><b>${esc(name)}</b>${why ? `<small>${esc(why)}</small>` : ''}</span></label>`).join('')}</fieldset>`; }).join('') +
+    `<div class="dy-go"><button class="btn red" type="button" data-close>Done</button></div>`;
+  $('settingsBody').querySelectorAll('input[type=radio]').forEach(i => i.onchange = () => {
+    const k = i.name.slice(4), v = i.value; s.settings = s.settings || {};
+    if (k === 'injuries') s.injuries = v; else if (k === 'hide') s.settings.hide = v === 'true'; else { s.settings[k] = v; if (k === 'difficulty' && s.cpu) s.cpu = null; if (k === 'cap') s.settings.capFrom = s.year; }
+    E.configure(s); persist(); render(); openSettings();
+  });
+  $('settingsBody').querySelector('[data-close]').onclick = () => $('settingsDlg').close();
+  if (!$('settingsDlg').open) $('settingsDlg').showModal();
+}
+$('openSettings').onclick = openSettings;
 $('handoff').onclick = $('load-handoff').onclick = loadExpansion;
 $('user').onchange = e => { state.user = e.target.value; state.fired = false; state.trust = 60; state.goal = null; state.plan = null; state.cpu = null; action({ why: 'Now running the ' + state.teams[state.user].name + '.' }); };
 $('save').onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `dynasty-${state.user}-${state.year}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
