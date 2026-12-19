@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T10:41:55Z",
+ "updated": "2026-12-19T15:36:42Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -1615,6 +1615,13 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/bingo-loco-21-boston-massachusetts-01-16-2027/event/0100656D91FB728D",
    "source": "ticketmaster",
+   "times": [
+    "17:00",
+    "19:30"
+   ],
+   "aka": [
+    "sg-18970686"
+   ],
    "score": 0
   },
   {
@@ -2225,6 +2232,18 @@
    "score": 1
   },
   {
+   "id": "sg-19104105",
+   "date": "2027-01-23",
+   "time": "19:30",
+   "title": "Boston Comedy Festival",
+   "cat": "comedy",
+   "venue": "City Winery - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/boston-comedy-festival-tickets/comedy/2027-01-23-7-30-pm/19104105",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-vv177Z_bGkRumFen",
    "date": "2027-01-23",
    "time": "20:00",
@@ -2361,6 +2380,9 @@
    "city": "Boston, MA",
    "url": "https://www.universe.com/events/kn-de-vila-velha-x-favela-encantada-all-ages-jan-24-tickets-CT0BDH?ref=ticketmaster",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19104394"
+   ],
    "score": 0
   },
   {
@@ -4549,6 +4571,18 @@
     "sg-18636946"
    ],
    "score": 1
+  },
+  {
+   "id": "sg-19101361",
+   "date": "2027-02-20",
+   "time": "19:30",
+   "title": "Boston Comedy Festival",
+   "cat": "comedy",
+   "venue": "City Winery - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/boston-comedy-festival-tickets/comedy/2027-02-20-7-30-pm/19101361",
+   "source": "seatgeek",
+   "score": 0
   },
   {
    "id": "sg-19017540",
@@ -6933,6 +6967,18 @@
     "sg-19032234"
    ],
    "score": 1
+  },
+  {
+   "id": "sg-19101362",
+   "date": "2027-03-19",
+   "time": "19:30",
+   "title": "Boston Comedy Festival",
+   "cat": "comedy",
+   "venue": "City Winery - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/boston-comedy-festival-tickets/comedy/2027-03-19-7-30-pm/19101362",
+   "source": "seatgeek",
+   "score": 0
   },
   {
    "id": "tm-vv1A8vPuyGAGOr9-",
@@ -9560,6 +9606,18 @@
    "score": 0
   },
   {
+   "id": "sg-19099980",
+   "date": "2027-04-23",
+   "time": "19:00",
+   "title": "Maggie Winters",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/maggie-winters-tickets/comedy/2027-04-23-7-pm/19099980",
+   "source": "seatgeek",
+   "score": 1
+  },
+  {
    "id": "tm-vv177Z_pGkBjmJCK",
    "date": "2027-04-23",
    "time": "19:30",
@@ -10527,6 +10585,18 @@
    "score": 1
   },
   {
+   "id": "sg-19104113",
+   "date": "2027-05-07",
+   "time": "20:00",
+   "title": "Gary Gulman",
+   "cat": "comedy",
+   "venue": "The Cabot",
+   "city": "Beverly, MA",
+   "url": "https://seatgeek.com/gary-gulman-tickets/comedy/2027-05-07-8-pm/19104113",
+   "source": "seatgeek",
+   "score": 1
+  },
+  {
    "id": "sg-19092778",
    "date": "2027-05-07",
    "time": "20:00",
@@ -10582,6 +10652,18 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/are-you-garbage-army-of-garbage-boston-massachusetts-05-08-2027/event/01006542C303E459",
    "source": "ticketmaster",
+   "score": 1
+  },
+  {
+   "id": "sg-19104112",
+   "date": "2027-05-08",
+   "time": "20:00",
+   "title": "Gary Gulman",
+   "cat": "comedy",
+   "venue": "The Cabot",
+   "city": "Beverly, MA",
+   "url": "https://seatgeek.com/gary-gulman-tickets/comedy/2027-05-08-8-pm/19104112",
+   "source": "seatgeek",
    "score": 1
   },
   {
@@ -10716,6 +10798,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/mike-boston-massachusetts-05-12-2027/event/0100658ECE1FCDB7",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19102869"
+   ],
    "score": 0
   },
   {
@@ -11526,13 +11611,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/reel-big-fish-turn-the-radio-boston-massachusetts-06-15-2027/event/0100658AE5E0BE55",
    "source": "ticketmaster",
-   "times": [
-    "18:30",
-    "19:30"
-   ],
-   "aka": [
-    "sg-19084546"
-   ],
    "score": 0
   },
   {
@@ -11545,45 +11623,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/natanya-more-attitude-tour-boston-massachusetts-06-15-2027/event/01006576D5B8BDFF",
    "source": "ticketmaster",
-   "aka": [
-    "sg-19000405"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18798827",
-   "date": "2027-06-16",
-   "time": "20:00",
-   "title": "Whitney",
-   "cat": "music",
-   "venue": "Royale - Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/whitney-tickets/boston-massachusetts-royale-boston-2027-06-16-8-pm/concert/18798827",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "sg-19021115",
-   "date": "2027-06-17",
-   "time": "19:30",
-   "title": "Joshua Slone",
-   "cat": "music",
-   "venue": "Roadrunner - Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/joshua-slone-tickets/boston-massachusetts-roadrunner-boston-2027-06-17-7-30-pm/concert/19021115",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "sg-19007335",
-   "date": "2027-06-17",
-   "time": "20:00",
-   "title": "Slayyyter with The Dare",
-   "cat": "music",
-   "venue": "Agganis Arena",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/slayyyter-tickets/boston-massachusetts-agganis-arena-2027-06-17-8-pm/concert/19007335",
-   "source": "seatgeek",
    "score": 0
   }
  ],
@@ -11664,6 +11703,6 @@
   "venues": 0,
   "espn": 51,
   "ticketmaster": 531,
-  "seatgeek": 197
+  "seatgeek": 200
  }
 }
