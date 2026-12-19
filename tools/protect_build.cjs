@@ -79,9 +79,13 @@ function pickLabel(y, orig, fav) {
 //      production surplus doesn't count (a win-now team feels all of it, a team in the middle 60%, a rebuilder 25%).
 const TIER_PO = { contend: 0.85, middle: 0.5, rebuild: 0.1 }, GAP_W = { contend: 1, middle: 0.6, rebuild: 0.25 };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+// Cap room only buys so much: a star rarely changes teams in free agency, so the most a team can count on adding in one
+// summer is a good starter, about 20% of the cap (~$35M in 2027-28). Losing Giannis frees $63M and leaves Miami $110M
+// under the cap, but no free agent class sells $63M of Giannis.
+const FA_BUY = () => 0.2 * CBA.cap(FROM);
 function spendable(c, freed) {
   const pay = H.capOutlook(FROM).find(x => x.code === c).committed - freed;
-  if (pay < CBA.cap(FROM)) return Math.max(CBA.cap(FROM) - pay, CBA.line("rmle", FROM));
+  if (pay < CBA.cap(FROM)) return Math.min(FA_BUY(), Math.max(CBA.cap(FROM) - pay, CBA.line("rmle", FROM)));
   if (pay < CBA.a1(FROM)) return CBA.line("ntmle", FROM);
   if (pay < CBA.a2(FROM)) return CBA.line("tmle", FROM);
   return CBA.minSal(5, FROM);
@@ -135,6 +139,9 @@ function ownValue(p, c, tier, trade) {
     const w = sp.prior.w, slotV = (sp.prior.value + (sm.prior ? sm.prior.value : sp.prior.value)) / 2;
     pv = w * pv + (1 - w) * slotV * mul;
   } else if (!trade) pv += H.birdValue(p, c) * mul * (1 + DISC);
+  // a player the hub expects to opt out and re-sign (Giannis, Jokic) has no 2027-28 row, but his team still has him
+  // that season, on the option or a new deal: his production is still what they'd lose
+  if (!first && raw(p, FROM) > 0) { const st = H.valueSteps(p, FROM); if (st) first = { val: st.total * mul, sal: raw(p, FROM) }; }
   // replacement: his 2027-28 production at market price, against what the team could offer for it
   let gap = 0;
   if (first && first.val > 0) {
