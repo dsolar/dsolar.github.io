@@ -70,6 +70,9 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 .menu .main b{color:var(--gold-l)}
 .menu .main span{color:#e9d9dc}
 .credit{margin:16px 2px 0;font-size:.9rem;color:var(--muted)}
+.credit summary{cursor:pointer;color:var(--rose-d)}
+.credit p{margin:.5em 0 0;font-size:.85rem}
+.credit a{color:var(--rose-d)}
 .credit em{font-family:"Cormorant Garamond",serif;font-size:1.1rem;color:var(--rose-d)}
 .stamps{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .stamp{font-family:"Cormorant Garamond",serif;font-size:.95rem;border:1.5px dashed var(--line);border-radius:10px;padding:4px 10px;color:var(--muted)}
@@ -221,7 +224,12 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
       <button data-go="tour"><b>World tour</b><span>Six stages, from Paris to Madrid. Collect every stamp</span></button>
     </div>
     <div class="stamps" id="stamps"></div>
-    <p class="credit"><em>Designed by Charlotte Solar, age 8.</em> Built with her dad. Music by Tchaikovsky and Satie, played right in your browser.</p>
+    <p class="credit"><em>Designed by Charlotte Solar, age 8.</em> Built with her dad.</p>
+    <details class="credit"><summary>Music credits</summary>
+      <p>Swan Lake, Scène No. 10 (Tchaikovsky), Waltz of the Flowers (Tchaikovsky) by The U.S. Army Band, and Giselle, Act 1 (Adam): public domain recordings from Wikimedia Commons.</p>
+      <p>"Dance of the Sugar Plum Fairy", "Waltz (Tchaikovsky Op. 40)" and "Habanera" (Bizet) by Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons: By Attribution 3.0</a>.</p>
+      <p>Studio music: Gymnopédie No. 1 (Satie), played in your browser.</p>
+    </details>
   </section>
 
   <!-- dressing room -->
@@ -426,6 +434,13 @@ function gymnopedie(){
  ev.forEach(function(e){e[0]+=0;});
  return{bpm:64,len:36,ev:ev,loop:true};
 }
+var TRACKS={"paris":{"len":62.0,"b":[0.21,0.63,1.07,1.58,2.07,2.53,3.02,3.53,4.02,4.48,4.95,5.41,5.88,6.34,6.78,7.2,7.62,8.06,8.52,9.01,9.45,9.98,10.47,10.96,11.47,11.98,12.49,12.98,13.47,13.93,14.47,14.93,15.42,15.86,16.32,16.77,17.25,17.69,18.2,18.65,19.11,19.57,20.02,20.5,20.99,21.5,22.01,22.48,22.96,23.43,23.96,24.43,24.91,25.4,25.89,26.47,26.98,27.52,28.03,28.47,28.95,29.42,29.91,30.35,30.81,31.28,31.74,32.25,32.76,33.23,33.72,34.13,34.53,34.97,35.43,35.97,36.5,37.06,37.57,38.03,38.5,38.96,39.47,40.03,40.52,40.96,41.47,41.94,42.4,42.89,43.42,43.93,44.42,44.91,45.4,45.86,46.35,46.84,47.3,47.79,48.25,48.76,49.18,49.64,50.13,50.6,51.08,51.55,52.01,52.5,52.97,53.48,53.99,54.47,54.98,55.45,55.91,56.4,56.87,57.35,57.84,58.3,58.77,59.23,59.7,60.16]},"petersburg":{"len":62.0,"b":[1.18,1.72,2.32,2.88,3.46,4.02,4.6,5.13,5.74,6.29,6.85,7.41,7.99,8.54,9.12,9.64,10.22,10.73,11.29,11.8,12.33,12.86,13.42,13.93,14.49,15.02,15.56,16.09,16.62,17.16,17.69,18.25,18.79,19.32,19.85,20.39,20.92,21.45,21.99,22.52,23.06,23.59,24.13,24.66,25.19,25.73,26.26,26.82,27.35,27.89,28.44,29.0,29.56,30.12,30.65,31.21,31.79,32.32,32.86,33.37,33.9,34.44,34.95,35.48,36.01,36.52,37.04,37.57,38.13,38.66,39.22,39.75,40.31,40.84,41.4,41.94,42.47,43.03,43.56,44.12,44.67,45.21,45.74,46.3,46.86,47.41,47.95,48.48,48.99,49.51,50.04,50.55,51.08,51.62,52.11,52.62,53.15,53.69,54.22,54.75,55.29,55.82,56.35,56.91,57.45,58.0,58.56,59.09,59.63,60.19,60.72,61.28]},"london":{"len":62.0,"b":[0.58,1.16,1.72,2.3,2.93,3.53,4.11,4.71,5.27,5.88,6.46,7.04,7.64,8.24,8.82,9.45,10.01,10.59,11.17,11.73,12.31,12.89,13.47,14.07,14.65,15.26,15.81,16.35,16.83,17.39,17.97,18.51,19.16,19.74,20.32,20.92,21.52,22.11,22.69,23.29,23.87,24.45,25.03,25.61,26.19,26.77,27.35,27.93,28.51,29.12,29.7,30.23,30.77,31.35,31.9,32.46,33.06,33.67,34.25,34.85,35.48,36.08,36.69,37.29,37.87,38.5,39.1,39.68,40.31,40.89,41.49,42.12,42.7,43.33,43.93,44.56,45.16,45.74,46.35,46.95,47.55,48.13,48.74,49.34,49.92,50.53,51.13,51.71,52.29,52.92,53.5,54.1,54.73,55.31,55.91,56.54,57.14,57.75,58.38,58.93]},"milan":{"len":62.0,"b":[0.91,1.32,1.72,2.09,2.48,2.86,3.25,3.62,4.02,4.41,4.78,5.16,5.55,5.94,6.32,6.71,7.08,7.48,7.85,8.24,8.62,9.01,9.4,9.78,10.17,10.54,10.94,11.33,11.73,12.12,12.52,12.91,13.28,13.68,14.07,14.44,14.84,15.23,15.6,16.0,16.39,16.79,17.21,17.6,17.97,18.34,18.74,19.11,19.48,19.88,20.27,20.64,21.01,21.41,21.78,22.18,22.55,22.94,23.31,23.71,24.1,24.5,24.89,25.29,25.66,26.05,26.42,26.82,27.19,27.56,27.96,28.33,28.7,29.09,29.47,29.84,30.23,30.6,31.0,31.37,31.74,32.14,32.51,32.88,33.25,33.65,34.02,34.41,34.78,35.18,35.55,35.92,36.32,36.69,37.06,37.45,37.83,38.2,38.59,38.96,39.36,39.73,40.12,40.52,40.89,41.28,41.68,42.05,42.45,42.82,43.21,43.58,43.98,44.37,44.74,45.14,45.51,45.91,46.28,46.65,47.02,47.39,47.79,48.16,48.53,48.9,49.27,49.67,50.04,50.41,50.8,51.18,51.55,51.92,52.31,52.69,53.06,53.45,53.82,54.2,54.57,54.96,55.33,55.7,56.08,56.45,56.82,57.19,57.56,57.93,58.28,58.65,59.02,59.4,59.77,60.14,60.51]},"newyork":{"len":63.0,"b":[0.67,1.04,1.42,1.79,2.16,2.53,2.93,3.3,3.67,4.04,4.41,4.78,5.16,5.55,5.92,6.29,6.66,7.04,7.41,7.78,8.17,8.54,8.92,9.29,9.66,10.03,10.4,10.8,11.17,11.54,11.91,12.28,12.65,13.05,13.42,13.79,14.16,14.54,14.91,15.28,15.65,16.02,16.42,16.79,17.16,17.53,17.9,18.3,18.67,19.04,19.41,19.78,20.16,20.55,20.92,21.29,21.66,22.04,22.41,22.78,23.17,23.55,23.92,24.29,24.66,25.03,25.4,25.8,26.17,26.54,26.91,27.28,27.66,28.03,28.4,28.79,29.16,29.54,29.91,30.28,30.67,31.05,31.42,31.79,32.16,32.53,32.9,33.3,33.67,34.04,34.41,34.78,35.16,35.55,35.92,36.29,36.66,37.04,37.41,37.78,38.17,38.55,38.92,39.29,39.66,40.03,40.4,40.8,41.17,41.54,41.91,42.28,42.66,43.05,43.42,43.79,44.16,44.54,44.91,45.28,45.65,46.05,46.42,46.79,47.16,47.53,47.93,48.3,48.67,49.04,49.41,49.78,50.16,50.55,50.92,51.29,51.66,52.04,52.41,52.78,53.15,53.52,53.92,54.29,54.66,55.03,55.4,55.8,56.17,56.54,56.91,57.28,57.66,58.03,58.42,58.79,59.16,59.54,59.91,60.28,60.65,61.02,61.39,61.77,62.16]},"madrid":{"len":62.0,"b":[0.7,1.23,1.79,2.32,2.88,3.41,3.97,4.5,5.06,5.6,6.18,6.71,7.25,7.78,8.31,8.87,9.43,9.96,10.49,11.05,11.61,12.14,12.7,13.26,13.79,14.33,14.91,15.42,15.95,16.51,17.02,17.6,18.14,18.67,19.23,19.78,20.32,20.85,21.39,21.97,22.5,23.06,23.57,24.15,24.68,25.24,25.77,26.31,26.86,27.42,27.96,28.51,29.05,29.58,30.09,30.65,31.18,31.72,32.28,32.83,33.39,33.92,34.44,34.95,35.43,35.94,36.48,36.97,37.5,38.03,38.57,39.1,39.66,40.22,40.75,41.33,41.89,42.4,42.98,43.51,44.02,44.58,45.12,45.65,46.21,46.77,47.3,47.81,48.39,48.95,49.51,50.06,50.6,51.13,51.71,52.22,52.78,53.31,53.85,54.4,54.96,55.5,56.03,56.56,57.1,57.61,58.17]}};
+var bufs={},trackSrc=null;
+function loadTrack(id){ if(bufs[id])return bufs[id]; var c=audio(); if(!c)return Promise.reject("no audio");
+ bufs[id]=fetch("music/"+id+".mp3").then(function(r){if(!r.ok)throw r.status;return r.arrayBuffer();}).then(function(ab){return new Promise(function(res,rej){c.decodeAudioData(ab,res,rej);});});
+ bufs[id].catch(function(){delete bufs[id];}); return bufs[id]; }
+function playTrack(buf,when,loop){ stopTrack(); var c=audio(); var src=c.createBufferSource(); src.buffer=buf; src.loop=!!loop; var g=c.createGain(); g.gain.value=1.1; src.connect(g); g.connect(master); src.start(when); trackSrc=src; return src; }
+function stopTrack(){ if(trackSrc){try{trackSrc.stop();}catch(e){} trackSrc=null;} }
 var song=null;
 function playSong(def,onEnd){
  stopSong(); if(S.muted)return null; var c=audio(); if(!c)return null;
@@ -438,7 +453,7 @@ function playSong(def,onEnd){
  }
  pump();songTimer=setInterval(pump,120);return song;
 }
-function stopSong(){ if(songTimer){clearInterval(songTimer);songTimer=null;} if(ac){var t=ac.currentTime;songNodes.forEach(function(o){try{o.stop(t+.05);}catch(e){}});} songNodes=[];song=null;}
+function stopSong(){ stopTrack(); if(songTimer){clearInterval(songTimer);songTimer=null;} if(ac){var t=ac.currentTime;songNodes.forEach(function(o){try{o.stop(t+.05);}catch(e){}});} songNodes=[];song=null;}
 function soundLabels(){document.querySelectorAll("[data-sound]").forEach(function(b){b.textContent=S.muted?"♪ Off":"♪ On";});}
 document.querySelectorAll("[data-sound]").forEach(function(b){b.addEventListener("click",function(){S.muted=!S.muted;save();soundLabels();
  if(ac)master.gain.value=S.muted?0:.55; if(S.muted)stopSong(); else if(screen==="studio"||screen==="dress")playSong(gymnopedie());});});
@@ -522,16 +537,16 @@ moveButtons("studioMoves",MOVE_ORDER,function(id){studioD.play(id);nameFlash(doc
 /* tour */
 var CITIES=[
  {id:"paris",name:"Paris",venue:"Paris Opera",ballet:"Swan Lake",bg:"stage",ground:.865,lvl:0},
- {id:"petersburg",name:"St. Petersburg",venue:"The Mariinsky",ballet:"The Nutcracker",bg:"stage-petersburg",ground:.875,lvl:1},
- {id:"london",name:"London",venue:"Covent Garden",ballet:"Sleeping Beauty",bg:"stage-london",ground:.885,lvl:2},
- {id:"milan",name:"Milan",venue:"La Scala",ballet:"Coppélia",bg:"stage-milan",ground:.87,lvl:3},
+ {id:"petersburg",name:"St. Petersburg",venue:"The Mariinsky",ballet:"Dance of the Sugar Plum Fairy",bg:"stage-petersburg",ground:.875,lvl:1},
+ {id:"london",name:"London",venue:"Covent Garden",ballet:"Waltz of the Flowers",bg:"stage-london",ground:.885,lvl:2},
+ {id:"milan",name:"Milan",venue:"La Scala",ballet:"Tchaikovsky Waltz, Op. 40",bg:"stage-milan",ground:.87,lvl:3},
  {id:"newyork",name:"New York",venue:"Lincoln Center",ballet:"Giselle",bg:"stage-newyork",ground:.895,lvl:4},
- {id:"madrid",name:"Madrid",venue:"Teatro Real",ballet:"Don Quixote",bg:"stage-madrid",ground:.88,lvl:5}];
+ {id:"madrid",name:"Madrid",venue:"Teatro Real",ballet:"Habanera from Carmen",bg:"stage-madrid",ground:.88,lvl:5}];
 function cityById(id){for(var i=0;i<CITIES.length;i++)if(CITIES[i].id===id)return CITIES[i];return CITIES[0];}
 var LEVELS=["Debut","Rising star","Soloist","Principal","Prima","Étoile"];
 function renderTour(){var box=document.getElementById("cities");box.innerHTML="";
  CITIES.forEach(function(c){var b=document.createElement("button");b.className="city";b.style.backgroundImage="url(img/"+c.bg+".webp)";
-  var bq=(S.bq&&S.bq[c.id])||0;b.innerHTML='<em>'+(S.stamps[c.id]?"Stamped ✓ "+"✿".repeat(bq):LEVELS[c.lvl])+'</em><b>'+c.name+'</b><span>'+c.venue+'</span>';
+  var bq=(S.bq&&S.bq[c.id])||0;b.innerHTML='<em>'+(S.stamps[c.id]?"Stamped ✓ "+"✿".repeat(bq):LEVELS[c.lvl])+'</em><b>'+c.name+'</b><span>'+c.venue+' · '+c.ballet+'</span>';
   b.addEventListener("click",function(){goCity(c.id);});box.appendChild(b);});}
 function goCity(id){S.city=id;save();show("perform");}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-city]");if(!b)return;audio();goCity(b.getAttribute("data-city"));});
@@ -542,40 +557,48 @@ var stageD=new Dancer(stageScene,{x:.5,ground:.865,fig:.5,idle:"wardrobe-classic
 dancers.push(stageD);
 var stageSay=document.getElementById("stageSay"),stageName=document.getElementById("stageMoveName");
 var showState=null;
-function renderStage(){var c=cityById(S.city);stageScene.style.backgroundImage="url(img/"+c.bg+".webp)";stageD.ground=c.ground;stageD.cur=null;
+function renderStage(){if(!showState)stopTrack();var c=cityById(S.city);stageScene.style.backgroundImage="url(img/"+c.bg+".webp)";stageD.ground=c.ground;stageD.cur=null;
  document.getElementById("t-perform").textContent=c.venue;document.getElementById("startShow").textContent="Perform in "+c.name;setMode(showState?"show":"free");}
 function cityPlan(c){
  var pool=["plie","saute","pirouette","arabesque","jete"];if(c.lvl>=1)pool.push("releve");if(c.lvl>=3)pool.push("fouette");if(c.lvl>=5)pool.push("chaine");
- var beats=[];for(var b=4;b<=56;b+=4)beats.push(b);
- if(c.lvl>=2)[22,30,38].forEach(function(b){beats.push(b);});
- if(c.lvl>=4)[10,18,26,34,42,50].forEach(function(b){beats.push(b);});
- beats.sort(function(a,b){return a-b;});
+ var tr=TRACKS[c.id],gap=[2.7,2.4,2.1,1.85,1.6,1.4][c.lvl],times=[],last=-9;
+ tr.b.forEach(function(t){if(t>=3.2&&t<=tr.len-6&&t-last>=gap){times.push(t);last=t;}});
  var seed=7+c.lvl*31;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
- var prev="",seq=beats.map(function(){var m;do{m=pool[Math.floor(rnd()*pool.length)];}while(m===prev);prev=m;return m;});
- seq[0]="plie";return{pool:pool,beats:beats,seq:seq,bpm:76+c.lvl*4};}
+ var prev="",seq=times.map(function(){var m;do{m=pool[Math.floor(rnd()*pool.length)];}while(m===prev);prev=m;return m;});
+ seq[0]="plie";return{pool:pool,times:times,seq:seq,len:tr.len};}
 var stageMode="free";
 document.getElementById("stageFloor").addEventListener("click",function(e){if(stageMode!=="free")return;var r=stageScene.getBoundingClientRect();stageD.moveTo((e.clientX-r.left)/r.width);});
 function setMode(mode){stageMode=mode;
  document.getElementById("laneWrap").classList.toggle("hidden",mode!=="show");
  moveButtons("stageMoves",mode==="show"?cityPlan(cityById(S.city)).pool:MOVE_ORDER,mode==="show"?showTap:function(id){stageD.play(id);nameFlash(stageName,MOVES[id].name);});
 }
-document.getElementById("freeDance").addEventListener("click",function(){endShow(false);setMode("free");say(stageSay,"Free dance");});
+document.getElementById("freeDance").addEventListener("click",function(){endShow(false);setMode("free");var c=cityById(S.city);say(stageSay,"Free dance");
+ if(!S.muted&&audio()){var tok=showToken;loadTrack(c.id).then(function(buf){if(tok===showToken&&screen==="perform"&&!showState&&!S.muted)playTrack(buf,ac.currentTime+.05,true);},function(){});}});
 document.getElementById("startShow").addEventListener("click",function(){audio();startShow();});
+var showToken=0;
 function startShow(){
  endShow(false);setMode("show");
  var lane=document.getElementById("lane");lane.querySelectorAll(".cue").forEach(function(c){c.remove();});
- var city=cityById(S.city),plan=cityPlan(city),def=swanLake();def.bpm=plan.bpm;var spb=60/def.bpm;
- var useAudio=!S.muted&&audio();
- var startT=useAudio?ac.currentTime+.15:performance.now()/1000+.15;
- if(useAudio)playSong(def,function(){});
- var cues=plan.seq.map(function(id,i){var beat=plan.beats[i],el=document.createElement("div");el.className="cue";
-  var ic=MOVES[id].icon==="idle"?"wardrobe-classic":MOVES[id].icon;
-  el.innerHTML='<img alt="" src="img/'+ic+'.webp">'+MOVES[id].name;lane.appendChild(el);
-  return{id:id,t:startT+beat*spb,el:el,judged:false};});
- showState={city:city.id,cues:cues,startT:startT,useAudio:useAudio,score:0,perfect:0,good:0,streak:0,bestStreak:0,end:startT+def.len*spb,bowed:false,spb:spb,timers:[]};
+ var city=cityById(S.city),plan=cityPlan(city),tok=++showToken;
+ var useAudio=!S.muted&&!!audio();
  document.getElementById("score").textContent="0";document.getElementById("streak").textContent="";
- stageD.moveTo(.5,null,true);say(stageSay,city.venue);
- [["3",1],["2",2],["1",3]].forEach(function(c){showState.timers.push(setTimeout(function(){say(stageSay,c[0]);},(c[1]*spb+.15)*1000));});
+ stageD.moveTo(.5,null,true);
+ function go(buf){
+  if(tok!==showToken)return;
+  var useA=useAudio&&!!buf, startT=useA?ac.currentTime+.25:performance.now()/1000+.25;
+  if(useA)playTrack(buf,startT,false);
+  var cues=plan.seq.map(function(id,i){var el=document.createElement("div");el.className="cue";
+   var ic=MOVES[id].icon==="idle"?"wardrobe-classic":MOVES[id].icon;
+   el.innerHTML='<img alt="" src="img/'+ic+'.webp">'+MOVES[id].name;lane.appendChild(el);
+   return{id:id,t:startT+plan.times[i],el:el,judged:false};});
+  showState={city:city.id,cues:cues,startT:startT,useAudio:useA,score:0,perfect:0,good:0,streak:0,bestStreak:0,end:startT+plan.len,bowed:false,timers:[]};
+  say(stageSay,city.ballet);
+  var first=plan.times[0]+.25;
+  [["3",2.4],["2",1.6],["1",.8]].forEach(function(c){var ms=(first-c[1])*1000;if(ms>900)showState.timers.push(setTimeout(function(){say(stageSay,c[0]);},ms));});
+ }
+ if(useAudio){say(stageSay,"Tuning up…");var to=setTimeout(function(){go(null);},7000);
+  loadTrack(city.id).then(function(buf){clearTimeout(to);go(buf);},function(){clearTimeout(to);go(null);});}
+ else go(null);
 }
 function clock(){return showState&&showState.useAudio&&ac?ac.currentTime:performance.now()/1000;}
 function showTap(id,btn){
@@ -599,7 +622,7 @@ function laneTick(){
  var nxt=null;showState.cues.forEach(function(c){if(!c.judged&&!nxt&&c.t-now<1.6)nxt=c;});
  document.querySelectorAll("#stageMoves .move").forEach(function(b){b.classList.toggle("next",!!nxt&&b.getAttribute("data-move")===nxt.id);});
  document.getElementById("prog").style.width=Math.min(100,Math.max(0,(now-showState.startT)/(showState.end-showState.startT)*100))+"%";
- if(!showState.bowed&&now>showState.end-5*showState.spb){showState.bowed=true;stageD.moveTo(.5,function(){stageD.play("bow");},true);}
+ if(!showState.bowed&&now>showState.end-4.8){showState.bowed=true;stageD.moveTo(.5,function(){stageD.play("bow");},true);}
  if(now>showState.end+.4)finishShow();
 }
 function finishShow(){
@@ -617,7 +640,7 @@ function finishShow(){
  var ng=ov.querySelector("[data-go]");if(ng)ng.addEventListener("click",function(){ov.remove();});
  var nb=ov.querySelector("[data-next]");if(nb)nb.addEventListener("click",function(){ov.remove();S.city=nextC.id;save();renderStage();window.scrollTo({top:0,behavior:"smooth"});});
 }
-function endShow(){ if(showState){(showState.timers||[]).forEach(clearTimeout);showState=null;stopSong();} document.querySelectorAll("#stageMoves .move").forEach(function(b){b.classList.remove("next");}); var ov=stageScene.querySelector(".overlay");if(ov)ov.remove(); document.getElementById("lane").querySelectorAll(".cue").forEach(function(c){c.remove();}); }
+function endShow(){ showToken++; if(showState){(showState.timers||[]).forEach(clearTimeout);showState=null;stopSong();} document.querySelectorAll("#stageMoves .move").forEach(function(b){b.classList.remove("next");}); var ov=stageScene.querySelector(".overlay");if(ov)ov.remove(); document.getElementById("lane").querySelectorAll(".cue").forEach(function(c){c.remove();}); }
 show.leaving=null;
 function bouquet(on){return '<svg viewBox="0 0 40 40" class="'+(on?"":"off")+'"><path d="M20 22 L14 38 M20 22 L20 38 M20 22 L26 38" stroke="#5f8a57" stroke-width="2"/><path d="M12 24 L20 34 L28 24 Z" fill="#f4efe6" stroke="#c9a464"/><circle cx="14" cy="15" r="6" fill="#e06b84"/><circle cx="26" cy="15" r="6" fill="#e06b84"/><circle cx="20" cy="10" r="6.5" fill="#c9364b"/><circle cx="20" cy="20" r="5.5" fill="#f1a9b8"/></svg>';}
 function roses(){for(var i=0;i<16;i++){var r=document.createElement("div");r.className="rose";r.style.left=(15+Math.random()*70)+"%";r.style.animationDuration=(1.8+Math.random()*1.4)+"s";r.style.animationDelay=(Math.random()*.8)+"s";
