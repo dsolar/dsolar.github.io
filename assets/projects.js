@@ -480,5 +480,18 @@ window.PROJECTS = [
     summary: "Charlotte’s game, designed by Charlotte and built with her dad. Build a whole house room by room, from a kitchen to a beauty parlor, decorate every corner with wallpaper, paint and her own art, design the yard, and grow a whole island village. Cow, who just learned to talk, is her guide and hands out stickers for design missions.",
     stack: ["JavaScript", "SVG"],
     cover: { image: "assets/covers/wild-bloom-isles-studio.webp", bg: "#F4F1E8", band: "#B8788B" }
+  },
+  {
+    title: "Fighting Warriors",
+    line: "Solar #7's soccer game",
+    section: "kids",
+    type: "Games",
+    released: "2026-12",
+    url: "fighting-warriors/",
+    action: "Take the kick",
+    question: "Can Solar get it past the goalie in neon yellow?",
+    summary: "A soccer game my daughter designed and I built. Pick Solar's jersey (black, red, white or turquoise), time your kick past the goalie in neon yellow, and every goal gets a round of applause and a disco dance under the lights. The goalie gets faster every three goals.",
+    stack: ["JavaScript", "SVG"],
+    cover: { image: "assets/covers/fighting-warriors.webp", bg: "#0F2238", band: "#1FC3C0" }
   }
 ];

@@ -51,6 +51,9 @@ dsolar.github.io/
                               and studio.js (saving, the three views and every control). Plain files, edit directly.
                               Saves live in each browser; old single-room saves move into the first house on their own.
                               Cow's guide answers are the GUIDE list at the bottom of data.js (add questions there).
+  fighting-warriors/          Fighting Warriors, a kids' soccer game (Solar #7 vs. the goalie in neon yellow, disco dance on
+                              every goal): one self-contained index.html; characters are drawn in code, sounds are made
+                              in the browser. Jersey, hair and best streak save in each browser.
   guess-the-pick/             Guess the Pick: index.html (layout, styles), app.js (screens, guess box, saved progress),
                               engine.js (daily ten, scoring, name matching, and loading a sport's names), data.js (every
                               pick) and names-nba.js / names-nfl.js (every player since 1980, for the guess box, loaded
