@@ -87,7 +87,7 @@
   }
 
   // The five models behind each value (tools/protect_build.cjs): how each grades your call, and what each would have done
-  const MODELS = [["now", "Now", "this season's play"], ["track", "Track record", "this season blended with last"], ["metrics", "Metrics", "a straight blend of DARKO, box plus-minus and LEBRON"], ["market", "Market", "what teams pay for production"], ["noh", "Noh", "Stephen Noh's salary model"]];
+  const MODELS = [["now", "Now", "this season's play"], ["track", "Track record", "this season blended with last"], ["marginal", "Marginal", "The Marginal Player's rating"], ["market", "Market", "what teams pay for production"], ["noh", "Noh", "Stephen Noh's salary model"]];
   const TI = { contend: 0, middle: 1, rebuild: 2 };
   function models(t, r) {
     const i = TI[r.goal], shieldCost = t.shield ? t.shield.cost[r.goal] : null;

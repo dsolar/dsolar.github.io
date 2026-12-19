@@ -1,0 +1,1430 @@
+{
+"about": "The Marginal Player (themarginalplayer.com/season-so-far.html): Marginal Plus-Minus (mPM, per 100 possessions; replacement is -1.78), each player's preseason projection and his 2026-27 so far, with minutes. Pulled Dec 19, 2026.",
+"players": {
+"Dyson Daniels": {
+"proj": 1.3,
+"now": 0.8,
+"min": 842
+},
+"Onyeka Okongwu": {
+"proj": 0.7,
+"now": 0.3,
+"min": 799
+},
+"Jalen Johnson": {
+"proj": 1.3,
+"now": 0.1,
+"min": 694
+},
+"Nickeil Alexander-Walker": {
+"proj": 1.2,
+"now": 0.5,
+"min": 827
+},
+"Kingston Flemings": {
+"proj": null,
+"now": -0.8,
+"min": 549
+},
+"Aaron Wiggins": {
+"proj": -0.6,
+"now": -0.3,
+"min": 667
+},
+"Zuby Ejiofor": {
+"proj": null,
+"now": 0.1,
+"min": 297
+},
+"Corey Kispert": {
+"proj": -1.2,
+"now": 0.5,
+"min": 291
+},
+"Neemias Queta": {
+"proj": 1.7,
+"now": 0.3,
+"min": 609
+},
+"Jayson Tatum": {
+"proj": 2.1,
+"now": 2.4,
+"min": 875
+},
+"Payton Pritchard": {
+"proj": 1.3,
+"now": 0.1,
+"min": 710
+},
+"Jordan Walsh": {
+"proj": -0.4,
+"now": -0.6,
+"min": 398
+},
+"Sam Hauser": {
+"proj": 1.3,
+"now": 1.4,
+"min": 604
+},
+"Mitchell Robinson": {
+"proj": 0.2,
+"now": -0.3,
+"min": 393
+},
+"Hugo Gonzalez": {
+"proj": 0.5,
+"now": -0.5,
+"min": 418
+},
+"Derrick White": {
+"proj": 2.5,
+"now": 0.9,
+"min": 785
+},
+"Baylor Scheierman": {
+"proj": 0.1,
+"now": 0.6,
+"min": 532
+},
+"Ron Harper Jr.": {
+"proj": -0.2,
+"now": -0.9,
+"min": 166
+},
+"Paul George": {
+"proj": 0.8,
+"now": 2.3,
+"min": 657
+},
+"Mikel Brown Jr.": {
+"proj": null,
+"now": -0.6,
+"min": 598
+},
+"Day'Ron Sharpe": {
+"proj": 1.2,
+"now": 0.8,
+"min": 702
+},
+"Egor Demin": {
+"proj": 0.7,
+"now": -0.9,
+"min": 445
+},
+"Danny Wolf": {
+"proj": -1.0,
+"now": -0.4,
+"min": 529
+},
+"Nolan Traore": {
+"proj": -1.9,
+"now": -0.1,
+"min": 312
+},
+"Keon Ellis": {
+"proj": -0.5,
+"now": -0.8,
+"min": 489
+},
+"Noah Clowney": {
+"proj": -1.3,
+"now": -1.1,
+"min": 631
+},
+"Trey Murphy III": {
+"proj": 0.4,
+"now": -0.4,
+"min": 603
+},
+"Moritz Wagner": {
+"proj": -1.1,
+"now": -0.7,
+"min": 296
+},
+"Julius Randle": {
+"proj": 0.7,
+"now": 0.0,
+"min": 918
+},
+"Ryan Kalkbrenner": {
+"proj": 0.0,
+"now": 0.3,
+"min": 420
+},
+"Christian Anderson Jr.": {
+"proj": null,
+"now": 0.3,
+"min": 380
+},
+"Sion James": {
+"proj": -0.6,
+"now": -1.1,
+"min": 559
+},
+"Grayson Allen": {
+"proj": 0.2,
+"now": 0.2,
+"min": 596
+},
+"Tidjane Salaun": {
+"proj": -1.5,
+"now": -0.1,
+"min": 273
+},
+"Royce O'Neale": {
+"proj": -0.8,
+"now": -0.7,
+"min": 349
+},
+"Coby White": {
+"proj": 0.8,
+"now": 0.2,
+"min": 463
+},
+"Dennis Schroder": {
+"proj": -1.3,
+"now": -1.5,
+"min": 364
+},
+"Naz Reid": {
+"proj": 0.9,
+"now": -1.4,
+"min": 823
+},
+"Brandon Miller": {
+"proj": 1.4,
+"now": 0.4,
+"min": 737
+},
+"Caleb Wilson": {
+"proj": null,
+"now": -0.6,
+"min": 308
+},
+"Tre Jones": {
+"proj": -0.3,
+"now": 0.9,
+"min": 548
+},
+"Matas Buzelis": {
+"proj": -0.3,
+"now": -1.2,
+"min": 763
+},
+"Noa Essengue": {
+"proj": null,
+"now": -0.9,
+"min": 338
+},
+"Leonard Miller": {
+"proj": -0.2,
+"now": -0.7,
+"min": 196
+},
+"Zach Collins": {
+"proj": -1.0,
+"now": -0.7,
+"min": 167
+},
+"Buddy Hield": {
+"proj": -1.1,
+"now": 0.9,
+"min": 489
+},
+"Josh Giddey": {
+"proj": 0.4,
+"now": -0.6,
+"min": 718
+},
+"Norman Powell": {
+"proj": 0.6,
+"now": -0.7,
+"min": 500
+},
+"Nic Claxton": {
+"proj": -2.2,
+"now": -0.3,
+"min": 354
+},
+"Patrick Williams": {
+"proj": -2.6,
+"now": -0.5,
+"min": 397
+},
+"Jarrett Allen": {
+"proj": 1.9,
+"now": -0.1,
+"min": 702
+},
+"Meleek Thomas": {
+"proj": null,
+"now": 0.1,
+"min": 513
+},
+"Evan Mobley": {
+"proj": 0.6,
+"now": -0.5,
+"min": 543
+},
+"Tyrese Proctor": {
+"proj": -0.6,
+"now": -0.7,
+"min": 483
+},
+"Sam Merrill": {
+"proj": 1.1,
+"now": 0.2,
+"min": 542
+},
+"Jaylon Tyson": {
+"proj": -0.7,
+"now": -1.4,
+"min": 385
+},
+"Donovan Mitchell": {
+"proj": 3.8,
+"now": 1.4,
+"min": 916
+},
+"Peyton Watson": {
+"proj": -1.1,
+"now": -1.1,
+"min": 654
+},
+"James Harden": {
+"proj": 0.3,
+"now": 0.8,
+"min": 878
+},
+"Cooper Flagg": {
+"proj": 0.7,
+"now": 3.2,
+"min": 876
+},
+"Morez Johnson Jr.": {
+"proj": null,
+"now": -1.2,
+"min": 451
+},
+"Max Christie": {
+"proj": -1.4,
+"now": -0.6,
+"min": 372
+},
+"Daniel Gafford": {
+"proj": -0.6,
+"now": 0.3,
+"min": 624
+},
+"Santi Aldama": {
+"proj": -0.3,
+"now": -0.4,
+"min": 272
+},
+"Caleb Martin": {
+"proj": -1.9,
+"now": -0.1,
+"min": 432
+},
+"Zaccharie Risacher": {
+"proj": -1.3,
+"now": -0.9,
+"min": 620
+},
+"Kyrie Irving": {
+"proj": null,
+"now": 1.3,
+"min": 616
+},
+"Naji Marshall": {
+"proj": -0.1,
+"now": -0.6,
+"min": 530
+},
+"P.J. Washington": {
+"proj": -1.2,
+"now": -0.6,
+"min": 670
+},
+"Nikola Jokic": {
+"proj": 7.0,
+"now": 2.7,
+"min": 909
+},
+"Jamal Murray": {
+"proj": 1.8,
+"now": 2.4,
+"min": 870
+},
+"Spencer Jones": {
+"proj": -1.4,
+"now": -1.1,
+"min": 195
+},
+"Trevon Brazile": {
+"proj": null,
+"now": -1.1,
+"min": 450
+},
+"Julian Strawther": {
+"proj": -1.6,
+"now": -0.1,
+"min": 166
+},
+"Rui Hachimura": {
+"proj": -0.7,
+"now": -0.9,
+"min": 654
+},
+"Christian Braun": {
+"proj": -0.3,
+"now": -0.3,
+"min": 793
+},
+"Cade Cunningham": {
+"proj": 2.9,
+"now": 1.0,
+"min": 522
+},
+"Ausar Thompson": {
+"proj": 0.8,
+"now": 0.4,
+"min": 779
+},
+"Isaiah Joe": {
+"proj": 1.6,
+"now": 0.8,
+"min": 420
+},
+"Ron Holland": {
+"proj": -0.3,
+"now": -0.7,
+"min": 397
+},
+"Kevin Huerter": {
+"proj": 1.2,
+"now": -0.4,
+"min": 702
+},
+"Duncan Robinson": {
+"proj": 1.0,
+"now": 0.2,
+"min": 597
+},
+"Chaz Lanier": {
+"proj": -0.6,
+"now": 0.1,
+"min": 142
+},
+"John Collins": {
+"proj": -1.2,
+"now": -1.3,
+"min": 700
+},
+"Ebuka Okorie": {
+"proj": null,
+"now": -1.1,
+"min": 101
+},
+"Brandin Podziemski": {
+"proj": 1.1,
+"now": 0.6,
+"min": 790
+},
+"Yaxel Lendeborg": {
+"proj": null,
+"now": -0.8,
+"min": 834
+},
+"Will Richard": {
+"proj": -1.2,
+"now": -0.7,
+"min": 427
+},
+"Gui Santos": {
+"proj": 0.6,
+"now": -0.2,
+"min": 465
+},
+"De'Anthony Melton": {
+"proj": 0.5,
+"now": 0.4,
+"min": 536
+},
+"Al Horford": {
+"proj": 0.0,
+"now": 0.0,
+"min": 389
+},
+"Stephen Curry": {
+"proj": 3.3,
+"now": 2.3,
+"min": 386
+},
+"Alperen Sengun": {
+"proj": 2.3,
+"now": 2.3,
+"min": 826
+},
+"Amen Thompson": {
+"proj": 1.5,
+"now": -0.1,
+"min": 881
+},
+"Tari Eason": {
+"proj": -0.2,
+"now": 0.2,
+"min": 670
+},
+"Jabari Smith Jr.": {
+"proj": -0.6,
+"now": 0.7,
+"min": 904
+},
+"Reed Sheppard": {
+"proj": 0.4,
+"now": 0.6,
+"min": 486
+},
+"Marcus Smart": {
+"proj": 0.8,
+"now": -0.7,
+"min": 493
+},
+"Clint Capela": {
+"proj": 0.0,
+"now": 0.6,
+"min": 138
+},
+"Steven Adams": {
+"proj": 1.8,
+"now": 0.3,
+"min": 146
+},
+"Kevin Durant": {
+"proj": 1.4,
+"now": 1.2,
+"min": 928
+},
+"Tyrese Haliburton": {
+"proj": null,
+"now": 1.7,
+"min": 213
+},
+"Jay Huff": {
+"proj": -0.6,
+"now": -1.1,
+"min": 302
+},
+"Quenton Jackson": {
+"proj": -0.5,
+"now": 0.4,
+"min": 442
+},
+"Kelly Oubre Jr.": {
+"proj": -2.1,
+"now": -0.2,
+"min": 653
+},
+"Ivica Zubac": {
+"proj": 0.1,
+"now": -0.5,
+"min": 567
+},
+"Jarace Walker": {
+"proj": -2.7,
+"now": -1.3,
+"min": 352
+},
+"Obi Toppin": {
+"proj": 1.0,
+"now": -0.4,
+"min": 488
+},
+"Andrew Nembhard": {
+"proj": -1.0,
+"now": -0.5,
+"min": 748
+},
+"Aaron Nesmith": {
+"proj": -0.1,
+"now": -1.2,
+"min": 689
+},
+"T.J. McConnell": {
+"proj": -0.2,
+"now": -0.1,
+"min": 210
+},
+"Pascal Siakam": {
+"proj": 1.9,
+"now": 0.6,
+"min": 815
+},
+"Keaton Wagler": {
+"proj": null,
+"now": -0.6,
+"min": 546
+},
+"Kobe Sanders": {
+"proj": -0.7,
+"now": -0.7,
+"min": 470
+},
+"Baba Miller": {
+"proj": null,
+"now": -0.6,
+"min": 204
+},
+"Isaiah Jackson": {
+"proj": -0.5,
+"now": 0.1,
+"min": 409
+},
+"Gradey Dick": {
+"proj": -1.0,
+"now": -0.7,
+"min": 280
+},
+"Darius Garland": {
+"proj": 0.9,
+"now": -0.3,
+"min": 834
+},
+"Brandon Ingram": {
+"proj": -0.4,
+"now": -0.3,
+"min": 297
+},
+"Aaron Gordon": {
+"proj": 0.9,
+"now": -0.7,
+"min": 649
+},
+"Luka Doncic": {
+"proj": 3.8,
+"now": 3.9,
+"min": 837
+},
+"Sandro Mamukelashvili": {
+"proj": 0.9,
+"now": -0.3,
+"min": 560
+},
+"Walker Kessler": {
+"proj": 0.1,
+"now": 0.7,
+"min": 829
+},
+"Austin Reaves": {
+"proj": 2.1,
+"now": 1.1,
+"min": 762
+},
+"Quentin Grimes": {
+"proj": -1.4,
+"now": -0.3,
+"min": 733
+},
+"Adou Thiero": {
+"proj": -0.4,
+"now": 0.2,
+"min": 107
+},
+"Collin Sexton": {
+"proj": -0.7,
+"now": -0.5,
+"min": 452
+},
+"Jarred Vanderbilt": {
+"proj": -0.9,
+"now": 0.1,
+"min": 200
+},
+"Cameron Boozer": {
+"proj": null,
+"now": 0.3,
+"min": 494
+},
+"Cam Spencer": {
+"proj": 1.1,
+"now": 3.2,
+"min": 736
+},
+"Cedric Coward": {
+"proj": 0.7,
+"now": 1.4,
+"min": 822
+},
+"Zach Edey": {
+"proj": 0.9,
+"now": 0.0,
+"min": 473
+},
+"Ty Jerome": {
+"proj": 1.5,
+"now": 1.4,
+"min": 554
+},
+"Jaylen Wells": {
+"proj": -0.6,
+"now": -0.2,
+"min": 745
+},
+"Scotty Pippen Jr.": {
+"proj": -1.0,
+"now": -0.5,
+"min": 153
+},
+"Olivier-Maxence Prosper": {
+"proj": -2.1,
+"now": -0.7,
+"min": 228
+},
+"Taylor Hendricks": {
+"proj": -1.2,
+"now": -0.8,
+"min": 432
+},
+"GG Jackson II": {
+"proj": -0.9,
+"now": -1.5,
+"min": 180
+},
+"Quinten Post": {
+"proj": -0.1,
+"now": -1.1,
+"min": 166
+},
+"Isaiah Stewart": {
+"proj": -1.5,
+"now": -0.7,
+"min": 436
+},
+"Jerami Grant": {
+"proj": -1.9,
+"now": -0.6,
+"min": 418
+},
+"Bam Adebayo": {
+"proj": 2.2,
+"now": 2.4,
+"min": 871
+},
+"Giannis Antetokounmpo": {
+"proj": 4.2,
+"now": 3.3,
+"min": 775
+},
+"Ryan Conwell": {
+"proj": null,
+"now": -0.3,
+"min": 476
+},
+"Pelle Larsson": {
+"proj": -0.2,
+"now": -0.4,
+"min": 624
+},
+"Dru Smith": {
+"proj": -0.8,
+"now": -0.7,
+"min": 141
+},
+"Myron Gardner": {
+"proj": 0.5,
+"now": -0.7,
+"min": 210
+},
+"Klay Thompson": {
+"proj": -1.7,
+"now": 0.2,
+"min": 617
+},
+"Bobby Portis": {
+"proj": -0.9,
+"now": -0.6,
+"min": 479
+},
+"Nikola Jovic": {
+"proj": -1.1,
+"now": -0.2,
+"min": 238
+},
+"Andrew Wiggins": {
+"proj": -0.9,
+"now": -1.5,
+"min": 600
+},
+"Brayden Burries": {
+"proj": null,
+"now": -0.2,
+"min": 674
+},
+"Kasparas Jakucionis": {
+"proj": 0.6,
+"now": -0.4,
+"min": 313
+},
+"Nate Ament": {
+"proj": null,
+"now": -1.6,
+"min": 459
+},
+"Kel'el Ware": {
+"proj": -0.2,
+"now": -0.8,
+"min": 639
+},
+"Ryan Rollins": {
+"proj": 0.7,
+"now": -0.9,
+"min": 687
+},
+"A.J. Green": {
+"proj": 0.7,
+"now": 0.1,
+"min": 426
+},
+"Ousmane Dieng": {
+"proj": -2.4,
+"now": -0.6,
+"min": 320
+},
+"Gary Trent Jr.": {
+"proj": -2.8,
+"now": -0.8,
+"min": 137
+},
+"Myles Turner": {
+"proj": 0.3,
+"now": -0.6,
+"min": 477
+},
+"Anthony Edwards": {
+"proj": 1.9,
+"now": 0.9,
+"min": 135
+},
+"LaMelo Ball": {
+"proj": 2.8,
+"now": 1.7,
+"min": 641
+},
+"Joan Beringer": {
+"proj": 0.3,
+"now": 1.1,
+"min": 437
+},
+"Jaylen Clark": {
+"proj": -0.8,
+"now": -0.4,
+"min": 191
+},
+"Ayo Dosunmu": {
+"proj": -1.0,
+"now": 0.7,
+"min": 967
+},
+"Jaden McDaniels": {
+"proj": -0.6,
+"now": 0.9,
+"min": 959
+},
+"Terrence Shannon Jr.": {
+"proj": -1.7,
+"now": -0.8,
+"min": 545
+},
+"Jonathan Kuminga": {
+"proj": -0.8,
+"now": -0.9,
+"min": 900
+},
+"Rudy Gobert": {
+"proj": 1.6,
+"now": -0.4,
+"min": 816
+},
+"Derik Queen": {
+"proj": -0.5,
+"now": 0.1,
+"min": 613
+},
+"Jeremiah Fears": {
+"proj": -0.6,
+"now": -1.4,
+"min": 861
+},
+"Bryce McGowens": {
+"proj": -1.2,
+"now": -0.2,
+"min": 203
+},
+"Yves Missi": {
+"proj": -1.5,
+"now": -0.4,
+"min": 339
+},
+"Zion Williamson": {
+"proj": 1.6,
+"now": 0.9,
+"min": 841
+},
+"Bennedict Mathurin": {
+"proj": -1.1,
+"now": -1.3,
+"min": 189
+},
+"DeAndre Jordan": {
+"proj": -2.3,
+"now": -0.1,
+"min": 104
+},
+"Saddiq Bey": {
+"proj": -0.7,
+"now": 0.1,
+"min": 813
+},
+"Terance Mann": {
+"proj": -1.3,
+"now": -0.8,
+"min": 133
+},
+"Herbert Jones": {
+"proj": 1.1,
+"now": -1.6,
+"min": 661
+},
+"Jalen Green": {
+"proj": -1.2,
+"now": -2.1,
+"min": 695
+},
+"Jalen Brunson": {
+"proj": 2.1,
+"now": 0.0,
+"min": 988
+},
+"Karl-Anthony Towns": {
+"proj": 2.4,
+"now": 1.9,
+"min": 851
+},
+"Landry Shamet": {
+"proj": -0.4,
+"now": 0.2,
+"min": 767
+},
+"OG Anunoby": {
+"proj": 1.1,
+"now": -0.3,
+"min": 737
+},
+"Jose Alvarado": {
+"proj": 0.9,
+"now": -0.7,
+"min": 226
+},
+"Mohamed Diawara": {
+"proj": -0.7,
+"now": -0.6,
+"min": 179
+},
+"Tyler Kolek": {
+"proj": -0.4,
+"now": 0.1,
+"min": 289
+},
+"Josh Hart": {
+"proj": -0.1,
+"now": -0.2,
+"min": 721
+},
+"Pacome Dadiet": {
+"proj": -0.3,
+"now": -1.1,
+"min": 113
+},
+"Mikal Bridges": {
+"proj": 0.6,
+"now": -0.4,
+"min": 830
+},
+"Shai Gilgeous-Alexander": {
+"proj": 5.9,
+"now": 1.9,
+"min": 864
+},
+"Ajay Mitchell": {
+"proj": 2.0,
+"now": 0.2,
+"min": 716
+},
+"Isaiah Hartenstein": {
+"proj": 1.5,
+"now": 0.5,
+"min": 648
+},
+"Aday Mara": {
+"proj": null,
+"now": 0.1,
+"min": 493
+},
+"Bennett Stirtz": {
+"proj": null,
+"now": 0.4,
+"min": 515
+},
+"Jaylin Williams": {
+"proj": 0.7,
+"now": -0.2,
+"min": 196
+},
+"Jared McCain": {
+"proj": -0.4,
+"now": -0.5,
+"min": 750
+},
+"Alex Caruso": {
+"proj": 1.9,
+"now": 1.0,
+"min": 430
+},
+"Nique Clifford": {
+"proj": -0.6,
+"now": -1.5,
+"min": 271
+},
+"Franz Wagner": {
+"proj": 1.9,
+"now": 1.4,
+"min": 818
+},
+"Jalen Suggs": {
+"proj": 1.4,
+"now": 0.0,
+"min": 513
+},
+"Wendell Carter Jr.": {
+"proj": -0.1,
+"now": -0.7,
+"min": 787
+},
+"Tristan Da Silva": {
+"proj": -0.3,
+"now": 0.2,
+"min": 715
+},
+"Anthony Black": {
+"proj": -0.6,
+"now": -0.5,
+"min": 689
+},
+"Jase Richardson": {
+"proj": -0.4,
+"now": -1.0,
+"min": 266
+},
+"Desmond Bane": {
+"proj": 1.6,
+"now": 0.2,
+"min": 856
+},
+"Tyrese Maxey": {
+"proj": 2.5,
+"now": 1.1,
+"min": 947
+},
+"VJ Edgecombe": {
+"proj": 0.9,
+"now": 0.3,
+"min": 926
+},
+"Dean Wade": {
+"proj": 0.6,
+"now": -0.1,
+"min": 423
+},
+"LeBron James": {
+"proj": -0.6,
+"now": 0.5,
+"min": 722
+},
+"Labaron Philon Jr.": {
+"proj": null,
+"now": -1.2,
+"min": 155
+},
+"Adem Bona": {
+"proj": -0.5,
+"now": -0.4,
+"min": 277
+},
+"Justin Edwards": {
+"proj": -1.4,
+"now": -0.6,
+"min": 106
+},
+"Dominick Barlow": {
+"proj": -0.4,
+"now": -0.2,
+"min": 186
+},
+"Anfernee Simons": {
+"proj": -1.0,
+"now": -1.0,
+"min": 611
+},
+"Joel Embiid": {
+"proj": 1.8,
+"now": 1.8,
+"min": 669
+},
+"Jaylen Brown": {
+"proj": -0.4,
+"now": -0.5,
+"min": 557
+},
+"Oso Ighodaro": {
+"proj": 0.5,
+"now": -0.8,
+"min": 566
+},
+"Collin Gillespie": {
+"proj": 1.4,
+"now": 0.8,
+"min": 641
+},
+"Jordan Goodwin": {
+"proj": 0.3,
+"now": 0.5,
+"min": 487
+},
+"Khaman Maluach": {
+"proj": 0.5,
+"now": -0.5,
+"min": 540
+},
+"Ryan Dunn": {
+"proj": -1.2,
+"now": -0.1,
+"min": 432
+},
+"Luke Kennard": {
+"proj": 0.8,
+"now": 0.3,
+"min": 362
+},
+"Dejounte Murray": {
+"proj": -0.5,
+"now": -1.2,
+"min": 390
+},
+"Dillon Brooks": {
+"proj": -0.3,
+"now": -0.6,
+"min": 787
+},
+"Devin Booker": {
+"proj": 2.3,
+"now": 0.4,
+"min": 947
+},
+"Deni Avdija": {
+"proj": 1.1,
+"now": 1.6,
+"min": 823
+},
+"Donovan Clingan": {
+"proj": 1.0,
+"now": 0.9,
+"min": 743
+},
+"Toumani Camara": {
+"proj": 0.1,
+"now": -0.3,
+"min": 853
+},
+"Robert Williams III": {
+"proj": 1.1,
+"now": 0.5,
+"min": 346
+},
+"Damian Lillard": {
+"proj": null,
+"now": 0.5,
+"min": 538
+},
+"Sidy Cissoko": {
+"proj": -0.7,
+"now": -1.0,
+"min": 695
+},
+"Scoot Henderson": {
+"proj": -0.9,
+"now": -1.5,
+"min": 674
+},
+"Ja Morant": {
+"proj": 0.6,
+"now": -0.3,
+"min": 361
+},
+"Jrue Holiday": {
+"proj": 1.3,
+"now": 0.8,
+"min": 617
+},
+"Darius Acuff Jr.": {
+"proj": null,
+"now": -0.8,
+"min": 959
+},
+"Emanuel Sharp": {
+"proj": null,
+"now": -0.9,
+"min": 446
+},
+"Dylan Cardwell": {
+"proj": 0.1,
+"now": -0.1,
+"min": 220
+},
+"Precious Achiuwa": {
+"proj": -1.6,
+"now": -1.2,
+"min": 537
+},
+"Maxime Raynaud": {
+"proj": -1.8,
+"now": -0.4,
+"min": 102
+},
+"Daeqwon Plowden": {
+"proj": -1.7,
+"now": -1.1,
+"min": 174
+},
+"Malik Monk": {
+"proj": -0.6,
+"now": -0.9,
+"min": 350
+},
+"Domantas Sabonis": {
+"proj": -0.5,
+"now": 0.0,
+"min": 785
+},
+"Keegan Murray": {
+"proj": -0.3,
+"now": -1.5,
+"min": 521
+},
+"Victor Wembanyama": {
+"proj": 6.2,
+"now": 4.7,
+"min": 852
+},
+"Stephon Castle": {
+"proj": 0.5,
+"now": 1.2,
+"min": 883
+},
+"Dylan Harper": {
+"proj": 2.1,
+"now": 1.4,
+"min": 664
+},
+"Julian Champagnie": {
+"proj": 1.2,
+"now": 0.4,
+"min": 817
+},
+"Devin Vassell": {
+"proj": 0.3,
+"now": 0.7,
+"min": 848
+},
+"Tarris Reed Jr.": {
+"proj": null,
+"now": -0.7,
+"min": 144
+},
+"Luke Kornet": {
+"proj": 0.2,
+"now": -0.7,
+"min": 385
+},
+"Carter Bryant": {
+"proj": -1.2,
+"now": -1.3,
+"min": 426
+},
+"De'Aaron Fox": {
+"proj": 1.8,
+"now": 1.0,
+"min": 652
+},
+"Scottie Barnes": {
+"proj": 1.7,
+"now": 1.6,
+"min": 699
+},
+"Collin Murray-Boyles": {
+"proj": 0.4,
+"now": -0.4,
+"min": 497
+},
+"Jamal Shead": {
+"proj": 0.0,
+"now": -0.9,
+"min": 629
+},
+"Ja'Kobe Walter": {
+"proj": -0.5,
+"now": -0.4,
+"min": 847
+},
+"Immanuel Quickley": {
+"proj": 1.4,
+"now": 0.6,
+"min": 782
+},
+"Allen Graves": {
+"proj": null,
+"now": 0.1,
+"min": 533
+},
+"Alijah Martin": {
+"proj": -0.4,
+"now": -0.6,
+"min": 330
+},
+"Jakob Poeltl": {
+"proj": 0.3,
+"now": 0.1,
+"min": 649
+},
+"Darryn Peterson": {
+"proj": null,
+"now": -0.4,
+"min": 826
+},
+"Kyle Filipowski": {
+"proj": 0.6,
+"now": -0.9,
+"min": 204
+},
+"Jaxson Hayes": {
+"proj": -0.9,
+"now": -1.1,
+"min": 576
+},
+"Ace Bailey": {
+"proj": -1.3,
+"now": 0.0,
+"min": 886
+},
+"Svi Mykhailiuk": {
+"proj": 0.2,
+"now": -1.0,
+"min": 483
+},
+"Mo Bamba": {
+"proj": -2.1,
+"now": 0.0,
+"min": 338
+},
+"Josh Okogie": {
+"proj": -0.9,
+"now": -1.2,
+"min": 457
+},
+"Isaiah Collier": {
+"proj": -1.8,
+"now": -0.5,
+"min": 315
+},
+"Cam Thomas": {
+"proj": -1.5,
+"now": 0.6,
+"min": 127
+},
+"Brice Sensabaugh": {
+"proj": -1.1,
+"now": -0.1,
+"min": 608
+},
+"Jusuf Nurkic": {
+"proj": 0.2,
+"now": 0.4,
+"min": 216
+},
+"Keyonte George": {
+"proj": -0.9,
+"now": -0.5,
+"min": 947
+},
+"Lauri Markkanen": {
+"proj": 2.1,
+"now": -0.7,
+"min": 388
+},
+"Jaren Jackson Jr.": {
+"proj": 0.8,
+"now": -0.7,
+"min": 154
+},
+"AJ Dybantsa": {
+"proj": null,
+"now": -2.2,
+"min": 827
+},
+"Kyshawn George": {
+"proj": -0.2,
+"now": 0.1,
+"min": 941
+},
+"Will Riley": {
+"proj": -1.5,
+"now": -1.1,
+"min": 298
+},
+"Bilal Coulibaly": {
+"proj": -1.3,
+"now": -1.3,
+"min": 642
+},
+"Alex Sarr": {
+"proj": -0.6,
+"now": -0.5,
+"min": 707
+},
+"Tre Johnson": {
+"proj": -0.5,
+"now": -1.0,
+"min": 489
+},
+"Bub Carrington": {
+"proj": -3.1,
+"now": -0.6,
+"min": 328
+},
+"Khris Middleton": {
+"proj": -1.3,
+"now": -1.3,
+"min": 294
+},
+"Anthony Davis": {
+"proj": 1.1,
+"now": 1.6,
+"min": 830
+},
+"Trae Young": {
+"proj": 0.0,
+"now": 0.2,
+"min": 953
+}
+}
+}

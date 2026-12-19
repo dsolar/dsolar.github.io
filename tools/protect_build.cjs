@@ -118,10 +118,10 @@ function playoffK(p, j, w, phi) {
 //   now      this season's rating (the hub's: DARKO nudged toward LEBRON and box plus-minus), production at its value in wins
 //   track    the same, with the rating blended toward last season's (June DARKO) by minutes: 800 this season count as much
 //            as last season's, so a 25-game breakout or slump counts for about half
-//   metrics  the rating as a straight blend of the metrics, DARKO 50%, box plus-minus 30%, LEBRON 20%
+//   marginal The Marginal Player's rating (Marginal Plus-Minus: its preseason projection blended with this season)
 //   market   production priced at what teams pay for it (the hub's market view), not its value in wins
-//   noh      Stephen Noh's salary model (The 31st Franchise's numbers: June ratings, his minutes and games, $4.32M a win
-//            above -3), its contract surplus; no re-signing rights
+//   noh      Stephen Noh's salary model (his live tool's DARKO, his minutes formula, $4.32M a win above -3, his aging
+//            curve), its contract surplus; no re-signing rights
 // Each carries the same replacement cost, trade floor and continuity bonus; the value is their average, and each is kept
 // so the game can say when one model would have made a different call.
 let LENS = "now";
@@ -185,11 +185,14 @@ const ROOKIE_K = 500, rookPrior = s => s >= 12 ? -0.8 : s >= 8 ? -1.4 : s >= 5 ?
 // the rating models: shifts on top of the rookie pull above (H.adj), one model at a time
 const BASE_ADJ = Object.assign({}, H.adj), NORM = s => s.normalize("NFD").toLowerCase().replace(/[^a-z]/g, "");
 const JUNE = {}; for (const [k, v] of Object.entries((R("nba/data/darko.json").june) || {})) JUNE[NORM(k)] = v[0] + v[1];
+// The Marginal Player's ratings (themarginalplayer.com, Marginal Plus-Minus per 100; src/31st-franchise/marginal_mpm.json):
+// its preseason projection blended with this season's by minutes, 1,200 this season counting as much as the projection
+const MPM = {}; for (const [k, v] of Object.entries(R("src/31st-franchise/marginal_mpm.json").players)) MPM[NORM(k)] = v;
 function setLens(name) {
   for (const k of Object.keys(H.adj)) delete H.adj[k];
   Object.assign(H.adj, BASE_ADJ); LENS = name;
   const ids = Object.keys(H.adj);
-  if (name === "track" || name === "metrics") {
+  if (name === "track" || name === "marginal") {
     H.setAdj("__", 0); delete H.adj.__;
     const add = [];
     for (const p of Object.values(H.W.P)) {
@@ -200,7 +203,10 @@ function setLens(name) {
         const mins = p.line && p.line.gp ? p.line.gp * p.line.min : 0, w = mins / (mins + 800);
         target = w * r0 + (1 - w) * JUNE[NORM(p.n)];
       }
-      if (name === "metrics" && p.dpm != null && v.lb != null && v.bpm != null) target = 0.5 * p.dpm + 0.3 * v.bpm + 0.2 * v.lb;
+      if (name === "marginal" && MPM[NORM(p.n)]) {
+        const x = MPM[NORM(p.n)], w = x.min / (x.min + 1200);
+        target = x.proj != null ? w * x.now + (1 - w) * x.proj : x.now;
+      }
       if (target != null && Math.abs(target - r0) >= 0.05) add.push([p.id, (H.adj[p.id] || 0) + target - r0]);
     }
     add.forEach(([id, a]) => { H.adj[id] = a; });
@@ -215,21 +221,48 @@ function lensVals(p, c) {
   TIERS.forEach(k => { const o = ownValue(p, c, k); gap[k] = o.gap; v[k] = o.v; });
   return { v, gap, flip };
 }
-// Noh's numbers (src/31st-franchise/players.json): his value for 2027-28 through 2029-30, later seasons at the last one's
-// less 10% a year, against the salary as written, discounted like the rest
+// Noh's model (github.com/StephenNoh/nbasalarymodel; numbers from his live tool, nbasalarymodel.xyz, DARKO as of
+// Dec. 7, 2026, in src/31st-franchise/noh_darko.json): a season is worth games x minutes / 1475 x (DARKO + 3) x $4.32M
+// (2025-26 dollars), +/-10% at the extremes, times his cap-inflation factors, aged on his curve. Minutes: half this
+// season's, half the role his rating earns; games: 82 x his availability, at most 76. Players his tool doesn't carry
+// fall back to The 31st Franchise's June numbers. His contract surplus, discounted like the rest; no re-signing rights.
+const NOH_D = {}; for (const [k, v] of Object.entries(R("src/31st-franchise/noh_darko.json").darko)) NOH_D[NORM(k)] = v;
 const NOH = {}; for (const q of R("src/31st-franchise/players.json")) NOH[NORM(q.n)] = q;
+const NOH_INFL = [1.127, 1.184, 1.240, 1.305, 1.37, 1.44];   // 2027-28 on (his table, 2031-32 on extended at ~5%)
+const nohAge = a => a < 21 ? 0.65 : ({ 21: 0.5, 22: 0.45, 23: 0.40, 24: 0.10, 25: 0.10, 26: 0.10, 27: 0, 28: 0, 29: -0.05, 30: -0.1, 31: -0.2, 32: -0.3, 33: -0.45, 34: -0.65, 35: -0.9 })[a] ?? -1.2;
+const nohRole = d => d >= 4 ? 34 : d >= 2 ? 32 : d >= 1 ? 30 : d >= -0.9 ? 25 : d >= -2 ? 17 : 10;
+function nohSeason(d, games, mpgNow, k) {
+  const mpg = mpgNow != null ? 0.5 * Math.min(mpgNow, 34) + 0.5 * nohRole(d) : nohRole(d);
+  let v = games * mpg / 1475 * (d + 3) * 4.32;
+  const boost = Math.min(0.10, Math.pow(Math.abs(d) / 4, 1.2) * 0.10);
+  v *= d > 0 ? 1 + boost : d < 0 ? 1 - boost : 1;
+  v *= NOH_INFL[k];
+  return v >= 3 * NOH_INFL[k] ? v : 2.6;
+}
 function nohSurplus(p) {
-  const q = NOH[NORM(p.n)]; if (!q || q.mv == null) return null;
-  const mv = [q.mv, q.mv28 ?? q.mv, q.mv29 ?? q.mv28 ?? q.mv];
-  let pv = 0;
+  const d0 = NOH_D[NORM(p.n)], q = NOH[NORM(p.n)];
+  if (d0 == null) {
+    if (!q || q.mv == null) return null;
+    const mv = [q.mv, q.mv28 ?? q.mv, q.mv29 ?? q.mv28 ?? q.mv];
+    let pv = 0;
+    for (let j = FROM; j <= 6; j++) { const sal = raw(p, j); if (!(sal > 0)) break; const k = j - FROM; pv += ((k < 3 ? mv[k] : mv[2] * Math.pow(0.9, k - 2)) - M(sal)) * Math.pow(1 + DISC, -k); }
+    return pv;
+  }
+  const line = p.line && p.line.gp ? p.line : null, h = q && q.h != null ? q.h : 0.88;
+  const games = Math.min(76, 82 * h);
+  // the same pull for a second-round or undrafted rookie with few minutes as the other models get (see ROOKIE_K)
+  let dr = d0;
+  if ((p.yos ?? 9) === 0 && !H.surplus(p, "prod").prior) { const mins = line ? line.gp * line.min : 0; dr = d0 + (1 - mins / (mins + ROOKIE_K)) * (rookPrior(M(raw(p, 1) || H.salary(p, 1) || 0)) - d0); }
+  let d = dr + nohAge(p.age), pv = 0;   // his tool's rating is this season's; one year of aging to 2027-28
   for (let j = FROM; j <= 6; j++) {
     const sal = raw(p, j); if (!(sal > 0)) break;
-    const k = j - FROM, val = k < 3 ? mv[k] : mv[2] * Math.pow(0.9, k - 2);
-    pv += (val - M(sal)) * Math.pow(1 + DISC, -k);
+    const k = j - FROM;
+    if (k > 0) d += nohAge(p.age + k);
+    pv += (nohSeason(d, games, line ? line.min : null, k) - M(sal)) * Math.pow(1 + DISC, -k);
   }
   return pv;
 }
-const LENSES = ["now", "track", "metrics", "market"], RES = {};
+const LENSES = ["now", "track", "marginal", "market"], RES = {};
 const ELIG = Object.values(H.W.P).filter(p => eligible(p));
 for (const L of LENSES) { setLens(L); RES[L] = {}; for (const p of ELIG) RES[L][p.id] = lensVals(p, p.t); }
 setLens("now");
