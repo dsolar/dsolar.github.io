@@ -86,6 +86,17 @@ function spendable(c, freed) {
   if (pay < CBA.a2(FROM)) return CBA.line("tmle", FROM);
   return CBA.minSal(5, FROM);
 }
+// Injured stars and the playoffs. Games a player misses in the regular season aren't the odds he misses the playoffs:
+// a team nurses a star back for April, and a healthy one is what a contender is paying for. So his playoff availability
+// gets back part of the way to a healthy player's (92%): none of it for a +1 player or worse, rising to half the gap at
+// +4 and up. A role player's missed games still count in full. (On top of the hub's planned rest for players over 30.)
+const HEALTHY = 0.92;
+function playoffK(p, j, w, phi) {
+  if (!(w.av > 0)) return 1;
+  const m = H.mpgAt(p, j), pm = m > 0 ? H.playoffMpg(p, j, w.r) / m : 1;
+  const back = 0.5 * clamp((w.r - 1) / 3, 0, 1), pav = Math.max(H.playoffAvail(p, j, w.av), w.av + back * Math.max(0, HEALTHY - w.av));
+  return ((1 - phi) * w.av + phi * pav * pm) / w.av;
+}
 // trade: what another team would pay in a trade, not what he's worth to it on the court. Trades price production
 // the way the shield's picks do, halfway between what it's worth on the court and what the market pays for it, and
 // don't count the right to re-sign him (a team trading for a one-year deal can't count on keeping him)
@@ -102,7 +113,7 @@ function ownValue(p, c, tier, trade) {
     const w = H.warAt(p, r.j);
     if (w.av > 0) {
       const phi = 0.3 + (clamp(0.3 * po / 0.65, 0, 0.45) - 0.3) * Math.pow(0.5, r.j - FROM);
-      if (Math.abs(phi - 0.3) > 1e-6) val *= H.playoffK(p, r.j, w, phi) / H.playoffK(p, r.j, w, 0.3);
+      val *= playoffK(p, r.j, w, phi) / H.playoffK(p, r.j, w, 0.3);
     }
     const sw = r.j === FROM && tier === "rebuild" ? 0.4 : 1, disc = Math.pow(1 + DISC, -(r.j - FROM));
     // salary in full, whether or not he plays (r.over scales it by the odds he's still playing, which let an injured
