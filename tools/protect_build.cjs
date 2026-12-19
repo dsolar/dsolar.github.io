@@ -114,6 +114,17 @@ function playoffK(p, j, w, phi) {
 // trade: what another team would pay in a trade, not what he's worth to it on the court. Trades price production
 // the way the shield's picks do, halfway between what it's worth on the court and what the market pays for it, and
 // don't count the right to re-sign him (a team trading for a one-year deal can't count on keeping him)
+// Five models of what a player is worth, averaged (no one model gets every player right, Dec. 2026):
+//   now      this season's rating (the hub's: DARKO nudged toward LEBRON and box plus-minus), production at its value in wins
+//   track    the same, with the rating blended toward last season's (June DARKO) by minutes: 800 this season count as much
+//            as last season's, so a 25-game breakout or slump counts for about half
+//   metrics  the rating as a straight blend of the metrics, DARKO 50%, box plus-minus 30%, LEBRON 20%
+//   market   production priced at what teams pay for it (the hub's market view), not its value in wins
+//   noh      Stephen Noh's salary model (The 31st Franchise's numbers: June ratings, his minutes and games, $4.32M a win
+//            above -3), its contract surplus; no re-signing rights
+// Each carries the same replacement cost, trade floor and continuity bonus; the value is their average, and each is kept
+// so the game can say when one model would have made a different call.
+let LENS = "now";
 function ownValue(p, c, tier, trade) {
   const base = H.teamCtx(c), po = tier === base.tier ? base.po : TIER_PO[tier];
   const sp = H.surplus(p, "prod"), sm = H.surplus(p, "market");
@@ -124,6 +135,8 @@ function ownValue(p, c, tier, trade) {
     if (r.j < FROM) continue;
     const mr = trade ? sm.rows.find(x => x.j === r.j) : null;
     let val = mr ? (r.value + mr.value) / 2 : r.value;
+    // the market model: his production at what teams pay for it, not at what it's worth in wins
+    if (!trade && LENS === "market") { const mk = sm.rows.find(x => x.j === r.j); if (mk) val = mk.value; }
     const w = H.warAt(p, r.j);
     if (w.av > 0) {
       const phi = 0.3 + (clamp(0.3 * po / 0.65, 0, 0.45) - 0.3) * Math.pow(0.5, r.j - FROM);
@@ -169,6 +182,58 @@ const ROOKIE_K = 500, rookPrior = s => s >= 12 ? -0.8 : s >= 8 ? -1.4 : s >= 5 ?
   if (adj.length) H.setAdj(adj[0][0], adj[0][1]);   // (clears the hub's caches once)
 }
 
+// the rating models: shifts on top of the rookie pull above (H.adj), one model at a time
+const BASE_ADJ = Object.assign({}, H.adj), NORM = s => s.normalize("NFD").toLowerCase().replace(/[^a-z]/g, "");
+const JUNE = {}; for (const [k, v] of Object.entries((R("nba/data/darko.json").june) || {})) JUNE[NORM(k)] = v[0] + v[1];
+function setLens(name) {
+  for (const k of Object.keys(H.adj)) delete H.adj[k];
+  Object.assign(H.adj, BASE_ADJ); LENS = name;
+  const ids = Object.keys(H.adj);
+  if (name === "track" || name === "metrics") {
+    H.setAdj("__", 0); delete H.adj.__;
+    const add = [];
+    for (const p of Object.values(H.W.P)) {
+      if ((p.yos ?? 0) < 1 || !H.vmIn(p)) continue;
+      const v = H.vmIn(p), r0 = v.r[0] + (H.adj[p.id] || 0);
+      let target = null;
+      if (name === "track" && JUNE[NORM(p.n)] != null) {
+        const mins = p.line && p.line.gp ? p.line.gp * p.line.min : 0, w = mins / (mins + 800);
+        target = w * r0 + (1 - w) * JUNE[NORM(p.n)];
+      }
+      if (name === "metrics" && p.dpm != null && v.lb != null && v.bpm != null) target = 0.5 * p.dpm + 0.3 * v.bpm + 0.2 * v.lb;
+      if (target != null && Math.abs(target - r0) >= 0.05) add.push([p.id, (H.adj[p.id] || 0) + target - r0]);
+    }
+    add.forEach(([id, a]) => { H.adj[id] = a; });
+  }
+  H.setAdj("__", 0); delete H.adj.__;   // (clears the hub's caches)
+}
+const CONT = { contend: 1, middle: 0.75, rebuild: 0.5 };
+function lensVals(p, c) {
+  const sal0 = raw(p, FROM) || H.salary(p, FROM), rfa = !(sal0 > 0) && H.lastYear(p) === FROM - 1;
+  const flip = rfa ? -99 : 0.8 * Math.max(...H.codes.filter(x => x !== c).map(x => { const o = ownValue(p, x, H.teamCtx(x).tier, true); return o.v - o.gap; }));
+  const v = {}, gap = {};
+  TIERS.forEach(k => { const o = ownValue(p, c, k); gap[k] = o.gap; v[k] = o.v; });
+  return { v, gap, flip };
+}
+// Noh's numbers (src/31st-franchise/players.json): his value for 2027-28 through 2029-30, later seasons at the last one's
+// less 10% a year, against the salary as written, discounted like the rest
+const NOH = {}; for (const q of R("src/31st-franchise/players.json")) NOH[NORM(q.n)] = q;
+function nohSurplus(p) {
+  const q = NOH[NORM(p.n)]; if (!q || q.mv == null) return null;
+  const mv = [q.mv, q.mv28 ?? q.mv, q.mv29 ?? q.mv28 ?? q.mv];
+  let pv = 0;
+  for (let j = FROM; j <= 6; j++) {
+    const sal = raw(p, j); if (!(sal > 0)) break;
+    const k = j - FROM, val = k < 3 ? mv[k] : mv[2] * Math.pow(0.9, k - 2);
+    pv += (val - M(sal)) * Math.pow(1 + DISC, -k);
+  }
+  return pv;
+}
+const LENSES = ["now", "track", "metrics", "market"], RES = {};
+const ELIG = Object.values(H.W.P).filter(p => eligible(p));
+for (const L of LENSES) { setLens(L); RES[L] = {}; for (const p of ELIG) RES[L][p.id] = lensVals(p, p.t); }
+setLens("now");
+
 const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.teams[b].name)).map(c => {
   const t = H.teams[c], ctx = H.teamCtx(c), pay = H.payroll(c, FROM);
   const roster = Object.values(H.W.P).filter(p => p.t === c && eligible(p));
@@ -180,21 +245,17 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
     // Continuity: a regular in this season's rotation (20+ minutes over 10+ games) is worth a little more to his own
     // team than his surplus says: he knows the system and the guys next to him. Small on purpose, to tip close calls:
     // $1M to a contender, $0.75M in the middle, $0.5M to a rebuilding team.
-    const rot = line0 && line0.gp >= 10 && line0.min >= 20, CONT = { contend: 1, middle: 0.75, rebuild: 0.5 };
-    // A rookie-scale player's value leans on his draft slot only while there's little NBA evidence: through his first
-    // season. After that his play decides (a #1 pick two years in isn't still worth a #1 pick)
-    const PV = (team, o) => H.teamPV(p, team, Object.assign({ from: FROM, priorYos: 1 }, o));
-    // What losing him costs his team: contract surplus (his production minus his salary in full, above the minimum),
-    // read through the team's lane, plus the part of his production it couldn't buy back on the open market
-    // His trade value: 80% of what the team that values him most would give (a move costs something and isn't sure).
-    // It's also his own team's floor: a team that doesn't need him (a rebuilder with an expiring veteran) trades him
-    // instead of counting him at a loss
-    const flip = rfa ? -99 : 0.8 * Math.max(...H.codes.filter(x => x !== c).map(x => { const o = ownValue(p, x, H.teamCtx(x).tier, true); return o.v - o.gap; }));
-    const v = {}, gapOf = {};
-    TIERS.forEach(k => { const o = ownValue(p, c, k); gapOf[k] = o.gap; v[k] = Math.round((Math.max(o.v, flip) + (rot ? CONT[k] : 0)) * 10) / 10; });
+    const rot = line0 && line0.gp >= 10 && line0.min >= 20;
+    // Each model's value (see LENS above): what losing him costs his team, read through its lane, with its trade floor
+    // (80% of what the team that values him most would give, since a move costs something and isn't sure: a team that
+    // doesn't need him trades him instead of counting him at a loss) and the continuity bonus. The value is their average.
+    const now = RES.now[p.id], gapOf = now.gap, flip = now.flip, noh = nohSurplus(p);
+    const L = {};
+    for (const name of LENSES) { const x = RES[name][p.id]; L[name] = TIERS.map(k => Math.round((Math.max(x.v[k], x.flip) + (rot ? CONT[k] : 0)) * 10) / 10); }
+    if (noh != null) L.noh = TIERS.map(k => Math.round((Math.max(noh + gapOf[k], flip) + (rot ? CONT[k] : 0)) * 10) / 10);
+    const v = {}; TIERS.forEach((k, i) => { const xs = Object.values(L).map(a => a[i]); v[k] = Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 10) / 10; });
     // What an expansion team would give for him: the better of keeping him (it builds like a rebuilding team) and
-    // flipping him (80% of what the team that values him most would pay, since a flip costs something and isn't sure),
-    // less a little for room under its hard cap of about $117M for 14 players past about $10M a season
+    // flipping him, less a little for room under its hard cap of about $117M for 14 players past about $10M a season
     // A restricted free agent it takes becomes unrestricted and can't go back to his old team (the 2004 rules): his old
     // team loses his rights, but the expansion team only gets a shot at signing him at market price, so it rarely bothers
     let w = Math.round((Math.max(v.rebuild - (gapOf.rebuild || 0), flip) - 0.15 * Math.max(0, M(sal[0]) - 10) * Math.min(3, sal.filter(x => x > 0).length || 1)) * 10) / 10;
@@ -208,7 +269,7 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
       rook: (p.c && p.c.rk && (p.yos ?? 9) <= 3) ? 1 : undefined,
       ppg: line ? +line.pts.toFixed(1) : p.ppg ?? null, rpg: line ? +line.reb.toFixed(1) : p.rpg ?? null, apg: line ? +line.ast.toFixed(1) : p.apg ?? null,
       mpg: line ? +line.min.toFixed(1) : p.mpg ?? null, gp: line ? line.gp : p.gp ?? null, rot: rot ? 1 : undefined, v, w,
-      gap: Object.values(gapOf).some(x => x > 0.05) ? gapOf : undefined,
+      gap: Object.values(gapOf).some(x => x > 0.05) ? gapOf : undefined, L,
     };
   });
   players.sort((a, b) => b.v[ctx.tier] - a.v[ctx.tier]);   // (the protection pass below reads this order)

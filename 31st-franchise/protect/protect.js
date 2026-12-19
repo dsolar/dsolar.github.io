@@ -55,15 +55,16 @@
     ex.forEach((p, i) => out.set(p.id, hit * wt[i] / sum));
     return out;
   }
-  const costOf = (t, goal, o) => t.players.reduce((s, p) => s + o.get(p.id) * p.v[goal], 0);
+  // what a player is worth to you: the five models' average, or one model's (val)
+  const costOf = (t, goal, o, val) => t.players.reduce((s, p) => s + o.get(p.id) * (val ? val(p) : p.v[goal]), 0);
   // The best list: every way of locking up to eight, cheapest expected loss wins (ties go to locking more)
-  function bestList(t, goal, exp) {
+  function bestList(t, goal, exp, val) {
     const P = t.players, n = P.length, k = maxProt(t);
     let best = null;
     for (let mask = 0; mask < 1 << n; mask++) {
       let c = 0; for (let x = mask; x; x &= x - 1) c++;
       if (c > k) continue;
-      const prot = new Set(P.filter((_, i) => mask >> i & 1).map(p => p.id)), cost = costOf(t, goal, odds(t, prot, exp));
+      const prot = new Set(P.filter((_, i) => mask >> i & 1).map(p => p.id)), cost = costOf(t, goal, odds(t, prot, exp), val);
       if (!best || cost < best.cost - 1e-9 || (Math.abs(cost - best.cost) < 1e-9 && c > best.prot.size)) best = { prot, cost };
     }
     return best;
@@ -83,6 +84,21 @@
     return { goal, shield, prot: [...prot], exp, cost, best, bestCost, bestProt: [...bl.prot], protBest: bl.cost, shieldCost, regret, grade: g, pts,
       odds: Object.fromEntries([...o].map(([k, x]) => [k, Math.round(x * 1000) / 1000])), pick, by, safe,
       likely: likely ? { id: likely.id, p: Math.round(bo.get(likely.id) * 1000) / 1000 } : null };
+  }
+
+  // The five models behind each value (tools/protect_build.cjs): how each grades your call, and what each would have done
+  const MODELS = [["now", "Now", "this season's play"], ["track", "Track record", "this season blended with last"], ["metrics", "Metrics", "a straight blend of DARKO, box plus-minus and LEBRON"], ["market", "Market", "what teams pay for production"], ["noh", "Noh", "Stephen Noh's salary model"]];
+  const TI = { contend: 0, middle: 1, rebuild: 2 };
+  function models(t, r) {
+    const i = TI[r.goal], shieldCost = t.shield ? t.shield.cost[r.goal] : null;
+    return MODELS.map(([k, label, what]) => {
+      const val = p => (p.L && p.L[k] ? p.L[k][i] : p.v[r.goal]);
+      const bl = bestList(t, r.goal, r.exp, val), best = shieldCost != null && shieldCost < bl.cost ? "shield" : "protect";
+      const bestCost = Math.min(bl.cost, shieldCost ?? Infinity);
+      const cost = r.shield ? shieldCost : costOf(t, r.goal, odds(t, new Set(r.prot), r.exp), val);
+      const regret = Math.max(0, cost - bestCost);
+      return { k, label, what, grade: gradeOf(regret)[1], regret, best, prot: [...bl.prot], val };
+    });
   }
 
   /* ---------- the scoreboard ---------- */
@@ -284,6 +300,20 @@
       : `<div class="pl-shield off"><span class="pl-ic">${SHIELD}</span><span><b>No shield</b><small>The ${esc(t.short)} don't own three qualifying seconds.</small></span></div>`;
   }
 
+  // Each model's grade of your call, and where a model's own best call differs from the average's
+  function modelBox(t, r, P, bestP, nm) {
+    const ms = models(t, r);
+    const notes = [];
+    for (const x of ms) {
+      if (x.best !== r.best) { notes.push(`${x.label} would have ${x.best === "shield" ? "paid the shield" : "filed a list"}`); continue; }
+      if (x.best === "shield") continue;
+      const lock = x.prot.filter(id => !bestP.has(id)), drop = [...bestP].filter(id => !x.prot.includes(id));
+      if (lock.length || drop.length) notes.push(`${x.label} would ${lock.length ? `lock ${nm(lock)}` : ""}${lock.length && drop.length ? " over " : ""}${drop.length ? (lock.length ? nm(drop) : `leave ${nm(drop)} exposed`) : ""}`);
+    }
+    const agree = ms.filter(x => x.grade === r.grade).length;
+    return `<div class="pl-models"><p class="pl-kick">By model${agree === ms.length ? ": all five agree" : ""}</p><div class="pl-mchips">${ms.map(x => `<span class="pl-mchip" title="${esc(x.label)}: ${esc(x.what)}"><b class="${gcls(x.grade)}">${x.grade}</b>${esc(x.label)}</span>`).join("")}</div>
+      ${notes.length ? `<p class="pl-mnote">${notes.slice(0, 3).join(". ")}.</p>` : `<p class="pl-mnote">Every model lands on the same best call.</p>`}</div>`;
+  }
   function reveal(t, live) {
     const r = st.res[t.code], P = Object.fromEntries(t.players.map(p => [p.id, p])), prot = new Set(r.prot), bestP = new Set(r.bestProt);
     const ranked = t.players.slice().sort((a, b) => b.v[r.goal] - a.v[r.goal]), k = maxProt(t);
@@ -312,6 +342,7 @@
           <p><span>Your call</span><b>${m(r.cost)}</b></p><p><span>Best call</span><b>${m(r.bestCost)}</b></p><p><span>Given away</span><b class="${r.regret > 0.5 ? "neg" : "pos"}">${r.regret > 0.05 ? m(r.regret) : "None"}</b></p>
         </div>
         <p class="pl-why">${why}${risk}</p>
+        ${modelBox(t, r, P, bestP, nm)}
         <p class="pl-read">${read} Costs are expected losses: what each player is worth to you (surplus plus what you couldn't replace), times the chance he goes.</p>
       </section>
       <div class="pl-bar">${st.i > 0 ? `<button class="pl-btn ghost" data-go="${st.i - 1}">Back</button>` : "<span></span>"}
@@ -365,10 +396,11 @@
       <div class="pc-sec"><h3>This season</h3><span class="pl-line">${statLine(p)}</span>${p.rpg != null && p.gp ? "" : ""}</div>
       <div class="pc-sec"><h3>What he's worth</h3><div class="pc-vals">
         ${GOALS.map(([g, l]) => `<p class="${r && r.goal === g ? "on" : ""}"><span>To ${esc(t.short)}, ${l.toLowerCase()}</span><b class="${p.v[g] < 0 ? "neg" : ""}">${m(p.v[g])}</b>${p.gap && p.gap[g] >= 0.05 ? `<small>incl. ${m(p.gap[g])} they couldn't replace</small>` : ""}</p>`).join("")}
+        ${p.L ? (() => { const g = r ? r.goal : t.tier, i = TI[g], xs = MODELS.filter(([k]) => p.L[k]).map(([k, l]) => [l, p.L[k][i]]); const lo = Math.min(...xs.map(x => x[1])), hi = Math.max(...xs.map(x => x[1])); return `<p class="pc-models"><span>The ${xs.length} models, ${GOAL[g].toLowerCase()}: ${m(lo)} to ${m(hi)}</span><small>${xs.map(([l, v]) => `${esc(l)} ${m(v)}`).join(" · ")}</small></p>`; })() : ""}
         <p><span>To an expansion team</span><b class="${p.w < 0 ? "neg" : ""}">${m(p.w)}</b><small>to keep, or to flip</small></p>
         ${r ? `<p><span>Chance he's taken</span><b>${mine ? "Locked" : pct(o)}</b><small>${r.pick === p.id ? "taken on draft night" : "with your list"}</small></p>` : ""}
       </div></div>
-      <p class="pl-sub">To a team: contract surplus (production minus salary in full) through its lane, plus production it couldn't buy back, and never below what a trade would bring.</p>`;
+      <p class="pl-sub">To a team: the average of five models of contract surplus (production minus salary in full) through its lane, plus production it couldn't buy back, and never below what a trade would bring.</p>`;
     dlg.showModal();
   }
   document.addEventListener("click", e => { const d = document.getElementById("pcard"); if (e.target.closest("[data-close]") || e.target === d) d.close(); });
