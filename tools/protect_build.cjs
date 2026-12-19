@@ -91,9 +91,19 @@ function spendable(c, freed) {
 // gets back part of the way to a healthy player's (92%): none of it for a +1 player or worse, rising to half the gap at
 // +4 and up. A role player's missed games still count in full. (On top of the hub's planned rest for players over 30.)
 const HEALTHY = 0.92;
+// Playoff minutes. Rotations shrink in the playoffs and the best players play more, but only the ones already carrying
+// a starter's load: a reserve with a great per-minute number got it in a reserve's role, against reserves, and a
+// coach doesn't hand him 32 minutes in May. The hub's rise toward 37 minutes for a +3 player is scaled by role: none
+// for a 20-minute player, all of it from 32 minutes up. A star (+4 and up) gets all of it whatever his minutes now,
+// since his are usually down for an injury or a ramp-up. (A below-average player's minutes still shrink a little.)
+function playoffMpg(m, r) {
+  if (!(m > 0)) return 0;
+  if (r < 0) return m * (1 - 0.15 * clamp(-r / 2, 0, 1));
+  return m + clamp(r / 3, 0, 1) * Math.max(clamp((m - 20) / 12, 0, 1), clamp((r - 2) / 2, 0, 1)) * Math.max(0, 37 - m);
+}
 function playoffK(p, j, w, phi) {
   if (!(w.av > 0)) return 1;
-  const m = H.mpgAt(p, j), pm = m > 0 ? H.playoffMpg(p, j, w.r) / m : 1;
+  const m = H.mpgAt(p, j), pm = m > 0 ? playoffMpg(m, w.r) / m : 1;
   const back = 0.5 * clamp((w.r - 1) / 3, 0, 1), pav = Math.max(H.playoffAvail(p, j, w.av), w.av + back * Math.max(0, HEALTHY - w.av));
   return ((1 - phi) * w.av + phi * pav * pm) / w.av;
 }
