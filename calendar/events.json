@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T16:30:17Z",
+ "updated": "2026-12-19T10:41:55Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,172 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "tm-vv1AvZkfYGkdPGVRl",
-   "date": "2026-12-18",
-   "time": "18:30",
-   "title": "Street Dogs: Wreck The Halls",
-   "cat": "music",
-   "venue": "Paradise Rock Club presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/street-dogs-wreck-the-halls-boston-massachusetts-12-18-2026/event/01006530E5334BEB",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18606066",
-    "2026-12-18-street-dogs-and-gang-green-paradise-rock-club"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18918431",
-   "date": "2026-12-18",
-   "time": "19:00",
-   "title": "Leah Rudick",
-   "cat": "comedy",
-   "venue": "Laugh Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/leah-rudick-tickets/comedy/2026-12-18-7-pm/18918431",
-   "source": "seatgeek",
-   "score": 1
-  },
-  {
-   "id": "tm-vv1AvZk4AGkd9W0gU",
-   "date": "2026-12-18",
-   "time": "19:00",
-   "title": "Manic Focus (18+)",
-   "cat": "music",
-   "venue": "Brighton Music Hall presented by Citizens",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/manic-focus-18-boston-massachusetts-12-18-2026/event/01006545D7F64D76",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18684010"
-   ],
-   "score": 0
-  },
-  {
-   "id": "espn-401910136",
-   "date": "2026-12-18",
-   "time": "19:30",
-   "title": "Celtics vs Jazz",
-   "cat": "sports",
-   "venue": "TD Garden",
-   "city": "Boston, MA",
-   "url": "https://www.espn.com/nba/game/_/gameId/401910136/jazz-celtics",
-   "source": "espn",
-   "score": 1
-  },
-  {
-   "id": "sg-18792005",
-   "date": "2026-12-18",
-   "time": "19:30",
-   "title": "Jacques Ze Whipper",
-   "cat": "comedy",
-   "venue": "The Wilbur",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/jacques-ze-whipper-tickets/comedy/2026-12-18-7-30-pm/18792005",
-   "source": "seatgeek",
-   "score": 1
-  },
-  {
-   "id": "sg-18601275",
-   "date": "2026-12-18",
-   "time": "19:30",
-   "title": "Sister's Christmas Catechism",
-   "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/sisters-christmas-catechism-tickets/comedy/2026-12-18-7-30-pm/18601275",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "tm-Z7r9jZ1A7Jfr3",
-   "date": "2026-12-18",
-   "time": "20:00",
-   "title": "Christmas With The Nelsons",
-   "cat": "music",
-   "venue": "The Cabot",
-   "city": "Beverly, MA",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7Jfr3",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18825174"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-Z7r9jZ1A7JZ1d",
-   "date": "2026-12-18",
-   "time": "20:00",
-   "title": "Weird Phishes (18 and Over)",
-   "cat": "music",
-   "venue": "The Sinclair Music Hall",
-   "city": "Cambridge, MA",
-   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7JZ1d",
-   "source": "ticketmaster",
-   "act": "Weird Phishes",
-   "aka": [
-    "sg-18349689",
-    "sg-18349689",
-    "2026-12-18-weird-phishes-the-sinclair"
-   ],
-   "sub": "a Phish tribute",
-   "score": 2,
-   "why": "like"
-  },
-  {
-   "id": "sg-18803699",
-   "date": "2026-12-18",
-   "time": "20:00",
-   "title": "Whindersson Nunes",
-   "cat": "comedy",
-   "venue": "Lynn Memorial Auditorium",
-   "city": "Lynn, MA",
-   "url": "https://seatgeek.com/whindersson-nunes-tickets/comedy/2026-12-18-8-pm/18803699",
-   "source": "seatgeek",
-   "score": 1
-  },
-  {
-   "id": "sg-18918391",
-   "date": "2026-12-18",
-   "time": "21:30",
-   "title": "Dirty Disney!",
-   "cat": "comedy",
-   "venue": "Laugh Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/dirty-disney-tickets/comedy/2026-12-18-9-30-pm/18918391",
-   "source": "seatgeek",
-   "score": 1
-  },
-  {
-   "id": "tm-1AtZkfsGkdhCsax",
-   "date": "2026-12-18",
-   "time": "22:00",
-   "title": "Barely Alive",
-   "cat": "music",
-   "venue": "Royale Boston",
-   "city": "Boston, MA",
-   "url": "https://www.ticketweb.com/event/barely-alive-royale-boston-tickets/14328164?REFERRAL_ID=tmfeed",
-   "source": "ticketmaster",
-   "aka": [
-    "tm-Z7r9jZ1AAvV-M",
-    "sg-18603834"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18747176",
-   "date": "2026-12-18",
-   "time": "22:00",
-   "title": "The Glitter Boys",
-   "cat": "music",
-   "venue": "The Sinclair - Cambridge",
-   "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/the-glitter-boys-tickets/cambridge-massachusetts-the-sinclair-cambridge-2026-12-18-10-pm/concert/18747176",
-   "source": "seatgeek",
-   "score": 0
-  },
   {
    "id": "tm-rZ7HnEZ1AfCa-f",
    "date": "2026-12-18",
@@ -194,18 +28,6 @@
    "from": 44,
    "score": 2,
    "why": "big"
-  },
-  {
-   "date": "2026-12-18",
-   "time": null,
-   "title": "Night Lovell",
-   "cat": "music",
-   "venue": "Royale",
-   "city": "Boston, MA",
-   "url": "https://labs.songkick.com/venues/895621-royale-boston/calendar",
-   "source": "venues",
-   "id": "2026-12-18-night-lovell-royale",
-   "score": 0
   },
   {
    "id": "sg-18601269",
@@ -1061,15 +883,18 @@
    "why": "love"
   },
   {
-   "id": "sg-18997850",
+   "id": "tm-vv1AvZk4sGkdWoNEo",
    "date": "2027-01-01",
    "time": "21:00",
-   "title": "Zoe (21+)",
+   "title": "BVD BOSTON presents ZOE ( 21+ )",
    "cat": "music",
    "venue": "Big Night Live",
    "city": "Boston, MA",
-   "url": "https://seatgeek.com/zoe-tickets/boston-massachusetts-big-night-live-2027-01-01-9-pm/concert/18997850",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/bvd-boston-presents-zoe-21-boston-massachusetts-01-01-2027/event/01006571FD4639D1",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18997850"
+   ],
    "score": 0
   },
   {
@@ -1790,13 +1615,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/bingo-loco-21-boston-massachusetts-01-16-2027/event/0100656D91FB728D",
    "source": "ticketmaster",
-   "times": [
-    "17:00",
-    "19:30"
-   ],
-   "aka": [
-    "sg-18970686"
-   ],
    "score": 0
   },
   {
@@ -2030,6 +1848,18 @@
    "score": 0
   },
   {
+   "id": "tm-vv1A8vP0tGA29h9Y",
+   "date": "2027-01-17",
+   "time": "21:00",
+   "title": "BVD BOSTON presents BLACKaf ( 21+ )",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/bvd-boston-presents-blackaf-21-boston-massachusetts-01-17-2027/event/010065929F5DB5F0",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
    "id": "espn-401893169",
    "date": "2027-01-18",
    "time": "13:30",
@@ -2209,15 +2039,18 @@
    "score": 1
   },
   {
-   "id": "sg-18548738",
+   "id": "tm-Z7r9jZ1AAv4F_",
    "date": "2027-01-22",
    "time": "19:00",
-   "title": "Know Good (18+)",
+   "title": "Know Good (18 and Over)",
    "cat": "music",
-   "venue": "Royale - Boston",
+   "venue": "Royale Boston",
    "city": "Boston, MA",
-   "url": "https://seatgeek.com/know-good-tickets/boston-massachusetts-royale-boston-2027-01-22-7-pm/concert/18548738",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAv4F_",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18548738"
+   ],
    "score": 0
   },
   {
@@ -2294,6 +2127,7 @@
    "url": "https://www.ticketweb.com/event/sabai-x-hoang-presents-second-royale-boston-tickets/14328204?REFERRAL_ID=tmfeed",
    "source": "ticketmaster",
    "aka": [
+    "tm-Z7r9jZ1AAvVxv",
     "sg-18603831"
    ],
    "score": 0
@@ -2515,6 +2349,18 @@
    "city": "Beverly, MA",
    "url": "https://seatgeek.com/gary-puckett-tickets/beverly-massachusetts-the-cabot-2027-01-24-7-pm/concert/18962466",
    "source": "seatgeek",
+   "score": 0
+  },
+  {
+   "id": "tm-LvZ18Qw6j6N8V_YBMTftw",
+   "date": "2027-01-24",
+   "time": "19:00",
+   "title": "KN de Vila Velha x Favela Encantada (All Ages) | Jan 24",
+   "cat": "music",
+   "venue": "Big Night Live",
+   "city": "Boston, MA",
+   "url": "https://www.universe.com/events/kn-de-vila-velha-x-favela-encantada-all-ages-jan-24-tickets-CT0BDH?ref=ticketmaster",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -5124,15 +4970,18 @@
    "score": 0
   },
   {
-   "id": "sg-18747187",
+   "id": "tm-Z7r9jZ1AA7Eqw",
    "date": "2027-02-26",
    "time": "20:00",
    "title": "Fai Laci",
    "cat": "music",
-   "venue": "The Sinclair - Cambridge",
+   "venue": "The Sinclair Music Hall",
    "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/fai-laci-tickets/cambridge-massachusetts-the-sinclair-cambridge-2027-02-26-8-pm/concert/18747187",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7Eqw",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18747187"
+   ],
    "score": 0
   },
   {
@@ -5318,15 +5167,18 @@
    "score": 0
   },
   {
-   "id": "sg-18744924",
+   "id": "tm-Z7r9jZ1AA7_-a",
    "date": "2027-02-27",
    "time": "22:00",
-   "title": "Interplanetary Criminal (21+)",
+   "title": "Interplanetary Criminal - Ages 21+",
    "cat": "music",
-   "venue": "Royale - Boston",
+   "venue": "Royale Boston",
    "city": "Boston, MA",
-   "url": "https://seatgeek.com/interplanetary-criminal-tickets/boston-massachusetts-royale-boston-2027-02-27-10-pm/concert/18744924",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7_-a",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18744924"
+   ],
    "score": 0
   },
   {
@@ -6321,6 +6173,18 @@
    "score": 0
   },
   {
+   "id": "sg-19102570",
+   "date": "2027-03-11",
+   "time": "20:00",
+   "title": "Mr. Brock of Modest Mouse with Kevin Morby (solo)",
+   "cat": "music",
+   "venue": "Royale - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/mr-brock-of-modest-mouse-tickets/boston-massachusetts-royale-boston-2027-03-11-8-pm/concert/19102570",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZk48GkeSgCZP",
    "date": "2027-03-11",
    "time": "20:00",
@@ -6519,15 +6383,18 @@
    "score": 1
   },
   {
-   "id": "sg-19095876",
+   "id": "tm-Z7r9jZ1AAkaFg",
    "date": "2027-03-13",
    "time": "18:30",
    "title": "Bobcat Goldthwait",
    "cat": "comedy",
    "venue": "The Cabot",
    "city": "Beverly, MA",
-   "url": "https://seatgeek.com/bobcat-goldthwait-tickets/comedy/2027-03-13-6-30-pm/19095876",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAkaFg",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-19095876"
+   ],
    "score": 1
   },
   {
@@ -6901,15 +6768,18 @@
    "score": 0
   },
   {
-   "id": "sg-18813635",
+   "id": "tm-Z7r9jZ1AAAKJe",
    "date": "2027-03-17",
    "time": "20:00",
    "title": "Radio Free Alice",
    "cat": "music",
-   "venue": "The Sinclair - Cambridge",
+   "venue": "The Sinclair Music Hall",
    "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/radio-free-alice-tickets/cambridge-massachusetts-the-sinclair-cambridge-2027-03-17-8-pm/concert/18813635",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAAKJe",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18813635"
+   ],
    "score": 0
   },
   {
@@ -8878,7 +8748,7 @@
    "id": "tm-vv1AvZkfyGkd_fMvi",
    "date": "2027-04-11",
    "time": "20:00",
-   "title": "Roger Waters Presents LEGACY - A Pink Floyd Show",
+   "title": "Roger Waters Presents LEGACY - A Pink Floyd Tribute Show",
    "cat": "music",
    "venue": "Chevalier Theatre",
    "city": "Medford, MA",
@@ -9599,15 +9469,18 @@
    "score": 0
   },
   {
-   "id": "sg-18932474",
+   "id": "tm-Z7r9jZ1AAAU3p",
    "date": "2027-04-22",
    "time": "20:00",
-   "title": "MC4D",
+   "title": "MC4D - Ages 21+",
    "cat": "music",
-   "venue": "The Sinclair - Cambridge",
+   "venue": "The Sinclair Music Hall",
    "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/mc4d-tickets/cambridge-massachusetts-the-sinclair-cambridge-2027-04-22-8-pm/concert/18932474",
-   "source": "seatgeek",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAAU3p",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18932474"
+   ],
    "score": 0
   },
   {
@@ -11653,6 +11526,13 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/reel-big-fish-turn-the-radio-boston-massachusetts-06-15-2027/event/0100658AE5E0BE55",
    "source": "ticketmaster",
+   "times": [
+    "18:30",
+    "19:30"
+   ],
+   "aka": [
+    "sg-19084546"
+   ],
    "score": 0
   },
   {
@@ -11668,6 +11548,42 @@
    "aka": [
     "sg-19000405"
    ],
+   "score": 0
+  },
+  {
+   "id": "sg-18798827",
+   "date": "2027-06-16",
+   "time": "20:00",
+   "title": "Whitney",
+   "cat": "music",
+   "venue": "Royale - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/whitney-tickets/boston-massachusetts-royale-boston-2027-06-16-8-pm/concert/18798827",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
+   "id": "sg-19021115",
+   "date": "2027-06-17",
+   "time": "19:30",
+   "title": "Joshua Slone",
+   "cat": "music",
+   "venue": "Roadrunner - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/joshua-slone-tickets/boston-massachusetts-roadrunner-boston-2027-06-17-7-30-pm/concert/19021115",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
+   "id": "sg-19007335",
+   "date": "2027-06-17",
+   "time": "20:00",
+   "title": "Slayyyter with The Dare",
+   "cat": "music",
+   "venue": "Agganis Arena",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/slayyyter-tickets/boston-massachusetts-agganis-arena-2027-06-17-8-pm/concert/19007335",
+   "source": "seatgeek",
    "score": 0
   }
  ],
@@ -11745,9 +11661,9 @@
  ],
  "sources": {
   "picks": 1,
-  "venues": 1,
-  "espn": 52,
-  "ticketmaster": 527,
-  "seatgeek": 206
+  "venues": 0,
+  "espn": 51,
+  "ticketmaster": 531,
+  "seatgeek": 197
  }
 }
