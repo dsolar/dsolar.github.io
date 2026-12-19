@@ -483,14 +483,14 @@ window.PROJECTS = [
   },
   {
     title: "Fighting Warriors",
-    line: "Solar #7's soccer game",
+    line: "Lucy's soccer game",
     section: "kids",
     type: "Games",
     released: "2026-12",
     url: "fighting-warriors/",
     action: "Take the kick",
     question: "Can Solar get it past the goalie in neon yellow?",
-    summary: "A soccer game my daughter designed and I built. Pick Solar's jersey (black, red, white or turquoise), time your kick past the goalie in neon yellow, and every goal gets a round of applause and a disco dance under the lights. The goalie gets faster every three goals.",
+    summary: "Lucy’s game, designed by Lucy and built with her dad. Pick Solar's jersey (black, red, white or turquoise), time your kick past the goalie in neon yellow, and every goal gets a round of applause and a disco dance under the lights. The goalie gets faster every three goals.",
     stack: ["JavaScript", "SVG"],
     cover: { image: "assets/covers/fighting-warriors.webp", bg: "#0F2238", band: "#1FC3C0" }
   }
