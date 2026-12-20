@@ -188,6 +188,21 @@ const JUNE = {}; for (const [k, v] of Object.entries((R("nba/data/darko.json").j
 // The Marginal Player's ratings (themarginalplayer.com, Marginal Plus-Minus per 100; src/31st-franchise/marginal_mpm.json):
 // its preseason projection blended with this season's by minutes, 1,200 this season counting as much as the projection
 const MPM = {}; for (const [k, v] of Object.entries(R("src/31st-franchise/marginal_mpm.json").players)) MPM[NORM(k)] = v;
+const mpmBlend = x => { const w = x.min / (x.min + 1200); return x.proj != null ? w * x.now + (1 - w) * x.proj : x.now; };
+// mPM runs on a narrower scale than the hub's rating (Jokic +5, not +7; replacement -1.8, not -2): it ranks players
+// much the same (r = 0.91) but plugged in raw it marks every star down. So it's stretched onto the hub's scale:
+// same minutes-weighted mean and spread as the hub's ratings for the same players, so it moves players by its order.
+const MPM_FIT = (() => {
+  const xs = [];
+  for (const p of Object.values(H.W.P)) {
+    const x = MPM[NORM(p.n)];
+    if ((p.yos ?? 0) < 1 || !H.vmIn(p) || !x) continue;
+    xs.push([mpmBlend(x), H.vmIn(p).r[0] + (H.adj[p.id] || 0), x.min]);
+  }
+  const W = xs.reduce((a, q) => a + q[2], 0), m = i => xs.reduce((a, q) => a + q[i] * q[2], 0) / W, mx = m(0), my = m(1);
+  const sd = (i, mu) => Math.sqrt(xs.reduce((a, q) => a + q[2] * (q[i] - mu) ** 2, 0) / W);
+  return { mx, my, k: sd(1, my) / sd(0, mx) };
+})();
 function setLens(name) {
   for (const k of Object.keys(H.adj)) delete H.adj[k];
   Object.assign(H.adj, BASE_ADJ); LENS = name;
@@ -204,8 +219,7 @@ function setLens(name) {
         target = w * r0 + (1 - w) * JUNE[NORM(p.n)];
       }
       if (name === "marginal" && MPM[NORM(p.n)]) {
-        const x = MPM[NORM(p.n)], w = x.min / (x.min + 1200);
-        target = x.proj != null ? w * x.now + (1 - w) * x.proj : x.now;
+        target = MPM_FIT.my + MPM_FIT.k * (mpmBlend(MPM[NORM(p.n)]) - MPM_FIT.mx);
       }
       if (target != null && Math.abs(target - r0) >= 0.05) add.push([p.id, (H.adj[p.id] || 0) + target - r0]);
     }
