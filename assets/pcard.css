@@ -229,3 +229,5 @@ dialog#card:has(.pc) .card-b{padding:0}
 .pc-head div:first-child{padding-left:0;border-left:0}
 .pc-head b{font-size:26px}
 .pc-head span{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+/* the face fills its ring at every size (faces.js sizes it inline; the ring grows on wider screens) */
+.pc-face .ds-face{width:100%!important;height:100%!important}

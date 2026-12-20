@@ -1181,7 +1181,7 @@
     var vo = !p.rook && H.valRanks()[p.id];
     ov += P.sec("Ratings") + P.facts([[rt(H.rating(p, 0)), "Impact now"], [rt(H.rating(p, 2)), "In " + sname(2)], (H.warOn() && H.vmIn(p) ? [f0(H.warAt(p, 1).games), "Games next season (projected)"] : [pct(p.h || 0.85), "Games played (health)"]), (H.warOn() && H.vmIn(p) ? [f1(H.warAt(p, 0).war), "Wins added (season pace)"] : null), p.darko != null ? [rt(p.darko), "DARKO today"] : null, p.bpm != null ? [rt(p.bpm), "BPM this season"] : null, oof,
       vo && (vo.gs != null || vo.cR) ? [rt(vo.val), '<a href="' + href("rank", {}) + '">Value rating</a> (No. ' + vo.vR + ")", true] : null, p.ringer ? ["No. " + p.ringer, "Ringer Top 100"] : null, p.two ? ["Two-way", "Contract"] : [signed(H.tradeValue(p)), "Trade value"]]);
-    if (contractYears(p, 0).length) ov += P.sec("Contract") + contractStrip(p, 0);
+    // the contract lives on its own tab
     panes.ov = ov;
     // stats
     if (hasBox(p)) panes.st = statsPane(p);
