@@ -1,5 +1,5 @@
 {
- "built": "2026-12-19",
+ "built": "2026-12-20",
  "sports": {
   "mlb": {
    "registry": 12371,
@@ -190,9 +190,9 @@
    "fixed": 1
   },
   "nfl": {
-   "registry": 7390,
+   "registry": 7392,
    "shown": 1124,
-   "found": 1038,
+   "found": 1040,
    "missing": [
     "Derek M. Smith",
     "Maceo Beard"
@@ -218,7 +218,6 @@
     "Dan Wilkinson",
     "Darrin Smith",
     "Daunte Culpepper",
-    "Desmond Howard",
     "Dewayne Washington",
     "Doug Evans",
     "Dre' Bly",
@@ -262,7 +261,6 @@
     "R.W. McQuarters",
     "Randall Godfrey",
     "Renaldo Wynn",
-    "Ricky Proehl",
     "Robert Jones",
     "Ryan McNeil",
     "Sam Adams",
@@ -418,9 +416,9 @@
    ]
   },
   "ncaaf": {
-   "registry": 233,
-   "shown": 239,
-   "found": 232,
+   "registry": 241,
+   "shown": 247,
+   "found": 240,
    "missing": [
     "Tae Johnson"
    ],
