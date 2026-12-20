@@ -1394,3 +1394,11 @@ table.tpicks tr.yrbrk td{background:var(--paper-2);font:800 12px var(--body);let
 /* Contracts and value, draft picks: a phone keeps pick, owner, slot and value; the long notes and conveys columns
    (marked xs) made every row several lines tall and pushed the value off the screen */
 @media (max-width:760px){ table.tpicks{min-width:0;width:100%} table.tpicks th.xs,table.tpicks td.xs{display:none} table.tpicks td{white-space:nowrap} table.tpicks td:first-child,table.tpicks td:nth-child(2){white-space:normal} }
+/* surplus models (#/models) */
+table.tmodels td.mx{box-shadow:inset 0 -2px 0 currentColor}
+table.tmodels td:nth-child(n+5){text-align:right;white-space:nowrap}
+table.tmodels th:nth-child(n+5){text-align:right}
+@media (max-width:760px){
+  table.tmodels th:nth-child(3),table.tmodels td:nth-child(3),table.tmodels th:nth-child(4),table.tmodels td:nth-child(4),
+  table.tmodels th:nth-child(11),table.tmodels td:nth-child(11){display:none}
+}

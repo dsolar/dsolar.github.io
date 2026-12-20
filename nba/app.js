@@ -104,13 +104,13 @@
   }
   new MutationObserver(function () { scrollA11y(view); }).observe(view, { childList: true, subtree: true });
   var subtabs = $("#subtabs");
-  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", record: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", awards: "players", trade: "trades", targets: "trades", deals: "trades", value: "trades", fa: "trades", draft: "draft", picks: "draft" };
+  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", record: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", awards: "players", trade: "trades", targets: "trades", deals: "trades", value: "trades", models: "trades", fa: "trades", draft: "draft", picks: "draft" };
   // Six sections (Dec. 2026: Lines went under Tonight, Free Agents and Contracts under Trades, Rankings became a view
   // of Ratings and Traded picks a view of the lottery page). A page with a twin view shows a switch under its title
   var SUBS = {
     tonight: [["tonight", "Tonight"], ["lines", "Line maker"]],
     players: [["ratings", "Ratings"], ["track", "Tracking"], ["lineups", "Lineups"], ["awards", "Awards"]],
-    trades: [["trade", "Trade Builder", "", "Builder"], ["targets", "Trade Targets", "", "Targets"], ["deals", "Trade Grades", "", "Grades"], ["value", "Contracts"], ["fa", "Free agents", "", "FA"]],
+    trades: [["trade", "Trade Builder", "", "Builder"], ["targets", "Trade Targets", "", "Targets"], ["deals", "Trade Grades", "", "Grades"], ["value", "Contracts"], ["models", "Surplus models", "", "Models"], ["fa", "Free agents", "", "FA"]],
     draft: [["draft", "Lottery & picks", "", "Picks"], ["", "Big Board", "../draft/#nba", "Board"], ["", "Simulator", "../draft/#nba/mock", "Sim"], ["", "Challenge", "../draft/#nba/challenge"], ["", "Markets", "../draft/#nba/markets"]]
   };
   var SUBALIAS = { rank: "ratings", picks: "draft", game: "tonight", record: "lines" };
@@ -155,7 +155,7 @@
     if ((state.route === "team" || state.route === "style") && state.arg) save("team", state.arg.toUpperCase());
     // the big masthead on Tonight, the landing page; a compact one everywhere else, so the page starts higher
     document.body.classList.toggle("nba-inner", state.route !== "tonight");
-    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, trade: tradePage, targets: targetsPage, deals: dealsPage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, record: recordPage, lineups: lineupsPage, awards: awardsPage, style: stylePage, method: methodPage }[state.route] || standings;
+    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, models: modelsPage, trade: tradePage, targets: targetsPage, deals: dealsPage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, record: recordPage, lineups: lineupsPage, awards: awardsPage, style: stylePage, method: methodPage }[state.route] || standings;
     fn();
     yoursSlot();
   }
@@ -2001,7 +2001,7 @@
     if (!c) return;
     var k = c.dataset.cfg, v = k === "mode" || k === "vblend" || k === "value" ? c.value : k === "convex" || k === "growth" || k === "salW" || k === "tradeSalW" || k === "starPrem" ? +c.value : +c.value / 100;
     if (k !== "mode" && k !== "vblend" && k !== "value" && isNaN(v)) return;
-    H.set(k, v); save(k === "convex" ? "convex3" : k === "salW" ? "salW4" : k === "starPrem" ? "starPrem2" : k, v);
+    H.set(k, v); save(k === "convex" ? "convex3" : k === "salW" ? "salW4" : k === "starPrem" ? "starPrem2" : k === "tradeSalW" ? "tradeSalW2" : k, v);
     render();
   });
   view.addEventListener("change", function (e) {
@@ -2093,6 +2093,64 @@
     if (!list.length) html += '<tr><td colspan="12" class="note" style="text-align:left;padding:14px 12px">No players match. Try a shorter search, or another team or position.</td></tr>';
     html += "</tbody></table></div></div>";
     view.innerHTML = html;
+  }
+
+
+  // ---------- surplus models: the five models behind the Protected List, side by side ----------
+  // Every player under contract for 2027-28 (or a pending restricted free agent), valued five ways by
+  // tools/protect_build.cjs: what losing him would cost his team, contract surplus over the deal from 2027-28 plus
+  // production it couldn't buy back, never below a trade's worth. The Protected List grades on their average.
+  var MD = null, mdWait = null;
+  var MODELS = [["now", "Now", "The hub's own rating as of today, production valued in wins"],
+    ["track", "Track record", "The same, with the rating blended toward last season's by minutes: a 25-game breakout or slump counts about half"],
+    ["marginal", "Marginal", "The Marginal Player's rating (Marginal Plus-Minus): its preseason projection blended with this season's"],
+    ["market", "Market", "Production priced at what teams pay for it, not what it's worth in wins"],
+    ["noh", "Noh", "Stephen Noh's salary model on his live tool's DARKO: minutes x (DARKO + 3) x $4.32M a win, his aging curve, no re-signing rights"]];
+  var LANES = { contend: "Win now", middle: "Middle", rebuild: "Rebuild" }, LI = { contend: 0, middle: 1, rebuild: 2 };
+  function modelsPage() {
+    if (!MD) {
+      if (!mdWait) mdWait = fetch("../31st-franchise/protect/data.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { MD = j || { teams: [] }; if (state.route === "models") render(); });
+      view.innerHTML = '<h2 class="sec">Surplus models</h2><p class="note">Loading the models…</p>';
+      return;
+    }
+    var q = state.q, tm = q.t || "", lane = q.l || "", sk = q.sort || "avg", s = (q.s || "").toLowerCase();
+    var opt = function (v, l, cur) { return '<option value="' + v + '"' + (v === cur ? " selected" : "") + ">" + l + "</option>"; };
+    var code = function (c) { return ({ BKN: "BRK", CHA: "CHO", PHX: "PHO" })[c] || c; };
+    var rows = [];
+    MD.teams.forEach(function (t) {
+      if (tm && code(t.code) !== tm && t.code !== tm) return;
+      var ln = lane || t.tier, i = LI[ln];
+      t.players.forEach(function (p) {
+        if (s && p.n.toLowerCase().indexOf(s) < 0) return;
+        var vals = MODELS.map(function (m) { return p.L && p.L[m[0]] ? p.L[m[0]][i] : null; });
+        var have = vals.filter(function (v) { return v != null; });
+        rows.push({ p: p, t: t, ln: ln, vals: vals, avg: p.v[ln], lo: Math.min.apply(null, have), hi: Math.max.apply(null, have) });
+      });
+    });
+    var keyOf = { avg: function (x) { return x.avg; }, spread: function (x) { return x.hi - x.lo; }, age: function (x) { return -x.p.age; }, sal: function (x) { return x.p.s || 0; } };
+    MODELS.forEach(function (m, k) { keyOf[m[0]] = function (x) { return x.vals[k] == null ? -1e9 : x.vals[k]; }; });
+    var base = sk.replace(/-asc$/, ""), asc = /-asc$/.test(sk), kf = keyOf[base] || keyOf.avg;
+    rows.sort(function (a, b) { return asc ? kf(a) - kf(b) : kf(b) - kf(a); });
+    var all = rows.length; rows = rows.slice(0, tm || s ? 400 : 200);
+    var M = function (v) { return v == null ? "—" : money(v * 1e6); }, S = function (v) { return v == null ? "—" : signed(v * 1e6); };
+    var html = '<h2 class="sec">Surplus models</h2><p class="lede">Five models of what each player is worth to his team over his contract, and their average, which grades <a href="../31st-franchise/protect/">the Protected List</a>. Each counts contract surplus from 2027-28 (production minus salary in full) through his team\'s lane, plus production the team couldn\'t buy back, never below what a trade would bring. They differ in how they rate a player and price what he does. In 2027-28 dollars.</p>';
+    html += '<div class="panel"><h3>The five models</h3><ul class="rlist">' + MODELS.map(function (m) { return "<li><span><b>" + esc(m[1]) + ".</b> " + esc(m[2]) + (m[0] === "noh" ? ' (<a href="https://nbasalarymodel.xyz/" target="_blank" rel="noopener">nbasalarymodel.xyz</a>)' : m[0] === "marginal" ?  ' (<a href="https://themarginalplayer.com/" target="_blank" rel="noopener">themarginalplayer.com</a>)' : "") + "</span></li>"; }).join("") + '<li><span class="note">Underlined: the highest and lowest model, when they are $15M or more apart.</span></li></ul></div>';
+    html += '<div class="controls">' + (teamSelect(tm) + '<label title="Whose eyes: a contender weighs this season and the playoffs, a rebuilding team the future">Lane<select data-q="l">' + opt("", "Each team\'s own", lane) + opt("contend", "Win now", lane) + opt("middle", "Middle", lane) + opt("rebuild", "Rebuild", lane) + "</select></label>" +
+      '<label>Sort<select data-q="sort">' + opt("avg", "Average", base === "avg" && !asc ? sk : "") + opt("avg-asc", "Average, lowest first", sk) + opt("spread", "Biggest disagreement", sk) + MODELS.map(function (m) { return opt(m[0], m[1], sk); }).join("") + "</select></label>" +
+      '<label>Search<input type="search" data-q="s" value="' + esc(q.s || "") + '" placeholder="Player"></label>') + "</div>";
+    var th = function (k, label, tip) { var on = base === k, nx = on && !asc ? k + "-asc" : k; return '<th class="srt' + (on ? " on" : "") + '"' + (on ? ' aria-sort="' + (asc ? "ascending" : "descending") + '"' : "") + (tip ? ' title="' + esc(tip) + '"' : "") + '><a href="' + href("models", Object.assign({}, q, { sort: nx })) + '">' + label + "</a></th>"; };
+    html += '<div class="panel"><h3>' + (tm ? esc(team(tm).name) : "Every player") + " <small>" + all + " players under contract for 2027-28" + (all > rows.length ? ", top " + rows.length + " shown" : "") + (MD.updated ? " · updated " + esc(String(MD.updated).slice(0, 10)) : "") + '</small></h3><div class="scroll"><table class="t tmodels"><thead><tr><th>Player</th><th>Team</th>' + th("age", "Age") + th("sal", "2027-28", "Salary in 2027-28") +
+      MODELS.map(function (m) { return th(m[0], esc(m[1]), m[2]); }).join("") + th("avg", "Average", "The five models' average: what the Protected List grades on") + th("spread", "Range", "Lowest to highest model, sorted by the gap") + "</tr></thead><tbody>";
+    rows.forEach(function (x, k) {
+      var hp = H.W.P[x.p.id], who = hp ? pname(hp, 22) : esc(x.p.n);
+      html += "<tr><td>" + (k + 1) + ". " + who + (lane ? "" : ' <span class="note">' + esc(LANES[x.ln]) + "</span>") + "</td><td>" + logo(code(x.t.code), 18) + "</td><td>" + (x.p.age || "") + "</td><td>" + (x.p.s ? "$" + x.p.s + "M" : x.p.rfa ? "RFA" : "—") + "</td>" +
+        x.vals.map(function (v) { return '<td class="' + (v == null ? "" : v >= 0 ? "pos" : "neg") + (v != null && have2(x, v) ? " mx" : "") + '">' + S(v) + "</td>"; }).join("") +
+        '<td class="' + (x.avg >= 0 ? "pos" : "neg") + '"><b>' + S(x.avg) + "</b></td><td>" + M(x.lo) + " to " + M(x.hi) + "</td></tr>";
+    });
+    if (!rows.length) html += '<tr><td colspan="11" class="note" style="text-align:left;padding:14px 12px">No players match.</td></tr>';
+    html += "</tbody></table></div></div>";
+    view.innerHTML = html;
+    function have2(x, v) { return x.hi - x.lo >= 15 && (v === x.hi || v === x.lo); }
   }
 
   // ---------- trade builder ----------
@@ -3041,7 +3099,7 @@
   function get(u, opt) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }).catch(function (e) { if (opt) return null; throw e; }); }
   Promise.all([get("../celtics/data.json"), get("../hardcap/stats.json", true), get("../hardcap/contracts.json", true), get("../celtics/live.json", true), get("../draft/nba.json", true), get("data/picks.json"), get("../tools/draft_teams.json", true), get("data/tpes.json", true), get("data/exceptions.json", true), get("data/dead.json", true), get("data/darko.json", true), get("data/taxhist.json", true), get("data/ratings.json", true), get("data/lineups.json", true), get("data/frozen.json", true), get("data/moves.json", true), get("data/trades.json", true), get("../draft/nba2028.json", true), get("data/ringer100.json", true), get("data/value_model.json", true), get("data/deals.json", true)])
     .then(function (r) {
-      H = Hub.build({ data: r[0], stats: r[1] || {}, fixes: r[2], live: r[3], board: r[4] || {}, picks: r[5], teams: r[6], tpes: r[7], exceptions: r[8], dead: r[9], darko: r[10], taxhist: r[11], ratings: r[12], lineups: r[13], frozen: r[14], moves: r[15], trades: r[16], board2028: r[17], ringer: r[18], valueModel: r[19], deals: r[20] }, { value: load("value", "war"), starPrem: load("starPrem2", 0.1), mode: load("mode", "prod"), disc: load("disc", 0.07), fill: load("fill", true), convex: load("convex3", 1.5), growth: load("growth", 0.5), salW: load("salW4", 1), tradeSalW: load("tradeSalW", 0.65), vblend: load("vblend", "bal") });
+      H = Hub.build({ data: r[0], stats: r[1] || {}, fixes: r[2], live: r[3], board: r[4] || {}, picks: r[5], teams: r[6], tpes: r[7], exceptions: r[8], dead: r[9], darko: r[10], taxhist: r[11], ratings: r[12], lineups: r[13], frozen: r[14], moves: r[15], trades: r[16], board2028: r[17], ringer: r[18], valueModel: r[19], deals: r[20] }, { value: load("value", "war"), starPrem: load("starPrem2", 0.1), mode: load("mode", "prod"), disc: load("disc", 0.07), fill: load("fill", true), convex: load("convex3", 1.5), growth: load("growth", 0.5), salW: load("salW4", 1), tradeSalW: load("tradeSalW2", 1), vblend: load("vblend", "bal") });
       // Data freshness: a banner when a feed has gone quiet, and the full list under How it works
       if (window.Fresh) {
         H.fresh = Fresh.check({ "hardcap/stats.json": r[1], "celtics/live.json": r[3], "draft/nba.json": r[4], "nba/data/darko.json": r[10], "nba/data/ratings.json": r[12], "nba/data/lineups.json": r[13], "nba/data/ringer100.json": r[18] });
