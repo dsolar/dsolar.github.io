@@ -1415,3 +1415,10 @@ table.tmodels th:nth-child(n+5){text-align:right}
 .dl-models span.on{background:color-mix(in srgb,currentColor 10%,transparent)}
 .dl-models span.up b{color:var(--up)}.dl-models span.dn b{color:var(--down)}
 .dl-models small{flex-basis:100%;font-size:12px;color:var(--muted)}
+details.mdl-about>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+details.mdl-about>summary::-webkit-details-marker{display:none}
+details.mdl-about>summary h3{margin:0;display:inline}
+details.mdl-about>summary h3::before{content:"▸ ";font-size:.8em}
+details.mdl-about[open]>summary h3::before{content:"▾ "}
+details.mdl-about>summary small{color:var(--muted)}
+details.mdl-about[open]>summary{margin-bottom:8px}
