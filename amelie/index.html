@@ -90,6 +90,14 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 .outfit small{font-size:.75rem;color:var(--muted)}
 .outfit[aria-pressed="true"]{border-color:var(--rose);background:#fff4f2;box-shadow:0 0 0 3px #f4d5d7}
 .note{font-size:.88rem;color:var(--muted);margin:10px 2px 0}
+.designcta{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:12px;background:var(--plum);color:var(--gold-l);border:0;border-radius:16px;padding:12px 16px;text-align:left}
+.designcta b{font-family:"Cormorant Garamond",serif;font-size:1.35rem;display:block}
+.designcta span{font-size:.85rem;color:#e9d9dc}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw{width:42px;height:42px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);padding:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--rose)}
+.dopts h3{font-size:1.2rem;margin:14px 0 8px}
+.dopts h3:first-child{margin-top:0}
 
 /* studio */
 .studio-name{position:absolute;left:3%;top:4%;z-index:12;background:rgba(255,251,245,.88);border:1px solid rgba(180,138,76,.55);border-radius:1.4cqw;padding:.6cqw 1.8cqw;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:3.4cqw;color:var(--rose-d);pointer-events:none}
@@ -252,8 +260,9 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
     <div class="dress">
       <div class="mirror"><img id="mirrorImg" alt="Amélie in her chosen outfit"></div>
       <div>
+        <button class="designcta" data-go="design"><span style="font-size:1.6rem" aria-hidden="true">✂</span><span><b>Design your own tutu</b><span>Pick the color, the sparkle and a tiara or flower crown</span></span></button>
         <div class="outfits" id="outfits"></div>
-        <p class="note">Her outfit follows her into the studio. On stage she dances in her white tutu.</p>
+        <p class="note">Her outfit follows her into the studio. On stage she dances in her white tutu, or in the tutu you design.</p>
       </div>
     </div>
   </section>
@@ -285,6 +294,21 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
         <div><p class="tip" style="margin:0 0 6px">Left painting</p><div class="opts" id="optFrame0"></div></div>
         <div><p class="tip" style="margin:0 0 6px">Right painting</p><div class="opts" id="optFrame1"></div></div>
         <div><p class="tip" style="margin:0 0 6px">What she's wearing</p><div class="opts" id="optOutfit"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- design a tutu -->
+  <section id="design" class="hidden" aria-labelledby="t-design">
+    <div class="topline"><button class="back" data-go="dress">← Back</button><h2 id="t-design">Design a tutu</h2><button class="sound" data-sound aria-label="Music">♪ On</button></div>
+    <div class="dress">
+      <div class="mirror"><img id="designImg" alt="Amélie wearing the tutu you designed"></div>
+      <div class="dopts">
+        <h3>Color</h3><div class="swatches" id="dColor"></div>
+        <h3>Sparkle</h3><div class="opts" id="dSparkle"></div>
+        <h3>On her head</h3><div class="opts" id="dHead"></div>
+        <h3>Try it in a pose</h3><div class="opts" id="dPose"></div>
+        <div class="actions"><button class="bigbtn" id="dWear">Wear it</button><button class="bigbtn alt" id="dDance">Wear it on stage</button></div>
       </div>
     </div>
   </section>
@@ -388,13 +412,14 @@ function Dancer(scene,opts){
  scene.appendChild(this.sh);scene.appendChild(this.wrap);
  this.anim=null;this.face=1;this.cur=null;this.draw({k:"idle"});
 }
-Dancer.prototype.idle=function(){return typeof this.idleKey==="function"?this.idleKey():this.idleKey;};
+Dancer.prototype.idle=function(){var k=typeof this.idleKey==="function"?this.idleKey():this.idleKey;return k==="wardrobe-custom"?"wardrobe-classic":k;};
 Dancer.prototype.draw=function(fr){
  var key=fr.k==="idle"?this.idle():fr.k, s=SPR[key]; if(!s)return;
  var W=this.scene.clientWidth,H=this.scene.clientHeight; if(!W||!H)return;
  var ref=key.indexOf("poses")===0?645:942, base=key.indexOf("poses")===0?927:s.bottom;
  var sc=H*this.fig/ref;
- if(this.cur!==key){var prev=this.cur;this.img.src=s.src;this.cur=key;
+ var src=spriteSrc(key),ck=key+"|"+src;
+ if(this.cur!==ck){var prev=this.curKey;this.img.src=src;this.cur=ck;this.curKey=key;
   if(prev&&((prev.indexOf("poses")===0)!==(key.indexOf("poses")===0))&&this.idle()!=="wardrobe-classic")this.sparkle=true;}
  var x=this.x+(fr.dx||0)*(this.anim&&this.anim.travel||0)*(this.anim?this.anim.dir:1);
  var lift=(base-s.bottom)*sc+(fr.dy||0)*H;
@@ -492,19 +517,80 @@ function playSong(def,onEnd){
 function stopSong(){ stopTrack(); if(songTimer){clearInterval(songTimer);songTimer=null;} if(ac){var t=ac.currentTime;songNodes.forEach(function(o){try{o.stop(t+.05);}catch(e){}});} songNodes=[];song=null;}
 function soundLabels(){document.querySelectorAll("[data-sound]").forEach(function(b){b.textContent=S.muted?"♪ Off":"♪ On";});}
 document.querySelectorAll("[data-sound]").forEach(function(b){b.addEventListener("click",function(){S.muted=!S.muted;save();soundLabels();
- if(ac)master.gain.value=S.muted?0:.55; if(S.muted)stopSong(); else if(screen==="studio"||screen==="dress"||screen==="choreo")playSong(gymnopedie());});});
+ if(ac)master.gain.value=S.muted?0:.55; if(S.muted)stopSong(); else if(screen==="studio"||screen==="dress"||screen==="choreo"||screen==="design")playSong(gymnopedie());});});
 
 /* screens */
 var screen="home",dancers=[];
 function show(id){
  if(show.leaving)show.leaving();show.leaving=null;
- ["home","dress","studio","tour","perform","choreo"].forEach(function(s){document.getElementById(s).classList.toggle("hidden",s!==id);});
+ ["home","dress","studio","tour","perform","choreo","design"].forEach(function(s){document.getElementById(s).classList.toggle("hidden",s!==id);});
  screen=id;window.scrollTo({top:0,behavior:"smooth"});
- if(id==="studio"||id==="dress"||id==="choreo"){ if(!S.muted&&!(song&&song.def.loop))playSong(gymnopedie()); } else if(!(id==="perform"&&showState))stopSong();
- if(id==="home")renderHome(); if(id==="dress")renderDress(); if(id==="studio")renderStudio(); if(id==="tour")renderTour(); if(id==="perform")renderStage(); if(id==="choreo")renderChoreo();
+ if(id==="studio"||id==="dress"||id==="choreo"||id==="design"){ if(!S.muted&&!(song&&song.def.loop))playSong(gymnopedie()); } else if(!(id==="perform"&&showState))stopSong();
+ if(id==="home")renderHome(); if(id==="dress")renderDress(); if(id==="studio")renderStudio(); if(id==="tour")renderTour(); if(id==="perform")renderStage(); if(id==="choreo")renderChoreo(); if(id==="design")renderDesign();
  requestAnimationFrame(function(){dancers.forEach(function(d){d.draw({k:"idle"});});});
 }
 document.addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(!b)return;audio();show(b.getAttribute("data-go"));});
+
+/* design a tutu: recolor the painted tutu using a fabric mask */
+var HEADS={"wardrobe-classic":[125,218,4,156],"poses-plie":[159,221,7,120],"poses-saute":[119,180,109,209],"poses-passe":[114,180,5,107],"poses-arabesque":[165,235,0,85],"poses-jete":[312,377,63,161]};
+var TUTU_KEYS=Object.keys(HEADS);
+var DCOLORS=[["white","Snow","#f7f1e8"],["blush","Blush","#f4b8c6"],["rose","Rose","#e38aa5"],["lilac","Lilac","#c3a5e4"],["sky","Sky","#a7c6ee"],["mint","Mint","#a6dcc4"],["butter","Butter","#f2df9c"],["ruby","Ruby","#b8324a"],["midnight","Midnight","#24213a"]];
+var custom={},customVer=0,imgCache={};
+function getImg(src){if(!imgCache[src]){imgCache[src]=new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i);};i.onerror=rej;i.src=src;});}return imgCache[src];}
+function hex2rgb(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
+function rgb2hls(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0;if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);
+ h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6;}return[h,l,s];}
+function hue2(p,q,t){t=(t%1+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;}
+function spriteSrc(key,force){var d=S.design;if((force||S.outfit==="custom")&&d&&custom[key])return custom[key];return SPR[key]?SPR[key].src:"";}
+function rnd32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function drawHead(ctx,key,kind,col){var h=HEADS[key];if(!h||kind==="none")return;var w=(h[1]-h[0]),cx=(h[0]+h[1])/2,cy=h[2]+w*(kind==="tiara"?.2:.16),R=w*(kind==="tiara"?.66:.5);
+ if(kind==="tiara"){ctx.save();ctx.lineWidth=Math.max(2.5,w*.06);ctx.strokeStyle="#b8913f";ctx.fillStyle="#f3dc9a";
+  var by=cy+R*.35;ctx.beginPath();ctx.ellipse(cx,by,R*.8,R*.28,0,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
+  for(var i=0;i<5;i++){var a=Math.PI*(1.15+i*.175),x=cx+Math.cos(a)*R*.8,y=by+Math.sin(a)*R*.28,tall=(i===2?.42:i%2?.3:.22)*R;
+   ctx.beginPath();ctx.moveTo(x-R*.08,y);ctx.lineTo(x,y-tall);ctx.lineTo(x+R*.08,y);ctx.closePath();ctx.fill();ctx.stroke();}
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx,by-R*.28-R*.14,R*.09,0,7);ctx.fill();ctx.restore();}
+ if(kind==="crown"){var pal=["#f6c2cf","#ffffff","#e58aa6","#fbe3a4",col];ctx.save();
+  for(var j=0;j<9;j++){var b=Math.PI*(1.02+j*.12),fx=cx+Math.cos(b)*R*.82,fy=cy+R*.42+Math.sin(b)*R*.36;
+   ctx.fillStyle="#7c9a6b";ctx.beginPath();ctx.ellipse(fx+R*.08,fy+R*.04,R*.09,R*.04,.6,0,7);ctx.fill();
+   ctx.fillStyle=pal[j%pal.length];for(var q=0;q<5;q++){var c=q/5*Math.PI*2;ctx.beginPath();ctx.arc(fx+Math.cos(c)*R*.06,fy+Math.sin(c)*R*.06,R*.065,0,7);ctx.fill();}
+   ctx.fillStyle="#f2d36b";ctx.beginPath();ctx.arc(fx,fy,R*.04,0,7);ctx.fill();}
+  ctx.restore();}
+}
+function buildCustom(){
+ var d=S.design;if(!d)return Promise.resolve();var ver=++customVer,col=(DCOLORS.filter(function(c){return c[0]===d.color;})[0]||DCOLORS[0])[2];
+ var rgb=hex2rgb(col),hls=rgb2hls(rgb[0],rgb[1],rgb[2]),dark=hls[1]<.3,isWhite=d.color==="white";
+ return Promise.all(TUTU_KEYS.map(function(k){return Promise.all([getImg(SPR[k].src),getImg("img/mask-"+k+".png")]).then(function(ims){
+  var im=ims[0],mk=ims[1],W=im.naturalWidth,H=im.naturalHeight,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+  x.drawImage(mk,0,0,W,H);var md=x.getImageData(0,0,W,H).data;x.clearRect(0,0,W,H);x.drawImage(im,0,0);
+  if(!isWhite){var id=x.getImageData(0,0,W,H),p=id.data,Lavg=k==="wardrobe-classic"?.853:.865,gain=dark?1.15:.95,lift=dark?.06:0;
+   for(var i=0;i<p.length;i+=4){var m=md[i]/255;if(m<.02)continue;var L=(.3*p[i]+.59*p[i+1]+.11*p[i+2])/255,
+    l=Math.min(1,Math.max(0,hls[1]+(L-Lavg)*gain+lift)),q=l<.5?l*(1+hls[2]):l+hls[2]-l*hls[2],pp=2*l-q;
+    p[i]=p[i]*(1-m)+hue2(pp,q,hls[0]+1/3)*255*m;p[i+1]=p[i+1]*(1-m)+hue2(pp,q,hls[0])*255*m;p[i+2]=p[i+2]*(1-m)+hue2(pp,q,hls[0]-1/3)*255*m;}
+   x.putImageData(id,0,0);}
+  if(d.sparkle!=="none"){var r=rnd32(42+k.length),n=0,gold=d.sparkle==="gold",want=Math.round(W*H/2600);x.save();
+   for(var t=0;t<6000&&n<want;t++){var sx=Math.floor(r()*W),sy=Math.floor(r()*H);if(md[(sy*W+sx)*4]<170)continue;n++;
+    var rad=.8+r()*1.8;x.fillStyle=gold?"rgba(255,226,140,.95)":"rgba(255,255,255,.95)";x.beginPath();x.arc(sx,sy,rad,0,7);x.fill();
+    if(r()<.25){x.strokeStyle=x.fillStyle;x.lineWidth=.8;x.beginPath();x.moveTo(sx-rad*3,sy);x.lineTo(sx+rad*3,sy);x.moveTo(sx,sy-rad*3);x.lineTo(sx,sy+rad*3);x.stroke();}}
+   x.restore();}
+  drawHead(x,k,d.head,isWhite?"#e58aa6":col);
+  return new Promise(function(res){c.toBlob(function(b){res([k,URL.createObjectURL(b)]);},"image/png");});
+ });})).then(function(list){if(ver!==customVer)return;list.forEach(function(e){if(custom[e[0]])URL.revokeObjectURL(custom[e[0]]);custom[e[0]]=e[1];});
+  dancers.forEach(function(dd){dd.draw({k:"idle"});});if(screen==="design")paintDesign();if(screen==="dress")renderDress();});
+}
+var designPose="wardrobe-classic";
+function paintDesign(){var src=custom[designPose];document.getElementById("designImg").src=src||SPR[designPose].src;}
+function renderDesign(){
+ if(!S.design){S.design={color:"blush",sparkle:"glitter",head:"tiara"};save();}var d=S.design;
+ var box=document.getElementById("dColor");box.innerHTML="";
+ DCOLORS.forEach(function(c){var b=document.createElement("button");b.className="sw";b.style.background=c[2];b.title=c[1];b.setAttribute("aria-label",c[1]);b.setAttribute("aria-pressed",d.color===c[0]);
+  b.addEventListener("click",function(){d.color=c[0];save();renderDesign();});box.appendChild(b);});
+ opts("dSparkle",[["none","None"],["glitter","Glitter"],["gold","Gold dust"]],function(){return d.sparkle;},function(v){d.sparkle=v;},null,renderDesign);
+ opts("dHead",[["none","Nothing"],["tiara","Tiara"],["crown","Flower crown"]],function(){return d.head;},function(v){d.head=v;},null,renderDesign);
+ opts("dPose",[["wardrobe-classic","Standing"],["poses-arabesque","Arabesque"],["poses-jete","Grand jeté"],["poses-passe","Pirouette"]],function(){return designPose;},function(v){designPose=v;},null,renderDesign);
+ paintDesign();buildCustom();
+}
+document.getElementById("dWear").addEventListener("click",function(){S.outfit="custom";save();show("dress");});
+document.getElementById("dDance").addEventListener("click",function(){S.outfit="custom";save();goCity(S.city||"paris");});
 
 /* home */
 var homeD=new Dancer(document.getElementById("homeScene"),{x:.66,ground:.865,fig:.5,idle:function(){return "wardrobe-"+S.outfit;}});
@@ -513,11 +599,14 @@ function renderHome(){homeD.cur=null;var st=document.getElementById("stamps");st
  [["paris","Paris"],["petersburg","St. Petersburg"],["london","London"],["milan","Milan"],["newyork","New York"],["madrid","Madrid"]].forEach(function(c){var s=document.createElement("span");s.className="stamp"+(S.stamps[c[0]]?" got":"");s.textContent=(S.stamps[c[0]]?"✓ ":"")+c[1];st.appendChild(s);});}
 
 /* dressing room */
+function outfitSrc(id){return id==="custom"?spriteSrc("wardrobe-classic",true):"img/wardrobe-"+id+".webp";}
 function renderDress(){var box=document.getElementById("outfits");box.innerHTML="";
- OUTFITS.forEach(function(o){var b=document.createElement("button");b.className="outfit";b.setAttribute("aria-pressed",S.outfit===o.id);
-  b.innerHTML='<span class="thumb"><img alt="" src="img/wardrobe-'+o.id+'.webp"></span><b>'+o.name+'</b><small>'+o.sub+'</small>';
+ var list=OUTFITS.slice();if(S.design)list.unshift({id:"custom",name:"My design",sub:"Designed by you"});
+ list.forEach(function(o){var b=document.createElement("button");b.className="outfit";b.setAttribute("aria-pressed",S.outfit===o.id);
+  b.innerHTML='<span class="thumb"><img alt="" src="'+outfitSrc(o.id)+'"></span><b>'+o.name+'</b><small>'+o.sub+'</small>';
   b.addEventListener("click",function(){S.outfit=o.id;save();renderDress();});box.appendChild(b);});
- document.getElementById("mirrorImg").src="img/wardrobe-"+S.outfit+".webp";}
+ document.getElementById("mirrorImg").src=outfitSrc(S.outfit);}
+if(S.outfit==="custom"&&!S.design)S.outfit="classic";
 
 /* studio */
 var studioScene=document.getElementById("studioScene");
@@ -555,7 +644,7 @@ function renderStudio(){
  opts("optRug",[["none","None"],["blush","Blush"],["lavender","Lavender"],["sage","Sage"],["gold","Gold"]],function(){return S.studio.rug;},function(v){S.studio.rug=v;},function(v){return RUGS[v]&&RUGS[v][0];});
  opts("optFlowers",[["none","None"],["peonies","Peonies"],["roses","Roses"],["lilies","Lilies"],["lavender","Lavender"]],function(){return S.studio.flowers;},function(v){S.studio.flowers=v;},function(v){return FLOWERS[v]&&FLOWERS[v][0];});
  [0,1].forEach(function(i){opts("optFrame"+i,Object.keys(FRAMES).map(function(k){return[k,FRAME_NAMES[k]];}),function(){return S.studio.frames[i];},function(v){S.studio.frames[i]=v;});});
- opts("optOutfit",OUTFITS.map(function(o){return[o.id,o.name];}),function(){return S.outfit;},function(v){S.outfit=v;});
+ opts("optOutfit",(S.design?[["custom","My design"]]:[]).concat(OUTFITS.map(function(o){return[o.id,o.name];})),function(){return S.outfit;},function(v){S.outfit=v;});
 }
 document.getElementById("nameSave").addEventListener("click",function(){var v=document.getElementById("nameInput").value.trim().slice(0,24);S.studio.name=v||"Studio Amélie";save();renderDecor();});
 document.getElementById("nameInput").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("nameSave").click();});
@@ -753,7 +842,7 @@ document.addEventListener("keydown",function(e){if(screen!=="perform"&&screen!==
  var k="1234567890".indexOf(e.key);if(k<0)return;var box=document.getElementById(screen==="perform"?"stageMoves":"studioMoves"),b=box.querySelectorAll(".move")[k];if(b){e.preventDefault();b.click();}});
 function frame(now){dancers.forEach(function(d){if(d.scene.offsetParent!==null)d.tick(now);});laneTick();routineTick();requestAnimationFrame(frame);}
 window.addEventListener("resize",function(){dancers.forEach(function(d){d.draw({k:"idle"});});if(screen==="studio")renderDecor();});
-soundLabels();renderHome();requestAnimationFrame(frame);
+soundLabels();renderHome();if(S.design)buildCustom();requestAnimationFrame(frame);
 })();
 </script>
 </body>
