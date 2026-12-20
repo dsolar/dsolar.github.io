@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T05:17:46Z",
+ "updated": "2026-12-20T12:36:57Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -1490,6 +1490,16 @@
    "date": "2027-01-03",
    "venue": "Gillette Stadium",
    "url": "https://www.espn.com/nfl/game/_/gameId/401873157/broncos-patriots",
+   "src": null,
+   "low": null
+  },
+  "tm-k7vGF_4mE3P--": {
+   "history": [],
+   "sg": 18728736,
+   "title": "Noah Kahan: The Last Of The Bugs World Tour",
+   "date": "2027-06-18",
+   "venue": "MetLife Stadium",
+   "url": "https://www.ticketmaster.com/noah-kahan-the-last-of-the-east-rutherford-new-jersey-06-18-2027/event/0000655BA74A5861",
    "src": null,
    "low": null
   }
