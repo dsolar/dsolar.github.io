@@ -2150,29 +2150,28 @@
         rows.push({ p: p, t: t, ln: ln, vals: vals, avg: p.v[ln], lo: Math.min.apply(null, have), hi: Math.max.apply(null, have) });
       });
     });
-    var keyOf = { avg: function (x) { return x.avg; }, spread: function (x) { return x.hi - x.lo; }, age: function (x) { return -x.p.age; }, sal: function (x) { return x.p.s || 0; } };
+    var keyOf = { avg: function (x) { return x.avg; }, spread: function (x) { return x.hi - x.lo; }, age: function (x) { return -x.p.age; }, sal: function (x) { return x.p.s || 0; }, oc: function (x) { return x.p.oc == null ? -1e9 : x.p.oc; } };
     MODELS.forEach(function (m, k) { keyOf[m[0]] = function (x) { return x.vals[k] == null ? -1e9 : x.vals[k]; }; });
     var base = sk.replace(/-asc$/, ""), asc = /-asc$/.test(sk), kf = keyOf[base] || keyOf.avg;
     rows.sort(function (a, b) { return asc ? kf(a) - kf(b) : kf(b) - kf(a); });
     var all = rows.length; rows = rows.slice(0, tm || s ? 400 : 200);
     var M = function (v) { return v == null ? "—" : money(v * 1e6); }, S = function (v) { return v == null ? "—" : signed(v * 1e6); };
     var html = '<h2 class="sec">Surplus models</h2><p class="lede">Five models of what each player is worth to his team over his contract, and the middle one (the median), which grades <a href="../31st-franchise/protect/">the Protected List</a>. Each counts contract surplus from 2027-28 (production minus salary in full) through his team\'s lane, plus production the team couldn\'t buy back, never below what a trade would bring. They differ in how they rate a player and price what he does. In 2027-28 dollars.</p>';
-    html += '<details class="panel mdl-about"><summary><h3>The five models</h3><small>how each one values a player</small></summary><ul class="rlist">' + MODELS.map(function (m) { return "<li><span><b>" + esc(m[1]) + ".</b> " + esc(m[2]) + (m[0] === "noh" ? ' (<a href="https://nbasalarymodel.xyz/" target="_blank" rel="noopener">nbasalarymodel.xyz</a>)' : m[0] === "marginal" ?  ' (<a href="https://themarginalplayer.com/" target="_blank" rel="noopener">themarginalplayer.com</a>)' : "") + "</span></li>"; }).join("") + '<li><span class="note">Underlined: the highest and lowest model, when they are $15M or more apart.</span></li></ul></details>';
+    html += '<details class="panel mdl-about"><summary><h3>The five models</h3><small>how each one values a player</small></summary><ul class="rlist">' + MODELS.map(function (m) { return "<li><span><b>" + esc(m[1]) + ".</b> " + esc(m[2]) + (m[0] === "noh" ? ' (<a href="https://nbasalarymodel.xyz/" target="_blank" rel="noopener">nbasalarymodel.xyz</a>)' : m[0] === "marginal" ?  ' (<a href="https://themarginalplayer.com/" target="_blank" rel="noopener">themarginalplayer.com</a>)' : "") + "</span></li>"; }).join("") + "</ul></details>";
     html += '<div class="controls">' + (teamSelect(tm) + '<label title="Whose eyes: a contender weighs this season and the playoffs, a rebuilding team the future">Lane<select data-q="l">' + opt("", "Each team\'s own", lane) + opt("contend", "Win now", lane) + opt("middle", "Middle", lane) + opt("rebuild", "Rebuild", lane) + "</select></label>" +
       '<label>Sort<select data-q="sort">' + opt("avg", "Median", base === "avg" && !asc ? sk : "") + opt("avg-asc", "Median, lowest first", sk) + opt("spread", "Biggest disagreement", sk) + MODELS.map(function (m) { return opt(m[0], m[1], sk); }).join("") + "</select></label>" +
       '<label>Search<input type="search" data-q="s" value="' + esc(q.s || "") + '" placeholder="Player"></label>') + "</div>";
     var th = function (k, label, tip) { var on = base === k, nx = on && !asc ? k + "-asc" : k; return '<th class="srt' + (on ? " on" : "") + '"' + (on ? ' aria-sort="' + (asc ? "ascending" : "descending") + '"' : "") + (tip ? ' title="' + esc(tip) + '"' : "") + '><a href="' + href("models", Object.assign({}, q, { sort: nx })) + '">' + label + "</a></th>"; };
-    html += '<div class="panel"><h3>' + (tm ? esc(team(tm).name) : "Every player") + " <small>" + all + " players under contract for 2027-28" + (all > rows.length ? ", top " + rows.length + " shown" : "") + (MD.updated ? " · updated " + esc(String(MD.updated).slice(0, 10)) : "") + '</small></h3><div class="scroll"><table class="t tmodels"><thead><tr><th>Player</th><th>Team</th>' + th("age", "Age") + th("sal", "2027-28", "Salary in 2027-28") +
+    html += '<div class="panel"><h3>' + (tm ? esc(team(tm).name) : "Every player") + " <small>" + all + " players under contract for 2027-28" + (all > rows.length ? ", top " + rows.length + " shown" : "") + (MD.updated ? " · updated " + esc(String(MD.updated).slice(0, 10)) : "") + '</small></h3><div class="scroll"><table class="t tmodels"><thead><tr><th>Player</th><th>Team</th>' + th("age", "Age") + th("sal", "Salary", "His 2027-28 salary") + th("oc", "On court", "A 2027-28 season of his production in dollars (the Now model, at what a win is worth), to set against his salary") +
       th("avg", "Median", "The middle of the five models: what the Protected List grades on. One model far off doesn't move it") + MODELS.map(function (m) { return th(m[0], esc(m[0] === "track" ? "Track" : m[1]), m[2]); }).join("") + th("spread", "Range", "Lowest to highest model, sorted by the gap") + "</tr></thead><tbody>";
     rows.forEach(function (x, k) {
       var hp = H.W.P[x.p.id], who = hp ? pname(hp, 22) : esc(x.p.n);
-      html += "<tr><td>" + (k + 1) + ". " + who + "" + "</td><td>" + logo(code(x.t.code), 18) + "</td><td>" + (x.p.age || "") + "</td><td>" + (x.p.s ? "$" + x.p.s + "M" : x.p.rfa ? "RFA" : "—") + "</td>" +
-        '<td class="' + (x.avg >= 0 ? "pos" : "neg") + '"><b>' + S(x.avg) + "</b></td>" + x.vals.map(function (v) { return '<td class="' + (v == null ? "" : v >= 0 ? "pos" : "neg") + (v != null && have2(x, v) ? " mx" : "") + '">' + S(v) + "</td>"; }).join("") + "<td>" + M(x.lo) + " to " + M(x.hi) + "</td></tr>";
+      html += "<tr><td>" + (k + 1) + ". " + who + "" + "</td><td>" + logo(code(x.t.code), 18) + "</td><td>" + (x.p.age || "") + "</td><td>" + (x.p.s ? "$" + x.p.s + "M" : x.p.rfa ? "RFA" : "—") + "</td><td>" + (x.p.oc != null ? "$" + x.p.oc.toFixed(1) + "M" : "—") + "</td>" +
+        '<td class="' + (x.avg >= 0 ? "pos" : "neg") + '"><b>' + S(x.avg) + "</b></td>" + x.vals.map(function (v) { return '<td class="' + (v == null ? "" : v >= 0 ? "pos" : "neg") + '">' + S(v) + "</td>"; }).join("") + "<td>" + M(x.lo) + " to " + M(x.hi) + "</td></tr>";
     });
-    if (!rows.length) html += '<tr><td colspan="11" class="note" style="text-align:left;padding:14px 12px">No players match.</td></tr>';
+    if (!rows.length) html += '<tr><td colspan="12" class="note" style="text-align:left;padding:14px 12px">No players match.</td></tr>';
     html += "</tbody></table></div></div>";
     view.innerHTML = html;
-    function have2(x, v) { return x.hi - x.lo >= 15 && (v === x.hi || v === x.lo); }
   }
 
   // ---------- trade builder ----------

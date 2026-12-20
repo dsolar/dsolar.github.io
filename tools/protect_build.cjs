@@ -147,7 +147,11 @@ function ownValue(p, c, tier, trade) {
     const sw = r.j === FROM && tier === "rebuild" ? 0.4 : 1, disc = Math.pow(1 + DISC, -(r.j - FROM));
     // salary in full, whether or not he plays (r.over scales it by the odds he's still playing, which let an injured
     // player on a big option read cheap); his health shows up in his production
-    pv += (sw * mul * val - r.sal) * disc;
+    // a role player's surplus at the hub's discount (H.roleG: 40% for a role player, full for what exceptions can't buy):
+    // a team that loses him can sign that kind of production with an exception (Dec. 2026: without it, Oso Ighodaro at
+    // $2.5M read as $57M here against $25M on the hub's Contracts page). A bad contract still costs in full.
+    const net = sw * mul * val - r.sal;
+    pv += (net > 0 ? net * H.roleG(p) : net) * disc;
     if (r.j === FROM) first = { val: sw * mul * val, sal: r.sal };
   }
   if (sp.prior && (p.yos ?? 0) <= 1) {
@@ -327,6 +331,8 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
       ppg: line ? +line.pts.toFixed(1) : p.ppg ?? null, rpg: line ? +line.reb.toFixed(1) : p.rpg ?? null, apg: line ? +line.ast.toFixed(1) : p.apg ?? null,
       mpg: line ? +line.min.toFixed(1) : p.mpg ?? null, gp: line ? line.gp : p.gp ?? null, rot: rot ? 1 : undefined, v, w,
       gap: Object.values(gapOf).some(x => x > 0.05) ? gapOf : undefined, L,
+      // a 2027-28 season of his production in dollars (the Now model's, at a win's price), next to what he's paid
+      oc: (() => { const r = H.surplus(p, "prod").rows.find(x => x.j === FROM); const st = r ? null : H.valueSteps(p, FROM); return r ? M(r.value) : st ? M(st.total) : null; })(),
     };
   });
   players.sort((a, b) => b.v[ctx.tier] - a.v[ctx.tier]);   // (the protection pass below reads this order)
