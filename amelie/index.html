@@ -76,6 +76,17 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 .credit em{font-family:"Cormorant Garamond",serif;font-size:1.1rem;color:var(--rose-d)}
 .stamps{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .stamp{font-family:"Cormorant Garamond",serif;font-size:.95rem;border:1.5px dashed var(--line);border-radius:10px;padding:4px 10px;color:var(--muted)}
+.rank{margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.rank .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rank b{font-family:"Cormorant Garamond",serif;font-size:1.4rem;color:var(--rose-d)}
+.rank small{color:var(--muted);font-size:.85rem}
+.bar{height:8px;border-radius:99px;background:#f0e3dd;margin:8px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e7c98c,#b8667a);border-radius:99px}
+.opt.locked{opacity:.45;cursor:not-allowed}
+.sw.locked{opacity:.35;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;background:var(--plum);color:var(--gold-l);border-radius:14px;padding:10px 16px;font-family:"Cormorant Garamond",serif;font-size:1.15rem;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+.result .gift{color:var(--rose-d);font-family:"Cormorant Garamond",serif;font-size:clamp(1rem,2.2cqw,1.3rem);font-weight:700}
 .stamp.got{border:1.5px solid var(--rose);color:var(--rose-d);background:#fff4f4;transform:rotate(-2deg)}
 
 /* dressing room */
@@ -245,6 +256,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
       <button data-go="dress"><b>Dressing room</b><span>Tutus, rehearsal clothes and cozy outfits</span></button>
       <button data-go="tour"><b>World tour</b><span>Six stages, from Paris to Madrid. Collect every stamp</span></button>
     </div>
+    <div class="rank" id="rank"></div>
     <div class="stamps" id="stamps"></div>
     <p class="credit"><em>Designed by Charlotte Solar, age 8.</em> Built with her dad.</p>
     <details class="credit"><summary>Music credits</summary>
@@ -363,6 +375,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
   </section>
 
 </main>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 (function(){
@@ -531,10 +544,32 @@ function show(id){
 }
 document.addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(!b)return;audio();show(b.getAttribute("data-go"));});
 
+/* career: Paris Opera ranks earned with bouquets */
+var RANKS=[
+ {name:"Student",need:0,gifts:[]},
+ {name:"Quadrille",need:2,gifts:[["head","pearls","Pearl headband"]]},
+ {name:"Coryphée",need:5,gifts:[["color","rosegold","Rose gold tutu"]]},
+ {name:"Sujet",need:8,gifts:[["head","swan","Swan feather headpiece"]]},
+ {name:"Première danseuse",need:12,gifts:[["rug","royal","Royal studio rug"],["color","ice","Ice tutu"]]},
+ {name:"Étoile",need:16,gifts:[["head","crystal","Crystal crown"],["sparkle","diamonds","Diamond sparkle"]]}];
+function totalBq(){var t=0,b=S.bq||{};for(var k in b)t+=b[k];return t;}
+function rankIndex(n){n=n===undefined?totalBq():n;var r=0;RANKS.forEach(function(x,i){if(n>=x.need)r=i;});return r;}
+function lockedBy(type,id){for(var i=0;i<RANKS.length;i++){var g=RANKS[i].gifts.filter(function(x){return x[0]===type&&x[1]===id;});if(g.length)return rankIndex()>=i?null:RANKS[i].name;}return null;}
+function lockOpts(boxId,type,list,cur,set,after,swatch){var box=document.getElementById(boxId);box.innerHTML="";
+ list.forEach(function(o){var lk=lockedBy(type,o[0]),b=document.createElement("button");b.className="opt"+(lk?" locked":"");b.setAttribute("aria-pressed",cur()===o[0]);
+  b.innerHTML=(swatch&&swatch(o[0])?'<span class="dot" style="background:'+swatch(o[0])+'"></span>':'')+o[1]+(lk?' <small>· '+lk+'</small>':'');
+  b.addEventListener("click",function(){if(lk){toast(o[1]+" unlocks when Amélie becomes "+lk);return;}set(o[0]);save();after();});box.appendChild(b);});}
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("on");},2600);}
+function renderRank(){var n=totalBq(),i=rankIndex(n),r=RANKS[i],nx=RANKS[i+1],el=document.getElementById("rank");
+ var pct=nx?Math.round((n-r.need)/(nx.need-r.need)*100):100;
+ el.innerHTML='<div class="top"><span>Amélie is '+(i===0?'<b>a student</b>':'a <b>'+r.name+'</b>')+'</span><small>'+n+' of 18 bouquets</small></div><div class="bar"><i style="width:'+pct+'%"></i></div><small>'+
+  (nx?(nx.need-n)+' more '+(nx.need-n===1?"bouquet":"bouquets")+' to become '+nx.name+', which unlocks '+nx.gifts.map(function(g){return g[2];}).join(" and ")+'.':'She is an Étoile, the highest rank at the Paris Opera. Everything is unlocked.')+
+  ' Earn up to 3 bouquets in each city.</small>';}
+
 /* design a tutu: recolor the painted tutu using a fabric mask */
 var HEADS={"wardrobe-classic":[125,218,4,156],"poses-plie":[159,221,7,120],"poses-saute":[119,180,109,209],"poses-passe":[114,180,5,107],"poses-arabesque":[165,235,0,85],"poses-jete":[312,377,63,161]};
 var TUTU_KEYS=Object.keys(HEADS);
-var DCOLORS=[["white","Snow","#f7f1e8"],["blush","Blush","#f4b8c6"],["rose","Rose","#e38aa5"],["lilac","Lilac","#c3a5e4"],["sky","Sky","#a7c6ee"],["mint","Mint","#a6dcc4"],["butter","Butter","#f2df9c"],["ruby","Ruby","#b8324a"],["midnight","Midnight","#24213a"]];
+var DCOLORS=[["white","Snow","#f7f1e8"],["blush","Blush","#f4b8c6"],["rose","Rose","#e38aa5"],["lilac","Lilac","#c3a5e4"],["sky","Sky","#a7c6ee"],["mint","Mint","#a6dcc4"],["butter","Butter","#f2df9c"],["ruby","Ruby","#b8324a"],["midnight","Midnight","#24213a"],["rosegold","Rose gold","#d9a08b"],["ice","Ice","#d4e8f4"]];
 var custom={},customVer=0,imgCache={};
 function getImg(src){if(!imgCache[src]){imgCache[src]=new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i);};i.onerror=rej;i.src=src;});}return imgCache[src];}
 function hex2rgb(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
@@ -549,6 +584,18 @@ function drawHead(ctx,key,kind,col){var h=HEADS[key];if(!h||kind==="none")return
   for(var i=0;i<5;i++){var a=Math.PI*(1.15+i*.175),x=cx+Math.cos(a)*R*.8,y=by+Math.sin(a)*R*.28,tall=(i===2?.42:i%2?.3:.22)*R;
    ctx.beginPath();ctx.moveTo(x-R*.08,y);ctx.lineTo(x,y-tall);ctx.lineTo(x+R*.08,y);ctx.closePath();ctx.fill();ctx.stroke();}
   ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx,by-R*.28-R*.14,R*.09,0,7);ctx.fill();ctx.restore();}
+ if(kind==="pearls"){ctx.save();for(var pi=0;pi<13;pi++){var pa=Math.PI*(1.06+pi*.068),px=cx+Math.cos(pa)*R*.86,py=cy+R*.42+Math.sin(pa)*R*.34;
+   ctx.fillStyle="#efe9e0";ctx.beginPath();ctx.arc(px,py,R*.075,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(px-R*.025,py-R*.025,R*.03,0,7);ctx.fill();}ctx.restore();}
+ if(kind==="swan"){ctx.save();var sx0=cx+R*.15,sy0=cy+R*.55;for(var f=0;f<5;f++){ctx.save();ctx.translate(sx0,sy0);ctx.rotate(-1.15+f*.42);
+   ctx.fillStyle=f%2?"#ffffff":"#f4f0ea";ctx.strokeStyle="#c9c0b2";ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(0,-R*.55,R*.16,R*.6,0,0,7);ctx.fill();ctx.stroke();
+   ctx.strokeStyle="#c2b8a8";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-R*1.08);ctx.stroke();ctx.restore();}
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(sx0,sy0,R*.1,0,7);ctx.fill();ctx.restore();}
+ if(kind==="crystal"){ctx.save();var cy2=cy+R*.38;ctx.lineWidth=Math.max(2,w*.04);ctx.strokeStyle="#c9d6e6";
+  ctx.beginPath();ctx.ellipse(cx,cy2,R*.82,R*.3,0,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
+  for(var ci=0;ci<7;ci++){var ca=Math.PI*(1.12+ci*.127),x2=cx+Math.cos(ca)*R*.82,y2=cy2+Math.sin(ca)*R*.3,tl=(ci===3?.62:ci%2?.42:.3)*R;
+   ctx.fillStyle="rgba(225,240,255,.95)";ctx.strokeStyle="#9fb6d0";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x2,y2-tl);ctx.lineTo(x2+R*.09,y2-tl*.45);ctx.lineTo(x2,y2);ctx.lineTo(x2-R*.09,y2-tl*.45);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x2,y2-tl*.55,R*.025,0,7);ctx.fill();}
+  ctx.restore();}
  if(kind==="crown"){var pal=["#f6c2cf","#ffffff","#e58aa6","#fbe3a4",col];ctx.save();
   for(var j=0;j<9;j++){var b=Math.PI*(1.02+j*.12),fx=cx+Math.cos(b)*R*.82,fy=cy+R*.42+Math.sin(b)*R*.36;
    ctx.fillStyle="#7c9a6b";ctx.beginPath();ctx.ellipse(fx+R*.08,fy+R*.04,R*.09,R*.04,.6,0,7);ctx.fill();
@@ -567,7 +614,12 @@ function buildCustom(){
     l=Math.min(1,Math.max(0,hls[1]+(L-Lavg)*gain+lift)),q=l<.5?l*(1+hls[2]):l+hls[2]-l*hls[2],pp=2*l-q;
     p[i]=p[i]*(1-m)+hue2(pp,q,hls[0]+1/3)*255*m;p[i+1]=p[i+1]*(1-m)+hue2(pp,q,hls[0])*255*m;p[i+2]=p[i+2]*(1-m)+hue2(pp,q,hls[0]-1/3)*255*m;}
    x.putImageData(id,0,0);}
-  if(d.sparkle!=="none"){var r=rnd32(42+k.length),n=0,gold=d.sparkle==="gold",want=Math.round(W*H/2600);x.save();
+  if(d.sparkle==="diamonds"){var rr=rnd32(7+k.length),nn=0,wnt=Math.round(W*H/9000);x.save();
+   for(var tt=0;tt<6000&&nn<wnt;tt++){var dx=Math.floor(rr()*W),dy=Math.floor(rr()*H);if(md[(dy*W+dx)*4]<170)continue;nn++;var sz=2+rr()*4;
+    x.fillStyle="rgba(255,255,255,.98)";x.beginPath();x.moveTo(dx,dy-sz*2);x.lineTo(dx+sz*.5,dy);x.lineTo(dx,dy+sz*2);x.lineTo(dx-sz*.5,dy);x.closePath();x.fill();
+    x.beginPath();x.moveTo(dx-sz*2,dy);x.lineTo(dx,dy+sz*.5);x.lineTo(dx+sz*2,dy);x.lineTo(dx,dy-sz*.5);x.closePath();x.fill();
+    x.fillStyle="rgba(200,230,255,.9)";x.beginPath();x.arc(dx,dy,sz*.45,0,7);x.fill();}x.restore();}
+  else if(d.sparkle!=="none"){var r=rnd32(42+k.length),n=0,gold=d.sparkle==="gold",want=Math.round(W*H/2600);x.save();
    for(var t=0;t<6000&&n<want;t++){var sx=Math.floor(r()*W),sy=Math.floor(r()*H);if(md[(sy*W+sx)*4]<170)continue;n++;
     var rad=.8+r()*1.8;x.fillStyle=gold?"rgba(255,226,140,.95)":"rgba(255,255,255,.95)";x.beginPath();x.arc(sx,sy,rad,0,7);x.fill();
     if(r()<.25){x.strokeStyle=x.fillStyle;x.lineWidth=.8;x.beginPath();x.moveTo(sx-rad*3,sy);x.lineTo(sx+rad*3,sy);x.moveTo(sx,sy-rad*3);x.lineTo(sx,sy+rad*3);x.stroke();}}
@@ -582,10 +634,10 @@ function paintDesign(){var src=custom[designPose];document.getElementById("desig
 function renderDesign(){
  if(!S.design){S.design={color:"blush",sparkle:"glitter",head:"tiara"};save();}var d=S.design;
  var box=document.getElementById("dColor");box.innerHTML="";
- DCOLORS.forEach(function(c){var b=document.createElement("button");b.className="sw";b.style.background=c[2];b.title=c[1];b.setAttribute("aria-label",c[1]);b.setAttribute("aria-pressed",d.color===c[0]);
-  b.addEventListener("click",function(){d.color=c[0];save();renderDesign();});box.appendChild(b);});
- opts("dSparkle",[["none","None"],["glitter","Glitter"],["gold","Gold dust"]],function(){return d.sparkle;},function(v){d.sparkle=v;},null,renderDesign);
- opts("dHead",[["none","Nothing"],["tiara","Tiara"],["crown","Flower crown"]],function(){return d.head;},function(v){d.head=v;},null,renderDesign);
+ DCOLORS.forEach(function(c){var lk=lockedBy("color",c[0]),b=document.createElement("button");b.className="sw"+(lk?" locked":"");b.style.background=c[2];b.title=c[1]+(lk?" (unlocks at "+lk+")":"");b.setAttribute("aria-label",c[1]+(lk?", locked":""));b.setAttribute("aria-pressed",d.color===c[0]);
+  b.addEventListener("click",function(){if(lk){toast(c[1]+" unlocks when Amélie becomes "+lk);return;}d.color=c[0];save();renderDesign();});box.appendChild(b);});
+ lockOpts("dSparkle","sparkle",[["none","None"],["glitter","Glitter"],["gold","Gold dust"],["diamonds","Diamonds"]],function(){return d.sparkle;},function(v){d.sparkle=v;},renderDesign);
+ lockOpts("dHead","head",[["none","Nothing"],["tiara","Tiara"],["crown","Flower crown"],["pearls","Pearl headband"],["swan","Swan feathers"],["crystal","Crystal crown"]],function(){return d.head;},function(v){d.head=v;},renderDesign);
  opts("dPose",[["wardrobe-classic","Standing"],["poses-arabesque","Arabesque"],["poses-jete","Grand jeté"],["poses-passe","Pirouette"]],function(){return designPose;},function(v){designPose=v;},null,renderDesign);
  paintDesign();buildCustom();
 }
@@ -595,7 +647,7 @@ document.getElementById("dDance").addEventListener("click",function(){S.outfit="
 /* home */
 var homeD=new Dancer(document.getElementById("homeScene"),{x:.66,ground:.865,fig:.5,idle:function(){return "wardrobe-"+S.outfit;}});
 dancers.push(homeD);
-function renderHome(){homeD.cur=null;var st=document.getElementById("stamps");st.innerHTML="";
+function renderHome(){homeD.cur=null;renderRank();var st=document.getElementById("stamps");st.innerHTML="";
  [["paris","Paris"],["petersburg","St. Petersburg"],["london","London"],["milan","Milan"],["newyork","New York"],["madrid","Madrid"]].forEach(function(c){var s=document.createElement("span");s.className="stamp"+(S.stamps[c[0]]?" got":"");s.textContent=(S.stamps[c[0]]?"✓ ":"")+c[1];st.appendChild(s);});}
 
 /* dressing room */
@@ -612,11 +664,13 @@ if(S.outfit==="custom"&&!S.design)S.outfit="classic";
 var studioScene=document.getElementById("studioScene");
 var studioD=new Dancer(studioScene,{x:.36,ground:.885,fig:.47,idle:function(){return "wardrobe-"+S.outfit;}});
 dancers.push(studioD);
-var RUGS={none:null,blush:["#e9bfbb","#f7e3dc"],lavender:["#cdbbe0","#efe6f6"],sage:["#b8c9ad","#e8efe1"],gold:["#e2c88f","#f6ecd2"]};
+var RUGS={none:null,blush:["#e9bfbb","#f7e3dc"],lavender:["#cdbbe0","#efe6f6"],sage:["#b8c9ad","#e8efe1"],gold:["#e2c88f","#f6ecd2"],royal:["#7d3a52","#e6c78a"]};
 var FLOWERS={none:null,peonies:["#f1a9b8","#e57f98"],roses:["#c9364b","#e0566a"],lilies:["#fffaf2","#f3e6c8"],lavender:["#a98bd0","#c7b0e6"]};
 var FRAMES={none:null,swan:"wardrobe-swan",spanish:"wardrobe-spanish",lilac:"wardrobe-lilac",arabesque:"poses-arabesque",jete:"poses-jete",cozy:"wardrobe-cozy"};
 var FRAME_NAMES={none:"Empty",swan:"Black swan",spanish:"Spanish",lilac:"Lilac fairy",arabesque:"Arabesque",jete:"Grand jeté",cozy:"Cozy"};
-function rugSVG(c){return '<svg viewBox="0 0 200 60" width="100%" height="100%" preserveAspectRatio="none"><ellipse cx="100" cy="30" rx="98" ry="28" fill="'+c[0]+'" opacity=".8"/><ellipse cx="100" cy="30" rx="88" ry="23" fill="none" stroke="'+c[1]+'" stroke-width="2.4"/><ellipse cx="100" cy="30" rx="80" ry="19" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2 3"/><ellipse cx="100" cy="30" rx="34" ry="9" fill="'+c[1]+'" opacity=".8"/><ellipse cx="100" cy="30" rx="22" ry="5.5" fill="'+c[0]+'"/></svg>';}
+function rugSVG(c,royal){if(royal){var dots="";for(var i=0;i<16;i++){var a=i/16*Math.PI*2;dots+='<path d="M'+(100+Math.cos(a)*70)+' '+(30+Math.sin(a)*17-3)+' l3 3 l-3 3 l-3 -3z" fill="'+c[1]+'"/>';}
+  return '<svg viewBox="0 0 200 60" width="100%" height="100%" preserveAspectRatio="none"><ellipse cx="100" cy="30" rx="98" ry="28" fill="'+c[0]+'" opacity=".9"/><ellipse cx="100" cy="30" rx="90" ry="24" fill="none" stroke="'+c[1]+'" stroke-width="2.6"/><ellipse cx="100" cy="30" rx="84" ry="21" fill="none" stroke="'+c[1]+'" stroke-width=".8"/>'+dots+'<ellipse cx="100" cy="30" rx="26" ry="9" fill="none" stroke="'+c[1]+'" stroke-width="1.6"/><path d="M100 23 L103 28 L112 30 L103 32 L100 37 L97 32 L88 30 L97 28Z" fill="'+c[1]+'"/><circle cx="100" cy="30" r="1.8" fill="'+c[0]+'"/></svg>';}
+ return '<svg viewBox="0 0 200 60" width="100%" height="100%" preserveAspectRatio="none"><ellipse cx="100" cy="30" rx="98" ry="28" fill="'+c[0]+'" opacity=".8"/><ellipse cx="100" cy="30" rx="88" ry="23" fill="none" stroke="'+c[1]+'" stroke-width="2.4"/><ellipse cx="100" cy="30" rx="80" ry="19" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2 3"/><ellipse cx="100" cy="30" rx="34" ry="9" fill="'+c[1]+'" opacity=".8"/><ellipse cx="100" cy="30" rx="22" ry="5.5" fill="'+c[0]+'"/></svg>';}
 function vaseSVG(c){var p='';[[30,22,11],[18,30,9],[42,30,9],[24,14,8],[38,16,8],[30,34,8]].forEach(function(q,i){p+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+q[2]+'" fill="'+(i%2?c[1]:c[0])+'"/><circle cx="'+(q[0]-2)+'" cy="'+(q[1]-2)+'" r="'+(q[2]*.45)+'" fill="#fff" opacity=".25"/>';});
  return '<svg viewBox="0 0 60 90" width="100%" height="100%"><path d="M14 36 Q8 30 6 40 M46 36 Q54 30 55 42" stroke="#6f8f63" stroke-width="3" fill="none"/>'+p+'<path d="M20 50 Q18 70 22 88 L38 88 Q42 70 40 50 Z" fill="#f4efe6" stroke="#c9a464" stroke-width="2"/><path d="M22 58 H38" stroke="#c9a464" stroke-width="1.5"/></svg>';}
 function coverBox(sc){var W=sc.clientWidth,H=sc.clientHeight,iw=Math.max(W,H*16/9),ih=Math.max(H,W*9/16);
@@ -624,12 +678,12 @@ function coverBox(sc){var W=sc.clientWidth,H=sc.clientHeight,iw=Math.max(W,H*16/
 function renderDecor(){
  var st=S.studio,el=document.getElementById("studioDecor"),h="",B=coverBox(studioScene);
  if(!studioScene.clientWidth)return;
- if(RUGS[st.rug])h+='<div class="rug" style="'+B(.24,.81,.52,.16)+'">'+rugSVG(RUGS[st.rug])+'</div>';
+ if(RUGS[st.rug])h+='<div class="rug" style="'+B(.24,.81,.52,.16)+'">'+rugSVG(RUGS[st.rug],st.rug==="royal")+'</div>';
  [[.561,.305],[.623,.305]].forEach(function(pos,i){var f=FRAMES[st.frames[i]];if(!f)return;
   h+='<div class="frame" style="'+B(pos[0],pos[1],.049,.135)+'"><img alt="" src="img/'+f+'.webp"'+(f.indexOf("poses")===0?' style="width:120%;margin-top:4%"':'')+'></div>';});
  if(FLOWERS[st.flowers])h+='<div class="vase" style="'+B(.646,.424,.032,.09)+'">'+vaseSVG(FLOWERS[st.flowers])+'</div>';
  el.innerHTML=h;
- document.getElementById("studioName").textContent=st.name||"Studio Amélie";
+ document.getElementById("studioName").textContent=(rankIndex()>=RANKS.length-1?"★ ":"")+(st.name||"Studio Amélie");
  var L=document.getElementById("light");L.className="light"+(st.light==="golden"?" golden":st.light==="evening"?" evening":"");
  document.getElementById("glow").classList.toggle("on",st.light==="evening");
 }
@@ -641,7 +695,7 @@ function renderStudio(){
  requestAnimationFrame(renderDecor);studioD.cur=null;
  document.getElementById("nameInput").value=S.studio.name;
  opts("optLight",[["morning","Morning"],["golden","Golden hour"],["evening","Evening"]],function(){return S.studio.light;},function(v){S.studio.light=v;});
- opts("optRug",[["none","None"],["blush","Blush"],["lavender","Lavender"],["sage","Sage"],["gold","Gold"]],function(){return S.studio.rug;},function(v){S.studio.rug=v;},function(v){return RUGS[v]&&RUGS[v][0];});
+ lockOpts("optRug","rug",[["none","None"],["blush","Blush"],["lavender","Lavender"],["sage","Sage"],["gold","Gold"],["royal","Royal"]],function(){return S.studio.rug;},function(v){S.studio.rug=v;},renderStudio,function(v){return RUGS[v]&&RUGS[v][0];});
  opts("optFlowers",[["none","None"],["peonies","Peonies"],["roses","Roses"],["lilies","Lilies"],["lavender","Lavender"]],function(){return S.studio.flowers;},function(v){S.studio.flowers=v;},function(v){return FLOWERS[v]&&FLOWERS[v][0];});
  [0,1].forEach(function(i){opts("optFrame"+i,Object.keys(FRAMES).map(function(k){return[k,FRAME_NAMES[k]];}),function(){return S.studio.frames[i];},function(v){S.studio.frames[i]=v;});});
  opts("optOutfit",(S.design?[["custom","My design"]]:[]).concat(OUTFITS.map(function(o){return[o.id,o.name];})),function(){return S.outfit;},function(v){S.outfit=v;});
@@ -753,13 +807,13 @@ function laneTick(){
 function finishShow(){
  var st=showState;if(!st)return;showState=null;stopSong();
  var max=st.cues.length*100,pct=st.score/max,n=pct>=.8?3:pct>=.5?2:1;
- S.stamps[st.city]=true;S.bq=S.bq||{};S.bq[st.city]=Math.max(S.bq[st.city]||0,n);S.bests=S.bests||{};S.bests[st.city]=Math.max(S.bests[st.city]||0,st.score);save();var cname=cityById(st.city).name;
+ var rBefore=rankIndex();S.stamps[st.city]=true;S.bq=S.bq||{};S.bq[st.city]=Math.max(S.bq[st.city]||0,n);var rAfter=rankIndex();S.bests=S.bests||{};S.bests[st.city]=Math.max(S.bests[st.city]||0,st.score);save();var cname=cityById(st.city).name;
  roses();
  var ci=CITIES.indexOf(cityById(st.city)),nextC=CITIES[ci+1]||null;
  document.querySelectorAll("#stageMoves .move").forEach(function(b){b.classList.remove("next");});
  var ov=document.createElement("div");ov.className="overlay";
  var bq="";for(var i=0;i<3;i++)bq+=bouquet(i<n);
- ov.innerHTML='<div class="result"><h3>Brava, Amélie!</h3><div class="bouquets">'+bq+'</div><p>Score '+st.score+' · '+st.perfect+' parfait, '+st.good+' bien · best streak '+st.bestStreak+'</p><p>'+cname+' stamp in her passport. Best score '+S.bests[st.city]+'</p><div class="row"><button class="bigbtn alt" data-again>Dance again</button>'+(nextC?'<button class="bigbtn" data-next>Next stop: '+nextC.name+'</button>':'<button class="bigbtn" data-go="tour">World tour</button>')+'</div></div>';
+ ov.innerHTML='<div class="result"><h3>Brava, Amélie!</h3><div class="bouquets">'+bq+'</div><p>Score '+st.score+' · '+st.perfect+' parfait, '+st.good+' bien · best streak '+st.bestStreak+'</p><p>'+cname+' stamp in her passport. Best score '+S.bests[st.city]+'</p>'+(rAfter>rBefore?'<p class="gift">Promoted to '+RANKS[rAfter].name+'! New: '+RANKS[rAfter].gifts.map(function(g){return g[2];}).join(" and ")+'</p>':'')+'<div class="row"><button class="bigbtn alt" data-again>Dance again</button>'+(nextC?'<button class="bigbtn" data-next>Next stop: '+nextC.name+'</button>':'<button class="bigbtn" data-go="tour">World tour</button>')+'</div></div>';
  stageScene.appendChild(ov);
  ov.querySelector("[data-again]").addEventListener("click",function(){ov.remove();startShow();});
  var ng=ov.querySelector("[data-go]");if(ng)ng.addEventListener("click",function(){ov.remove();});
