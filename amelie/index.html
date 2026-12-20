@@ -61,7 +61,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 .title-card h1{font-size:7.2cqw;line-height:.9;font-style:italic;font-weight:600;color:var(--rose-d)}
 .title-card p{margin:.8cqw 0 0;font-family:"Cormorant Garamond",serif;font-size:2.3cqw;color:var(--plum)}
 .title-card small{display:block;margin-top:1cqw;font-size:1.35cqw;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
 .menu button{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:left;box-shadow:0 6px 18px -14px rgba(59,37,48,.6);transition:transform .15s,border-color .15s}
 .menu button:hover{transform:translateY(-2px);border-color:var(--gold)}
 .menu b{display:block;font-family:"Cormorant Garamond",serif;font-size:1.45rem;color:var(--rose-d);line-height:1.05}
@@ -179,11 +179,24 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
   #studio .scene{width:min(100%,max(640px,calc((100vh - 300px)*16/9)));margin:0 auto}
   #perform .scene{width:min(100%,max(640px,calc((100vh - 400px)*16/9)));margin:0 auto}
 }
+.routine{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;align-items:center;background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:8px}
+.routine .empty{color:var(--muted);font-size:.9rem;padding:0 6px}
+.rstep{display:flex;align-items:center;gap:6px;background:var(--blush);border:1px solid #ebc9c4;border-radius:999px;padding:3px 10px 3px 3px;font-family:"Cormorant Garamond",serif;font-weight:700;color:var(--plum)}
+.rstep img{height:34px;width:34px;object-fit:contain;background:#fff;border-radius:50%}
+.rstep i{font-style:normal;font-family:Jost,sans-serif;font-size:.7rem;color:var(--muted)}
+.rstep:hover{border-color:var(--rose)}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.saved{display:grid;gap:8px}
+.srow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.srow b{font-family:"Cormorant Garamond",serif;font-size:1.2rem;color:var(--plum);flex:1;min-width:0}
+.srow small{color:var(--muted);font-size:.8rem;display:block;font-family:Jost,sans-serif;font-weight:400}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 @media (max-width:760px){
   .home .scene,#studio .scene,#perform .scene{aspect-ratio:4/3}
   .title-card{max-width:58%}
   .keys{display:none}
   .menu{grid-template-columns:1fr 1fr}
+  .menu .main{grid-column:1/-1}
   .dress{grid-template-columns:1fr}
   .mirror{max-width:300px;margin:0 auto;width:72%}
   .outfit .thumb{height:118px}
@@ -220,6 +233,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
     <div class="menu">
       <button class="main" data-city="paris"><b>Perform in Paris</b><span>Dance Swan Lake on the stage of the Paris opera</span></button>
       <button data-go="studio"><b>Her dance studio</b><span>Decorate it and practice every move</span></button>
+      <button data-go="choreo"><b>Choreograph</b><span>Make your own dance for Amélie to perform</span></button>
       <button data-go="dress"><b>Dressing room</b><span>Tutus, rehearsal clothes and cozy outfits</span></button>
       <button data-go="tour"><b>World tour</b><span>Six stages, from Paris to Madrid. Collect every stamp</span></button>
     </div>
@@ -272,6 +286,27 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
         <div><p class="tip" style="margin:0 0 6px">Right painting</p><div class="opts" id="optFrame1"></div></div>
         <div><p class="tip" style="margin:0 0 6px">What she's wearing</p><div class="opts" id="optOutfit"></div></div>
       </div>
+    </div>
+  </section>
+
+  <!-- choreograph -->
+  <section id="choreo" class="hidden" aria-labelledby="t-choreo">
+    <div class="topline"><button class="back" data-go="home">← Back</button><h2 id="t-choreo">Choreograph</h2><button class="sound" data-sound aria-label="Music">♪ On</button></div>
+    <div class="panel" style="margin-top:0">
+      <div class="rhead"><h3>Your dance</h3><span class="tip" id="rCount" style="margin:0"></span></div>
+      <div class="namebox" style="margin:4px 0 10px"><input id="rName" maxlength="28" aria-label="Dance name" placeholder="Name your dance"></div>
+      <div class="routine" id="routine"></div>
+      <p class="tip" style="margin:10px 0 6px">Where should she perform it?</p>
+      <div class="opts" id="rCity"></div>
+      <div class="actions"><button class="bigbtn" id="rPerform">Watch her perform it</button><button class="bigbtn alt" id="rSave">Save</button><button class="bigbtn alt" id="rClear">Start over</button></div>
+    </div>
+    <div class="panel">
+      <h3>Add moves</h3>
+      <div class="moves" id="choreoMoves"></div>
+    </div>
+    <div class="panel" id="savedPanel">
+      <h3>Saved dances</h3>
+      <div class="saved" id="saved"></div>
     </div>
   </section>
 
@@ -439,7 +474,8 @@ var bufs={},trackSrc=null;
 function loadTrack(id){ if(bufs[id])return bufs[id]; var c=audio(); if(!c)return Promise.reject("no audio");
  bufs[id]=fetch("music/"+id+".mp3").then(function(r){if(!r.ok)throw r.status;return r.arrayBuffer();}).then(function(ab){return new Promise(function(res,rej){c.decodeAudioData(ab,res,rej);});});
  bufs[id].catch(function(){delete bufs[id];}); return bufs[id]; }
-function playTrack(buf,when,loop){ stopTrack(); var c=audio(); var src=c.createBufferSource(); src.buffer=buf; src.loop=!!loop; var g=c.createGain(); g.gain.value=1.1; src.connect(g); g.connect(master); src.start(when); trackSrc=src; return src; }
+function playTrack(buf,when,loop){ stopTrack(); var c=audio(); var src=c.createBufferSource(); src.buffer=buf; src.loop=!!loop; var g=c.createGain(); g.gain.value=1.1; src.connect(g); g.connect(master); src.start(when); trackSrc=src; src._g=g; return src; }
+function fadeTrack(sec){ if(!trackSrc||!ac)return; var t=ac.currentTime,g=trackSrc._g.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(0.0001,t+sec); var s=trackSrc; setTimeout(function(){if(trackSrc===s)stopTrack();},sec*1000+80); }
 function stopTrack(){ if(trackSrc){try{trackSrc.stop();}catch(e){} trackSrc=null;} }
 var song=null;
 function playSong(def,onEnd){
@@ -456,16 +492,16 @@ function playSong(def,onEnd){
 function stopSong(){ stopTrack(); if(songTimer){clearInterval(songTimer);songTimer=null;} if(ac){var t=ac.currentTime;songNodes.forEach(function(o){try{o.stop(t+.05);}catch(e){}});} songNodes=[];song=null;}
 function soundLabels(){document.querySelectorAll("[data-sound]").forEach(function(b){b.textContent=S.muted?"♪ Off":"♪ On";});}
 document.querySelectorAll("[data-sound]").forEach(function(b){b.addEventListener("click",function(){S.muted=!S.muted;save();soundLabels();
- if(ac)master.gain.value=S.muted?0:.55; if(S.muted)stopSong(); else if(screen==="studio"||screen==="dress")playSong(gymnopedie());});});
+ if(ac)master.gain.value=S.muted?0:.55; if(S.muted)stopSong(); else if(screen==="studio"||screen==="dress"||screen==="choreo")playSong(gymnopedie());});});
 
 /* screens */
 var screen="home",dancers=[];
 function show(id){
  if(show.leaving)show.leaving();show.leaving=null;
- ["home","dress","studio","tour","perform"].forEach(function(s){document.getElementById(s).classList.toggle("hidden",s!==id);});
+ ["home","dress","studio","tour","perform","choreo"].forEach(function(s){document.getElementById(s).classList.toggle("hidden",s!==id);});
  screen=id;window.scrollTo({top:0,behavior:"smooth"});
- if(id==="studio"||id==="dress"){ if(!S.muted&&!(song&&song.def.loop))playSong(gymnopedie()); } else if(!(id==="perform"&&showState))stopSong();
- if(id==="home")renderHome(); if(id==="dress")renderDress(); if(id==="studio")renderStudio(); if(id==="tour")renderTour(); if(id==="perform")renderStage();
+ if(id==="studio"||id==="dress"||id==="choreo"){ if(!S.muted&&!(song&&song.def.loop))playSong(gymnopedie()); } else if(!(id==="perform"&&showState))stopSong();
+ if(id==="home")renderHome(); if(id==="dress")renderDress(); if(id==="studio")renderStudio(); if(id==="tour")renderTour(); if(id==="perform")renderStage(); if(id==="choreo")renderChoreo();
  requestAnimationFrame(function(){dancers.forEach(function(d){d.draw({k:"idle"});});});
 }
 document.addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(!b)return;audio();show(b.getAttribute("data-go"));});
@@ -508,10 +544,10 @@ function renderDecor(){
  var L=document.getElementById("light");L.className="light"+(st.light==="golden"?" golden":st.light==="evening"?" evening":"");
  document.getElementById("glow").classList.toggle("on",st.light==="evening");
 }
-function opts(id,list,cur,set,swatch){var box=document.getElementById(id);box.innerHTML="";
+function opts(id,list,cur,set,swatch,after){var box=document.getElementById(id);box.innerHTML="";
  list.forEach(function(o){var b=document.createElement("button");b.className="opt";b.setAttribute("aria-pressed",cur()===o[0]);
   b.innerHTML=(swatch&&swatch(o[0])?'<span class="dot" style="background:'+swatch(o[0])+'"></span>':'')+o[1];
-  b.addEventListener("click",function(){set(o[0]);save();renderStudio();});box.appendChild(b);});}
+  b.addEventListener("click",function(){set(o[0]);save();(after||renderStudio)();});box.appendChild(b);});}
 function renderStudio(){
  requestAnimationFrame(renderDecor);studioD.cur=null;
  document.getElementById("nameInput").value=S.studio.name;
@@ -567,7 +603,7 @@ function cityPlan(c){
  var prev="",seq=times.map(function(){var m;do{m=pool[Math.floor(rnd()*pool.length)];}while(m===prev);prev=m;return m;});
  seq[0]="plie";return{pool:pool,times:times,seq:seq,len:tr.len};}
 var stageMode="free";
-document.getElementById("stageFloor").addEventListener("click",function(e){if(stageMode!=="free")return;var r=stageScene.getBoundingClientRect();stageD.moveTo((e.clientX-r.left)/r.width);});
+document.getElementById("stageFloor").addEventListener("click",function(e){if(stageMode!=="free"||routineState)return;var r=stageScene.getBoundingClientRect();stageD.moveTo((e.clientX-r.left)/r.width);});
 function setMode(mode){stageMode=mode;
  document.getElementById("laneWrap").classList.toggle("hidden",mode!=="show");
  moveButtons("stageMoves",mode==="show"?cityPlan(cityById(S.city)).pool:MOVE_ORDER,mode==="show"?showTap:function(id){stageD.play(id);nameFlash(stageName,MOVES[id].name);});
@@ -600,7 +636,7 @@ function startShow(){
   loadTrack(city.id).then(function(buf){clearTimeout(to);go(buf);},function(){clearTimeout(to);go(null);});}
  else go(null);
 }
-function clock(){return showState&&showState.useAudio&&ac?ac.currentTime:performance.now()/1000;}
+function clock(){var st=showState||routineState;return st&&st.useAudio&&ac?ac.currentTime:performance.now()/1000;}
 function showTap(id,btn){
  if(!showState)return;
  var now=clock(),best=null,bd=9;
@@ -640,7 +676,7 @@ function finishShow(){
  var ng=ov.querySelector("[data-go]");if(ng)ng.addEventListener("click",function(){ov.remove();});
  var nb=ov.querySelector("[data-next]");if(nb)nb.addEventListener("click",function(){ov.remove();S.city=nextC.id;save();renderStage();window.scrollTo({top:0,behavior:"smooth"});});
 }
-function endShow(){ showToken++; if(showState){(showState.timers||[]).forEach(clearTimeout);showState=null;stopSong();} document.querySelectorAll("#stageMoves .move").forEach(function(b){b.classList.remove("next");}); var ov=stageScene.querySelector(".overlay");if(ov)ov.remove(); document.getElementById("lane").querySelectorAll(".cue").forEach(function(c){c.remove();}); }
+function endShow(){ showToken++; routineState=null; if(showState){(showState.timers||[]).forEach(clearTimeout);showState=null;stopSong();} document.querySelectorAll("#stageMoves .move").forEach(function(b){b.classList.remove("next");}); var ov=stageScene.querySelector(".overlay");if(ov)ov.remove(); document.getElementById("lane").querySelectorAll(".cue").forEach(function(c){c.remove();}); }
 show.leaving=null;
 function bouquet(on){return '<svg viewBox="0 0 40 40" class="'+(on?"":"off")+'"><path d="M20 22 L14 38 M20 22 L20 38 M20 22 L26 38" stroke="#5f8a57" stroke-width="2"/><path d="M12 24 L20 34 L28 24 Z" fill="#f4efe6" stroke="#c9a464"/><circle cx="14" cy="15" r="6" fill="#e06b84"/><circle cx="26" cy="15" r="6" fill="#e06b84"/><circle cx="20" cy="10" r="6.5" fill="#c9364b"/><circle cx="20" cy="20" r="5.5" fill="#f1a9b8"/></svg>';}
 function roses(){for(var i=0;i<16;i++){var r=document.createElement("div");r.className="rose";r.style.left=(15+Math.random()*70)+"%";r.style.animationDuration=(1.8+Math.random()*1.4)+"s";r.style.animationDelay=(Math.random()*.8)+"s";
@@ -651,9 +687,71 @@ function roses(){for(var i=0;i<16;i++){var r=document.createElement("div");r.cla
 var origShow=show;
 show=function(id){ if(screen==="perform"&&id!=="perform")endShow(); origShow(id); };
 
+/* choreography */
+var MAXSTEPS=16, routineState=null;
+S.draft=S.draft||{name:"",city:"paris",moves:[]}; S.routines=S.routines||[];
+function stepChip(id,i){var m=MOVES[id],ic=m.icon==="idle"?"wardrobe-classic":m.icon;return '<button class="rstep" data-i="'+i+'" title="Remove"><img alt="" src="img/'+ic+'.webp">'+m.name+' <i>✕</i></button>';}
+function renderChoreo(){
+ var d=S.draft,box=document.getElementById("routine");
+ box.innerHTML=d.moves.length?d.moves.map(stepChip).join(""):'<span class="empty">Tap moves below to build her dance, up to '+MAXSTEPS+' moves. Tap a move here to take it out.</span>';
+ box.querySelectorAll(".rstep").forEach(function(b){b.addEventListener("click",function(){d.moves.splice(+b.getAttribute("data-i"),1);save();renderChoreo();});});
+ document.getElementById("rCount").textContent=d.moves.length+" of "+MAXSTEPS+" moves";
+ var ni=document.getElementById("rName");if(document.activeElement!==ni)ni.value=d.name||"";
+ opts("rCity",CITIES.map(function(c){return[c.id,c.name];}),function(){return d.city;},function(v){d.city=v;},null,renderChoreo);
+ document.getElementById("rPerform").disabled=!d.moves.length;document.getElementById("rSave").disabled=!d.moves.length;
+ var sv=document.getElementById("saved");document.getElementById("savedPanel").classList.toggle("hidden",!S.routines.length);
+ sv.innerHTML="";S.routines.forEach(function(r,i){var row=document.createElement("div");row.className="srow";
+  row.innerHTML='<b>'+esc(r.name)+'<small>'+cityById(r.city).name+' · '+r.moves.length+' moves</small></b><button class="opt" data-a="play">Perform</button><button class="opt" data-a="edit">Edit</button><button class="opt" data-a="del" aria-label="Delete">✕</button>';
+  row.querySelector('[data-a=play]').addEventListener("click",function(){audio();performRoutine(r);});
+  row.querySelector('[data-a=edit]').addEventListener("click",function(){S.draft={name:r.name,city:r.city,moves:r.moves.slice(),from:r.id};save();renderChoreo();window.scrollTo({top:0,behavior:"smooth"});});
+  row.querySelector('[data-a=del]').addEventListener("click",function(){S.routines.splice(i,1);save();renderChoreo();});
+  sv.appendChild(row);});
+}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+moveButtons("choreoMoves",MOVE_ORDER,function(id){var d=S.draft;if(d.moves.length>=MAXSTEPS)return;d.moves.push(id);save();renderChoreo();});
+document.getElementById("rName").addEventListener("input",function(e){S.draft.name=e.target.value.slice(0,28);save();});
+document.getElementById("rClear").addEventListener("click",function(){S.draft={name:"",city:S.draft.city,moves:[]};save();renderChoreo();});
+document.getElementById("rSave").addEventListener("click",function(){var d=S.draft;if(!d.moves.length)return;var nm=(d.name||"").trim()||"Amélie's dance";
+ var ex=d.from&&S.routines.filter(function(r){return r.id===d.from;})[0];
+ if(ex){ex.name=nm;ex.city=d.city;ex.moves=d.moves.slice();}else{var id="r"+Date.now();S.routines.unshift({id:id,name:nm,city:d.city,moves:d.moves.slice()});d.from=id;if(S.routines.length>12)S.routines.length=12;}
+ d.name=nm;save();renderChoreo();var b=document.getElementById("rSave");b.textContent="Saved ✓";setTimeout(function(){b.textContent="Save";},1400);});
+document.getElementById("rPerform").addEventListener("click",function(){var d=S.draft;if(!d.moves.length)return;audio();performRoutine({name:(d.name||"").trim()||"Amélie's dance",city:d.city,moves:d.moves.slice()});});
+function performRoutine(r){
+ S.city=r.city;save();show("perform");endShow();setMode("free");
+ var city=cityById(r.city),tok=showToken,useAudio=!S.muted&&!!audio();
+ stageD.moveTo(.5,null,true);
+ function go(buf){
+  if(tok!==showToken)return;
+  var useA=useAudio&&!!buf,startT=useA?ac.currentTime+.25:performance.now()/1000+.25;
+  if(useA)playTrack(buf,startT,false);
+  var beats=TRACKS[city.id].b,t=2.4,steps=[];
+  function onBeat(x){for(var i=0;i<beats.length;i++)if(beats[i]>=x)return beats[i];return x;}
+  r.moves.forEach(function(id){var at=onBeat(t);steps.push({id:id,t:startT+at});t=at+MOVES[id].dur/1000+.25;});
+  var bowAt=onBeat(t);steps.push({id:"bow",t:startT+bowAt,bow:true});
+  routineState={r:r,steps:steps,i:0,useAudio:useA,end:startT+bowAt+MOVES.bow.dur/1000+.6,done:false};
+  say(stageSay,r.name);
+ }
+ if(useAudio){say(stageSay,"Tuning up…");var to=setTimeout(function(){go(null);},7000);loadTrack(city.id).then(function(b){clearTimeout(to);go(b);},function(){clearTimeout(to);go(null);});}
+ else go(null);
+}
+function routineTick(){
+ var st=routineState;if(!st||st.done)return;var now=clock();
+ while(st.i<st.steps.length&&now>=st.steps[st.i].t){var sp=st.steps[st.i];
+  if(sp.bow)stageD.moveTo(.5,function(){stageD.play("bow");},true);else{stageD.play(sp.id);nameFlash(stageName,MOVES[sp.id].name);}
+  st.i++;}
+ if(now>=st.end){st.done=true;if(st.useAudio)fadeTrack(2.5);say(stageSay,"Brava!");roses();
+  setTimeout(function(){if(routineState!==st)return;routineState=null;
+   var ov=document.createElement("div");ov.className="overlay";
+   ov.innerHTML='<div class="result"><h3>'+esc(st.r.name)+'</h3><div class="bouquets">'+bouquet(true)+bouquet(true)+bouquet(true)+'</div><p>A dance by Amélie, at '+cityById(S.city).venue+'</p><div class="row"><button class="bigbtn alt" data-w>Watch again</button><button class="bigbtn" data-e>Edit the dance</button></div></div>';
+   stageScene.appendChild(ov);
+   ov.querySelector("[data-w]").addEventListener("click",function(){ov.remove();performRoutine(st.r);});
+   ov.querySelector("[data-e]").addEventListener("click",function(){ov.remove();show("choreo");});
+  },2600);}
+}
+
 document.addEventListener("keydown",function(e){if(screen!=="perform"&&screen!=="studio")return;if(e.target.tagName==="INPUT")return;
  var k="1234567890".indexOf(e.key);if(k<0)return;var box=document.getElementById(screen==="perform"?"stageMoves":"studioMoves"),b=box.querySelectorAll(".move")[k];if(b){e.preventDefault();b.click();}});
-function frame(now){dancers.forEach(function(d){if(d.scene.offsetParent!==null)d.tick(now);});laneTick();requestAnimationFrame(frame);}
+function frame(now){dancers.forEach(function(d){if(d.scene.offsetParent!==null)d.tick(now);});laneTick();routineTick();requestAnimationFrame(frame);}
 window.addEventListener("resize",function(){dancers.forEach(function(d){d.draw({k:"idle"});});if(screen==="studio")renderDecor();});
 soundLabels();renderHome();requestAnimationFrame(frame);
 })();
