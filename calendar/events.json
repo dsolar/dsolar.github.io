@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T10:42:20Z",
+ "updated": "2026-12-20T15:50:47Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -502,7 +502,7 @@
    "id": "sg-19050431",
    "date": "2026-12-31",
    "time": "19:00",
-   "title": "Massey Hall's New Year's Eve Comedy Extravaganza",
+   "title": "New Years Eve Comedy Extravaganza",
    "cat": "comedy",
    "venue": "Improv Asylum - Boston",
    "city": "Boston, MA",
@@ -3722,6 +3722,7 @@
    "url": "https://www.ticketmaster.com/jeremy-piven-boston-massachusetts-02-12-2027/event/01006519C15038D4",
    "source": "ticketmaster",
    "aka": [
+    "sg-18551641",
     "sg-18551641"
    ],
    "score": 1
@@ -3752,18 +3753,6 @@
     "sg-18299557"
    ],
    "score": 1
-  },
-  {
-   "id": "sg-19010892",
-   "date": "2027-02-12",
-   "time": "19:30",
-   "title": "Till Death Do Us Part",
-   "cat": "comedy",
-   "venue": "Charles Playhouse",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/till-death-do-us-part-tickets/comedy/2027-02-12-7-30-pm/19010892",
-   "source": "seatgeek",
-   "score": 0
   },
   {
    "id": "tm-Z7r9jZ1AA7E8A",
@@ -11652,6 +11641,6 @@
   "venues": 0,
   "espn": 51,
   "ticketmaster": 528,
-  "seatgeek": 201
+  "seatgeek": 200
  }
 }
