@@ -126,9 +126,61 @@ export function gradeDeal(H, deal, opts = {}) {
   return { at: new Date().toISOString().slice(0, 10), legal: chk.ok, teams };
 }
 
+// ---------- model splits: the same deal under the Protected List's five models ----------
+// The grade is the Now model. The others change one thing and regrade: Track record (the rating blended toward last
+// June's DARKO by minutes), Marginal (The Marginal Player's Marginal Plus-Minus, stretched onto the hub's scale),
+// Noh (Stephen Noh's DARKO from nbasalarymodel.xyz), Market (players priced at what teams pay, not the wins they add).
+// A deal graded as of its date gets only the models that existed then: the deadline's, Market; the summer's (rated on
+// June DARKO already), Market and Marginal's preseason projection. Each model's total moves the grade's by the
+// difference it makes (stored as that difference), so adjustments made after grading (a sign-and-trade's savings, a
+// run of salary dumps sharing a line) carry through.
+const NORM = (s) => s.normalize("NFD").toLowerCase().replace(/[^a-z]/g, "");
+const byName = (o) => { const m = {}; for (const [k, v] of Object.entries(o || {})) m[NORM(k)] = v; return m; };
+let SRC = null;
+const sources = () => SRC || (SRC = { june: byName((opt("nba/data/darko.json") || {}).june), mpm: byName((opt("src/31st-franchise/marginal_mpm.json") || {}).players), noh: byName((opt("src/31st-franchise/noh_darko.json") || {}).darko) });
+const rated = (H) => Object.values(H.W.P).filter((p) => (p.yos ?? 0) >= 1 && H.vmIn(p));
+const r0 = (H, p) => H.vmIn(p).r[0] + (H.adj[p.id] || 0);
+function targets(H, name, kind) {
+  const S = sources(), t = {};
+  if (name === "track") for (const p of rated(H)) {
+    const j = S.june[NORM(p.n)]; if (j == null) continue;
+    const mins = p.line && p.line.gp ? p.line.gp * p.line.min : 0, w = mins / (mins + 800);
+    t[p.id] = w * r0(H, p) + (1 - w) * (j[0] + j[1]);
+  }
+  if (name === "marginal") {
+    const val = (x) => kind === "summer" ? x.proj : x.proj != null ? (x.min / (x.min + 1200)) * x.now + (1 - x.min / (x.min + 1200)) * x.proj : x.now;
+    const xs = rated(H).map((p) => [p, S.mpm[NORM(p.n)]]).filter(([, x]) => x && val(x) != null).map(([p, x]) => [p, val(x), r0(H, p), Math.max(100, x.min)]);
+    const W = xs.reduce((a, q) => a + q[3], 0), mean = (i) => xs.reduce((a, q) => a + q[i] * q[3], 0) / W, mx = mean(1), my = mean(2);
+    const sd = (i, mu) => Math.sqrt(xs.reduce((a, q) => a + q[3] * (q[i] - mu) ** 2, 0) / W), k = sd(2, my) / sd(1, mx);
+    for (const [p, v] of xs) t[p.id] = my + k * (v - mx);
+  }
+  if (name === "noh") for (const p of rated(H)) { const d = S.noh[NORM(p.n)]; if (d != null) t[p.id] = d; }
+  return t;
+}
+export const MODEL_LIST = { season: ["track", "marginal", "market", "noh"], summer: ["marginal", "market"], deadline: ["market"] };
+export function addModels(H, deal, g, kind) {
+  const tr = { teams: deal.teams, moves: deal.moves.map(({ kind, id, from, to, amt, label }) => ({ kind, id, from, to, amt: amt || 0, ...(label ? { label } : {}) })) };
+  const run = () => { const sum = H.tradeSummary(tr); return Object.fromEntries(deal.teams.map((c) => { const x = H.tradeGrade(c, tr, sum); return [c, [x.total, x.gross]]; })); };
+  const base = run(), adj0 = Object.assign({}, H.adj), mix0 = H.cfg.tradeMix;
+  const clear = () => { H.setAdj("__", 1); H.setAdj("__", 0); };
+  for (const c of deal.teams) g.teams[c].models = {};
+  for (const name of MODEL_LIST[kind]) {
+    if (name === "market") H.set("tradeMix", "market");
+    else { const t = targets(H, name, kind); for (const [id, v] of Object.entries(t)) { const d = v - r0(H, H.W.P[id]); if (Math.abs(d) >= 0.05) H.adj[id] = (adj0[id] || 0) + d; } }
+    clear();
+    const x = run();
+    for (const c of deal.teams) {
+      // the change from the grade, in $M (the page adds it to the grade's total and gross for the model's letter)
+      g.teams[c].models[name] = { d: M(x[c][0] - base[c][0]), dg: M(x[c][1] - base[c][1]) };
+    }
+    for (const k of Object.keys(H.adj)) delete H.adj[k]; Object.assign(H.adj, adj0); H.set("tradeMix", mix0); clear();
+  }
+  return g;
+}
+
 for (const deal of todo) {
   const H = Hub.build(inputsFor(deal), { sims: 300, futureSims: 100, ...(process.env.TAXAPP === "0" ? { taxAppetite: false } : {}) });
-  deal.graded = gradeDeal(H, deal);
+  deal.graded = addModels(H, deal, gradeDeal(H, deal), "season");
   console.log(deal.id, Object.entries(deal.graded.teams).map(([c, t]) => `${c} ${t.letter} (${t.total})`).join(", "));
 }
 if (MAIN) writeFileSync(path.join(ROOT, FILE), JSON.stringify(book, null, 1) + "\n");

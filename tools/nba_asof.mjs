@@ -27,7 +27,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { gradeDeal } from "./nba_deals.mjs";
+import { gradeDeal, addModels } from "./nba_deals.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(path.join(ROOT, "tools", "x.mjs"));
@@ -254,7 +254,7 @@ for (let i = 0; i < deals.length; i++) {
   const deal = { id: d.id, teams: [...new Set(d.mv.flatMap((m) => [m.from, m.to]))], moves: d.mv.map(({ kind, id, from, to, amt }) => ({ kind, id, from, to, ...(kind === "c" ? { amt } : {}) })) };
   // (the cap-rule check can't be trusted here: this league has none of that season's trade exceptions or cash, which
   // these deals leaned on, so a real deal can read as illegal; legality is dropped from the result)
-  const g = deep(gradeDeal(H, deal, { base: BASE, rotation: false }));
+  const g = deep(addModels(H, deal, gradeDeal(H, deal, { base: BASE, rotation: false }), "deadline"));
   delete g.legal; for (const t of Object.values(g.teams)) delete t.legal;
   if (process.env.ODDS) { const tr = { teams: deal.teams, moves: deal.moves.map((m) => Object.assign({ amt: 0 }, m)) }; const sm = H.tradeSummary(tr); for (const c of deal.teams) { const x = sm[c]; console.log("   odds", c, "dw", (x.winsAfter - x.winsBefore).toFixed(2), "title", x.titleBefore, "->", x.titleAfter, "po", x.poBefore, "->", x.poAfter, "quick", JSON.stringify(H.oddsShift(c, x.winsAfter - x.winsBefore))); } }
   if (process.env.WHY) { const chk = H.checkTrade({ teams: deal.teams, moves: deal.moves.map((m) => Object.assign({ amt: 0 }, m)) }); for (const [c, t] of Object.entries(chk.teams)) if (!t.ok) console.log("   illegal?", c, JSON.stringify(t.msgs).slice(0, 300)); }

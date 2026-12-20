@@ -1494,7 +1494,7 @@
     // Jaren Jackson Jr., no picks back for Trae Young), but that's teams paying for scoring and reputation, and some of them
     // will regret it: the hub prices a player on the wins he adds. An overpaid scorer reads as the cost he is.
     H.tradeParts = p => cache("tvp" + p.id + cfg.value + cfg.tradeMix + cfg.starPrem + cfg.disc + cfg.growth + cfg.salW + "/" + cfg.tradeSalW + cfg.vblend + cfg.posAdj + adjKey(), () => {
-      const sp = H.surplus(p, warOn() ? "tprod" : "prod"), sm = warOn() ? (cfg.tradeMix === "court" ? sp : H.surplus(p, "tmarket")) : H.surplus(p, "market");
+      const sp0 = H.surplus(p, warOn() ? "tprod" : "prod"), sm = warOn() ? (cfg.tradeMix === "court" ? sp0 : H.surplus(p, "tmarket")) : H.surplus(p, "market"), sp = warOn() && cfg.tradeMix === "market" ? sm : sp0;   // ("market": the market view alone, the trade grades' Market model)
       const contract = (sum(sp.rows.map(r => r.pv)) + sum(sm.rows.map(r => r.pv))) / 2, rfa = ((sp.rights || 0) + (sm.rights || 0)) / 2;
       const slot = sp.prior && sm.prior ? { w: (sp.prior.w + sm.prior.w) / 2, value: (sp.prior.value + sm.prior.value) / 2, pick: sp.prior.slot } : null;
       const bird = slot ? 0 : H.birdValue(p, null, true);
@@ -1981,7 +1981,7 @@
       const from = (o && o.from) || 0, base = H.teamCtx(c), tierO = o && o.tier && o.tier !== base.tier ? o.tier : null;
       const ctx0 = tierO ? Object.assign({}, base, { tier: tierO, po: TIER_PO[tierO] }) : base;
       const star = tierO ? tierO === "rebuild" && H.franchise(p, c, true) : H.franchise(p, c), ctx = star ? Object.assign({}, ctx0, { tier: "middle" }) : ctx0;
-      const sp = H.surplus(p, warOn() ? "tprod" : "prod"), sm = warOn() ? (cfg.tradeMix === "court" ? sp : H.surplus(p, "tmarket")) : H.surplus(p, "market");
+      const sp0 = H.surplus(p, warOn() ? "tprod" : "prod"), sm = warOn() ? (cfg.tradeMix === "court" ? sp0 : H.surplus(p, "tmarket")) : H.surplus(p, "market"), sp = warOn() && cfg.tradeMix === "market" ? sm : sp0;   // ("market": the market view alone, the trade grades' Market model)
       let mul = H.ageMul(p, c, ctx.tier) * (0.95 + 0.3 * H.fit(p, c).score);
       // a rebuilding team would lose an expiring veteran for nothing this summer, so it counts him for less
       if (ctx.tier === "rebuild" && H.lastYear(p) <= from && H.faKind(p) !== "RFA") mul = Math.min(mul, tilt(0.5));
@@ -2028,7 +2028,7 @@
         const pr = prodAt(p, j), mk = marketAt(p, j);
         if (pr <= CBA.minSal((p.yos ?? 3) + j, j) * 1.5) continue;
         const over = overCap || H.payroll(c, j) > CBA.cap(j);
-        const val = warOn() ? (cfg.tradeMix === "court" ? prodT(p, j) : (prodT(p, j) + marketValT(p, j)) / 2) : (pr + marketVal(p, j)) / 2, w = Math.min(1, tsw() + 0.1 * Math.max(0, j - 1));
+        const val = warOn() ? (cfg.tradeMix === "court" ? prodT(p, j) : cfg.tradeMix === "market" ? marketValT(p, j) : (prodT(p, j) + marketValT(p, j)) / 2) : (pr + marketVal(p, j)) / 2, w = Math.min(1, tsw() + 0.1 * Math.max(0, j - 1));
         const gap = Math.max(0, val - mk), full = Math.max(0, val - w * overMin(mk, j));
         // (the odds he's still playing: the right to re-sign a 38-year-old isn't worth three seasons of him. In full
         // through 35, nothing from 39. It had Kawhi Leonard's rights at $11M for his seasons at 38, 39 and 40.)

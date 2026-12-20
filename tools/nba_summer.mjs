@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { gradeDeal } from "./nba_deals.mjs";
+import { gradeDeal, addModels } from "./nba_deals.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(path.join(ROOT, "tools", "x.mjs"));
@@ -209,6 +209,7 @@ for (let i = 0; i < deals.length; i++) {
       t.letter = H.gradeLetter(t.total * 1e6, t.gross * 1e6); t.keys = t.keys.filter((k) => !/tax|apron/i.test(k)).concat(["Sign-and-trade: no savings counted"]);
     }
   }
+  addModels(H, deal, g, "summer");
   delete g.legal; for (const t of Object.values(g.teams)) delete t.legal;   // (no trade exceptions in this league: legality can't be read)
   out.push({ id: d.id, date: d.date, title: d.title, src: d.src, asof: d.date, window: d.window, teams: deal.teams, moves: deal.moves, ...(d.note ? { note: d.note } : {}), graded: g });
   console.log(d.id, Object.entries(g.teams).map(([c, t]) => `${c} ${t.letter} (${t.total})`).join(", "));

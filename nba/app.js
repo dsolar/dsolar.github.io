@@ -261,6 +261,28 @@
     var sel = view.querySelector("[data-ttsort]");
     if (sel) sel.addEventListener("change", function () { location.hash = href("targets", clean(Object.assign(qs({}), { s: sel.value === DEF ? undefined : sel.value, o: undefined }))); });
   }
+  // ---------- trade grades by model (tools/nba_deals.mjs, addModels) ----------
+  // The grade is the Now model; each other model is stored as the change it makes to the grade's total and gross.
+  var DMODELS = [["now", "Now"], ["track", "Track record"], ["marginal", "Marginal"], ["market", "Market"], ["noh", "Noh"]];
+  var LADDER = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F"];
+  function dealModels(t) {
+    if (!t.models) return null;
+    return DMODELS.filter(function (m) { return m[0] === "now" || t.models[m[0]]; }).map(function (m) {
+      var x = t.models[m[0]], tot = x ? t.total + x.d : t.total;
+      return { k: m[0], name: m[1], total: tot, letter: x ? H.gradeLetter(tot * 1e6, (t.gross + x.dg) * 1e6) : t.letter };
+    });
+  }
+  function modelLine(t) {
+    var ms = dealModels(t);
+    if (!ms || ms.length < 2) return "";
+    var rk = function (l) { var i = LADDER.indexOf(l); return i < 0 ? 6 : i; }, r0 = rk(t.letter);
+    var hi = ms.filter(function (m) { return rk(m.letter) <= r0 - 2; }), lo = ms.filter(function (m) { return rk(m.letter) >= r0 + 2; });
+    var names = function (a) { return a.map(function (m) { return m.name; }).join(" and "); };
+    var note = (hi.length ? names(hi) + (hi.length > 1 ? " like" : " likes") + " it more" : "") + (hi.length && lo.length ? "; " : "") + (lo.length ? names(lo) + (lo.length > 1 ? " like" : " likes") + " it less" : "");
+    return '<div class="dl-models" title="The grade under each surplus model (Trades, Surplus models). Models the hub didn\'t have on the trade date are left out">' + ms.map(function (m) {
+      return '<span class="' + (m.k === "now" ? "on" : rk(m.letter) < r0 ? "up" : rk(m.letter) > r0 ? "dn" : "") + '">' + esc(m.name) + " <b>" + esc(m.letter) + "</b></span>"; }).join("") +
+      (note ? '<small>' + esc(note) + "</small>" : "") + "</div>";
+  }
   function dealsPage() {
     if (!DEALS) {
       view.innerHTML = '<div class="dl"><h2 class="sec">Trade Grades</h2><p class="lede">Loading the trades…</p></div>';
@@ -315,7 +337,7 @@
     html += '<div class="tgx-score n' + T.length + '">' + T.map(function (c) {
       var t = G[c], wins = (t.dw > 0 ? "+" : t.dw < 0 ? "−" : "±") + Math.abs(t.dw).toFixed(1) + " wins", odds = t.odds ? oddsTxt({ titleBefore: t.odds.title[0], titleAfter: t.odds.title[1], poBefore: t.odds.po[0], poAfter: t.odds.po[1] }).replace(/^, /, "; ") : "";
       return '<div class="tgx-card" style="--tc:' + esc(team(c).color) + '"><span class="grade ' + gl(t.letter) + '">' + esc(t.letter) + '</span><div class="tgx-cn"><a class="dl-tn" href="' + href("team/" + c, {}) + '">' + logo(c, 30) + "<b>" + esc(team(c).name) + '</b></a><span class="dl-w' + (t.dw > 0 ? " up" : t.dw < 0 ? " dn" : "") + '">' + wins + (that ? " that season" : " this season") + odds + "</span>" +
-        (t.keys && t.keys.length ? '<div class="dl-keys">' + t.keys.map(function (k) { return "<span>" + esc(k) + "</span>"; }).join("") + "</div>" : "") + "</div></div>";
+        (t.keys && t.keys.length ? '<div class="dl-keys">' + t.keys.map(function (k) { return "<span>" + esc(k) + "</span>"; }).join("") + "</div>" : "") + modelLine(t) + "</div></div>";
     }).join("") + "</div>";
     // the deal: every piece once, under the team that gets it, with what it's worth to them (and to the team that sent it)
     var mv = {}; T.forEach(function (c) { var mine = d.moves.filter(function (m) { return m.to === c || m.from === c; }); mine.forEach(function (m, k) { var x = G[c].pieces[k]; if (!x) return; var key = m.kind + ":" + m.id; mv[key] = mv[key] || { m: m }; mv[key][m.to === c ? "rx" : "tx"] = x; }); });
