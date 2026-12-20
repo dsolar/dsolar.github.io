@@ -1400,5 +1400,11 @@ table.tmodels td:nth-child(n+5){text-align:right;white-space:nowrap}
 table.tmodels th:nth-child(n+5){text-align:right}
 @media (max-width:760px){
   table.tmodels th:nth-child(3),table.tmodels td:nth-child(3),table.tmodels th:nth-child(4),table.tmodels td:nth-child(4),
-  table.tmodels th:nth-child(11),table.tmodels td:nth-child(11){display:none}
+  table.tmodels th:nth-child(11),table.tmodels td:nth-child(11),table.tmodels .mlane{display:none}
+  table.tmodels th:nth-child(2),table.tmodels td:nth-child(2){display:none}
+  table.tmodels{font-size:12px}
+  table.tmodels td:first-child{max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  table.tmodels td:first-child .pl{display:inline}
+  table.tmodels td:first-child .injd{display:none}
+  table.tmodels th,table.tmodels td{padding-left:5px;padding-right:5px}
 }

@@ -2140,12 +2140,11 @@
       '<label>Search<input type="search" data-q="s" value="' + esc(q.s || "") + '" placeholder="Player"></label>') + "</div>";
     var th = function (k, label, tip) { var on = base === k, nx = on && !asc ? k + "-asc" : k; return '<th class="srt' + (on ? " on" : "") + '"' + (on ? ' aria-sort="' + (asc ? "ascending" : "descending") + '"' : "") + (tip ? ' title="' + esc(tip) + '"' : "") + '><a href="' + href("models", Object.assign({}, q, { sort: nx })) + '">' + label + "</a></th>"; };
     html += '<div class="panel"><h3>' + (tm ? esc(team(tm).name) : "Every player") + " <small>" + all + " players under contract for 2027-28" + (all > rows.length ? ", top " + rows.length + " shown" : "") + (MD.updated ? " · updated " + esc(String(MD.updated).slice(0, 10)) : "") + '</small></h3><div class="scroll"><table class="t tmodels"><thead><tr><th>Player</th><th>Team</th>' + th("age", "Age") + th("sal", "2027-28", "Salary in 2027-28") +
-      MODELS.map(function (m) { return th(m[0], esc(m[1]), m[2]); }).join("") + th("avg", "Average", "The five models' average: what the Protected List grades on") + th("spread", "Range", "Lowest to highest model, sorted by the gap") + "</tr></thead><tbody>";
+      th("avg", "Average", "The five models' average: what the Protected List grades on") + MODELS.map(function (m) { return th(m[0], esc(m[0] === "track" ? "Track" : m[1]), m[2]); }).join("") + th("spread", "Range", "Lowest to highest model, sorted by the gap") + "</tr></thead><tbody>";
     rows.forEach(function (x, k) {
       var hp = H.W.P[x.p.id], who = hp ? pname(hp, 22) : esc(x.p.n);
-      html += "<tr><td>" + (k + 1) + ". " + who + (lane ? "" : ' <span class="note">' + esc(LANES[x.ln]) + "</span>") + "</td><td>" + logo(code(x.t.code), 18) + "</td><td>" + (x.p.age || "") + "</td><td>" + (x.p.s ? "$" + x.p.s + "M" : x.p.rfa ? "RFA" : "—") + "</td>" +
-        x.vals.map(function (v) { return '<td class="' + (v == null ? "" : v >= 0 ? "pos" : "neg") + (v != null && have2(x, v) ? " mx" : "") + '">' + S(v) + "</td>"; }).join("") +
-        '<td class="' + (x.avg >= 0 ? "pos" : "neg") + '"><b>' + S(x.avg) + "</b></td><td>" + M(x.lo) + " to " + M(x.hi) + "</td></tr>";
+      html += "<tr><td>" + (k + 1) + ". " + who + (lane ? "" : ' <span class="note mlane">' + esc(LANES[x.ln]) + "</span>") + "</td><td>" + logo(code(x.t.code), 18) + "</td><td>" + (x.p.age || "") + "</td><td>" + (x.p.s ? "$" + x.p.s + "M" : x.p.rfa ? "RFA" : "—") + "</td>" +
+        '<td class="' + (x.avg >= 0 ? "pos" : "neg") + '"><b>' + S(x.avg) + "</b></td>" + x.vals.map(function (v) { return '<td class="' + (v == null ? "" : v >= 0 ? "pos" : "neg") + (v != null && have2(x, v) ? " mx" : "") + '">' + S(v) + "</td>"; }).join("") + "<td>" + M(x.lo) + " to " + M(x.hi) + "</td></tr>";
     });
     if (!rows.length) html += '<tr><td colspan="11" class="note" style="text-align:left;padding:14px 12px">No players match.</td></tr>';
     html += "</tbody></table></div></div>";
