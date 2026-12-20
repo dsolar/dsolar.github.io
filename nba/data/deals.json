@@ -61,22 +61,22 @@
     "teams": {
      "DEN": {
       "letter": "A-",
-      "total": 33.1,
-      "gross": 94.9,
-      "value": 10.4,
-      "wins": 3.1,
+      "total": 34.4,
+      "gross": 96.8,
+      "value": 10.1,
+      "wins": 6.6,
       "dw": 1.4,
       "odds": {
        "title": [
-        0.05,
-        0.058
+        0.039,
+        0.063
        ],
        "po": [
-        0.968,
-        0.971
+        0.944,
+        0.963
        ]
       },
-      "tax": 11.3,
+      "tax": 9.3,
       "line": 8.4,
       "tier": "contend",
       "before": "over the second apron",
@@ -90,9 +90,9 @@
         "name": "Aaron Gordon",
         "sal": 33658037,
         "thru": "through 2028-29 (player option)",
-        "court0": 19138007,
+        "court0": 19095101,
         "sal0": 22329234,
-        "surplus": -18.4
+        "surplus": -18.7
        },
        {
         "dir": "out",
@@ -101,7 +101,7 @@
         "name": "Zeke Nnaji",
         "sal": 7466667,
         "thru": "through 2027-28 (player option)",
-        "court0": 2461788,
+        "court0": 2460066,
         "sal0": 4953496,
         "surplus": -4.5
        },
@@ -111,7 +111,7 @@
         "name": "2031 1st (Cavaliers)",
         "sal": null,
         "thru": null,
-        "surplus": 20.8,
+        "surplus": 21.3,
         "proj": {
          "mid": 14,
          "lo": 3,
@@ -140,9 +140,9 @@
         "name": "Rui Hachimura",
         "sal": 14000000,
         "thru": "through 2027-28 (team option)",
-        "court0": 5544654,
+        "court0": 5572178,
         "sal0": 9287805,
-        "surplus": -7.6
+        "surplus": -7.5
        },
        {
         "dir": "in",
@@ -151,9 +151,9 @@
         "name": "Derrick Jones Jr.",
         "sal": 10476190,
         "thru": "expiring",
-        "court0": 17102574,
+        "court0": 17057062,
         "sal0": 6950058,
-        "surplus": 11.2
+        "surplus": 11.1
        },
        {
         "dir": "in",
@@ -162,9 +162,9 @@
         "name": "Kris Dunn",
         "sal": 5684800,
         "thru": "expiring",
-        "court0": 13050836,
+        "court0": 12972831,
         "sal0": 3771380,
-        "surplus": 7.2
+        "surplus": 7.1
        }
       ],
       "years": [
@@ -187,11 +187,11 @@
        {
         "season": "2027-28",
         "clears": 43817347,
-        "payBefore": 242455256,
-        "payAfter": 198637909,
-        "taxBefore": 94058966,
+        "payBefore": 234122876,
+        "payAfter": 190305529,
+        "taxBefore": 57623723,
         "taxAfter": 0,
-        "lineBefore": "a2",
+        "lineBefore": "a1",
         "lineAfter": "cap",
         "lines": {
          "cap": 176508000,
@@ -203,12 +203,12 @@
        {
         "season": "2028-29",
         "clears": 39043323,
-        "payBefore": 251692803,
-        "payAfter": 212649480,
+        "payBefore": 257112438,
+        "payAfter": 218069115,
         "signedAfter": 83195351,
         "taxBefore": 0,
         "taxAfter": 0,
-        "lineBefore": "a1",
+        "lineBefore": "a2",
         "lineAfter": "cap",
         "lines": {
          "cap": 188864000,
@@ -259,7 +259,7 @@
         {
          "id": "julian-strawther",
          "n": "Julian Strawther",
-         "min": 17
+         "min": 16
         },
         {
          "id": "marvin-bagley-iii",
@@ -269,7 +269,7 @@
         {
          "id": "spencer-jones",
          "n": "Spencer Jones",
-         "min": 14
+         "min": 15
         },
         {
          "id": "zeke-nnaji",
@@ -301,22 +301,22 @@
         {
          "id": "derrick-jones-jr",
          "n": "Derrick Jones Jr.",
-         "min": 28
+         "min": 27
         },
         {
          "id": "kris-dunn",
          "n": "Kris Dunn",
-         "min": 25
-        },
-        {
-         "id": "julian-strawther",
-         "n": "Julian Strawther",
-         "min": 17
+         "min": 24
         },
         {
          "id": "rui-hachimura",
          "n": "Rui Hachimura",
          "min": 17
+        },
+        {
+         "id": "julian-strawther",
+         "n": "Julian Strawther",
+         "min": 16
         },
         {
          "id": "marvin-bagley-iii",
@@ -327,28 +327,28 @@
       },
       "models": {
        "track": {
-        "d": -13.2,
-        "dg": -12.3
+        "d": -12.3,
+        "dg": -13.8
        },
        "marginal": {
-        "d": 24.2,
-        "dg": 17.7
+        "d": 26,
+        "dg": 16
        },
        "market": {
-        "d": 21,
-        "dg": 10.9
+        "d": 20.8,
+        "dg": 11
        },
        "noh": {
-        "d": -17.7,
-        "dg": -22.4
+        "d": -17.6,
+        "dg": -23
        }
       }
      },
      "LAC": {
       "letter": "B-",
-      "total": -9.8,
-      "gross": 98.2,
-      "value": 2.6,
+      "total": -9.3,
+      "gross": 98.8,
+      "value": 3.1,
       "wins": 0,
       "dw": -1,
       "odds": {
@@ -375,9 +375,9 @@
         "name": "Aaron Gordon",
         "sal": 33658037,
         "thru": "through 2028-29 (player option)",
-        "court0": 19138007,
+        "court0": 19095101,
         "sal0": 22329234,
-        "surplus": -37
+        "surplus": -37.1
        },
        {
         "dir": "in",
@@ -386,7 +386,7 @@
         "name": "Zeke Nnaji",
         "sal": 7466667,
         "thru": "through 2027-28 (player option)",
-        "court0": 2461788,
+        "court0": 2460066,
         "sal0": 4953496,
         "surplus": -3.6
        },
@@ -396,7 +396,7 @@
         "name": "2031 1st (Cavaliers)",
         "sal": null,
         "thru": null,
-        "surplus": 28.5,
+        "surplus": 29.1,
         "proj": {
          "mid": 14,
          "lo": 3,
@@ -425,7 +425,7 @@
         "name": "Rui Hachimura",
         "sal": 14000000,
         "thru": "through 2027-28 (team option)",
-        "court0": 5544654,
+        "court0": 5572178,
         "sal0": 9287805,
         "surplus": -12.4
        },
@@ -436,7 +436,7 @@
         "name": "Derrick Jones Jr.",
         "sal": 10476190,
         "thru": "expiring",
-        "court0": 17102574,
+        "court0": 17057062,
         "sal0": 6950058,
         "surplus": 0.5
        },
@@ -447,7 +447,7 @@
         "name": "Kris Dunn",
         "sal": 5684800,
         "thru": "expiring",
-        "court0": 13050836,
+        "court0": 12972831,
         "sal0": 3771380,
         "surplus": 0.5
        }
@@ -472,8 +472,8 @@
        {
         "season": "2027-28",
         "clears": -43817347,
-        "payBefore": 159918422,
-        "payAfter": 203735769,
+        "payBefore": 159834098,
+        "payAfter": 203651445,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -488,8 +488,8 @@
        {
         "season": "2028-29",
         "clears": -39043323,
-        "payBefore": 122327199,
-        "payAfter": 161370522,
+        "payBefore": 122238659,
+        "payAfter": 161281982,
         "signedAfter": 65712355,
         "taxBefore": 0,
         "taxAfter": 0,
@@ -524,12 +524,12 @@
         {
          "id": "derrick-jones-jr",
          "n": "Derrick Jones Jr.",
-         "min": 28
+         "min": 27
         },
         {
          "id": "kris-dunn",
          "n": "Kris Dunn",
-         "min": 25
+         "min": 24
         },
         {
          "id": "brook-lopez",
@@ -617,20 +617,20 @@
       },
       "models": {
        "track": {
-        "d": 10.1,
-        "dg": -7.8
+        "d": 8.9,
+        "dg": -9
        },
        "marginal": {
-        "d": -15.4,
-        "dg": 16.5
+        "d": -15.3,
+        "dg": 12.9
        },
        "market": {
-        "d": -13.3,
-        "dg": 22.4
+        "d": -13.2,
+        "dg": 22.5
        },
        "noh": {
-        "d": 8.6,
-        "dg": -11.3
+        "d": 8.7,
+        "dg": -11.4
        }
       }
      }
@@ -710,9 +710,9 @@
     "teams": {
      "NOP": {
       "letter": "B+",
-      "total": 9.1,
-      "gross": 83.8,
-      "value": 9.1,
+      "total": 10.5,
+      "gross": 84.5,
+      "value": 9.9,
       "wins": 0,
       "dw": 0.8,
       "odds": {
@@ -722,10 +722,10 @@
        ],
        "po": [
         0.001,
-        0.003
+        0.002
        ]
       },
-      "tax": 0,
+      "tax": 0.6,
       "line": 0,
       "tier": "rebuild",
       "before": "under the tax",
@@ -741,7 +741,7 @@
         "thru": "through 2028-29",
         "court0": 17921388,
         "sal0": 17912195,
-        "surplus": 3.9
+        "surplus": 2.9
        },
        {
         "dir": "out",
@@ -774,7 +774,7 @@
         "thru": "through 2027-28",
         "court0": 2337949,
         "sal0": 10282927,
-        "surplus": -16.8
+        "surplus": -17.4
        },
        {
         "dir": "in",
@@ -782,12 +782,12 @@
         "name": "2027 1st (Knicks), top-16 protected",
         "sal": null,
         "thru": null,
-        "surplus": 9.7,
+        "surplus": 9.8,
         "proj": {
          "mid": 22,
          "lo": 18,
          "hi": 26,
-         "conveys": 0.92
+         "conveys": 0.933
         }
        },
        {
@@ -796,7 +796,7 @@
         "name": "2029 1st (Rockets)",
         "sal": null,
         "thru": null,
-        "surplus": 12.5
+        "surplus": 12.8
        },
        {
         "dir": "in",
@@ -847,11 +847,11 @@
        {
         "season": "2027-28",
         "clears": 8880000,
-        "payBefore": 201999173,
-        "payAfter": 193119173,
-        "taxBefore": 0,
+        "payBefore": 216284173,
+        "payAfter": 207404173,
+        "taxBefore": 2739260,
         "taxAfter": 0,
-        "lineBefore": "cap",
+        "lineBefore": "tax",
         "lineAfter": "cap",
         "lines": {
          "cap": 176508000,
@@ -863,8 +863,8 @@
        {
         "season": "2028-29",
         "clears": 26674000,
-        "payBefore": 207122265,
-        "payAfter": 180448265,
+        "payBefore": 205779265,
+        "payAfter": 179105265,
         "signedAfter": 63966271,
         "taxBefore": 0,
         "taxAfter": 0,
@@ -879,14 +879,14 @@
        },
        {
         "season": "2029-30",
-        "clears": -8883000,
-        "payBefore": 221811832,
-        "payAfter": 230694832,
-        "signedAfter": 52948998,
+        "clears": -9250000,
+        "payBefore": 236986832,
+        "payAfter": 246236832,
+        "signedAfter": 53315998,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
-        "lineAfter": "cap",
+        "lineAfter": "tax",
         "lines": {
          "cap": 202084000,
          "tax": 245533000,
@@ -896,14 +896,14 @@
        },
        {
         "season": "2030-31",
-        "clears": -12727000,
-        "payBefore": 224444095,
-        "payAfter": 237171095,
-        "signedAfter": 12727000,
+        "clears": -13113000,
+        "payBefore": 252164095,
+        "payAfter": 265277095,
+        "signedAfter": 13113000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "cap",
-        "lineAfter": "cap",
+        "lineAfter": "tax",
         "lines": {
          "cap": 216230000,
          "tax": 262720000,
@@ -1019,28 +1019,28 @@
       },
       "models": {
        "track": {
-        "d": 4.5,
-        "dg": -3.5
+        "d": 4.2,
+        "dg": -1.9
        },
        "marginal": {
-        "d": 4.1,
-        "dg": -4.2
+        "d": 4.2,
+        "dg": -3.9
        },
        "market": {
         "d": 4.8,
-        "dg": -0.3
+        "dg": 1.6
        },
        "noh": {
-        "d": 5.9,
-        "dg": -1.9
+        "d": 6.7,
+        "dg": 0.9
        }
       }
      },
      "BRK": {
       "letter": "B-",
-      "total": -9.3,
-      "gross": 79.1,
-      "value": -9.3,
+      "total": -9.7,
+      "gross": 79.5,
+      "value": -9.7,
       "wins": 0,
       "dw": -0.5,
       "odds": {
@@ -1049,8 +1049,8 @@
         0
        ],
        "po": [
-        0.018,
-        0.015
+        0.016,
+        0.014
        ]
       },
       "tax": 0,
@@ -1110,12 +1110,12 @@
         "name": "2027 1st (Knicks), top-16 protected",
         "sal": null,
         "thru": null,
-        "surplus": 9.7,
+        "surplus": 9.8,
         "proj": {
          "mid": 22,
          "lo": 18,
          "hi": 26,
-         "conveys": 0.92
+         "conveys": 0.933
         }
        },
        {
@@ -1124,7 +1124,7 @@
         "name": "2029 1st (Rockets)",
         "sal": null,
         "thru": null,
-        "surplus": 12.5
+        "surplus": 12.8
        },
        {
         "dir": "out",
@@ -1207,10 +1207,10 @@
        },
        {
         "season": "2029-30",
-        "clears": 8883000,
-        "payBefore": 177004625,
-        "payAfter": 168121625,
-        "signedAfter": 9270206,
+        "clears": 9250000,
+        "payBefore": 173022625,
+        "payAfter": 163772625,
+        "signedAfter": 8903206,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -1224,10 +1224,10 @@
        },
        {
         "season": "2030-31",
-        "clears": 12727000,
-        "payBefore": 209156651,
-        "payAfter": 196429651,
-        "signedAfter": -12727000,
+        "clears": 13113000,
+        "payBefore": 205748651,
+        "payAfter": 192635651,
+        "signedAfter": -13113000,
         "taxBefore": 0,
         "taxAfter": 0,
         "lineBefore": "room",
@@ -1347,19 +1347,19 @@
       },
       "models": {
        "track": {
-        "d": -4.5,
-        "dg": -4.7
+        "d": -4.3,
+        "dg": -4.9
        },
        "marginal": {
-        "d": -4.1,
-        "dg": -4.2
+        "d": -3.3,
+        "dg": -3
        },
        "market": {
         "d": -4.6,
         "dg": -5.5
        },
        "noh": {
-        "d": -5.8,
+        "d": -5.9,
         "dg": -5.8
        }
       }
@@ -1421,12 +1421,12 @@
       "dw": -0.3,
       "odds": {
        "title": [
-        0.001,
-        0.001
+        0,
+        0
        ],
        "po": [
-        0.225,
-        0.209
+        0.195,
+        0.186
        ]
       },
       "tax": 3.9,
@@ -1631,8 +1631,8 @@
         "dg": -10.9
        },
        "marginal": {
-        "d": 10.6,
-        "dg": 8.2
+        "d": 9.7,
+        "dg": 6.5
        },
        "market": {
         "d": 1,
@@ -1645,9 +1645,9 @@
       }
      },
      "NOP": {
-      "letter": "B",
-      "total": -4.9,
-      "gross": 83,
+      "letter": "B-",
+      "total": -5.3,
+      "gross": 83.4,
       "value": 0.1,
       "wins": 0,
       "dw": 0.3,
@@ -1657,11 +1657,11 @@
         0
        ],
        "po": [
-        0.003,
-        0.003
+        0,
+        0
        ]
       },
-      "tax": -4.9,
+      "tax": -5.3,
       "line": 0,
       "tier": "rebuild",
       "before": "under the tax",
@@ -1733,12 +1733,12 @@
        {
         "season": "2027-28",
         "clears": -5248496,
-        "payBefore": 217083508,
-        "payAfter": 222332004,
-        "taxBefore": 3938262,
-        "taxAfter": 12157507,
+        "payBefore": 219811508,
+        "payAfter": 225060004,
+        "taxBefore": 8030262,
+        "taxAfter": 16931507,
         "lineBefore": "tax",
-        "lineAfter": "tax",
+        "lineAfter": "a1",
         "lines": {
          "cap": 176508000,
          "tax": 214458000,
@@ -1856,8 +1856,8 @@
         "dg": -10.6
        },
        "marginal": {
-        "d": -10.4,
-        "dg": 8
+        "d": -9.4,
+        "dg": 6.4
        },
        "market": {
         "d": -1,
@@ -1865,7 +1865,7 @@
        },
        "noh": {
         "d": -0.7,
-        "dg": -4.2
+        "dg": -4.1
        }
       }
      }
@@ -1913,17 +1913,17 @@
       "letter": "C",
       "total": -11,
       "gross": 11,
-      "value": -5.3,
+      "value": -5.2,
       "wins": 0,
       "dw": 0,
       "odds": {
        "title": [
-        0.079,
-        0.079
+        0.09,
+        0.09
        ],
        "po": [
-        0.979,
-        0.979
+        0.976,
+        0.976
        ]
       },
       "tax": -5.7,
@@ -1950,11 +1950,11 @@
         "name": "2028 2nd (Jazz)",
         "sal": null,
         "thru": null,
-        "surplus": 2.9,
+        "surplus": 2.8,
         "proj": {
-         "mid": 38,
-         "lo": 32,
-         "hi": 46,
+         "mid": 39,
+         "lo": 33,
+         "hi": 47,
          "conveys": 1
         }
        },
@@ -2102,8 +2102,8 @@
         "dg": 0.3
        },
        "marginal": {
-        "d": 4,
-        "dg": 3.2
+        "d": 4.2,
+        "dg": 3.5
        },
        "market": {
         "d": 2.2,
@@ -2117,9 +2117,9 @@
      },
      "SAC": {
       "letter": "A-",
-      "total": 5.8,
-      "gross": 7.7,
-      "value": 5.8,
+      "total": 5.7,
+      "gross": 7.6,
+      "value": 5.7,
       "wins": 0,
       "dw": 0,
       "odds": {
@@ -2158,9 +2158,9 @@
         "thru": null,
         "surplus": 3.9,
         "proj": {
-         "mid": 38,
-         "lo": 32,
-         "hi": 46,
+         "mid": 39,
+         "lo": 33,
+         "hi": 47,
          "conveys": 1
         }
        },
@@ -2306,8 +2306,8 @@
         "dg": 0.8
        },
        "marginal": {
-        "d": -3.8,
-        "dg": 3.8
+        "d": -4.1,
+        "dg": 4
        },
        "market": {
         "d": -2.2,

@@ -148,7 +148,11 @@ function targets(H, name, kind) {
     t[p.id] = w * r0(H, p) + (1 - w) * (j[0] + j[1]);
   }
   if (name === "marginal") {
-    const val = (x) => kind === "summer" ? x.proj : x.proj != null ? (x.min / (x.min + 1200)) * x.now + (1 - x.min / (x.min + 1200)) * x.proj : x.now;
+    // (season-so-far mPM put on the projection's scale and counted like the part-season it is: see tools/protect_build.cjs)
+    const all = Object.values(S.mpm).filter((x) => x.proj != null && x.min >= 400), avg = (f) => all.reduce((a, x) => a + f(x), 0) / all.length;
+    const mn = avg((x) => x.now), mp = avg((x) => x.proj), sn = Math.sqrt(avg((x) => (x.now - mn) ** 2)), sp = Math.sqrt(avg((x) => (x.proj - mp) ** 2));
+    const onP = (v) => mp + (v - mn) * sp / sn, w = (x) => x.min / (x.min + 2500);
+    const val = (x) => kind === "summer" ? x.proj : x.proj != null ? w(x) * onP(x.now) + (1 - w(x)) * x.proj : onP(x.now);
     const xs = rated(H).map((p) => [p, S.mpm[NORM(p.n)]]).filter(([, x]) => x && val(x) != null).map(([p, x]) => [p, val(x), r0(H, p), Math.max(100, x.min)]);
     const W = xs.reduce((a, q) => a + q[3], 0), mean = (i) => xs.reduce((a, q) => a + q[i] * q[3], 0) / W, mx = mean(1), my = mean(2);
     const sd = (i, mu) => Math.sqrt(xs.reduce((a, q) => a + q[3] * (q[i] - mu) ** 2, 0) / W), k = sd(2, my) / sd(1, mx);

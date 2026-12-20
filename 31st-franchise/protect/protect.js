@@ -55,7 +55,7 @@
     ex.forEach((p, i) => out.set(p.id, hit * wt[i] / sum));
     return out;
   }
-  // what a player is worth to you: the five models' average, or one model's (val)
+  // what a player is worth to you: the five models' median, or one model's (val)
   const costOf = (t, goal, o, val) => t.players.reduce((s, p) => s + o.get(p.id) * (val ? val(p) : p.v[goal]), 0);
   // The best list: every way of locking up to eight, cheapest expected loss wins (ties go to locking more)
   function bestList(t, goal, exp, val) {
@@ -300,7 +300,7 @@
       : `<div class="pl-shield off"><span class="pl-ic">${SHIELD}</span><span><b>No shield</b><small>The ${esc(t.short)} don't own three qualifying seconds.</small></span></div>`;
   }
 
-  // Each model's grade of your call, and where a model's own best call differs from the average's
+  // Each model's grade of your call, and where a model's own best call differs from the median's
   function modelBox(t, r, P, bestP, nm) {
     const ms = models(t, r);
     const notes = [];
@@ -400,7 +400,7 @@
         <p><span>To an expansion team</span><b class="${p.w < 0 ? "neg" : ""}">${m(p.w)}</b><small>to keep, or to flip</small></p>
         ${r ? `<p><span>Chance he's taken</span><b>${mine ? "Locked" : pct(o)}</b><small>${r.pick === p.id ? "taken on draft night" : "with your list"}</small></p>` : ""}
       </div></div>
-      <p class="pl-sub">To a team: the average of five models of contract surplus (production minus salary in full) through its lane, plus production it couldn't buy back, and never below what a trade would bring.</p>`;
+      <p class="pl-sub">To a team: the middle of five models of contract surplus (production minus salary in full) through its lane, plus production it couldn't buy back, and never below what a trade would bring.</p>`;
     dlg.showModal();
   }
   document.addEventListener("click", e => { const d = document.getElementById("pcard"); if (e.target.closest("[data-close]") || e.target === d) d.close(); });

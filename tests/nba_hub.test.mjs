@@ -927,7 +927,7 @@ test('this season is priced by title and playoff odds: a win is worth more to a 
   if (reb) assert.equal(per(reb), 0);
   // a trade's before and after run on the same dice: a deal with nothing in it changes nothing
   const sum = H.tradeSummary({ teams: [top, reb || byTitle[1]], moves: [] });
-  assert.equal(sum[top].titleAfter, sum[top].titleBefore);
+  assert.ok(Math.abs(sum[top].titleAfter - sum[top].titleBefore) < 1e-9);   // (to rounding: the sums add in a different order)
 });
 
 test('grades: B is within $5M of even, so a team that comes out behind reads lower than one that comes out ahead', () => {

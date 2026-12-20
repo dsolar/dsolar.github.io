@@ -114,15 +114,17 @@ function playoffK(p, j, w, phi) {
 // trade: what another team would pay in a trade, not what he's worth to it on the court. Trades price production
 // the way the shield's picks do, halfway between what it's worth on the court and what the market pays for it, and
 // don't count the right to re-sign him (a team trading for a one-year deal can't count on keeping him)
-// Five models of what a player is worth, averaged (no one model gets every player right, Dec. 2026):
+// Five models of what a player is worth; the value is the middle one, the median (no one model gets every player right,
+// and one far off, as Marginal on Cam Spencer or Noh on a supermax star, doesn't move it; Dec. 2026):
 //   now      this season's rating (the hub's: DARKO nudged toward LEBRON and box plus-minus), production at its value in wins
 //   track    the same, with the rating blended toward last season's (June DARKO) by minutes: 800 this season count as much
 //            as last season's, so a 25-game breakout or slump counts for about half
-//   marginal The Marginal Player's rating (Marginal Plus-Minus: its preseason projection blended with this season)
+//   marginal The Marginal Player's rating (Marginal Plus-Minus: its preseason projection blended with this season),
+//            stretched onto the hub's scale
 //   market   production priced at what teams pay for it (the hub's market view), not its value in wins
 //   noh      Stephen Noh's salary model (his live tool's DARKO, his minutes formula, $4.32M a win above -3, his aging
 //            curve), its contract surplus; no re-signing rights
-// Each carries the same replacement cost, trade floor and continuity bonus; the value is their average, and each is kept
+// Each carries the same replacement cost, trade floor and continuity bonus; the value is their median, and each is kept
 // so the game can say when one model would have made a different call.
 let LENS = "now";
 function ownValue(p, c, tier, trade) {
@@ -188,7 +190,15 @@ const JUNE = {}; for (const [k, v] of Object.entries((R("nba/data/darko.json").j
 // The Marginal Player's ratings (themarginalplayer.com, Marginal Plus-Minus per 100; src/31st-franchise/marginal_mpm.json):
 // its preseason projection blended with this season's by minutes, 1,200 this season counting as much as the projection
 const MPM = {}; for (const [k, v] of Object.entries(R("src/31st-franchise/marginal_mpm.json").players)) MPM[NORM(k)] = v;
-const mpmBlend = x => { const w = x.min / (x.min + 1200); return x.proj != null ? w * x.now + (1 - w) * x.proj : x.now; };
+// Its season-so-far numbers run on a squashed scale next to its projections (SGA +1.9 so far, +5.9 projected) and only
+// loosely track them (r = 0.69 for 400+ minutes): each is put on the projection's scale and counts like the part-season
+// it is (2,500 minutes as much as the projection, so a 30-game run is about a quarter of the blend).
+const MPM_NOW = (() => {
+  const xs = Object.values(MPM).filter(x => x.proj != null && x.min >= 400), mean = f => xs.reduce((a, x) => a + f(x), 0) / xs.length;
+  const mn = mean(x => x.now), mp = mean(x => x.proj), sd = (f, mu) => Math.sqrt(mean(x => (f(x) - mu) ** 2));
+  return v => mp + (v - mn) * sd(x => x.proj, mp) / sd(x => x.now, mn);
+})();
+const mpmBlend = x => { if (x.proj == null) return MPM_NOW(x.now); const w = x.min / (x.min + 2500); return w * MPM_NOW(x.now) + (1 - w) * x.proj; };
 // mPM runs on a narrower scale than the hub's rating (Jokic +5, not +7; replacement -1.8, not -2): it ranks players
 // much the same (r = 0.91) but plugged in raw it marks every star down. So it's stretched onto the hub's scale:
 // same minutes-weighted mean and spread as the hub's ratings for the same players, so it moves players by its order.
@@ -295,12 +305,12 @@ const teams = H.codes.slice().sort((a, b) => H.teams[a].name.localeCompare(H.tea
     const rot = line0 && line0.gp >= 10 && line0.min >= 20;
     // Each model's value (see LENS above): what losing him costs his team, read through its lane, with its trade floor
     // (80% of what the team that values him most would give, since a move costs something and isn't sure: a team that
-    // doesn't need him trades him instead of counting him at a loss) and the continuity bonus. The value is their average.
+    // doesn't need him trades him instead of counting him at a loss) and the continuity bonus. The value is their median.
     const now = RES.now[p.id], gapOf = now.gap, flip = now.flip, noh = nohSurplus(p);
     const L = {};
     for (const name of LENSES) { const x = RES[name][p.id]; L[name] = TIERS.map(k => Math.round((Math.max(x.v[k], x.flip) + (rot ? CONT[k] : 0)) * 10) / 10); }
     if (noh != null) L.noh = TIERS.map(k => Math.round((Math.max(noh + gapOf[k], flip) + (rot ? CONT[k] : 0)) * 10) / 10);
-    const v = {}; TIERS.forEach((k, i) => { const xs = Object.values(L).map(a => a[i]); v[k] = Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 10) / 10; });
+    const v = {}; TIERS.forEach((k, i) => { const xs = Object.values(L).map(a => a[i]).sort((a, b) => a - b), h = xs.length >> 1; v[k] = Math.round((xs.length % 2 ? xs[h] : (xs[h - 1] + xs[h]) / 2) * 10) / 10; });
     // What an expansion team would give for him: the better of keeping him (it builds like a rebuilding team) and
     // flipping him, less a little for room under its hard cap of about $117M for 14 players past about $10M a season
     // A restricted free agent it takes becomes unrestricted and can't go back to his old team (the 2004 rules): his old
