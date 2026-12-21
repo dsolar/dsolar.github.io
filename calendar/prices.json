@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T00:30:30Z",
+ "updated": "2026-12-21T10:53:09Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -346,6 +346,10 @@
     [
      "2026-12-20",
      56
+    ],
+    [
+     "2026-12-21",
+     56
     ]
    ],
    "sg": null,
@@ -630,6 +634,10 @@
     [
      "2026-12-20",
      22
+    ],
+    [
+     "2026-12-21",
+     22
     ]
    ],
    "sg": null,
@@ -876,6 +884,10 @@
     [
      "2026-12-20",
      34
+    ],
+    [
+     "2026-12-21",
+     34
     ]
    ],
    "sg": null,
@@ -1028,6 +1040,10 @@
     [
      "2026-12-20",
      28
+    ],
+    [
+     "2026-12-21",
+     28
     ]
    ],
    "sg": null,
@@ -1119,6 +1135,10 @@
     ],
     [
      "2026-12-20",
+     43
+    ],
+    [
+     "2026-12-21",
      43
     ]
    ],
@@ -1226,6 +1246,10 @@
     [
      "2026-12-20",
      44
+    ],
+    [
+     "2026-12-21",
+     44
     ]
    ],
    "sg": null,
@@ -1302,6 +1326,10 @@
     [
      "2026-12-20",
      44
+    ],
+    [
+     "2026-12-21",
+     44
     ]
    ],
    "sg": null,
@@ -1312,26 +1340,6 @@
    "src": "Ticketmaster",
    "low": 44,
    "first": 44
-  },
-  "espn-401892970": {
-   "history": [],
-   "sg": 18378534,
-   "title": "Bruins vs Flyers",
-   "date": "2026-12-20",
-   "venue": "TD Garden",
-   "url": "https://www.espn.com/nhl/game/_/gameId/401892970/flyers-bruins",
-   "src": null,
-   "low": null
-  },
-  "espn-401910156": {
-   "history": [],
-   "sg": 18495303,
-   "title": "Celtics vs Pistons",
-   "date": "2026-12-20",
-   "venue": "TD Garden",
-   "url": "https://www.espn.com/nba/game/_/gameId/401910156/pistons-celtics",
-   "src": null,
-   "low": null
   },
   "tm-k7v17_bCbG7DF73": {
    "history": [],
@@ -1502,12 +1510,21 @@
    "url": "https://www.ticketmaster.com/noah-kahan-the-last-of-the-east-rutherford-new-jersey-06-18-2027/event/0000655BA74A5861",
    "src": null,
    "low": null
+  },
+  "tm-k7vGF_pEvLzwU": {
+   "history": [],
+   "sg": 18755182,
+   "title": "Noah Kahan: The Last Of The Bugs World Tour",
+   "date": "2027-06-19",
+   "venue": "MetLife Stadium",
+   "url": "https://www.ticketmaster.com/noah-kahan-the-last-of-the-east-rutherford-new-jersey-06-19-2027/event/00006569C17F8CB6",
+   "src": null,
+   "low": null
   }
  },
  "misses": {
   "tm-rZ7HnEZ1AfuNZ7": "2026-12-20",
   "tm-rZ7HnEZ1AfuYF0": "2026-12-20",
-  "tm-rZ7HnEZ1Af83Qf": "2026-12-20",
   "tm-rZ7HnEZ1Af83j0": "2026-12-20",
   "tm-rZ7HnEZ1Af83qf": "2026-12-20",
   "tm-vvG17Z_CTNmdDP": "2026-12-20",
