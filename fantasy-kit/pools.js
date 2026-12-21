@@ -1922,7 +1922,13 @@
     const field = b.field || [];
     if (field.length < 14) return "";
     const key = (b.games || []).filter((g) => g.final).map((g) => g.w).join(",");
-    if (!st.ffreach || st.ffreachKey !== key) { st.ffreach = P.reach(field, b.games, 4000); st.ffreachKey = key; }
+    // (seeded from the field and the results so far, so the odds are the same on every visit until a game ends;
+    // fresh randomness each load made them wobble a point or two between visits)
+    if (!st.ffreach || st.ffreachKey !== key) {
+      let h = 2166136261; for (const ch of field.map((f) => f.team + f.seed + ":" + (f.pd || 0)).join(",") + "|" + key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+      let s = (h >>> 0) || 1; const rnd = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
+      st.ffreach = P.reach(field, b.games, 4000, rnd); st.ffreachKey = key;
+    }
     const R = st.ffreach, used = new Set(row.used);
     const cur = new Set(Object.values(st.ffl || {}).filter(Boolean));
     const byTeam = {}; Object.values(st.ffp || {}).forEach((p) => { if (p.ppg >= 4 || p.pos === "DEF") (byTeam[p.t] = byTeam[p.t] || []).push(p); });
