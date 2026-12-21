@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T10:42:09Z",
+ "updated": "2026-12-21T19:57:52Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -559,6 +559,18 @@
    "url": "https://www.ticketmaster.com/gimme-gimme-disco-new-years-eve-boston-massachusetts-12-31-2026/event/0100655CCF75B6D1",
    "source": "ticketmaster",
    "score": 0
+  },
+  {
+   "id": "sg-19110096",
+   "date": "2027-01-01",
+   "time": "19:00",
+   "title": "Chris Tabb",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/chris-tabb-tickets/comedy/2027-01-01-7-pm/19110096",
+   "source": "seatgeek",
+   "score": 1
   },
   {
    "id": "tm-G5diZ_KV3yvXL",
@@ -8734,6 +8746,18 @@
    "score": 0
   },
   {
+   "id": "sg-19110095",
+   "date": "2027-04-15",
+   "time": "19:00",
+   "title": "Samuel Orson",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/samuel-orson-tickets/comedy/2027-04-15-7-pm/19110095",
+   "source": "seatgeek",
+   "score": 1
+  },
+  {
    "id": "tm-vv177Z_3GknArbzq",
    "date": "2027-04-15",
    "time": "19:00",
@@ -8827,9 +8851,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/an-evening-with-dr-dog-boston-massachusetts-04-16-2027/event/01006569D3EDDEAE",
    "source": "ticketmaster",
-   "aka": [
-    "sg-18773913"
-   ],
    "score": 0
   },
   {
@@ -8843,6 +8864,7 @@
    "url": "https://www.ticketmaster.com/we-three-boston-massachusetts-04-16-2027/event/01006549D11240FF",
    "source": "ticketmaster",
    "aka": [
+    "sg-18684009",
     "sg-18684009"
    ],
    "score": 0
@@ -11594,6 +11616,6 @@
   "venues": 0,
   "espn": 49,
   "ticketmaster": 528,
-  "seatgeek": 198
+  "seatgeek": 200
  }
 }
