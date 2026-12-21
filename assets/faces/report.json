@@ -334,13 +334,14 @@
    "fixed": 3
   },
   "ncaab": {
-   "registry": 192,
-   "shown": 225,
-   "found": 189,
+   "registry": 211,
+   "shown": 244,
+   "found": 204,
    "missing": [
     "Adam Atamna",
     "Adan Diggs",
     "Asa Montgomery",
+    "Bastien Grasshoff",
     "Beckham Black",
     "CJ Rosser",
     "Cameron Houindo",
@@ -370,12 +371,15 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimovic"
+    "Stefan Joksimović",
+    "Swann Penda"
    ],
    "noPhoto": [
     "A.J. Williams",
     "Brandon McCoy",
-    "Tony Bryant"
+    "Eric Dailey",
+    "Tony Bryant",
+    "Tyrone Riley"
    ],
    "shared": [],
    "fixed": 0,
@@ -384,6 +388,7 @@
     "Adam Atamna",
     "Adan Diggs",
     "Asa Montgomery",
+    "Bastien Grasshoff",
     "Beckham Black",
     "CJ Rosser",
     "Cameron Houindo",
@@ -411,13 +416,15 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
+    "Stefan Joksimović",
+    "Swann Penda",
     "Tony Bryant"
    ]
   },
   "ncaaf": {
    "registry": 241,
-   "shown": 247,
-   "found": 240,
+   "shown": 248,
+   "found": 241,
    "missing": [
     "Tae Johnson"
    ],
