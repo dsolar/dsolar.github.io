@@ -563,6 +563,8 @@ button.pl-chip{cursor:pointer}
 .pl-own .mod-h{background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
 /* playoff fantasy: photos, card buttons, sort, lineups to date */
 .pl-ffi{display:flex;align-items:stretch;min-width:0}
+/* (rows the player search filters out, and deep backups until searched: .pl-ffi's flex would otherwise show them) */
+.pl-ffi[hidden],.pl-ffst tr[hidden]{display:none}
 .pl-ffi>.pl-ffs,.pl-ffi>.pl-ffp{flex:1;min-width:0}
 .pl-ffinfo{flex:none;width:34px;border:0;border-left:1px solid var(--line);background:none;color:var(--muted);font:italic 800 15px Georgia,serif;cursor:pointer}
 .pl-ffinfo:hover{color:var(--ink);background:var(--surface-2)}
