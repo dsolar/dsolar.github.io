@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T19:57:52Z",
+ "updated": "2026-12-22T10:42:21Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -632,6 +632,10 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/bvd-boston-presents-zoe-21-boston-massachusetts-01-01-2027/event/01006571FD4639D1",
    "source": "ticketmaster",
+   "times": [
+    "21:00",
+    "22:00"
+   ],
    "aka": [
     "sg-18997850"
    ],
@@ -1609,7 +1613,7 @@
   {
    "id": "tm-vv1A8vP0tGA29h9Y",
    "date": "2027-01-17",
-   "time": "21:00",
+   "time": "22:00",
    "title": "BVD BOSTON presents BLACKaf ( 21+ )",
    "cat": "music",
    "venue": "Big Night Live",
@@ -8851,6 +8855,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/an-evening-with-dr-dog-boston-massachusetts-04-16-2027/event/01006569D3EDDEAE",
    "source": "ticketmaster",
+   "aka": [
+    "sg-18773913"
+   ],
    "score": 0
   },
   {
@@ -8864,7 +8871,6 @@
    "url": "https://www.ticketmaster.com/we-three-boston-massachusetts-04-16-2027/event/01006549D11240FF",
    "source": "ticketmaster",
    "aka": [
-    "sg-18684009",
     "sg-18684009"
    ],
    "score": 0
@@ -11537,6 +11543,33 @@
    "url": "https://seatgeek.com/jason-ladanye-tickets/comedy/2027-06-19-7-30-pm/18825161",
    "source": "seatgeek",
    "score": 0
+  },
+  {
+   "id": "tm-vv1A8vPfaGA1Oyyn",
+   "date": "2027-06-20",
+   "time": "19:00",
+   "title": "Jimmy Carr: Killing Jokes",
+   "cat": "comedy",
+   "venue": "Boch Center Wang Theatre",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/jimmy-carr-killing-jokes-boston-massachusetts-06-20-2027/event/010065509A839E6A",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18728203"
+   ],
+   "score": 1
+  },
+  {
+   "id": "tm-vv1A8vPuzGA1baPr",
+   "date": "2027-06-20",
+   "time": "19:00",
+   "title": "Lizzy McAlpine: The Over Country Tour",
+   "cat": "music",
+   "venue": "Agganis Arena",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/lizzy-mcalpine-the-over-country-tour-boston-massachusetts-06-20-2027/event/010065378A60995E",
+   "source": "ticketmaster",
+   "score": 0
   }
  ],
  "movies": [
@@ -11615,7 +11648,7 @@
   "picks": 0,
   "venues": 0,
   "espn": 49,
-  "ticketmaster": 528,
+  "ticketmaster": 530,
   "seatgeek": 200
  }
 }
