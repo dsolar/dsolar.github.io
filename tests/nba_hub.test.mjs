@@ -959,3 +959,21 @@ test("the Ringer's Top 100 moves dollar values a little: capped, faded, and neve
     assert.ok(Math.abs(d0 - H.ringShift(p)) < 1e-9 && Math.abs(d2 - H.ringShift(p) / 2) < 1e-9 && Math.abs(d4) < 1e-9, p.n);
   }
 });
+
+test("a rookie's DARKO is averaged over his last ten days in the value model; anyone with an NBA season behind him uses today's", () => {
+  const dk = JSON.parse(readFileSync(new URL('../nba/data/darko.json', import.meta.url), 'utf8'));
+  if (!dk.hist) return;
+  const vmp = JSON.parse(readFileSync(new URL('../nba/data/value_model.json', import.meta.url), 'utf8')).players;
+  const prev = (JSON.parse(readFileSync(new URL('../hardcap/stats.json', import.meta.url), 'utf8')).avg || {})['2026'] || {};
+  let rook = 0, vet = 0;
+  for (const p of H.players()) {
+    if (p.dpm == null || !p.nba) continue;
+    const r = dk.p.find((x) => x[1] === p.nba); if (!r) continue;
+    const today = +(r[2] + r[3]).toFixed(2), h = dk.hist[r[0]];
+    if (vmp[p.nba] || prev[p.id]) { assert.equal(p.dpm, today, p.n); vet++; continue; }
+    if (!h || h.length < 3 || (+r[5] || 0) >= 60) continue;
+    const last = h.slice(-10), avg = last.reduce((t, x) => t + x[1], 0) / last.length, f = Math.min(1, Math.max(0, ((+r[5] || 0) - 30) / 30));
+    assert.ok(Math.abs(p.dpm - (f * today + (1 - f) * avg)) < 0.011, p.n); rook++;
+  }
+  assert.ok(vet > 100 && rook > 5, `${vet} veterans, ${rook} rookies`);
+});

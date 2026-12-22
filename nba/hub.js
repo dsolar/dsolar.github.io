@@ -137,6 +137,24 @@
       for (const [n, v] of Object.entries(inp.darko.june || {})) for (const k of keysOf(n)) dkJune[k] = v;
     }
     const DARKO_W = 0.5;
+    // A rookie: with no NBA history behind it, his DARKO can jump a point after one game (Yaxel Lendeborg went -1.0,
+    // +0.7, -0.9 on three straight days in Dec. 2026), and his dollar value, spread over a cheap multi-year deal, swung
+    // from $18M to $83M with it. So the value model takes the average of his last ten daily ratings (darko.json's hist)
+    // instead, up to 30 games, fading to today's alone by 60 (cfg.dkSmooth false: today's for everyone). Only rookies:
+    // a veteran back from an injury has few games this season but years of history, and a second-year player's rise
+    // (Cooper Flagg's) is real, which an average would only lag.
+    const smoothDk = (today, dr, pid) => {
+      // (a rookie here: no earlier NBA season in the value model's career file and no minutes last season in the box
+      // score feed; the contract feed's years of service count college seasons for some, Lendeborg's as 4, and the
+      // career file misses a few veterans, Shaedon Sharpe and Mark Williams among them)
+      const vmp = inp.valueModel && inp.valueModel.players, prev = stats.avg && stats.avg[String(2026)];
+      if (cfg.dkSmooth === false || !inp.darko.hist || !vmp || vmp[dr[1]] || (prev && prev[pid])) return today;
+      const g = +dr[5] || 0, h = inp.darko.hist[dr[0]];
+      if (g >= 60 || !h || h.length < 3) return today;
+      const last = h.slice(-10), avg = last.reduce((t, x) => t + x[1], 0) / last.length;
+      const f = clamp((g - 30) / 30, 0, 1);
+      return +(f * today + (1 - f) * avg).toFixed(2);
+    };
     // Players traded since the contract feed last caught up: the graded deals (nba/data/deals.json) and the daily
     // roster moves. His contract row still sits with the team that sent him, which otherwise reads as dead money there
     // and a two-way deal here (Dec. 2026: Gordon and Hachimura the day after their trade).
@@ -178,7 +196,7 @@
         p.darko = +(dr[2] + dr[3]).toFixed(1);
       }
       // the value model (H.prodAt) starts from today's DARKO for everyone it rates, the season-long injured included
-      if (dr && dr !== "?") { p.dpm = +(dr[2] + dr[3]).toFixed(2); if (dr[1]) p.nba = +dr[1]; }
+      if (dr && dr !== "?") { p.dpm = +(dr[2] + dr[3]).toFixed(2); if (dr[1]) p.nba = +dr[1]; p.dpm = smoothDk(p.dpm, dr, p.id); }
       // This season so far: Basketball-Reference's BPM, faded in by minutes played. With today's DARKO in, the box
       // score only moves the other half of the rating (RAPM, CraftedNBA, last year's box score), so it counts half.
       const v = stats.vorp && (stats.vorp[p.id] || stats.vorp[NC.nameKeys(p.id)[0]]);

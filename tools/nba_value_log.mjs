@@ -31,6 +31,8 @@ const inputs = { data: read("celtics/data.json"), stats: opt("hardcap/stats.json
   ratings: opt("nba/data/ratings.json"), lineups: opt("nba/data/lineups.json"), frozen: opt("nba/data/frozen.json"), moves: opt("nba/data/moves.json"),
   trades: opt("nba/data/trades.json"), board2028: opt("draft/nba2028.json"), ringer: opt("nba/data/ringer100.json"), valueModel: JSON.parse(readFileSync(path.join(ROOT, "nba/data/value_model.json"), "utf8")) };
 // (the value model is the fit, not the day's data: always today's, so a backfilled day differs only by what happened)
+// (the backfill: a day's two weeks of DARKO history, which darko.json only started carrying on Dec. 21, 2026)
+if (arg("--hist") && inputs.darko) inputs.darko.hist = JSON.parse(readFileSync(arg("--hist"), "utf8"));
 const H = Hub.build(inputs, {});
 
 const day = {};

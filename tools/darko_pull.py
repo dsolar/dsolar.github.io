@@ -76,6 +76,9 @@ def june():
     return out
 
 
+HIST_DAYS = 14
+
+
 def main():
     if len(sys.argv) > 1:
         payload = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
@@ -95,6 +98,21 @@ def main():
     if len(players) < 300:  # a full board is ~500; fewer means the payload changed under us
         raise SystemExit(f"only {len(players)} players decoded; keeping the last file")
     players.sort(key=lambda p: -(p[2] + p[3]))
+    # each player's last two weeks of daily ratings (o + d by ratings date), carried over from the last file: the hub
+    # averages them for players with few games, whose DARKO can move a point or more after one game (Dec. 2026)
+    hist = {}
+    try:
+        prev = json.loads(OUT.read_text(encoding="utf-8"))
+        hist = prev.get("hist") or {}
+    except Exception:
+        pass
+    through = meta.get("ratingsThrough")
+    for p in players if through else []:
+        h = [x for x in hist.get(p[0], []) if x[0] != through]
+        h.append([through, round(p[2] + p[3], 2)])
+        hist[p[0]] = sorted(h, key=lambda x: str(x[0]))[-HIST_DAYS:]
+    keep = {p[0] for p in players}
+    hist = {k: v for k, v in hist.items() if k in keep}
     out = {
         "src": "darko.app (Kostya Medvedovsky & Andrew Patton)",
         "pulled": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
@@ -103,6 +121,7 @@ def main():
         "cols": ["name", "nba_id", "o", "d", "x_min", "games"],
         "p": players,
         "june": june(),
+        "hist": hist,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8")
