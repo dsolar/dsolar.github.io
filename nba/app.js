@@ -1203,6 +1203,8 @@
     var vo = !p.rook && H.valRanks()[p.id];
     ov += P.sec("Ratings") + P.facts([[rt(H.rating(p, 0)), "Impact now"], [rt(H.rating(p, 2)), "In " + sname(2)], (H.warOn() && H.vmIn(p) ? [f0(H.warAt(p, 1).games), "Games next season (projected)"] : [pct(p.h || 0.85), "Games played (health)"]), (H.warOn() && H.vmIn(p) ? [f1(H.warAt(p, 0).war), "Wins added (season pace)"] : null), p.darko != null ? [rt(p.darko), "DARKO today"] : null, p.bpm != null ? [rt(p.bpm), "BPM this season"] : null, oof,
       vo && (vo.gs != null || vo.cR) ? [rt(vo.val), '<a href="' + href("rank", {}) + '">Value rating</a> (No. ' + vo.vR + ")", true] : null, p.ringer ? ["No. " + p.ringer, "Ringer Top 100"] : null, p.two ? ["Two-way", "Contract"] : [signed(H.tradeValue(p)), "Trade value"]]);
+    // value over the season: filled in once the history file is in
+    if (!p.two && !p.rook) ov += '<div class="vh-sec">' + P.sec("Value this season") + '</div><div class="vh" data-vh="' + esc(p.id) + '"></div>';
     // the contract lives on its own tab
     panes.ov = ov;
     // stats
@@ -1310,6 +1312,7 @@
       meta: [posOf(p), age != null ? "Age " + age : "", p.yos != null && !p.two ? (p.yos === 0 ? "Rookie" : ord(p.yos + 1) + " season") : ""], chips: chips, head: head,
       tabs: tabs.map(function (x) { return { id: x[0], label: x[1], html: panes[x[0]] || "" }; }), tab: cardTab, foot: foot,
       fantasy: { sport: "nba", id: p.id }, follow: { sport: "nba-p", id: p.id, name: p.n, info: { t: t.short || t.name, espn: p.espn || "", href: "/nba/?card=" + encodeURIComponent(p.id) } } });
+    if (VH) fillVH(); else loadVH();
     if (!card.open) card.showModal();
   }
   // ---------- the card's Stats tab: box-score lines from hardcap/stats.json (per game), this season and last, then by month
@@ -1782,6 +1785,37 @@
   // ---------- player tracking (nba/data/tracking.json) ----------
   // The NBA's tracking cameras, pulled weekly through a browser (stats.nba.com refuses cloud servers) and published by
   // tools/nba_tracking.py: per-game numbers by NBA id, percentiles among players with 10+ minutes in 5+ games
+  // ---------- a player's value over the season (nba/data/value_history.json, logged daily by tools/nba_value_log.mjs) ----------
+  var VH = null, vhWait = null;
+  function loadVH() {
+    if (!vhWait) vhWait = fetch("data/value_history.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      .then(function (j) { VH = j && j.dates ? j : { dates: [], p: {} }; fillVH(); return VH; });
+    return vhWait;
+  }
+  // the line: trade value by day, today's number at the end, with this season's on-court value beside it
+  function vhHtml(id) {
+    var row = VH && VH.p[id]; if (!row) return "";
+    var pts = []; row.forEach(function (x, i) { if (x) pts.push({ d: VH.dates[i], v: x[0] / 10, tv: x[1] / 10 }); });
+    if (pts.length < 3) return "";
+    var a = pts[0], z = pts[pts.length - 1], W = 300, Hh = 64, pad = 6;
+    // scaled to his own range (at least $4M tall, so a quiet month reads quiet), with a zero line only if he crosses it
+    var lo = Math.min.apply(null, pts.map(function (x) { return x.tv; })), hi = Math.max.apply(null, pts.map(function (x) { return x.tv; }));
+    if (hi - lo < 4) { var mid = (hi + lo) / 2; hi = mid + 2; lo = mid - 2; }
+    var X = function (i) { return pad + (W - 2 * pad) * i / (pts.length - 1); }, Y = function (v) { return pad + (Hh - 2 * pad) * (hi - v) / (hi - lo); };
+    var line = pts.map(function (x, i) { return X(i).toFixed(1) + "," + Y(x.tv).toFixed(1); }).join(" "), ch = z.tv - a.tv, cls = ch > 0.05 ? "pos" : ch < -0.05 ? "neg" : "";
+    var dm = function (v) { return (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(1).replace(/\.0$/, "") + "M"; }, sg = function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + "$" + Math.abs(v).toFixed(1).replace(/\.0$/, "") + "M"; };
+    var day = function (d) { var t = new Date(d + "T12:00:00"); return t.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+    var hi0 = pts.reduce(function (m, x) { return x.tv > m.tv ? x : m; }, a), lo0 = pts.reduce(function (m, x) { return x.tv < m.tv ? x : m; }, a);
+    return '<div class="vh-wrap"><div class="vh-top"><b class="' + cls + '">' + sg(ch) + "</b><span> trade value since " + esc(day(a.d)) + ", now " + dm(z.tv) + "</span></div>" +
+      '<svg class="vh-svg ' + cls + '" viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="none" role="img" aria-label="Trade value by day, ' + esc(dm(a.tv)) + " to " + esc(dm(z.tv)) + '">' +
+      (lo < 0 && hi > 0 ? '<line class="vh-zero" x1="0" x2="' + W + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '"/>' : "") +
+      '<polyline points="' + line + '"/>' +
+      pts.map(function (x, i) { return '<rect x="' + (X(i) - (W - 2 * pad) / (pts.length - 1) / 2).toFixed(1) + '" y="0" width="' + ((W - 2 * pad) / (pts.length - 1)).toFixed(1) + '" height="' + Hh + '"><title>' + esc(day(x.d)) + ": trade value " + esc(dm(x.tv)) + ", on court " + esc(dm(x.v)) + " a season</title></rect>"; }).join("") + "</svg>" +
+      '<div class="vh-foot"><span>' + esc(day(a.d)) + "</span><span>High " + dm(hi0.tv) + " (" + esc(day(hi0.d)) + "), low " + dm(lo0.tv) + " (" + esc(day(lo0.d)) + ")</span><span>" + esc(day(z.d)) + "</span></div>" +
+      '<p class="vh-note">On-court value for a full season: ' + dm(a.v) + " then, " + dm(z.v) + " now. Logged daily; the line moves with his ratings, health, the Ringer's Top 100 and his team's odds.</p></div>";
+  }
+  function fillVH() { if (!VH) return; document.querySelectorAll("[data-vh]").forEach(function (el) { el.innerHTML = vhHtml(el.getAttribute("data-vh")); if (!el.innerHTML) el.previousElementSibling && el.previousElementSibling.classList.contains("vh-sec") && el.previousElementSibling.remove(); el.removeAttribute("data-vh"); }); }
+
   var TRK = null, trkWait = null;
   function loadTrack() {
     if (!trkWait) trkWait = fetch("data/tracking.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })

@@ -1422,3 +1422,17 @@ details.mdl-about>summary h3::before{content:"▸ ";font-size:.8em}
 details.mdl-about[open]>summary h3::before{content:"▾ "}
 details.mdl-about>summary small{color:var(--muted)}
 details.mdl-about[open]>summary{margin-bottom:8px}
+/* a player's trade value over the season, on his card (Dec. 2026) */
+.vh-wrap{margin:2px 0 6px}
+.vh-top{font-size:13px;color:var(--muted);margin-bottom:4px}
+.vh-top b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.vh-top b.pos{color:var(--pos,#0f7a3e)}.vh-top b.neg{color:var(--neg,#b42318)}
+.vh-svg{display:block;width:100%;height:64px;overflow:visible}
+.vh-svg polyline{fill:none;stroke:var(--muted);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.vh-svg.pos polyline{stroke:var(--pos,#0f7a3e)}.vh-svg.neg polyline{stroke:var(--neg,#b42318)}
+.vh-svg circle{fill:var(--ink)}
+.vh-svg .vh-zero{stroke:var(--line,#ddd);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.vh-svg rect{fill:transparent}
+.vh-svg rect:hover{fill:color-mix(in srgb,var(--ink) 6%,transparent)}
+.vh-foot{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.vh-note{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.4}
