@@ -10,10 +10,37 @@ change in the past 400 days.
 """
 import json
 import os
+import urllib.request
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "nba", "data", "moves.json")
+# The league's own transaction log (what NBA.com's transactions page reads). Every player in one trade carries the
+# same trade number, which the roster feed can't give: on a deadline day it's the only way to tell 18 trades apart
+# (tools/nba_deal_groups.mjs). Kept as "log": trade rows of the past 60 days,
+# [date, trade number, receiving team, sending team, player slug or "", what a non-player was], teams as NBA.com
+# ids less 1610612700. A failed fetch keeps the last log.
+LOG_URL = "https://stats.nba.com/js/data/playermovement/NBA_Player_Movement.json"
+
+
+def trade_log(prev):
+    try:
+        req = urllib.request.Request(LOG_URL, headers={"User-Agent": "Mozilla/5.0 (davidsolar.dev NBA hub)", "Referer": "https://www.nba.com/", "Accept": "application/json"})
+        rows = json.load(urllib.request.urlopen(req, timeout=40))["NBA_Player_Movement"]["rows"]
+    except Exception as e:  # noqa: BLE001 - any failure: keep what we had
+        print(f"league transaction log: not fetched ({e.__class__.__name__}); keeping the last one")
+        return prev
+    cut = (datetime.now(timezone.utc) - timedelta(days=60)).strftime("%Y-%m-%d")
+    out = []
+    for r in rows:
+        d = str(r.get("TRANSACTION_DATE") or "")[:10]
+        if r.get("Transaction_Type") != "Trade" or d < cut:
+            continue
+        desc = "" if r.get("PLAYER_ID") else str(r.get("TRANSACTION_DESCRIPTION") or "").split(" received ")[-1].split(" from ")[0]
+        out.append([d, str(r.get("GroupSort") or "").replace("Trade ", ""), int(r.get("TEAM_ID") or 0) - 1610612700,
+                    int(r.get("Additional_Sort") or 0) - 1610612700 if r.get("Additional_Sort") else 0, r.get("PLAYER_SLUG") or "" if r.get("PLAYER_ID") else "", desc])
+    print(f"league transaction log: {len(out)} trade rows in the last 60 days")
+    return {"fetched": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "rows": out}
 
 
 def main():
@@ -45,8 +72,9 @@ def main():
                 snap[pid] = "FA"
     cut = (datetime.now(timezone.utc) - timedelta(days=400)).strftime("%Y-%m-%d")
     moves = [m for m in moves if m["date"] >= cut]
+    log = trade_log(doc.get("log"))
     with open(OUT, "w", encoding="utf-8") as f:
-        json.dump({"updated": today, "snap": snap, "moves": moves}, f, separators=(",", ":"))
+        json.dump({"updated": today, "snap": snap, "moves": moves, "log": log}, f, separators=(",", ":"))
     print(f"moves.json: {len(snap)} players, {len(moves)} team changes in the last 400 days")
 
 

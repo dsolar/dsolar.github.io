@@ -1,8 +1,11 @@
 // Real NBA trades, found on their own. Runs after the twice-daily roster pull (tools/nba_moves.py) and adds each new
 // trade to nba/data/deals.json, where tools/nba_deals.mjs grades it.
 //
-// Players: nba/data/moves.json logs every player who goes straight from one team to another between two roster
-// snapshots. Moves logged the same day among the same teams are one deal (three-team deals included).
+// Players: the league's transaction log (saved into nba/data/moves.json as "log") numbers each trade, and a trade is
+// every player under one number. Roster moves the log doesn't explain yet (nba/data/moves.json logs every player who
+// goes straight from one team to another between two snapshots) fall back to same-day moves among the same teams, but
+// only for two or three teams: a bigger chain is several trades on a deadline day and waits for the log
+// (tools/nba_deal_groups.mjs, Dec. 2026).
 // Picks: the roster feed doesn't carry them, so this keeps a snapshot of who owns every pick (nba/data/pick_owners.json,
 // from the hub's own ledger) and logs each change; a pick that changes hands between a deal's teams within three days
 // of it goes with the deal. The pick ledger can trail a trade by a day or two, so a deal waits two days before it's
@@ -16,6 +19,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { groupDeals } from "./nba_deal_groups.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(path.join(ROOT, "tools", "x.mjs"));
@@ -48,40 +52,35 @@ const prev = opt(OWNERS) || { owners: null, changes: [] };
 const changes = (prev.changes || []).filter((c) => dayNum(today) - dayNum(c.date) <= 60);
 if (prev.owners) for (const [id, o] of Object.entries(owners)) { const was = prev.owners[id]; if (was && was !== o) changes.push({ id, from: was, to: o, date: today }); }
 
-// ---------- new deals from the roster moves ----------
-const book = read(DEALS), moves = (read("nba/data/moves.json").moves || []).filter((m) => m.kind === "trade" && dayNum(today) - dayNum(m.date) <= 10);
+// ---------- new deals: the league's log first, then the roster moves it doesn't explain ----------
+const book = read(DEALS), mdoc = read("nba/data/moves.json");
+const moves = (mdoc.moves || []).filter((m) => m.kind === "trade" && dayNum(today) - dayNum(m.date) <= 10);
+const log = ((mdoc.log && mdoc.log.rows) || []).filter((r) => dayNum(today) - dayNum(r[0]) <= 10);
 const known = (m) => book.deals.some((d) => Math.abs(dayNum(d.date) - dayNum(m.date)) <= 5 && (d.moves || []).some((x) => x.kind === "p" && x.id === m.id));
-const fresh = moves.filter((m) => !known(m) && H.W.P[m.id] && H.W.T[m.from] && H.W.T[m.to]);
-// same day, connected teams: one deal
-const byDay = {};
-for (const m of fresh) (byDay[m.date] = byDay[m.date] || []).push(m);
-const added = [];
-for (const [date, ms] of Object.entries(byDay)) {
-  if (dayNum(today) - dayNum(date) < 2) continue;                 // give the pick ledger two days to catch up
-  const par = {}, find = (x) => (par[x] === undefined || par[x] === x ? (par[x] = x) : (par[x] = find(par[x])));
-  for (const m of ms) par[find(m.from)] = find(m.to);
-  const groups = {};
-  for (const m of ms) (groups[find(m.from)] = groups[find(m.from)] || []).push(m);
-  for (const g of Object.values(groups)) {
-    const teams = [...new Set(g.flatMap((m) => [m.from, m.to]))].sort();
-    const pk = changes.filter((c) => teams.includes(c.from) && teams.includes(c.to) && Math.abs(dayNum(c.date) - dayNum(date)) <= 3);
-    const dm = g.map((m) => ({ kind: "p", id: m.id, from: m.from, to: m.to })).concat(pk.map((c) => ({ kind: "k", id: c.id, from: c.from, to: c.to })));
-    // something has to come back: every team in it sends something and gets something
-    if (!teams.every((t) => dm.some((m) => m.from === t) && dm.some((m) => m.to === t))) continue;
-    const nick = (c) => ((H.W.T[c] && H.W.T[c].name) || c).split(" ").pop();
-    const head = g.map((m) => H.W.P[m.id]).sort((a, b) => H.salary(b, 0) - H.salary(a, 0))[0], hm = g.find((m) => m.id === head.id);
-    const title = `${nick(hm.from)} trade ${head.n} to the ${nick(hm.to)}` + (teams.length > 2 ? ` in a ${teams.length}-team deal` : "");
-    const id = `${teams.map((t) => t.toLowerCase()).join("-")}-${date}`;
-    if (book.deals.some((d) => d.id === id)) continue;
-    const deal = { id, date, title, src: null, teams, moves: dm, auto: true,
-      note: "Found by the hub on its own: the players from the twice-daily roster feed, the picks from changes in the pick ledger. Cash and anything the ledger hadn't caught yet aren't counted." };
-    added.push(deal);
-  }
+const found = groupDeals({ moves, log, changes, hasPlayer: (id) => !!H.W.P[id], hasTeam: (c) => !!H.W.T[c], known });
+const added = [], held = [];
+for (const g of found) {
+  if (dayNum(today) - dayNum(g.date) < 2) continue;               // give the pick ledger two days to catch up
+  if (g.held) { held.push(g.held); continue; }
+  const pl = g.moves.filter((m) => m.kind === "p");
+  if (!pl.length) continue;                                       // picks only: nothing to name it by (rare; left to the hand-graded list)
+  const nick = (c) => ((H.W.T[c] && H.W.T[c].name) || c).split(" ").pop();
+  const head = pl.map((m) => H.W.P[m.id]).sort((a, b) => H.salary(b, 0) - H.salary(a, 0))[0], hm = pl.find((m) => m.id === head.id);
+  const title = `${nick(hm.from)} trade ${head.n} to the ${nick(hm.to)}` + (g.teams.length > 2 ? ` in a ${g.teams.length}-team deal` : "");
+  const id = `${g.teams.map((t) => t.toLowerCase()).join("-")}-${g.date}` + (book.deals.concat(added).some((d) => d.id === `${g.teams.map((t) => t.toLowerCase()).join("-")}-${g.date}`) ? `-${g.no || "b"}` : "");
+  if (book.deals.some((d) => d.id === id)) continue;
+  const owedNote = g.owed.filter((o) => !g.moves.some((m) => m.kind === "k" && m.to === o.to && m.from === o.from));
+  const deal = { id, date: g.date, title, src: null, teams: g.teams, moves: g.moves, auto: true,
+    note: (g.src === "log" ? "Found by the hub on its own: the players from the league's transaction log, the picks from changes in the pick ledger." : "Found by the hub on its own: the players from the twice-daily roster feed, the picks from changes in the pick ledger.") +
+      (owedNote.length ? ` The league lists ${owedNote.map((o) => `${nick(o.to)} getting picks or cash from the ${nick(o.from)}`).join(" and ")} that the pick ledger hadn't caught; cash isn't counted.` : " Cash isn't counted.") +
+      (g.dropped && g.dropped.length ? ` Left out: ${g.dropped.join(", ")} (no longer on the hub's rosters).` : "") };
+  added.push(deal);
 }
 
 if (DRY) {
   console.log(`pick snapshot: ${Object.keys(owners).length} picks, ${changes.length} changes on file${prev.owners ? "" : " (first run: nothing to compare)"}`);
   for (const d of added) console.log("would add", d.id, d.title, d.moves.map((m) => m.id).join(", "));
+  for (const h of held) console.log("held:", h);
   if (!added.length) console.log("no new deals");
   process.exit(0);
 }
@@ -90,4 +89,4 @@ if (added.length) {
   book.deals.push(...added);
   writeFileSync(path.join(ROOT, DEALS), JSON.stringify(book, null, 1) + "\n");
 }
-console.log(`pick snapshot: ${Object.keys(owners).length} picks, ${changes.length} changes on file; ${added.length} new deal${added.length === 1 ? "" : "s"}${added.length ? ": " + added.map((d) => d.title).join("; ") : ""}`);
+console.log(`pick snapshot: ${Object.keys(owners).length} picks, ${changes.length} changes on file; ${added.length} new deal${added.length === 1 ? "" : "s"}${added.length ? ": " + added.map((d) => d.title).join("; ") : ""}${held.length ? "; held: " + held.join("; ") : ""}`);
