@@ -1918,3 +1918,11 @@ tr.wp-out td{color:var(--muted)}
 .pl-doors{align-items:start}
 .pl-door-dates{margin-top:0}
 .pl-next p{max-width:none}
+
+/* bracket grades (Dec. 2026): a letter in a pill, green to red, and the line under a full bracket */
+.pl-gr{display:inline-block;text-align:center;width:max-content;flex:none;min-width:30px;padding:2px 6px;border-radius:6px;font-weight:900;font-size:13px;line-height:1.2;font-variant-numeric:tabular-nums;background:var(--surface-3);color:var(--ink)}
+.pl-gr.gA{background:#dff3e6;color:#0f6b3a}.pl-gr.gB{background:#e2ecfb;color:#1f4fa3}.pl-gr.gC{background:#fbefd6;color:#8a5a00}.pl-gr.gD,.pl-gr.gF{background:#fbe1e1;color:#a11d1d}
+[data-theme="dark"] .pl-gr.gA{background:#12382a;color:#7fd9a6}[data-theme="dark"] .pl-gr.gB{background:#16294a;color:#9dbdf2}[data-theme="dark"] .pl-gr.gC{background:#3a2c0c;color:#f0c66b}[data-theme="dark"] .pl-gr.gD,[data-theme="dark"] .pl-gr.gF{background:#3d1616;color:#f29b9b}
+.pl-bgrade{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;font-size:13.5px;line-height:1.45}
+.pl-bgrade .pl-gr{font-size:17px;min-width:38px;padding:4px 8px}
+.pl-bgrade.ps{display:block}

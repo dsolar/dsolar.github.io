@@ -70,3 +70,60 @@ test('bowls: stakes say which side of each game left helps you, and by how much'
   const none = P.bowlsOdds({ games, members: mem.map((m) => ({ id: m.id, name: m.name })), picks }, K(20), () => 0.5, 500);
   assert.deepEqual(none.stakes, [], 'no stakes without an entry of your own');
 });
+
+// ---------- bracket grades and win chances (mmOdds, nflpoOdds) ----------
+const nflField = [];
+['AFC', 'NFC'].forEach((cf) => { for (let s = 1; s <= 7; s++) nflField.push({ team: cf[0] + s, conf: cf, seed: s, gp: 17, pd: (8 - s) * 30 }); });
+const favs = (field, games) => { // the better seed in every game, built through the real bracket
+  let pk = {};
+  for (let i = 0; i < 4; i++) { const b = P.bracket(field, pk); ['AFC', 'NFC'].forEach((cf) => { const c = b.confs[cf]; [...c.wc, ...c.dv, c.cf].forEach((g) => { if (g.a && g.b && !pk[g.slot]) pk[g.slot] = c.seed[g.a] < c.seed[g.b] ? g.a : g.b; }); }); if (b.sb.a && b.sb.b && !pk.sb) pk.sb = b.sb.a; }
+  return P.bracketPicks(field, pk);
+};
+
+test('brackets: the favorites grade an A, an upset costs expected points, and grades run A to F', () => {
+  assert.equal(P.bkGrade(100, 100), 'A'); assert.equal(P.bkGrade(91, 100), 'B+'); assert.equal(P.bkGrade(77, 100), 'C'); assert.equal(P.bkGrade(50, 100), 'F');
+  const O = P.nflpoOdds({ field: nflField, games: [], members: [], picks: [] }, { runs: 4000 });
+  const fav = favs(nflField);
+  assert.equal(Object.keys(fav).length, 13);
+  assert.ok(Math.abs(O.expOf(fav) - O.best) < 0.3, 'the favorites are the best bracket');
+  assert.equal(O.gradeOf(fav), 'A');
+  assert.equal(O.upsets(fav), 0);
+  const up = Object.assign({}, fav, { Awc3: 'A5' });                 // the 5 seed over the 4
+  const up2 = P.bracketPicks(nflField, up);
+  assert.ok(O.expOf(up2) < O.expOf(fav));
+  assert.equal(O.upsets(up2), 1);
+});
+
+test('brackets: win chances add up to 1, a sure thing is sure, and the same board gives the same numbers', () => {
+  const fav = favs(nflField), dog = Object.fromEntries(Object.entries(fav).map(([k, t]) => [k, t]));
+  dog.sb = fav.sb === 'A1' ? 'N1' : 'A1';                               // only the Super Bowl pick differs
+  const b = { field: nflField, games: [], members: [{ id: 'me', name: 'Me', me: true }, { id: 'x', name: 'X' }], picks: [] };
+  Object.entries(fav).forEach(([slot, team]) => b.picks.push({ user: 'me', slot, team }));
+  Object.entries(P.bracketPicks(nflField, dog)).forEach(([slot, team]) => b.picks.push({ user: 'x', slot, team }));
+  const O = P.nflpoOdds(b, { runs: 3000 }), O2 = P.nflpoOdds(b, { runs: 3000 });
+  assert.ok(Math.abs(O.rows.reduce((t, r) => t + r.p, 0) - 1) < 1e-9);
+  assert.deepEqual(O.rows.map((r) => r.p), O2.rows.map((r) => r.p));
+  // play every game the favorites' way: the favorites' bracket can't lose
+  const games = []; const sim = {}; let round = 1;
+  const pk = fav, br = P.bracket(nflField, pk);
+  ['AFC', 'NFC'].forEach((cf) => { const c = br.confs[cf]; c.wc.forEach((g) => games.push({ round: 1, a: g.a, b: g.b, w: g.pick, final: true })); c.dv.forEach((g) => games.push({ round: 2, a: g.a, b: g.b, w: g.pick, final: true })); games.push({ round: 3, a: c.cf.a, b: c.cf.b, w: c.cf.pick, final: true }); });
+  void sim; void round;
+  const D = P.nflpoOdds(Object.assign({}, b, { games }), { runs: 2000 });
+  const me = D.rows.find((r) => r.me), x = D.rows.find((r) => !r.me);
+  assert.ok(Math.abs(me.p + x.p - 1) < 1e-9);
+  assert.ok(Math.abs(me.exp - (6 + 8 + 8 + D.pRound(4, fav.sb) * 8)) < 1e-9, 'played games count as they went');
+});
+
+test('March Madness: the favorites fill grades an A and every pick has odds', () => {
+  const R = ['East', 'West', 'South', 'Midwest'], ORDER = [1, 16, 8, 9, 5, 12, 4, 13, 6, 11, 3, 14, 7, 10, 2, 15], games = [], str = {};
+  R.forEach((r) => { for (let i = 0; i < 16; i += 2) { const a = r[0] + ORDER[i], b = r[0] + ORDER[i + 1]; str[a] = 20 - ORDER[i]; str[b] = 20 - ORDER[i + 1]; games.push({ id: a + b, round: 1, region: r, a, b, as: ORDER[i], bs: ORDER[i + 1] }); } });
+  const board = { pool: { season: 2027 }, games, members: [], picks: [] }, prob = (a, b) => P.normCdf((str[a] - str[b]) / 6);
+  const O = P.mmOdds(board, prob, { runs: 2000 });
+  assert.equal(O.ready, true);
+  const F = P.mmField(board), fav = P.mmFill(F, {}, prob);
+  assert.equal(Object.keys(fav).length, 63);
+  assert.equal(O.gradeOf(fav), 'A');
+  assert.equal(O.upsets(fav), 0);
+  assert.ok(O.pOf('b:ch', fav['b:ch']) > 0.1);
+  assert.equal(P.mmOdds({ pool: { season: 2027 }, games: [], members: [], picks: [] }, prob).ready, false);
+});

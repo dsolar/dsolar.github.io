@@ -1208,6 +1208,133 @@
   }
 
 
+  /* Bracket grades and win chances (Dec. 2026), for the March Madness and NFL brackets. The rest of the tournament is
+     played out many times (seeded, so the numbers hold still between visits), each game won as often as the team
+     ratings say, and every bracket scored against each run the way the pool scores it. From that:
+     - expected points: what a bracket should score on average, next to the favorites' bracket (every game to the
+       better team), which is about as many as a bracket can expect;
+     - a grade: the bracket's expected points as a share of the favorites', A to F (bkGrade);
+     - win chances: each bracket's share of the runs it wins outright, ties shared (the tiebreaker isn't known yet);
+     - each pick's odds of coming in, and the title pick's.
+     Games already played count as they went. */
+  var BK_GRADES = [[0.97, "A"], [0.94, "A-"], [0.91, "B+"], [0.88, "B"], [0.85, "B-"], [0.81, "C+"], [0.77, "C"], [0.72, "C-"], [0.64, "D"], [0, "F"]];
+  function bkGrade(exp, best) { var r = best > 0 ? exp / best : 0; for (var i = 0; i < BK_GRADES.length; i++) if (r >= BK_GRADES[i][0]) return BK_GRADES[i][1]; return "F"; }
+  var clampP = function (p) { return p == null || isNaN(p) ? 0.5 : Math.min(0.99, Math.max(0.01, p)); };
+  // run(R) -> { slot: winner } for one playout; score(sim, picks) -> points; best: the favorites' bracket
+  function bkOdds(o) {
+    var runs = o.runs || 5000, R = rng(o.seed || 7), freq = {}, ents = o.entries || [], wins = ents.map(function () { return 0; }), exp = ents.map(function () { return 0; }), bestExp = 0;
+    for (var s = 0; s < runs; s++) {
+      var sim = o.run(R);
+      Object.keys(sim).forEach(function (k) { var f = freq[k] || (freq[k] = {}); f[sim[k]] = (f[sim[k]] || 0) + 1; });
+      var top = -1, ids = [];
+      for (var i = 0; i < ents.length; i++) {
+        var v = o.score(sim, ents[i].picks); exp[i] += v;
+        if (v > top) { top = v; ids = [i]; } else if (v === top) ids.push(i);
+      }
+      if (ents.length > 1) shareWin(wins, ids);
+      if (o.best) bestExp += o.score(sim, o.best);
+    }
+    var pOf = function (slot, team) { return team && freq[slot] ? (freq[slot][team] || 0) / runs : 0; };
+    var bE = bestExp / runs;
+    return { runs: runs, pOf: pOf, best: bE, rows: ents.map(function (e, i) { var x = exp[i] / runs; return { id: e.id, name: e.name, me: !!e.me, exp: x, grade: bkGrade(x, bE), p: ents.length > 1 ? wins[i] / runs : null }; }) };
+  }
+  // March Madness: prob(a, b) is a's chance on a neutral floor (the college hub's ratings)
+  function mmOdds(board, prob, opt) {
+    opt = opt || {};
+    var F = mmField(board); if (!F.ready) return { ready: false, why: "field" };
+    var slots = mmSlots(F), won = {}, done = {}, games = board.games || [], memo = {};
+    games.forEach(function (g) { if (g.final && g.w && g.round >= 1) { var sl = mmSlot(F, g.w, g.round); if (sl) { won[sl] = g.w; done[sl] = true; } } });
+    var pp = function (a, b) { var k = a + "|" + b; if (!(k in memo)) memo[k] = clampP(prob(a, b)); return memo[k]; };
+    var run = function (R) {
+      var sim = {};
+      for (var i = 0; i < slots.length; i++) {
+        var x = slots[i];
+        if (done[x.slot]) { sim[x.slot] = won[x.slot]; continue; }
+        var feed = mmFeed(F, sim, x.slot), side = function (t) { return t.length > 1 ? (R() < pp(t[0], t[1]) ? t[0] : t[1]) : t[0]; };
+        var a = side(feed[0]), b = side(feed[1]);
+        if (a || b) sim[x.slot] = !b ? a : !a ? b : R() < pp(a, b) ? a : b;
+      }
+      return sim;
+    };
+    var RP = {}; slots.forEach(function (x) { RP[x.slot] = MM_PTS[x.round]; });
+    var score = function (sim, picks) { var t = 0; for (var k in picks) if (RP[k] && sim[k] === picks[k]) t += RP[k]; return t; };
+    var by = {}; (board.picks || []).forEach(function (p) { if (p.team != null && String(p.slot).indexOf("b:") === 0) (by[p.user] = by[p.user] || {})[p.slot] = p.team; });
+    var ents = (opt.members || board.members || []).map(function (m) { return { id: m.id, name: m.name, me: !!m.me, picks: opt.picks && m.me ? opt.picks : by[m.id] || {} }; });
+    var best = mmFill(F, {}, function (a, b) { return pp(a, b); });
+    var o = bkOdds({ runs: opt.runs, seed: opt.seed || 4242 + Object.keys(done).length, run: run, score: score, entries: ents, best: best });
+    o.ready = true; o.slots = slots; o.max = slots.reduce(function (t, x) { return t + MM_PTS[x.round]; }, 0); o.left = slots.filter(function (x) { return !done[x.slot]; }).length;
+    // any bracket's expected points straight from each pick's odds (no new runs), its grade, and its upsets
+    o.expOf = function (picks) { var t = 0; for (var k in picks) if (RP[k]) t += RP[k] * o.pOf(k, picks[k]); return t; };
+    o.gradeOf = function (picks) { return bkGrade(o.expOf(picks), o.best); };
+    o.upsets = function (picks) { var n = 0; for (var k in picks) { if (!RP[k] || done[k]) continue; var f = mmFeed(F, picks, k), a = f[0].length === 1 ? f[0][0] : null, b = f[1].length === 1 ? f[1][0] : null; if (a && b && (picks[k] === a ? pp(a, b) : pp(b, a)) < 0.4995) n++; } return n; };
+    return o;
+  }
+  // NFL: each game from the teams' regular-season point differential a game, 1.5 points to the better seed at home and
+  // a neutral Super Bowl (as reach() plays it). Slots score by round: a team that wins round r scores for a pick of it
+  // in any round-r slot, as nflpo() does.
+  function nflpoOdds(board, opt) {
+    opt = opt || {};
+    var field = board.field || []; if (field.length < 14) return { ready: false, why: "field" };
+    var seed = {}, conf = {}, str = {}, done = {};
+    field.forEach(function (f) { seed[f.team] = f.seed; conf[f.team] = f.conf; str[f.team] = f.gp ? (f.pd || 0) / f.gp : 0; });
+    (board.games || []).forEach(function (g) { if (g.final && g.w && g.a && g.b) done[g.round + ":" + [g.a, g.b].sort().join("-")] = g.w; });
+    var play = function (R, r, a, b, neutral) {
+      var k = done[r + ":" + [a, b].sort().join("-")]; if (k) return k;
+      var home = neutral ? 0 : seed[a] < seed[b] ? 1.5 : -1.5;
+      return R() < normCdf((str[a] - str[b] + home) / 13.5) ? a : b;
+    };
+    var run = function (R) {
+      var sim = {}, champs = {};
+      ["AFC", "NFC"].forEach(function (cf) {
+        var c = cf[0], bySeed = {}; Object.keys(seed).forEach(function (t) { if (conf[t] === cf) bySeed[seed[t]] = t; });
+        var adv = [[2, 7], [3, 6], [4, 5]].map(function (x, i) { var w = play(R, 1, bySeed[x[0]], bySeed[x[1]]); sim[c + "wc" + (i + 1)] = w; return w; });
+        adv.sort(function (x, y) { return seed[x] - seed[y]; });
+        var w1 = play(R, 2, bySeed[1], adv[2]), w2 = play(R, 2, adv[0], adv[1]);
+        sim[c + "dv1"] = w1; sim[c + "dv2"] = w2;
+        var a = seed[w1] < seed[w2] ? w1 : w2, b = a === w1 ? w2 : w1;
+        champs[cf] = sim[c + "cf"] = play(R, 3, a, b);
+      });
+      sim.sb = play(R, 4, champs.AFC, champs.NFC, true);
+      return sim;
+    };
+    // a pick scores when its team wins that round in this run (any slot of the round)
+    var roundOf = function (slot) { return slot === "sb" ? 4 : /cf$/.test(slot) ? 3 : /dv/.test(slot) ? 2 : 1; };
+    var score = function (sim, picks) {
+      var w = { 1: {}, 2: {}, 3: {}, 4: {} }; for (var k in sim) w[roundOf(k)][sim[k]] = true;
+      var t = 0; for (var s in picks) { if (s === "tb" || !picks[s]) continue; var r = roundOf(s); if (w[r][picks[s]]) t += NFL_PTS[r]; } return t;
+    };
+    var by = {}; (board.picks || []).forEach(function (p) { if (p.team != null && p.slot !== "tb") (by[p.user] = by[p.user] || {})[p.slot] = p.team; });
+    var ents = (opt.members || board.members || []).map(function (m) { return { id: m.id, name: m.name, me: !!m.me, picks: opt.picks && m.me ? opt.picks : by[m.id] || {} }; });
+    // the favorites' bracket: the likelier winner of each game, round by round
+    var best = {}, fav = function (r, a, b, neutral) { var k = done[r + ":" + [a, b].sort().join("-")]; if (k) return k; var home = neutral ? 0 : seed[a] < seed[b] ? 1.5 : -1.5; return normCdf((str[a] - str[b] + home) / 13.5) >= 0.5 ? a : b; };
+    var ch = {};
+    ["AFC", "NFC"].forEach(function (cf) {
+      var c = cf[0], bySeed = {}; Object.keys(seed).forEach(function (t) { if (conf[t] === cf) bySeed[seed[t]] = t; });
+      var adv = [[2, 7], [3, 6], [4, 5]].map(function (x, i) { return (best[c + "wc" + (i + 1)] = fav(1, bySeed[x[0]], bySeed[x[1]])); });
+      adv.sort(function (x, y) { return seed[x] - seed[y]; });
+      var w1 = best[c + "dv1"] = fav(2, bySeed[1], adv[2]), w2 = best[c + "dv2"] = fav(2, adv[0], adv[1]);
+      var a = seed[w1] < seed[w2] ? w1 : w2; ch[cf] = best[c + "cf"] = fav(3, a, a === w1 ? w2 : w1);
+    });
+    best.sb = fav(4, ch.AFC, ch.NFC, true);
+    var o = bkOdds({ runs: opt.runs, seed: opt.seed || 1717 + Object.keys(done).length, run: run, score: score, entries: ents, best: best });
+    o.ready = true; o.max = 6 * 1 + 4 * 2 + 2 * 4 + 8; o.left = 13 - Object.keys(done).length; o.roundOf = roundOf;
+    // a team's chance to win round r in any of its slots; a bracket's expected points from that, its grade and upsets
+    o.pRound = function (r, team) { var t = 0; Object.keys(best).forEach(function (k) { if (roundOf(k) === r) t += o.pOf(k, team); }); return t; };
+    o.expOf = function (picks) { var t = 0; for (var k in picks) { if (k === "tb" || !picks[k] || !(k in best)) continue; var r = roundOf(k); t += NFL_PTS[r] * o.pRound(r, picks[k]); } return t; };
+    o.gradeOf = function (picks) { return bkGrade(o.expOf(picks), o.best); };
+    o.upsets = function (picks) {
+      var b = bracket(field, picks), n = 0, gs = [b.sb];
+      ["AFC", "NFC"].forEach(function (c) { var x = b.confs[c]; gs = gs.concat(x.wc, x.dv, [x.cf]); });
+      gs.forEach(function (g) { if (!g.a || !g.b || !g.pick || done[(g.slot === "sb" ? 4 : roundOf(g.slot)) + ":" + [g.a, g.b].sort().join("-")]) return; var o2 = g.pick === g.a ? g.b : g.a, home = g.slot === "sb" ? 0 : seed[g.pick] < seed[o2] ? 1.5 : -1.5; if (normCdf((str[g.pick] - str[o2] + home) / 13.5) < 0.4995) n++; });
+      return n;
+    };
+    return o;
+  }
+  // a bracket's upsets: picks of the less likely team in a game it picked both sides of (pOf from the odds)
+  function bkUpsets(picks, feedOf, prob) {
+    var n = 0; Object.keys(picks).forEach(function (s) { var f = feedOf(s); if (!f) return; var a = f[0], b = f[1], t = picks[s]; if (!a || !b || (t !== a && t !== b)) return; var o = t === a ? b : a; if (clampP(prob(t, o)) < 0.5) n++; }); return n;
+  }
+
   /* Super Bowl prop sheet ('props'). The sheet is the pool's (board.pool.extra.props): each question has choices, points
      and maybe a line ({line} in its text). {AFC} and {NFC} in a choice are the two teams. A right answer scores its
      points; the owner marks answers (extra.answers), and winner, total and margin grade themselves from the final.
@@ -1420,7 +1547,7 @@
   });
   function upNextAt(now) { return UP_NEXT.filter(function (x) { return now >= day0(x.from) && now < day0(x.until); }); }
 
-  var api = { PTS: PTS, ROUNDS: ROUNDS, MIN_SEEDS: MIN_SEEDS, days: days, field: field, seedOf: seedOf, survivor: survivor, choices: choices, five: five, fiveCheck: fiveCheck, xPts: xPts, winProb: winProb, CAL_PAY: CAL_PAY, CAL_WINS: CAL_WINS, calPay: calPay, calPayTotal: calPayTotal, calLots: calLots, calValue: calValue, calcutta: calcutta, NFL_LAST: NFL_LAST, nflWeeks: nflWeeks, nfl: nfl, nflChoices: nflChoices, lineProb: lineProb, normCdf: normCdf,
+  var api = { bkGrade: bkGrade, BK_GRADES: BK_GRADES, bkOdds: bkOdds, mmOdds: mmOdds, nflpoOdds: nflpoOdds, bkUpsets: bkUpsets, PTS: PTS, ROUNDS: ROUNDS, MIN_SEEDS: MIN_SEEDS, days: days, field: field, seedOf: seedOf, survivor: survivor, choices: choices, five: five, fiveCheck: fiveCheck, xPts: xPts, winProb: winProb, CAL_PAY: CAL_PAY, CAL_WINS: CAL_WINS, calPay: calPay, calPayTotal: calPayTotal, calLots: calLots, calValue: calValue, calcutta: calcutta, NFL_LAST: NFL_LAST, nflWeeks: nflWeeks, nfl: nfl, nflChoices: nflChoices, lineProb: lineProb, normCdf: normCdf,
     bowls: bowls, bowlGames: bowlGames, bowlShort: bowlShort, bowlTitle: bowlTitle, bowlBadge: bowlBadge, bowlsCheck: bowlsCheck, autoRank: autoRank, NFL_PTS: NFL_PTS, bracket: bracket, bracketPicks: bracketPicks, nflpo: nflpo, CFP_PTS: CFP_PTS, cfpRound: cfpRound, cfpBracket: cfpBracket, cfpPicks: cfpPicks, cfpo: cfpo, FF_SLOTS: FF_SLOTS, ffSlots: ffSlots, nflff: nflff, reach: reach, status: status, ord: ord, squares: squares, SQ_PERIODS: SQ_PERIODS, survPlan: survPlan, bowlsOdds: bowlsOdds, survOdds: survOdds, atsOdds: atsOdds, assign: assign, recap: recap,
     MM_PTS: MM_PTS, MM_FF: MM_FF, mmField: mmField, mmSlot: mmSlot, mmFeed: mmFeed, mmSlots: mmSlots, mmPick: mmPick, mmFill: mmFill, mmBracket: mmBracket,
     props: props, propsAnswer: propsAnswer, propsAuto: propsAuto, propsGame: propsGame, propsConf: propsConf,

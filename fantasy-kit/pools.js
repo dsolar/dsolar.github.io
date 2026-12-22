@@ -1491,11 +1491,36 @@
       </tbody></table></div></div><p class="ps">Points: 1 a point, 1.2 a rebound, 1.5 an assist, 3 a steal or block, minus 1 a turnover, from ESPN's box scores.</p>`;
   }
 
+  // ---------- bracket grades and win chances (pools-core.js mmOdds / nflpoOdds) ----------
+  // memo per board state: the results so far, and (for win chances) everyone's picks
+  const bkOddsMemo = (key, make) => { if (!st.bkOC || st.bkOC.key !== key) st.bkOC = { key, o: make() }; return st.bkOC.o; };
+  const gradeCls = (g) => "pl-gr g" + (g || "F")[0];
+  const gradeTag = (g, title) => `<span class="${gradeCls(g)}" title="${esc(title || "Points grade: expected points as a share of the favorites' bracket")}">${esc(g)}</span>`;
+  // the grade line under a full bracket: grade, expected points, upsets, the champion's odds
+  function gradeLine(O, picks, full, of, champ, champName, unit, plural) {
+    if (!O || !O.ready) return "";
+    if (!full) return `<p class="pl-bgrade ps">Your bracket gets a grade once all ${of} picks are in.</p>`;
+    const g = O.gradeOf(picks), e = O.expOf(picks), up = O.upsets(picks), pc = champ ? O.champP(champ) : null;
+    return `<p class="pl-bgrade">${gradeTag(g)}<span>Expects <b>${Math.round(e * unit) / unit}</b> points; the favorites' bracket expects ${Math.round(O.best * unit) / unit}. ${up ? `${up} ${up === 1 ? "upset" : "upsets"} picked. ` : "No upsets picked. "}${champ && pc != null ? `${champName} ${pc >= 0.995 ? "won it all" : `win${plural ? "" : "s"} it all ${oddsFmt(pc)} of the time`}.` : ""}</span></p>`;
+  }
+  const gradeHow = (O, what) => (O && O.ready ? `<details class="pl-ohow"><summary>How grades${O.rows && O.rows.some((r) => r.p != null) ? " and Win chances" : ""} work</summary><p class="ps">The rest of the ${what} is played out ${(O.runs || 0).toLocaleString("en-US")} times, each game won as often as the team ratings say, and every bracket is scored against each run the way the pool scores it. A bracket's <b>grade</b> is its expected points as a share of the favorites' bracket (every game to the better team), which is about the most a bracket can expect: 97% and up is an A, 91% a B+, 85% a B-, 77% a C, under 64% an F. Upsets cost expected points but can win a pool, so a lower grade with a pick nobody else has can still carry the best <b>Win</b> chance. Win is each bracket's share of the runs it finishes first, ties shared, since the tiebreaker isn't known yet. Games already played count as they went.</p></details>` : "");
+
   // ---------- March Madness bracket ----------
   const RD_NAME = ["", "Round of 64", "Round of 32", "Sweet 16", "Elite 8", "Final Four", "Title game"];
   const bkMine = (b, uid) => { const o = {}; (b.picks || []).forEach((k) => { if (k.user === uid && k.team != null && k.slot.startsWith("b:")) o[k.slot] = k.team; }); return o; };
   const bkTb = (b, uid) => { const k = (b.picks || []).find((x) => x.user === uid && x.slot === "tb"); return k && k.team != null ? k.team : ""; };
   const bkProb = (a, c) => P.winProb(team(a), team(c));
+  // pool: everyone's brackets (Win chances), once they show at the lock and there's someone to beat
+  function bkOdds(b, pool) {
+    if (!st.teams || !Object.keys(st.teams).length) return null;
+    const fin = (b.games || []).map((g) => (g.final ? g.w : "")).join();
+    const key = "mm|" + (pool ? (b.picks || []).map((k) => k.user + k.slot + k.team).join() + "|" + (b.members || []).length : "one") + "|" + fin + "|" + (b.games || []).length;
+    return bkOddsMemo(key, () => {
+      const o = P.mmOdds(b, bkProb, pool ? { runs: 4000 } : { runs: 4000, members: [] });
+      if (o.ready) o.champP = (t) => o.pOf("b:ch", t);
+      return o;
+    });
+  }
   function bkPicks(b) {
     const F = P.mmField(b), now = Date.now(), uid = meId(b), lock = b.fiveLock && now >= Date.parse(b.fiveLock);
     if (!F.ready) return `<div class="pl-note">The field comes out on Selection Sunday, ${shortDate(CAL.selection)}. Until then you can practice on the college hub's projected bracket once it's posted.</div>`;
@@ -1505,12 +1530,13 @@
     const n = Object.keys(picks).filter((k) => picks[k]).length;
     const dirty = !viewing && (JSON.stringify(Object.entries(st.bk).filter(([, t]) => t).sort()) !== JSON.stringify(Object.entries(bkMine(b, uid)).sort()) || String(st.bktb || "") !== String(bkTb(b, uid) || ""));
     if (!st.bkReg || (st.bkReg !== "ff" && !F.names.includes(st.bkReg))) st.bkReg = F.names[0];
-    const champ = picks["b:ch"];
+    const champ = picks["b:ch"], GO = bkOdds(b, false);
+    const gline = gradeLine(GO, picks, n >= 63, 63, champ, champ ? name(champ) : "", 1);
     const note = b.projected ? `<div class="pl-note"><b>Practice bracket.</b> This is the college hub's projected field: each conference's favorite takes its automatic bid, and the at-large teams and every seed come from the hub's ratings and résumés. The real field comes out Selection Sunday, ${shortDate(CAL.selection)}, and practice picks clear then.</div>`
-      : viewing ? `<div class="pl-note pl-bkview"><span><b>${esc(nameOf(b, viewing))}'s bracket.</b></span><button type="button" class="btn sm" data-bkview="">Back to yours</button></div>` : "";
+      : viewing ? `<div class="pl-note pl-bkview"><span><b>${esc(nameOf(b, viewing))}'s bracket.</b></span><button type="button" class="btn sm" data-bkview="">Back to yours</button></div>${gline}` : "";
     const bar = viewing ? "" : `<div class="card pl-bar pl-bbar"><div class="bd">
       <div class="pl-bstat"><span><b>${n}</b> of 63 picked</span>${champ ? `<span class="pl-bkch">${logo(champ, 20)}<b>${name(champ)}</b> wins it all</span>` : ""}${(B.rows.find((r) => r.me) || {}).right || lock ? `<span><b>${(B.rows.find((r) => r.me) || {}).points || 0}</b> points</span>` : ""}</div>
-      ${edit ? `<p class="pl-bhint">Tap the winner of each game, region by region, then the Final Four. Change an early pick and anything that depended on it clears.</p>` : lock ? `<p class="pl-bhint">Brackets locked at the first tip. Tap someone in Standings to see theirs.</p>` : ""}
+      ${gline}${edit ? `<p class="pl-bhint">Tap the winner of each game, region by region, then the Final Four. Change an early pick and anything that depended on it clears.</p>` : lock ? `<p class="pl-bhint">Brackets locked at the first tip. Tap someone in Standings to see theirs.</p>` : ""}
       <label class="pl-tb">Title game total points<input type="number" inputmode="numeric" min="0" max="400" data-bktb value="${esc(st.bktb || "")}" placeholder="e.g. 140"${edit ? "" : " disabled"}></label>
       ${edit ? `<div class="pl-save"><button type="button" class="btn sm" data-bkfill title="Pick the college hub's favorite in every game you haven't picked">Fill in the favorites</button>${n ? `<button type="button" class="btn sm ghost" data-bkclear>Clear</button>` : ""}<span class="ps">${dirty ? "Not saved yet." : n ? "Saved." : "Tap a team to pick it."}</span><button type="button" class="btn go" data-bksave${dirty ? "" : " disabled"}>Save bracket</button></div>` : ""}</div></div>`;
     const tabs = `<div class="seg pl-gsel pl-bkregs" role="tablist">${F.names.map((r) => { const done = picks["b:" + r + ":4:0"]; return `<button type="button" role="tab" data-bkreg="${esc(r)}" aria-selected="${st.bkReg === r}"><b>${esc(r)}</b>${done ? `<small>${esc(team(done).ab || team(done).n)}</small>` : "<small>&nbsp;</small>"}</button>`; }).join("")}<button type="button" role="tab" data-bkreg="ff" aria-selected="${st.bkReg === "ff"}"><b>Final Four</b><small>${champ ? esc(team(champ).ab || team(champ).n) : "&nbsp;"}</small></button></div>`;
@@ -1543,10 +1569,15 @@
   }
   function bkTable(b) {
     const B = P.mmBracket(b, Date.now()), lock = b.fiveLock && Date.now() >= Date.parse(b.fiveLock);
-    return standTop(B.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Points still possible">Max</th><th>Champion</th><th class="r pl-hide-s" title="Title game total points guess">TB</th></tr></thead><tbody>
-      ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}${lock ? " pl-click" : ""}"${lock ? ` data-bkview="${esc(r.id)}" tabindex="0" title="See ${esc(r.name)}'s bracket"` : ""}><td class="r num">${r.place}</td><td class="nm">${who(r)}${r.me && r.picked < 63 && !lock ? `<small class="ps"> ${r.picked} of 63 picked</small>` : ""}</td>${ptsCell(r.points, B.rows, "points", r.place)}<td class="r num ps">${r.max}</td>
+    // after the lock: everyone's grade and, with someone to beat and games left, Win chances
+    const O = lock ? bkOdds(b, true) : null, G = {}, W = O && O.ready && !B.done && (b.members || []).length > 1 ? O : null;
+    if (O && O.ready) O.rows.forEach((x) => { G[x.id] = x; });
+    const gTd = (r) => (O && O.ready ? `<td class="r">${r.picked ? gradeTag(G[r.id] && G[r.id].grade, `Expects ${Math.round((G[r.id] || {}).exp || 0)} points`) : ""}</td>` : "");
+    const Wo = W ? { ready: true, by: Object.fromEntries(W.rows.map((x) => [x.id, x.p])) } : null;
+    return standTop(B.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Points still possible">Max</th>${O && O.ready ? `<th class="r" title="Points grade: expected points as a share of the favorites' bracket">Grade</th>` : ""}${oddsTh(Wo)}<th>Champion</th><th class="r pl-hide-s" title="Title game total points guess">TB</th></tr></thead><tbody>
+      ${B.rows.map((r) => `<tr class="${r.me ? "me" : ""}${lock ? " pl-click" : ""}"${lock ? ` data-bkview="${esc(r.id)}" tabindex="0" title="See ${esc(r.name)}'s bracket"` : ""}><td class="r num">${r.place}</td><td class="nm">${who(r)}${r.me && r.picked < 63 && !lock ? `<small class="ps"> ${r.picked} of 63 picked</small>` : ""}</td>${ptsCell(r.points, B.rows, "points", r.place)}<td class="r num ps">${r.max}</td>${gTd(r)}${oddsTd(Wo, r.id)}
         <td class="pl-bkchc">${r.champ ? `${logo(r.champ, 18)}<span>${name(r.champ)}</span>${B.out[r.champ] ? ` <small class="ps">out</small>` : ""}` : `<span class="ps">${!r.me && !lock ? "Shows at the first tip" : "None yet"}</span>`}</td><td class="r num ps pl-hide-s">${r.tb != null ? r.tb : ""}</td></tr>`).join("")}
-      </tbody></table></div></div><p class="ps">Points by round: 10, 20, 40, 80, 160 and 320. Max is what an entry could still reach. Everyone's bracket shows at the first Round of 64 tip${lock ? "; tap a row to see one" : ""}.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</p>`;
+      </tbody></table></div></div><p class="ps">Points by round: 10, 20, 40, 80, 160 and 320. Max is what an entry could still reach. Everyone's bracket shows at the first Round of 64 tip${lock ? "; tap a row to see one" : ""}.${B.total != null ? ` The title game totaled ${B.total}.` : ""}</p>${gradeHow(O, "tournament")}`;
   }
 
   // ---------- Bracketology ----------
@@ -1618,6 +1649,15 @@
   // on a phone the bracket's Save sits at the very bottom, a long scroll from the picks: with changes to save, a bar
   // holds the count and the same Save button at the foot of the screen
   const kfloat = (on, n, of) => (on ? `<div class="pl-kfloat"><span><b>${n}</b> of ${of} picked, not saved</span><button type="button" class="btn go sm" data-ksave>Save bracket</button></div>` : "");
+  function brOdds(b, pool) {
+    const fin = (b.games || []).map((g) => (g.final ? g.w : "")).join(), fld = (b.field || []).map((f) => f.team + f.seed + ":" + f.pd).join();
+    const key = "po|" + (pool ? (b.picks || []).map((k) => k.user + k.slot + k.team).join() + "|" + (b.members || []).length : "one") + "|" + fin + "|" + fld;
+    return bkOddsMemo(key, () => {
+      const o = P.nflpoOdds(b, pool ? { runs: 6000 } : { runs: 6000, members: [] });
+      if (o.ready) o.champP = (t) => o.pOf("sb", t);
+      return o;
+    });
+  }
   function brPicks(b) {
     const field = b.field || [], now = Date.now(), locked = b.lock && now >= Date.parse(b.lock);
     if (field.length < 14) return `<div class="card"><div class="bd ps">The playoff field isn't set yet.</div></div>`;
@@ -1639,7 +1679,9 @@
     const game = (g) => `<div class="pl-kg">${team(g, g.a)}${team(g, g.b)}</div>`;
     const conf = (cf) => { const c = br.confs[cf]; return `<div class="card pl-kconf"><div class="mod-h"><h2>${cf}</h2><span class="grow"></span><span class="ps">${nflLogo(c.bye, 16)} The ${nflName(c.bye)} have the bye</span></div><div class="pl-kcols">
       <div class="pl-kr"><h4>Wild Card</h4>${c.wc.map(game).join("")}</div><div class="pl-kr"><h4>Divisional</h4>${c.dv.map(game).join("")}</div><div class="pl-kr"><h4>${cf} title</h4>${game(c.cf)}</div></div></div>`; };
-    const sb = `<div class="card pl-ksb"><div class="mod-h"><h2>Super Bowl</h2></div><div class="bd">${game(br.sb)}
+    const kp = P.bracketPicks(field, st.kb), GO = brOdds(b, false), champ = kp.sb;
+    const gline = gradeLine(GO, kp, Object.keys(kp).length >= 13, 13, champ, champ ? `The ${nflName(champ)}` : "", 10, true);
+    const sb = `<div class="card pl-ksb"><div class="mod-h"><h2>Super Bowl</h2></div><div class="bd">${game(br.sb)}${gline}
       <label class="pl-tb">Super Bowl total points<input type="number" inputmode="numeric" min="0" max="200" data-ktb value="${esc(st.ktb || "")}" placeholder="e.g. 47"${locked ? " disabled" : ""}></label>
       ${locked ? "" : `<div class="pl-save"><span class="ps">${total} of 13 picked. ${dirty ? "Not saved yet." : "Saved."} Locks ${lockText(b)}.</span><button type="button" class="btn go" data-ksave${dirty ? "" : " disabled"}>Save bracket</button></div>`}</div></div>`;
     const moved = !locked && stale > 0 ? `<div class="pl-note pl-warn"><b>The seeds moved.</b> ${stale} of your picks ${stale === 1 ? "no longer fits" : "no longer fit"} the bracket and came off. Fill ${stale === 1 ? "that spot" : "those spots"} in and save again.</div>` : "";
@@ -1648,9 +1690,13 @@
   }
   function brTable(b) {
     const R = P.nflpo(b, Date.now()), locked = b.lock && Date.now() >= Date.parse(b.lock);
-    return standTop(R.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Points still possible">Max</th><th>Champion</th><th class="r pl-hide-s" title="Super Bowl total points guess">TB</th></tr></thead><tbody>
-      ${R.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${locked ? r.place : ""}</td><td class="nm">${who(r)}${!r.picked ? `<small class="ps"> no bracket yet</small>` : ""}</td>${ptsCell(r.points, R.rows, "points", r.place)}<td class="r num ps">${locked ? r.max : ""}</td><td>${r.champ ? `${nflLogo(r.champ, 18)} ${nflName(r.champ)}` : (locked || r.me ? "" : `<span class="ps">Shows at lock</span>`)}</td><td class="r num ps pl-hide-s">${locked || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
-      </tbody></table></div></div><p class="ps">${locked ? "Each round a team wins that you picked scores 1, 2, 4 or 8. Max is what an entry could still reach." : "Everyone's bracket shows at the first Wild Card kickoff."}</p>`;
+    const O = locked ? brOdds(b, true) : null, G = {}, W = O && O.ready && !R.done && (b.members || []).length > 1 ? O : null;
+    if (O && O.ready) O.rows.forEach((x) => { G[x.id] = x; });
+    const Wo = W ? { ready: true, by: Object.fromEntries(W.rows.map((x) => [x.id, x.p])) } : null;
+    const gTd = (r) => (O && O.ready ? `<td class="r">${r.picked ? gradeTag(G[r.id] && G[r.id].grade, `Expects ${(Math.round(((G[r.id] || {}).exp || 0) * 10) / 10)} points`) : ""}</td>` : "");
+    return standTop(R.rows, "points") + `<div class="card"><div class="table-wrap"><table class="t pl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Points still possible">Max</th>${O && O.ready ? `<th class="r" title="Points grade: expected points as a share of the favorites' bracket">Grade</th>` : ""}${oddsTh(Wo)}<th>Champion</th><th class="r pl-hide-s" title="Super Bowl total points guess">TB</th></tr></thead><tbody>
+      ${R.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${locked ? r.place : ""}</td><td class="nm">${who(r)}${!r.picked ? `<small class="ps"> no bracket yet</small>` : ""}</td>${ptsCell(r.points, R.rows, "points", r.place)}<td class="r num ps">${locked ? r.max : ""}</td>${gTd(r)}${oddsTd(Wo, r.id)}<td>${r.champ ? `${nflLogo(r.champ, 18)} ${nflName(r.champ)}` : (locked || r.me ? "" : `<span class="ps">Shows at lock</span>`)}</td><td class="r num ps pl-hide-s">${locked || r.me ? (r.tb ?? "") : ""}</td></tr>`).join("")}
+      </tbody></table></div></div><p class="ps">${locked ? "Each round a team wins that you picked scores 1, 2, 4 or 8. Max is what an entry could still reach." : "Everyone's bracket shows at the first Wild Card kickoff."}</p>${gradeHow(O, "playoffs")}`;
   }
 
   // ---------- College Football Playoff bracket ----------
