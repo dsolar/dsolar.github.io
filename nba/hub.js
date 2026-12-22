@@ -2182,6 +2182,25 @@
       return out.sort((a, b) => b.bestV - a.bestV);
     });
     // where a team stands: its tier, what its rotation lacks, payroll and the room under each line this season
+    // Likely sellers at the deadline (Dec. 2026), for the strip on Trade Targets: teams out of the race, rebuilding, or
+    // paying tax for a team that isn't winning, with players other teams want. A score out of 100: missing the playoffs
+    // (up to 45), the team's tier (rebuilding 20, in the middle 8), dollars over the tax for a team unlikely to go far (up
+    // to 15) and what it has to sell (up to 20, below). A
+    // contender shows only as shedding salary, when one of its players' salary would get it under a line.
+    H.sellers = () => cache("sellers" + cfg.disc + cfg.salW + "/" + cfg.tradeSalW + cfg.starPrem + cfg.value, () => {
+      const T = H.tradeTargets();
+      return codes.map(c => {
+        const ctx = H.teamCtx(c), po = ctx.po ?? 0.5, pay = H.payroll(c, 0), over = pay - CBA.tax(0);
+        const chips = T.filter(x => x.t === c && x.bestV > 0).sort((a, b) => b.bestV - a.bestV);
+        const dumps = T.filter(x => x.t === c && x.why.includes("dump"));
+        const kind = ctx.tier === "contend" ? (dumps.length ? "shed" : null) : (po < 0.5 || ctx.tier === "rebuild") ? "sell" : chips.length ? "maybe" : null;
+        // (what it has to sell: its three best chips' worth to a contender, $1M = a quarter point, so a team with real
+        // players to move ranks above one out of the race with nothing anyone wants)
+        const worth = chips.slice(0, 3).reduce((t, x) => t + x.bestV, 0);
+        const score = (1 - po) * 45 + (ctx.tier === "rebuild" ? 20 : ctx.tier === "middle" ? 8 : 0) + (over > 0 ? Math.min(15, over / 1e6 * 0.8) * (1 - po) : 0) + Math.min(20, worth / 1e6 * 0.25);
+        return { t: c, kind, score: Math.round(score), po, tier: ctx.tier, pay, over, worth, chips: chips.map(x => x.id), dumps: dumps.map(x => x.id) };
+      }).filter(x => x.kind && (x.chips.length || x.dumps.length)).sort((a, b) => b.score - a.score);
+    });
     H.buyerInfo = c => ({ next: ([["tax", "tax"], ["a1", "1st apron"], ["a2", "2nd apron"]].find(([k]) => H.payroll(c, 0) <= CBA[k](0)) || [null, null])[1], tier: H.teamCtx(c).tier, po: H.teamCtx(c).po, needs: H.teamNeeds(c).top, pay: H.payroll(c, 0),
       lines: { cap: CBA.cap(0), tax: CBA.tax(0), a1: CBA.a1(0), a2: CBA.a2(0) } });
     H.tradeRotation = (tr, c) => {

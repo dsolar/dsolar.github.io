@@ -977,3 +977,14 @@ test("a rookie's DARKO is averaged over his last ten days in the value model; an
   }
   assert.ok(vet > 100 && rook > 5, `${vet} veterans, ${rook} rookies`);
 });
+
+test('likely sellers: ranked, each with something to sell, and a contender only as shedding salary', () => {
+  const S = H.sellers();
+  assert.ok(S.length > 4);
+  for (let i = 1; i < S.length; i++) assert.ok(S[i - 1].score >= S[i].score);
+  for (const x of S) {
+    assert.ok(x.chips.length || x.dumps.length, x.t);
+    if (H.teamCtx(x.t).tier === 'contend') assert.equal(x.kind, 'shed', x.t);
+    for (const id of x.chips) assert.equal(H.W.P[id].t, x.t);
+  }
+});

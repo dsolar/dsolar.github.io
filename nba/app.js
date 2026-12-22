@@ -177,7 +177,8 @@
     return "";
   }
   function targetsPage() {
-    var q = state.q, buy = H.teams[q.buy] ? q.buy : "", all = buy ? H.buyerTargets(buy) : H.tradeTargets(), f = q.f || "", per = q.per === "deal" ? "deal" : "now", rev = q.o === "r";
+    var q = state.q, buy = H.teams[q.buy] ? q.buy : "", sell = !buy && H.teams[q.sell] ? q.sell : "", all = buy ? H.buyerTargets(buy) : H.tradeTargets(), f = q.f || "", per = q.per === "deal" ? "deal" : "now", rev = q.o === "r";
+    if (sell) all = all.filter(function (x) { return x.t === sell; });
     var WHY = { vet: ["Veterans on rebuilding teams", "Veteran"], expiring: ["Expiring contracts", "Expiring"], dump: ["Salary relief", "Relief"] };
     // the buyer's view filters on what the player does for that team instead
     var BUYF = { need: ["Fills a need", function (x) { return x.fills.length > 0; }], under: ["Fits the budget", function (x) { return x.fitsLine; }], young: ["25 and under", function (x) { return x.age <= 25; }] };
@@ -212,7 +213,7 @@
       var A = kf(a), B = kf(b), c = typeof A === "string" ? A.localeCompare(B) : A - B;
       return (asc ? c : -c) || (b.m.v - a.m.v);
     });
-    var qs = function (o) { return Object.assign({}, buy ? { buy: buy } : {}, f ? { f: f } : {}, per === "deal" ? { per: "deal" } : {}, srt !== DEF ? { s: srt } : {}, rev ? { o: "r" } : {}, o); };
+    var qs = function (o) { return Object.assign({}, buy ? { buy: buy } : {}, sell ? { sell: sell } : {}, f ? { f: f } : {}, per === "deal" ? { per: "deal" } : {}, srt !== DEF ? { s: srt } : {}, rev ? { o: "r" } : {}, o); };
     var th = function (k, label, cls, tip) {
       var on = k === srt, o = { s: k === DEF ? undefined : k, o: on && !rev ? "r" : undefined };
       return "<th" + (cls ? ' class="' + cls + '"' : "") + (on ? ' aria-sort="' + (asc ? "ascending" : "descending") + '"' : "") + (tip ? ' title="' + tip + '"' : "") + '><a class="tt-th' + (on ? " on" : "") + '" href="' + href("targets", clean(qs(o))) + '">' + label + "</a></th>";
@@ -231,6 +232,27 @@
       html += '<p class="note tt-bnote">' + (bi.next && nFit ? "Fits the budget: his salary fits under the " + bi.next + " without sending money back. Otherwise the deal needs matching salary, which the Trade Builder works out." : "Every player here needs matching salary going back" + (bi.next ? " to stay under the " + bi.next : "") + "; the Trade Builder works it out.") + "</p>";
     }
     html += "</div>";
+    // likely sellers (H.sellers): the teams to watch at the deadline, each with what it has to sell
+    if (!buy) {
+      var SL = H.sellers(), why = function (x) {
+        var bits = [Math.round(x.po * 100) + "% to make the playoffs"];
+        if (x.kind === "shed") bits = ["Contending, but over a line"];
+        else if (x.tier === "rebuild") bits.push("rebuilding");
+        bits.push(x.over > 0 ? M$(x.over) + " over the tax" : M$(-x.over) + " under the tax");
+        return bits.join(", ");
+      };
+      if (sell) {
+        var sx = SL.filter(function (x) { return x.t === sell; })[0];
+        html += '<div class="tt-sellnote">' + tcell(sell) + "<span>" + (sx ? why(sx) + "." : "") + " Their players on the list below.</span>" + '<a class="btn sm" href="' + href("targets", clean(Object.assign(qs({}), { sell: undefined }))) + '">Every team</a></div>';
+      } else if (SL.length) {
+        html += '<section class="tt-sellers" aria-label="Likely sellers"><div class="tt-sh"><h3>Likely sellers</h3><span>Out of the race, rebuilding or paying tax for a team that isn\'t winning, with players other teams want</span></div><div class="tt-sgrid">' +
+          SL.slice(0, 8).map(function (x) {
+            var T = H.tradeTargets(), chip = function (id) { var y = T.filter(function (z) { return z.id === id; })[0], p = H.W.P[id]; return p ? '<li>' + pname(p, 20) + (y ? '<small title="What he\'s worth in a trade to the contender he fits best"><b>' + M$(y.bestV) + "</b>to " + esc(team(y.best).short || y.best) + "</small>" : "") + "</li>" : ""; };
+            var n = all.filter(function (y) { return y.t === x.t; }).length;
+            return '<div class="tt-sc" style="--tc:' + esc(team(x.t).color || "#888") + '"><div class="tt-st">' + tcell(x.t) + (x.kind === "shed" ? '<span class="pill">Shedding salary</span>' : "") + '</div><p>' + esc(why(x)) + '</p><ul>' + x.chips.slice(0, 2).map(chip).join("") + (!x.chips.length ? x.dumps.slice(0, 2).map(chip).join("") : "") + '</ul><a href="' + href("targets", clean(Object.assign(qs({}), { sell: x.t, f: undefined }))) + '">' + (n === 1 ? "Their 1 player on the list" : "All " + n + " of their players") + "</a></div>";
+          }).join("") + "</div></section>";
+      }
+    }
     // the standouts: the move that creates the most value, the best bargain, the biggest salary relief, the best rental
     var top = function (arr, kf) { return arr.slice().sort(function (a, b) { return kf(b) - kf(a); })[0]; }, every = all.map(function (x) { var p = H.W.P[x.id]; return Object.assign({ p: p, m: money3(p) }, x); }).filter(function (x) { return x.p; });
     var tcard = function (x, k, big, cls) { if (!x) return null; var fit = x.best && team(x.best); return { k: k, img: face(x.p, 44), name: x.p.n, sub: esc(team(x.t).short || x.t) + (fit && x.best !== x.t ? " → " + esc(fit.short || x.best) : "") + " · " + x.age, big: big, cls: cls, color: team(x.t).color, p: x.p.id }; };

@@ -1436,3 +1436,21 @@ details.mdl-about[open]>summary{margin-bottom:8px}
 .vh-svg rect:hover{fill:color-mix(in srgb,var(--ink) 6%,transparent)}
 .vh-foot{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
 .vh-note{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.4}
+/* Trade Targets: likely sellers (Dec. 2026) */
+.tt-sellers{margin:14px 0 18px}
+.tt-sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px}
+.tt-sh h3{margin:0;font-size:16px}
+.tt-sh span{font-size:13px;color:var(--muted)}
+.tt-sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.tt-sc{border:1px solid var(--line,#e3e3e3);border-top:3px solid var(--tc);border-radius:8px;padding:10px 12px;background:var(--card,#fff);display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt-st{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700}
+.tt-sc p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.35}
+.tt-sc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.tt-sc li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13px;min-width:0}
+.tt-sc li>:first-child{min-width:0}
+.tt-sc li small{color:var(--muted);text-align:right;line-height:1.25;max-width:84px;font-variant-numeric:tabular-nums}
+.tt-sc li small b{display:block;color:var(--ink);font-size:13px}
+.tt-sc>a{font-size:12.5px;font-weight:700;margin-top:auto}
+.tt-sellnote{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0;padding:10px 12px;border-radius:8px;background:var(--surface-2,#f4f4f4);font-size:13.5px}
+.tt-sellnote .btn{margin-left:auto}
+@media(max-width:640px){.tt-sgrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;-webkit-overflow-scrolling:touch}.tt-sc{scroll-snap-align:start}}
