@@ -62,6 +62,8 @@
     gapFade: 1,          // market view: what is left each season of a veteran's scoring and minutes above what his rating implies (M.statLine); 1 = his role holds
     paid: 0.8,           // market view: share of the gap between a player's salary and the fitted price that counts as evidence (see paidUp)
     ringerOut: true,     // a player with under 10 games this season isn't marked down for missing an in-season Top 100
+    ringerW: 0.2,        // how far the Ringer's Top 100 pulls a player's on-court rating toward where its panel ranks him (0: off)
+    ringerCap: 0.6,      // ... at most this many points (about $5M a season for a starter), fading a quarter a season out
     roleW: 0.4,          // what a role player's surplus trades for, as a share of full price (see roleG): 1 turns it off
     roleLo: 0.11,        // his value as a share of the cap at or under which he's a role player...
     roleHi: 0.20,        // ...and at or over which his surplus counts in full
@@ -435,7 +437,7 @@
       // rating above is per possession, so a 12-minute big or a star who's played twice can rank high on it.
       for (const p of Object.values(W.P)) {
         const o = out[p.id]; if (!o) continue;
-        const a = H.warAt(p, 0), b = H.warAt(p, 1);
+        const a = H.warAt(p, 0, true), b = H.warAt(p, 1, true);
         o.w0 = a.war * frac0 * (1 - outShare(p)); o.w1 = b.war * b.s; o.wins = o.w0 + o.w1; o.out = !!(p.injury && p.injury.season);
       }
       const ws = Object.values(out).filter(o => o.gs != null || o.cR).map(o => o.wins).sort((a, b) => b - a);
@@ -576,8 +578,26 @@
     });
     H.perWin = perWin;
     const AWAY_BACK = 0.3;
-    H.warAt = (p, i) => {
-      const v = H.vmIn(p), adj = (H.adj && H.adj[p.id]) || 0;
+    // The Ringer's Top 100 in the dollar values (Dec. 2026): its panel catches what impact stats miss on small samples,
+    // new roles and young players, and it's closer to how front offices price players. A player's rating moves part of
+    // the way (cfg.ringerW) toward the rating of whoever sits at his Ringer rank on our own list, capped (cfg.ringerCap)
+    // so reputation can't carry a fading veteran, and the pull fades a quarter a season out. Off the list: someone we
+    // rank above No. 115 is pulled down toward it, unless he's barely played (the list leaves off the injured).
+    // Before, the Ringer only moved the value rank on the Players page, never a dollar value.
+    H.ringShift = p => cache("rgs" + p.id + cfg.ringerW + cfg.ringerCap, () => {
+      const w = cfg.ringerW ?? 0.2; if (!w || !H.ringer || p.rook || cfg.asof) return 0;   // (an earlier season's world: today's list doesn't apply)
+      const v = H.vmIn(p); if (!v) return 0;
+      const list = cache("rgsList", () => Object.values(W.P).filter(q => !q.rook && q.adv && q.adv.mp >= 400 && H.vmIn(q)).map(q => H.vmIn(q).r[0]).sort((a, b) => b - a));
+      if (!list.length) return 0;
+      const at = k => list[clamp(Math.round(k), 0, list.length - 1)], r0 = v.r[0];
+      let gap = 0;
+      if (p.ringer) gap = at(p.ringer - 1) - r0;
+      else if (p.adv && p.adv.mp >= 400 && !(cfg.ringerOut && p.line && p.line.gp < 10 && H.ringerInSeason)) gap = Math.min(0, at(114) - r0);
+      const c = cfg.ringerCap ?? 0.6;
+      return clamp(w * gap, -c, c);
+    });
+    H.warAt = (p, i, noRing) => {     // (noRing: the stats' read alone, for the Rankings page's comparison with the Ringer)
+      const v = H.vmIn(p), adj = ((H.adj && H.adj[p.id]) || 0) + (v && !noRing ? H.ringShift(p) * Math.max(0, 1 - 0.25 * i) : 0);
       let r, s = 1, av;
       if (v) {
         const k = Math.min(i, 5);

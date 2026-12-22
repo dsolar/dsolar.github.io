@@ -943,3 +943,19 @@ test("a player card's value steps add up to his full-season value", () => {
   const row = H.surplus(p, 'prod').rows[0];
   assert.ok(Math.abs(row.value / row.part / (1 - H.outShare(p)) - v.total) < 1e5, p.n);
 });
+
+test("the Ringer's Top 100 moves dollar values a little: capped, faded, and never for the injured or an earlier season", () => {
+  if (!H.ringer) return;
+  const ps = H.players().filter(q => H.vmIn(q));
+  const sh = ps.map(q => H.ringShift(q));
+  assert.ok(sh.some(x => x > 0) && sh.some(x => x < 0), 'pulls both ways');
+  assert.ok(sh.every(x => Math.abs(x) <= H.cfg.ringerCap + 1e-9), 'capped');
+  // off the list with under 10 games in season: no pull (the list leaves off the injured)
+  for (const q of ps) if (!q.ringer && q.line && q.line.gp < 10 && H.ringerInSeason) assert.equal(H.ringShift(q), 0, q.n);
+  // the pull fades a quarter a season out, and the Rankings page's own read leaves it out
+  const p = ps.find(q => Math.abs(H.ringShift(q)) > 0.1);
+  if (p) {
+    const d0 = H.warAt(p, 0).r - H.warAt(p, 0, true).r, d2 = H.warAt(p, 2).r - H.warAt(p, 2, true).r, d4 = H.warAt(p, 4).r - H.warAt(p, 4, true).r;
+    assert.ok(Math.abs(d0 - H.ringShift(p)) < 1e-9 && Math.abs(d2 - H.ringShift(p) / 2) < 1e-9 && Math.abs(d4) < 1e-9, p.n);
+  }
+});
