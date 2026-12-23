@@ -20,7 +20,9 @@
   // link). confirmTo: a new account waiting on its confirmation email; resetTo: a reset link was asked for.
   // recovery: a reset link brought you back signed in, so the page asks for a new password first.
   let provs = null;
-  let siMode = "password", confirmTo = null, resetTo = null, recovery = !!(link && link.recovery);
+  let siMode = "password", confirmTo = null, resetTo = null, recovery = !!(link && link.recovery), guestErr = null, keepSent = null;
+  // someone opening an invite who has never signed in here starts on "Create account", not "Sign in"
+  if ((joinId || (clubId && joinCode)) && !C.lastEmail() && !C.user()) siMode = "signup";
   // a showdown's games: this week's, from the live feed, loaded when the format is picked (null until then)
   // one-week football: this week's and next week's games (the live feed), and the slate the form has picked
   const SL = window.FK.slates;
@@ -237,11 +239,18 @@
     if (!p || !p.form || Date.now() - p.at > 864e5) { if (waiting) { waiting = false; return true; } return false; }
     Object.assign(form, p.form); waiting = false; return true;
   }
+  // a guest (joined from an invite with just a name): add an email to keep the account, and its teams, past this device
+  function keepCard() {
+    if (keepSent) return `<div class="card lg-keep"><div class="bd"><p style="margin:0"><b>Check ${esc(keepSent)}.</b> Tap the link in the email from Draft Lab and your team is yours on any phone or computer, signed in with that email or with Google.</p></div></div>`;
+    return `<form class="card lg-keep" id="keep-team"><div class="bd stack"><p style="margin:0"><b>You're playing as a guest on this device.</b> Add your email to keep your team if you switch phones or clear your browser.</p>
+      <div class="si-row"><label class="sr" for="keep-email">Email</label><input id="keep-email" type="email" autocomplete="email" required placeholder="you@example.com"><button class="btn go" type="submit">Keep my team</button></div></div></form>`;
+  }
   async function render() {
     header();
     const u = C.user();
     if (u && !prof) await loadProfile();
-    const err = link && link.error ? fail(`That sign-in link didn't work: ${link.error}. Send yourself a new one.`) : "";
+    const err = (link && link.error ? fail(`That sign-in link didn't work: ${link.error}. Send yourself a new one.`) : "") + (guestErr ? fail(guestErr) : "") + (u && u.guest && !joinId && !(clubId && joinCode) ? keepCard() : "");
+    guestErr = null;
     let invite = "";
     if (joinId && coCode) {
       const v = await C.rpc("fk_co_peek", { p_id: joinId, p_code: coCode }).catch((e) => ({ error: e.message }));
@@ -392,7 +401,9 @@
     const alt = (items) => `<div class="si-alt">${items.map(([m, n]) => `<button type="button" class="si-link" data-a="si-mode" data-m="${m}">${n}</button>`).join("")}</div>`;
     const go = (label) => `<button class="btn go si-go" type="submit"${busy ? " disabled" : ""}>${busy ? "One moment…" : label}</button>`;
     // Google (or Apple), once it's switched on in Supabase
-    if (!provs) C.providers().then((p) => { provs = p; if (p.google || p.apple) render(); });
+    if (!provs) C.providers().then((p) => { provs = p; if (p.google || p.apple || p.anonymous) render(); });
+    // an invite, with guest accounts on: join with just a name, no email or password (an email comes later, to keep the team)
+    const guestJoin = inv && provs && provs.anonymous && !sent && !confirmTo && !resetTo ? `<div class="si-card si-guest"><button type="button" class="btn go si-go" data-a="guest"${busy ? " disabled" : ""}>${busy ? "One moment…" : "Join with just your name"}</button><p class="ps">No account needed: pick your team on the next screen. Add your email any time to keep it on another phone or computer.</p><p class="ps si-or">or sign in</p></div>` : "";
     const outside = provs && (provs.google || provs.apple) ? `<div class="si-oauth">${provs.google ? `<button type="button" class="btn si-oa" data-a="oauth" data-p="google">Continue with Google</button>` : ""}${provs.apple ? `<button type="button" class="btn si-oa" data-a="oauth" data-p="apple">Continue with Apple</button>` : ""}<p class="ps si-or">or</p></div>` : "";
     const forms = {
       password: `<form class="si-card" id="pw-in">${tabs}${outside}
@@ -413,7 +424,7 @@
           <div class="si-row"><input id="si-email" type="email" autocomplete="email" required value="${esc(C.lastEmail())}" placeholder="you@example.com"><button class="btn go" type="submit"${busy ? " disabled" : ""}>Email me a sign-in link</button></div>
           <p class="ps">No password needed: the link signs you in.</p>${alt([["password", "Use a password instead"]])}</form>`,
     };
-    return inv ? `<div class="su sp-${k0}"><div class="nl-band si-band">${FIELD[k0]}<div class="nl-bi">${lead}${forms[siMode] || forms.password}</div></div>`
+    return inv ? `<div class="su sp-${k0}"><div class="nl-band si-band">${FIELD[k0]}<div class="nl-bi">${lead}${guestJoin}${forms[siMode] || forms.password}</div></div>`
       : `<div class="su"><div class="nl-band si-band dl-band"><div class="nl-bi"><span class="dl-eyebrow">Draft Lab</span>${lead}${forms[siMode] || forms.password}</div></div>
       <div class="mk-how" style="margin-top:14px">
         <div class="mk-tip"><b>Draft live or slow</b><p>Snake, auction, mystery packages or white elephant, with a pick clock from 30 seconds to 8 hours.</p></div>
@@ -2402,6 +2413,13 @@
       location.href = `/fantasy/leagues/?club=${encodeURIComponent(clubId)}`;
       return;
     }
+    if (f.id === "keep-team") {
+      const email = f.querySelector("input").value, b = f.querySelector("button");
+      b.disabled = true; b.textContent = "One moment…";
+      try { await C.addEmail(email, location.href.split("#")[0]); keepSent = email.trim(); render(); }
+      catch (err) { b.disabled = false; b.textContent = "Keep my team"; U.toast(err.message, true); }
+      return;
+    }
     if (f.id === "pw-in" || f.id === "pw-up" || f.id === "pw-forgot" || f.id === "pw-new") {
       const v = (id) => { const el = $("#" + id); return el ? el.value : ""; };
       const vals = { login: v("pi-login"), pw: v("pi-pw"), user: v("pu-user"), email: v("pu-email"), upw: v("pu-pw"), flogin: v("pf-login"), npw: v("pn-pw") };
@@ -2696,6 +2714,7 @@
     else if (k === "profile") U.profileDialog(prof, async (v) => { const r = await C.rpc("fk_profile_set", { p_name: v.name, p_photo: v.photo }); if (r && r.ok) { prof = Object.assign({}, prof, { name: r.name, photo: v.photo, saved: true }); form.me = r.name; render(); } return r; });
     else if (k === "again") { sent = null; render(); }
     else if (k === "oauth") C.oauth(a.dataset.p, location.href.split("#")[0]);
+    else if (k === "guest") { busy = true; render(); try { await C.guest(); prof = null; } catch (err) { guestErr = err.message; } busy = false; render(); }
     else if (k === "si-mode") { siMode = a.dataset.m; confirmTo = null; resetTo = null; sent = null; render().then(() => { const el = $(".si-card input:not([type=hidden])"); if (el) el.focus(); }); }
     else if (k === "si-show") { const el = document.getElementById(a.dataset.for); if (el) { const show = el.type === "password"; el.type = show ? "text" : "password"; a.textContent = show ? "Hide" : "Show"; a.setAttribute("aria-label", show ? "Hide password" : "Show password"); } }
     else if (k === "account") accountDialog();

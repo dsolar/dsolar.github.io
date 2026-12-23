@@ -10,7 +10,11 @@
      setPassword(password)  sets or changes the signed-in account's password
      signOut()
      oauth(provider, back)  signs in with Google or Apple (when providers() says it's on), back to `back`
-     providers()            Promise of { google, apple }: which outside sign-ins are switched on
+     providers()            Promise of { google, apple, anonymous }: which outside sign-ins (and guest accounts) are on
+     guest()                a guest account on this device (Supabase's anonymous sign-in), for joining from an invite
+                            with just a name; user().guest says so
+     addEmail(email, back)  turns a guest account into a lasting one: emails a link to confirm the address, after
+                            which signing in with that email (link or Google) gets the same account and its teams
      token()                the signed-in user's access token, refreshed when it's about to run out
      fromLink()             call once on load: picks up the tokens a sign-in link brings back, or its error
      rpc(name, args)        calls a league function as the signed-in user (or as a guest)
@@ -33,7 +37,7 @@
   function claims(tok) {
     try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(decodeURIComponent(escape(atob(p + "=".repeat((4 - (p.length % 4)) % 4))))); } catch (e) { return {}; }
   }
-  const user = () => { if (!session) return null; const c = claims(session.access); return c.sub ? { id: c.sub, email: c.email || "", username: (c.user_metadata && (c.user_metadata.username || c.user_metadata.full_name || c.user_metadata.name)) || "" } : null; };
+  const user = () => { if (!session) return null; const c = claims(session.access); return c.sub ? { id: c.sub, guest: !!c.is_anonymous, email: c.email || "", username: (c.user_metadata && (c.user_metadata.username || c.user_metadata.full_name || c.user_metadata.name)) || "" } : null; };
 
   // A sign-in link comes back as #access_token=...&refresh_token=...; take them and clean the address bar.
   function fromLink() {
@@ -119,7 +123,23 @@
   }
   // which of those are switched on in Supabase: { google: true, apple: false }
   let provP = null;
-  const providers = () => (provP = provP || fetch(`${BASE}/auth/v1/settings`, { headers: { apikey: KEY } }).then((r) => (r.ok ? r.json() : {})).then((j) => ({ google: !!(j.external && j.external.google), apple: !!(j.external && j.external.apple) })).catch(() => ({ google: false, apple: false })));
+  const providers = () => (provP = provP || fetch(`${BASE}/auth/v1/settings`, { headers: { apikey: KEY } }).then((r) => (r.ok ? r.json() : {})).then((j) => ({ google: !!(j.external && j.external.google), apple: !!(j.external && j.external.apple), anonymous: !!(j.external && j.external.anonymous_users) })).catch(() => ({ google: false, apple: false, anonymous: false })));
+  // a guest: Supabase's anonymous sign-in, a real account with no email, kept on this device
+  async function guest() {
+    const j = await auth("signup", {}).catch((e) => { throw new Error(/anonymous/i.test(e.message) ? "Joining without an account isn't switched on. Sign in or make an account instead." : e.message); });
+    fromTokens(j);
+    return user();
+  }
+  // a guest keeps their account by adding an email; Supabase emails a link to confirm it
+  async function addEmail(email, back) {
+    email = String(email || "").trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("That doesn't look like an email address.");
+    const tok = await token();
+    if (!tok) throw new Error("Sign in first.");
+    await auth("user?redirect_to=" + encodeURIComponent(back || location.href.split("#")[0]), { email }, tok, "PUT")
+      .catch((e) => { throw new Error(/already|registered|exists/i.test(e.message) ? "That email already has an account. Sign out and sign in with it: your guest team stays on this device's account." : e.message); });
+    remember(email);
+  }
   async function signOut() {
     const s = session; keep(null);
     if (s) try { await auth("logout", {}, s.access); } catch (e) { /* signed out here either way */ }
@@ -267,5 +287,5 @@
     save: (sport, b) => (user() ? rpc("fk_board_save", { p_sport: sport, p_board: b || null }) : Promise.resolve(null)),
   };
 
-  FK.cloud = { token, oauth, providers, slates, games, importEspn, importYahoo, listen, push, boards, user, signIn, signUp, passwordSignIn, resetPassword, setPassword, signOut, fromLink, rpc, nflPost, live, lineups, now: () => Date.now() + offset, lastEmail: () => { try { return JSON.parse(localStorage.getItem("fk-auth:email")) || ""; } catch (e) { return ""; } } };
+  FK.cloud = { token, oauth, providers, guest, addEmail, slates, games, importEspn, importYahoo, listen, push, boards, user, signIn, signUp, passwordSignIn, resetPassword, setPassword, signOut, fromLink, rpc, nflPost, live, lineups, now: () => Date.now() + offset, lastEmail: () => { try { return JSON.parse(localStorage.getItem("fk-auth:email")) || ""; } catch (e) { return ""; } } };
 })(typeof window !== "undefined" ? window : globalThis);
