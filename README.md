@@ -54,6 +54,9 @@ dsolar.github.io/
   fighting-warriors/          Fighting Warriors, a kids' soccer game (Solar #7 vs. the goalie in neon yellow, disco dance on
                               every goal): one self-contained index.html; characters are drawn in code, sounds are made
                               in the browser. Jersey, hair and best streak save in each browser.
+  hide-the-elf/               Hide the Elf, a 3D hide-and-seek game: one index.html (the cottage, the elf, the hiding spots in the
+                              SPOTS list, sounds and controls) plus three.module.min.js (Three.js 0.170.0, MIT). Plain files,
+                              edit directly. The cottage is made up. Best time and finds save in each browser.
   guess-the-pick/             Guess the Pick: index.html (layout, styles), app.js (screens, guess box, saved progress),
                               engine.js (daily ten, scoring, name matching, and loading a sport's names), data.js (every
                               pick) and names-nba.js / names-nfl.js (every player since 1980, for the guess box, loaded
