@@ -6,7 +6,7 @@
      Scouting Report  sr-daily-YYYY-MM-DD (Boston date)
      Tempo            tempo-daily-YYYY-MM-DD (Boston date)
      Rewind           rw-daily-YYYY-MM-DD and rw-nba-daily-YYYY-MM-DD (Boston date): {week, ids, locked, score}
-     Start or Sit     sos-YYYY-MM-DD (Boston date): {picks: {i: "a"|"b"}}; tonight's five picked counts as played
+     Start or Sit     sos-YYYY-MM-DD, sos-nhl-YYYY-MM-DD, sos-cbb-YYYY-MM-DD (Boston date): {picks: {i: "a"|"b"}}; five picked counts as played
    Nothing leaves the device. If a game changes its save format, update the matching row below. */
 (function () {
   var board = document.getElementById("slate");
@@ -56,9 +56,10 @@
         return { label: x[0].toUpperCase(), url: "fantasy/rewind/" + (x[0] === "nba" ? "?s=nba" : ""), s: d && d.locked ? { state: "done", text: String(Math.round(d.score)), say: d.score + " points" } : d && d.ids && d.ids.length ? { state: "partial", text: d.ids.length + "/8", say: d.ids.length + " of 8 picked" } : { state: "open" } };
       }).concat([null]) },
       { name: "Start or Sit", line: "Five calls from tonight's games", url: "fantasy/start-or-sit/", cells: [
-        (function (d) { var n = d && d.picks ? Object.keys(d.picks).length : 0;
-          return { label: "NBA", url: "fantasy/start-or-sit/", s: n >= 5 ? { state: "done", text: "IN", say: "all five picked" } : n ? { state: "partial", text: n + "/5", say: n + " of 5 picked" } : { state: "open" } }; })(read("sos-" + et)), null, null
-      ] },
+        ["nba", "NBA", "sos-"], ["nhl", "NHL", "sos-nhl-"], ["cbb", "NCAAB", "sos-cbb-"]].map(function (x) {
+        var d = read(x[2] + et), n = d && d.picks ? Object.keys(d.picks).length : 0;
+        return { label: x[1], url: "fantasy/start-or-sit/?s=" + x[0], s: n >= 5 ? { state: "done", text: "IN", say: "all five picked" } : n ? { state: "partial", text: n + "/5", say: n + " of 5 picked" } : { state: "open" } };
+      }) },
       { name: "Tempo", line: "Five chess puzzles", url: "tempo/#train", cells: [
         { label: "Daily", url: "tempo/#train", s: tenDaily("tempo-daily-" + et, 5) }, null, null
       ] }
@@ -76,7 +77,7 @@
       || full("sr-daily-" + day, 5)
       || full("tempo-daily-" + day, 5)
       || !!(read("rw-daily-" + day) || {}).locked || !!(read("rw-nba-daily-" + day) || {}).locked
-      || Object.keys((read("sos-" + day) || {}).picks || {}).length >= 5;
+      || ["sos-", "sos-nhl-", "sos-cbb-"].some(function (k) { return Object.keys((read(k + day) || {}).picks || {}).length >= 5; });
   }
   function dayBefore(day) {
     var d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 1);

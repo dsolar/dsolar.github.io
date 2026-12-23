@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { pairs, dkPerGame } from "../tools/start_or_sit.mjs";
+import { pairs, dkPerGame, SPORTS } from "../tools/start_or_sit.mjs";
 
 const pool = JSON.parse(readFileSync(new URL("../fantasy-kit/data/nba.json", import.meta.url), "utf8"));
 const teams = [...new Set(pool.players.map((p) => p.t))].sort();
@@ -43,3 +43,29 @@ test("players ruled out or idle that night never appear", () => {
   for (const p of pairs(pool, two, "2026-12-24")) assert.ok(on.has(p.a.t) && on.has(p.b.t));
   assert.deepEqual(pairs(pool, [], "2026-12-24"), []);
 });
+
+// hockey and college: a night of games from each pool, five close calls on different teams
+for (const sport of ["nhl", "cbb"]) {
+  test(`${sport}: five close calls, ${sport === "nhl" ? "skaters only" : "big conferences first"}`, () => {
+    const P = JSON.parse(readFileSync(new URL(`../fantasy-kit/data/${SPORTS[sport].pool}`, import.meta.url), "utf8"));
+    let ts = [...new Set(P.players.map((p) => p.t))].sort();
+    const BIG = ["ACC", "Big 12", "Big East", "Big Ten", "SEC"];
+    if (sport === "cbb") ts = ts.filter((t) => BIG.includes(P.teams[t]?.conf)).slice(0, 16).concat(ts.filter((t) => !BIG.includes(P.teams[t]?.conf)).slice(0, 40));
+    else ts = ts.slice(0, 16);
+    const gs = [];
+    for (let i = 0; i + 1 < ts.length; i += 2) gs.push({ id: "g" + i, at: new Date(Date.UTC(2026, 11, 24, i % 3)).toISOString(), away: ts[i], home: ts[i + 1] });
+    const ps = pairs(P, gs, "2026-12-24", sport);
+    assert.equal(ps.length, 5);
+    const byId = new Map(P.players.map((p) => [p.id, p]));
+    for (const p of ps) {
+      assert.notEqual(p.a.t, p.b.t);
+      assert.ok(Math.abs(p.a.avg - p.b.avg) / Math.max(p.a.avg, p.b.avg) <= 0.065);
+      for (const x of [p.a, p.b]) {
+        if (sport === "nhl") assert.ok(!byId.get(x.id).pos.includes("G"), `${x.n} is a goalie`);
+        else assert.ok(BIG.includes(P.teams[x.t]?.conf), `${x.n} (${x.t}) isn't from a big conference`);
+      }
+    }
+    // a different sport the same day draws its own pairs
+    assert.notDeepEqual(ps.map((p) => p.a.id), pairs(P, gs, "2026-12-25", sport).map((p) => p.a.id));
+  });
+}

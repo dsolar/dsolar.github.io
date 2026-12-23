@@ -5,7 +5,7 @@
      Journeyman       jm_board(sport, from, to)           NBA, NFL and MLB dailies, out of 50
      Scouting Report  sr_board(day)                       the daily five, out of 25
      Rewind           rw_board(day, sport)                the day's NFL and NBA weeks, fantasy points (no ceiling)
-     Start or Sit     sos_board(day)                      the night's five NBA calls, posted once they're final
+     Start or Sit     sos_board(day, sport)               the night's five NBA, NHL and college calls, posted once they're final
    A board nobody has posted to today shows yesterday's winner instead. Each card also crowns the week's champ:
    the most points across that game's boards since Monday (Boston), matched by name. If every call fails, the strip stays hidden. */
 (function () {
@@ -83,7 +83,11 @@
         function (r) { return { name: r.player, score: +r.score || 0, at: r.created_at }; }); } };
     }) },
     { name: "Start or Sit", url: "fantasy/start-or-sit/", of: 5, boards: [
-      { label: "NBA", url: "fantasy/start-or-sit/", load: function () { return dayBoard("sos_board", function (d) { return { p_day: d }; },
+      { label: "NBA", url: "fantasy/start-or-sit/?s=nba", load: function () { return dayBoard("sos_board", function (d) { return { p_day: d }; },
+        function (r) { return { name: r.player, score: +r.score || 0, at: r.created_at }; }); } },
+      { label: "NHL", url: "fantasy/start-or-sit/?s=nhl", load: function () { return dayBoard("sos_board", function (d) { return { p_day: d, p_sport: "nhl" }; },
+        function (r) { return { name: r.player, score: +r.score || 0, at: r.created_at }; }); } },
+      { label: "NCAAB", url: "fantasy/start-or-sit/?s=cbb", load: function () { return dayBoard("sos_board", function (d) { return { p_day: d, p_sport: "cbb" }; },
         function (r) { return { name: r.player, score: +r.score || 0, at: r.created_at }; }); } }
     ] },
     { name: "Scouting Report", url: "scouting-report/", of: 25, boards: [
