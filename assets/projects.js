@@ -180,9 +180,9 @@ window.PROJECTS = [
     cover: { image: "assets/covers/fantasy.svg", bg: "#13233A", band: "#F6C445" }
   },
   {
-    title: "Bastille Day Odds",
-    line: "Who gets cut next in the guillotine",
-    tag: "Live on game days",
+    title: "Bastille Day: 2026 recap",
+    line: "Jeff won the guillotine league",
+    tag: "Season over",
     type: "Fantasy Leagues",
     released: "2026-10",
     url: "guillotine/",
