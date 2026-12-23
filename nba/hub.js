@@ -564,8 +564,15 @@
       const row = (p.nba && VM.players[p.nba]) || (p.adv && p.adv.nba && VM.players[p.adv.nba]) || null;
       const [av1, av2, av3, lb, bpm, big, gr] = row || [null, null, null, null, null, p.pos === "B" ? 0.8 : 0.1, 0];
       // games share: last season plus this one so far, then the two before
+      // A season lost whole to one injury, after a healthy one, isn't the habit a partly missed season is: from 2008 to
+      // 2026, starters who played under a quarter of the games after a healthy season played 68% the season they came
+      // back, more than players who'd missed half (61%). The fit counts the lost season at face value and had them at
+      // about 55%, so it counts here as a season of half his games (cfg.lostSeason; Haliburton's Achilles year).
+      // (no row for last season at all, with a healthy one before it: he missed all of it)
+      const lost = (av1 == null || av1 < 0.25) && av2 != null && av2 >= 0.6;
+      const av1e = lost ? Math.max(av1 || 0, cfg.lostSeason ?? 0.5) : av1;
       const G = p.teamG || 0, cur = G ? (p.gpNow || 0) / G : null;
-      const a1 = av1 != null ? (cur != null ? (av1 * 82 + cur * G) / (82 + G) : av1) : cur != null && G >= 10 ? cur : null;
+      const a1 = av1e != null ? (cur != null ? (av1e * 82 + cur * G) / (82 + G) : av1e) : cur != null && G >= 10 ? cur : null;
       const mpg = H.mpgAt(p, 0), age = p.age || 27, A = VM.fit.avail;
       const hist = a1 != null;
       const x = [1, hist ? a1 : 0.75, av2 ?? (hist ? a1 : 0.75), av3 ?? av2 ?? (hist ? a1 : 0.75), hist && av2 != null ? 0 : 1, Math.max(0, age - 28), Math.max(0, age - 32), big ?? 0.1, mpg / 36];
