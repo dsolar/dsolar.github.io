@@ -1,10 +1,13 @@
-/* The ticker across the top of the home page, ESPN BottomLine style, with three views to switch between:
+/* The ticker across the top of the home page, ESPN BottomLine style, with a few views to switch between:
      Tonight      today's games and each team's next one, plus big games (below)
      Last night   yesterday's finals: our teams' and the big games'
-     Guillotine   the Bastille Day league live: each team's points so far and its chance of being cut,
-                  from guillotine/data.json, guillotine/live.js and guillotine/sim.js
-   The choice is remembered on this device; ?ticker=last (or tonight, guillotine) opens a view directly.
-   Without a choice, it opens on Guillotine while NFL games are on, else Tonight.
+     and one more, by the season (the button is hidden when there's nothing for it):
+     Guillotine   September until the league's final: the Bastille Day league live, each team's points so far and
+                  its chance of being cut, from guillotine/data.json, guillotine/live.js and guillotine/sim.js
+     Pools        the rest of the time, for someone signed in and in a pool that's being played: the standings,
+                  and today's bowl and playoff games with who picked which side (assets/mine.js has the pools)
+   The choice is remembered on this device; ?ticker=last (or tonight, guillotine, pools) opens a view directly.
+   Without a choice, it opens on Guillotine while that's on and NFL games are too, else Tonight.
    Games come straight from ESPN's free public feeds (no key needed). To add or drop a team, edit TEAMS below:
    path is ESPN's sport/league, id the team's ESPN abbreviation or number, tag the short league label.
    Where the data comes from:
@@ -55,7 +58,8 @@
   var STEP_MS = 5000;            // the ticker moves one game along this often
   // The guillotine view. Its script versions should match the ones guillotine/index.html loads.
   var LEAGUE = { dir: "guillotine/", scripts: ["sim.js?v=9", "live.js?v=20261201tv"], mine: "Holofernes", runs: 4000 };
-  var VIEWS = ["tonight", "last", "guillotine"], VIEW_KEY = "ticker-view";
+  var SOON_DAYS = 7;             // Tonight leaves out a team whose next game is further off than this
+  var VIEWS = ["tonight", "last"], VIEW_KEY = "ticker-view";
 
   var bar = document.getElementById("scores"), list = document.getElementById("scoreboard-list");
   if (!bar || !list) return;
@@ -207,6 +211,7 @@
   function item(r) {
     if (r.note) return noteItem(r.note[0], r.note[1], r.note[2], r.note[3]);
     if (r.league) return gItem(r);
+    if (r.pool) return poolItem(r);
     var t = r.team, g = r.game;
     if (!g) {
       return '<li class="tk-item tk-quiet"><div class="tk-top"><span class="tk-tag">' + esc(t.tag) + "</span></div>"
@@ -234,7 +239,7 @@
       : g.state === "in" ? [[g.situation, g.tv]] : [];
     var foot = lines.map(function (l) { return l.filter(Boolean).map(esc).join(dot); }).filter(Boolean)
       .map(function (l) { return '<div class="tk-foot">' + l + "</div>"; }).join("");
-    var mark = { won: "✓ ", lost: "✗ ", push: "Push · " }[g.graded] || "Pick: ";
+    var mark = g.split ? "" : { won: "✓ ", lost: "✗ ", push: "Push · " }[g.graded] || "Pick: ";
     var pick = g.pick ? '<div class="tk-pick tk-pick-' + (g.graded || "open") + '">' + mark + esc(g.pick) + "</div>" : "";
     var inner = '<div class="tk-top"><span class="tk-tag">' + esc(t.tag) + '</span><span class="tk-status">' + status + "</span></div>"
       + line(away, home) + line(home, away) + (foot || pick ? foot + pick : '<div class="tk-foot">&nbsp;</div>');
@@ -252,7 +257,8 @@
     });
     if (g.state === "pre" && g.odds) parts.push(g.odds.replace("O/U", "over-under"));
     if (g.tix) parts.push("tickets from $" + Math.round(g.tix.low));
-    if (g.pick) parts.push("my pick " + g.pick + (g.graded ? ", " + g.graded : ""));
+    if (g.split) parts.push("picks: " + g.pick);
+    else if (g.pick) parts.push("my pick " + g.pick + (g.graded ? ", " + g.graded : ""));
     return parts.join(", ");
   }
 
@@ -266,17 +272,26 @@
     return [3, 0, +new Date(g.date)];
   }
 
+  // Offseason teams and games more than a week off are left out of Tonight. If that's everything, the next game stays.
+  function upcoming(rows) {
+    var last = dayET(Date.now() + SOON_DAYS * 864e5);
+    var near = rows.filter(function (r) { return r.error || r.note || r.game && dayET(r.game.date) <= last; });
+    if (near.length) return near;
+    var next = rows.filter(function (r) { return r.game; }).sort(function (a, b) { return new Date(a.game.date) - new Date(b.game.date); });
+    return next.length ? next.slice(0, 1) : [{ note: ["Scoreboard", "No games this week", "\u00a0"] }];
+  }
+
   function render(rows) {
-    if (view === "tonight") rows = rows.slice().sort(function (a, b) { var x = rank(a), y = rank(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+    if (view === "tonight") rows = upcoming(rows).sort(function (a, b) { var x = rank(a), y = rank(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
     var keep = viewport.scrollLeft;
     // ESPN down: say so, and keep the bar up so the other views can still be picked.
     if (rows.every(function (r) { return r.error; })) rows = [{ note: ["Scoreboard", "Scores unavailable", "Trying again shortly"] }];
     list.innerHTML = rows.map(item).join("");
     viewport.scrollLeft = keep;
-    var today = rows.filter(function (r) { return r.game && !r.big && isToday(r.game); }).length;
+    var today = rows.filter(function (r) { return r.game && isToday(r.game); }).length;
     var live = rows.filter(function (r) { return r.game && r.game.state === "in"; }).length;
     var finals = rows.filter(function (r) { return r.game && r.game.state === "post"; }).length;
-    note.textContent = view === "guillotine" ? rows.note || ""
+    note.textContent = view === "guillotine" || view === "pools" ? rows.note || ""
       : view === "last" ? (finals ? finals + (finals === 1 ? " final" : " finals") : "")
       : live ? live + " live" : today ? today + " today" : "Next up";
     bar.hidden = false;
@@ -432,7 +447,7 @@
     clearTimeout(timer);
     if (document.visibilityState === "hidden") return;
     var v = view;
-    ({ tonight: rows, last: lastNight, guillotine: leagueRows })[v]().then(function (list) {
+    ({ tonight: rows, last: lastNight, guillotine: leagueRows, pools: poolRows })[v]().then(function (list) {
       if (v !== view) return;                                            // switched views while this loaded
       if (list.every(function (r) { return r.error; }) && (last[v] || (v === "tonight" && !picked))) throw new Error("all failed");
       fails = 0; last[v] = list;
@@ -446,7 +461,7 @@
       // error (it appears once a retry works). Someone who picked a view still gets told.
       if (!last[v] && v === "tonight" && !picked) { bar.hidden = true; }
       else if (!last[v]) {
-        var msg = v === "guillotine" ? ["Bastille Day", "League unavailable", "Trying again shortly", "guillotine/"] : [v === "last" ? "Last night" : "Scoreboard", "Scores unavailable", "Trying again shortly"];
+        var msg = v === "guillotine" ? ["Bastille Day", "League unavailable", "Trying again shortly", "guillotine/"] : v === "pools" ? ["Pools", "Pools unavailable", "Trying again shortly", "pools/"] : [v === "last" ? "Last night" : "Scoreboard", "Scores unavailable", "Trying again shortly"];
         render([{ note: msg }]);
       }
       timer = setTimeout(refresh, Math.min(60e3 * Math.pow(2, fails - 1), 600e3));
@@ -550,6 +565,122 @@
     return '<li class="' + cls + '"><a href="' + LEAGUE.dir + '" aria-label="' + esc(label) + '">' + inner + "</a></li>";
   }
 
+  // Is the league's season on? From September to the final: more than one team left in this season's data.
+  function leagueOn() {
+    var et = dayET(Date.now()).split("-"), y = +et[0], m = +et[1];
+    if (m > 1 && m < 9) return Promise.resolve(false);
+    return getJSON(LEAGUE.dir + "data.json?v=" + Math.floor(Date.now() / 60e3)).then(function (d) {
+      return +d.season === (m === 1 ? y - 1 : y) && (d.teams || []).filter(function (t) { return !t.out; }).length > 1;
+    }, function () { return false; });
+  }
+
+  // ---- Pools: the ones you're in that are being played. One tile a pool, the ones waiting on your picks first, then
+  // today's bowl and playoff games with who has which side. The server keeps a friend's pick hidden until its game
+  // kicks off (a bracket's until brackets lock), so before that a tile shows only yours.
+  var POOL_FRESH = 2 * 60e3;
+  var first = function (n) { return String(n || "").split(/\s+/)[0]; };
+  // the standings by kind of pool, for the ones that go by points
+  function standingsOf(b) {
+    var P = window.FK && window.FK.pools, f = P && { bowls: P.bowls, cfpo: P.cfpo, nflpo: P.nflpo, bracket: P.mmBracket, five: P.five }[b.pool.kind];
+    var gs = b.games || [], begun = gs.some(function (g) { return Date.parse(g.kickoff || g.tip) <= Date.now() && g.round !== 0 || b.pool.kind === "bowls" && Date.parse(g.kickoff) <= Date.now(); });
+    return f && begun && !b.projected ? f(b, Date.now()).rows : null;
+  }
+  // wins pools don't say when they're over: they count while their season is on
+  function winsOn(p) {
+    var md = dayET(Date.now()).slice(5), C = (window.FK && window.FK.pools || {}).CAL || {}, day = dayET(Date.now());
+    if (p.sport === "nba") return md >= "10-15" || md <= "04-20";
+    if (p.sport === "nfl") return md >= "09-01" || md <= "01-12";
+    if (p.sport === "mm") return md >= "03-10" && md <= "04-10";
+    return [["ao", "aoEnd"], ["rg", "rgEnd"], ["wim", "wimEnd"], ["uso", "usoEnd"]].some(function (k) { return C[k[0]] && day >= dayET(Date.parse(C[k[0]] + "T12:00:00Z") - 5 * 864e5) && day <= C[k[1]]; });
+  }
+  function activePools(f) {
+    if (!f) return [];
+    var on = function (x) { return !!x && (x.tone === "todo" || x.tone === "ok" || x.tone === "out"); };
+    var day = dayET(Date.now()), C = (window.FK && window.FK.pools || {}).CAL || {}, out = [];
+    f.mm.forEach(function (p, i) {
+      var x = f.st.mm[i], g = window.Mine.GAME[p.kind] || ["Pool", ""];
+      // NFL playoff fantasy needs box scores to say where it stands, so while it's on it's just listed
+      if (!x && p.kind === "nflff" && C.nflField && day >= C.nflField && day <= C.superBowl) x = { text: p.members + (p.members === 1 ? " entry" : " entries"), tone: "ok" };
+      if (on(x)) out.push({ pool: true, name: p.name, game: g[0], x: x, url: g[1] ? "pools/" + g[1] + "/?p=" + encodeURIComponent(p.id) : "pools/", board: f.boards[p.id] });
+    });
+    f.pk.forEach(function (p) { if (on(f.st.pk)) out.push({ pool: true, name: p.name, game: "NFL pick'em", x: f.st.pk, url: "pickem/" }); });
+    f.wn.forEach(function (p, i) { if (on(f.st.wn[i]) && (f.st.wn[i].tone === "todo" || winsOn(p))) out.push({ pool: true, name: p.name, game: "Wins pool", x: f.st.wn[i], url: "pools/wins/?p=" + encodeURIComponent(p.id) }); });
+    var t = function (r) { return r.x.tone === "todo" ? 0 : r.x.tone === "out" ? 2 : 1; };
+    return out.map(function (r, i) { return [r, i]; }).sort(function (a, b) {
+      return t(a[0]) - t(b[0]) || (t(a[0]) ? 0 : (a[0].x.due || Infinity) - (b[0].x.due || Infinity) || 0) || a[1] - b[1];
+    }).map(function (a) { return a[0]; });
+  }
+  // today's games in one pool, with the picks: { espn id: { team: [names] } }
+  function poolGames(b) {
+    var kind = b.pool.kind, path = kind === "nflpo" ? "football/nfl" : "football/college-football";
+    var today = (b.games || []).filter(function (g) { return g.a && g.b && g.kickoff && dayET(g.kickoff) === dayET(Date.now()); });
+    if (!today.length) return Promise.resolve([]);
+    var roundOf = kind === "cfpo" ? window.FK.pools.cfpRound : function (s) { return s === "sb" ? 4 : /cf$/.test(s) ? 3 : /dv/.test(s) ? 2 : 1; };
+    return board(path, dayET(Date.now()).replace(/-/g, "")).then(function (events) {
+      return today.map(function (pg) {
+        var ev = (events || []).filter(function (e) { return String(e.id) === String(pg.id); })[0], comp = ev && (ev.competitions || [])[0];
+        var away = comp && (comp.competitors || []).filter(function (c) { return c.homeAway === "away"; })[0];
+        var g = away && game({ id: String((away.team || {}).id) }, ev);
+        if (!g) return null;
+        overlay(g, comp, ev.status, path);
+        var on = {}, mine = null;
+        (b.members || []).slice().sort(function (x, y) { return !!y.me - !!x.me; }).forEach(function (m) {
+          (b.picks || []).forEach(function (k) {
+            if (k.user !== m.id || !k.team || k.slot === "tb") return;
+            if (kind === "bowls" ? k.slot !== "g" + pg.id : roundOf(k.slot) !== pg.round || k.team !== pg.a && k.team !== pg.b) return;
+            (on[k.team] = on[k.team] || []).push((m.me ? "You" : first(m.name)) + (k.pts ? " " + k.pts : ""));
+            if (m.me) mine = k.team;
+          });
+        });
+        var abbr = function (t) { var s = [g.us, g.them].filter(function (x) { return x.id === String(t) || x.abbr === t; })[0]; return s ? s.abbr : t; };
+        g.pick = [pg.a, pg.b].filter(function (t) { return on[t]; }).sort(function (x, y) { return (y === mine) - (x === mine); })
+          .map(function (t) { var n = on[t]; return abbr(t) + ": " + n.slice(0, 2).join(", ") + (n.length > 2 ? " +" + (n.length - 2) : ""); }).join(" · ")
+          || (g.state === "pre" && kind === "bowls" ? "You haven't picked this one" : "");
+        g.split = true;
+        g.graded = mine && pg.final && pg.w ? (pg.w === mine ? "won" : "lost") : "";
+        return { team: { name: g.us.name, tag: pg.label ? window.FK.pools.bowlTitle(pg.label) : "NFL playoffs", path: path, key: "" }, game: g, big: true };
+      }).filter(Boolean);
+    });
+  }
+  function poolRows() {
+    return window.Mine.feed(POOL_FRESH).then(function (f) {
+      if (!f) throw new Error("signed out");
+      var tiles = activePools(f);
+      if (!tiles.length) { var none = [{ note: ["Pools", "No pools in play", "Start one", "pools/"] }]; none.wait = null; return none; }
+      // the same games are in every bowl pool: one pool's picks a sport, the first with games
+      var used = {}, bs = tiles.map(function (t) { return t.board; }).filter(function (b) {
+        var k = b && { bowls: "cfb", cfpo: "cfb", nflpo: "nfl" }[b.pool.kind];
+        return k && !used[k] && (used[k] = 1);
+      });
+      return Promise.all(bs.map(poolGames)).then(function (g) {
+        var games = [].concat.apply([], g).sort(function (a, b) { var x = rank(a), y = rank(b); return x[0] - y[0] || x[2] - y[2]; });
+        var out = tiles.concat(games), live = games.filter(function (r) { return r.game.state === "in"; }).length;
+        var todo = tiles.filter(function (t) { return t.x.tone === "todo"; }).length;
+        out.note = live ? live + " live" : todo ? todo + (todo === 1 ? " needs picks" : " need picks") : tiles.length + (tiles.length === 1 ? " pool" : " pools");
+        out.wait = live ? 60e3 : games.some(function (r) { return r.game.state === "pre"; }) ? 5 * 60e3 : 30 * 60e3;
+        return out;
+      });
+    });
+  }
+  function poolItem(r) {
+    var x = r.x, rows = r.board && standingsOf(r.board), body, foot, said;
+    var due = x.tone === "todo" ? (x.due ? "Due " + window.Mine.dueText(x.due) : "Your pick") : "";
+    var gs = r.board ? (r.board.pool.kind === "bowls" ? window.FK.pools.bowlGames(r.board.games) : (r.board.games || []).filter(function (g) { return g.round >= 1; })) : [];
+    var line = function (left, pts, me) { return '<div class="tk-line tk-gline' + (me ? " tk-us" : "") + '"><span class="tk-name">' + esc(left) + "</span>" + (pts == null ? "" : '<span class="tk-pts">' + esc(pts) + "</span>") + "</div>"; };
+    if (rows && rows.length > 1) {
+      var name = function (m) { return m.place + ". " + (m.me ? "You" : m.name); };
+      body = rows.slice(0, 2).map(function (m) { return line(name(m), m.points, m.me); }).join("");
+      var rest = rows.slice(2, 4), me = rows.filter(function (m) { return m.me; })[0];
+      if (me && rows.indexOf(me) > 3) rest = [me].concat(rest.slice(0, 1));
+      foot = rest.map(function (m) { return name(m) + " " + m.points; }).join(" · ") || r.game;
+      said = rows.slice(0, 2).map(function (m) { return name(m) + " " + m.points; }).concat(rest.length ? [foot] : []).join(", ");
+    } else { body = line(x.text); foot = r.game; said = x.text; }
+    var status = due || (rows && gs.length ? gs.filter(function (g) { return g.final; }).length + " of " + gs.length + " played" : x.tone === "out" ? "Out" : "");
+    return '<li class="tk-item tk-ghead' + (due ? " tk-block" : "") + '"><a href="' + esc(r.url) + '" aria-label="' + esc([r.name, r.game, status, said].filter(Boolean).join(", ")) + '">'
+      + '<div class="tk-top"><span class="tk-tag">' + esc(r.name) + '</span><span class="tk-status">' + esc(status) + "</span></div>"
+      + body + '<div class="tk-foot">' + esc(foot) + "</div></a></li>";
+  }
+
   // ---- The view switch
   var picked = false;   // someone chose a view on this visit
   function setView(v, remember) {
@@ -561,8 +692,19 @@
     if (remember) try { localStorage.setItem(VIEW_KEY, v); } catch (e) { /* private window: just this visit */ }
     viewport.scrollLeft = 0;
     if (last[v]) render(last[v]);
-    else if (v !== "tonight") { bar.hidden = false; list.innerHTML = noteItem(v === "last" ? "Last night" : "Bastille Day", "Loading…", "\u00a0"); note.textContent = ""; }
+    else if (v !== "tonight") { bar.hidden = false; list.innerHTML = noteItem(v === "last" ? "Last night" : v === "pools" ? "Pools" : "Bastille Day", "Loading…", "\u00a0"); note.textContent = ""; }
     refresh();
+  }
+  // The third button: Guillotine while the league is playing, else Pools for someone in one that's on, else neither.
+  function offer(v) {
+    VIEWS.push(v);
+    buttons.forEach(function (b) { if (b.getAttribute("data-view") === v) b.hidden = false; });
+  }
+  function findThird() {
+    return leagueOn().then(function (on) {
+      if (on) return "guillotine";
+      return window.Mine && window.Mine.feed ? window.Mine.feed(POOL_FRESH).then(function (f) { return activePools(f).length ? "pools" : ""; }) : "";
+    }).catch(function () { return ""; });
   }
   buttons.forEach(function (b) {
     b.addEventListener("click", function () { resumeAt = Date.now() + 15e3; picked = true; setView(b.getAttribute("data-view"), true); });
@@ -570,12 +712,20 @@
   function start() {
     var asked = (/[?&]ticker=(\w+)/.exec(location.search) || [])[1], saved = null;
     try { saved = localStorage.getItem(VIEW_KEY); } catch (e) { /* no storage */ }
-    if (VIEWS.indexOf(asked) >= 0) return setView(asked, true);
-    if (VIEWS.indexOf(saved) >= 0) return setView(saved, false);
-    // No choice yet: the league while NFL games are on, otherwise tonight's games.
-    board("football/nfl", dayET(Date.now()).replace(/-/g, "")).then(function (events) {
-      var on = (events || []).some(function (ev) { return ((ev.status || {}).type || {}).state === "in"; });
-      setView(on ? "guillotine" : "tonight", false);
+    var want = asked || saved || "";
+    // Tonight (or Last night) right away; the season's own view once it's known to be on
+    setView(VIEWS.indexOf(want) >= 0 ? want : "tonight", VIEWS.indexOf(asked) >= 0);
+    findThird().then(function (v) {
+      if (!v) return;
+      offer(v);
+      if (picked) return;
+      if (want === v) return setView(v, asked === v);
+      if (v !== "guillotine" || VIEWS.indexOf(want) >= 0) return;
+      // No choice yet: the league while NFL games are on
+      return board("football/nfl", dayET(Date.now()).replace(/-/g, "")).then(function (events) {
+        var on = (events || []).some(function (ev) { return ((ev.status || {}).type || {}).state === "in"; });
+        if (on && !picked) setView("guillotine", false);
+      });
     });
   }
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") refresh(); });

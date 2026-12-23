@@ -44,11 +44,11 @@
 
   // where each pool stands for you: a board per pool (the same call the Pools page makes), the pick'em week, a wins
   // pool's draft. Oscars ballots and NFL playoff fantasy need more than the board to say, so they go without.
-  function standing(C, mm, pk, wn) {
+  function standing(C, mm, pk, wn, boards) {
     var P = window.FK && window.FK.pools, W = window.FK && window.FK.wins, now = Date.now();
     var one = function (p) {
       if (!P || p.kind === "oscars" || p.kind === "nflff") return Promise.resolve(null);
-      return C.rpc("mm_board", { p_pool: p.id }).then(function (b) { return b && b.ok ? P.status(b, now, null) : null; }).catch(function () { return null; });
+      return C.rpc("mm_board", { p_pool: p.id }).then(function (b) { if (b && b.ok) boards[p.id] = b; return b && b.ok ? P.status(b, now, null) : null; }).catch(function () { return null; });
     };
     var week = !pk.length ? Promise.resolve(null) : C.rpc("pk_board", {}).then(function (b) {
       var gs = (b && b.games) || [], todo = gs.filter(function (g) { return !g.locked && g.spread != null && !g.pick; });
@@ -62,17 +62,26 @@
   function session() { try { return JSON.parse(localStorage.getItem("fk-auth:session") || "null"); } catch (e) { return null; /* private mode */ } }
   var uid = function () { var s = session(); return s ? String((s.user && s.user.id) || "me") : ""; };
 
-  function pools(el, max) {
+  // Every pool you're in with its board and where it stands: { mm, pk, wn, st, boards, at }. null when signed out.
+  // The home page's scoreboard strip (assets/scoreboard.js, its Pools view) reads the same thing through Mine.feed.
+  var fed = null;
+  function load() {
     var C = window.FK && window.FK.cloud;
-    if (!C || !C.user || !C.user() || !el) return;
+    if (!C || !C.user || !C.user()) return Promise.resolve(null);
     var list = function (name) { return C.rpc(name).then(function (r) { return Array.isArray(r) ? r : []; }).catch(function () { return []; }); };
     return Promise.all([list("mm_pools_mine"), list("pk_groups_mine"), list("wn_mine")]).then(function (r) {
       // pools hidden on the Pools page (this browser's "ds-hidden") stay off this list
       var hid = {}; try { hid = (JSON.parse(localStorage.getItem("ds-hidden") || "null") || {}).pools || {}; } catch (e) { /* private mode */ }
       r = [["mm", r[0]], ["pk", r[1]], ["wn", r[2]]].map(function (x) { return x[1].filter(function (p) { return !hid[x[0] + ":" + p.id]; }); });
-      return standing(C, r[0], r[1], r[2]).then(function (s) { return [r, s]; });
-    }).then(function (rs) {
-      var r = rs[0], s = rs[1];
+      var boards = {};
+      return standing(C, r[0], r[1], r[2], boards).then(function (s) { return (fed = { mm: r[0], pk: r[1], wn: r[2], st: s, boards: boards, at: Date.now() }); });
+    });
+  }
+  function pools(el, max) {
+    if (!el) return;
+    return load().then(function (f) {
+      if (!f) return;
+      var r = [f.mm, f.pk, f.wn], s = f.st;
       // a row: link, name, what it is, and where it stands (its status text stands in for the entry count when there is one)
       var rows = r[0].map(function (p, i) { var g = GAME[p.kind] || ["Pool", ""], x = s.mm[i]; return [g[1] ? "/pools/" + g[1] + "/?p=" + encodeURIComponent(p.id) : "/pools/", p.name, [g[0], x && x.text ? x.text : count(p.members, "entry", "entries")], x]; })
         .concat(r[1].map(function (g, i) { var x = i === 0 ? s.pk : null; return ["/pickem/", g.name, ["NFL pick'em group", x && x.text ? x.text : count(g.members, "member", "members")], x]; }))
@@ -133,5 +142,10 @@
       })
       .catch(function () { show(o); return false; /* the leagues and pools are extras: the page stands without them */ });
   }
-  window.Mine = { mount: mount, GAME: GAME };
+  // what load() has, once the page's mount is through; asked for again when it's older than maxAge (ms)
+  var mounted = Promise.resolve(false);
+  function feed(maxAge) {
+    return mounted.then(function () { return fed && Date.now() - fed.at < (maxAge || 0) ? fed : session() ? load() : null; });
+  }
+  window.Mine = { mount: function (o) { return (mounted = mount(o)); }, feed: feed, dueText: dueText, GAME: GAME };
 })();

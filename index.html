@@ -28,7 +28,7 @@
 <script src="assets/analytics.js" defer></script>
 <script src="assets/cookie-promo.js?v=20261212" defer></script>
 <script src="assets/espn-teams.js?v=20261124" defer></script>
-<script src="assets/scoreboard.js?v=20261124-fav" defer></script>
+<script src="assets/scoreboard.js?v=20261223-pools" defer></script>
 <script src="assets/slate.js?v=20261102-modes" defer></script>
 <script src="assets/leaders.js?v=20261102-modes" defer></script>
 <style>
@@ -53,7 +53,7 @@
 <link rel="stylesheet" href="assets/catalog.css?v=20261122-fit">
 <script src="assets/navigation.js?v=20261214bv" defer></script>
 <link rel="stylesheet" href="assets/mine.css?v=20261201strip">
-<script src="assets/mine.js?v=20261219sl"></script>
+<script src="assets/mine.js?v=20261223fd"></script>
 <script src="assets/theme.js?v=20261129th"></script>
 <link rel="manifest" href="/site.webmanifest">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -68,13 +68,14 @@
   <a href="./#projects">Explore all projects</a>
 </nav>
 
-<!-- The scoreboard ticker: tonight's games, last night's results, or the guillotine league live. Teams are listed at the top of assets/scoreboard.js. -->
-<aside class="ticker" id="scores" aria-label="Scoreboard: Boston, BC and Penn State games and the Bastille Day league, Boston time" hidden>
+<!-- The scoreboard ticker: tonight's games, last night's results, and by the season the guillotine league or your pools. Teams are listed at the top of assets/scoreboard.js. -->
+<aside class="ticker" id="scores" aria-label="Scoreboard: Boston, BC and Penn State games, Boston time" hidden>
   <div class="tk-label">
     <div class="tk-views" role="group" aria-label="What the scoreboard shows">
       <button type="button" data-view="tonight" aria-pressed="true">Tonight</button>
       <button type="button" data-view="last" aria-pressed="false">Last night</button>
-      <button type="button" data-view="guillotine" aria-pressed="false">Guillotine</button>
+      <button type="button" data-view="guillotine" aria-pressed="false" hidden>Guillotine</button>
+      <button type="button" data-view="pools" aria-pressed="false" hidden>Pools</button>
     </div>
     <small id="scoreboard-note" aria-live="polite"></small>
   </div>
@@ -150,7 +151,7 @@
     <div class="fantasy-sports" aria-label="Featured fantasy destinations">
       <a href="fantasy/nhl/"><span class="sport-label">Hockey</span><strong>Fantasy NHL</strong><span>Real players, live drafts, goalie stats and NHL contracts.</span><b aria-hidden="true">↗</b></a>
       <a href="fantasy/quick/"><span class="sport-label">Any sport</span><strong>Quick games</strong><span>One-week leagues: draft tonight, done by Monday.</span><b aria-hidden="true">↗</b></a>
-      <a href="guillotine/"><span class="sport-label">Football</span><strong>Bastille Day Odds</strong><span>Weekly survival odds for the guillotine league.</span><b aria-hidden="true">↗</b></a>
+      <a href="guillotine/"><span class="sport-label">Football</span><strong>Bastille Day: 2026 recap</strong><span>Jeff won the guillotine league. The final, the money and the Fallen wall.</span><b aria-hidden="true">↗</b></a>
       <a href="yoenis/"><span class="sport-label">Baseball</span><strong>Don’t Forget to Wipe Yoenis</strong><span>Keepers, past champions and league history.</span><b aria-hidden="true">↗</b></a>
     </div>
   </section>
