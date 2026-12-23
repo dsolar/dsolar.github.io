@@ -76,7 +76,7 @@ window.PROJECTS = [
   },
   {
     title: "Start or Sit",
-    line: "Five calls from tonight's NBA games",
+    line: "Five calls from tonight's NBA, NHL or college games",
     daily: true,
     tag: "New five every day",
     type: "Games",
@@ -84,7 +84,7 @@ window.PROJECTS = [
     url: "fantasy/start-or-sit/",
     action: "Make tonight's calls",
     question: "Jokic or Wembanyama tonight. Who scores more fantasy points?",
-    summary: "Five head-to-head calls from tonight's NBA games, each between two players who average within a few points of each other. Start the one who scores more DraftKings points. Each call locks at its first tip and settles from the box scores, with a board for the group chat the morning after.",
+    summary: "Five head-to-head calls from tonight's NBA, NHL or college basketball games, each between two players who average within a few points of each other. Start the one who scores more DraftKings points. Each call locks at its first tip and settles from the box scores, with a board for the group chat the morning after.",
     facts: [["5", "calls a night, the same for everyone"], ["6%", "or closer between each pair's averages"], ["0", "calls that count if a player sits"]],
     stack: ["JavaScript", "Supabase", "GitHub Actions"],
     cover: { image: "assets/covers/start-or-sit.webp", bg: "#13233A", band: "#F6C445" }

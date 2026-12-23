@@ -72,6 +72,8 @@ jobs.push(
   { file: "simulations", title: "Simulations & Tools", line: "Seasons played out thousands of times, front offices to run, drafts to mock.", path: "/simulations/", cards: fan(of("nfl/", "draft/", "31st-franchise/")) },
   { file: "kids", title: "Kids", line: "Games my daughters designed and we built together.", path: "/kids/", cards: fan(of("jellycat-battle/", "wild-bloom-isles/")) },
   { file: "fantasy-kit", title: "Draft Lab", line: "Mock drafts against bots, and private leagues with formats you won't find anywhere else.", path: "/fantasy/mock/", cards: fan(of("yoenis/", "guillotine/", "fantasy/")) },
+  { file: "tonight", title: "Tonight", line: "Every game tonight: tip times, lines, TV and live scores, with your teams first.", path: "/tonight/", cards: fan(of("nba/", "nhl/", "cbb/")) },
+  { file: "my-teams", title: "My teams", line: "Every team and player you follow, with your leagues and pools: who plays next and what needs you.", path: "/my-teams/", cards: fan(of("nfl/", "nba/", "mlb/")) },
   { file: "pools", title: "Pools", line: "Pick'em, survivor, brackets and Super Bowl squares with your friends. Send the link, the site keeps score.", path: "/pools/", cards: poolsCard() },
 );
 // the pools page has no cover: a squares board, drawn

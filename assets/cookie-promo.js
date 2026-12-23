@@ -17,7 +17,7 @@
     ".cp-backdrop.cp-in{opacity:1}" +
     ".cp-card{position:relative;max-width:26rem;width:100%;background:var(--paper,#F5F4F0);color:var(--ink,#002244);border-top:6px solid #00B451;border-radius:10px;padding:28px 24px 22px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-family:var(--f-body,Arial,sans-serif);text-align:center;transform:translateY(8px);transition:transform .2s}" +
     ".cp-in .cp-card{transform:none}" +
-    ".cp-kicker{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#00843D;margin:0 0 6px}" +
+    ".cp-kicker{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#00753A;margin:0 0 6px}" +
     ".cp-title{font-family:var(--f-display,Georgia,serif);font-size:1.6rem;font-weight:800;line-height:1.15;margin:0 0 10px}" +
     ".cp-body{font-size:.98rem;line-height:1.5;color:var(--muted,#4A586C);margin:0 0 18px}" +
     ".cp-go{display:inline-block;background:#00843D;color:#fff;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:999px}" +
