@@ -528,7 +528,7 @@ function giggle() { const v = chest().sub(cam.position), d = v.length(), side = 
 
 /* ---------- the game ---------- */
 let store = {}; try { store = JSON.parse(localStorage.getItem('hide-the-elf') || '{}'); } catch { }
-const me = { x: 7, y: 0, z: 9.9 }; let yaw = 0, pitch = 0, state = 'home', clock = 0, spot = -1, vy = 0, trend = 0, last = 0, since = 0, bob = 0, foundAt = 0, laugh = 45;
+const me = { x: 7, y: 0, z: 9.9 }; let yaw = 0, pitch = 0, state = 'home', clock = 0, spot = -1, vy = 0, trend = 0, last = 0, since = 0, bob = 0, foundAt = 0, laugh = 45, level = 5;
 const keys = new Set(), stick = { x: 0, y: 0 };
 const fmt = s => `${s / 60 | 0}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const heatOf = () => Math.hypot(pip.position.x - me.x, (pip.position.y - me.y) * 2.2, pip.position.z - me.z);
@@ -536,7 +536,7 @@ function place(i) { spot = i; const s = SPOTS[i]; pip.position.set(s[1], s[2], s
 function start() {
   let i; do i = Math.random() * SPOTS.length | 0; while (i === spot); place(i);
   if (state === 'home') { Object.assign(me, { x: 7, y: 0, z: 9.9 }); yaw = 0; pitch = 0; }
-  state = 'play'; clock = 0; trend = 0; last = heatOf(); since = 0; laugh = 45;
+  state = 'play'; clock = 0; trend = 0; last = heatOf(); level = bandOf(last); since = 0; laugh = 45;
   $('home').hidden = true; $('win').hidden = true; $('play-ui').hidden = false; $('stick').hidden = !touch; $('hud').hidden = $('room').hidden = false;
 }
 function found() {
@@ -572,6 +572,13 @@ canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercanc
 
 /* ---------- each frame ---------- */
 const BANDS = [[2.6, 'Burning hot'], [4.5, 'Hot'], [7, 'Warm'], [10.5, 'Cool'], [15, 'Cold'], [99, 'Freezing']];
+const bandOf = d => { const i = BANDS.findIndex(b => d < b[0]); return i < 0 ? BANDS.length - 1 : i; };
+const NOTES = [1047, 880, 784, 659, 587, 523]; // one per band, hottest first
+function chime(d, hotter) { // fades with distance like the giggle, and always quieter than it
+  const f = NOTES[level], v = .1 / (1 + d * .22);
+  if (hotter) { tone(f * .75, 0, .1, 'sine', v); tone(f, .11, .16, 'sine', v); } else tone(f / 2, 0, .2, 'sine', v * .7);
+  if (!calm) $('band').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], 350);
+}
 const cold = new T.Color('#5db4ff'), mid = new T.Color('#f6c94c'), hot = new T.Color('#ff4b3a');
 function walk(dt) {
   const on = (...k) => k.some(q => keys.has(q)); let f = (on('w', 'arrowup') ? 1 : 0) - (on('s', 'arrowdown') ? 1 : 0) - stick.y, s = (on('d') ? 1 : 0) - (on('a') ? 1 : 0) + stick.x;
@@ -585,10 +592,14 @@ function walk(dt) {
 let eyeY = EYE, prev = performance.now(), shown = '';
 function meter(dt) {
   const d = heatOf(); since += dt;
-  if (since > .35) { const c = d - last; if (Math.abs(c) > .16) { const t = c < 0 ? 1 : -1; if (t !== trend) tone(t > 0 ? 620 : 300, 0, .12, 'sine', .07, 0, t > 0 ? 1.35 : .75); trend = t; } last = d; since = 0; }
+  if (since > .35) { const c = d - last, near = bandOf(d + .3), far = bandOf(d - .3); // .3 past a line before it counts, so hovering stays quiet
+    if (near < level || far > level) { const hotter = near < level; level = hotter ? near : far; trend = hotter ? 1 : -1; chime(d, hotter); }
+    else if (Math.abs(c) > .16) { const t = c < 0 ? 1 : -1; if (t !== trend) tone(t > 0 ? 620 : 300, 0, .12, 'sine', .07, 0, t > 0 ? 1.35 : .75); trend = t; }
+    last = d; since = 0;
+  }
   const h = Math.max(0, Math.min(1, 1 - (d - 1.2) / 13)), c = h < .5 ? cold.clone().lerp(mid, h * 2) : mid.clone().lerp(hot, h * 2 - 1), css = c.getStyle();
   const say = trend > 0 ? 'Hotter!' : trend < 0 ? 'Colder...' : 'Find Pip'; if (say !== shown) $('say').textContent = shown = say;
-  $('say').style.color = $('fill').style.background = css; $('fill').style.width = Math.max(4, h * 100) + '%'; $('band').textContent = BANDS.find(b => d < b[0])[1]; $('time').textContent = fmt(clock);
+  $('say').style.color = $('fill').style.background = css; $('fill').style.width = Math.max(4, h * 100) + '%'; $('band').textContent = BANDS[level][1]; $('time').textContent = fmt(clock);
   $('tint').style.background = `radial-gradient(ellipse at center,transparent 58%,${h > .5 ? '#ff4b3a' : '#5db4ff'} 130%)`; $('tint').style.opacity = Math.abs(h - .5) * 1.1;
   const r = ROOMS.find(q => me.x > q[1] && me.x < q[3] && me.z > q[2] && me.z < q[4] && Math.abs(me.y - q[5]) < 1.5); $('room').textContent = r ? r[0] : 'Outside';
 }
