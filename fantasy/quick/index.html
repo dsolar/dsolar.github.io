@@ -42,7 +42,7 @@ window.addEventListener("click", function (e) {
 <link rel="stylesheet" href="kit.css?v=20261223tk">
 <link rel="stylesheet" href="../assets/faces.css?v=202611201102">
 <script src="../assets/analytics.js" defer></script>
-<link rel="stylesheet" href="quick-games.css?v=20261125nh">
+<link rel="stylesheet" href="quick-games.css?v=20261223dy">
 
 <link rel="stylesheet" href="../assets/navigation.css?v=20261218sm">
 <script src="../assets/projects.js?v=20261223ro" defer></script>
@@ -63,6 +63,19 @@ window.addEventListener("click", function (e) {
   <section class="q-hero"><div class="q-hero-copy"><p class="q-kicker">Draft Lab / Quick games</p><h1 class="disp">One night or one week.</h1><p class="q-intro">Pick real games, invite friends and draft. Live drafts, salary-cap lineups or sealed lists.</p></div><div class="q-spotlight"><div class="q-spotlight-empty" role="status"><b>Finding your next game…</b><p>Loading the live schedule and your game builder.</p></div></div></section>
   <noscript><p>Turn on JavaScript to load schedules and build a quick game.</p></noscript>
 </div></div></main>
+<section class="q-daily" id="daily" aria-labelledby="q-daily-h"><div class="wrap q-wrap">
+  <h2 id="q-daily-h">On your own, every day</h2>
+  <p class="q-daily-lead">No friends needed and no draft to schedule. Each posts to a board for the group chat.</p>
+  <div class="q-daily-grid">
+    <a class="q-daily-card" href="/fantasy/start-or-sit/"><b>Start or Sit</b><span>Five head-to-head calls from tonight's NBA, NHL or college games. Each locks at its first tip or puck drop.</span><em>Make tonight's calls &rarr;</em></a>
+    <a class="q-daily-card" href="/fantasy/rewind/"><b>Rewind</b><span>Draft a lineup from an NFL or NBA week that's already been played, priced on what came before it.</span><em>Replay a week &rarr;</em></a>
+    <a class="q-daily-card" href="/fantasy/league-mock/"><b>Mock your league</b><span>The Yoenis draft or the Rohan auction, with everyone's keepers and bots that draft like each manager.</span><em>Mock your league &rarr;</em></a>
+  </div>
+</div></section>
+<script>
+/* a link to #daily (the Draft Lab home's "Play every day") lands before the builder above has drawn; go there again once it has */
+if (location.hash === "#daily") [600, 1600, 3000].forEach(function (t) { setTimeout(function () { var d = document.getElementById("daily"); if (d && location.hash === "#daily") d.scrollIntoView(); }, t); });
+</script>
 <script>
 ["nav.js?v=20261128fl", "sports.js?v=20261209st", "experience.js?v=20261209dv", "value.js?v=20261130pj2", "draft.js?v=20261209dv", "../assets/faces.js?v=20261130raf", "../assets/pcard.js?v=20261210pc", "ui.js?v=20261223tk", "setup.js?v=20261129ci", "cloud.js?v=20261129ap", "slates.js?v=20261125nh", "quick-games.js?v=20261201cp", "week.js?v=20261201cp"].forEach(function(src){var s=document.createElement("script");s.src=src;s.async=false;document.body.appendChild(s)});
 </script>

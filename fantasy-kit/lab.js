@@ -230,7 +230,8 @@
         <article class="start-card start-card-primary"><p class="start-kicker">Fastest</p><h2 class="disp">Quick mock</h2><p>A 10-team ${esc(sport.name.toLowerCase())} snake draft. ${esc(scoring)}, standard rosters, and 30 seconds a pick.</p><button type="button" class="btn go" data-quick>Start a quick mock →</button><p id="quick-error" role="alert"></p></article>
         <article class="start-card"><p class="start-kicker">Your settings</p><h2 class="disp">Customize a draft</h2><p>Choose your format, scoring, roster, and clock. Try an auction, mystery packages, white elephant, or your own take on a snake.</p><a class="btn" href="#setup">Customize your draft</a></article>
         <article class="start-card"><p class="start-kicker">Full season</p><h2 class="disp">Play a league</h2><p>Explore a ready-made demo, or create a shared league and invite your friends.</p><div class="start-actions"><a class="btn" href="/fantasy/leagues/?s=${esc(cfg.sport)}">Start a league</a><a class="btn ghost" href="/fantasy/demo/?s=${esc(cfg.sport)}&f=h">Explore a demo</a></div></article>
-      </section><p class="start-note">Mock drafts save on this device. You can leave and come back to the same seat.</p></div>`;
+      </section><p class="start-note">Mock drafts save on this device. You can leave and come back to the same seat.</p>
+      <p class="start-note"><a href="/fantasy/league-mock/">Mock your real league</a>: the Yoenis draft or the Rohan auction, with everyone's keepers and bots that draft like each manager.</p></div>`;
     prefetch(cfg.sport);
   }
   // Once the start page is up and the browser is idle, fetch this sport's players and outside rankings, so Quick

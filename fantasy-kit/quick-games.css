@@ -132,3 +132,15 @@
 .q-sports{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:1100px){.q-sports{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.q-sports{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* the daily games, under the builder (fantasy/quick/index.html #daily) */
+.q-daily{padding:8px 0 48px;scroll-margin-top:72px}
+.q-daily h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.q-daily-lead{margin:6px 0 16px;color:var(--muted);font-size:14px}
+.q-daily-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.q-daily-card{display:flex;flex-direction:column;gap:6px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
+.q-daily-card:hover,.q-daily-card:focus-visible{border-color:var(--q-accent,var(--accent))}
+.q-daily-card b{font-size:18px}
+.q-daily-card span{color:var(--muted);font-size:13.5px;line-height:1.5}
+.q-daily-card em{margin-top:auto;padding-top:6px;font-style:normal;font-weight:700;font-size:13px;color:var(--q-accent,var(--accent))}
+@media(max-width:800px){.q-daily-grid{grid-template-columns:1fr}}
