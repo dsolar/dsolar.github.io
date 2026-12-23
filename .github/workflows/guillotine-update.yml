@@ -22,6 +22,7 @@ on:
       - tools/guillotine_projections.py
       - tools/guillotine_snapshot.js
       - tools/guillotine_check.js
+      - tools/guillotine_words.py
       - guillotine/sim.js
       - guillotine/live.js
       - .github/workflows/guillotine-update.yml
@@ -97,6 +98,10 @@ jobs:
       - name: Save this week's odds
         run: node tools/guillotine_snapshot.js
 
+      - name: Name the league for the season (odds while it's on, a recap once it's won)
+        continue-on-error: true
+        run: python3 tools/guillotine_words.py
+
       - name: Commit the new data
         id: commit
         run: |
@@ -113,13 +118,13 @@ jobs:
           then
             DATA_SAME=1
           fi
-          OTHER_CHANGED=$(git status --porcelain guillotine/history.json guillotine/yahoo.json)
+          OTHER_CHANGED=$(git status --porcelain guillotine/history.json guillotine/yahoo.json index.html assets/projects.js fantasy/hub.js guillotine/index.html)
           if [ "$DATA_SAME" = 1 ] && [ -z "$OTHER_CHANGED" ]; then
             echo "Nothing changed."
             exit 0
           fi
           if [ "$DATA_SAME" = 1 ]; then git checkout -- guillotine/data.json; fi
-          git add guillotine/data.json guillotine/history.json guillotine/yahoo.json
+          git add guillotine/data.json guillotine/history.json guillotine/yahoo.json index.html assets/projects.js fantasy/hub.js guillotine/index.html
           git commit -m "Update guillotine odds data"
           # another job may push at the same moment: pull and try again, up to five times (someone may have pushed while this ran)
           for i in 1 2 3 4 5; do (git pull --rebase -q origin main || { git rebase --abort; false; }) && git push && break; [ $i = 5 ] && exit 1; sleep $((i * 8)); done

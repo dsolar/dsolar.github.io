@@ -204,7 +204,7 @@ window.PROJECTS = [
     summary: "A Yahoo-powered fantasy football dashboard that models survival odds across thousands of seasons.",
     facts: [["20,000", "simulated seasons per update"], ["15", "teams, one cut every week"], ["Daily", "refresh from Yahoo"]],
     stack: ["JavaScript", "Python", "Monte Carlo simulation", "GitHub Actions"],
-    cover: { image: "assets/covers/guillotine.svg", bg: "#0E1A30", band: "#C8102E" }
+    cover: { image: "assets/covers/guillotine-recap.svg", bg: "#0E1A30", band: "#C8102E" }
   },
   {
     title: "Lige de Rohan",
