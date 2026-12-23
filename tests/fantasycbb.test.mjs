@@ -11,7 +11,9 @@ const pool = JSON.parse(readFileSync(new URL('../fantasy-kit/data/cbb.json', imp
 const weeksFile = JSON.parse(readFileSync(new URL('../fantasy-kit/data/weeks-cbb.json', import.meta.url), 'utf8'));
 const dfs = JSON.parse(readFileSync(new URL('../cbb/data/dfs.json', import.meta.url), 'utf8'));
 // the relay's shape: each day a "week" with a day, every game still to tip
-const night = (() => { const d = dfs.days[dfs.days.length - 1]; return { day: d.day, start: d.day, end: d.day, sport: 'cbb', games: d.games.map((g) => ({ ...g, state: 'pre' })) }; })();
+// (the latest day with a real slate: around Christmas the last day in the file can have only a game or two, and a night
+// that thin has no main slate, which failed the hub's data job from Dec 22, 2026)
+const night = (() => { const d = [...dfs.days].reverse().find((x) => x.games.length >= 4) || dfs.days[dfs.days.length - 1]; return { day: d.day, start: d.day, end: d.day, sport: 'cbb', games: d.games.map((g) => ({ ...g, state: 'pre' })) }; })();
 const BEFORE = Math.min(...night.games.map((g) => Date.parse(g.at))) - 3 * 36e5;
 
 test('college hoops has one-day games with DraftKings lineups and scoring, and season leagues too', () => {
