@@ -516,7 +516,7 @@ window.PROJECTS = [
     url: "amelie/",
     action: "Take the stage",
     question: "Can Amélie dance Swan Lake at the Paris opera?",
-    summary: "Charlotte’s game, designed by Charlotte and built with her dad. Dress Amélie, a stylish French ballerina, in tutus, rehearsal clothes or her cozy ballerina pants, decorate her Paris dance studio and practice ten moves, then take her on a world tour of six grand stages, from the Paris opera to St. Petersburg, London, Milan, New York and Madrid, earning bouquets and a passport stamp in every city.",
+    summary: "Charlotte’s game, designed by Charlotte and built with her dad. Dress Amélie, a stylish French ballerina, in tutus, rehearsal clothes or her cozy ballerina pants, decorate her Paris dance studio and practice sixteen moves, then take her on a world tour of six grand stages, from the Paris opera to St. Petersburg, London, Milan, New York and Madrid, earning bouquets and a passport stamp in every city.",
     stack: ["JavaScript", "Web Audio"],
     cover: { image: "assets/covers/amelie.webp", bg: "#FBF6EF", band: "#B8667A" }
   }
