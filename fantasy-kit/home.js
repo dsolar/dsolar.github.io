@@ -103,7 +103,10 @@
     if (!Array.isArray(mine) || !mine.length) return;
     // leagues hidden on the My leagues page (this browser's "ds-hidden") stay off this strip
     let hid = {}; try { hid = (JSON.parse(localStorage.getItem("ds-hidden") || "null") || {}).leagues || {}; } catch (e) { /* private mode */ }
-    const shown = mine.filter((l) => !hid[l.id]);
+    // a draft room nobody has touched in 10 days, with no draft time ahead, is a league that never got going: it stays on
+    // My leagues but leaves this strip, which is for what's happening now
+    const idle = (l) => l.phase === "setup" && !(l.startAt > Date.now()) && Date.now() - Date.parse(l.updated || 0) > 10 * 864e5;
+    const shown = mine.filter((l) => !hid[l.id] && !idle(l));
     if (!shown.length) { if (el.querySelector(".ym")) { el.innerHTML = ""; el.hidden = true; } return; }
     const priority = l => (l.parts ? Math.min(...l.parts.map(priority)) : l.phase === "live" ? 0 : l.phase === "season" && !/^(Finished|Season over|Chopped)/.test(statusOf(l)) ? 1 : 2);
     // an all-sport league is one card: its sports' leagues fold into it, and it opens the league's own page

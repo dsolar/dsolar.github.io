@@ -8,6 +8,7 @@
 #  - Then player projections from Sleeper and this week's saved odds.
 # Checks Yahoo every 15 minutes around Sunday games and the Sun/Mon/Thu night games,
 # every morning, and whenever the import or scoring code changes. Live scores still poll every minute.
+# Off-season (one team left, December or January): scheduled runs skip, see the gate job.
 name: Guillotine update
 
 on:
@@ -44,7 +45,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The off-season: once one team is left standing (guillotine/data.json) in December or January, the scheduled runs
+  # stop pulling Yahoo until the next season's runs in September. A manual run or a push still goes.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: guillotine/data.json
+          sparse-checkout-cone-mode: false
+      - id: check
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          ALIVE=$(python3 -c "import json; print(sum(1 for t in json.load(open('guillotine/data.json'))['teams'] if not t.get('out')))")
+          MONTH=$(date -u +%m)
+          if [ "$EVENT" = schedule ] && [ "$ALIVE" -le 1 ] && { [ "$MONTH" = 12 ] || [ "$MONTH" = 01 ]; }; then
+            echo "The season is over ($ALIVE team left): skipping until September."; echo "skip=1" >> "$GITHUB_OUTPUT"
+          else echo "skip=0" >> "$GITHUB_OUTPUT"; fi
+
   update:
+    needs: gate
+    if: needs.gate.outputs.skip != '1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

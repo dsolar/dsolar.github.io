@@ -606,3 +606,7 @@ alter table public.fk_club_trades add column if not exists from_name text;
 -- fk_mine also returns 'clubSlug' (migration fk_mine_club_slug), so an all-sport league's card links to its short address
 -- fk_mine, fk_clock_list and fk_clock_one return each league's 'slug' (migrations fk_mine_slug, fk_clock_slug), so cards,
 -- alerts and emails link to davidsolar.dev/fantasy/<slug>
+
+-- fk_mine also returns 'startAt' (migration fk_mine_start_at_safe, Dec 23, 2026): a league's draft time before its
+-- season, when it has one set as a number, so the Draft Lab home (fantasy-kit/home.js) can tell a draft room with a
+-- date ahead from one nobody has touched in 10 days.
