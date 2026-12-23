@@ -1727,8 +1727,10 @@
   // open every sport's league: in season with its players and box scores (xtrade.js open), before that its draft
   async function hubLoad(v) {
     if (hub.id === v.id && (hub.loading || hub.done)) return;
-    Object.assign(hub, { id: v.id, lgs: {}, loading: true, done: false });
-    try { await X().ready(); } catch (e) { hub.loading = false; return; }
+    Object.assign(hub, { id: v.id, lgs: {}, loading: true, done: false, slow: false });
+    // a slow load shows the table from each seat's own finish rather than "Loading" for long
+    setTimeout(() => { if (hub.id === v.id && hub.loading) { hub.slow = true; if (clubV && clubV.id === v.id) hubDraw(); } }, 2500);
+    try { await X().ready(); } catch (e) { hub.loading = false; if (clubV && clubV.id === v.id) hubDraw(); return; }
     await Promise.all(clubLgs(v).map(async (m) => {
       const r = await C.rpc("fk_view", { p_id: m.id, p_since: null }).catch(() => null);
       if (!r || r.error) return;
@@ -1809,6 +1811,9 @@
   }
   const crest = (look, size) => (look && U.teamAv ? U.teamAv(look, size || "sm") : "");
   function clubTable(v, full) {
+    // until every sport's league is in, the rows would be placeholders ("Team 3", "Bot") and part-filled points
+    // (if the leagues can't be read, the table falls back on each seat's own finish, as before)
+    if ((hub.id !== v.id || hub.loading) && !hub.slow) return `<div class="card cl-tbl" id="cl-table"><div class="hd"><h2>Overall table</h2><span class="ps">Points by finish in each sport: ${clubPtsLine(v.teams || 0)}.</span></div><p class="ps cl-note">Loading the table…</p></div>`;
     const yrs = clubYears(v), Y = full && hub.year && hub.year <= yrs.hi ? hub.year : yrs.lo;
     const { lgs, rows } = hubRows(v, Y), n = v.teams || 0, any = rows.some((r) => r.pts > 0), going = lgs.some((m) => rows.some((r) => r.cells[m.id] && r.cells[m.id].place && !r.cells[m.id].final));
     const cell = (r, lg) => { const c = r.cells[lg.id]; return !c ? `<td class="cl-c none">not in</td>` : !c.place ? `<td class="cl-c none">–</td>` : `<td class="cl-c${c.place === 1 ? " first" : ""}"><b>${U.ord(c.place)}</b><small>${c.rec ? esc(c.rec) + " · " : ""}${c.pts} pt${c.pts === 1 ? "" : "s"}${c.final ? "" : " so far"}</small></td>`; };

@@ -357,10 +357,11 @@
       d: "Weekly survival odds for a 15-team guillotine league, from 20,000 simulated seasons every update.",
       live: function () {
         return fetch(ROOT + "guillotine/data.json").then(function (r) { return r.json(); }).then(function (d) {
-          var alive = (d.teams || []).filter(function (t) { return !t.out && t.roster; });
+          // still in it: not chopped (a week's rosters can be missing, so they don't decide who's alive)
+          var alive = (d.teams || []).filter(function (t) { return !t.out; });
           var best = alive.filter(function (t) { return t.proj != null; }).sort(function (a, b) { return b.proj - a.proj; })[0];
           var done = alive.length === 1 || (alive.length === 2 && d.week >= d.total_teams - 1 && alive.every(function (t) {
-            return t.roster.every(function (p) { return /^(BN|IR)/.test(p.slot || "") || p.final || p.empty; });
+            return (t.roster || []).every(function (p) { return /^(BN|IR)/.test(p.slot || "") || p.final || p.empty; });
           }) && alive[0].points !== alive[1].points);
           if (done) {
             var champ = alive.slice().sort(function (a, b) { return (b.points || 0) - (a.points || 0); })[0];
@@ -385,11 +386,16 @@
     return html;
   }
   function fillMine() {
-    $$("[data-live]").forEach(function (el) {
+    // the record book behind a card can be half a megabyte, so each line loads as its card nears the screen
+    var one = function (el) {
       MINE[el.dataset.live].live().then(function (bits) {
         el.innerHTML = bits.filter(Boolean).map(function (b) { return "<span>" + esc(b) + "</span>"; }).join("");
       }).catch(function () { /* the card works without it */ });
-    });
+    };
+    var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); one(e.target); } });
+    }, { rootMargin: "400px 0px" }) : null;
+    $$("[data-live]").forEach(function (el) { if (io) io.observe(el); else one(el); });
   }
 
   /* ---------- a sport page ---------- */
@@ -426,7 +432,8 @@
         '<h3 class="disp">' + esc(s.short) + "</h3><p>" + esc(s.blurb) + '</p></div><div class="door-board"><div class="h"><span>Top of the board</span><span>$</span></div><ol data-door="' + k + '"><li class="ph" style="display:block">Loading...</li></ol></div>' +
         '<div class="door-foot"><span>Open ' + s.name.toLowerCase() + '</span><span class="arr">&rarr;</span></div></article>';
     }).join("");
-    ORDER.forEach(function (k) {
+    // each sport's player pool is 0.2-1.5 MB, so a card fetches its own only as it nears the screen
+    var fill = function (k) {
       ranked(k).then(function (R) {
         var ol = $('[data-door="' + k + '"]');
         if (!R) { ol.innerHTML = '<li class="ph" style="display:block">Rankings are in Draft Lab.</li>'; return; }
@@ -434,7 +441,12 @@
           return '<li><span class="n">' + (i + 1) + "</span>" + face(k, r.p, 32) + '<div><a class="pl" href="' + cardHref(k, r.p) + '"><b>' + esc(r.p.n) + "</b></a><small>" + esc(r.p.t || "FA") + ", " + esc(posName(R.sport, r.p)) + '</small></div><span class="d">$' + Math.round(r.d) + "</span></li>";
         }).join("");
       });
-    });
+    };
+    if (!("IntersectionObserver" in window)) return ORDER.forEach(fill);
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); fill(e.target.getAttribute("data-door")); });
+    }, { rootMargin: "400px 0px" });
+    ORDER.forEach(function (k) { var ol = $('[data-door="' + k + '"]'); if (ol) io.observe(ol); else fill(k); });
   }
   function calendar(el) {
     var pct = function (x) { var d = new Date(2027, Math.floor(x / 100) - 1, x % 100); return 100 * (d - new Date(2027, 0, 1)) / (365 * 864e5); };
