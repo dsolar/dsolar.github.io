@@ -39,5 +39,6 @@ jobs:
           echo "Anonymous sign-ins are on."
       - name: Show the sign-in settings
         run: |
-          curl -sf "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-            | jq '{anonymous: .external_anonymous_users_enabled, email: .external_email_enabled, confirm_email: (.mailer_autoconfirm | not), google: .external_google_enabled, apple: .external_apple_enabled, anonymous_per_hour: .rate_limit_anonymous_users, captcha: .security_captcha_enabled}'
+          code=$(curl -s -o /tmp/auth.json -w '%{http_code}' "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN")
+          if [ "$code" != 200 ]; then echo "::error::Supabase answered $code"; jq -r '.message // .error // "no message"' /tmp/auth.json 2>/dev/null; exit 1; fi
+          jq '{anonymous: .external_anonymous_users_enabled, email: .external_email_enabled, confirm_email: (.mailer_autoconfirm | not), google: .external_google_enabled, apple: .external_apple_enabled, anonymous_per_hour: .rate_limit_anonymous_users, captcha: .security_captcha_enabled}' /tmp/auth.json
