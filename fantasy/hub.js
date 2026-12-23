@@ -353,8 +353,8 @@
 
   /* ---------- my leagues, with a line of live data each ---------- */
   var MINE = {
-    guillotine: { k: "nfl", url: "guillotine/", kind: "Football guillotine", name: "Bastille Day Odds", go: "See who's next",
-      d: "Weekly survival odds for a 15-team guillotine league, from 20,000 simulated seasons every update.",
+    guillotine: { k: "nfl", url: "guillotine/", kind: "Football guillotine", name: "Bastille Day: 2026 recap", go: "See the recap",
+      d: "Jeff won the 15-team guillotine league. The final, the money and the Fallen wall.",
       live: function () {
         return fetch(ROOT + "guillotine/data.json").then(function (r) { return r.json(); }).then(function (d) {
           // still in it: not chopped (a week's rosters can be missing, so they don't decide who's alive)
