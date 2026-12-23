@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T10:42:09Z",
+ "updated": "2026-12-23T17:34:43Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -24,18 +24,6 @@
    "url": "https://www.espn.com/nba/game/_/gameId/401910175/trail-blazers-celtics",
    "source": "espn",
    "score": 1
-  },
-  {
-   "id": "sg-18601271",
-   "date": "2026-12-23",
-   "time": "19:30",
-   "title": "Sister's Christmas Catechism",
-   "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/sisters-christmas-catechism-tickets/comedy/2026-12-23-7-30-pm/18601271",
-   "source": "seatgeek",
-   "score": 0
   },
   {
    "id": "tm-vv1AvZkpdGkdLGKD5",
@@ -625,17 +613,13 @@
   {
    "id": "tm-vv1AvZk4sGkdWoNEo",
    "date": "2027-01-01",
-   "time": "21:00",
+   "time": "22:00",
    "title": "BVD BOSTON presents ZOE ( 21+ )",
    "cat": "music",
    "venue": "Big Night Live",
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/bvd-boston-presents-zoe-21-boston-massachusetts-01-01-2027/event/01006571FD4639D1",
    "source": "ticketmaster",
-   "times": [
-    "21:00",
-    "22:00"
-   ],
    "aka": [
     "sg-18997850"
    ],
@@ -4380,6 +4364,25 @@
    "score": 0
   },
   {
+   "id": "sg-19119031",
+   "date": "2027-02-21",
+   "time": "16:30",
+   "title": "Bob Marley (Comedian)",
+   "cat": "comedy",
+   "venue": "Salvatore's",
+   "city": "Lawrence, MA",
+   "url": "https://seatgeek.com/bob-marley-comedian-tickets/comedy/2027-02-21-4-30-pm/19119031",
+   "source": "seatgeek",
+   "times": [
+    "16:30",
+    "19:00"
+   ],
+   "aka": [
+    "sg-18807693"
+   ],
+   "score": 0
+  },
+  {
    "id": "sg-19002965",
    "date": "2027-02-21",
    "time": "18:00",
@@ -4404,18 +4407,6 @@
    "aka": [
     "sg-18316935"
    ],
-   "score": 0
-  },
-  {
-   "id": "sg-18807693",
-   "date": "2027-02-21",
-   "time": "19:00",
-   "title": "Bob Marley (Comedian)",
-   "cat": "comedy",
-   "venue": "Salvatore's",
-   "city": "Lawrence, MA",
-   "url": "https://seatgeek.com/bob-marley-comedian-tickets/comedy/2027-02-21-7-pm/18807693",
-   "source": "seatgeek",
    "score": 0
   },
   {
@@ -4706,6 +4697,18 @@
    "aka": [
     "sg-18700389"
    ],
+   "score": 0
+  },
+  {
+   "id": "sg-19075292",
+   "date": "2027-02-26",
+   "time": "19:00",
+   "title": "Ryan Conner",
+   "cat": "comedy",
+   "venue": "The Rockwell - Somerville",
+   "city": "Somerville, MA",
+   "url": "https://seatgeek.com/ryan-conner-tickets/comedy/2027-02-26-7-pm/19075292",
+   "source": "seatgeek",
    "score": 0
   },
   {
@@ -6725,18 +6728,6 @@
    "score": 1
   },
   {
-   "id": "sg-19101362",
-   "date": "2027-03-19",
-   "time": "19:30",
-   "title": "Boston Comedy Festival",
-   "cat": "comedy",
-   "venue": "City Winery - Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/boston-comedy-festival-tickets/comedy/2027-03-19-7-30-pm/19101362",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
    "id": "tm-vv1A8vPuyGAGOr9-",
    "date": "2027-03-19",
    "time": "19:30",
@@ -7316,6 +7307,18 @@
    "score": 0
   },
   {
+   "id": "sg-19101362",
+   "date": "2027-03-27",
+   "time": "19:30",
+   "title": "Boston Comedy Festival",
+   "cat": "comedy",
+   "venue": "The Haymarket Lounge at City Winery - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/boston-comedy-festival-tickets/comedy/2027-03-27-7-30-pm/19101362",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-vv177Z_pGkm0B_WN",
    "date": "2027-03-27",
    "time": "19:30",
@@ -7732,6 +7735,18 @@
    "city": "Boston, MA",
    "url": "https://www.espn.com/nhl/game/_/gameId/401893669/lightning-bruins",
    "source": "espn",
+   "score": 1
+  },
+  {
+   "id": "sg-19119150",
+   "date": "2027-04-03",
+   "time": "18:30",
+   "title": "Jim Florentine",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/jim-florentine-tickets/comedy/2027-04-03-6-30-pm/19119150",
+   "source": "seatgeek",
    "score": 1
   },
   {
@@ -11461,18 +11476,6 @@
    "why": "big"
   },
   {
-   "id": "sg-18798829",
-   "date": "2027-06-18",
-   "time": "19:00",
-   "title": "Council Hill - Dad Rock Night: 2000s Rock Tribute",
-   "cat": "music",
-   "venue": "Royale - Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/council-hill-tickets/boston-massachusetts-royale-boston-2027-06-18-7-pm/concert/18798829",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
    "id": "tm-vv177Z_fGkXIfjJl",
    "date": "2027-06-18",
    "time": "19:00",
@@ -11497,21 +11500,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/slayyyter-wort-man-in-the-world-boston-massachusetts-06-18-2027/event/01006554B23AB3D5",
    "source": "ticketmaster",
-   "aka": [
-    "sg-19045375"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-19017532",
-   "date": "2027-06-18",
-   "time": "20:30",
-   "title": "Windhand",
-   "cat": "music",
-   "venue": "The Sinclair - Cambridge",
-   "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/windhand-tickets/cambridge-massachusetts-the-sinclair-cambridge-2027-06-18-8-30-pm/concert/19017532",
-   "source": "seatgeek",
    "score": 0
   },
   {
@@ -11675,6 +11663,6 @@
   "venues": 0,
   "espn": 49,
   "ticketmaster": 531,
-  "seatgeek": 201
+  "seatgeek": 200
  }
 }
