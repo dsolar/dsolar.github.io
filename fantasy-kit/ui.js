@@ -23,17 +23,25 @@
       set(k, v) { try { if (v == null) localStorage.removeItem(ns + ":" + k); else localStorage.setItem(ns + ":" + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
     };
   }
-  let toastT = null;
+  let toastT = null, toastP = null;
   function toast(msg, bad) {
     let el = $("#fk-toast");
     if (!el) { el = document.createElement("div"); el.id = "fk-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
     el.textContent = msg; el.className = "toast" + (bad ? " bad" : ""); el.hidden = false;
-    const tk = document.body.classList.contains("fk-room") && window.innerWidth <= 860 ? $(".droom .ticker") : null, tr = tk && tk.getBoundingClientRect();
-    el.style.top = tr && tr.height ? Math.max(8, Math.round(tr.top) + 2) + "px" : ""; el.style.bottom = tr && tr.height ? "auto" : "";
+    // on a phone it sits on the pick ticker, the same height, one line, so it never spills onto a trade offer or the
+    // tabs; and it follows the ticker while it shows (the header shrinks when your pick comes up and moves it)
+    const place = () => {
+      const tk = document.body.classList.contains("fk-room") && window.innerWidth <= 860 ? $(".droom .ticker") : null, tr = tk && tk.getBoundingClientRect();
+      const on = !!(tr && tr.height);
+      el.classList.toggle("on-tk", on);
+      el.style.top = on ? Math.max(8, Math.round(tr.top)) + "px" : ""; el.style.bottom = on ? "auto" : ""; el.style.height = el.style.lineHeight = on ? Math.round(tr.height) + "px" : "";
+    };
+    place();
+    clearInterval(toastP); toastP = setInterval(place, 150);
     // in the top layer, so a toast shows over an open dialog too ("Pick who to drop first")
     const pop = typeof el.showPopover === "function";
     if (pop) { if (!el.popover) el.popover = "manual"; try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch (e) { /* not supported */ } }
-    clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; if (pop) try { el.hidePopover(); } catch (e) { /* already closed */ } }, 3400);
+    clearTimeout(toastT); toastT = setTimeout(() => { clearInterval(toastP); el.hidden = true; if (pop) try { el.hidePopover(); } catch (e) { /* already closed */ } }, 3400);
   }
   // A modal with a close button. onSubmit(formData, form) runs for a <form>; return false to keep it open.
   function dialog(html, onSubmit, opts = {}) {
