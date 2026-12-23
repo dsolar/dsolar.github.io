@@ -61,6 +61,21 @@ window.PROJECTS = [
     cover: { image: "assets/covers/win-probability.webp?v=20261112", bg: "#0E2A1F", band: "#F7D23E" }
   },
   {
+    title: "Rewind",
+    line: "Draft an NFL week that already happened",
+    daily: true,
+    tag: "New week every day",
+    type: "Games",
+    released: "2026-12",
+    url: "fantasy/rewind/",
+    action: "Replay today's week",
+    question: "Week 6, $50,000, eight players. Knowing only what they'd done before that Sunday, who do you start?",
+    summary: "A fantasy lineup from a real NFL week that's already been played. Every price comes from what the player had averaged going in, half PPR. Lock it and his real points come in, against the best lineup the cap could have bought and a field of 400 bot lineups. Same week for everyone, with a board for the group chat.",
+    facts: [["8", "players under a $50,000 cap"], ["400", "bot lineups you're ranked against"], ["13", "weeks of the 2026 season to replay"]],
+    stack: ["JavaScript", "Python", "Supabase"],
+    cover: { image: "assets/covers/rewind.webp", bg: "#13233A", band: "#F6C445" }
+  },
+  {
     title: "Guess the Pick",
     line: "Name the draft pick from the slot",
     daily: true,

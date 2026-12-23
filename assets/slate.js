@@ -5,6 +5,7 @@
      Journeyman       jm-daily3-SPORT-YYYY-MM-DD (Boston date)
      Scouting Report  sr-daily-YYYY-MM-DD (Boston date)
      Tempo            tempo-daily-YYYY-MM-DD (Boston date)
+     Rewind           rw-daily-YYYY-MM-DD (Boston date): {week, ids, locked, score}
    Nothing leaves the device. If a game changes its save format, update the matching row below. */
 (function () {
   var board = document.getElementById("slate");
@@ -49,6 +50,9 @@
       { name: "Scouting Report", line: "Takes that aged badly", url: "scouting-report/", cells: [
         { label: "Daily", url: "scouting-report/", s: tenDaily("sr-daily-" + et, 5) }, null, null
       ] },
+      { name: "Rewind", line: "Draft a week that's been played", url: "fantasy/rewind/", cells: [
+        { label: "NFL", url: "fantasy/rewind/", s: (function (d) { return d && d.locked ? { state: "done", text: String(Math.round(d.score)), say: d.score + " points" } : d && d.ids && d.ids.length ? { state: "partial", text: d.ids.length + "/8", say: d.ids.length + " of 8 picked" } : { state: "open" }; })(read("rw-daily-" + et)) }, null, null
+      ] },
       { name: "Tempo", line: "Five chess puzzles", url: "tempo/#train", cells: [
         { label: "Daily", url: "tempo/#train", s: tenDaily("tempo-daily-" + et, 5) }, null, null
       ] }
@@ -64,7 +68,8 @@
     return ["nba", "nfl"].some(function (s) { return full("gtp-daily5-" + s + "-" + day, 10); })
       || ["nba", "nfl", "mlb"].some(function (s) { return full("jm-daily3-" + s + "-" + day, 10); })
       || full("sr-daily-" + day, 5)
-      || full("tempo-daily-" + day, 5);
+      || full("tempo-daily-" + day, 5)
+      || !!(read("rw-daily-" + day) || {}).locked;
   }
   function dayBefore(day) {
     var d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 1);
