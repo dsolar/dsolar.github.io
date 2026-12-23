@@ -33,6 +33,7 @@ on:
       - tools/market_pull.py
       - tools/data_health.py
       - tools/fantasykit_search.py
+      - tools/start_or_sit.mjs
       - .github/workflows/fantasykit-data.yml
   workflow_dispatch:
 
@@ -82,6 +83,11 @@ jobs:
 
       - name: Pull ESPN ranks, ADP and auction prices
         run: python3 tools/market_pull.py
+        continue-on-error: true
+
+      - name: Pick today's Start or Sit calls
+        # once a day (a day already picked is left alone), from the fresh NBA pool and ESPN's scoreboard
+        run: node tools/start_or_sit.mjs
         continue-on-error: true
 
       - name: Build the player search index

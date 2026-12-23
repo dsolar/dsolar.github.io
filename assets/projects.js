@@ -61,6 +61,21 @@ window.PROJECTS = [
     cover: { image: "assets/covers/win-probability.webp?v=20261112", bg: "#0E2A1F", band: "#F7D23E" }
   },
   {
+    title: "Start or Sit",
+    line: "Five calls from tonight's NBA games",
+    daily: true,
+    tag: "New five every day",
+    type: "Games",
+    released: "2026-12",
+    url: "fantasy/start-or-sit/",
+    action: "Make tonight's calls",
+    question: "Jokic or Wembanyama tonight. Who scores more fantasy points?",
+    summary: "Five head-to-head calls from tonight's NBA games, each between two players who average within a few points of each other. Start the one who scores more DraftKings points. Each call locks at its first tip and settles from the box scores, with a board for the group chat the morning after.",
+    facts: [["5", "calls a night, the same for everyone"], ["6%", "or closer between each pair's averages"], ["0", "calls that count if a player sits"]],
+    stack: ["JavaScript", "Supabase", "GitHub Actions"],
+    cover: { image: "assets/covers/start-or-sit.webp", bg: "#13233A", band: "#F6C445" }
+  },
+  {
     title: "Rewind",
     line: "Draft a week that already happened",
     daily: true,
