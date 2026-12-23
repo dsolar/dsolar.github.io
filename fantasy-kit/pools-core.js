@@ -870,12 +870,26 @@
         if (tNow != null && sNow != null) live = { top: tNow, side: sNow, sq: sqAt(tNow, sNow) };
       }
     }
+    // An empty winning square (the board wasn't full at the draw): its share rolls to the next quarter, and an empty
+    // final is split among everyone by squares held, so the whole pot always goes out (Dec. 2026; before, an empty
+    // square's share went nowhere).
+    var carry = 0, splitPct = 0;
+    periods.forEach(function (x) {
+      x.share = x.pay + carry; x.carried = carry;
+      if (x.cell) { carry = 0; }
+      else if (x.k < 3) { carry = x.share; x.rolled = SQ_PERIODS[x.k + 1]; x.share = 0; }
+      else { splitPct = x.share; x.split = true; x.share = 0; }
+      x.amount = pot != null ? Math.round(pot * x.share) / 100 : null;
+    });
     var people = Object.keys(counts).map(function (nm) {
       var won = periods.filter(function (x) { return x.cell && x.cell.name === nm; });
-      return { name: nm, squares: counts[nm], wins: won.map(function (x) { return x.label; }), amount: won.reduce(function (a, x) { return a + (x.amount || 0); }, 0),
+      var split = splitPct && claimed ? splitPct * counts[nm] / claimed : 0;
+      return { name: nm, squares: counts[nm], wins: won.map(function (x) { return x.label; }).concat(split ? ["Share of the final"] : []),
+        pct: won.reduce(function (a, x) { return a + x.share; }, 0) + split,
+        amount: pot != null ? Math.round(pot * (won.reduce(function (a, x) { return a + x.share; }, 0) + split)) / 100 : 0,
         mine: cells.some(function (c) { return c && c.mine && c.name === nm; }) };
     }).sort(function (a, b) { return (b.amount - a.amount) || (b.wins.length - a.wins.length) || (b.squares - a.squares) || a.name.localeCompare(b.name); });
-    return { cells: cells, nums: nums, top: top, side: side, game: sb, periods: periods, live: live, claimed: claimed, cap: ex.cap || 10, price: price, pot: pot, pay: pay,
+    return { cells: cells, nums: nums, top: top, side: side, game: sb, periods: periods, live: live, claimed: claimed, cap: ex.cap || 10, price: price, pot: pot, pay: pay, carry: carry,
       mine: cells.filter(function (c) { return c && c.mine; }).length, people: people, locked: !!nums };
   }
 

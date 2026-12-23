@@ -127,3 +127,26 @@ test('March Madness: the favorites fill grades an A and every pick has odds', ()
   assert.ok(O.pOf('b:ch', fav['b:ch']) > 0.1);
   assert.equal(P.mmOdds({ pool: { season: 2027 }, games: [], members: [], picks: [] }, prob).ready, false);
 });
+
+// ---------- squares: an empty winning square's share rolls on, so the whole pot goes out ----------
+test('squares: an empty quarter rolls to the next, an empty final is split by squares, and the pot adds up', () => {
+  const nums = { c: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], r: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] };   // square = side digit * 10 + top digit
+  const sb = (lines, ap, bp) => ({ round: 4, a: 'NE', b: 'SEA', kickoff: '2026-02-08T23:30:00Z', final: true, ap, bp, lines });
+  const field = [{ team: 'NE', conf: 'AFC' }, { team: 'SEA', conf: 'NFC' }];
+  const mk = (claims, game) => ({ pool: { extra: { nums, price: 10, pay: [20, 20, 20, 40] } }, field, games: [game],
+    members: [{ id: 'a', name: 'Al' }, { id: 'b', name: 'Bo' }], picks: claims.map(([sq, u]) => ({ user: u, slot: 's' + sq, team: 'x' })) });
+  // NE top, SEA side. Q1 0-3 (square 30, empty), half 0-9 (90, Al), Q3 0-12 (20, Bo), final 13-29 (93, Bo)
+  const game = sb({ a: [0, 0, 0, 13], b: [3, 6, 3, 17] }, 13, 29);
+  const S = P.squares(mk([[90, 'a'], [20, 'b'], [93, 'b'], [55, 'a']], game), Date.parse('2026-02-09T12:00:00Z'));
+  assert.deepEqual(S.periods.map((x) => x.share), [0, 40, 20, 40]);
+  assert.equal(S.periods[0].rolled, 'Halftime');
+  const al = S.people.find((x) => x.name === 'Al'), bo = S.people.find((x) => x.name === 'Bo');
+  assert.equal(al.amount + bo.amount, S.pot, 'every dollar goes out');
+  assert.equal(al.amount, 16); assert.equal(bo.amount, 24);
+  // the final empty too: its 40% is split by squares held (Al 2, Bo 1 here)
+  const S2 = P.squares(mk([[90, 'a'], [20, 'b'], [55, 'a']], game), Date.parse('2026-02-09T12:00:00Z'));
+  const a2 = S2.people.find((x) => x.name === 'Al'), b2 = S2.people.find((x) => x.name === 'Bo');
+  assert.ok(S2.periods[3].split);
+  assert.ok(Math.abs(a2.amount + b2.amount - S2.pot) < 0.011);
+  assert.ok(a2.wins.includes('Share of the final'));
+});
