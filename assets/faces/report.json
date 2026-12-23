@@ -90,8 +90,8 @@
   },
   "nba": {
    "registry": 1194,
-   "shown": 1248,
-   "found": 1158,
+   "shown": 1249,
+   "found": 1159,
    "missing": [
     "Nikola Milutinov"
    ],
@@ -190,9 +190,9 @@
    "fixed": 1
   },
   "nfl": {
-   "registry": 7392,
-   "shown": 1124,
-   "found": 1040,
+   "registry": 7396,
+   "shown": 1125,
+   "found": 1041,
    "missing": [
     "Derek M. Smith",
     "Maceo Beard"
@@ -371,7 +371,7 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
+    "Stefan Joksimovic",
     "Swann Penda"
    ],
    "noPhoto": [
@@ -416,7 +416,6 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
     "Swann Penda",
     "Tony Bryant"
    ]
