@@ -1,0 +1,49 @@
+/* Mock your league (fantasy/league-mock/): Draft Lab's frame and colors. Setup is two cards, your seat and keepers
+   beside how every manager drafts; the draft itself is Draft Lab's room (kit.css). */
+.lm .wrap{max-width:1180px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lm-load{padding:40px 16px;color:var(--muted)}
+.lm-hero{background:var(--band);color:#EEF2F7;border-bottom:3px solid var(--brand)}
+.lm-hero-in{padding:26px 16px 24px}
+.lm-kick{margin:0 0 6px;font:600 13px/1.2 var(--f);color:#9FB0C6}
+.lm-kick a{color:#C9D4E2}
+.lm-hero h1{margin:0;font-size:clamp(32px,4.6vw,48px);line-height:1;color:#fff}
+.lm-lead{max-width:64ch;margin:10px 0 0;color:#C9D4E2;font-size:16px;line-height:1.45}
+.lm-grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px;align-items:start;padding-top:18px;padding-bottom:40px}
+.lm .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--rl);box-shadow:var(--shadow);overflow:hidden}
+.lm .mod-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 16px 0}
+.lm .mod-h h2{margin:0;font:800 18px var(--f)}
+.lm .bd{padding:12px 16px 16px}
+.lm h3{margin:18px 0 6px;font:800 15px var(--f)}
+.lm .fld{display:grid;gap:4px;margin-bottom:10px;font:600 13px var(--f);color:var(--muted)}
+.lm .fld select{font:500 15px var(--f);padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--field);color:var(--ink);min-width:0}
+.lm-note{margin:0;font-size:13px;line-height:1.4}
+.lm-kh{margin:0 0 8px;font-size:13px;color:var(--muted);line-height:1.4}
+.lm-keep{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:420px;overflow:auto}
+.lm-keep li{border-bottom:1px solid var(--line)}
+.lm-keep label{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 2px;cursor:pointer}
+.lm-keep input{width:17px;height:17px;accent-color:var(--brand)}
+.lm-keep .nm,.lm-keep .rd{display:grid;min-width:0}
+.lm-keep .nm b{font-size:14.5px;line-height:1.2}
+.lm-keep small{color:var(--muted);font-size:12px;font-weight:500}
+.lm-keep .rd{font:700 13px var(--f);text-align:right;font-variant-numeric:tabular-nums}
+.lm-keep .gain{min-width:34px;text-align:right;font:800 15px var(--f-cond)}
+.lm-go{display:block;width:100%;margin-top:14px;text-align:center}
+.lm-tbl{overflow-x:auto;margin-top:8px}
+.lm-hab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.lm-hab th,.lm-hab td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.lm-hab thead th{font:700 12px var(--f);color:var(--muted);border-bottom-color:var(--line-2)}
+.lm-hab .num{text-align:right}
+.lm-hab tbody th{display:grid;font-weight:400}
+.lm-hab tbody th b{font-size:14.5px}
+.lm-hab tbody th small{color:var(--muted);font-size:12px;max-width:22ch;overflow:hidden;text-overflow:ellipsis}
+.lm-hab td.hi,.lm-hab td.lo{font-weight:800}
+.lm-hab td.hi span,.lm-hab td.lo span{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
+.lm-hab tr.me{background:var(--brand-soft)}
+.lm-hab tfoot th,.lm-hab tfoot td{font-weight:800;border-bottom:0}
+@media (max-width:900px){.lm-grid{grid-template-columns:1fr}}
+@media (max-width:600px){
+  .lm-hero-in{padding:18px 14px}
+  .lm-hab th,.lm-hab td{padding:7px 8px}
+  .lm-hab thead th{white-space:normal}
+}

@@ -61,6 +61,20 @@ window.PROJECTS = [
     cover: { image: "assets/covers/win-probability.webp?v=20261112", bg: "#0E2A1F", band: "#F7D23E" }
   },
   {
+    title: "Mock your league",
+    line: "The Yoenis draft against bots that draft like each manager",
+    tag: "For the March draft",
+    type: "Games",
+    released: "2026-12",
+    url: "fantasy/league-mock/",
+    action: "Mock the Yoenis draft",
+    question: "What if every bot drafted like the guy whose team it runs?",
+    summary: "A mock of the 2027 Don't Forget to Wipe Yoenis draft in Draft Lab's draft room. Each bot drafts like its manager has since 2013: how many pitchers he takes early, when he grabs a closer and a catcher, the MLB team he can't quit. Every team keeps its best five under the league's climbing rule, and you pick yours.",
+    facts: [["14", "years of drafts behind the bots"], ["15", "bots, each a real manager"], ["5", "keepers a team, as the league keeps"]],
+    stack: ["JavaScript", "Node"],
+    cover: { image: "assets/covers/league-mock.webp", bg: "#1F4532", band: "#BD3039" }
+  },
+  {
     title: "Start or Sit",
     line: "Five calls from tonight's NBA games",
     daily: true,
