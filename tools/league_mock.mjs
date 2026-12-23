@@ -98,3 +98,110 @@ writeFileSync(new URL("fantasy-kit/data/mock-yoenis.json", root), JSON.stringify
 console.log(`mock-yoenis: ${teams.length} teams, ${Object.values(keep).flat().length} keeper options${miss.length ? `, not in the pool: ${miss.join("; ")}` : ""}`);
 console.log("league", L);
 for (const t of teams) console.log(t.owner.padEnd(10), JSON.stringify(tend[t.key]));
+
+/* ---------- Lige de Rohan: the 2027 auction, fantasy-kit/data/mock-rohan.json ----------
+   teams  the 10 teams as the 2026 season ended, with their managers
+   keep   each team's 2027 keeper options from its end-of-season roster: { pid, n, prev, kept, how } where prev is his
+          2026 price (his draft price, or for a pickup the FAAB bid, at least $1; a traded player keeps his), kept says
+          he was kept in 2026 too, so 2027 is a second straight keeper year and the One-Third Compromise applies (the
+          page estimates ESPN's 2027 value with Draft Lab's), and late pickups (after the Nov 11 deadline) are left out
+   tend   each manager's 2025 and 2026 auctions, keepers left out: share of his dollars by position and on his two
+          biggest buys; lg the league's
+   Sources: rohan/archive.json (ESPN auction recaps, keepers included), rohan/keepers.json (who kept whom each year),
+   rohan/season.json (final 2026 rosters), rohan/moves.json (pickups with bids, trades). */
+{
+  const nfl = read("fantasy-kit/data/nfl.json"), season = read("rohan/season.json"), archive = read("rohan/archive.json"), keepers = read("rohan/keepers.json"), moves = read("rohan/moves.json");
+  const fold = (s) => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'").toLowerCase();
+  const byN = new Map(nfl.players.map((p) => [norm(p.n), p]));
+  // ESPN's defenses are "Eagles D/ST"; the pool's are the full team name
+  const dst = (name) => { const m = /^(.*) D\/ST$/.exec(name); if (!m) return null; const nick = fold(m[1]); return nfl.players.find((p) => p.pos[0] === "DEF" && fold(p.n).endsWith(" " + nick)) || null; };
+  const find = (name) => dst(name) || byN.get(norm(name)) || null;
+  // positions for the auctions' players the pool has dropped since, from ESPN's rosters
+  const posOf = new Map();
+  for (const t of season.teams) for (const p of t.roster) posOf.set(norm(p.name), p.pos === "D/ST" ? "DEF" : p.pos);
+  const pos = (name) => { const p = find(name); return p ? p.pos[0] : posOf.get(norm(name)) || null; };
+  const ownerKey = (owners) => owners.slice().sort().join(" & ");
+  const keptIn = (year) => { const y = keepers.years.find((x) => x.year === year); const out = new Map(); for (const t of (y ? y.teams : [])) for (const k of t.keepers) out.set(`${fold(t.team)}|${norm(k.name)}`, k.price); return { y, out }; };
+
+  // habits: the 2025 and 2026 auctions
+  const POS = ["QB", "RB", "WR", "TE"];
+  const per = {}, lg = { spend: {}, total: 0, top2: 0, n: 0 };
+  for (const year of [2025, 2026]) {
+    const { y, out } = keptIn(year);
+    for (const t of archive.drafts[String(year)]) {
+      const row = y && y.teams.find((x) => fold(x.team) === fold(t.team));
+      if (!row) continue;
+      const who = ownerKey(row.owners);
+      const buys = t.players.filter((p) => !out.has(`${fold(t.team)}|${norm(p.name)}`)).map((p) => ({ price: p.price, pos: pos(p.name) })).filter((p) => POS.includes(p.pos));
+      const total = buys.reduce((s, p) => s + p.price, 0), top2 = buys.map((p) => p.price).sort((a, b) => b - a).slice(0, 2).reduce((s, x) => s + x, 0);
+      const m = (per[who] = per[who] || { spend: {}, total: 0, top2: 0, n: 0 });
+      for (const b of buys) { m.spend[b.pos] = (m.spend[b.pos] || 0) + b.price; lg.spend[b.pos] = (lg.spend[b.pos] || 0) + b.price; }
+      m.total += total; m.top2 += top2; m.n++; lg.total += total; lg.top2 += top2; lg.n++;
+    }
+  }
+  const shares = (x) => Object.fromEntries(POS.map((k) => [k, r3((x.spend[k] || 0) / Math.max(1, x.total))]));
+  const LG = { auctions: lg.n, share: shares(lg), top2: r3(lg.top2 / lg.total) };
+
+  // 2027 keeper options from the final rosters
+  const { out: kept26 } = keptIn(2026);
+  const price26 = new Map();
+  for (const t of archive.drafts["2026"]) for (const p of t.players) price26.set(norm(p.name), p.price);
+  const idTeam = new Map(season.teams.map((t) => [t.id, t]));
+  const lastAdd = new Map();
+  for (const mv of moves.moves) if (mv.add) lastAdd.set(`${mv.team}|${norm(mv.add)}`, mv);
+  const traded = new Set(moves.trades.flatMap((x) => x.sides.flatMap(([, names]) => names.map(norm))));
+  const DEADLINE = "2026-11-11";
+  const teamsR = season.teams.map((t) => ({ id: t.id, name: t.name.replace(/[’]/g, "'"), abbr: t.abbrev, owner: t.owner }));
+  const keepR = {}, missR = [];
+  season.teams.forEach((t, i) => {
+    keepR[i] = [];
+    for (const r of t.roster) {
+      const p = find(r.name);
+      if (!p) { missR.push(r.name); continue; }
+      if (p.pos[0] === "K" || p.pos[0] === "DEF") continue;
+      const k = norm(r.name), add = lastAdd.get(`${t.id}|${k}`);
+      let prev, how;
+      // his own pickup after the draft, unless he came by trade (a traded player keeps his price): the bid, at least $1
+      if (add && !traded.has(k)) { if (add.date > DEADLINE) continue; prev = Math.max(1, add.bid || 0); how = "pickup"; }
+      else if (price26.has(k)) { prev = price26.get(k); how = "draft"; }
+      else continue;
+      const wasKept = [...kept26.keys()].some((x) => x.endsWith("|" + k));
+      keepR[i].push({ pid: p.id, n: p.n, prev, kept: wasKept, how });
+    }
+  });
+  const tendR = {};
+  for (const t of teamsR) {
+    const key = t.owner.split(/\s*&\s*/).sort().join(" & "), m = per[key];
+    t.key = key;
+    if (m) tendR[key] = { auctions: m.n, share: shares(m), top2: r3(m.top2 / m.total) };
+  }
+  // what bots spend by position with no habits at all, on Draft Lab's values under Rohan scoring: each manager's lean
+  // starts from this, so the gap between Draft Lab's values and this league's market (it pays far less for
+  // quarterbacks and tight ends) doesn't land on the managers. Eight seeded auctions in Draft Lab's own engine.
+  const { createRequire } = await import("node:module");
+  const req = createRequire(import.meta.url);
+  const S = req("../fantasy-kit/sports.js"), V = req("../fantasy-kit/value.js"), F = req("../fantasy-kit/draft.js");
+  const scoringR = { type: "points", weights: { pass_yd: 0.04, pass_cmp: 1.7, pass_att: -1, pass_td: 4, pass_int: -2, rush_yd: 0.13, rec_yd: 0.13, rec: 0.5, rush_td: 6, rec_td: 6, fum_lost: -2, pass_2pt: 2, rush_2pt: 2, rec_2pt: 2,
+    fgm: 3.5, xpm: 1, xpmiss: -1, def_td: 6, def_sack: 1, def_int: 2, fum_rec: 1, ff: 2, safe: 3 } };
+  const sportR = S.withScoring(S.attach(Object.assign({}, S.nfl), nfl), scoringR);
+  const poolR = nfl.players.map((p) => Object.assign({}, p));
+  let marketR = null; try { marketR = read("fantasy-kit/data/market-nfl.json"); } catch (e) { /* none */ }
+  V.evaluate(sportR, poolR, { teams: 10, lineup: sportR.lineup, bench: 6, scoring: "custom", budget: 205, market: marketR });
+  const posR = new Map(poolR.map((p) => [p.id, p.pos[0]])), botSpend = {};
+  let botTotal = 0;
+  for (let run = 0; run < 8; run++) {
+    const D = F.create({ sport: sportR, type: "auction", teams: teamsR.map((t) => ({ name: t.name, auto: true })), seed: 9000 + run, now: 0, lineup: sportR.lineup, bench: 6, scoring: "custom", budget: 205, minBid: 1, clock: 0, botDelay: 0, bidClock: 15, nomClock: 30 });
+    F.start(D, 0, F.context(D, poolR, sportR));
+    for (let now = 0, g = 0; D.phase !== "done" && g < 20000; g++) F.tick(D, F.context(D, poolR, sportR), (now += 5000), 5000);
+    for (const sale of D.sales) { const k = posR.get(sale.pid); if (POS.includes(k)) { botSpend[k] = (botSpend[k] || 0) + sale.price; botTotal += sale.price; } }
+  }
+  LG.bot = Object.fromEntries(POS.map((k) => [k, r3((botSpend[k] || 0) / botTotal)]));
+
+  const outR = { league: "Lige de Rohan", made: new Date().toISOString().slice(0, 10), source: "rohan/archive.json, keepers.json, season.json and moves.json (ESPN)",
+    rules: { teams: 10, budget: 205, keepers: 3, minBid: 1, deadline: DEADLINE, scoring: scoringR },
+    teams: teamsR, lg: LG, tend: tendR, keep: keepR };
+  writeFileSync(new URL("fantasy-kit/data/mock-rohan.json", root), JSON.stringify(outR));
+  console.log(`mock-rohan: ${teamsR.length} teams, ${Object.values(keepR).flat().length} keeper options${missR.length ? `, ${missR.length} roster names not in the pool` : ""}`);
+  console.log("league", JSON.stringify(LG));
+  for (const t of teamsR) console.log(t.owner.padEnd(16), JSON.stringify(tendR[t.key]), keepR[teamsR.indexOf(t)].filter((k) => k.kept).map((k) => k.n).join(", "));
+}

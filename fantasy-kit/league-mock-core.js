@@ -91,7 +91,48 @@
     return { rp: (h % 5) - 2, c: ((h >>> 8) % 5) - 2 };
   }
 
-  var api = { plan: plan, autoKeep: autoKeep, lean: lean, haveOf: haveOf, jitter: jitter, target: target, K: K };
+  /* ---------- an auction league (Lige de Rohan, data/mock-rohan.json) ---------- */
+  // A keeper's 2027 price. A first-year keeper costs his 2026 price; a player kept in 2026 too moves a third of the
+  // way from it toward ESPN's value (here Draft Lab's estimate of it), rounded, and never falls.
+  function compromise(prev, kept, value) {
+    if (!kept) return prev;
+    return Math.max(prev, Math.round(prev + (Math.max(0, value) - prev) / 3));
+  }
+  // A team's auction money so far, keepers left out: { pos: { QB: $ }, total }. playerOf(pid) gives a player.
+  function spendOf(D, teamId, playerOf) {
+    var out = { pos: {}, total: 0 };
+    (D.sales || []).forEach(function (s) {
+      if (s.team !== teamId || s.keeper) return;
+      var p = playerOf(s.pid), k = p && p.pos ? p.pos[0] : null;
+      out.total += s.price; if (k) out.pos[k] = (out.pos[k] || 0) + s.price;
+    });
+    return out;
+  }
+  /* How much more (or less) a manager's bot will pay for a player. Each position's share of his auction money steers
+     toward his own (a lean from the start, then more or less as his spending runs ahead of it or behind), and a manager
+     who puts more of his money into his two biggest buys pays up more for the stars. Two auctions each, so a manager
+     goes kA.mix of the way from the league's habits to his own. */
+  var KA = { mix: 0.8, tilt: 1, steer: 3, prior: 40, star: 0.8, starAt: 0.15, starCap: 1.1 };
+  function leanAuction(M, key, kinds, value, spent, k) {
+    var T = M.tend[key], L = M.lg;
+    if (!T) return 1;
+    k = k || KA; spent = spent || { pos: {}, total: 0 };
+    var pos = kinds[0], m = 1;
+    if (L.share[pos] != null) {
+      var want = L.share[pos] + (T.share[pos] - L.share[pos]) * k.mix;
+      var now = ((spent.pos[pos] || 0) + want * k.prior) / (spent.total + k.prior);
+      // the lean starts from what bots spend there with no habits (L.bot), not the league's own share: Draft Lab's values
+      // and a league's market can disagree about a whole position
+      var base = L.bot && L.bot[pos] != null ? L.bot[pos] : L.share[pos];
+      m *= Math.pow((want + 0.02) / (base + 0.02), k.tilt) * Math.exp(k.steer * (want - now));
+    }
+    // a star: his manager's habits move what he'll pay only a little (k.starCap), or every lean toward a position
+    // turns into a record price for its best player
+    if (value >= k.starAt * M.rules.budget) return clamp(m * Math.pow((L.top2 + (T.top2 - L.top2) * k.mix) / L.top2, k.star), 0.6, k.starCap);
+    return clamp(m, 0.35, 2.5);
+  }
+
+  var api = { compromise: compromise, spendOf: spendOf, leanAuction: leanAuction, KA: KA, plan: plan, autoKeep: autoKeep, lean: lean, haveOf: haveOf, jitter: jitter, target: target, K: K };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.FK = root.FK || {}; root.FK.leagueMock = api;
 })(typeof window !== "undefined" ? window : globalThis);
