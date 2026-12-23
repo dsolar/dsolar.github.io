@@ -1588,7 +1588,12 @@ def main(argv):
     want = argv[1:] or ["nba", "mlb", "nfl", "nhl"]
     for s in want:
         if s == "nhl":
-            subprocess.run(["node", os.path.join(ROOT, "tools", "fantasykit_nhl.mjs")], check=True)
+            # hockey runs last and on its own: if NHL's API turns a request away, keep the last nhl.json and let the
+            # other sports' fresh pools be committed (a week of football, basketball and baseball data was lost
+            # to one NHL failure in Dec 2026)
+            r = subprocess.run(["node", os.path.join(ROOT, "tools", "fantasykit_nhl.mjs")])
+            if r.returncode:
+                print("::warning::NHL pool not rebuilt; keeping the last fantasy-kit/data/nhl.json")
             continue
         if s == "prospects":
             mlb_prospects()

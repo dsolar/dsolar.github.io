@@ -34,7 +34,10 @@ const position = (p) => ({ L: "LW", R: "RW" }[p] || p);
 async function report(kind, name, year) {
   const rows = [];
   for (let start = 0; ;) {
-    const q = new URLSearchParams({ isAggregate: "false", isGame: "false", start: String(start), limit: "1000", cayenneExp: `gameTypeId=2 and seasonId=${year}${year + 1}` });
+    // Since Dec 2026 the stats API answers only queries shaped like NHL.com's own: a sort, a games filter and the season
+    // as a range ("Unsupported request (SEASON)" for seasonId=X, "(PARAM)" without the sort).
+    const q = new URLSearchParams({ isAggregate: "false", isGame: "false", sort: JSON.stringify([{ property: "playerId", direction: "ASC" }]), start: String(start), limit: "1000",
+      factCayenneExp: "gamesPlayed>=1", cayenneExp: `gameTypeId=2 and seasonId<=${year}${year + 1} and seasonId>=${year}${year + 1}` });
     const d = await get(`https://api.nhle.com/stats/rest/en/${kind}/${name}?${q}`);
     if (!Array.isArray(d.data)) throw new Error(`Bad NHL ${kind}/${name} report`);
     rows.push(...d.data);
