@@ -2486,7 +2486,7 @@
     const g = S.game;
     if (!g || !g.a || !g.b) return `<div class="pl-sqsb wait"><b>Super Bowl LXI</b><span class="ps">${shortDate(CAL.superBowl)}. The teams fill in after the conference championships.</span></div>`;
     const started = Date.parse(g.kickoff) <= Date.now(), L = g.lines || {};
-    const line = (t) => { const ls = (t === g.a ? L.a : L.b) || []; const tot = t === g.a ? g.ap : g.bp; return `<tr><td class="nm">${nflLogo(t, 22)}<b>${nflName(t)}</b></td>${[0, 1, 2, 3].map((i) => `<td class="r num">${ls[i] != null ? ls[i] : ""}</td>`).join("")}${ls.length > 4 ? `<td class="r num">${ls.slice(4).reduce((a, v) => a + v, 0)}</td>` : ""}<td class="r num tot">${started && tot != null ? tot : ""}</td></tr>`; };
+    const line = (t) => { const ls = (t === g.a ? L.a : L.b) || []; const tot = t === g.a ? g.ap : g.bp; return `<tr><td><span class="nm">${nflLogo(t, 22)}<b>${nflName(t)}</b></span></td>${[0, 1, 2, 3].map((i) => `<td class="r num">${ls[i] != null ? ls[i] : ""}</td>`).join("")}${ls.length > 4 ? `<td class="r num">${ls.slice(4).reduce((a, v) => a + v, 0)}</td>` : ""}<td class="r num tot">${started && tot != null ? tot : ""}</td></tr>`; };
     return `<div class="card pl-sqsb"><div class="table-wrap"><table class="t"><thead><tr><th>${g.final ? "Final" : started ? "Live" : esc(tipTime(g.kickoff))}</th>${["1", "2", "3", "4"].map((q) => `<th class="r">${q}</th>`).join("")}${(L.a || []).length > 4 ? `<th class="r">OT</th>` : ""}<th class="r">T</th></tr></thead>
       <tbody>${line(S.top || g.a)}${line(S.side || g.b)}</tbody></table></div>${started && !g.final ? `<p class="ps bd">Scores update about every 10 minutes.</p>` : ""}</div>`;
   }

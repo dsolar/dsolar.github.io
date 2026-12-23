@@ -131,3 +131,17 @@ test("after the draw, ranked players who missed it keep their names but can't be
   const board = { pool: { sport: "tennis", per: 2, draft: { order: ["a", "b"], teams: ids, base: {} } }, members: [{ id: "a", name: "Ann" }, { id: "b", name: "Bob" }], picks: [] };
   assert.ok(!W.available(board, W.records("tennis", data)).some((t) => t.team === "m999999"));
 });
+
+test("while the Slam is on: an Alive column, and players who've lost dimmed", async () => {
+  const live = JSON.parse(JSON.stringify(USO)); live.slam.done = false;
+  const picks = [{ n: 1, user: "me", team: "m2375" }, { n: 2, user: "u2", team: "w3126" }, { n: 3, user: "u2", team: "m9250" }, { n: 4, user: "me", team: "w3038" }];
+  const board = { ok: true, pool: pool({ done: true, draft: { order: ["me", "u2"], started: "2026-08-29T12:00:00Z", teams: ids, base: {}, season: "uso-2026" } }), members, picks };
+  const t = boot("https://davidsolar.dev/pools/wins/?p=SLAM26", { board, data: { "/tennis/data/slam.json": live, "/tennis/data/slam-uso-2026.json": live } });
+  try {
+    await t.ready(".wp-st");
+    assert.deepEqual(t.qa(".wp-st thead th").map((x) => t.text(x)), ["#", "Entry", "W", "L", "Alive", "Players, by match wins"]);
+    assert.deepEqual(t.qa(".wp-st tbody tr").map((r) => t.text(r).replace(/\s+/g, "")), ["1David1311Zverev7-0Sabalenka6-1", "1Mike1311Rybakina7-0Shelton6-1"]);
+    assert.deepEqual(t.qa(".wp-st .wp-chip.out").map((c) => t.text(c.querySelector("i"))), ["Sabalenka", "Shelton"]);
+    assert.deepEqual(t.errs, []);
+  } finally { t.w.close(); }
+});
