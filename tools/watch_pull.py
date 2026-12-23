@@ -2,7 +2,7 @@
 """What to Watch (watch/): the weekly catalog pull.
 
 Writes
-  watch/data/catalog.json  every movie and show streaming on our services (plus Paramount+, the maybe), with what the
+  watch/data/catalog.json  (+ catalog-text.json, each title's overview and backdrop; see load/save) every movie and show streaming on our services (plus Paramount+, the maybe), with what the
                            page needs to score it: genres, keywords, directors/creators, cast, TMDB's "recommended"
                            links, rating, and when each title first showed up on each service
   watch/data/live.json     the next 7 nights of US broadcast and cable TV (what YouTube TV carries), from TVMaze
@@ -110,20 +110,45 @@ def tmdb(path, **params):
     return get("https://api.themoviedb.org/3" + path + "?" + urllib.parse.urlencode(params), headers)
 
 
+# The catalog is two files, so the page's first download is about a third smaller: catalog.json has what the picks and
+# their scores need, and catalog-text.json ({ key: [overview, backdrop] }) the words and the wide art, which the page
+# fetches after its first draw (featured cards and a title's sheet show them). load() and save() join and split them,
+# so everything here works on whole items.
+TEXT = ("o", "bd")
+DROP = ("imdb",)   # kept on no title: the page never reads it
+
+
 def load(name, default):
     try:
         with open(os.path.join(OUT, name), encoding="utf-8") as f:
-            return json.load(f)
+            data = json.load(f)
     except Exception:
         return default
+    if name == "catalog.json" and isinstance(data, dict):
+        text = load("catalog-text.json", {}) or {}
+        for it in data.get("items", []):
+            o, bd = (text.get(it.get("k")) or ["", ""])[:2]
+            if o and not it.get("o"):
+                it["o"] = o
+            if bd and not it.get("bd"):
+                it["bd"] = bd
+    return data
 
 
-def save(name, data):
+def _write(name, data):
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, name)
     with open(path + ".tmp", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(path + ".tmp", path)
+
+
+def save(name, data):
+    if name == "catalog.json" and isinstance(data, dict):
+        items = data.get("items", [])
+        _write("catalog-text.json", {it["k"]: [it.get("o") or "", it.get("bd") or ""] for it in items if it.get("o") or it.get("bd")})
+        data = dict(data, items=[{k: v for k, v in it.items() if k not in TEXT and k not in DROP} for it in items])
+    _write(name, data)
 
 
 # ---------------------------------------------------------------- catalog (TMDB)

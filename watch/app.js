@@ -913,9 +913,17 @@
   setTimeout(placeSticky, 300); setTimeout(placeSticky, 1500);
 
   /* ---------------- start ---------------- */
+  // each title's overview and backdrop come second (data/catalog-text.json, a third of the catalog's weight): the picks
+  // draw from the scores alone, then the featured cards and sheets fill in their words and art
+  function addText(tx) {
+    if (!tx || !cat) return;
+    cat.items.forEach(function (it) { var x = tx[it.k]; if (x) { if (x[0] && !it.o) it.o = x[0]; if (x[1] && !it.bd) it.bd = x[1]; } });
+    Object.keys(liveByKey).forEach(function (k) { var l = liveByKey[k], tw = l.twin && byKey[l.twin]; if (tw) { if (tw.o && !l.o) l.o = tw.o; if (tw.bd && !l.bd) l.bd = tw.bd; } });
+  }
   Promise.all([getJSON("data/catalog.json"), getJSON("data/live.json"), getJSON("data/taste.json")]).then(function (r) {
     cat = r[0]; live = r[1]; taste = r[2];
     index(); rescore(); draw();
-    return loadRatings().then(function () { rescore(); draw(); });
+    var text = getJSON("data/catalog-text.json");
+    return Promise.all([loadRatings(), text]).then(function (x) { addText(x[1]); rescore(); draw(); });
   });
 })();
