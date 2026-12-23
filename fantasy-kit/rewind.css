@@ -142,3 +142,11 @@
   .rw-big{font-size:60px}
   .rw-letter{width:60px;height:60px;font-size:32px}
 }
+
+/* NFL or NBA, beside the breadcrumb */
+.rw-kick-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.rw-kick-row .rw-kick{margin:0}
+.rw-sp{display:inline-flex;border:1px solid #33496A;border-radius:8px;overflow:hidden}
+.rw-sp a{padding:3px 10px;font:800 12px var(--f);color:#C9D4E2;text-decoration:none}
+.rw-sp a[aria-current="page"]{background:var(--brand);color:var(--brand-ink)}
+.rw-pos.G{background:#2D6BC4}.rw-pos.F{background:#1E8A5A}.rw-pos.C{background:#B5435A}

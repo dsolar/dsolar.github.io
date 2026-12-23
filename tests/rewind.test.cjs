@@ -56,3 +56,18 @@ test("the perfect lineup is a real lineup under the cap and beats every bot", ()
   const g = R.grade(b.pts, b.pts, field);
   assert.equal(g.pct, 100); assert.equal(g.letter, "A+");
 });
+
+test("NBA weeks: G, F and C slots with a utility, priced per game, scored on the week's box scores", () => {
+  const WN = require("../fantasy-kit/data/weeks-nba.json"), PN = require("../fantasy-kit/data/nba.json");
+  const FN = R.finals(WN), wk = FN[FN.length - 1], pl = R.pool(WN, PN, wk, "nba");
+  assert.ok(pl.length > 150);
+  assert.ok(pl.every((p) => ["G", "F", "C"].includes(p.pos) && p.games >= 1 && p.sal >= R.FLOOR && p.sal <= 12000));
+  // a flat price a point: the best players aren't the best value just for being the best
+  const mid = pl.filter((p) => p.sal > R.FLOOR && p.sal < 12000), val = mid.map((p) => p.avg / p.sal);
+  assert.ok(Math.max(...val) / Math.min(...val) < 1.05);
+  const b = R.best(pl), v = R.valid(pl, b.ids);
+  assert.ok(v.ok, v.why); assert.equal(v.slots[7] && ["G", "F", "C"].includes(v.slots[7].pos), true);
+  assert.ok(R.field(pl, 200, 7).every((x) => x <= b.pts + 1e-9));
+  // a different day's week than the NFL's shuffle
+  assert.notDeepEqual(["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"].map((d) => R.weekOf(d, FN, "nba")), ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"].map((d) => R.weekOf(d, FN)));
+});
