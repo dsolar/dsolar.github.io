@@ -397,19 +397,6 @@ window.PROJECTS = [
     cover: { image: "assets/covers/tempo.webp?v=20261112", bg: "#EDF0EA", band: "#87A097" }
   },
   {
-    title: "Hide the Elf",
-    line: "Find Pip before he giggles",
-    type: "Games",
-    released: "2026-12",
-    url: "hide-the-elf/",
-    action: "Start looking",
-    question: "Where in the cottage is Pip?",
-    summary: "A 3D hide-and-seek game. Pip the elf picks a hiding spot in a snowy cottage or out in the yard, and a meter tells you if you're getting hotter or colder as you walk around. Works on a phone too.",
-    facts: [["35", "hiding spots"], ["10", "rooms to search"], ["1", "snowman in the way"]],
-    stack: ["JavaScript", "Three.js"],
-    cover: { image: "assets/covers/hide-the-elf.webp", bg: "#12263A", band: "#D7263D" }
-  },
-  {
     title: "The Degenerate Trail",
     line: "Get Nick home through Montreal",
     type: "Games",
@@ -519,5 +506,19 @@ window.PROJECTS = [
     summary: "Charlotte’s game, designed by Charlotte and built with her dad. Dress Amélie, a stylish French ballerina, in tutus, rehearsal clothes or her cozy ballerina pants, decorate her Paris dance studio and practice sixteen moves, then take her on a world tour of six grand stages, from the Paris opera to St. Petersburg, London, Milan, New York and Madrid, earning bouquets and a passport stamp in every city.",
     stack: ["JavaScript", "Web Audio"],
     cover: { image: "assets/covers/amelie.webp", bg: "#FBF6EF", band: "#B8667A" }
+  },
+  {
+    title: "Hide the Elf",
+    line: "Find Pip before he giggles",
+    section: "kids",
+    type: "Games",
+    released: "2026-12",
+    url: "hide-the-elf/",
+    action: "Start looking",
+    question: "Where in the cottage is Pip?",
+    summary: "A 3D hide-and-seek game. Pip the elf picks a hiding spot in a snowy cottage or out in the yard, and a meter tells you if you're getting hotter or colder as you walk around. Works on a phone too.",
+    facts: [["35", "hiding spots"], ["10", "rooms to search"], ["1", "snowman in the way"]],
+    stack: ["JavaScript", "Three.js"],
+    cover: { image: "assets/covers/hide-the-elf.webp", bg: "#12263A", band: "#D7263D" }
   }
 ];
