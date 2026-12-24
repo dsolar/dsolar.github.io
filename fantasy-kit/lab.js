@@ -27,6 +27,41 @@
   try { const q = new URLSearchParams(location.search).get("dare"); if (q) { const d = b64.dec(q); if (d && d.s != null && dareOk(d.c) && S[d.c.sport]) dare = d; } } catch (e) { /* a broken link: no dare */ }
   const aGrade = (g) => `${/^[AEF]/.test(g) ? "an" : "a"} ${g}`;
   const dareScore = (x) => (x.pts ? `${Math.round(x.p)} projected points` : `${Number(x.p).toFixed(1)} value`);
+  // Mock of the day: one seeded draft a day that everyone gets, the sport turning over among those in season, with a
+  // board of grades (Supabase md_post / md_board, tools/mock_daily_supabase.sql). One try a device: the first result
+  // posts; a replay doesn't count. Stored as fk-lab:md-<day> = { sport, g, p, pts, posted }.
+  const SUPA = "https://baxrczyufqbzrogftmyn.supabase.co", SKEY = "sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4";
+  const MD_SEASONS = { nfl: ["09-01", "02-10"], nba: ["10-20", "06-20"], nhl: ["10-05", "06-20"], mlb: ["03-25", "10-31"], cbb: ["11-03", "04-08"], cfb: ["08-25", "01-20"] };
+  const nyDay = (t) => new Date(t || Date.now()).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const fnv = (x) => { let h = 2166136261; for (let i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  function dailyOf(day) {
+    const md = day.slice(5), on = ([a, b]) => (a <= b ? md >= a && md <= b : md >= a || md <= b);
+    const list = Object.keys(MD_SEASONS).filter((k) => S[k] && on(MD_SEASONS[k]));
+    const sport = list.length ? list[fnv(day) % list.length] : "nfl";
+    const c = Object.assign({}, DEFAULTS, { sport, scoring: Object.keys(S[sport].scorings)[0], type: "snake", teams: 10, slot: 0, clock: 30, lineup: "", bench: null, name: cfg.name || "", trades: 1 });
+    return { day, sport, c, seed: fnv(day + ":" + sport + ":md") % 2 ** 31 };
+  }
+  function mdRpc(fn, body) {
+    const h = { apikey: SKEY, "Content-Type": "application/json" };
+    const call = (x) => fetch(`${SUPA}/rest/v1/rpc/${fn}`, { method: "POST", headers: x, body: JSON.stringify(body) });
+    return call(h).then((r) => (r.status === 401 ? call(Object.assign({ Authorization: "Bearer " + SKEY }, h)) : r)).then((r) => { if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); });
+  }
+  const mdDevice = () => { let id = null; try { id = JSON.parse(localStorage.getItem("gtp-device")); } catch (e) { /* none yet */ } if (!id) { id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); try { localStorage.setItem("gtp-device", JSON.stringify(id)); } catch (e) { /* private mode */ } } return id; };
+  const mdName = () => { try { return JSON.parse(localStorage.getItem("gtp-name")) || ""; } catch (e) { return ""; } };
+  // a day's board: the top ten, cached for a minute so a re-render doesn't ask again
+  const mdCache = {};
+  const mdList = (day) => `<ol class="md-bl" data-mdboard="${esc(day)}" aria-label="Today's board">${(mdCache[day] && mdCache[day].html) || `<li class="md-note">Loading the board…</li>`}</ol>`;
+  function mdFill() {
+    setTimeout(() => document.querySelectorAll("[data-mdboard]").forEach((el) => {
+      const day = el.dataset.mdboard, c = mdCache[day];
+      if (c && c.html) el.innerHTML = c.html;
+      if (c && (c.busy || Date.now() - c.at < 60e3)) return;
+      mdCache[day] = Object.assign(c || {}, { busy: true });
+      const put = (html) => { mdCache[day] = { html, at: Date.now() }; document.querySelectorAll(`[data-mdboard="${day}"]`).forEach((x) => { x.innerHTML = html; }); };
+      mdRpc("md_board", { p_day: day, p_device: mdDevice() }).then((rows) => put((rows || []).slice(0, 10).map((r, i) => { const sc = parseFloat(r.score); return `<li class="${r.me ? "me" : ""}"><span>${i + 1}</span><b>${esc(r.player)}</b><em>${esc(r.grade)}, ${sc >= 100 ? Math.round(sc) : sc.toFixed(1)}</em></li>`; }).join("") || `<li class="md-note">Nobody has posted yet. Be first.</li>`),
+        () => put(`<li class="md-note">The board isn't loading right now.</li>`));
+    }), 0);
+  }
   if ([-20, -30, -60].includes(cfg.clock)) cfg.clock = -200;                // the old per-round banks
   // ?s=nfl (from the fantasy hub) picks the sport for setup and rankings
   const query = new URLSearchParams(location.search), qs = query.get("s");
@@ -238,6 +273,9 @@
         : `<section class="start-hero"><p class="start-kicker">Draft Lab</p><h1 class="disp">Mock draft</h1><p>Draft against bots that pick like real people. Snake, auction or something weirder.</p></section>`}
       ${dare ? (() => { const dc = dare.c, dsp = S[dc.sport], sc = ((dsp.scorings[dc.scoring] || Object.values(dsp.scorings)[0]).label || "").replace(/ \(.*\)$/, "");
         return `<article class="start-card start-card-primary dare-card"><p class="start-kicker">Draft dare</p><h2 class="disp">${esc(dare.n || "A friend")} got ${esc(aGrade(dare.g || "B"))}.</h2><p>${dare.k ? `From pick ${+dare.k} in a` : "In a"} ${+dc.teams}-team ${esc(dsp.name.toLowerCase())} ${esc((K.DRAFT_SHORT[dc.type] || dc.type).toLowerCase())} draft, ${esc(sc)}: ${esc(dareScore(dare))}. Same seat, same bots, the same draft until your picks change it. Beat it.</p><button type="button" class="btn go" data-dare>Take the dare →</button><p id="dare-error" role="alert"></p></article>`; })() : ""}
+      ${(() => { const d = dailyOf(nyDay()), rec = store.get("md-" + d.day, null), sp = S[d.sport]; mdFill();
+        if (location.hash === "#daily") setTimeout(() => { const el = document.getElementById("daily"); if (el) el.scrollIntoView({ block: "start" }); }, 60);
+        return `<article class="start-card md-card" id="daily"><p class="start-kicker">Mock of the day</p><h2 class="disp">${rec ? `You got ${esc(aGrade(rec.g))} today.` : `Today: ${esc(sp.name.toLowerCase())}.`}</h2><p>${rec ? `${esc(dareScore(rec))}${rec.posted ? `, posted as ${esc(rec.posted)}` : ""}. A new draft comes out tomorrow.` : `A 10-team ${esc(sp.name.toLowerCase())} snake draft that everyone gets today: the same seat and the same bots. One try, then post your grade.`}</p>${mdList(d.day)}<div class="start-actions">${rec ? (rec.posted || !(mock && mock.daily && mock.daily.day === d.day) ? `<button type="button" class="btn ghost" data-daily="again">Play it again (won't count)</button>` : `<a class="btn go" href="#draft">Post your grade →</a>`) : `<button type="button" class="btn go" data-daily>Play today's mock →</button>`}</div><p id="daily-error" role="alert"></p></article>`; })()}
       ${E.mockConflict(qs && cfg.sport, mock) ? `<div class="banner"><b>You chose ${esc(sport.name.toLowerCase())}.</b> Your saved ${esc(S[mock.D.sport].name.toLowerCase())} draft is separate. Resume it below, or start a ${esc(sport.name.toLowerCase())} mock with the choices here.</div>` : ""}
       ${mock ? `<section class="start-resume" aria-label="Your saved mock"><div><h2 class="disp">${mock.D.phase === "done" ? "Your draft is done." : "You have a draft in progress."}</h2><p>${esc(S[mock.D.sport] ? S[mock.D.sport].name : "")} · ${esc(K.DRAFT_SHORT[F.formatOf(mock.D)] || mock.D.type)} · ${mock.D.teams.length} teams. ${mock.D.phase === "done" ? "See your roster and results." : "Continue your saved draft on this device."}</p></div><a class="btn go" href="${N.URLS.draft}#draft">${mock.D.phase === "done" ? "View your results" : "Continue your draft"}</a></section>` : ""}
       <div class="start-sports" role="group" aria-label="Choose a sport">${S.SEASON_SPORTS.map(s => `<button type="button" class="btn" data-entry-sport="${s.key}" aria-pressed="${s.key === cfg.sport}">${K.icon(s.key)} ${esc(s.short || s.name)}</button>`).join("")}</div>
@@ -256,6 +294,20 @@
     if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return;
     const go = () => { loadSport(key).catch(() => {}); loadMarket(key); };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
+  }
+  async function takeDaily(button) {
+    const d = dailyOf(nyDay()), again = button.dataset.daily === "again", label = button.textContent;
+    button.disabled = true; button.textContent = "Finding your seat…";
+    try {
+      await newMock(d.c, d.seed);
+      // a replay is just a mock: only the first try is the day's
+      if (!again && !store.get("md-" + d.day, null)) { mock.daily = { day: d.day, sport: d.sport }; store.set("mock", mock); }
+      history.replaceState(null, "", location.pathname + "#draft");
+      route();
+    } catch (err) {
+      button.disabled = false; button.textContent = label;
+      const el = $("#daily-error"); if (el) el.textContent = err.message;
+    }
   }
   async function takeDare(button) {
     button.disabled = true; button.textContent = "Finding your seat…";
@@ -291,6 +343,8 @@
       rank.sport = cfg.sport; rank.scoring = ""; store.set("cfg", cfg); startPage();
       const selected = $(`[data-entry-sport="${cfg.sport}"]`); if (selected) selected.focus({ preventScroll: true });
     }
+    const mbtn = e.target.closest("[data-daily]");
+    if (mbtn) { if (mock) U.confirm("Replace your saved mock?", "Today's mock replaces the draft saved on this device.", "Play today's mock", () => takeDaily(mbtn)); else takeDaily(mbtn); return; }
     const dbtn = e.target.closest("[data-dare]");
     if (dbtn) { if (mock) U.confirm("Replace your saved mock?", "Taking the dare replaces the draft saved on this device.", "Take the dare", () => takeDare(dbtn)); else takeDare(dbtn); return; }
     const button = e.target.closest("[data-quick]");
@@ -567,6 +621,25 @@
     const pts = ((P.sport.scorings[D.scoring] || {}).type || "") === "points";
     return r ? { g: r.grade, p: pts ? Math.round(r.score) : Math.round(r.score * 10) / 10, pts } : null;
   }
+  // the top of the day's mock's Results tab: your result (kept the first time you see it), the post, the board
+  function mdBox(P) {
+    const day = mock.daily.day, key = "md-" + day;
+    let rec = store.get(key, null);
+    if (!rec) { const me = myResult(P); if (!me) return ""; rec = { sport: mock.daily.sport, g: me.g, p: me.p, pts: me.pts }; store.set(key, rec); }
+    mdFill();
+    return `<div class="card dare-box md-box"><div class="dare-t"><b>Mock of the day: you got ${esc(aGrade(rec.g))}</b><span class="ps">${esc(dareScore(rec))}. ${rec.posted ? `Posted as ${esc(rec.posted)}.` : "Post it to today's board."}</span></div>${rec.posted ? "" : `<form class="md-post" data-mdpost="${esc(day)}"><label class="sr" for="md-name">Your name</label><input id="md-name" maxlength="24" placeholder="Your name" autocomplete="nickname" value="${esc(mdName())}" required><button class="btn sm go">Post ${esc(rec.g)}</button></form>`}${mdList(day)}</div>`;
+  }
+  document.addEventListener("submit", (e) => {
+    const f = e.target.closest("[data-mdpost]"); if (!f) return;
+    e.preventDefault();
+    const day = f.dataset.mdpost, key = "md-" + day, rec = store.get(key, null), name = f.querySelector("input").value.trim().slice(0, 24), btn = f.querySelector("button");
+    if (!rec || !name) return;
+    btn.disabled = true;
+    mdRpc("md_post", { p_day: day, p_device: mdDevice(), p_player: name, p_sport: rec.sport, p_grade: rec.g, p_score: Math.max(0, rec.p) }).then(() => {
+      try { localStorage.setItem("gtp-name", JSON.stringify(name)); } catch (err) { /* private mode */ }
+      rec.posted = name; store.set(key, rec); delete mdCache[day]; route();
+    }, () => { btn.disabled = false; btn.textContent = "Try again"; });
+  });
   function dareBox(P) {
     const me = mock.dare ? myResult(P) : null, d = mock.dare, ok = dareOk(mock.cfg);
     if (!ok && !d) return "";
@@ -600,7 +673,7 @@
       brand: { name: "Draft Lab", mark: `<img src="mark.svg" alt="">` }, exit: { href: "#home", label: "Exit" },
       extra: () => `${playable(mock.D) ? `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&play=mock">Play it out live</a>` : mock.D.season && mock.D.season.oneWeek ? "" : `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&f=h&mock=1">Play a season with it</a>`}<a class="btn sm" href="/fantasy/leagues/?${new URLSearchParams({ rules: E.encode(E.fromDraft(mock.D)) })}">Draft with friends</a><button class="btn sm" data-new>New mock</button>`,
       // the top of the Results tab: the dare you took, and a way to dare someone else
-      resultsTop: () => (mock.D.phase === "done" ? dareBox(P) : "") });
+      resultsTop: () => (mock.D.phase !== "done" ? "" : mock.daily ? mdBox(P) : dareBox(P)) });
     // a new mock: stop this room's clock first, so it doesn't tick once more on a mock that's gone
     $("#room").addEventListener("click", (e) => { if (e.target.closest("[data-dareout]")) sendDare(P); });
     $("#room").addEventListener("click", (e) => { if (e.target.closest("[data-new]")) { if (roomCtl) { roomCtl.stop(); roomCtl = null; } mock = null; store.set("mock", null); route(); } });
