@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T10:40:35Z",
+ "updated": "2026-12-24T18:56:01Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -1612,6 +1612,16 @@
    "date": "2027-06-21",
    "venue": "Fenway Park",
    "url": "https://seatgeek.com/noah-kahan-tickets/boston-massachusetts-fenway-park-2027-06-21-6-pm/concert/18755597",
+   "src": null,
+   "low": null
+  },
+  "sg-18755599": {
+   "history": [],
+   "sg": 18755599,
+   "title": "Noah Kahan with Remi Wolf and Tiny Habits",
+   "date": "2027-06-22",
+   "venue": "Fenway Park",
+   "url": "https://seatgeek.com/noah-kahan-tickets/boston-massachusetts-fenway-park-2027-06-22-6-pm/concert/18755599",
    "src": null,
    "low": null
   }
