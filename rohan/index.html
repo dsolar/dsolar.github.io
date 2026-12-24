@@ -9,11 +9,11 @@
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="../assets/bar.css">
 <link rel="stylesheet" href="../assets/navigation.css?v=20261218sm">
-<link rel="stylesheet" href="rohan.css?v=20261214c">
+<link rel="stylesheet" href="rohan.css?v=20261224rg">
 <script src="../assets/projects.js?v=20261223ax" defer></script>
 <script src="../assets/navigation.js?v=20261214bv" defer></script>
 <script type="module" src="connected.mjs?v=2"></script>
-<script src="app.js?v=20261215a" defer></script>
+<script src="app.js?v=20261224rg" defer></script>
 <link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"></head>
 <body>
 <nav class="ds-bar ds-navigation" data-ds-navigation aria-label="Main">
@@ -183,6 +183,14 @@
 
 <!-- DRAFTS -->
 <section class="panel" id="drafts" data-panel="drafts" aria-label="Drafts">
+  <div class="card" id="report">
+    <div class="card-head"><div><p class="kicker">Hindsight</p><h2>Draft report card</h2></div>
+      <div class="seg" id="grade-year" role="group" aria-label="Auction year"><button type="button" data-year="2026" aria-pressed="true">2026</button><button type="button" data-year="2025" aria-pressed="false">2025</button></div></div>
+    <p class="rg-lede" id="rg-lede"></p>
+    <div class="rg-list" id="rg-list"></div>
+    <div class="grid-2 rg-sb"><div><h3 class="mini">Steals</h3><ol class="bids" id="rg-steals"></ol></div><div><h3 class="mini">Busts</h3><ol class="bids" id="rg-busts"></ol></div></div>
+    <p class="small muted" id="rg-note"></p>
+  </div>
   <div class="card">
     <div class="card-head"><div><p class="kicker">Keepers since 2011</p><h2 id="keepers">The keepers</h2></div><select id="keep-year" aria-label="Keeper year"></select></div>
     <div class="keepers" id="keeper-grid"></div>

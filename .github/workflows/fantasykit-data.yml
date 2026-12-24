@@ -90,6 +90,11 @@ jobs:
         run: node tools/start_or_sit.mjs
         continue-on-error: true
 
+      - name: Grade the Rohan auctions
+        # rohan/grades.json: each 2025 and 2026 buy against its price, in Rohan scoring, from the fresh NFL pool
+        run: node tools/rohan_grades.mjs
+        continue-on-error: true
+
       - name: Build the player search index
         run: python3 tools/fantasykit_search.py && python3 tools/fantasykit_teams.py
         continue-on-error: true
@@ -100,7 +105,7 @@ jobs:
 
       - name: Commit the pools
         run: |
-          git add fantasy-kit/data tools/nhl_fantasy tools/cbb_fantasy tools/cfb_fantasy
+          git add fantasy-kit/data tools/nhl_fantasy tools/cbb_fantasy tools/cfb_fantasy rohan/grades.json
           if git diff --cached --quiet; then
             echo "Nothing changed."
             exit 0

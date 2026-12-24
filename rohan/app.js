@@ -30,6 +30,7 @@
     render(res[0]); if (res[1]) drafts(res[1]);
     var teams = res[0].teams;
     fetch("moves.json?v=20261213a", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (m) { moves(m, teams); }).catch(function () { $("moves-note").textContent = "Transactions didn't load."; });
+    fetch("grades.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(report).catch(function () { $("rg-note").textContent = "The report card didn't load."; });
     fetch("history.json?v=20261214a", { cache: "no-store" }).then(function (r) { return r.json(); }).then(history).catch(function () { $("champ-note").textContent = "League history didn't load."; });
   })
     .catch(function () { $("source").textContent = "The league data didn't load. Open ESPN for the official league."; });
@@ -274,6 +275,60 @@
   }
 
   /* ---------- drafts ---------- */
+  /* ---------- the draft report card: grades.json (tools/rohan_grades.mjs) ---------- */
+  function report(g) {
+    var sign = function (x) { return (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(Math.round(x)); };
+    var cur = null;
+    function year(y) {
+      var Y = g.years[y]; if (!Y) return;
+      cur = { y: y, Y: Y };
+      $("rg-lede").textContent = "Every " + y + " buy, keepers at their keeper price, against what that price usually buys in this league. " +
+        (Y.final ? "Full season." : "Through week " + Y.through + ".") + " The number is points over a replacement starter, beyond what the prices predicted.";
+      $("rg-list").innerHTML = Y.teams.map(function (t, i) {
+        var rows = t.buys.map(function (b) { return "<tr" + (b.keeper ? ' class="k"' : "") + "><td>" + esc(b.n) + (b.keeper ? ' <small>kept</small>' : "") + "</td><td>" + esc(b.pos) + "</td><td>$" + b.price + "</td><td>" + Math.round(b.pts) + "</td><td class=\"" + (b.plus >= 0 ? "up" : "dn") + "\">" + sign(b.plus) + "</td></tr>"; }).join("");
+        return '<details class="rg-row"><summary><span class="rg-g g-' + esc(t.grade.charAt(0)) + '">' + esc(t.grade) + '</span><span class="rg-t"><b>' + esc(t.team) + "</b><small>" + esc(t.owner) + " \u00b7 $" + t.spent + " \u00b7 best buy " + esc(t.best) + "</small></span><span class=\"rg-p " + (t.plus >= 0 ? "up" : "dn") + "\">" + sign(t.plus) + "</span></summary>" +
+          '<div class="rg-body"><div class="tbl-x"><table class="rg-tbl"><thead><tr><th>Player</th><th>Pos</th><th>Paid</th><th>Pts</th><th>vs price</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+          (t.unscored && t.unscored.length ? '<p class="small muted">Not counted (no ' + y + " stats on file): " + esc(t.unscored.join(", ")) + ".</p>" : "") +
+          '<button type="button" class="btn ghost-dark rg-share" data-team="' + i + '">Share ' + esc(t.grade) + " as a picture</button></div></details>";
+      }).join("");
+      var li = function (b) { return "<li><strong>" + sign(b.plus) + "</strong><span><b>" + esc(b.n) + ", $" + b.price + "</b><small>" + esc(b.team) + " \u00b7 " + Math.round(b.pts) + " pts" + (b.keeper ? " \u00b7 kept" : "") + "</small></span></li>"; };
+      $("rg-steals").innerHTML = Y.steals.map(li).join("");
+      $("rg-busts").innerHTML = Y.busts.map(li).join("");
+      $("rg-note").textContent = "Points are Rohan scoring. A replacement starter is the 12th-best quarterback, 30th running back, 36th receiver, 12th tight end, and 10th kicker and defense that season. Every buy counts on its own, backups included, since they could be traded. Grades are curved within the league. Updated " + g.made + ".";
+      document.querySelectorAll("#grade-year button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.year === y ? "true" : "false"); });
+    }
+    $("grade-year").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) year(b.dataset.year); });
+    $("rg-list").addEventListener("click", function (e) { var b = e.target.closest(".rg-share"); if (b && cur) sharePic(cur.y, cur.Y, +b.dataset.team, b); });
+    year(g.years["2026"] ? "2026" : Object.keys(g.years).pop());
+  }
+  // one team's grade as a square picture for the group chat
+  function sharePic(y, Y, i, btn) {
+    var t = Y.teams[i], best = t.buys.slice().sort(function (a, b) { return b.plus - a.plus; }), worst = best[best.length - 1];
+    var c = document.createElement("canvas"), W = 1080; c.width = c.height = W;
+    var x = c.getContext("2d"), serif = "'Libre Caslon Display', Georgia, serif", sans = "'DM Sans', system-ui, sans-serif";
+    var draw = function () {
+      x.fillStyle = "#122b24"; x.fillRect(0, 0, W, W);
+      x.fillStyle = "#d4c08a"; x.fillRect(72, 72, 64, 6);
+      x.textBaseline = "alphabetic"; x.fillStyle = "#d4c08a"; x.font = "600 30px " + sans; x.fillText("Lige de Rohan, " + y + " auction", 72, 140);
+      x.fillStyle = "#f3f0e6"; x.font = "64px " + serif;
+      var name = t.team; while (x.measureText(name).width > W - 144 && name.length > 4) name = name.slice(0, -2);
+      x.fillText(name === t.team ? name : name + "\u2026", 72, 230);
+      x.fillStyle = "#b9c5b6"; x.font = "500 32px " + sans; x.fillText(t.owner + ", $" + t.spent + " spent, " + (i + 1) + " of " + Y.teams.length, 72, 284);
+      x.fillStyle = "#d4c08a"; x.font = "360px " + serif; x.fillText(t.grade, 64, 640);
+      x.fillStyle = "#f3f0e6"; x.font = "600 34px " + sans;
+      var line = function (label, b, yy) { x.fillStyle = "#b9c5b6"; x.font = "500 28px " + sans; x.fillText(label, 72, yy); x.fillStyle = "#f3f0e6"; x.font = "600 40px " + sans; x.fillText(b.n + ", $" + b.price + " (" + (b.plus >= 0 ? "+" : "\u2212") + Math.abs(Math.round(b.plus)) + ")", 72, yy + 50); };
+      line("Best buy", best[0], 740); line("Worst buy", worst, 860);
+      x.fillStyle = "#7f927f"; x.font = "500 26px " + sans; x.fillText((Y.final ? "Full season" : "Through week " + Y.through) + ". davidsolar.dev/rohan", 72, 1010);
+      c.toBlob(function (blob) {
+        var file = new File([blob], "rohan-" + y + "-" + t.grade.replace("+", "plus").replace("-", "minus") + ".png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: t.team + ": " + t.grade }).catch(function () {}); return; }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+        btn.textContent = "Picture saved";
+      }, "image/png");
+    };
+    (document.fonts && document.fonts.load ? Promise.all([document.fonts.load("64px 'Libre Caslon Display'"), document.fonts.load("600 40px 'DM Sans'")]) : Promise.resolve()).then(draw, draw);
+  }
+
   function drafts(a) {
     fetch("keepers.json?v=20261214c", { cache: "no-store" }).then(function (r) { return r.json(); }).then(keepers).catch(function () { $("keep-note").textContent = "Keeper history didn't load."; });
     function year(y) {
