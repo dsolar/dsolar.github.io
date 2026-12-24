@@ -442,6 +442,8 @@
         }).join("");
       });
     };
+    // a phone shows the doors without their boards (fantasy/hub.css), so it skips the pools too
+    if (window.matchMedia && window.matchMedia("(max-width:560px)").matches) return;
     if (!("IntersectionObserver" in window)) return ORDER.forEach(fill);
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); fill(e.target.getAttribute("data-door")); });

@@ -1478,7 +1478,7 @@
        drive           true if this page runs the clock (bots and autopicks)
        solo            true when nobody else is in the room (a mock): shows Sim to my pick and a bot speed control
        hooks           FK.draft hooks (a cap rule, a custom bot)
-       brand           { name, mark } for the top bar; exit { href, label }; extra() html for the top bar when done; resultsTop() html above the
+       brand           { name, mark } for the top bar; exit { href, label }; extra() html for the top bar when done, extraMenu() for its More menu; resultsTop() html above the
        Results tab (a mock's Draft Dare) */
   /* ---------- phone alerts: the control on My leagues and in a league's dialog (cloud.push does the work) ---------- */
   // Fills el with this device's alert state and a button to change it. compact: one line, for a dialog.
@@ -1709,6 +1709,7 @@
       if (d.phase !== "heist") menu.push(`<button class="btn sm" data-act="tv" title="The board full screen for a TV, with each ${auction() ? "sale" : "pick"} announced">TV mode</button>`, `<button class="btn sm" data-act="tvcard" title="The team on the clock and each ${auction() ? "sale" : "pick"} as a draft-night graphic, in a new window for a TV or projector. This screen stays the draft room">Pick screen (second TV)</button>`);
       if (opts.commish && d.phase === "live") menu.push(`${d.paused && !d.hold ? "" : `<button class="btn sm" data-act="pause">${d.paused ? "Resume" : "Pause the draft"}</button>`}<button class="btn sm" data-act="undo">Undo the last ${auction() ? "sale" : "pick"}</button>`);
       if (d.phase === "done" && opts.extra) prim.push(opts.extra());
+      if (d.phase === "done" && opts.extraMenu) menu.unshift(opts.extraMenu());
       if (opts.tools) side.push(opts.tools());
       // a finished practice draft: the way back to the league is a button you can see, not one tucked in More
       if (opts.exit && d.phase === "done" && /^Back to/.test(opts.exit.label || "")) prim.unshift(`<a class="btn sm go" href="${esc(opts.exit.href)}">${esc(opts.exit.label)}</a>`);

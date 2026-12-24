@@ -413,7 +413,11 @@
     const dsl = dayOn(c) ? daySlate(c) : null;
     const tw = [dsl ? `${window.FK.slates.dayName(dsl.slate.day).toLowerCase()}: ${dsl.slate.label.toLowerCase()}` : dayOn(c) ? "one day" : "", sdOn(c) ? `showdown, ${c.sdA || "?"} at ${c.sdH || "?"}` : "", rlOn(c) && c.rl ? "team roulette" : "", hzOn(c) ? "a heist" : ""].filter(Boolean);
     const line = `${sport.name}${S[c.sport].college && c.conf && !dayOn(c) ? ` (${c.conf} only)` : ""}, ${c.teams} teams, ${sc.replace(/ \(.*\)$/, "")}, ${K.DRAFT_SHORT[c.type] || c.type}${auction ? `, $${sdOn(c) ? 50 : c.budget}` : ""}, ${clock[1].toLowerCase()}${c.slot && !mystery ? `, pick ${c.slot}` : ""}${tw.length ? `, ${tw.join(" and ")}` : ""}`;
-    const formats = K.pickCards("type", Object.entries(F.FORMATS).map(([k, l]) => [k, K.DRAFT_SHORT[k] || l, K.DRAFTS[k] || ""]), c.type, "Draft format");
+    // snake and auction up front; the other formats one tap away (open when one of them is picked)
+    const fcard = ([k, l]) => [k, K.DRAFT_SHORT[k] || l, K.DRAFTS[k] || ""], MAIN_F = ["snake", "auction"];
+    const allF = Object.entries(F.FORMATS), restF = allF.filter(([k]) => !MAIN_F.includes(k));
+    const formats = K.pickCards("type", allF.filter(([k]) => MAIN_F.includes(k)).map(fcard), c.type, "Draft format") +
+      `<details class="more-fmt"${MAIN_F.includes(c.type) ? "" : " open"}><summary>${restF.length} more formats: ${esc(restF.map(([k, l]) => (K.DRAFT_SHORT[k] || l).toLowerCase()).join(", "))}</summary>${K.pickCards("type", restF.map(fcard), c.type, "More draft formats")}</details>`;
     const presets = Object.entries(sport.scorings).map(([k, x]) => [k, x.label.replace(/ \(.*\)$/, ""), K.SC_SUB[k] || ""]);
     const roster = `<div class="nr${open.roster ? " open" : ""}"><button type="button" class="nr-h" data-row="roster" aria-expanded="${!!open.roster}"><span class="nr-t"><b>Roster</b><small>Starting lineup and bench</small></span><span class="nr-v">${dayOn(c) ? (dsl ? `${dsl.lineup.lineup.length} starters, ${dsl.lineup.bench} bench (the slate sets it)` : "Set by the slate") : sdOn(c) ? "Captain and 5 flex, no bench (showdown)" : hzOn(c) ? "8 starters, no bench (heist)" : `${lu.length} starters, ${bench} bench`}</span><span class="chev" aria-hidden="true"></span></button>
       ${open.roster && (sdOn(c) || hzOn(c) || dayOn(c)) ? `<div class="nr-b"><p class="ps" style="margin:0">The ${dayOn(c) ? "night's slate" : sdOn(c) ? "showdown" : "heist"} sets the lineup. Turn it off to build your own.</p></div>` : open.roster ? `<div class="nr-b">${K.group("Starting lineup", lineupBuilder(sport, lu))}${K.group("Bench", K.fld("Bench spots", K.stepper("bench", [0, 1, 2, 3, 4, 5, 6, 7, 8, 10], bench, String, "Bench spots")))}</div>` : ""}</div>`;
@@ -720,7 +724,9 @@
       // the pick screen (?tv=card, a second window on the other TV) only follows: the room's own window runs the draft
       get drive() { if (document.hidden || pickScreen) return false; awayGuard(); return true; },
       brand: { name: "Draft Lab", mark: `<img src="mark.svg" alt="">` }, exit: { href: "#home", label: "Exit" },
-      extra: () => `${playable(mock.D) ? `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&play=mock">Play it out live</a>` : mock.D.season && mock.D.season.oneWeek ? "" : `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&f=h&mock=1">Play a season with it</a>`}<a class="btn sm" href="/fantasy/leagues/?${new URLSearchParams({ rules: E.encode(E.fromDraft(mock.D)) })}">Draft with friends</a><button class="btn sm" data-new>New mock</button>`,
+      extra: () => `${playable(mock.D) ? `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&play=mock">Play it out live</a>` : mock.D.season && mock.D.season.oneWeek ? "" : `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&f=h&mock=1">Play a season with it</a>`}<button class="btn sm" data-new>New mock</button>`,
+      // a phone's top bar fits two buttons and More: the league version of this draft goes in More
+      extraMenu: () => `<a class="btn sm" href="/fantasy/leagues/?${new URLSearchParams({ rules: E.encode(E.fromDraft(mock.D)) })}">Draft this with friends</a>`,
       // the top of the Results tab: the dare you took, and a way to dare someone else
       resultsTop: () => (mock.D.phase !== "done" ? "" : mock.daily ? mdBox(P) : dareBox(P)) });
     // a new mock: stop this room's clock first, so it doesn't tick once more on a mock that's gone
