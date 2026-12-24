@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T10:42:07Z",
+ "updated": "2026-12-24T17:27:28Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -555,18 +555,6 @@
    "sub": "New Year's run, night 3",
    "score": 3,
    "why": "love"
-  },
-  {
-   "id": "sg-18601263",
-   "date": "2027-01-01",
-   "time": "19:30",
-   "title": "Sister's Christmas Catechism",
-   "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/sisters-christmas-catechism-tickets/comedy/2027-01-01-7-30-pm/18601263",
-   "source": "seatgeek",
-   "score": 0
   },
   {
    "id": "tm-G5vVZ_8YGDesD",
@@ -4187,6 +4175,18 @@
    "score": 0
   },
   {
+   "id": "sg-19122556",
+   "date": "2027-02-19",
+   "time": "19:00",
+   "title": "Joselito da puppet",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/joselito-da-puppet-tickets/comedy/2027-02-19-7-pm/19122556",
+   "source": "seatgeek",
+   "score": 1
+  },
+  {
    "id": "tm-vv1k7Z_p38G7MAx6",
    "date": "2027-02-19",
    "time": "19:30",
@@ -6776,6 +6776,25 @@
    "score": 0
   },
   {
+   "id": "sg-19122554",
+   "date": "2027-03-20",
+   "time": "18:30",
+   "title": "Eddie Ifft",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/eddie-ifft-tickets/comedy/2027-03-20-6-30-pm/19122554",
+   "source": "seatgeek",
+   "times": [
+    "18:30",
+    "21:00"
+   ],
+   "aka": [
+    "sg-19122552"
+   ],
+   "score": 1
+  },
+  {
    "id": "tm-vv1AvZkfNGkeE1oDM",
    "date": "2027-03-20",
    "time": "19:00",
@@ -8765,9 +8784,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/the-knocks-boston-massachusetts-04-15-2027/event/0100652A85798E1D",
    "source": "ticketmaster",
-   "aka": [
-    "sg-18734783"
-   ],
    "score": 0
   },
   {
@@ -11431,9 +11447,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/slayyyter-wort-man-in-the-world-boston-massachusetts-06-17-2027/event/01006554B235B3C0",
    "source": "ticketmaster",
-   "aka": [
-    "sg-19007335"
-   ],
    "score": 0
   },
   {
@@ -11453,18 +11466,6 @@
    ],
    "score": 2,
    "why": "big"
-  },
-  {
-   "id": "sg-18798829",
-   "date": "2027-06-18",
-   "time": "19:00",
-   "title": "Council Hill - Dad Rock Night: 2000s Rock Tribute",
-   "cat": "music",
-   "venue": "Royale - Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/council-hill-tickets/boston-massachusetts-royale-boston-2027-06-18-7-pm/concert/18798829",
-   "source": "seatgeek",
-   "score": 0
   },
   {
    "id": "tm-vv177Z_fGkXIfjJl",
