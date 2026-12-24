@@ -255,10 +255,12 @@
   function tidy(sport, at, slots) {
     const out = at.slice(), mult = (S.SHOWDOWN && S.SHOWDOWN.mult) || {};
     const width = (s) => (sport.slots[s] === "*" ? 99 : (sport.slots[s] || []).length);
-    for (let pass = 0, moved = true; moved && pass < 4; pass++) {
+    for (let pass = 0, moved = true; moved && pass < 8; pass++) {
       moved = false;
       for (let i = 0; i < slots.length; i++) for (let j = 0; j < slots.length; j++) {
-        if (i === j || !out[i] || !out[j] || mult[slots[i]] || mult[slots[j]] || width(slots[i]) >= width(slots[j]) || (out[j].v || 0) <= (out[i].v || 0)) continue;
+        // i the more specific slot, or the same kind of slot listed first (RB1 before RB2)
+        const before = width(slots[i]) < width(slots[j]) || (slots[i] === slots[j] && i < j);
+        if (i === j || !out[i] || !out[j] || mult[slots[i]] || mult[slots[j]] || !before || (out[j].v || 0) <= (out[i].v || 0)) continue;
         if (S.fits(sport, out[j], slots[i]) && S.fits(sport, out[i], slots[j])) { [out[i], out[j]] = [out[j], out[i]]; moved = true; }
       }
     }

@@ -27,6 +27,53 @@
   try { const q = new URLSearchParams(location.search).get("dare"); if (q) { const d = b64.dec(q); if (d && d.s != null && dareOk(d.c) && S[d.c.sport]) dare = d; } } catch (e) { /* a broken link: no dare */ }
   const aGrade = (g) => `${/^[AEF]/.test(g) ? "an" : "a"} ${g}`;
   const dareScore = (x) => (x.pts ? `${Math.round(x.p)} projected points` : `${Number(x.p).toFixed(1)} value`);
+  // Bot styles (setup's "How the bots draft"): each bot can lean a way, through the room's hooks.worth. Dealt from the
+  // draft's seed (on its own stream, so the order and the bots' names don't change), so a dare drafts the same way.
+  //   m(p, round, have, team) -> a multiplier on how much that bot likes p; have = his players' positions so far
+  const posIs = (p, k) => S.positions(p).includes(k);
+  const young = (p) => (p.age ? p.age <= 24 : /^(FR|SO|RS-?FR)/i.test(p.yr || "")), old = (p) => (p.age ? p.age >= 29 : /^(SR|GR|5)/i.test(p.yr || ""));
+  const STYLES = {
+    zero: { label: "Zero RB", sports: ["nfl"], m: (p, r) => (posIs(p, "RB") && r <= 5 ? 0.6 : (posIs(p, "WR") || posIs(p, "TE")) && r <= 6 ? 1.12 : 1) },
+    hero: { label: "Hero RB", sports: ["nfl"], m: (p, r, have) => { if (!posIs(p, "RB")) return 1; const n = have.filter((x) => x.includes("RB")).length; return n === 0 && r <= 2 ? 1.3 : n >= 1 && r <= 7 ? 0.7 : 1; } },
+    robust: { label: "Robust RB", sports: ["nfl", "cfb"], m: (p, r) => (posIs(p, "RB") && r <= 6 ? 1.25 : 1) },
+    qb: { label: "Quarterback early", sports: ["nfl", "cfb"], m: (p, r) => (posIs(p, "QB") && r <= 5 ? 2.3 : 1) },
+    lateqb: { label: "Late quarterback", sports: ["nfl"], m: (p, r) => (posIs(p, "QB") && r <= 9 ? 0.45 : 1) },
+    te: { label: "Tight end early", sports: ["nfl"], m: (p, r) => (posIs(p, "TE") && r <= 5 ? 2 : 1) },
+    bigs: { label: "Bigs early", sports: ["nba", "cbb"], m: (p, r) => (posIs(p, "C") && r <= 6 ? 1.25 : 1) },
+    aces: { label: "Aces early", sports: ["mlb"], m: (p, r) => (posIs(p, "SP") && r <= 6 ? 1.3 : 1) },
+    bats: { label: "Bats first", sports: ["mlb"], m: (p, r) => ((posIs(p, "SP") || posIs(p, "RP")) && r <= 8 ? 0.7 : 1) },
+    goalies: { label: "Goalies early", sports: ["nhl"], m: (p, r) => (posIs(p, "G") && r <= 5 ? 1.4 : 1) },
+    youth: { label: "Youth movement", m: (p) => (young(p) ? 1.2 : old(p) ? 0.82 : 1) },
+    vets: { label: "Win now", m: (p) => (old(p) ? 1.12 : young(p) ? 0.85 : 1) },
+    homer: { label: "Homer", m: (p, r, have, t) => (t.homer && p.t === t.homer ? 1.4 : 1) },
+    gut: { label: "Gut feel", m: (p, r, have, t) => 0.75 + ((fnv(t.id + ":" + p.id + ":" + (t.gut || 0)) % 1000) / 1000) * 0.55 },
+  };
+  const stylesFor = (sport) => Object.keys(STYLES).filter((k) => !STYLES[k].sports || STYLES[k].sports.includes(sport));
+  // hand each bot its style; a homer gets a team that has players in the pool
+  function dealStyles(D, c, P) {
+    const pick = c.bots || "std"; if (pick === "std") return;
+    const ks = stylesFor(c.sport), r = F.rng((D.seed ^ 0x5bd1e995) >>> 0);
+    const pro = [...new Set(P.players.map((p) => p.t).filter((t) => t && t !== "FA"))].sort();
+    D.teams.forEach((t, i) => {
+      if (i === 0) return;
+      const k = pick === "mix" ? ks[Math.floor(r() * ks.length)] : ks.includes(pick) ? pick : null;
+      if (!k) return;
+      t.styleKey = k; t.gut = Math.floor(r() * 1e6);
+      if (k === "homer") t.homer = pro[Math.floor(r() * pro.length)];
+      t.style = k === "homer" && t.homer ? `${t.homer} homer` : STYLES[k].label;
+    });
+  }
+  const styleHooks = {
+    worth(D, team, p, w) {
+      const st = team && team.styleKey && STYLES[team.styleKey];
+      if (!st || w == null || team.id === 0) return w;
+      const k = D.board.findIndex((x) => !x), round = k < 0 ? D.rounds || 99 : Math.floor(k / D.teams.length) + 1;
+      const have = D.board.filter((x) => x && x.team === team.id).map((x) => (P0 && P0.byId[x.pid] ? S.positions(P0.byId[x.pid]) : []));
+      const m = st.m(p, round, have, team);
+      return w >= 0 ? w * m : w / m;
+    },
+  };
+  let P0 = null;   // the open mock's players by id, for styleHooks
   // Mock of the day: one seeded draft a day that everyone gets, the sport turning over among those in season, with a
   // board of grades (Supabase md_post / md_board, tools/mock_daily_supabase.sql). One try a device: the first result
   // posts; a replay doesn't count. Stored as fk-lab:md-<day> = { sport, g, p, pts, posted }.
@@ -439,8 +486,8 @@
     if (rlOn(c)) rows.push(K.toggle("rl", "Team roulette", `Each pick has to come from the ${S[c.sport].college ? "school" : "pro team"} the wheel lands on. One re-spin each.`, c.rl, K.fld("The wheel spins", K.seg("rlRound", [[0, "Every pick"], [1, "Every round"]], c.rlRound ? 1 : 0, "The wheel spins"))));
     if (S.PROJ_SPORTS.has(c.sport) && !(c.sport in projFiles)) { const k = c.sport; loadProj(k).then(() => { if ($("#app .su") && cfg.sport === k) setupPage(); }); }
     // which projections value the players: a setting, not a twist, so it sits under Scoring (setupView reads projHtml)
-    projHtml = "";
-    if (projFiles[c.sport] && S.projOptions(projFiles[c.sport]).length > 1 && !c.day) projHtml = (K.fld("Projections", projPick("s-proj", c.sport, c["proj_" + c.sport]), c.sport === "mlb" ? "Which projection system values the players. The default is FanGraphs' Depth Charts once it's out, Steamer until then." : "Which projections value the players: Sleeper's (the default) or ESPN's."));
+    projHtml = K.fld("How the bots draft", `<label class="sr" for="s-bots">How the bots draft</label><select id="s-bots" data-f="bots">${[["std", "Best available"], ["mix", "A mix of styles"]].concat(stylesFor(c.sport).map((k) => [k, STYLES[k].label])).map(([v, l]) => `<option value="${v}"${(c.bots || "std") === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`, "Best available is the usual. A mix gives each bot a lean of its own (a position early, a homer, youth), shown next to its name.");
+    if (projFiles[c.sport] && S.projOptions(projFiles[c.sport]).length > 1 && !c.day) projHtml += (K.fld("Projections", projPick("s-proj", c.sport, c["proj_" + c.sport]), c.sport === "mlb" ? "Which projection system values the players. The default is FanGraphs' Depth Charts once it's out, Steamer until then." : "Which projections value the players: Sleeper's (the default) or ESPN's."));
     if (nfl && !c.day) rows.push(K.toggle("sd", "Showdown: one game", "Just the players in one game. A captain at 1.5x and five flex spots, no bench.", c.sd, `${c.sd ? fmtPick : ""}${gamePick}`));
     if (nfl && !sdOn(c) && !c.day) rows.push(K.toggle("hz", "Heist after the draft", "Shield three of your starters, steal one of your opponent's and jinx another. The one-week lineup, no bench.", c.hz));
     return rows.length ? `<section class="nl-sec"><h2 class="nl-h">Twists</h2><div class="nl-bb">${rows.join("")}</div></section>` : "";
@@ -561,6 +608,7 @@
     const D = F.create({ sport: P.sport, type: c.type, teams: n, seed, now: Date.now(), lineup: P.lineup, bench: P.bench, scoring: P.scoring,
       botDelay: U.botSpeed.delay(), clock: c.type === "auction" || c.type === "dutch" || c.clock < 0 ? 0 : c.clock, dutch: c.type === "dutch" ? (paceOf(c) === "drip" ? { pace: "drip", window: SALE_MIN * 60 } : { pace: paceOf(c), size: c.waveN || undefined }) : undefined, bank: c.clock < 0 && c.type !== "auction" && c.type !== "dutch" ? { perRound: -c.clock / Math.max(1, P.lineup.length + P.bench), floor: 10 } : null, bidClock: c.clock || 15, nomClock: 30, budget: sdOn(c) ? 50 : c.budget, order, name: P.slate ? `${window.FK.slates.dayName(P.slate.day)}: ${P.slate.label}` : P.conf ? `${P.conf} ${P.sport.name.toLowerCase()} mock` : `${P.sport.name} mock`,
       trades: c.trades !== 0, steals: c.type === "elephant" ? window.FK.setup.elephantSteals(c, (P.sport.scorings[P.scoring] || {}).type === "points") : undefined, curve: c.type === "mystery" ? F.pickCurve(P.players, total) : null, reveal: c.reveal });
+    dealStyles(D, c, P);
     if (P.conf) D.pool = [...new Set(P.players.map((p) => p.t))];   // a season played after it keeps the same schools
     if (P.hcf) { const h = P.hcf; D.hardCap = { line: S.suggestLine(P.players, n, P.lineup.length + P.bench, h), min: h.min, year: h.year, cap: h.cap, held: [] }; }
     if (c.type === "mystery" && c.test) F.fairDeal(D, P.players, P.sport, null, { tries: 5 });
@@ -665,7 +713,8 @@
     const P = await pool(mock.cfg);
     if (roomCtl) roomCtl.stop();
     app.innerHTML = `<div id="room"></div>`;
-    roomCtl = U.room({ el: $("#room"), sport: P.sport, players: P.players, draft: () => mock.D, save: () => store.set("mock", mock), me: () => 0, commish: true, solo: true,
+    P0 = { byId: Object.fromEntries(P.players.map((p) => [p.id, p])) };
+    roomCtl = U.room({ el: $("#room"), sport: P.sport, players: P.players, hooks: styleHooks, draft: () => mock.D, save: () => store.set("mock", mock), me: () => 0, commish: true, solo: true,
       // with the room open in two tabs, only the one you're looking at runs the clock and the bots
       // (and before it runs them, time away is taken off the clock: awayGuard)
       // the pick screen (?tv=card, a second window on the other TV) only follows: the room's own window runs the draft

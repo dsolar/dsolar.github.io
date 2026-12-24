@@ -4257,3 +4257,4 @@ table.t td.act::before,table.t th.act::before,table.t tr.me td.act::before{backg
 .md-post{display:flex;gap:8px;flex:1 1 220px}
 .md-post input{flex:1;min-width:0;min-height:36px;padding:6px 10px;border:1px solid var(--line,#ccd);border-radius:8px;font:inherit;background:var(--card,#fff);color:inherit}
 .md-box{align-items:flex-start}
+.bot-style{color:var(--muted);font-weight:500;font-size:12px}
