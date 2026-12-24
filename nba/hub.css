@@ -1454,3 +1454,9 @@ details.mdl-about[open]>summary{margin-bottom:8px}
 .tt-sellnote{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0;padding:10px 12px;border-radius:8px;background:var(--surface-2,#f4f4f4);font-size:13.5px}
 .tt-sellnote .btn{margin-left:auto}
 @media(max-width:640px){.tt-sgrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;-webkit-overflow-scrolling:touch}.tt-sc{scroll-snap-align:start}}
+
+/* a phone's thumb: the game cards' small links (team names, Preview, injury notes, day arrows) get a 24px-tall tap
+   area; padding with a matching negative margin, so nothing on the card moves */
+@media (pointer:coarse){
+  .wgt a.nm,.wg footer a,.wg .injline a,.wknav a{padding-block:4px;margin-block:-4px}
+}
