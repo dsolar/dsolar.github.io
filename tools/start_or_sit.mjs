@@ -1,7 +1,8 @@
 // Start or Sit (davidsolar.dev/fantasy/start-or-sit/): each day's five calls for the NBA, the NHL and men's college
 // basketball, picked once in the morning and kept for the day, so every device gets the same five even as injuries
 // and averages change during the day. Writes fantasy-kit/data/sos-<sport>.json:
-//   { days: { "YYYY-MM-DD": { made, games: [{id, at, away, home}], pairs: [{a, b, lock}] } } }, the last ten days
+//   { days: { "YYYY-MM-DD": { made, games: [{id, at, away, home}], pairs: [{a, b, lock}], duel: [players] } } }, the last
+//   ten days (duel: the night's top 40 for fantasy/duel/, duelPool below)
 // (the page settles a day from its games' box scores, fk-live ?sport=<sport>&games=, so game ids are the ones fk-live
 // reads: ESPN's for basketball, the NHL's own for hockey).
 //
@@ -81,6 +82,19 @@ export function pairs(pool, games, day, sport = "nba") {
   return first.length >= 5 || !S.prefer ? first : pick(all);
 }
 
+// Duel (fantasy/duel/): the night's top 40 players to draft from, best first, each with his game's start (the draft
+// can't take a player once his game has started). College keeps to the big conferences when they have 40.
+export function duelPool(pool, games, sport = "nba") {
+  const S = SPORTS[sport], at = {};
+  for (const g of games) { at[g.away] = g; at[g.home] = g; }
+  let all = (pool.players || []).filter((p) => at[p.t] && !(S.skip && S.skip(p)) && !OUT_TAGS.test(String(p.inj || "").trim()) && S.gp(p) >= 10)
+    .map((p) => ({ id: p.id, n: p.n, t: p.t, pos: (p.pos || []).slice(0, 2), avg: Math.round(S.avg(p) * 10) / 10, game: at[p.t].id, lock: new Date(Date.parse(at[p.t].at)).toISOString(),
+      ...(p.espn ? { espn: p.espn } : {}), ...(p.head ? { head: p.head } : {}), big: S.prefer ? S.prefer(p, pool) : true }))
+    .sort((a, b) => b.avg - a.avg);
+  if (S.prefer && all.filter((p) => p.big).length >= 40) all = all.filter((p) => p.big);
+  return all.slice(0, 40).map(({ big, ...p }) => p);
+}
+
 function espnBoard(path_, team, extra = "") {
   return async (day) => {
     const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path_}/scoreboard?dates=${day.replace(/-/g, "")}${extra}`, { headers: UA });
@@ -106,11 +120,17 @@ async function nhlBoard(day) {
 async function make(sport, day, force) {
   const S = SPORTS[sport], OUT = path.join(ROOT, `fantasy-kit/data/sos-${sport}.json`);
   const file = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : { days: {} };
-  if (file.days[day] && !force) { console.log(`Start or Sit ${sport}: ${day} already picked (${file.days[day].pairs.length} pairs)`); return; }
+  // a day already picked keeps its five; one from before Duel gets its duel list added
+  if (file.days[day] && !force && file.days[day].duel) { console.log(`Start or Sit ${sport}: ${day} already picked (${file.days[day].pairs.length} pairs)`); return; }
   const games = await S.sched(day);
   const pool = JSON.parse(readFileSync(path.join(ROOT, "fantasy-kit/data", S.pool), "utf8"));
-  const ps = games.length ? pairs(pool, games, day, sport) : [];
-  file.days[day] = { made: new Date().toISOString(), games: games.filter((g) => ps.some((p) => p.a.game === g.id || p.b.game === g.id) || sport !== "cbb"), pairs: ps };
+  const duel = games.length ? duelPool(pool, games, sport) : [];
+  if (file.days[day] && !force) file.days[day].duel = duel;
+  else {
+    const ps = games.length ? pairs(pool, games, day, sport) : [];
+    file.days[day] = { made: new Date().toISOString(), games: games.filter((g) => ps.some((p) => p.a.game === g.id || p.b.game === g.id) || sport !== "cbb"), pairs: ps, duel };
+  }
+  const ps = file.days[day].pairs;
   const keep = Object.keys(file.days).sort().slice(-10);
   file.days = Object.fromEntries(keep.map((d) => [d, file.days[d]]));
   file.updated = new Date().toISOString(); file.source = `fantasy-kit/data/${S.pool} and the ${sport === "nhl" ? "NHL's" : "ESPN"} schedule`;
