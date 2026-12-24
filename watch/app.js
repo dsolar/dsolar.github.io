@@ -213,12 +213,14 @@
     if (FAM() && opts.fam == null) opts.fam = true;
     var sc = score(it), v = opts.fam ? sc.fam : opts.who === "d" ? sc.d : opts.who === "n" ? sc.n : opts.who === "both" ? sc.both : pick(sc);
     var lean = opts.fam ? "" : sc.lean ? '<span class="w-lean ' + (sc.d > sc.n ? "ld" : "ln") + '">' + esc(sc.lean) + "</span>" : "";
-    return '<article class="w-card' + (opts.big ? " big" : "") + '" data-open="' + it.k + '" tabindex="0" role="button" aria-label="' + esc(it.t) + '">' +
+    // the card opens on a tap anywhere (the click handler's data-open); for a keyboard or screen reader the title is the
+    // button, so the card isn't a button holding the +/- buttons
+    return '<article class="w-card' + (opts.big ? " big" : "") + '" data-open="' + it.k + '">' +
       '<div class="w-art">' + (it.p ? '<img loading="lazy" alt="" src="' + IMG + esc(it.p) + '">' : '<span class="w-noimg">' + esc(it.t) + "</span>") +
         (opts.starter ? "" : '<span class="w-pct ' + tier(v) + '">' + v + "</span>") + badge(it) +
         (opts.starter || opts.rent || opts.coming || !(it.s || []).length ? "" : '<span class="w-onart">' + svcBadges(it, opts.big ? 3 : 2) + "</span>") + (opts.rank ? '<span class="w-rank">' + opts.rank + "</span>" : "") +
         (opts.starter ? "" : '<span class="w-qa"><button type="button" data-qk="' + it.k + '" data-qa="up" title="Want to watch" aria-label="Add ' + esc(it.t) + ' to the watchlist">+</button><button type="button" data-qk="' + it.k + '" data-qa="down" title="Not for us" aria-label="Pass on ' + esc(it.t) + '">✕</button></span>') + "</div>" +
-      '<div class="w-info"><h3>' + esc(it.t) + "</h3>" +
+      '<div class="w-info"><h3><button type="button" class="w-open" data-open="' + it.k + '">' + esc(it.t) + "</button></h3>" +
         '<p class="w-sub">' + esc([it.y, it.k.charAt(0) === "m" ? it.len : it.len || "TV", it.cert].filter(Boolean).join(" · ")) + "</p>" + (opts.starter ? "" : scoresLine(it)) +
         (opts.starter ? "" : opts.fam ? '<p class="w-bars"><span class="b-k">Kids ' + sc.kids + '</span><span class="b-y">You two ' + sc.both + "</span></p>" + (sc.kwhy ? '<p class="w-why"><span>' + esc(cap(sc.kwhy)) + "</span></p>" : "")
           : bars(sc) + (lean || sc.why ? '<p class="w-why">' + lean + (sc.why ? "<span>" + esc(cap(sc.why)) + "</span>" : "") + "</p>" : "")) +
@@ -324,9 +326,9 @@
     var who = fam ? "Tonight's family pick" : prefs.who === "both" ? "Tonight's pick for the two of you" : "Tonight's pick for " + NAMES[prefs.who];
     var art = it.bd ? IMG_WIDE + it.bd : it.p ? IMG_BIG + it.p : "";
     var why = fam ? sc.kwhy : sc.why;
-    return '<article class="w-banner" data-open="' + it.k + '" role="button" tabindex="0">' +
+    return '<article class="w-banner" data-open="' + it.k + '">' +
       (art ? '<img class="w-banner-art' + (it.bd ? "" : " blur") + '" alt="" src="' + esc(art) + '">' : "") +
-      '<div class="w-banner-in"><p class="w-banner-k">' + who + "</p><h2>" + esc(it.t) + "</h2>" +
+      '<div class="w-banner-in"><p class="w-banner-k">' + who + '</p><h2><button type="button" class="w-open" data-open="' + it.k + '">' + esc(it.t) + "</button></h2>" +
       '<p class="w-banner-sub">' + esc([it.y, it.len, it.cert].filter(Boolean).join(" · ")) + "</p>" + scoresLine(it) +
       '<div class="w-banner-score"><span class="w-pct ' + tier(v) + '">' + v + "</span>" +
         (fam ? '<p class="w-bars"><span class="b-k">Kids ' + sc.kids + '</span><span class="b-y">You two ' + sc.both + "</span></p>" : bars(sc)) + "</div>" +
@@ -849,7 +851,7 @@
   /* ---------------- events ---------------- */
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button");
-    if (!b) { var o = e.target.closest("[data-open]"); if (o) openSheet(o.dataset.open); return; }
+    if (!b || b.classList.contains("w-open")) { var o = e.target.closest("[data-open]"); if (o) openSheet(o.dataset.open); return; }
     var d = b.dataset;
     if (d.r && d.k) {
       e.stopPropagation();
