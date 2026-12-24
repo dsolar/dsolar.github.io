@@ -175,9 +175,12 @@
       + (prod === "pools" ? '<nav class="ds-poolnav" aria-label="Sections"><a href="' + esc(at("pools/")) + '"' + (folder === "pools" && path !== "pools/bowl-season" ? ' aria-current="page"' : '') + '>All pools</a><a href="' + esc(at("pickem/")) + '"' + (folder === "pickem" ? ' aria-current="page"' : '') + '>NFL pick\'em</a><a href="' + esc(at("pools/wins/")) + '">Wins pools</a><a href="' + esc(at("pools/bowl-season/")) + '"' + (path === "pools/bowl-season" ? ' aria-current="page"' : '') + '>Bowl season</a></nav>'
         // a game or league page: a small way back to its shelf
         : back ? '<a class="ds-parent" href="' + esc(at(back[1])) + '"><span aria-hidden="true">←</span> ' + esc(back[0]) + '</a>' : '')
-      + '<div class="ds-right">' + DSNav.more(root, visible, kind, true)
-      // light or dark, one choice for the whole site (assets/theme.js), on the pages that load it
+      // Draft Lab's player search, the same box as Draft Lab's own bar (fantasy-kit/nav.js answers it)
+      + '<div class="ds-right"><form class="fk-find ds-find" role="search" data-kit="' + esc(at("fantasy-kit/")) + '"><label class="ds-sr" for="ds-find-q">Find a player</label><input id="ds-find-q" type="search" placeholder="Find a player" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="ds-find-r" aria-expanded="false"><ul id="ds-find-r" class="fk-find-r" role="listbox" hidden></ul></form>'
+      // light or dark, one choice for the whole site (assets/theme.js), on the pages that load it; then More (the same
+      // order as Draft Lab's bar: search, light or dark, menu, account)
       + (window.DSTheme ? '<button class="ds-theme" type="button" data-ds-theme title="Switch between light and dark">' + (window.DSTheme.get() === "dark" ? "Light" : "Dark") + '</button>' : '')
+      + DSNav.more(root, visible, kind, true)
       // Sign in, or your account (assets/account.js fills it)
       + '<div class="ds-account" id="ds-account"></div></div></div>';
     // The same destinations in every full-size footer.
@@ -189,6 +192,11 @@
   }
   render();
   window.dispatchEvent(new Event("dsolar:nav-render"));
+  // the player search: Draft Lab's script answers it (it loads only the search index, on the first focus)
+  bar.addEventListener("submit", function (e) { if (e.target.closest(".ds-find")) e.preventDefault(); });
+  if (!(window.FK && window.FK.nav) && !document.querySelector('script[src*="fantasy-kit/nav.js"]')) {
+    var nv = document.createElement("script"); nv.src = at("fantasy-kit/nav.js?v=20261128fl"); nv.defer = true; document.head.appendChild(nv);
+  }
   // A "Skip to content" link ahead of the header, so keyboard users don't tab through the whole menu on every page.
   // Pages with their own skip link keep it. It goes to the page's <main>, or else whatever follows the header.
   if (!document.querySelector("a.skip, a.ds-skip")) {
