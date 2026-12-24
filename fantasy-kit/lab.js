@@ -14,6 +14,19 @@
   const BLURB = { nhl: "Real NHL stats, goalie workloads and contracts", nba: "Real per-game lines, 9-cat or points", nfl: "Season points, half PPR, PPR or standard", mlb: "Last season paced to full, 5x5 or 8x8" };
   const DEFAULTS = { sport: S.inSeason(), scoring: "", type: "snake", teams: 10, slot: 0, clock: 30, budget: 200, bench: null, lineup: "", name: "", reveal: "start", test: 1, trades: 1, ...window.FK.setup.ELEPHANT_DEF };
   let cfg = Object.assign({}, DEFAULTS, store.get("cfg", {}));
+  // Draft Dare: a finished mock's link drops a friend into the same draft (the same settings, seed and seat, so the
+  // bots pick the same way until someone's picks differ) with your grade to beat. ?dare=<base64url JSON>
+  // { v: 1, c: the mock's settings, s: seed, n: who dared, g: grade, p: projected points or value, pts, k: pick }
+  const DARE_TYPES = ["snake", "linear", "3rr"];
+  const dareOk = (c) => !!c && DARE_TYPES.includes(c.type) && !c.day && !c.sd && !c.hz && !c.rl;
+  const b64 = {
+    enc: (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
+    dec: (x) => JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g, "+").replace(/_/g, "/"))))),
+  };
+  let dare = null;
+  try { const q = new URLSearchParams(location.search).get("dare"); if (q) { const d = b64.dec(q); if (d && d.s != null && dareOk(d.c) && S[d.c.sport]) dare = d; } } catch (e) { /* a broken link: no dare */ }
+  const aGrade = (g) => `${/^[AEF]/.test(g) ? "an" : "a"} ${g}`;
+  const dareScore = (x) => (x.pts ? `${Math.round(x.p)} projected points` : `${Number(x.p).toFixed(1)} value`);
   if ([-20, -30, -60].includes(cfg.clock)) cfg.clock = -200;                // the old per-round banks
   // ?s=nfl (from the fantasy hub) picks the sport for setup and rankings
   const query = new URLSearchParams(location.search), qs = query.get("s");
@@ -223,6 +236,8 @@
     app.innerHTML = `<div class="wrap page">
       ${back ? `<section class="start-hero compact"><h1 class="disp">Mock draft</h1></section>`
         : `<section class="start-hero"><p class="start-kicker">Draft Lab</p><h1 class="disp">Mock draft</h1><p>Draft against bots that pick like real people. Snake, auction or something weirder.</p></section>`}
+      ${dare ? (() => { const dc = dare.c, dsp = S[dc.sport], sc = ((dsp.scorings[dc.scoring] || Object.values(dsp.scorings)[0]).label || "").replace(/ \(.*\)$/, "");
+        return `<article class="start-card start-card-primary dare-card"><p class="start-kicker">Draft dare</p><h2 class="disp">${esc(dare.n || "A friend")} got ${esc(aGrade(dare.g || "B"))}.</h2><p>${dare.k ? `From pick ${+dare.k} in a` : "In a"} ${+dc.teams}-team ${esc(dsp.name.toLowerCase())} ${esc((K.DRAFT_SHORT[dc.type] || dc.type).toLowerCase())} draft, ${esc(sc)}: ${esc(dareScore(dare))}. Same seat, same bots, the same draft until your picks change it. Beat it.</p><button type="button" class="btn go" data-dare>Take the dare →</button><p id="dare-error" role="alert"></p></article>`; })() : ""}
       ${E.mockConflict(qs && cfg.sport, mock) ? `<div class="banner"><b>You chose ${esc(sport.name.toLowerCase())}.</b> Your saved ${esc(S[mock.D.sport].name.toLowerCase())} draft is separate. Resume it below, or start a ${esc(sport.name.toLowerCase())} mock with the choices here.</div>` : ""}
       ${mock ? `<section class="start-resume" aria-label="Your saved mock"><div><h2 class="disp">${mock.D.phase === "done" ? "Your draft is done." : "You have a draft in progress."}</h2><p>${esc(S[mock.D.sport] ? S[mock.D.sport].name : "")} · ${esc(K.DRAFT_SHORT[F.formatOf(mock.D)] || mock.D.type)} · ${mock.D.teams.length} teams. ${mock.D.phase === "done" ? "See your roster and results." : "Continue your saved draft on this device."}</p></div><a class="btn go" href="${N.URLS.draft}#draft">${mock.D.phase === "done" ? "View your results" : "Continue your draft"}</a></section>` : ""}
       <div class="start-sports" role="group" aria-label="Choose a sport">${S.SEASON_SPORTS.map(s => `<button type="button" class="btn" data-entry-sport="${s.key}" aria-pressed="${s.key === cfg.sport}">${K.icon(s.key)} ${esc(s.short || s.name)}</button>`).join("")}</div>
@@ -241,6 +256,19 @@
     if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return;
     const go = () => { loadSport(key).catch(() => {}); loadMarket(key); };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
+  }
+  async function takeDare(button) {
+    button.disabled = true; button.textContent = "Finding your seat…";
+    try {
+      await newMock(Object.assign({}, DEFAULTS, dare.c, { name: cfg.name || "" }), dare.s);
+      mock.dare = { n: dare.n || "A friend", g: dare.g, p: dare.p, pts: !!dare.pts };
+      store.set("mock", mock);
+      history.replaceState(null, "", location.pathname + "#draft");
+      route();
+    } catch (err) {
+      button.disabled = false; button.textContent = "Take the dare →";
+      const el = $("#dare-error"); if (el) el.textContent = err.message;
+    }
   }
   async function quickMock(button) {
     const error = $("#quick-error");
@@ -263,6 +291,8 @@
       rank.sport = cfg.sport; rank.scoring = ""; store.set("cfg", cfg); startPage();
       const selected = $(`[data-entry-sport="${cfg.sport}"]`); if (selected) selected.focus({ preventScroll: true });
     }
+    const dbtn = e.target.closest("[data-dare]");
+    if (dbtn) { if (mock) U.confirm("Replace your saved mock?", "Taking the dare replaces the draft saved on this device.", "Take the dare", () => takeDare(dbtn)); else takeDare(dbtn); return; }
     const button = e.target.closest("[data-quick]");
     if (!button) return;
     if (mock) U.confirm("Replace your saved mock?", "Starting a quick mock replaces the draft saved on this device. You can keep it and return to your seat instead.", "Start quick mock", () => quickMock(button));
@@ -300,6 +330,7 @@
           <div class="g2">${K.fld("Teams", K.stepper("teams", teamVals(c), c.teams, (x) => `${x} teams`, "Teams"))}
             ${mystery ? K.fld("Packages open", K.seg("reveal", Object.entries(F.REVEALS).map(([k, l]) => [k, l.replace(", the rest as they come up", ", then as picks come up")]), c.reveal, "Packages open", { wrap: true })) : dutch && paceOf(c) === "drip" ? "" : dutch ? K.fld("Players a wave", K.stepper("waveN", waves, waveN, (x) => (x ? `${x} player${x === 1 ? "" : "s"}` : `Auto (${F.dutchSize(c.teams)})`), "Players a wave"), "How many come up at once. Fewer is easier to follow, especially on a phone, and makes a longer draft.") : K.fld(auction ? "Your nomination turn" : "Your pick", K.stepper("slot", Array.from({ length: c.teams + 1 }, (_, i) => i), Math.min(c.slot, c.teams), (x) => (x ? U.ord(x) : "Random"), auction ? "Your nomination turn" : "Your pick"))}</div>
           ${K.fld("Scoring", K.cards("scoring", presets, scoring, "Scoring", presets.length > 3 ? 3 : presets.length))}
+          ${projHtml}
           <div class="g2">${K.fld(dutch ? "Pace" : auction ? "Bid clock" : "Pick clock", dutch ? K.seg("pace", PACES, paceOf(c), "Pace", { wrap: true }) : K.seg("clock", auction ? BID_CLOCKS : PICK_CLOCKS.concat([[c.clock < 0 ? c.clock : -200, "Time bank"]]), clock[0], auction ? "Bid clock" : "Pick clock", { wrap: true }),
               dutch ? (() => { const P = F.DUTCH_PACES[paceOf(c)]; if (!P) return `A league runs this over a day or more so nobody has to be online together; this mock plays it in ${SALE_MIN} minutes. Every player is on sale at once and every price falls. Claim one at the price showing, or leave a price and he's yours when he gets there.`; return `Nobody bids. Every player in a wave opens above his value and falls to $1, and the first claim wins at the price showing. The clock fits the players: about ${Math.round(P.k * 9.5)} seconds for a wave of stars, ${Math.round(P.k * 5.5)} in the middle rounds, ${P.min} for the last $1 waves.`; })() : auction ? "Every bid resets the clock." : c.clock < 0 ? `One clock for your whole draft: ${fmtBank(-c.clock)} for all your picks, about ${Math.round(-c.clock / Math.max(1, (dsl ? dsl.lineup.lineup.length + dsl.lineup.bench : sdOn(c) ? 6 : hzOn(c) ? 8 : lu.length + bench)))} seconds each. Run it out and every pick gets 10 seconds. The bots finish with about half of theirs left. What's left becomes FAAB for the season.` : c.clock ? "When your clock runs out, your first queued player who fits is taken, then the best fit." : "Take as long as you like.")}
             ${auction ? K.fld("Budget per team", `<div class="row" style="flex-wrap:wrap">${K.numIn("budget", c.budget, { pre: "$", min: 10, max: 100000, label: "Budget per team" })}<span class="qk">${[100, 200, 260, 1000].map((x) => `<button type="button" data-bset="${x}" aria-pressed="${x === c.budget}">$${x}</button>`).join("")}</span></div>`, "Any amount, the same for every team.") : c.clock < 0 ? K.fld("Time bank", K.seg("bank", BANKS, c.clock, "Time bank", { wrap: true }), "For your whole draft.") : "<div></div>"}</div>
@@ -324,7 +355,7 @@
     if (c.conf && !list.includes(c.conf)) c.conf = "";
     return `<div class="fl"><div class="fl-l"><label for="s-conf">Player pool</label></div><select id="s-conf" data-f="conf"><option value="">Every school</option>${list.map((x) => `<option value="${esc(x)}"${x === c.conf ? " selected" : ""}>${esc(x)} only</option>`).join("")}</select></div>`;
   }
-  let sched = null, schedAsked = false;
+  let sched = null, schedAsked = false, projHtml = "";
   function twists(c) {
     const nfl = c.sport === "nfl", teams = (cache.nfl ? [...new Set(cache.nfl.players.map((p) => p.t).filter((t) => t && t !== "FA"))].sort() : []);
     if (nfl && c.sd && !teams.length) loadSport("nfl").then(() => { if ($("#app #setup")) setupPage(); });
@@ -353,7 +384,9 @@
     if (rentFits(c)) rows.push(K.toggle("rent", "Rental league", `Practice for a rental league: what you pay sets how long he's yours (the Softer table on a $${c.budget || 200} budget: ${F.rentalPreset("softer", c.budget || 200).tiers.map((t) => `$${t.at}+ ${t.starts} starts`).join(", ")}, all season under that). Every bid shows the deal it buys.`, c.rent));
     if (rlOn(c)) rows.push(K.toggle("rl", "Team roulette", `Each pick has to come from the ${S[c.sport].college ? "school" : "pro team"} the wheel lands on. One re-spin each.`, c.rl, K.fld("The wheel spins", K.seg("rlRound", [[0, "Every pick"], [1, "Every round"]], c.rlRound ? 1 : 0, "The wheel spins"))));
     if (S.PROJ_SPORTS.has(c.sport) && !(c.sport in projFiles)) { const k = c.sport; loadProj(k).then(() => { if ($("#app .su") && cfg.sport === k) setupPage(); }); }
-    if (projFiles[c.sport] && S.projOptions(projFiles[c.sport]).length > 1 && !c.day) rows.push(K.fld("Projections", projPick("s-proj", c.sport, c["proj_" + c.sport]), c.sport === "mlb" ? "Which projection system values the players. The default is FanGraphs' Depth Charts once it's out, Steamer until then." : "Which projections value the players: Sleeper's (the default) or ESPN's."));
+    // which projections value the players: a setting, not a twist, so it sits under Scoring (setupView reads projHtml)
+    projHtml = "";
+    if (projFiles[c.sport] && S.projOptions(projFiles[c.sport]).length > 1 && !c.day) projHtml = (K.fld("Projections", projPick("s-proj", c.sport, c["proj_" + c.sport]), c.sport === "mlb" ? "Which projection system values the players. The default is FanGraphs' Depth Charts once it's out, Steamer until then." : "Which projections value the players: Sleeper's (the default) or ESPN's."));
     if (nfl && !c.day) rows.push(K.toggle("sd", "Showdown: one game", "Just the players in one game. A captain at 1.5x and five flex spots, no bench.", c.sd, `${c.sd ? fmtPick : ""}${gamePick}`));
     if (nfl && !sdOn(c) && !c.day) rows.push(K.toggle("hz", "Heist after the draft", "Shield three of your starters, steal one of your opponent's and jinx another. The one-week lineup, no bench.", c.hz));
     return rows.length ? `<section class="nl-sec"><h2 class="nl-h">Twists</h2><div class="nl-bb">${rows.join("")}</div></section>` : "";
@@ -389,7 +422,7 @@
       if (!live()) return;
       const sport = S[cfg.sport];
       const ty = e.target.closest("[data-type]");
-      if (ty) { setupGrab(); cfg.type = ty.dataset.type; if (cfg.type === "dutch") { if (![20, 30, 45, 60].includes(cfg.clock)) cfg.clock = 30; } else if (cfg.type === "auction") { if (![10, 15, 20, 30].includes(cfg.clock)) cfg.clock = 15; } else if (!CLOCKS.some(([v]) => v === cfg.clock)) cfg.clock = 30; save(`[data-type="${cfg.type}"]`); return; }
+      if (ty) { setupGrab(); const was = cfg.type; cfg.type = ty.dataset.type; if (cfg.type === "dutch") { if (![20, 30, 45, 60].includes(cfg.clock)) cfg.clock = 30; } else if (cfg.type === "auction") { if (was !== "auction" || ![10, 15, 20, 30].includes(cfg.clock)) cfg.clock = 15; } else if (!CLOCKS.some(([v]) => v === cfg.clock)) cfg.clock = 30; save(`[data-type="${cfg.type}"]`); return; }
       const st = e.target.closest("[data-stp]");
       if (st) {
         setupGrab();
@@ -450,7 +483,7 @@
   }
   wireSetup();
 
-  async function newMock(c) {
+  async function newMock(c, seedIn) {
     const P = await pool(c);
     const n = c.teams;
     // can the pool fill this league? every one-position slot needs that many players at the position, and every
@@ -464,7 +497,7 @@
     const spots = n * (P.lineup.length + P.bench);
     if (spots > P.players.length && P.slate) throw new Error(`${P.slate.label} has ${P.players.length} players, enough for ${Math.floor(P.players.length / (P.lineup.length + P.bench))} teams. Pick fewer teams or a bigger slate.`);
     if (spots > P.players.length) { const fit = Math.floor(P.players.length / (P.lineup.length + P.bench)); throw new Error(`${n} teams with ${P.lineup.length + P.bench} roster spots need ${spots} players, and ${P.conf ? `the ${P.conf} has` : "the pool has"} ${P.players.length}. ${fit >= 4 ? `Pick ${fit} teams or fewer` : "Pick fewer teams"}${P.conf ? ", or a bigger conference" : ""}.`); }
-    const seed = Math.floor(Math.random() * 2 ** 31);
+    const seed = seedIn != null ? seedIn : Math.floor(Math.random() * 2 ** 31);
     const r = F.rng(seed);
     const others = [...Array(n).keys()].filter((x) => x !== 0);
     for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
@@ -528,6 +561,31 @@
     const m = store.get("mock", null); if (!m) return;
     mock = m; roomCtl.refresh();
   });
+  // your finished mock's grade and score, as the results show them
+  function myResult(P) {
+    const D = mock.D, ctx = F.context(D, P.players, P.sport), r = F.standings(D, ctx).find((x) => x.team === 0);
+    const pts = ((P.sport.scorings[D.scoring] || {}).type || "") === "points";
+    return r ? { g: r.grade, p: pts ? Math.round(r.score) : Math.round(r.score * 10) / 10, pts } : null;
+  }
+  function dareBox(P) {
+    const me = mock.dare ? myResult(P) : null, d = mock.dare, ok = dareOk(mock.cfg);
+    if (!ok && !d) return "";
+    const head = me && d ? `<b>${me.p > d.p ? "You beat the dare." : me.p === d.p ? "A tie: the dare stands." : "Not this time."}</b><span class="ps">${esc(d.n)}: ${esc(d.g)}, ${esc(dareScore(d))}. You: ${esc(me.g)}, ${esc(dareScore(me))}.</span>`
+      : `<b>Dare a friend</b><span class="ps">Send this exact draft: the same seat and the same bots, with your grade to beat.</span>`;
+    return `<div class="card dare-box"><div class="dare-t">${head}</div>${ok ? `<button type="button" class="btn sm go" data-dareout>${d ? "Pass it on" : "Send the dare"}</button>` : ""}</div>`;
+  }
+  function sendDare(P) {
+    const me = myResult(P); if (!me) return;
+    const c = Object.assign({}, mock.cfg); delete c.name;
+    // who dared: the name you typed for your team, else your account's name (its first word), else "A friend"; never the
+    // team name the draft dealt, which your friend's seat gets too
+    let who = ""; try { const u = window.FK.cloud && window.FK.cloud.user(); who = u && !u.guest && u.username ? u.username.split(/\s+/)[0] : ""; } catch (e) { /* signed out */ }
+    const n = (mock.cfg.name || who || "A friend").slice(0, 28), k = mock.D.order.indexOf(0) + 1;
+    const url = `${location.origin}/fantasy/mock/?dare=${b64.enc({ v: 1, c, s: mock.D.seed, n, g: me.g, p: me.p, pts: me.pts, k })}`;
+    const text = `I got ${aGrade(me.g)} in this mock draft. Same seat, same bots: beat it.`;
+    if (navigator.share) { navigator.share({ title: "Draft dare", text, url }).catch(() => {}); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => U.toast("Dare link copied. Send it to a friend."), () => U.dialog(`<h3>Dare a friend</h3><p class="ps">Copy this link and send it.</p><input type="text" readonly value="${esc(url)}" style="width:100%" onfocus="this.select()">`));
+  }
   async function draftPage() {
     if (!mock) return setupPage();
     document.body.classList.add("fk-room");
@@ -540,8 +598,11 @@
       // the pick screen (?tv=card, a second window on the other TV) only follows: the room's own window runs the draft
       get drive() { if (document.hidden || pickScreen) return false; awayGuard(); return true; },
       brand: { name: "Draft Lab", mark: `<img src="mark.svg" alt="">` }, exit: { href: "#home", label: "Exit" },
-      extra: () => `${playable(mock.D) ? `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&play=mock">Play it out live</a>` : mock.D.season && mock.D.season.oneWeek ? "" : `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&f=h&mock=1">Play a season with it</a>`}<a class="btn sm" href="/fantasy/leagues/?${new URLSearchParams({ rules: E.encode(E.fromDraft(mock.D)) })}">Draft with friends</a><button class="btn sm" data-new>New mock</button>` });
+      extra: () => `${playable(mock.D) ? `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&play=mock">Play it out live</a>` : mock.D.season && mock.D.season.oneWeek ? "" : `<a class="btn sm go" href="/fantasy/demo/?s=${mock.D.sport}&f=h&mock=1">Play a season with it</a>`}<a class="btn sm" href="/fantasy/leagues/?${new URLSearchParams({ rules: E.encode(E.fromDraft(mock.D)) })}">Draft with friends</a><button class="btn sm" data-new>New mock</button>`,
+      // the top of the Results tab: the dare you took, and a way to dare someone else
+      resultsTop: () => (mock.D.phase === "done" ? dareBox(P) : "") });
     // a new mock: stop this room's clock first, so it doesn't tick once more on a mock that's gone
+    $("#room").addEventListener("click", (e) => { if (e.target.closest("[data-dareout]")) sendDare(P); });
     $("#room").addEventListener("click", (e) => { if (e.target.closest("[data-new]")) { if (roomCtl) { roomCtl.stop(); roomCtl = null; } mock = null; store.set("mock", null); route(); } });
   }
 

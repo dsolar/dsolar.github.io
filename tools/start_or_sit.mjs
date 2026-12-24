@@ -122,7 +122,13 @@ async function main(argv) {
   const day = arg("--day") || nyDay(), force = argv.includes("--force"), only = arg("--sport");
   let failed = 0;
   // one sport's schedule failing doesn't stop the others
-  for (const sport of only ? [only] : Object.keys(SPORTS)) await make(sport, day, force).catch((e) => { failed++; console.error(`Start or Sit ${sport}:`, e.message); });
+  // an off day (Christmas Eve, the All-Star break): tomorrow's five come out today, so the page has something to play
+  const next = new Date(Date.parse(day + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
+  const empty = (sport) => { try { const f = JSON.parse(readFileSync(path.join(ROOT, `fantasy-kit/data/sos-${sport}.json`), "utf8")); return !!(f.days[day] && !f.days[day].pairs.length); } catch (e) { return false; } };
+  for (const sport of only ? [only] : Object.keys(SPORTS)) {
+    await make(sport, day, force).catch((e) => { failed++; console.error(`Start or Sit ${sport}:`, e.message); });
+    if (empty(sport)) await make(sport, next, false).catch((e) => { failed++; console.error(`Start or Sit ${sport} ${next}:`, e.message); });
+  }
   if (failed) process.exit(1);
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main(process.argv.slice(2));

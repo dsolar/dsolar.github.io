@@ -117,17 +117,20 @@
   function draw() {
     var days = Object.keys(F.days).sort(), prior = days.filter(function (d) { return d < today; }).pop();
     var t = F.days[today];
+    // an off day: tomorrow's five are already out (tools/start_or_sit.mjs makes them early), so they're what to play
+    var next = (!t || !t.pairs.length) ? days.filter(function (d) { return d > today && F.days[d].pairs.length; })[0] : null;
     var tabs = Object.keys(SPORTS).map(function (k) { return '<a href="?s=' + k + '"' + (k === SP.key ? ' aria-current="page"' : "") + ">" + esc(SPORTS[k].tab) + "</a>"; }).join("");
     app.innerHTML = '<section class="sos-hero"><div class="wrap sos-hero-in"><p class="sos-kick"><a href="/fantasy/">Draft Lab</a> / Start or Sit</p>' +
       '<h1 class="disp">Start or Sit</h1><p class="sos-lead">Five calls from tonight\'s ' + esc(SP.league) + " games. " + esc(SP.how) + " A call locks when the first of its two games " + esc(SP.start) + ', and settles from the box scores.</p><nav class="sos-tabs" aria-label="Sport">' + tabs + "</nav></div></section>" +
-      '<div class="wrap sos-main">' + (t ? card(today, "Tonight") : '<section class="card sos-day"><p class="sos-note">Tonight\'s five come out each morning. Check back soon.</p></section>') +
+      '<div class="wrap sos-main">' + (next ? card(next, "Next up, no games tonight") : t ? card(today, "Tonight") : '<section class="card sos-day"><p class="sos-note">Tonight\'s five come out each morning. Check back soon.</p></section>') +
       (prior ? card(prior, "Last time") : "") + "</div>";
     loadBoards();
   }
 
   /* ---------- box scores ---------- */
   function refresh() {
-    var days = Object.keys(F.days).sort().slice(-2), ids = {};
+    // yesterday, today and tomorrow (an off day's early five)
+    var all = Object.keys(F.days).sort(), at = all.filter(function (d) { return d < today; }).length, days = all.slice(Math.max(0, at - 1), at + 2), ids = {};
     days.forEach(function (d) { F.days[d].pairs.forEach(function (p) { if (Date.now() >= Date.parse(p.lock) - 5 * 60e3) { ids[p.a.game] = 1; ids[p.b.game] = 1; } }); });
     var list = Object.keys(ids).filter(function (id) { return !(live[id] && live[id].state === "post"); });
     if (!list.length) return Promise.resolve(false);

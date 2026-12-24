@@ -321,7 +321,7 @@
     // the ones that keep a player off the field read as words; probable and questionable stay a letter
     const label = { O: "Out", D: "Doubtful" }[code] || code;
     const tip = word + (p.injNote ? ". " + p.injNote : "") + (hit && word.toLowerCase() !== raw.toLowerCase() && !/^(p|q|d|o)$/i.test(raw) ? " (" + raw + ")" : "");
-    return ` <span class="tag inj inj-${code.toLowerCase()}" data-tip="${esc(tip)}" tabindex="0" role="img" aria-label="${esc(word)}">${esc(label)}</span>`;
+    return ` <span class="tag inj inj-${code.toLowerCase()}" data-tip="${esc(tip)}" tabindex="0" role="img" aria-label="${esc(word)}">${code === "D" ? `<span class="inj-w">Doubtful</span><span class="inj-a">D</span>` : esc(label)}</span>`;
   };
   // Avatar, name and a small line (positions and team) for any player.
   // A draft pick as a tradeable item: { id, n: "Pick 2.5", pick: true, sub, price }.
@@ -1478,7 +1478,8 @@
        drive           true if this page runs the clock (bots and autopicks)
        solo            true when nobody else is in the room (a mock): shows Sim to my pick and a bot speed control
        hooks           FK.draft hooks (a cap rule, a custom bot)
-       brand           { name, mark } for the top bar; exit { href, label }; extra() html for the top bar when done */
+       brand           { name, mark } for the top bar; exit { href, label }; extra() html for the top bar when done; resultsTop() html above the
+       Results tab (a mock's Draft Dare) */
   /* ---------- phone alerts: the control on My leagues and in a league's dialog (cloud.push does the work) ---------- */
   // Fills el with this device's alert state and a button to change it. compact: one line, for a dialog.
   function pushBox(el, compact) {
@@ -2288,7 +2289,7 @@
       // the whole league at a glance: finish, grade, projection and best value; a row jumps to that team's card
       const table = st.length > 1 ? `<div class="card res-league"><div class="pk-h"><b>The league</b><span class="ps">By projected finish. Grades compare each team's starters to the league's, above what the waiver wire would start, so an even draft is mostly B's. Tap a team for its roster.</span></div><table class="t dense"><thead><tr><th class="r">#</th><th>Team</th><th class="r">Grade</th><th class="r">${pts() ? "Projected" : "Value"}</th><th class="hide-sm">Best value</th></tr></thead><tbody>${st.slice().sort((a, b) => a.rank - b.rank).map((r) => { const t = team(r.team), bv = R.best[r.team], bp = bv && bv.diff > 0 && ctx.byId[bv.pid];
           return `<tr class="${isMe(t) ? "me" : ""}" data-res-team="${esc(r.team)}" tabindex="0"><td class="r">${r.rank}</td><td><span class="res-tn">${teamAv(t, "sm")}<span class="ell">${esc(t.name)}</span>${isMe(t) ? ' <span class="tag you">You</span>' : ""}</span></td><td class="r"><b class="grade-sm">${r.grade}</b></td><td class="r">${pts() ? Math.round(r.score) : r.score.toFixed(1)}</td><td class="hide-sm ps">${bp ? esc(last(bp.n)) + ", " + esc(recapGap(bv, true)) : ""}</td></tr>`; }).join("")}</tbody></table></div>` : "";
-      return `<div style="overflow:auto;flex:1;min-height:0">${heistOutcome()}${mine.length ? `<div class="res-mine">${mine.map(cardOf).join("")}</div>` : ""}${table}${recapCard()}<div class="teams">${rest.map((r) => cardOf(r).replace('<div class="card', `<div id="res-t-${esc(r.team)}" class="card`)).join("")}</div></div>`;
+      return `<div style="overflow:auto;flex:1;min-height:0">${opts.resultsTop ? opts.resultsTop() : ""}${heistOutcome()}${mine.length ? `<div class="res-mine">${mine.map(cardOf).join("")}</div>` : ""}${table}${recapCard()}<div class="teams">${rest.map((r) => cardOf(r).replace('<div class="card', `<div id="res-t-${esc(r.team)}" class="card`)).join("")}</div></div>`;
     }
     // Projected standings from the rosters so far: each team's best lineup, its category totals and the roto points
     // they'd earn (or its projected points), on the stats or projections the switch shows.

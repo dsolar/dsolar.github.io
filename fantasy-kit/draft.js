@@ -249,6 +249,22 @@
     return at;
   }
 
+  // For showing a lineup: assign's augmenting paths can leave a star in FLEX and a lesser player in his own slot
+  // (Gibbs at FLEX, a pick-80 back at RB). Same players, same total: swap so each specific slot holds the better of
+  // the two. Display only (draft results); league lineups keep assign's own order. Multiplier slots stay as they are.
+  function tidy(sport, at, slots) {
+    const out = at.slice(), mult = (S.SHOWDOWN && S.SHOWDOWN.mult) || {};
+    const width = (s) => (sport.slots[s] === "*" ? 99 : (sport.slots[s] || []).length);
+    for (let pass = 0, moved = true; moved && pass < 4; pass++) {
+      moved = false;
+      for (let i = 0; i < slots.length; i++) for (let j = 0; j < slots.length; j++) {
+        if (i === j || !out[i] || !out[j] || mult[slots[i]] || mult[slots[j]] || width(slots[i]) >= width(slots[j]) || (out[j].v || 0) <= (out[i].v || 0)) continue;
+        if (S.fits(sport, out[j], slots[i]) && S.fits(sport, out[i], slots[j])) { [out[i], out[j]] = [out[j], out[i]]; moved = true; }
+      }
+    }
+    return out;
+  }
+
   // A roster's size. A dynasty's rookie draft (D.carry) brings whole rosters, so each team's is what it carried plus
   // the picks it holds now (more after a trade for a pick, an IR player carried over); week 1 cuts back to size.
   // Without a team, the largest.
@@ -2048,7 +2064,7 @@
     const tg = D.steals ? tagMults(D) : {};
     const rows = rosters(D).map((ids, t) => {
       const ps = ids.map((id) => ctx.byId[id]).filter(Boolean);
-      const starters = assign(ctx.sport, ps, D.lineup);
+      const starters = tidy(ctx.sport, assign(ctx.sport, ps, D.lineup), D.lineup);
       const mult = (S.SHOWDOWN && S.SHOWDOWN.mult) || {};
       const score = sum(starters.map((p, i) => (p ? (p.v || 0) * (mult[D.lineup[i]] || 1) * (tg[p.id] || 1) : 0)));
       const cats = {};
