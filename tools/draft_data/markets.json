@@ -1182,50 +1182,50 @@
    "outcomes": [
     {
      "name": "Drew Mestemaker",
-     "price": 87.5,
+     "price": 89.5,
      "last": 89.0,
-     "bid": 86.0,
-     "ask": 89.0,
-     "volume": 2139
+     "bid": 89.0,
+     "ask": 90.0,
+     "volume": 2300
     },
     {
      "name": "Colin Simmons",
-     "price": 85.0,
+     "price": 86.0,
      "last": 76.0,
-     "bid": 73.0,
+     "bid": 75.0,
      "ask": 97.0,
      "volume": 1603
     },
     {
      "name": "Jeremiah Smith",
-     "price": 84.5,
+     "price": 85.5,
      "last": 83.0,
-     "bid": 79.0,
+     "bid": 81.0,
      "ask": 90.0,
      "volume": 6368
     },
     {
      "name": "Leonard Moore",
-     "price": 77.0,
+     "price": 78.5,
      "last": 77.0,
-     "bid": 67.0,
-     "ask": 87.0,
+     "bid": 69.0,
+     "ask": 88.0,
      "volume": 2698
     },
     {
      "name": "CJ Carr",
-     "price": 63.0,
+     "price": 62.5,
      "last": 55.0,
      "bid": 50.0,
-     "ask": 76.0,
+     "ask": 75.0,
      "volume": 1074
     },
     {
      "name": "Dylan Stewart",
-     "price": 48.0,
+     "price": 50.0,
      "last": 66.0,
-     "bid": 34.0,
-     "ask": 62.0,
+     "bid": 36.0,
+     "ask": 64.0,
      "volume": 930
     },
     {
@@ -1237,28 +1237,28 @@
      "volume": 2274
     },
     {
-     "name": "Charlie Becker",
-     "price": 32.5,
-     "last": 42.0,
-     "bid": 20.0,
-     "ask": 45.0,
-     "volume": 568
-    },
-    {
      "name": "Chris Cole",
-     "price": 30.0,
+     "price": 32.5,
      "last": 24.0,
-     "bid": 2.0,
-     "ask": 58.0,
+     "bid": 3.0,
+     "ask": 62.0,
      "volume": 262
     },
     {
      "name": "Jordan Seaton",
-     "price": 27.5,
+     "price": 28.0,
      "last": 42.0,
-     "bid": 12.0,
+     "bid": 13.0,
      "ask": 43.0,
      "volume": 393
+    },
+    {
+     "name": "Charlie Becker",
+     "price": 23.0,
+     "last": 19.0,
+     "bid": 19.0,
+     "ask": 27.0,
+     "volume": 779
     },
     {
      "name": "Dante Moore",
@@ -1470,9 +1470,9 @@
     },
     {
      "name": "Arch Manning",
-     "price": 7.0,
+     "price": 6.5,
      "last": 6.0,
-     "bid": 6.0,
+     "bid": 5.0,
      "ask": 8.0,
      "volume": 16430
     },
@@ -1496,43 +1496,43 @@
    "outcomes": [
     {
      "name": "Drew Mestemaker",
-     "price": 79.0,
+     "price": 75.5,
      "last": 76.0,
-     "bid": 76.0,
-     "ask": 82.0,
+     "bid": 73.0,
+     "ask": 78.0,
      "volume": 12405
+    },
+    {
+     "name": "CJ Carr",
+     "price": 13.0,
+     "last": 14.0,
+     "bid": 9.0,
+     "ask": 17.0,
+     "volume": 8886
     },
     {
      "name": "Austin Simmons",
      "price": 11.0,
      "last": 17.0,
-     "bid": 7.0,
-     "ask": 15.0,
+     "bid": 9.0,
+     "ask": 13.0,
      "volume": 15480
     },
     {
-     "name": "CJ Carr",
-     "price": 10.0,
-     "last": 17.0,
-     "bid": 7.0,
-     "ask": 13.0,
-     "volume": 8818
+     "name": "Darian Mensah",
+     "price": 4.5,
+     "last": 26.0,
+     "bid": 2.0,
+     "ask": 7.0,
+     "volume": 2451
     },
     {
      "name": "Arch Manning",
-     "price": 2.0,
+     "price": 1.5,
      "last": 3.0,
      "bid": 0.0,
-     "ask": 4.0,
+     "ask": 3.0,
      "volume": 3122
-    },
-    {
-     "name": "Darian Mensah",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 2319
     },
     {
      "name": "Trinidad Chambliss",
@@ -1627,33 +1627,33 @@
     {
      "name": "CJ Carr",
      "price": 54.0,
-     "last": 48.0,
+     "last": 52.0,
      "bid": 52.0,
      "ask": 56.0,
-     "volume": 1296
+     "volume": 1395
     },
     {
      "name": "Austin Simmons",
-     "price": 28.0,
+     "price": 29.5,
      "last": 32.0,
-     "bid": 23.0,
+     "bid": 26.0,
      "ask": 33.0,
      "volume": 1463
     },
     {
      "name": "Drew Mestemaker",
      "price": 11.5,
-     "last": 14.0,
+     "last": 12.0,
      "bid": 11.0,
      "ask": 12.0,
-     "volume": 313
+     "volume": 318
     },
     {
      "name": "Darian Mensah",
-     "price": 6.5,
+     "price": 7.0,
      "last": 8.0,
      "bid": 3.0,
-     "ask": 10.0,
+     "ask": 11.0,
      "volume": 207
     },
     {
@@ -1756,17 +1756,17 @@
    "outcomes": [
     {
      "name": "Austin Simmons",
-     "price": 27.5,
+     "price": 28.0,
      "last": 33.0,
-     "bid": 23.0,
+     "bid": 24.0,
      "ask": 32.0,
      "volume": 600
     },
     {
      "name": "CJ Carr",
-     "price": 24.5,
+     "price": 25.5,
      "last": 22.0,
-     "bid": 20.0,
+     "bid": 22.0,
      "ask": 29.0,
      "volume": 536
     },
@@ -1875,272 +1875,6 @@
      "volume": 308
     }
    ]
-  },
-  {
-   "league": "nfl",
-   "series": "KXNFLDRAFT1ST",
-   "event": "KXNFLDRAFT1ST-27",
-   "title": "Team to make the 1st Overall Pick in the 2027 Pro Football Draft",
-   "sub": "2027 Pro Football Draft",
-   "url": "https://kalshi.com/markets/kxnfldraft1st",
-   "outcomes": [
-    {
-     "name": "Miami",
-     "price": 68.5,
-     "last": 66.0,
-     "bid": 67.0,
-     "ask": 70.0,
-     "volume": 38283
-    },
-    {
-     "name": "Los Angeles C",
-     "price": 21.0,
-     "last": 24.0,
-     "bid": 20.0,
-     "ask": 22.0,
-     "volume": 15201
-    },
-    {
-     "name": "New York J",
-     "price": 11.5,
-     "last": 24.0,
-     "bid": 7.0,
-     "ask": 16.0,
-     "volume": 26822
-    },
-    {
-     "name": "Baltimore",
-     "price": 1.5,
-     "last": 1.0,
-     "bid": 1.0,
-     "ask": 2.0,
-     "volume": 4331
-    },
-    {
-     "name": "Cleveland",
-     "price": 1.0,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 2.0,
-     "volume": 7192
-    },
-    {
-     "name": "Arizona",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 14133
-    },
-    {
-     "name": "Atlanta",
-     "price": 0.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 7236
-    },
-    {
-     "name": "Buffalo",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 946
-    },
-    {
-     "name": "Carolina",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 6875
-    },
-    {
-     "name": "Chicago",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 14
-    },
-    {
-     "name": "Cincinnati",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 175
-    },
-    {
-     "name": "Dallas",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 3088
-    },
-    {
-     "name": "Denver",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 28
-    },
-    {
-     "name": "Detroit",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 44
-    },
-    {
-     "name": "Green Bay",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 226
-    },
-    {
-     "name": "Houston",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2679
-    },
-    {
-     "name": "Indianapolis",
-     "price": 0.5,
-     "last": 3.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 11202
-    },
-    {
-     "name": "Jacksonville",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 187
-    },
-    {
-     "name": "Kansas City",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 1701
-    },
-    {
-     "name": "Las Vegas",
-     "price": 0.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 3746
-    },
-    {
-     "name": "Los Angeles R",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2848
-    },
-    {
-     "name": "Minnesota",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 1035
-    },
-    {
-     "name": "New England",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 617
-    },
-    {
-     "name": "New Orleans",
-     "price": 0.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 4194
-    },
-    {
-     "name": "New York G",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 5750
-    },
-    {
-     "name": "Philadelphia",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 4853
-    },
-    {
-     "name": "Pittsburgh",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 2489
-    },
-    {
-     "name": "San Francisco",
-     "price": 0.5,
-     "last": 2.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 3465
-    },
-    {
-     "name": "Seattle",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 1742
-    },
-    {
-     "name": "Tampa Bay",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 4456
-    },
-    {
-     "name": "Tennessee",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 14487
-    },
-    {
-     "name": "Washington",
-     "price": 0.5,
-     "last": 1.0,
-     "bid": 0.0,
-     "ask": 1.0,
-     "volume": 3731
-    }
-   ]
   }
  ],
  "_seen": [
@@ -2224,7 +1958,7 @@
    "keys": null
   },
   {
-   "series": "KXNFLDRAFTTEAM",
+   "series": "KXNFLDRAFTTE",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -2266,7 +2000,7 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNFLDRAFTLB",
+   "series": "KXNFLDRAFTEDGE",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -2274,7 +2008,7 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNFLDRAFTDT",
+   "series": "KXNFLDRAFTDB",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -2282,17 +2016,11 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNFLDRAFTCAT",
+   "series": "KXNFLDRAFT1ST",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNFLDRAFT1ST",
-   "event": "KXNFLDRAFT1ST-27",
-   "n": 32,
-   "keys": null
-  },
-  {
-   "series": "KXNFLDRAFT1",
+   "series": "KXNCAAFFFFF",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -2300,15 +2028,15 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBATOPPICK",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
    "series": "KXNBATOPDRAFT",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBATOP3",
+   "series": "KXNBATOP5ROTY",
+   "error": "HTTP Error 429: Too Many Requests"
+  },
+  {
+   "series": "KXNBALOTTERY",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -2316,11 +2044,7 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFTTOP5",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "series": "KXNBADRAFTTOP25",
+   "series": "KXNBADRAFTTOP30",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -2344,7 +2068,7 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFTOU",
+   "series": "KXNBADRAFTMATCHUP",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -2352,7 +2076,7 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFTCONF",
+   "series": "KXNBADRAFTCOMP",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -2360,15 +2084,11 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFT9",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
    "series": "KXNBADRAFT8",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFT6",
+   "series": "KXNBADRAFT7",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -2376,7 +2096,7 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFT3",
+   "series": "KXNBADRAFT4",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -2384,7 +2104,7 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFT1",
+   "series": "KXNBADRAFT10",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
