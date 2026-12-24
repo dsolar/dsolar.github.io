@@ -137,7 +137,9 @@
     }).join("");
 
     /* ---------- heat ---------- */
-    var mix = function (r) { var f = (r - 1) / 9; var a = [33, 72, 58], b = [243, 236, 222]; return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * f); }).join(",") + ")"; };
+    // the top four dark under white numbers, the rest light under dark ones, with a step between so ranks 4 and 5
+    // both clear 4.5:1 (an even ramp left them mid-green, where neither color read)
+    var mix = function (r) { var f = r <= 4 ? (r - 1) / 3 * 0.3 : 0.55 + (r - 5) / 5 * 0.45; var a = [33, 72, 58], b = [243, 236, 222]; return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * f); }).join(",") + ")"; };
     $("heat").innerHTML = "<thead><tr><th class=\"l\">Team</th>" + weeks.map(function (w) { return "<th>" + w + "</th>"; }).join("") + "<th>Avg</th></tr></thead><tbody>" +
       teams.map(function (t) {
         return "<tr><td class=\"l\">" + esc(t.name) + "</td>" + weeks.map(function (w) {

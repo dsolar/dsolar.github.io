@@ -1926,3 +1926,8 @@ tr.wp-out td{color:var(--muted)}
 .pl-bgrade{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;font-size:13.5px;line-height:1.45}
 .pl-bgrade .pl-gr{font-size:17px;min-width:38px;padding:4px 8px}
 .pl-bgrade.ps{display:block}
+/* a phone's thumb: the hub's small links (Rules, Pick'em), the season rows and the fold-outs get a 24px-tall tap area;
+   padding with a matching negative margin, so nothing moves */
+@media (pointer:coarse){
+  .pl-dg-lk,b>a,.pl-ss-row,details.pl-how>summary,details.pl-pw>summary{padding-block:4px;margin-block:-4px}
+}

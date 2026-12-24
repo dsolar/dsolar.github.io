@@ -4262,3 +4262,8 @@ table.t td.act::before,table.t th.act::before,table.t tr.me td.act::before{backg
 .more-fmt{margin-top:10px}
 .more-fmt>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);padding:6px 0;list-style-position:inside}
 .more-fmt[open]>summary{margin-bottom:8px}
+/* a phone's thumb: small links and tappable names in Draft Lab tables and headings get a 24px-tall tap area; padding
+   with a matching negative margin, so nothing moves */
+@media (pointer:coarse){
+  table.t td.nm .pn[role=button],table.t td.nm a,.nw-own,.mod-h a,.row>a.small,details.switch>summary{padding-block:4px;margin-block:-4px}
+}

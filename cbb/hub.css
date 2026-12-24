@@ -84,3 +84,9 @@ table.st .star[aria-pressed="true"]{color:#d4a514}
 .daynav{display:flex;gap:6px;align-items:end}
 .daynav .btn{min-width:36px}
 .daynav input[type="date"]{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);text-transform:none;letter-spacing:0}
+
+/* a phone's thumb: the game cards' small links (team names, Preview and Matchup, injury notes, week arrows) get a
+   24px-tall tap area; padding with a matching negative margin, so nothing on the card moves */
+@media (pointer:coarse){
+  .wgt a.nm,.gt a.nm,.wg footer a,.gm footer a,.wg .injline a,.wknav a,li>a.tl,small>a{padding-block:4px;margin-block:-4px}
+}

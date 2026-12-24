@@ -69,3 +69,9 @@ td.trd{white-space:nowrap} td.trd .spark{vertical-align:middle;margin-right:6px}
 /* line maker hero logos */
 .sm-team .sm-lg{width:96px;height:96px;object-fit:contain}
 .sm-card header .logo{width:34px;height:34px}
+
+/* a phone's thumb: the game cards' small links (team names, Preview and Matchup, injury notes, week arrows) get a
+   24px-tall tap area; padding with a matching negative margin, so nothing on the card moves */
+@media (pointer:coarse){
+  .wgt a.nm,.gt a.nm,.wg footer a,.gm footer a,.wg .injline a,.wknav a,li>a.tl,small>a{padding-block:4px;margin-block:-4px}
+}

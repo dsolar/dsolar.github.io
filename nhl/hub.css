@@ -75,3 +75,9 @@ table.t.edge th{white-space:nowrap}
 .egb b{position:absolute;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:800;box-shadow:0 0 0 2px var(--card)}
 table.t td.ec{font-variant-numeric:tabular-nums;font-weight:700}
 h3.sec2{font:700 14px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:22px 0 8px}
+
+/* a phone's thumb: the game cards' small links (team names, Preview and Matchup, injury notes, week arrows) get a
+   24px-tall tap area; padding with a matching negative margin, so nothing on the card moves */
+@media (pointer:coarse){
+  .wgt a.nm,.gt a.nm,.wg footer a,.gm footer a,.wg .injline a,.wknav a,li>a.tl,small>a{padding-block:4px;margin-block:-4px}
+}
