@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T17:34:43Z",
+ "updated": "2026-12-24T10:42:07Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,30 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "espn-401910175",
-   "date": "2026-12-23",
-   "time": "19:30",
-   "title": "Celtics vs Trail Blazers",
-   "cat": "sports",
-   "venue": "TD Garden",
-   "city": "Boston, MA",
-   "url": "https://www.espn.com/nba/game/_/gameId/401910175/trail-blazers-celtics",
-   "source": "espn",
-   "score": 1
-  },
-  {
-   "id": "tm-vv1AvZkpdGkdLGKD5",
-   "date": "2026-12-23",
-   "time": "22:00",
-   "title": "Reggae Bash World ( 21+ )",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/reggae-bash-world-21-boston-massachusetts-12-23-2026/event/01006583DF313ECB",
-   "source": "ticketmaster",
-   "score": 0
-  },
   {
    "id": "sg-18601277",
    "date": "2026-12-24",
@@ -8571,6 +8547,9 @@
    "city": "Medford, MA",
    "url": "https://www.ticketmaster.com/roger-waters-presents-legacy-a-pink-medford-massachusetts-04-11-2027/event/01006539D953706C",
    "source": "ticketmaster",
+   "aka": [
+    "sg-18640494"
+   ],
    "score": 0
   },
   {
@@ -11476,6 +11455,18 @@
    "why": "big"
   },
   {
+   "id": "sg-18798829",
+   "date": "2027-06-18",
+   "time": "19:00",
+   "title": "Council Hill - Dad Rock Night: 2000s Rock Tribute",
+   "cat": "music",
+   "venue": "Royale - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/council-hill-tickets/boston-massachusetts-royale-boston-2027-06-18-7-pm/concert/18798829",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-vv177Z_fGkXIfjJl",
    "date": "2027-06-18",
    "time": "19:00",
@@ -11584,6 +11575,20 @@
    "url": "https://www.ticketmaster.com/lizzy-mcalpine-the-over-country-tour-boston-massachusetts-06-21-2027/event/010065378A639968",
    "source": "ticketmaster",
    "score": 0
+  },
+  {
+   "id": "sg-18755599",
+   "date": "2027-06-22",
+   "time": "18:00",
+   "title": "Noah Kahan with Remi Wolf and Tiny Habits",
+   "cat": "music",
+   "venue": "Fenway Park",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/noah-kahan-tickets/boston-massachusetts-fenway-park-2027-06-22-6-pm/concert/18755599",
+   "source": "seatgeek",
+   "act": "Noah Kahan",
+   "score": 2,
+   "why": "big"
   }
  ],
  "movies": [
@@ -11661,8 +11666,8 @@
  "sources": {
   "picks": 0,
   "venues": 0,
-  "espn": 49,
-  "ticketmaster": 531,
-  "seatgeek": 200
+  "espn": 48,
+  "ticketmaster": 530,
+  "seatgeek": 202
  }
 }
