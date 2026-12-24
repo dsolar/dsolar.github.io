@@ -4267,3 +4267,14 @@ table.t td.act::before,table.t th.act::before,table.t tr.me td.act::before{backg
 @media (pointer:coarse){
   table.t td.nm .pn[role=button],table.t td.nm a,.nw-own,.mod-h a,.row>a.small,details.switch>summary{padding-block:4px;margin-block:-4px}
 }
+/* mock draft: saved setups on the start page (lab.js presetsHtml) */
+.mk-presets{margin:18px 0 4px}
+.pre-row{display:flex;flex-wrap:wrap;gap:10px}
+.pre-chip{display:inline-flex;align-items:stretch;border:1px solid var(--line,#d6dbe3);border-radius:12px;background:var(--card,#fff);overflow:hidden}
+.pre-go{all:unset;cursor:pointer;display:grid;gap:2px;padding:10px 12px;min-height:24px}
+.pre-go b{font-size:14px}.pre-go small{font-size:12px;color:var(--muted)}
+.pre-go:hover{background:color-mix(in srgb,var(--accent,#F5B82E) 10%,transparent)}
+.pre-x{all:unset;cursor:pointer;display:grid;place-items:center;width:36px;color:var(--muted);border-left:1px solid var(--line,#d6dbe3);font-size:18px}
+.pre-x:hover{color:inherit}
+.pre-go:focus-visible,.pre-x:focus-visible{outline:2px solid var(--accent,#946300);outline-offset:-2px}
+.pre-save{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 18px}

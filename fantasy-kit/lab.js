@@ -330,7 +330,7 @@
         <article class="start-card start-card-primary"><p class="start-kicker">Fastest</p><h2 class="disp">Quick mock</h2><p>A 10-team ${esc(sport.name.toLowerCase())} snake draft. ${esc(scoring)}, standard rosters, and 30 seconds a pick.</p><button type="button" class="btn go" data-quick>Start a quick mock →</button><p id="quick-error" role="alert"></p></article>
         <article class="start-card"><p class="start-kicker">Your settings</p><h2 class="disp">Customize a draft</h2><p>Choose your format, scoring, roster, and clock. Try an auction, mystery packages, white elephant, or your own take on a snake.</p><a class="btn" href="#setup">Customize your draft</a></article>
         <article class="start-card"><p class="start-kicker">Full season</p><h2 class="disp">Play a league</h2><p>Explore a ready-made demo, or create a shared league and invite your friends.</p><div class="start-actions"><a class="btn" href="/fantasy/leagues/?s=${esc(cfg.sport)}">Start a league</a><a class="btn ghost" href="/fantasy/demo/?s=${esc(cfg.sport)}&f=h">Explore a demo</a></div></article>
-      </section><p class="start-note">Mock drafts save on this device. You can leave and come back to the same seat.</p>
+      </section>${presetsHtml()}<p class="start-note">Mock drafts save on this device. You can leave and come back to the same seat.</p>
       <p class="start-note"><a href="/fantasy/league-mock/">Mock your real league</a>: the Yoenis draft or the Rohan auction, with everyone's keepers and bots that draft like each manager.</p></div>`;
     prefetch(cfg.sport);
   }
@@ -341,6 +341,30 @@
     if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return;
     const go = () => { loadSport(key).catch(() => {}); loadMarket(key); };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
+  }
+  // Saved setups: "Save setup" on the setup screen keeps up to six; the start page starts any of them in one tap.
+  // Stored as fk-lab:presets = [{ name, line, cfg }], newest first.
+  const presetLine = (c) => { const sp = S[c.sport]; if (!sp) return ""; const sc = ((sp.scorings[c.scoring] || Object.values(sp.scorings)[0]).label || "").replace(/ \(.*\)$/, "");
+    return `${sp.short || sp.name}, ${c.teams} teams, ${sc}, ${K.DRAFT_SHORT[c.type] || c.type}${c.type === "auction" ? ` $${c.budget}` : ""}${c.bots && c.bots !== "std" ? ", bot styles" : ""}`; };
+  function presetsHtml() {
+    const ps = store.get("presets", []);
+    if (!ps.length) return "";
+    return `<section class="mk-presets" aria-labelledby="pre-h"><h2 class="nl-h" id="pre-h">Your saved setups</h2><div class="pre-row">${ps.map((p, i) => `<span class="pre-chip"><button type="button" class="pre-go" data-preset="${i}"><b>${esc(p.name)}</b><small>${esc(p.line)}</small></button><button type="button" class="pre-x" data-predel="${i}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join("")}</div></section>`;
+  }
+  function savePreset() {
+    // a slate, showdown or heist belongs to one night: a saved setup keeps the rest
+    const c = Object.assign({}, cfg); delete c.day; delete c.sd; delete c.hz; delete c.sdA; delete c.sdH;
+    const line = presetLine(c);
+    const name = (c.name || `${(S[c.sport].short || S[c.sport].name)} ${(K.DRAFT_SHORT[c.type] || c.type).toLowerCase()}`).slice(0, 28);
+    const ps = store.get("presets", []).filter((p) => JSON.stringify(p.cfg) !== JSON.stringify(c));
+    ps.unshift({ name, line, cfg: c }); store.set("presets", ps.slice(0, 6));
+    U.toast(`Saved "${name}". It's on the mock draft start page.`);
+  }
+  async function takePreset(button) {
+    const p = store.get("presets", [])[+button.dataset.preset]; if (!p) return;
+    const label = button.innerHTML; button.disabled = true;
+    try { await newMock(Object.assign({}, DEFAULTS, p.cfg)); history.replaceState(null, "", location.pathname + "#draft"); route(); }
+    catch (err) { button.disabled = false; button.innerHTML = label; U.toast(err.message); }
   }
   async function takeDaily(button) {
     const d = dailyOf(nyDay()), again = button.dataset.daily === "again", label = button.textContent;
@@ -390,6 +414,10 @@
       rank.sport = cfg.sport; rank.scoring = ""; store.set("cfg", cfg); startPage();
       const selected = $(`[data-entry-sport="${cfg.sport}"]`); if (selected) selected.focus({ preventScroll: true });
     }
+    const pdel = e.target.closest("[data-predel]");
+    if (pdel) { const ps = store.get("presets", []); ps.splice(+pdel.dataset.predel, 1); store.set("presets", ps); startPage(); return; }
+    const pbtn = e.target.closest("[data-preset]");
+    if (pbtn) { if (mock) U.confirm("Replace your saved mock?", "Starting a saved setup replaces the draft saved on this device.", "Start it", () => takePreset(pbtn)); else takePreset(pbtn); return; }
     const mbtn = e.target.closest("[data-daily]");
     if (mbtn) { if (mock) U.confirm("Replace your saved mock?", "Today's mock replaces the draft saved on this device.", "Play today's mock", () => takeDaily(mbtn)); else takeDaily(mbtn); return; }
     const dbtn = e.target.closest("[data-dare]");
@@ -445,6 +473,7 @@
         </section>
         ${twHtml}
         <section class="nl-sec"><h2 class="nl-h">Fine-tune</h2><div class="nr-l">${roster}</div></section>
+        <p class="pre-save"><button type="button" class="btn sm" data-save-setup>Save this setup</button><span class="ps">It goes on the mock draft start page, one tap to draft it again.</span></p>
         <section class="nl-sec mk-how">${tip("How the bots draft", `They value players over the replacement at each position and fill starters before the bench${c.sport === "nfl" ? ", saving kickers and defenses for last" : c.sport === "mlb" ? ", balancing hitters and pitchers as they go" : ""}. In an auction they bid by proxy up to a price set by their budget and needs.`)}
           ${tip("Your seat", "Queue players before you start. If your clock runs out, the first queued player who fits is your pick.")}
           ${tip("After the draft", slateMock(c) ? `Play it out live: your team against the bots on the real games, ${c.fmt1 === "allplay" ? "everyone ranked by score" : "head to head"}, final when the last game ends.` : `Play a season with your team in a demo league: <a href="/fantasy/demo/?s=${esc(c.sport)}&f=h">head to head</a> or <a href="/fantasy/demo/?s=${esc(c.sport)}&f=g">guillotine</a>.`)}</section>
@@ -525,6 +554,7 @@
     const save = (focusSel) => { store.set("cfg", cfg); setupPage(focusSel); };
     app.addEventListener("click", (e) => {
       if (!live()) return;
+      if (e.target.closest("[data-save-setup]")) { setupGrab(); savePreset(); return; }
       const sport = S[cfg.sport];
       const ty = e.target.closest("[data-type]");
       if (ty) { setupGrab(); const was = cfg.type; cfg.type = ty.dataset.type; if (cfg.type === "dutch") { if (![20, 30, 45, 60].includes(cfg.clock)) cfg.clock = 30; } else if (cfg.type === "auction") { if (was !== "auction" || ![10, 15, 20, 30].includes(cfg.clock)) cfg.clock = 15; } else if (!CLOCKS.some(([v]) => v === cfg.clock)) cfg.clock = 30; save(`[data-type="${cfg.type}"]`); return; }
