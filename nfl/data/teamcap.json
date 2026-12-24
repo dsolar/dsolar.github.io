@@ -1,6 +1,6 @@
 {
- "src": "Over The Cap, salary cap space page (overthecap.com/salary-cap-space), pulled 2026-12-22",
- "asOf": "2026-12-22",
+ "src": "Over The Cap, salary cap space page (overthecap.com/salary-cap-space), pulled 2026-12-24",
+ "asOf": "2026-12-24",
  "note": "teamCap = base cap plus carryover and adjustments (cap space + active spending + dead money). Dead money is what still counts for players no longer on the team. 2027 uses OTC's projected $327M base cap.",
  "base": {
   "2026": 301200000,
@@ -10,13 +10,13 @@
   "2026": {
    "TEN": {
     "space": 38356909,
-    "active": 237449432,
-    "dead": 67132042,
+    "active": 237366932,
+    "dead": 67214542,
     "teamCap": 342938383
    },
    "IND": {
-    "space": 35985470,
-    "active": 190249228,
+    "space": 33937920,
+    "active": 192296778,
     "dead": 76829324,
     "teamCap": 303064022
    },
@@ -69,9 +69,9 @@
     "teamCap": 314413773
    },
    "CLE": {
-    "space": 11139831,
-    "active": 204259700,
-    "dead": 123047816,
+    "space": 11181081,
+    "active": 204012200,
+    "dead": 123254066,
     "teamCap": 338447347
    },
    "NYJ": {
@@ -135,9 +135,9 @@
     "teamCap": 314384729
    },
    "JAX": {
-    "space": 6124640,
-    "active": 240767095,
-    "dead": 63256733,
+    "space": 5945473,
+    "active": 240629640,
+    "dead": 63573355,
     "teamCap": 310148468
    },
    "ARI": {
@@ -165,9 +165,9 @@
     "teamCap": 314063975
    },
    "CAR": {
-    "space": 3769062,
-    "active": 277764090,
-    "dead": 30450562,
+    "space": 3810312,
+    "active": 277667840,
+    "dead": 30505562,
     "teamCap": 311983714
    },
    "HOU": {
@@ -220,12 +220,6 @@
     "dead": 39005,
     "teamCap": 336870719
    },
-   "IND": {
-    "space": 95640788,
-    "active": 224755533,
-    "dead": 42646503,
-    "teamCap": 363042824
-   },
    "LAC": {
     "space": 94896619,
     "active": 257462437,
@@ -249,6 +243,12 @@
     "active": 268594110,
     "dead": 2145948,
     "teamCap": 359551049
+   },
+   "IND": {
+    "space": 87030788,
+    "active": 233365533,
+    "dead": 42646503,
+    "teamCap": 363042824
    },
    "LAR": {
     "space": 76280534,
