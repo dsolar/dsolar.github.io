@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T17:27:28Z",
+ "updated": "2026-12-25T10:41:58Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,18 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "sg-18601277",
-   "date": "2026-12-24",
-   "time": "14:00",
-   "title": "Sister's Christmas Catechism",
-   "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/sisters-christmas-catechism-tickets/comedy/2026-12-24-2-pm/18601277",
-   "source": "seatgeek",
-   "score": 0
-  },
   {
    "id": "espn-401909098",
    "date": "2026-12-25",
@@ -297,7 +285,7 @@
    "id": "tm-rZ7HnEZ1AfuNZ7",
    "date": "2026-12-30",
    "time": "23:59",
-   "title": "A Phish After-Party with Medeski Martin Metzger & Cline",
+   "title": "A Phish After-Party with Benevento Martin Metzger & Cline",
    "cat": "music",
    "venue": "Le Poisson Rouge",
    "city": "New York, NY",
@@ -8784,6 +8772,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/the-knocks-boston-massachusetts-04-15-2027/event/0100652A85798E1D",
    "source": "ticketmaster",
+   "aka": [
+    "sg-18734783"
+   ],
    "score": 0
   },
   {
@@ -11669,6 +11660,6 @@
   "venues": 0,
   "espn": 48,
   "ticketmaster": 530,
-  "seatgeek": 202
+  "seatgeek": 201
  }
 }
