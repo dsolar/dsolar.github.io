@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T17:24:15Z",
+ "updated": "2026-12-26T10:41:53Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,18 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "espn-401909098",
-   "date": "2026-12-25",
-   "time": "14:30",
-   "title": "Celtics vs Heat",
-   "cat": "sports",
-   "venue": "TD Garden",
-   "city": "Boston, MA",
-   "url": "https://www.espn.com/nba/game/_/gameId/401909098/heat-celtics",
-   "source": "espn",
-   "score": 1
-  },
   {
    "id": "sg-18601259",
    "date": "2026-12-26",
@@ -8785,7 +8773,6 @@
    "url": "https://www.ticketmaster.com/the-knocks-boston-massachusetts-04-15-2027/event/0100652A85798E1D",
    "source": "ticketmaster",
    "aka": [
-    "sg-18734783",
     "sg-18734783"
    ],
    "score": 0
@@ -11451,9 +11438,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/slayyyter-wort-man-in-the-world-boston-massachusetts-06-17-2027/event/01006554B235B3C0",
    "source": "ticketmaster",
-   "aka": [
-    "sg-19007335"
-   ],
    "score": 0
   },
   {
@@ -11674,7 +11658,7 @@
  "sources": {
   "picks": 0,
   "venues": 0,
-  "espn": 48,
+  "espn": 47,
   "ticketmaster": 530,
   "seatgeek": 202
  }
