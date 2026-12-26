@@ -89,7 +89,7 @@
    "fixed": 1
   },
   "nba": {
-   "registry": 1193,
+   "registry": 1194,
    "shown": 1251,
    "found": 1161,
    "missing": [
@@ -371,7 +371,7 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimovic",
+    "Stefan Joksimović",
     "Swann Penda"
    ],
    "noPhoto": [
@@ -416,6 +416,7 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
+    "Stefan Joksimović",
     "Swann Penda",
     "Tony Bryant"
    ]
