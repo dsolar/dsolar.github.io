@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "sports": {
   "mlb": {
    "registry": 12385,
@@ -89,7 +89,7 @@
    "fixed": 1
   },
   "nba": {
-   "registry": 1194,
+   "registry": 1193,
    "shown": 1251,
    "found": 1161,
    "missing": [
@@ -190,7 +190,7 @@
    "fixed": 1
   },
   "nfl": {
-   "registry": 7396,
+   "registry": 7397,
    "shown": 1124,
    "found": 1040,
    "missing": [
@@ -334,9 +334,9 @@
    "fixed": 3
   },
   "ncaab": {
-   "registry": 211,
-   "shown": 244,
-   "found": 204,
+   "registry": 212,
+   "shown": 245,
+   "found": 205,
    "missing": [
     "Adam Atamna",
     "Adan Diggs",
@@ -371,7 +371,7 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
+    "Stefan Joksimovic",
     "Swann Penda"
    ],
    "noPhoto": [
@@ -416,15 +416,14 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
     "Swann Penda",
     "Tony Bryant"
    ]
   },
   "ncaaf": {
-   "registry": 241,
-   "shown": 248,
-   "found": 241,
+   "registry": 246,
+   "shown": 253,
+   "found": 246,
    "missing": [
     "Tae Johnson"
    ],
