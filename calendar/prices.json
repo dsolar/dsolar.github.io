@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T05:59:15Z",
+ "updated": "2026-12-27T19:52:25Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -1698,6 +1698,22 @@
    "url": "https://www.espn.com/nfl/game/_/gameId/401873180/dolphins-patriots",
    "src": null,
    "low": null
+  },
+  "tm-rZ7HnEZ1A4ek8S": {
+   "history": [
+    [
+     "2026-12-27",
+     22
+    ]
+   ],
+   "sg": 19017443,
+   "title": "WEIRD PHISHES (Radiohead/Phish Mashup) + BIG DEEP ft. Jordan Fairless formerly of Spafford",
+   "date": "2027-01-30",
+   "venue": "Fete Music Hall",
+   "url": "https://www.ticketweb.com/event/weird-phishes-radioheadphish-mashup-fete-music-hall-tickets/15086433",
+   "src": "Ticketmaster",
+   "low": 22,
+   "first": 22
   }
  },
  "misses": {
