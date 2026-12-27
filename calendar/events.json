@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T16:39:40Z",
+ "updated": "2026-12-27T17:06:32Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,86 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "sg-18601259",
-   "date": "2026-12-26",
-   "time": "14:00",
-   "title": "Sister's Christmas Catechism",
-   "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/sisters-christmas-catechism-tickets/comedy/2026-12-26-2-pm/18601259",
-   "source": "seatgeek",
-   "times": [
-    "14:00",
-    "19:30"
-   ],
-   "aka": [
-    "sg-18601270"
-   ],
-   "score": 0
-  },
-  {
-   "id": "tm-vv1AvZk4aGkd_rPYX",
-   "date": "2026-12-26",
-   "time": "17:30",
-   "title": "Bob Marley Comedian",
-   "cat": "comedy",
-   "venue": "The Wilbur",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/bob-marley-comedian-boston-massachusetts-12-26-2026/event/01006549D97A5C3E",
-   "source": "ticketmaster",
-   "times": [
-    "17:30",
-    "20:00"
-   ],
-   "aka": [
-    "tm-vv1AvZkfkGkdbXBFT",
-    "sg-18672967",
-    "sg-18472040",
-    "2026-12-26-bob-marley-the-wilbur"
-   ],
-   "score": 1
-  },
-  {
-   "id": "espn-401892995",
-   "date": "2026-12-26",
-   "time": "19:00",
-   "title": "Bruins vs Islanders",
-   "cat": "sports",
-   "venue": "TD Garden",
-   "city": "Boston, MA",
-   "url": "https://www.espn.com/nhl/game/_/gameId/401892995/islanders-bruins",
-   "source": "espn",
-   "score": 1
-  },
-  {
-   "id": "sg-18825179",
-   "date": "2026-12-26",
-   "time": "20:00",
-   "title": "Musical Bingo",
-   "cat": "music",
-   "venue": "The Cabot",
-   "city": "Beverly, MA",
-   "url": "https://seatgeek.com/musical-bingo-tickets/beverly-massachusetts-the-cabot-2026-12-26-8-pm/concert/18825179",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "tm-vv1AvZkfUGkePsCVF",
-   "date": "2026-12-26",
-   "time": "22:00",
-   "title": "Steve Aoki ( 21+ )",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/steve-aoki-21-boston-massachusetts-12-26-2026/event/01006536A5C4ED08",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18613145"
-   ],
-   "score": 0
-  },
   {
    "id": "sg-18601272",
    "date": "2026-12-27",
@@ -2585,6 +2505,22 @@
    "url": "https://www.ticketmaster.com/broadway-rave-18-boston-massachusetts-01-30-2027/event/01006572D199FA6B",
    "source": "ticketmaster",
    "score": 0
+  },
+  {
+   "id": "tm-rZ7HnEZ1A4ek8S",
+   "date": "2027-01-30",
+   "time": "20:00",
+   "title": "WEIRD PHISHES (Radiohead/Phish Mashup) + BIG DEEP ft. Jordan Fairless formerly of Spafford",
+   "cat": "music",
+   "venue": "Fete Music Hall",
+   "city": "Providence, RI",
+   "url": "https://www.ticketweb.com/event/weird-phishes-radioheadphish-mashup-fete-music-hall-tickets/15086433",
+   "source": "ticketmaster",
+   "drive_hours": 1.0,
+   "act": "Phish",
+   "from": 22,
+   "score": 3,
+   "why": "love"
   },
   {
    "id": "tm-vv1AvZk4PGkdhEVq5",
@@ -6262,9 +6198,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7E4N",
    "source": "ticketmaster",
-   "aka": [
-    "sg-18753503"
-   ],
    "score": 0
   },
   {
@@ -11474,6 +11407,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/slayyyter-wort-man-in-the-world-boston-massachusetts-06-17-2027/event/01006554B235B3C0",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19007335"
+   ],
    "score": 0
   },
   {
@@ -11493,6 +11429,18 @@
    ],
    "score": 2,
    "why": "big"
+  },
+  {
+   "id": "sg-18798829",
+   "date": "2027-06-18",
+   "time": "19:00",
+   "title": "Council Hill - Dad Rock Night: 2000s Rock Tribute",
+   "cat": "music",
+   "venue": "Royale - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/council-hill-tickets/boston-massachusetts-royale-boston-2027-06-18-7-pm/concert/18798829",
+   "source": "seatgeek",
+   "score": 0
   },
   {
    "id": "tm-vv177Z_fGkXIfjJl",
@@ -11519,6 +11467,21 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/slayyyter-wort-man-in-the-world-boston-massachusetts-06-18-2027/event/01006554B23AB3D5",
    "source": "ticketmaster",
+   "aka": [
+    "sg-19045375"
+   ],
+   "score": 0
+  },
+  {
+   "id": "sg-19017532",
+   "date": "2027-06-18",
+   "time": "20:30",
+   "title": "Windhand",
+   "cat": "music",
+   "venue": "The Sinclair - Cambridge",
+   "city": "Cambridge, MA",
+   "url": "https://seatgeek.com/windhand-tickets/cambridge-massachusetts-the-sinclair-cambridge-2027-06-18-8-30-pm/concert/19017532",
+   "source": "seatgeek",
    "score": 0
   },
   {
@@ -11617,6 +11580,33 @@
    "act": "Noah Kahan",
    "score": 2,
    "why": "big"
+  },
+  {
+   "id": "tm-vvG17Z_2SLOEo8",
+   "date": "2027-06-25",
+   "time": "19:00",
+   "title": "Improv With My Friends From Work - with Cast and Writers from SNL",
+   "cat": "comedy",
+   "venue": "The Wilbur",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/improv-with-my-friends-from-work-boston-massachusetts-06-25-2027/event/010064FCDF827450",
+   "source": "ticketmaster",
+   "aka": [
+    "sg-18878284"
+   ],
+   "score": 1
+  },
+  {
+   "id": "tm-vv177Z_4GkThGswC",
+   "date": "2027-06-25",
+   "time": "19:00",
+   "title": "Morgan Wallen: THE LAST TIME I CHECKED TOUR 2027",
+   "cat": "music",
+   "venue": "Gillette Stadium",
+   "city": "Foxborough, MA",
+   "url": "https://www.ticketmaster.com/morgan-wallen-the-last-time-i-foxborough-massachusetts-06-25-2027/event/0100655FDB331C8E",
+   "source": "ticketmaster",
+   "score": 0
   }
  ],
  "movies": [
@@ -11694,8 +11684,8 @@
  "sources": {
   "picks": 0,
   "venues": 0,
-  "espn": 47,
-  "ticketmaster": 530,
+  "espn": 46,
+  "ticketmaster": 531,
   "seatgeek": 205
  }
 }
