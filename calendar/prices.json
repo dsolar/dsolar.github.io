@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T10:18:06Z",
+ "updated": "2026-12-27T05:59:15Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -370,6 +370,10 @@
     [
      "2026-12-26",
      56
+    ],
+    [
+     "2026-12-27",
+     56
     ]
    ],
    "sg": null,
@@ -678,6 +682,10 @@
     [
      "2026-12-26",
      22
+    ],
+    [
+     "2026-12-27",
+     22
     ]
    ],
    "sg": null,
@@ -948,6 +956,10 @@
     [
      "2026-12-26",
      34
+    ],
+    [
+     "2026-12-27",
+     34
     ]
    ],
    "sg": null,
@@ -1124,6 +1136,10 @@
     [
      "2026-12-26",
      28
+    ],
+    [
+     "2026-12-27",
+     28
     ]
    ],
    "sg": null,
@@ -1239,6 +1255,10 @@
     ],
     [
      "2026-12-26",
+     43
+    ],
+    [
+     "2026-12-27",
      43
     ]
    ],
@@ -1370,6 +1390,10 @@
     [
      "2026-12-26",
      44
+    ],
+    [
+     "2026-12-27",
+     44
     ]
    ],
    "sg": null,
@@ -1470,6 +1494,10 @@
     [
      "2026-12-26",
      44
+    ],
+    [
+     "2026-12-27",
+     44
     ]
    ],
    "sg": null,
@@ -1528,16 +1556,6 @@
    "date": "2027-02-25",
    "venue": "The Paramount in concert with Northwell",
    "url": "https://www.ticketmaster.com/guster-huntington-new-york-02-25-2027/event/00006574C8873582",
-   "src": null,
-   "low": null
-  },
-  "espn-401892995": {
-   "history": [],
-   "sg": 18378533,
-   "title": "Bruins vs Islanders",
-   "date": "2026-12-26",
-   "venue": "TD Garden",
-   "url": "https://www.espn.com/nhl/game/_/gameId/401892995/islanders-bruins",
    "src": null,
    "low": null
   },
@@ -1670,24 +1688,34 @@
    "url": "https://seatgeek.com/noah-kahan-tickets/boston-massachusetts-fenway-park-2027-06-22-6-pm/concert/18755599",
    "src": null,
    "low": null
+  },
+  "espn-401873180": {
+   "history": [],
+   "sg": 18013958,
+   "title": "Patriots vs Dolphins",
+   "date": "2027-01-10",
+   "venue": "Gillette Stadium",
+   "url": "https://www.espn.com/nfl/game/_/gameId/401873180/dolphins-patriots",
+   "src": null,
+   "low": null
   }
  },
  "misses": {
-  "tm-rZ7HnEZ1AfuNZ7": "2026-12-24",
-  "tm-rZ7HnEZ1AfuYF0": "2026-12-24",
-  "tm-rZ7HnEZ1Af83j0": "2026-12-24",
-  "tm-rZ7HnEZ1Af83qf": "2026-12-24",
-  "tm-vvG17Z_CTNmdDP": "2026-12-24",
-  "tm-vv177Z_KGknM09Yr": "2026-12-24",
-  "tm-k7vGF_KBmAa9o": "2026-12-24",
-  "tm-1AdZZ_KGklJMams": "2026-12-24",
-  "tm-vv177Z_pGklqR-Eh": "2026-12-24",
-  "tm-vv1AvZkfSGkdTcSmB": "2026-12-24",
-  "tm-rZ7HnEZ1A4v9FN": "2026-12-24",
-  "tm-rZ7HnEZ1A4vg-d": "2026-12-24",
-  "tm-rZ7HnEZ1A4eZvd": "2026-12-24",
-  "tm-rZ7HnEZ1Af89G0": "2026-12-24",
-  "tm-rZ7HnEZ1A4e3AK": "2026-12-24"
+  "tm-rZ7HnEZ1AfuNZ7": "2026-12-27",
+  "tm-rZ7HnEZ1AfuYF0": "2026-12-27",
+  "tm-rZ7HnEZ1Af83j0": "2026-12-27",
+  "tm-rZ7HnEZ1Af83qf": "2026-12-27",
+  "tm-vvG17Z_CTNmdDP": "2026-12-27",
+  "tm-vv177Z_KGknM09Yr": "2026-12-27",
+  "tm-k7vGF_KBmAa9o": "2026-12-27",
+  "tm-1AdZZ_KGklJMams": "2026-12-27",
+  "tm-vv177Z_pGklqR-Eh": "2026-12-27",
+  "tm-vv1AvZkfSGkdTcSmB": "2026-12-27",
+  "tm-rZ7HnEZ1A4v9FN": "2026-12-27",
+  "tm-rZ7HnEZ1A4vg-d": "2026-12-27",
+  "tm-rZ7HnEZ1A4eZvd": "2026-12-27",
+  "tm-rZ7HnEZ1Af89G0": "2026-12-27",
+  "tm-rZ7HnEZ1A4e3AK": "2026-12-27"
  },
  "drops": []
 }
