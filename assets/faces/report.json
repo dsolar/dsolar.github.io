@@ -1,5 +1,5 @@
 {
- "built": "2026-12-26",
+ "built": "2026-12-27",
  "sports": {
   "mlb": {
    "registry": 12385,
@@ -190,7 +190,7 @@
    "fixed": 1
   },
   "nfl": {
-   "registry": 7397,
+   "registry": 7400,
    "shown": 1124,
    "found": 1040,
    "missing": [
@@ -422,9 +422,9 @@
    ]
   },
   "ncaaf": {
-   "registry": 246,
-   "shown": 253,
-   "found": 246,
+   "registry": 247,
+   "shown": 254,
+   "found": 247,
    "missing": [
     "Tae Johnson"
    ],
