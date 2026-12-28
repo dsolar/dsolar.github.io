@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T11:52:09Z",
+ "updated": "2026-12-28T22:42:26Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -386,7 +386,7 @@
    "venue": "Le Poisson Rouge",
    "url": "https://www.ticketweb.com/event/a-phish-after-party-with-le-poisson-rouge-tickets/14363004",
    "src": "Ticketmaster",
-   "low": 56,
+   "low": 61,
    "first": 56
   },
   "tm-rZ7HnEZ1AfuYF0": {
@@ -1754,6 +1754,26 @@
    "date": "2027-01-11",
    "venue": "TD Garden",
    "url": "https://www.espn.com/nba/game/_/gameId/401910315/rockets-celtics",
+   "src": null,
+   "low": null
+  },
+  "tm-k7vGF__S8IIvA": {
+   "history": [],
+   "sg": 19130089,
+   "title": "Phish Livestream Party - 99th Show at MSG!",
+   "date": "2027-01-01",
+   "venue": "Brooklyn Bowl",
+   "url": "https://www.ticketmaster.com/phish-livestream-party-99th-show-at-brooklyn-new-york-01-01-2027/event/0000659CD0A28045",
+   "src": null,
+   "low": null
+  },
+  "tm-k7vGF__S8EFvZ": {
+   "history": [],
+   "sg": 19130091,
+   "title": "Phish Livestream Party - 100th Show at MSG!",
+   "date": "2027-01-02",
+   "venue": "Brooklyn Bowl",
+   "url": "https://www.ticketmaster.com/phish-livestream-party-100th-show-at-brooklyn-new-york-01-02-2027/event/0000659CD09C8040",
    "src": null,
    "low": null
   }
