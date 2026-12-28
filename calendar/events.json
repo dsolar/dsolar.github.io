@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T17:06:32Z",
+ "updated": "2026-12-28T21:09:32Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,77 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "sg-18601272",
-   "date": "2026-12-27",
-   "time": "14:00",
-   "title": "Sister's Christmas Catechism",
-   "cat": "comedy",
-   "venue": "Charles Playhouse - Stage II",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/sisters-christmas-catechism-tickets/comedy/2026-12-27-2-pm/18601272",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "tm-vv1AvZkfyGkdjF6Dr",
-   "date": "2026-12-27",
-   "time": "19:00",
-   "title": "JOE GATTO AND DREW LYNCH: WRAP IT UP TOUR",
-   "cat": "comedy",
-   "venue": "The Wilbur",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/joe-gatto-and-drew-lynch-wrap-boston-massachusetts-12-27-2026/event/01006539DC207EDE",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18637320",
-    "2026-12-27-joe-gatto-and-drew-lynch-the-wilbur"
-   ],
-   "sub": "Wrap It Up!",
-   "score": 1
-  },
-  {
-   "id": "sg-18825230",
-   "date": "2026-12-27",
-   "time": "19:00",
-   "title": "The Grateful Ball - Zach Nugent's Dead Set",
-   "cat": "music",
-   "venue": "The Cabot",
-   "city": "Beverly, MA",
-   "url": "https://seatgeek.com/the-grateful-ball-tickets/beverly-massachusetts-the-cabot-2026-12-27-7-pm/concert/18825230",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "tm-rZ7HnEZ1Af83j0",
-   "date": "2026-12-27",
-   "time": "20:30",
-   "title": "(Grateful) DEAD Night: Never Miss a Sunday Show",
-   "cat": "music",
-   "venue": "Wild Horses",
-   "city": "New York, NY",
-   "url": "https://www.ticketweb.com/event/grateful-dead-night-never-miss-wild-horses-tickets/14412724",
-   "source": "ticketmaster",
-   "drive_hours": 4.25,
-   "act": "Grateful Dead",
-   "score": 3,
-   "why": "love"
-  },
-  {
-   "id": "tm-vv177Z_4GkRj8Nc9",
-   "date": "2026-12-27",
-   "time": "22:00",
-   "title": "Chris Lake ( 21+ )",
-   "cat": "music",
-   "venue": "Big Night Live",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/chris-lake-21-boston-massachusetts-12-27-2026/event/0100655BDC423B57",
-   "source": "ticketmaster",
-   "aka": [
-    "sg-18728571"
-   ],
-   "score": 0
-  },
   {
    "id": "espn-401910208",
    "date": "2026-12-28",
@@ -201,7 +130,7 @@
    "source": "ticketmaster",
    "drive_hours": 4.25,
    "act": "Phish",
-   "from": 56,
+   "from": 61,
    "score": 3,
    "why": "love"
   },
@@ -453,6 +382,21 @@
    "why": "love"
   },
   {
+   "id": "tm-k7vGF__S8IIvA",
+   "date": "2027-01-01",
+   "time": "19:30",
+   "title": "Phish Livestream Party - 99th Show at MSG!",
+   "cat": "music",
+   "venue": "Brooklyn Bowl",
+   "city": "Brooklyn, NY",
+   "url": "https://www.ticketmaster.com/phish-livestream-party-99th-show-at-brooklyn-new-york-01-01-2027/event/0000659CD0A28045",
+   "source": "ticketmaster",
+   "drive_hours": 4.25,
+   "act": "Phish",
+   "score": 3,
+   "why": "love"
+  },
+  {
    "id": "tm-G5vVZ_8YGDesD",
    "date": "2027-01-01",
    "time": "20:00",
@@ -565,6 +509,21 @@
     "2027-01-02-phish-madison-square-garde"
    ],
    "sub": "Night 4, the band's 100th show at the Garden",
+   "score": 3,
+   "why": "love"
+  },
+  {
+   "id": "tm-k7vGF__S8EFvZ",
+   "date": "2027-01-02",
+   "time": "19:30",
+   "title": "Phish Livestream Party - 100th Show at MSG!",
+   "cat": "music",
+   "venue": "Brooklyn Bowl",
+   "city": "Brooklyn, NY",
+   "url": "https://www.ticketmaster.com/phish-livestream-party-100th-show-at-brooklyn-new-york-01-02-2027/event/0000659CD09C8040",
+   "source": "ticketmaster",
+   "drive_hours": 4.25,
+   "act": "Phish",
    "score": 3,
    "why": "love"
   },
@@ -3211,6 +3170,18 @@
    "aka": [
     "sg-18672968"
    ],
+   "score": 0
+  },
+  {
+   "id": "tm-vv1AvZkfUGkdYXVF6",
+   "date": "2027-02-07",
+   "time": "20:00",
+   "title": "Jubin Nautiyal",
+   "cat": "music",
+   "venue": "MGM Music Hall at Fenway",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/jubin-nautiyal-boston-massachusetts-02-07-2027/event/01006536F0FB4207",
+   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -6198,6 +6169,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7E4N",
    "source": "ticketmaster",
+   "aka": [
+    "sg-18753503"
+   ],
    "score": 0
   },
   {
@@ -6467,6 +6441,18 @@
    "aka": [
     "sg-18844499"
    ],
+   "score": 0
+  },
+  {
+   "id": "sg-18889420",
+   "date": "2027-03-17",
+   "time": "20:00",
+   "title": "Boy Throb",
+   "cat": "music",
+   "venue": "Royale - Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/boy-throb-tickets/boston-massachusetts-royale-boston-2027-03-17-8-pm/concert/18889420",
+   "source": "seatgeek",
    "score": 0
   },
   {
@@ -11539,6 +11525,9 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/lizzy-mcalpine-the-over-country-tour-boston-massachusetts-06-20-2027/event/010065378A60995E",
    "source": "ticketmaster",
+   "aka": [
+    "sg-18619443"
+   ],
    "score": 0
   },
   {
@@ -11552,6 +11541,9 @@
    "url": "https://seatgeek.com/noah-kahan-tickets/boston-massachusetts-fenway-park-2027-06-21-6-pm/concert/18755597",
    "source": "seatgeek",
    "act": "Noah Kahan",
+   "aka": [
+    "sg-18755597"
+   ],
    "score": 2,
    "why": "big"
   },
@@ -11605,6 +11597,18 @@
    "venue": "Gillette Stadium",
    "city": "Foxborough, MA",
    "url": "https://www.ticketmaster.com/morgan-wallen-the-last-time-i-foxborough-massachusetts-06-25-2027/event/0100655FDB331C8E",
+   "source": "ticketmaster",
+   "score": 0
+  },
+  {
+   "id": "tm-vv177Z_pGkI9euAv",
+   "date": "2027-06-26",
+   "time": "19:00",
+   "title": "Morgan Wallen: THE LAST TIME I CHECKED TOUR 2027",
+   "cat": "music",
+   "venue": "Gillette Stadium",
+   "city": "Foxborough, MA",
+   "url": "https://www.ticketmaster.com/morgan-wallen-the-last-time-i-foxborough-massachusetts-06-26-2027/event/0100656A1708D141",
    "source": "ticketmaster",
    "score": 0
   }
@@ -11685,7 +11689,7 @@
   "picks": 0,
   "venues": 0,
   "espn": 46,
-  "ticketmaster": 531,
-  "seatgeek": 205
+  "ticketmaster": 532,
+  "seatgeek": 204
  }
 }
