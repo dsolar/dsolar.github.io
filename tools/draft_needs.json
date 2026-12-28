@@ -1,6 +1,6 @@
 {
- "_about": "NFL team needs for the mock draft's bots, most pressing first, from NFL.com's weekly draft order with biggest needs (entering Week 15 of 2026; all 32 teams listed, including CHI, GB, IND, JAX and LAR, who have no 2027 first): https://www.nfl.com/news/2027-nfl-draft-order-biggest-needs-for-every-team. Positions use the board's labels (DT is DL).",
- "asof": "2026-12-15",
+ "_about": "NFL team needs for the mock draft's bots, most pressing first, from NFL.com's weekly draft order with biggest needs (entering Week 16 of 2026; all 32 teams listed, including CHI, GB, IND, JAX and LAR, who have no 2027 first): https://www.nfl.com/news/2027-nfl-draft-order-biggest-needs-for-every-team. Positions use the board's labels (DT is DL).",
+ "asof": "2026-12-22",
  "nfl": {
   "LAC": [
    "WR",
@@ -33,15 +33,15 @@
   "PHI": [
    "OT",
    "QB",
+   "IOL",
    "DL",
-   "CB",
-   "IOL"
+   "CB"
   ],
   "NYJ": [
    "QB",
-   "DL",
    "IOL",
    "LB",
+   "DL",
    "WR"
   ],
   "HOU": [
@@ -69,15 +69,15 @@
    "DL",
    "S",
    "RB",
-   "EDGE",
-   "CB"
+   "CB",
+   "EDGE"
   ],
   "TB": [
-   "WR",
    "DL",
+   "WR",
    "IOL",
    "EDGE",
-   "TE"
+   "RB"
   ],
   "DAL": [
    "WR",
@@ -96,8 +96,8 @@
   "CLE": [
    "QB",
    "EDGE",
+   "CB",
    "OT",
-   "S",
    "TE"
   ],
   "ATL": [
@@ -161,21 +161,21 @@
    "DL",
    "IOL",
    "S",
-   "WR"
+   "CB"
   ],
   "PIT": [
    "QB",
    "S",
    "CB",
-   "WR",
-   "DL"
+   "IOL",
+   "WR"
   ],
   "GB": [
    "IOL",
    "OT",
    "CB",
-   "EDGE",
-   "RB"
+   "RB",
+   "TE"
   ],
   "CHI": [
    "CB",
@@ -195,8 +195,8 @@
    "TE",
    "S",
    "LB",
-   "WR",
-   "IOL"
+   "IOL",
+   "OT"
   ],
   "KC": [
    "WR",
@@ -210,7 +210,7 @@
    "LB",
    "CB",
    "DL",
-   "WR"
+   "S"
   ],
   "SF": [
    "IOL",
