@@ -1,8 +1,8 @@
 {
- "built": "2026-12-27",
+ "built": "2026-12-28",
  "sports": {
   "mlb": {
-   "registry": 12385,
+   "registry": 12388,
    "shown": 851,
    "found": 824,
    "missing": [
@@ -43,6 +43,14 @@
      [
       "432934",
       "455759"
+     ]
+    ],
+    [
+     "Edwin Díaz",
+     "641521",
+     [
+      "621242",
+      "641521"
      ]
     ],
     [
@@ -89,8 +97,8 @@
    "fixed": 1
   },
   "nba": {
-   "registry": 1194,
-   "shown": 1251,
+   "registry": 1193,
+   "shown": 1252,
    "found": 1161,
    "missing": [
     "Nikola Milutinov"
@@ -165,6 +173,7 @@
     "Olden Polynice",
     "Peter Suder",
     "Petteri Koponen",
+    "Rafael Castro",
     "Ricky Davis",
     "Rienk Mast",
     "Robert Horry",
@@ -190,7 +199,7 @@
    "fixed": 1
   },
   "nfl": {
-   "registry": 7400,
+   "registry": 7402,
    "shown": 1124,
    "found": 1040,
    "missing": [
@@ -335,8 +344,8 @@
   },
   "ncaab": {
    "registry": 212,
-   "shown": 245,
-   "found": 205,
+   "shown": 244,
+   "found": 204,
    "missing": [
     "Adam Atamna",
     "Adan Diggs",
@@ -371,7 +380,7 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
+    "Stefan Joksimovic",
     "Swann Penda"
    ],
    "noPhoto": [
@@ -416,7 +425,6 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
     "Swann Penda",
     "Tony Bryant"
    ]
