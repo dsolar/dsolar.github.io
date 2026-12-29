@@ -15,7 +15,7 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   function load() {
     var get = function (u) { return fetch(u, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
-    if (!T.wait) T.wait = Promise.all([get("data/tonight.json"), get("data/betting.json")]).then(function (r) { T.data = r[0]; T.bets = r[1] && r[1].games && !Array.isArray(r[1].games) ? r[1] : { games: {} }; });
+    if (!T.wait) T.wait = Promise.all([get("data/tonight.json"), get("data/betting.json"), get("data/lines_log.json")]).then(function (r) { T.data = r[0]; T.bets = r[1] && r[1].games && !Array.isArray(r[1].games) ? r[1] : { games: {} }; T.log = r[2] && typeof r[2] === "object" ? r[2] : {}; });
     return T.wait;
   }
   function etDay(d) { return new Date(d.getTime()).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); }
@@ -71,32 +71,113 @@
   }
   function lineTxt(g) { return g.line ? esc(g.line) + (g.ou ? " · O/U " + esc(g.ou) : "") : "—"; }
 
+
+  /* ---------- slate tools (the college hubs' slate, for the pro hubs) ----------
+     Watchability: a 0-100 score for each game, from both teams' strength (percentiles, qa and qh from 0 to 1, how the
+     hub ranks them), how close the hub has it (p: the home team's chance) and national TV. */
+  var NATIONAL = /^(ESPN|ESPN2|ABC|TNT|TBS|truTV|NBC|Peacock|Prime Video|CBS|FOX|NFL Network|Netflix)$/i;
+  function watchScore(qa, qh, p, tv) {
+    var q = qa != null && qh != null ? (qa + qh) / 2 : 0.5;
+    var close = p != null && isFinite(p) ? 1 - Math.min(1, Math.abs(p - 0.5) * 2.5) : 0.5;
+    var nat = (tv || []).some(function (n) { return NATIONAL.test(String(n).trim()); }) ? 1 : 0;
+    return Math.round(55 * q + 35 * close + 10 * nat);
+  }
+  // the market's chance for the home team: Kalshi's two prices, once 500+ contracts have traded
+  function marketP(b) { var k = b && b.k; return k && k.h != null && k.a != null && (k.v || 0) >= 500 ? k.h / (k.h + k.a) : null; }
+  // the hub's record picking winners from its pregame number (data/lines_log.json: NBA logs a margin, NHL a chance)
+  function pickRecord(log, onDay) {
+    var all = { w: 0, l: 0 }, day = { w: 0, l: 0 };
+    Object.keys(log || {}).forEach(function (id) {
+      var e = log[id]; if (!e || e.hs == null || e.as == null || e.hs === e.as) return;
+      var home = e.ph != null ? (e.ph === 0.5 ? null : e.ph > 0.5) : e.hub != null && e.hub !== 0 ? e.hub > 0 : null; if (home == null) return;
+      var right = home === e.hs > e.as; all[right ? "w" : "l"]++; if (e.d === onDay) day[right ? "w" : "l"]++;
+    });
+    return { all: all, day: day };
+  }
+  // links that change one setting of the slate and keep the rest (day, sort, follow)
+  function slateHref(cfg, q, change) { var o = {}; ["d", "sort", "follow"].forEach(function (k) { if (q[k]) o[k] = q[k]; }); Object.keys(change).forEach(function (k) { if (change[k]) o[k] = change[k]; else delete o[k]; }); return cfg.href(cfg.base, o); }
+  function slateBar(cfg, q, sort, followOnly, canFollow) {
+    var seg = [["time", "Start time"], ["watch", "Watchability"], ["close", "Closest"]].map(function (x) {
+      return '<a href="' + slateHref(cfg, q, { sort: x[0] === "time" ? "" : x[0] }) + '"' + (sort === x[0] ? ' aria-current="true"' : "") + ">" + x[1] + "</a>";
+    }).join("");
+    return '<div class="tn-bar"><span class="tn-lab">Sort</span><span class="tn-seg">' + seg + "</span>" +
+      (canFollow ? '<a class="tn-follow" href="' + slateHref(cfg, q, { follow: followOnly ? "" : "1" }) + '" aria-pressed="' + followOnly + '">' + (followOnly ? "★" : "☆") + " Teams I follow</a>" : "") + "</div>";
+  }
+  function slateTiles(list) { return '<div class="tn-tiles">' + list.filter(Boolean).map(function (t) { return '<div title="' + esc(t[2] || "") + '"><b>' + t[0] + "</b><small>" + esc(t[1]) + "</small></div>"; }).join("") + "</div>"; }
+  if (typeof document !== "undefined" && !document.getElementById("ds-tn-css")) {
+    var tnCss = document.createElement("style"); tnCss.id = "ds-tn-css";
+    tnCss.textContent = ".tn-tiles{display:flex;flex-wrap:wrap;gap:6px 26px;margin:2px 0 14px}.tn-tiles div{display:flex;align-items:baseline;gap:7px}.tn-tiles b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--ink,#111)}.tn-tiles small{font-size:13px;color:var(--muted,#6b7280)}" +
+      ".tn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}.tn-lab{font-size:12px;font-weight:700;color:var(--muted,#6b7280)}.tn-seg{display:inline-flex;border:1px solid var(--rule,#d1d5db);border-radius:8px;overflow:hidden}" +
+      ".tn-seg a{padding:6px 11px;font-size:13px;font-weight:600;color:var(--ink,#111);text-decoration:none}.tn-seg a+a{border-left:1px solid var(--rule,#d1d5db)}.tn-seg a[aria-current]{background:var(--ink,#111);color:var(--paper,#fff)}" +
+      ".tn-follow{padding:6px 11px;border:1px solid var(--rule,#d1d5db);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink,#111);text-decoration:none}.tn-follow[aria-pressed=true]{background:var(--ink,#111);color:var(--paper,#fff)}" +
+      ".wg .tn-wi{display:inline-grid;place-items:center;min-width:26px;height:20px;padding:0 4px;margin-left:auto;margin-right:10px;border-radius:5px;background:var(--ink,#111);color:var(--paper,#fff);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}" +
+      ".wg .tn-split{padding:6px 12px;border-top:1px solid var(--rule-2,#e5e7eb);font-size:12px;color:var(--muted,#6b7280)}.wg .tn-split b{color:var(--ink,#111)}" +
+      ".tn-splits{margin:0 0 16px}.tn-splits h3{font-size:15px;margin:0 0 6px}.tn-splits ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.tn-splits li{font-size:14px}.tn-splits li a{font-weight:700}";
+    document.head.appendChild(tnCss);
+  }
+
   function list(cfg, q) {
     if (!T.data) return null;
     var games = T.data.games || [], days = Array.from(new Set(games.map(function (g) { return g.day; }))).sort();
     var today = etDay(new Date()), day = q.d && days.indexOf(q.d) >= 0 ? q.d : (days.filter(function (d) { return d >= today; })[0] || days[days.length - 1]);
-    var i = days.indexOf(day), gs = games.filter(function (g) { return g.day === day; }).sort(function (a, b) { return a.at.localeCompare(b.at); });
-    var nav = '<div class="wknav">' + (i > 0 ? '<a href="' + cfg.href(cfg.base, { d: days[i - 1] }) + '">← ' + esc(dayLabel(days[i - 1]).split(",")[0]) + "</a>" : "<span></span>") + "<b>" + esc(dayLabel(day)) + (day === today ? " · tonight" : "") + "</b>" + (i < days.length - 1 ? '<a href="' + cfg.href(cfg.base, { d: days[i + 1] }) + '">' + esc(dayLabel(days[i + 1]).split(",")[0]) + " →</a>" : "<span></span>") + "</div>";
-    var cards = gs.map(function (g) {
-      var H = cfg.team(g.h.ab, g.h.n), A = cfg.team(g.a.ab, g.a.n), done = g.st === "post", live = g.st === "in";
-      var side = function (t, x, won) { return window.PCard.slateSide({ won: won, logo: t.logo, name: '<a class="nm" href="' + t.link + '">' + esc(t.short) + "</a>", sub: x.rec || "", right: done || live ? '<b class="sc">' + (x.s == null ? "" : x.s) + "</b>" : "" }); };
-      var pH = !done && !live && cfg.prob ? cfg.prob(g, H, A) : null, pr = pH != null ? probRow(pH, H.code, A.code, cfg.probNote) : "";
-      // one tag at most on a game still to be played: two of the league's best, or a game the hub has close (within
-      // 54-46 unless the hub sets cfg.close: hockey games bunch near even, so the NHL Hub asks for 52-48)
-      var close = cfg.close || 0.04;
-      var tag = done || live ? "" : cfg.top && cfg.top(H.code) && cfg.top(A.code) ? '<span class="pill fill" title="Both teams are in the league\'s top eight by the hub\'s ratings">Top matchup</span>'
-        : pH != null && isFinite(pH) && Math.abs(pH - 0.5) <= close ? '<span class="pill new" title="The hub has this one within ' + Math.round((0.5 + close) * 100) + "-" + Math.round((0.5 - close) * 100) + '">Toss-up</span>' : "";
+    var sort = ["watch", "close"].indexOf(q.sort) >= 0 ? q.sort : "time", followOnly = q.follow === "1";
+    var canFollow = !!(window.Follow && cfg.follow), favs = canFollow ? Follow.list(cfg.follow) : [];
+    var i = days.indexOf(day), all = games.filter(function (g) { return g.day === day; });
+    // each game once: its teams, the hub's chance (home), the market's, and how watchable it is
+    var rows = all.map(function (g) {
+      var H = cfg.team(g.h.ab, g.h.n), A = cfg.team(g.a.ab, g.a.n), p = cfg.prob ? cfg.prob(g, H, A) : null;
+      if (p != null && (!isFinite(p) || p < 0 || p > 1)) p = null;
+      var qa = cfg.quality ? cfg.quality(A.code) : null, qh = cfg.quality ? cfg.quality(H.code) : null;
+      return { g: g, H: H, A: A, p: p, mk: marketP(T.bets && T.bets.games[g.id]), w: watchScore(qa, qh, p, g.tv), fav: favs.indexOf(H.code) >= 0 || favs.indexOf(A.code) >= 0 };
+    });
+    var dayCount = rows.length;
+    if (followOnly) rows = rows.filter(function (r) { return r.fav; });
+    rows.sort(sort === "watch" ? function (a, b) { return b.w - a.w || a.g.at.localeCompare(b.g.at); }
+      : sort === "close" ? function (a, b) { var x = a.p == null ? 9 : Math.abs(a.p - 0.5), y = b.p == null ? 9 : Math.abs(b.p - 0.5); return x - y || a.g.at.localeCompare(b.g.at); }
+      : function (a, b) { return a.g.at.localeCompare(b.g.at); });
+    // must watch: the day's two most watchable games still to come, when they score 70 or more
+    var must = {}; rows.filter(function (r) { return r.g.st === "pre" && r.w >= 70; }).sort(function (a, b) { return b.w - a.w; }).slice(0, 2).forEach(function (r) { must[r.g.id] = 1; });
+    var close = cfg.close || 0.04, tossups = rows.filter(function (r) { return r.g.st === "pre" && r.p != null && Math.abs(r.p - 0.5) <= close; }).length;
+    // where the hub and the market split: 8+ points apart before the game
+    var split = function (r) { return r.g.st === "pre" && r.p != null && r.mk != null && Math.abs(r.p - r.mk) >= 0.08; };
+    var splitTxt = function (r) { var homeUp = r.p > r.mk, t = homeUp ? r.H : r.A, hp = homeUp ? r.p : 1 - r.p, mp = homeUp ? r.mk : 1 - r.mk; return { t: t, txt: "Hub <b>" + esc(t.code) + " " + Math.round(100 * hp) + "%</b> · Kalshi <b>" + Math.round(100 * mp) + "%</b>" }; };
+    var nav = '<div class="wknav">' + (i > 0 ? '<a href="' + slateHref(cfg, q, { d: days[i - 1] }) + '">← ' + esc(dayLabel(days[i - 1]).split(",")[0]) + "</a>" : "<span></span>") + "<b>" + esc(dayLabel(day)) + (day === today ? " · tonight" : "") + "</b>" + (i < days.length - 1 ? '<a href="' + slateHref(cfg, q, { d: days[i + 1] }) + '">' + esc(dayLabel(days[i + 1]).split(",")[0]) + " →</a>" : "<span></span>") + "</div>";
+    var cards = rows.map(function (r) {
+      var g = r.g, H = r.H, A = r.A, done = g.st === "post", live = g.st === "in";
+      var side = function (t, x, won) { return window.PCard.slateSide({ won: won, logo: t.logo, name: '<a class="nm" href="' + t.link + '">' + esc(t.short) + "</a>", star: favs.indexOf(t.code) >= 0 ? '<span class="fv" title="Following">★</span>' : "", sub: x.rec || "", right: done || live ? '<b class="sc">' + (x.s == null ? "" : x.s) + "</b>" : "" }); };
+      var pH = !done && !live ? r.p : null, pr = pH != null ? probRow(pH, H.code, A.code, cfg.probNote) : "";
+      // one tag at most on a game still to be played: must watch, two of the league's best, or a game the hub has close
+      // (within 54-46 unless the hub sets cfg.close: hockey games bunch near even, so the NHL Hub asks for 52-48)
+      var tag = done || live ? "" : must[g.id] ? '<span class="pill fill" title="One of the day\'s two most watchable games: team quality, how close the hub has it and national TV">Must watch</span>'
+        : cfg.top && cfg.top(H.code) && cfg.top(A.code) ? '<span class="pill fill" title="Both teams are in the league\'s top eight by the hub\'s ratings">Top matchup</span>'
+        : pH != null && Math.abs(pH - 0.5) <= close ? '<span class="pill new" title="The hub has this one within ' + Math.round((0.5 + close) * 100) + "-" + Math.round((0.5 - close) * 100) + '">Toss-up</span>' : "";
       var inj = done ? "" : [[A, g.a], [H, g.h]].map(function (p) { var s = injSummary(p[1].n); return s ? '<a href="' + cfg.href(cfg.preview + "/" + g.id, { tab: "injuries" }) + '" title="Who is on the injury report">' + esc(p[0].code) + ": " + s + "</a>" : ""; }).filter(Boolean).join("");
+      var sp = split(r) ? '<div class="tn-split" title="The hub and the Kalshi market are 8+ points apart on this one">' + splitTxt(r).txt + "</div>" : "";
       // the shared slate card (assets/pcard.js)
       return window.PCard.slateCard({ live: live, tag: tag,
         status: (done ? "<b>Final</b>" : live ? '<b class="live">' + esc(g.detail || "Live") + "</b>" : tipTxt(g)) + (g.tv && g.tv.length ? " · " + esc(g.tv.join(", ")) : ""),
         sides: [side(A, g.a, done && g.a.s > g.h.s), side(H, g.h, done && g.h.s > g.a.s)],
-        foot: "<span>Line <b>" + lineTxt(g) + '</b></span><a href="' + cfg.href(cfg.preview + "/" + g.id, {}) + '">Preview →</a>',
-        after: pr + (inj ? '<div class="injline">' + inj + "</div>" : "") + betLine(g, cfg) });
+        foot: "<span>Line <b>" + lineTxt(g) + '</b></span><span class="tn-wi" title="Watchability, 0 to 100: both teams\' strength, how close the hub has it and national TV">' + r.w + '</span><a href="' + cfg.href(cfg.preview + "/" + g.id, {}) + '">Preview →</a>',
+        after: pr + sp + (inj ? '<div class="injline">' + inj + "</div>" : "") + betLine(g, cfg) });
     }).join("");
-    return '<h2 class="sec">Tonight</h2><p class="lede">Every game with the start time, TV, the line, the public betting split and the injury report, and a preview of each one: each team\'s numbers against the other\'s, ranked league-wide.</p>' + nav +
-      (cards ? '<div class="wkgames">' + cards + "</div>" : '<p class="note">No games this day.</p>') +
-      '<p class="note">Schedule, lines (DraftKings, via ESPN) and injuries from ESPN. Bets: share of bets across the books <a href="https://www.actionnetwork.com" target="_blank" rel="noopener">Action Network</a> tracks. Kalshi: price on each team\'s wins market at <a href="https://kalshi.com" target="_blank" rel="noopener">Kalshi</a>, shown once 500+ contracts have traded.</p>';
+    // the hub's record picking winners: the last day it has graded games before this one, and the season
+    var prev = days.filter(function (d) { return d < day; }), rec = null, recDay = null;
+    for (var k = prev.length - 1; k >= 0 && !recDay; k--) { var rr = pickRecord(T.log, prev[k]); if (rr.day.w + rr.day.l) { rec = rr; recDay = prev[k]; } }
+    if (!rec) { var any = pickRecord(T.log, null); if (any.all.w + any.all.l) rec = any; }
+    var pc = function (x) { return x.w + x.l ? Math.round(100 * x.w / (x.w + x.l)) + "%" : ""; };
+    var tiles = slateTiles([
+      [dayCount, dayCount === 1 ? "Game" : "Games"],
+      Object.keys(must).length ? [Object.keys(must).length, "Must watch"] : null,
+      [tossups, tossups === 1 ? "Toss-up" : "Toss-ups"],
+      rec && recDay ? [rec.day.w + "-" + rec.day.l, "Hub picking winners, " + dayLabel(recDay).split(",")[0], "The team the hub favored before each game, against the result"] : null,
+      rec ? [rec.all.w + "-" + rec.all.l, "this season (" + pc(rec.all) + ")", "Every game the hub has logged a pregame number for since Dec. 7"] : null
+    ]);
+    var splits = rows.filter(split).sort(function (a, b) { return Math.abs(b.p - b.mk) - Math.abs(a.p - a.mk); }).slice(0, 3);
+    var splitBox = splits.length ? '<div class="tn-splits"><h3>Where the hub and the market split</h3><ul>' + splits.map(function (r) { var x = splitTxt(r); return '<li><a href="' + cfg.href(cfg.preview + "/" + r.g.id, {}) + '">' + esc(r.A.code) + " at " + esc(r.H.code) + "</a>: " + x.txt + "</li>"; }).join("") + "</ul></div>" : "";
+    return '<h2 class="sec">Tonight</h2><p class="lede">Every game with the start time, TV, the line, the public betting split and the injury report, and a preview of each one: each team\'s numbers against the other\'s, ranked league-wide.</p>' + nav + tiles +
+      slateBar(cfg, q, sort, followOnly, canFollow) + splitBox +
+      (cards ? '<div class="wkgames">' + cards + "</div>" : '<p class="note">' + (followOnly && dayCount ? 'None of the teams you follow play this day. Follow teams with ☆ on a team page. <a href="' + slateHref(cfg, q, { follow: "" }) + '">Show every game</a>' : "No games this day.") + "</p>") +
+      '<p class="note">Schedule, lines (DraftKings, via ESPN) and injuries from ESPN. Bets: share of bets across the books <a href="https://www.actionnetwork.com" target="_blank" rel="noopener">Action Network</a> tracks. Kalshi: price on each team\'s wins market at <a href="https://kalshi.com" target="_blank" rel="noopener">Kalshi</a>, shown once 500+ contracts have traded. Watchability: 55% the two teams\' strength by the hub\'s ratings, 35% how close the hub has the game, 10% national TV.</p>';
   }
 
   function val(team, key) { var t = T.data.teams[team]; if (!t) return null; if (typeof key === "function") return key(t); return key.indexOf("d:") === 0 ? t.d[key.slice(2)] : t.o[key]; }
@@ -222,5 +303,5 @@
     load().then(poll);
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", function () { if (!document.hidden && W.t) poll(); });   // back on the tab: check now (W.t is empty while a check is out)
   }
-  window.Tonight = { load: load, list: list, preview: preview, next: next, ready: function () { return !!T.data; }, raw: function () { return { data: T.data, bets: T.bets }; }, openTxt: openTxt, probRow: probRow, espn: espn, watch: watch };
+  window.Tonight = { load: load, list: list, preview: preview, next: next, ready: function () { return !!T.data; }, raw: function () { return { data: T.data, bets: T.bets }; }, openTxt: openTxt, probRow: probRow, espn: espn, watch: watch, watchScore: watchScore, marketP: marketP, slateBar: slateBar, slateTiles: slateTiles };
 })();

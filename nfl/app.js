@@ -213,29 +213,65 @@
     if (k && k.h != null && k.a != null && (k.v || 0) >= 500) { var hf = k.h >= k.a; out += '<span title="Kalshi price on each team\'s wins market, ' + Math.round(k.v).toLocaleString() + ' contracts traded">Kalshi <b>' + esc(hf ? g[4] : g[3]) + " " + Math.round(100 * (hf ? k.h : k.a)) + "¢</b> <small>" + kfmt(k.v) + " traded</small></span>"; }
     return out ? '<div class="' + (big ? "bets big" : "bets") + '">' + out + "</div>" : "";
   }
+  // the slate's numbers: games, must watch, toss-ups, and the hub's record picking winners last week and this season
+  // (the Line maker's track record: each game's hub line from the ratings as they stood before that week)
+  function weekTiles(wk, n, nMust, nToss) {
+    var T2 = window.Tonight; if (!T2 || !T2.slateTiles) return "";
+    var rec = null, last = null;
+    try { var rows = SIM ? trackRows() : []; if (rows.length) { rec = { w: 0, l: 0 }; var byW = {}; rows.forEach(function (x) { if (!x.res || !x.hub) return; var ok = (x.hub > 0) === (x.res > 0); rec[ok ? "w" : "l"]++; var b = byW[x.wk] = byW[x.wk] || { w: 0, l: 0 }; b[ok ? "w" : "l"]++; }); var ks = Object.keys(byW).map(Number).filter(function (k) { return k < wk; }).sort(function (a, b) { return b - a; }); if (ks.length) last = { wk: ks[0], r: byW[ks[0]] }; } } catch (e) { rec = null; }
+    var pc = rec && rec.w + rec.l ? Math.round(100 * rec.w / (rec.w + rec.l)) + "%" : "";
+    return T2.slateTiles([[n, n === 1 ? "Game" : "Games"], nMust ? [nMust, "Must watch"] : null, [nToss, nToss === 1 ? "Toss-up" : "Toss-ups"],
+      last ? [last.r.w + "-" + last.r.l, "Hub picking winners, Week " + last.wk, "The team the hub's line favored before the week, against the result"] : null,
+      rec ? [rec.w + "-" + rec.l, "this season (" + pc + ")", "Every graded game since Week 4, from the ratings as they stood before each week"] : null]);
+  }
   function weekPage() {
     if (!TS) { view.innerHTML = '<p class="loading">Loading this week…</p>'; loadWeek().then(function () { if (state.route === "week") render(); }); return; }
     liveStart();
     var up = upcomingWeek(), wk = +state.q.w || up, maxW = Math.max.apply(null, regGames().map(function (g) { return g[1]; }));
     var gs = regGames().filter(function (g) { return g[1] === wk; }).sort(function (a, b) { return (a[2] + (a[10] || "")).localeCompare(b[2] + (b[10] || "")); });
-    var nav = '<div class="wknav">' + (wk > 1 ? '<a href="' + href("week", { w: wk - 1 }) + '">← Week ' + (wk - 1) + "</a>" : "<span></span>") + "<b>Week " + wk + (wk === up ? " · this week" : "") + "</b>" + (wk < maxW ? '<a href="' + href("week", { w: wk + 1 }) + '">Week ' + (wk + 1) + " →</a>" : "<span></span>") + "</div>";
+    // the college hubs' slate tools (assets/tonight.js): sort by watchability or closeness, the teams you follow, where
+    // the hub and the market split, and the hub's record picking winners
+    var T2 = window.Tonight, sort = ["watch", "close"].indexOf(state.q.sort) >= 0 ? state.q.sort : "time", followOnly = state.q.follow === "1";
+    var favs = window.Follow ? Follow.list("nfl") : [], dayCount = gs.length, rat = SIM && SIM.ratings, codes = rat ? Object.keys(rat) : [];
+    var qual = function (c) { return rat && rat[c] != null ? codes.filter(function (k) { return rat[k] < rat[c]; }).length / Math.max(1, codes.length - 1) : null; };
+    var pOf = function (g) { var p = SIM && SIM.winP ? SIM.winP.get(g) : null; return p != null && isFinite(p) && p >= 0 && p <= 1 ? p : null; };
+    var kick = function (g) { return g[2] + (g[10] || "13:00"); };
+    // national TV: everything outside Sunday afternoon (Thursday, Monday, Saturday and holiday games, and Sunday night)
+    var nat = function (g) { var d = new Date(g[2] + "T12:00:00").getDay(); return d !== 0 || (g[10] || "") >= "20:00" ? ["NBC"] : []; };
+    var rows = gs.map(function (g) { var p = pOf(g), b = BETN && BETN.games && BETN.games[gkey(g)]; return { g: g, p: p, mk: T2 && T2.marketP ? T2.marketP(b) : null, w: T2 && T2.watchScore ? T2.watchScore(qual(g[3]), qual(g[4]), p, nat(g)) : 0, fav: favs.indexOf(g[3]) >= 0 || favs.indexOf(g[4]) >= 0 }; });
+    if (followOnly) rows = rows.filter(function (r) { return r.fav; });
+    rows.sort(sort === "watch" ? function (x, y) { return y.w - x.w || kick(x.g).localeCompare(kick(y.g)); }
+      : sort === "close" ? function (x, y) { var u = x.p == null ? 9 : Math.abs(x.p - 0.5), v = y.p == null ? 9 : Math.abs(y.p - 0.5); return u - v || kick(x.g).localeCompare(kick(y.g)); }
+      : function (x, y) { return kick(x.g).localeCompare(kick(y.g)); });
+    var pending = function (r) { var L0 = liveOf(r.g); return r.g[5] == null && !L0; };
+    var must = {}; rows.filter(function (r) { return pending(r) && r.w >= 70; }).sort(function (x, y) { return y.w - x.w; }).slice(0, 2).forEach(function (r) { must[gkey(r.g)] = 1; });
+    var split = function (r) { return pending(r) && r.p != null && r.mk != null && Math.abs(r.p - r.mk) >= 0.08; };
+    var splitTxt = function (r) { var up = r.p > r.mk, t = up ? r.g[4] : r.g[3]; return "Hub <b>" + esc(t) + " " + Math.round(100 * (up ? r.p : 1 - r.p)) + "%</b> · Kalshi <b>" + Math.round(100 * (up ? r.mk : 1 - r.mk)) + "%</b>"; };
+    var byKey = {}; rows.forEach(function (r) { byKey[gkey(r.g)] = r; });
+    gs = rows.map(function (r) { return r.g; });
+    var nav = '<div class="wknav">' + (wk > 1 ? '<a href="' + href("week", { w: wk - 1, sort: state.q.sort, follow: state.q.follow }) + '">← Week ' + (wk - 1) + "</a>" : "<span></span>") + "<b>Week " + wk + (wk === up ? " · this week" : "") + "</b>" + (wk < maxW ? '<a href="' + href("week", { w: wk + 1, sort: state.q.sort, follow: state.q.follow }) + '">Week ' + (wk + 1) + " →</a>" : "<span></span>") + "</div>";
     var cards = gs.map(function (g) {
       var L = liveOf(g), fin = g[5] != null || !!(L && L.st === "post"), lv = !!(L && L.st === "in"), done = fin, a = g[3], h = g[4];
       var sa = g[5] != null ? g[5] : L ? L.a : null, sh = g[6] != null ? g[6] : L ? L.h : null;
-      var side = function (c, sc, won) { return window.PCard.slateSide({ won: won, logo: logo(c, 24), name: '<a class="nm" href="' + href("team/" + c, {}) + '">' + esc(team(c).short) + "</a>", sub: recordOf(c), subHtml: true, right: done || lv ? '<b class="sc">' + (sc == null ? "" : sc) + "</b>" : "" }); };
+      var side = function (c, sc, won) { return window.PCard.slateSide({ won: won, logo: logo(c, 24), name: '<a class="nm" href="' + href("team/" + c, {}) + '">' + esc(team(c).short) + "</a>", star: favs.indexOf(c) >= 0 ? '<span class="fv" title="Following">★</span>' : "", sub: recordOf(c), subHtml: true, right: done || lv ? '<b class="sc">' + (sc == null ? "" : sc) + "</b>" : "" }); };
       var inj = done ? "" : [a, h].map(function (c) { var s = injSummary(c, wk); return s ? '<a href="' + href("game/" + a + "-" + h, { w: wk, tab: "injuries" }) + '" title="Who is on this week\'s injury report">' + esc(c) + ": " + s + "</a>" : ""; }).filter(Boolean).join("");
       // the shared slate card (assets/pcard.js)
+      var R = byKey[gkey(g)], pr = !done && !lv ? R.p : null;
+      var tag = done || lv ? "" : must[gkey(g)] ? '<span class="pill fill" title="One of the week\'s two most watchable games: team quality, how close the hub has it and national TV">Must watch</span>' : pr != null && Math.abs(pr - 0.5) <= 0.04 ? '<span class="pill new" title="The hub has this one within 54-46">Toss-up</span>' : "";
       return window.PCard.slateCard({
-        live: lv,
+        live: lv, tag: tag,
         status: (done ? "<b>Final</b>" : lv ? '<b class="live">' + esc(L.detail || "Live") + "</b>" : kickTxt(g)) + (g[8] ? " · Neutral" : "") + (g[9] ? ' · <span class="pill">Division</span>' : ""),
         sides: [side(a, sa, done && sa > sh), side(h, sh, done && sh > sa)],
-        foot: "<span>Line <b>" + lineOf(g) + '</b></span><a href="' + href("game/" + a + "-" + h, { w: wk }) + '">Preview →</a>',
+        foot: "<span>Line <b>" + lineOf(g) + '</b></span><span class="tn-wi" title="Watchability, 0 to 100: both teams\' strength, how close the hub has it and national TV">' + R.w + '</span><a href="' + href("game/" + a + "-" + h, { w: wk }) + '">Preview →</a>',
         // the hub's chance for the game, from the season simulation's game odds (the row the other hubs' cards show)
         after: (!done && !lv && window.Tonight && Tonight.probRow && SIM && SIM.winP ? Tonight.probRow(SIM.winP.get(g), h, a) : "") +
+          (split(R) ? '<div class="tn-split" title="The hub and the Kalshi market are 8+ points apart on this one">' + splitTxt(R) + "</div>" : "") +
           (inj ? '<div class="injline">' + inj + "</div>" : "") + betLine(g) });
     }).join("");
-    view.innerHTML = '<h2 class="sec">This week</h2><p class="lede">Every game with the line, the public betting split, the injury report and a preview: each side\'s offense against the other\'s defense, ranked against all 32 teams.</p>' + nav +
-      (cards ? '<div class="wkgames">' + cards + "</div>" : '<p class="note">No games this week.</p>') +
+    view.innerHTML = '<h2 class="sec">This week</h2><p class="lede">Every game with the line, the public betting split, the injury report and a preview: each side\'s offense against the other\'s defense, ranked against all 32 teams.</p>' + nav + weekTiles(wk, dayCount, Object.keys(must).length, rows.filter(function (r) { return pending(r) && r.p != null && Math.abs(r.p - 0.5) <= 0.04; }).length) +
+      (T2 && T2.slateBar ? T2.slateBar({ base: "week", href: function (route, q) { return href(route, Object.assign({ w: wk }, q)); } }, { sort: state.q.sort, follow: state.q.follow }, sort, followOnly, !!window.Follow) : "") +
+      (function () { var sp = rows.filter(split).sort(function (x, y) { return Math.abs(y.p - y.mk) - Math.abs(x.p - x.mk); }).slice(0, 3); return sp.length ? '<div class="tn-splits"><h3>Where the hub and the market split</h3><ul>' + sp.map(function (r) { return '<li><a href="' + href("game/" + r.g[3] + "-" + r.g[4], { w: wk }) + '">' + esc(r.g[3]) + " at " + esc(r.g[4]) + "</a>: " + splitTxt(r) + "</li>"; }).join("") + "</ul></div>" : ""; })() +
+      (cards ? '<div class="wkgames">' + cards + "</div>" : '<p class="note">' + (followOnly && dayCount ? 'None of the teams you follow play this week. Follow teams with ☆ on a team page. <a href="' + href("week", { w: wk, sort: state.q.sort }) + '">Show every game</a>' : "No games this week.") + "</p>") +
       '<p class="note">Lines from nflverse (the consensus closing number for finished games). Bets: share of bets across the books <a href="https://www.actionnetwork.com" target="_blank" rel="noopener">Action Network</a> tracks. Kalshi: price on each team\'s wins market at <a href="https://kalshi.com" target="_blank" rel="noopener">Kalshi</a>, shown once 500+ contracts have traded.</p>';
   }
   // offense rows: label, key, direction for the offense (1 = higher is better), format

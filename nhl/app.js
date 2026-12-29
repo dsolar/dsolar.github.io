@@ -352,6 +352,9 @@
       // the league's top eight by the hub's strength rating: a game between two of them gets the slate's "Top matchup" tag
       close: 0.02,
       top: function (c) { var t = TEAMS[c]; return !!t && isFinite(t.rating) && H.teams.filter(function (x) { return x.rating > t.rating; }).length < 8; },
+      // a team's strength for the slate's watchability: its rating's percentile in the league (0 worst, 1 best)
+      quality: function (c) { var t = TEAMS[c]; if (!t || !isFinite(t.rating)) return null; return H.teams.filter(function (x) { return x.rating < t.rating; }).length / Math.max(1, H.teams.length - 1); },
+      follow: "nhl",
       // the hub's chance for a game, the same one a team page's next ten games show
       prob: function (g, hm, aw) { var h = TEAMS[hm.code], a = TEAMS[aw.code]; return h && a && isFinite(h.rating) && isFinite(a.rating) ? (g.neutral ? homeWin(h.rating - a.rating) : winVs(h, a, true)) : null; },
       href: function (route, q) { var k = Object.keys(q || {}).filter(function (x) { return q[x]; }); return "#/" + route + (k.length ? "?" + k.map(function (x) { return x + "=" + encodeURIComponent(q[x]); }).join("&") : ""); },
