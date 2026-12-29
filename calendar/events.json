@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T21:09:32Z",
+ "updated": "2026-12-29T18:17:52Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,18 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "espn-401910208",
-   "date": "2026-12-28",
-   "time": "20:00",
-   "title": "Celtics vs Cavaliers",
-   "cat": "sports",
-   "venue": "TD Garden",
-   "city": "Boston, MA",
-   "url": "https://www.espn.com/nba/game/_/gameId/401910208/cavaliers-celtics",
-   "source": "espn",
-   "score": 1
-  },
   {
    "id": "tm-rZ7HnEZ1A4v9FN",
    "date": "2026-12-29",
@@ -40,32 +28,7 @@
    "aka": [
     "tm-rZ7HnEZ1A4v9FN"
    ],
-   "from": 34,
-   "score": 3,
-   "why": "love"
-  },
-  {
-   "id": "tm-G5diZ_KV3gvWH",
-   "date": "2026-12-30",
-   "time": "17:55",
-   "title": "Phish",
-   "cat": "music",
-   "venue": "Madison Square Garden",
-   "city": "New York, NY",
-   "url": "https://www.ticketmaster.com/phish-new-york-new-york-12-30-2026/event/3B00653D12D41F7C",
-   "source": "ticketmaster",
-   "drive_hours": 4.25,
-   "act": "Phish",
-   "times": [
-    "17:55",
-    "19:30"
-   ],
-   "aka": [
-    "sg-18659386",
-    "sg-18659383",
-    "2026-12-30-phish-madison-square-garde"
-   ],
-   "sub": "New Year's run, night 1",
+   "from": 39,
    "score": 3,
    "why": "love"
   },
@@ -102,6 +65,27 @@
    "url": "https://www.espn.com/nhl/game/_/gameId/401893032/oilers-bruins",
    "source": "espn",
    "score": 1
+  },
+  {
+   "id": "tm-G5diZ_KV3gvWH",
+   "date": "2026-12-30",
+   "time": "19:30",
+   "title": "Phish",
+   "cat": "music",
+   "venue": "Madison Square Garden",
+   "city": "New York, NY",
+   "url": "https://www.ticketmaster.com/phish-new-york-new-york-12-30-2026/event/3B00653D12D41F7C",
+   "source": "ticketmaster",
+   "drive_hours": 4.25,
+   "act": "Phish",
+   "aka": [
+    "sg-18659386",
+    "sg-18659383",
+    "2026-12-30-phish-madison-square-garde"
+   ],
+   "sub": "New Year's run, night 1",
+   "score": 3,
+   "why": "love"
   },
   {
    "id": "tm-vv1AvZkf6GkeDwf1k",
@@ -393,6 +377,9 @@
    "source": "ticketmaster",
    "drive_hours": 4.25,
    "act": "Phish",
+   "aka": [
+    "sg-19130089"
+   ],
    "score": 3,
    "why": "love"
   },
@@ -481,6 +468,22 @@
    "score": 0
   },
   {
+   "id": "tm-rZ7HnEZ1A4AAPN",
+   "date": "2027-01-02",
+   "time": "15:00",
+   "title": "The Reality Check Experiment: Phish Pre Party",
+   "cat": "music",
+   "venue": "Bowery Palace",
+   "city": "New York, NY",
+   "url": "https://www.ticketweb.com/event/the-reality-check-experiment-phish-bowery-palace-tickets/15145963",
+   "source": "ticketmaster",
+   "drive_hours": 4.25,
+   "act": "Phish",
+   "from": 12,
+   "score": 3,
+   "why": "love"
+  },
+  {
    "id": "sg-18918417",
    "date": "2027-01-02",
    "time": "18:30",
@@ -524,6 +527,9 @@
    "source": "ticketmaster",
    "drive_hours": 4.25,
    "act": "Phish",
+   "aka": [
+    "sg-19130091"
+   ],
    "score": 3,
    "why": "love"
   },
@@ -7834,6 +7840,10 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/chvrches-live-2027-boston-massachusetts-04-04-2027/event/0100656C176EB7DF",
    "source": "ticketmaster",
+   "times": [
+    "19:00",
+    "20:00"
+   ],
    "aka": [
     "sg-18844043"
    ],
@@ -11525,9 +11535,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/lizzy-mcalpine-the-over-country-tour-boston-massachusetts-06-20-2027/event/010065378A60995E",
    "source": "ticketmaster",
-   "aka": [
-    "sg-18619443"
-   ],
    "score": 0
   },
   {
@@ -11541,9 +11548,6 @@
    "url": "https://seatgeek.com/noah-kahan-tickets/boston-massachusetts-fenway-park-2027-06-21-6-pm/concert/18755597",
    "source": "seatgeek",
    "act": "Noah Kahan",
-   "aka": [
-    "sg-18755597"
-   ],
    "score": 2,
    "why": "big"
   },
@@ -11688,8 +11692,8 @@
  "sources": {
   "picks": 0,
   "venues": 0,
-  "espn": 46,
-  "ticketmaster": 532,
+  "espn": 45,
+  "ticketmaster": 533,
   "seatgeek": 204
  }
 }
