@@ -61,6 +61,8 @@
 
   /* The same sport bar as Draft Lab's (fantasy/hub.css .fbar): a white strip right under the site header, each sport
      with its icon and color (fantasy-kit/sport-art.js), the one you're on filled in its color. */
+  // the selected pill is white on this color; these five are too light for white text, so they get a darker fill
+  var ON = { mine: "#8F6B10", mlb: "#2E57C4", nfl: "#0C7F53", nhl: "#116C80", tennis: "#5F780E" };
   var SC = { mine: "#B88A14", tonight: "#4C5FD5", mlb: "#3B6FF0", nba: "#C2410C", nfl: "#10A36B", nhl: "#168AA4", cbb: "#7C4DDB", cfb: "#C8102E", tennis: "#7A9A12" };
   var css = ".hubswitch{background:var(--card,#fff);border-bottom:1px solid var(--rule,#e1e5eb);box-shadow:0 1px 2px rgba(16,24,40,.05)}" +
     ".hubswitch .hs-in{display:flex;align-items:center;gap:4px;max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left));min-height:58px;overflow-x:auto;scrollbar-width:none}" +
@@ -72,7 +74,7 @@
     ".hubswitch a{--sp:#002244;flex:none;display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;font:800 14.5px/1 Barlow,var(--body,system-ui),sans-serif;color:#566273!important;text-decoration:none!important;white-space:nowrap;border:1px solid transparent;transition:background .12s,color .12s}" +
     ".hubswitch a svg{width:18px!important;height:18px!important;flex:none;color:var(--sp)!important;display:block}" +
     ".hubswitch a:hover{background:#ECEFF3;color:#0E1621!important}" +
-    ".hubswitch a[aria-current=page]{background:var(--sp);color:#fff!important;box-shadow:0 4px 14px -6px var(--sp)}" +
+    ".hubswitch a[aria-current=page]{background:var(--sp-on,var(--sp));color:#fff!important;box-shadow:0 4px 14px -6px var(--sp)}" +
     ".hubswitch a[aria-current=page] svg{color:#fff!important}" +
     // the pro leagues' logos (as in Draft Lab's sport bar); on the filled tab the logo sits on a white chip so it reads
     ".hubswitch a img.hs-logo{width:22px;height:22px;flex:none;object-fit:contain;display:block;margin:-2px 0}" +
@@ -119,8 +121,8 @@
   nav.className = "hubswitch";
   nav.setAttribute("aria-label", "Switch sport");
   // My teams first: every team you follow, across the hubs (my-teams/)
-  nav.innerHTML = '<div class="hs-in"><a href="../my-teams/" class="hs-mine"' + (here === "mine" ? ' aria-current="page"' : "") + ' data-hub="mine" style="--sp:' + SC.mine + '">My teams</a><a href="../tonight/" class="hs-mine"' + (here === "tonight" ? ' aria-current="page"' : "") + ' data-hub="tonight" style="--sp:' + SC.tonight + '">Tonight</a><span class="hs-sep" aria-hidden="true"></span>' + HUBS.concat(MORE).map(function (s) {
-    return '<a href="../' + s + '/"' + (s === here ? ' aria-current="page"' : "") + ' data-hub="' + s + '" style="--sp:' + SC[s] + '">' + ({ cbb: "NCAAB", cfb: "NCAAF", tennis: "Tennis" }[s] || s.toUpperCase()) + "</a>";
+  nav.innerHTML = '<div class="hs-in"><a href="../my-teams/" class="hs-mine"' + (here === "mine" ? ' aria-current="page"' : "") + ' data-hub="mine" style="--sp:' + SC.mine + ';--sp-on:' + ON.mine + '">My teams</a><a href="../tonight/" class="hs-mine"' + (here === "tonight" ? ' aria-current="page"' : "") + ' data-hub="tonight" style="--sp:' + SC.tonight + '">Tonight</a><span class="hs-sep" aria-hidden="true"></span>' + HUBS.concat(MORE).map(function (s) {
+    return '<a href="../' + s + '/"' + (s === here ? ' aria-current="page"' : "") + ' data-hub="' + s + '" style="--sp:' + SC[s] + (ON[s] ? ";--sp-on:" + ON[s] : "") + '">' + ({ cbb: "NCAAB", cfb: "NCAAF", tennis: "Tennis" }[s] || s.toUpperCase()) + "</a>";
   }).join("") + "</div>";
   icons();
   // links follow the page you're on, so they're set when you hover, focus or tap rather than once

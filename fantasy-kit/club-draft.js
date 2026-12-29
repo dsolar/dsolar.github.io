@@ -16,10 +16,10 @@
   const json = (f) => fetch(f, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   let info = null, D = null, version = 0, sport = null, players = null, room = null, inflight = false, dirty = false, handing = false;
   const back = () => `/fantasy/leagues/?club=${encodeURIComponent(clubId)}`;
-  const fatal = (msg, more) => { document.body.classList.remove("fk-room"); $("#app").innerHTML = `<div class="wrap page"><div class="banner loss" role="alert"><b>${esc(msg)}</b> ${more || ""}</div><p><a class="btn" href="${esc(clubId ? back() : "/fantasy/leagues/")}">Back to the league</a></p></div>`; };
+  const fatal = (msg, more) => { document.body.classList.remove("fk-room"); $("#app").innerHTML = `<div class="wrap page"><div class="banner loss" role="alert"><b>${esc(msg)}</b> ${more || ""}</div><p><a class="btn" href="${esc(clubId ? back() : "/fantasy/leagues/")}">${clubId ? "Back to the league" : "Go to my leagues"}</a></p></div>`; };
 
   async function boot() {
-    if (!clubId) return fatal("This page needs an all-sport league link.");
+    if (!clubId) return fatal("This page needs an all-sport league link.", "It opens from the draft link inside an all-sport league.");
     if (!C.user()) return fatal("Sign in to join the draft.", `<a href="/fantasy/leagues/?club=${encodeURIComponent(clubId)}">Sign in</a>`);
     const v = await C.rpc("fk_club_draft", { p_id: clubId, p_since: null }).catch((e) => ({ error: e.message }));
     if (!v || v.error) return fatal((v && v.error) || "Couldn't load the draft.");

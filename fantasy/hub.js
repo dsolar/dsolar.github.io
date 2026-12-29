@@ -379,6 +379,14 @@
         });
       } }
   };
+  MINE.rohan = { k: "nfl", url: "rohan/", kind: "Football keeper league", name: "Lige de Rohan", go: "Open the league house",
+    d: "The ESPN keeper auction league since 2006: the CHASE, the record book, report cards for every draft and Keeper Court.",
+    live: function () {
+      return fetch(ROOT + "rohan/history.json").then(function (r) { return r.json(); }).then(function (d) {
+        var s = (d.seasons || [])[d.seasons.length - 1];
+        return [(d.seasons || []).length + " seasons", s && s.podium && s.podium[0] ? s.year + " champion: " + s.podium[0] : ""];
+      });
+    } };
   function mine(key) {
     var m = MINE[key];
     var html = '<a class="lgm ' + m.k + '" href="' + ROOT + m.url + '">' + field(m.k) + "<small>" + ic("i-" + m.k) + esc(m.kind) + "</small><b>" + esc(m.name) + "</b><span>" + esc(m.d) +
@@ -485,7 +493,7 @@
     doors($("[data-doors]"));
     calendar($("[data-cal]"));
     var mineEl = $("[data-mine]");
-    if (mineEl) { mineEl.innerHTML = mine("guillotine") + mine("yoenis"); fillMine(); }
+    if (mineEl) { mineEl.innerHTML = mine("rohan") + mine("guillotine") + mine("yoenis"); fillMine(); }
     // the hero's numbers count what's on the page
     $$("[data-count]").forEach(function (b) { b.textContent = $$(b.dataset.count).length; });
     var mock = read("fk-lab:mock"), resume = $("[data-resume]"), cards = [];

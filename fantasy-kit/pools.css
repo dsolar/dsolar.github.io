@@ -743,7 +743,7 @@ button.pl-chip{cursor:pointer}
 /* Up next: the one game to set up now */
 .pl-next{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;margin:0 0 18px;padding:16px 18px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--sc)}
 .pl-next .pl-gc-ic{width:44px;height:44px}
-.pl-next-t small{display:block;font-size:12px;font-weight:850;letter-spacing:.03em;color:var(--sc)}
+.pl-next-t small{display:block;font-size:12px;font-weight:850;letter-spacing:.03em;color:var(--sc);color:color-mix(in srgb,var(--sc) 72%,#000)}
 .pl-next h2{margin:2px 0 4px;font-size:21px}
 .pl-next p{margin:0 0 10px;line-height:1.5;max-width:62ch}
 .pl-next .pl-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}

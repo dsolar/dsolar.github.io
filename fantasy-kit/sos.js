@@ -107,13 +107,15 @@
           '<span class="sos-nm"><b>' + esc(x.n) + "</b><small>" + esc(team(x.t) + " " + opp + (g.at ? ", " + tip(g.at) : "")) + "</small><small>" + one(x.avg) + " a game</small></span>" +
           (pts != null || r.started ? '<em class="sos-pts">' + (pts == null ? "DNP" : one(pts)) + "</em>" : "") + "</button>";
       };
-      var tag = r.voided ? "Didn't count: a player sat" : r.fin ? (mine ? (r.win === mine || r.win === "tie" ? "You got it" : "Missed") : "Final") : r.started ? "Live" : locked ? "Locked" : "Locks " + tip(p.lock);
+      var tag = r.voided ? "Didn't count: a player sat" : r.fin ? (mine ? (r.win === mine || r.win === "tie" ? "You got it" : "Missed") : "Final") : r.started ? "Live" : locked ? (checked ? "Locked" : "Checking the scores") : "Locks " + tip(p.lock);
       return '<li class="sos-pair' + (r.fin ? " fin" : "") + '"><div class="sos-vs">' + side("a") + '<span class="sos-or">or</span>' + side("b") + '</div><p class="sos-tag' + (r.fin && mine && !r.voided ? (r.win === mine || r.win === "tie" ? " ok" : " no") : "") + '">' + esc(tag) + "</p></li>";
     }).join("");
     var board = st.done && any ? '<div class="sos-board" data-board="' + day + '">' + (s.posted ? '<p class="sos-note">Posted as <b>' + esc(s.posted) + "</b>.</p>" : '<form class="sos-post" data-post="' + day + '"><label class="sr" for="sos-name-' + day + '">Your name</label><input id="sos-name-' + day + '" maxlength="24" placeholder="Your name" value="' + esc(store.get("gtp-name") || "") + '" required><button class="btn go sm">Post ' + st.right + "/" + st.of + "</button></form>") + '<ol class="sos-bl" data-blist></ol></div>' : "";
     return '<section class="card sos-day">' + head + '<ol class="sos-list">' + rows + "</ol>" + board + "</section>";
   }
 
+  // a small slate has fewer than five calls (a four-game night has four)
+  function calls(n) { var w = ["No calls", "One call", "Two calls", "Three calls", "Four calls", "Five calls"]; return n >= 1 && n < 5 ? w[n] : "Five calls"; }
   function draw() {
     var days = Object.keys(F.days).sort(), prior = days.filter(function (d) { return d < today; }).pop();
     var t = F.days[today];
@@ -121,7 +123,7 @@
     var next = (!t || !t.pairs.length) ? days.filter(function (d) { return d > today && F.days[d].pairs.length; })[0] : null;
     var tabs = Object.keys(SPORTS).map(function (k) { return '<a href="?s=' + k + '"' + (k === SP.key ? ' aria-current="page"' : "") + ">" + esc(SPORTS[k].tab) + "</a>"; }).join("");
     app.innerHTML = '<section class="sos-hero"><div class="wrap sos-hero-in"><p class="sos-kick"><a href="/fantasy/">Draft Lab</a> / Start or Sit</p>' +
-      '<h1 class="disp">Start or Sit</h1><p class="sos-lead">Five calls from tonight\'s ' + esc(SP.league) + " games. " + esc(SP.how) + " A call locks when the first of its two games " + esc(SP.start) + ', and settles from the box scores.</p><nav class="sos-tabs" aria-label="Sport">' + tabs + "</nav></div></section>" +
+      '<h1 class="disp">Start or Sit</h1><p class="sos-lead">' + calls((next ? F.days[next] : t || { pairs: [] }).pairs.length) + ' from tonight\'s ' + esc(SP.league) + " games. " + esc(SP.how) + " A call locks when the first of its two games " + esc(SP.start) + ', and settles from the box scores.</p><nav class="sos-tabs" aria-label="Sport">' + tabs + "</nav></div></section>" +
       '<div class="wrap sos-main">' + (next ? card(next, "Next up, no games tonight") : t ? card(today, "Tonight") : '<section class="card sos-day"><p class="sos-note">Tonight\'s five come out each morning. Check back soon.</p></section>') +
       (prior ? card(prior, "Last time") : "") + "</div>";
     loadBoards();
@@ -142,8 +144,9 @@
       return true;
     }).catch(function () { return false; });
   }
+  var checked = false; // until the first box-score check comes back, a locked call can't say it's still waiting
   function tick() {
-    refresh().then(function (changed) { if (changed) draw(); });
+    refresh().then(function (changed) { var first = !checked; checked = true; if (changed || first) draw(); });
     var going = Object.keys(live).some(function (id) { return live[id].state === "in"; });
     clearTimeout(timer); timer = setTimeout(tick, going ? 60e3 : 5 * 60e3);
   }

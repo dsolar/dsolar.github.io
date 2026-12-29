@@ -13,7 +13,7 @@
   let D = null, info = null, version = null, sport = null, players = null, ctx = null;
   let filt = { q: "", pos: "" }, sending = null, last = null, sheet = null, rt = null;
   const now = () => C.now();
-  const fail = (msg) => { app.innerHTML = `<div class="rm-load"><b>${esc(msg)}</b><span>Check with the commissioner.</span></div>`; };
+  const fail = (msg) => { app.innerHTML = `<div class="rm-load"><b>${esc(msg)}</b><span>This page opens from the pick link the commissioner sends. Ask for a fresh one.</span><a class="rm-home" href="/fantasy/">Go to Draft Lab</a></div>`; };
   const getJSON = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`Couldn't load ${u}`))));
   const slot = (k) => { const si = F.slotInfo(D, k); return si.inRound ? `${si.round}.${si.inRound}` : `Round ${si.round}`; };
   const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { /* no vibration */ } };

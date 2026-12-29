@@ -6,6 +6,7 @@ name: NFL Hub data
 on:
   schedule:
     - cron: "47 16 * * *"   # 11:47am ET in winter
+    - cron: "17 7 * * 1,2,5"   # 2:17am ET after Sunday, Monday and Thursday night games, so the morning shows the result
   push:
     branches: [main]
     paths:

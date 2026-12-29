@@ -921,7 +921,9 @@
   // most right now: football from August drafts until its fantasy playoffs end in early January, then basketball,
   // then baseball from its March drafts through July.
   const SEASONS = { nfl: [901, 107], nba: [1020, 415], mlb: [325, 928], nhl: [929, 415], cbb: [1101, 410], cfb: [822, 131] };
-  const DEFAULT_SPORT = [[801, 107, "nfl"], [108, 314, "nba"], [315, 731, "mlb"]];
+  // the sport a new mock or league opens on: football through mid-December (by then its fantasy playoffs are on and
+  // nobody is drafting it), basketball through the winter, baseball from spring training on
+  const DEFAULT_SPORT = [[801, 1215, "nfl"], [1216, 314, "nba"], [315, 731, "mlb"]];
   const mmdd = (d) => (d.getMonth() + 1) * 100 + d.getDate();
   const within = (x, [a, b]) => (a <= b ? x >= a && x <= b : x >= a || x <= b);
   const seasonOn = (key, date) => !!SEASONS[key] && within(mmdd(date || new Date()), SEASONS[key]);

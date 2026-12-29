@@ -3852,7 +3852,7 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 .ri-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:62vh;overflow:auto;margin-bottom:12px}.ri{display:grid;gap:4px;text-decoration:none;color:inherit;font-size:12.5px;font-weight:650}.ri img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 /* ---------- the phone remote (fantasy/remote/, remote.js): one team's picks at a draft in one room ---------- */
 .rm-body{margin:0;background:#070b12;color:#fff;font-family:var(--f);min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
-.rm-load{display:grid;gap:6px;place-items:center;text-align:center;min-height:70vh;padding:24px;color:rgba(255,255,255,.75)}.rm-load b{color:#fff;font-size:18px}
+.rm-load{display:grid;gap:6px;place-items:center;align-content:center;text-align:center;min-height:70vh;padding:24px;color:rgba(255,255,255,.75)}.rm-load b{color:#fff;font-size:18px}.rm-load .rm-home{margin-top:10px;color:#F6C445;font-weight:700}
 .rm-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(120deg,var(--tc),color-mix(in srgb,var(--tc) 35%,#070b12))}
 .rm-top b{display:block;font:900 22px/1.05 var(--f-cond);text-transform:uppercase;letter-spacing:.02em}.rm-top small{color:rgba(255,255,255,.8);font-size:12.5px}
 .rm-st{margin:12px 12px 4px;padding:14px 16px;border-radius:16px;background:#111a2b;border:1px solid rgba(255,255,255,.08);display:grid;gap:2px}
