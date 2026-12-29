@@ -1460,3 +1460,16 @@ details.mdl-about[open]>summary{margin-bottom:8px}
 @media (pointer:coarse){
   .wgt a.nm,.wg footer a,.wg .injline a,.wknav a{padding-block:4px;margin-block:-4px}
 }
+
+/* the team page's schedule: next ten games with the hub's chance, and the last five (dates and results from ESPN) */
+.tsched{margin:4px 0 14px}
+.ts-games{list-style:none;margin:0;padding:0}
+.ts-games li{display:grid;grid-template-columns:92px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--rule-2,var(--rule));font-size:13.5px}
+.ts-games li:last-child{border-bottom:0}
+.ts-games li.note{display:block}
+.ts-games .d{color:var(--muted);font-size:12.5px}
+.ts-games .ts-opp{display:flex;align-items:center;gap:7px;min-width:0}
+.ts-games .ts-opp a{color:inherit;font-weight:600}
+.ts-games b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:40px}
+.ts-games b.pos{color:var(--pos,#0f7a3e)}.ts-games b.neg{color:var(--neg,#b42318)}.ts-games b.live{color:var(--accent,#b42318)}
+.ts-games .pill{font-size:10.5px;padding:1px 5px}

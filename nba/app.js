@@ -866,6 +866,7 @@
     var pay = H.payroll(code, i), status = CBA.status(pay, i);
     var w = Math.round(st.projW);
     var html = teamHead(code, i, "team") + teamPicker(code, i, "team");
+    if (i === 0) html += '<div class="tsched" data-team="' + esc(code) + '"><p class="note">Loading the schedule…</p></div>';
     var lu = H.lineup(code, i), roster = H.rosterAt(code, i);
     html += '<div class="legend">' + ["Fringe", "Weak", "Average", "Strong", "Elite"].map(function (k) { return '<span class="T-' + k + '">' + k + "</span>"; }).join("") + '<span class="note">impact per 100 possessions</span></div>';
     html += court(lu.starters, lu.slots);
@@ -882,6 +883,59 @@
     if (i === 0) html += teamLineups(code) + teamTracking(code);
     html += '<p class="note">Cap sheet, exceptions and draft picks are on the <a href="' + href("contracts/" + code, { y: yq(i) }) + '">Contracts tab</a>.</p>';
     view.innerHTML = html;
+    if (i === 0) fillSched(code);
+  }
+  /* ---------- a team's schedule: the next ten games with the hub's chance in each, and the last five ----------
+     The hub's own schedule (H.W.sched) is a stand-in laid out for the season sim, so the real dates and results come
+     from ESPN's team schedule, fetched in the browser once a visit. Chances use the same model as Tonight's cards
+     (Mo.winPct on the two net ratings, home court included). */
+  var SCHED = {};
+  function teamSched(code) {
+    if (SCHED[code]) return SCHED[code];
+    var mine = Object.keys(ESPN_LITE).filter(function (k) { return ESPN_LITE[k] === code; })[0] || code;
+    var hub = function (ab) { return ESPN_LITE[ab] || ab; };
+    var score = function (x) { var v = x.score; if (v && typeof v === "object") v = v.value != null ? v.value : v.displayValue; return v == null || v === "" ? null : +v; };
+    return (SCHED[code] = fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/" + mine.toLowerCase() + "/schedule", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.events) return null;
+        return j.events.map(function (e) {
+          var c = e.competitions && e.competitions[0], st = (c && c.status && c.status.type) || {}; if (!c) return null;
+          var me = null, op = null; (c.competitors || []).forEach(function (x) { if (hub(x.team.abbreviation) === code) me = x; else op = x; });
+          if (!me || !op) return null;
+          return { id: String(e.id), at: e.date, st: st.state, home: me.homeAway === "home", neutral: !!c.neutralSite, opp: hub(op.team.abbreviation), us: score(me), them: score(op), ot: ((st.shortDetail || "").match(/\d?OT/) || [""])[0] };
+        }).filter(Boolean).sort(function (a, b) { return a.at.localeCompare(b.at); });
+      }).catch(function () { return null; }));
+  }
+  function fillSched(code) {
+    teamSched(code).then(function (gs) {
+      var el = view.querySelector('.tsched[data-team="' + code + '"]'); if (!el) return;
+      if (!gs || !gs.length) { el.innerHTML = '<p class="note">The schedule isn\'t loading right now (it comes from ESPN).</p>'; return; }
+      var nets = {}; H.standings(0).forEach(function (r) { nets[r.code] = r.net; });
+      var chance = function (g) { var a = nets[code], b = nets[g.opp]; if (a == null || b == null || !Mo || !Mo.winPct) return null; return g.neutral ? (Mo.winPct(a, b, true) + Mo.winPct(a, b, false)) / 2 : Mo.winPct(a, b, g.home); };
+      var et = function (iso, o) { return new Date(iso).toLocaleDateString("en-US", Object.assign({ timeZone: "America/New_York" }, o)); };
+      var day = function (iso) { return et(iso, { year: "numeric", month: "2-digit", day: "2-digit" }); };
+      var prevDay = function (iso) { var t = new Date(iso); t.setUTCDate(t.getUTCDate() - 1); return day(t.toISOString()); };
+      var dayset = {}; gs.forEach(function (g) { dayset[day(g.at)] = 1; });
+      var oppCell = function (g) { var t = team(g.opp); return '<span class="ts-opp">' + logo(g.opp, 22) + '<span>' + (g.neutral ? "vs " : g.home ? "vs " : "at ") + '<a href="' + href("team/" + g.opp, {}) + '">' + esc(t ? t.short : g.opp) + "</a></span></span>"; };
+      var next = gs.filter(function (g) { return g.st !== "post"; }).slice(0, 10), last = gs.filter(function (g) { return g.st === "post" && g.us != null; }).slice(-5).reverse();
+      var exp = 0, n = 0;
+      var nx = next.map(function (g) {
+        var p = g.st === "pre" ? chance(g) : null, b2b = dayset[prevDay(g.at)];
+        if (p != null) { exp += p; n++; }
+        return '<li><span class="d">' + esc(et(g.at, { weekday: "short", month: "short", day: "numeric" })) + "</span>" + oppCell(g) +
+          (b2b ? '<span class="pill" title="The second night of a back-to-back">B2B</span>' : "<span></span>") +
+          (g.st === "in" ? '<b class="live">Live</b>' : p == null ? "<b>—</b>" : '<b class="' + (p >= 0.6 ? "pos" : p <= 0.4 ? "neg" : "") + '">' + Math.round(100 * p) + "%</b>") + "</li>";
+      }).join("");
+      var lw = 0;
+      var ls = last.map(function (g) {
+        var won = g.us > g.them; if (won) lw++;
+        return '<li><span class="d">' + esc(et(g.at, { month: "short", day: "numeric" })) + "</span>" + oppCell(g) + "<span></span>" +
+          '<b class="' + (won ? "pos" : "neg") + '">' + (won ? "W " : "L ") + g.us + "-" + g.them + (g.ot ? " " + g.ot : "") + "</b></li>";
+      }).join("");
+      el.innerHTML = '<div class="two">' +
+        '<div class="panel"><h3>Next ten games <small>' + (n ? "Chance to win · about " + exp.toFixed(1) + " wins expected" : "Chance to win") + '</small></h3><ul class="ts-games">' + (nx || '<li class="note">No games left on the schedule.</li>') + "</ul></div>" +
+        '<div class="panel"><h3>Last five <small>' + lw + "-" + (last.length - lw) + '</small></h3><ul class="ts-games">' + (ls || '<li class="note">No games yet.</li>') + "</ul></div></div>";
+    });
   }
   // the shared team header (assets/pcard.js): record and outlook up top, Rotation / Contracts / Style as tabs
   function teamHead(code, i, route) {
