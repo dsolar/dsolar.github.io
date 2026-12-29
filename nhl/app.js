@@ -363,6 +363,8 @@
   }
   function tonightView() {
     if (!window.Tonight || !Tonight.ready()) { if (window.Tonight) Tonight.load().then(function () { if (state.route === "tonight" || state.route === "game") render(); }); return '<p class="loading">Loading tonight\'s games…</p>'; }
+    // scores and clocks from ESPN while a game is on (assets/tonight.js); the slate or preview on screen redraws
+    Tonight.watch("hockey/nhl", function () { if (state.route === "tonight" || state.route === "game") render(); });
     return state.route === "game" ? Tonight.preview(tonightCfg(), state.arg) : Tonight.list(tonightCfg(), state.q || {});
   }
   // ---------- standings ----------

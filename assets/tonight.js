@@ -135,9 +135,11 @@
     var big = function (t) { return (t.logo || "").replace(/width="\d+"|height="\d+"|style="[^"]*"/g, ""); };
     var side = function (t, s, won) { return { logo: big(t), name: t.name, rec: s.rec || "", href: t.link, color: t.color, score: done || live ? s.s : null, won: won }; };
     var stats = T.data.teams[g.a.ab] && T.data.teams[g.h.ab];
+    // the hub's own chance leads, before the book and the market (cards show it too); only before the game starts
+    var pH = !done && !live && cfg.prob ? cfg.prob(g, H, A) : null, hubOk = pH != null && isFinite(pH) && pH >= 0 && pH <= 1;
     var head = [
-      g.line ? { v: g.line, l: "Line (DraftKings)" } : null,
-      g.ou ? { v: g.ou, l: "Total" } : null,
+      hubOk ? { v: (pH >= 0.5 ? H : A).code + " " + Math.round(100 * Math.max(pH, 1 - pH)) + "%", l: "Hub's chance" } : null,
+      g.line ? { v: g.line, l: "Line" + (g.ou ? ", O/U " + g.ou : "") } : g.ou ? { v: g.ou, l: "Total" } : null,
       kOk ? { v: (k.h >= k.a ? H : A).code + " " + Math.round(100 * Math.max(k.h, k.a)) + "¢", l: "Kalshi price" } : null,
       x && x.sp && x.sp[0] != null && betOk(x.sp[1]) ? { v: Math.round(Math.max(x.sp[1], 100 - x.sp[1])) + "%", l: "Bets on " + (x.sp[1] >= 50 ? H : A).code + " " + sgn(x.sp[1] >= 50 ? x.sp[0] : -x.sp[0]) } : null
     ];
@@ -167,5 +169,58 @@
       what: (home ? "vs " : "at ") + '<a href="' + cfg.href(cfg.preview + "/" + g.id, {}) + '">' + esc(ot.name || o.n) + "</a>",
       sub: [g.line ? g.line : "", g.ou ? "O/U " + g.ou : "", win != null ? "Kalshi odds" : ""].filter(Boolean).join(", "), right: win != null ? Math.round(win * 100) + "%" : "" };
   }
-  window.Tonight = { load: load, list: list, preview: preview, next: next, ready: function () { return !!T.data; }, raw: function () { return { data: T.data, bets: T.bets }; }, openTxt: openTxt, probRow: probRow };
+
+  /* ---------- live scores ----------
+     tonight.json is a snapshot from a few runs a day, so a game in progress (or one that ended overnight) would
+     sit at whatever the last run saw. While a game on the page should be on, poll ESPN's public scoreboard from the
+     browser (the same feed the college hubs and the site-wide Tonight page use) and fold scores and clocks in. */
+  var API = "https://site.api.espn.com/apis/site/v2/sports/";
+  // events on ESPN's scoreboard: [{id, st: pre|in|post, detail, a: {ab, s}, h: {ab, s}}], or null when it can't be reached
+  function espn(path, query) {
+    return fetch(API + path + "/scoreboard?" + query, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.events) return null;
+      return j.events.map(function (ev) {
+        var c = ev.competitions && ev.competitions[0], st = (ev.status && ev.status.type) || {}; if (!c) return null;
+        var side = function (w) { var t = (c.competitors || []).filter(function (x) { return x.homeAway === w; })[0]; return t ? { ab: t.team && t.team.abbreviation, s: t.score == null || t.score === "" ? null : +t.score } : null; };
+        return { id: String(ev.id), st: st.state || "", detail: st.shortDetail || st.detail || "", a: side("away"), h: side("home") };
+      }).filter(Boolean);
+    }).catch(function () { return null; });
+  }
+  // fold ESPN's events into tonight.json's games (same ESPN ids); true when anything on the page changed
+  function merge(evs) {
+    var by = {}, changed = false; (T.data.games || []).forEach(function (g) { by[g.id] = g; });
+    evs.forEach(function (e) {
+      var g = by[e.id]; if (!g || !/^(pre|in|post)$/.test(e.st) || !e.a || !e.h) return;
+      if (g.st === "post" || (e.st === "pre" && g.st !== "in")) return;   // a final stays final; nothing to add before tipoff
+      if (g.st !== e.st || g.detail !== e.detail || g.a.s !== e.a.s || g.h.s !== e.h.s) { g.st = e.st; g.detail = e.detail; g.a.s = e.a.s; g.h.s = e.h.s; changed = true; }
+    });
+    return changed;
+  }
+  var W = { path: null, cb: null, t: null };
+  // days with a game that should have started and isn't final yet (the last day and a half: a late game ends past midnight)
+  function dueDays() {
+    var now = Date.now(), days = {};
+    (T.data.games || []).forEach(function (g) { var t = Date.parse(g.at); if (g.st !== "post" && t <= now + 2 * 60e3 && t > now - 36 * 36e5) days[g.day] = 1; });
+    return Object.keys(days);
+  }
+  function poll() {
+    clearTimeout(W.t); W.t = null;
+    if (!T.data || !W.path) return;
+    var days = dueDays();
+    if (!days.length || (typeof document !== "undefined" && document.hidden)) { W.t = setTimeout(poll, 2 * 60e3); return; }
+    Promise.all(days.map(function (d) { return espn(W.path, "dates=" + d.replace(/-/g, "")); })).then(function (rs) {
+      var changed = false; rs.forEach(function (r) { if (r && merge(r)) changed = true; });
+      if (changed && W.cb) W.cb();
+      var going = (T.data.games || []).some(function (g) { return g.st === "in"; });
+      W.t = setTimeout(poll, going ? 30e3 : 2 * 60e3);
+    });
+  }
+  // a hub starts this once: path is ESPN's sport path (basketball/nba, hockey/nhl); onChange redraws what's on screen
+  function watch(path, onChange) {
+    if (W.path) { W.cb = onChange; return; }
+    W.path = path; W.cb = onChange;
+    load().then(poll);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", function () { if (!document.hidden && W.t) poll(); });   // back on the tab: check now (W.t is empty while a check is out)
+  }
+  window.Tonight = { load: load, list: list, preview: preview, next: next, ready: function () { return !!T.data; }, raw: function () { return { data: T.data, bets: T.bets }; }, openTxt: openTxt, probRow: probRow, espn: espn, watch: watch };
 })();

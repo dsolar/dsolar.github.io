@@ -144,6 +144,33 @@
     return wkWait;
   }
   function regGames() { return W.games.filter(function (g) { return g[0] === "REG"; }); }
+  /* ---------- live scores ----------
+     games.json comes from a run or two a day, so a game in progress, or one that ended last night, has no score yet.
+     While a game should be on, poll ESPN's public scoreboard (assets/tonight.js reads it) and lay scores and clocks
+     over the week's cards and the preview. Keyed "AWAY-HOME" in the hub's codes; a final the run has posted wins. */
+  var LIVE = {}, liveT = null;
+  var ESPN_AB = { WSH: "WAS", LA: "LAR" };   // ESPN abbreviations that differ from the hub's
+  function liveOf(g) { return g[5] == null ? LIVE[g[3] + "-" + g[4]] || null : null; }
+  function kickAt(g) { return Date.parse(g[2] + "T" + (g[10] || "13:00") + ":00-05:00"); }   // ET; an hour off in the fall is fine for this
+  function livePoll() {
+    clearTimeout(liveT); liveT = null;
+    if (!window.Tonight || !Tonight.espn || !W) return;
+    var now = Date.now(), due = regGames().filter(function (g) { var t = kickAt(g), L = liveOf(g); return g[5] == null && t - 36e5 <= now && t > now - 30 * 36e5 && !(L && L.st === "post"); });
+    if (!due.length || document.hidden) { liveT = setTimeout(livePoll, 2 * 60e3); return; }
+    var wks = {}; due.forEach(function (g) { wks[g[1]] = +g[2].slice(0, 4) - (+g[2].slice(5, 7) < 4 ? 1 : 0); });   // week -> season (January games belong to the fall's season)
+    Promise.all(Object.keys(wks).map(function (w) { return Tonight.espn("football/nfl", "seasontype=2&week=" + w + "&dates=" + wks[w]); })).then(function (rs) {
+      var changed = false;
+      rs.forEach(function (r) { (r || []).forEach(function (e) {
+        if (!e.a || !e.h || !/^(in|post)$/.test(e.st)) return;
+        var key = (ESPN_AB[e.a.ab] || e.a.ab) + "-" + (ESPN_AB[e.h.ab] || e.h.ab), o = LIVE[key];
+        if (!o || o.st !== e.st || o.detail !== e.detail || o.a !== e.a.s || o.h !== e.h.s) { LIVE[key] = { st: e.st, detail: e.detail, a: e.a.s, h: e.h.s }; changed = true; }
+      }); });
+      if (changed && (state.route === "week" || state.route === "game")) render();
+      var going = Object.keys(LIVE).some(function (k) { return LIVE[k].st === "in"; });
+      liveT = setTimeout(livePoll, going ? 30e3 : 2 * 60e3);
+    });
+  }
+  function liveStart() { if (liveT == null && !livePoll.on) { livePoll.on = true; livePoll(); document.addEventListener("visibilitychange", function () { if (!document.hidden && liveT) livePoll(); }); } }
   function upcomingWeek() { var open = regGames().filter(function (g) { return g[5] == null; }).map(function (g) { return g[1]; }); return open.length ? Math.min.apply(null, open) : Math.max.apply(null, regGames().map(function (g) { return g[1]; })); }
   function gkey(g) { return g[2] + "|" + g[3] + "|" + g[4]; }
   function recordOf(code) {
@@ -188,20 +215,23 @@
   }
   function weekPage() {
     if (!TS) { view.innerHTML = '<p class="loading">Loading this week…</p>'; loadWeek().then(function () { if (state.route === "week") render(); }); return; }
+    liveStart();
     var up = upcomingWeek(), wk = +state.q.w || up, maxW = Math.max.apply(null, regGames().map(function (g) { return g[1]; }));
     var gs = regGames().filter(function (g) { return g[1] === wk; }).sort(function (a, b) { return (a[2] + (a[10] || "")).localeCompare(b[2] + (b[10] || "")); });
     var nav = '<div class="wknav">' + (wk > 1 ? '<a href="' + href("week", { w: wk - 1 }) + '">← Week ' + (wk - 1) + "</a>" : "<span></span>") + "<b>Week " + wk + (wk === up ? " · this week" : "") + "</b>" + (wk < maxW ? '<a href="' + href("week", { w: wk + 1 }) + '">Week ' + (wk + 1) + " →</a>" : "<span></span>") + "</div>";
     var cards = gs.map(function (g) {
-      var done = g[5] != null, a = g[3], h = g[4];
-      var side = function (c, sc, won) { return window.PCard.slateSide({ won: won, logo: logo(c, 24), name: '<a class="nm" href="' + href("team/" + c, {}) + '">' + esc(team(c).short) + "</a>", sub: recordOf(c), subHtml: true, right: done ? '<b class="sc">' + sc + "</b>" : "" }); };
+      var L = liveOf(g), fin = g[5] != null || !!(L && L.st === "post"), lv = !!(L && L.st === "in"), done = fin, a = g[3], h = g[4];
+      var sa = g[5] != null ? g[5] : L ? L.a : null, sh = g[6] != null ? g[6] : L ? L.h : null;
+      var side = function (c, sc, won) { return window.PCard.slateSide({ won: won, logo: logo(c, 24), name: '<a class="nm" href="' + href("team/" + c, {}) + '">' + esc(team(c).short) + "</a>", sub: recordOf(c), subHtml: true, right: done || lv ? '<b class="sc">' + (sc == null ? "" : sc) + "</b>" : "" }); };
       var inj = done ? "" : [a, h].map(function (c) { var s = injSummary(c, wk); return s ? '<a href="' + href("game/" + a + "-" + h, { w: wk, tab: "injuries" }) + '" title="Who is on this week\'s injury report">' + esc(c) + ": " + s + "</a>" : ""; }).filter(Boolean).join("");
       // the shared slate card (assets/pcard.js)
       return window.PCard.slateCard({
-        status: (done ? "<b>Final</b>" : kickTxt(g)) + (g[8] ? " · Neutral" : "") + (g[9] ? ' · <span class="pill">Division</span>' : ""),
-        sides: [side(a, g[5], done && g[5] > g[6]), side(h, g[6], done && g[6] > g[5])],
+        live: lv,
+        status: (done ? "<b>Final</b>" : lv ? '<b class="live">' + esc(L.detail || "Live") + "</b>" : kickTxt(g)) + (g[8] ? " · Neutral" : "") + (g[9] ? ' · <span class="pill">Division</span>' : ""),
+        sides: [side(a, sa, done && sa > sh), side(h, sh, done && sh > sa)],
         foot: "<span>Line <b>" + lineOf(g) + '</b></span><a href="' + href("game/" + a + "-" + h, { w: wk }) + '">Preview →</a>',
         // the hub's chance for the game, from the season simulation's game odds (the row the other hubs' cards show)
-        after: (!done && window.Tonight && Tonight.probRow && SIM && SIM.winP ? Tonight.probRow(SIM.winP.get(g), h, a) : "") +
+        after: (!done && !lv && window.Tonight && Tonight.probRow && SIM && SIM.winP ? Tonight.probRow(SIM.winP.get(g), h, a) : "") +
           (inj ? '<div class="injline">' + inj + "</div>" : "") + betLine(g) });
     }).join("");
     view.innerHTML = '<h2 class="sec">This week</h2><p class="lede">Every game with the line, the public betting split, the injury report and a preview: each side\'s offense against the other\'s defense, ranked against all 32 teams.</p>' + nav +
@@ -307,19 +337,23 @@
     var g = regGames().filter(function (x) { return x[3] === a && x[4] === h && (!state.q.w || x[1] === wk); })[0];
     if (!g) { view.innerHTML = '<p class="note">That game isn\'t on the schedule. <a href="' + href("week", {}) + '">This week\'s games</a></p>'; return; }
     wk = g[1];
-    var done = g[5] != null;
+    var L = liveOf(g), done = g[5] != null || !!(L && L.st === "post"), lv = !!(L && L.st === "in");
+    var sa = g[5] != null ? g[5] : L ? L.a : null, sh = g[6] != null ? g[6] : L ? L.h : null;
+    liveStart();
     var ts = TS.teams[a] && TS.teams[h];
+    // the hub's own chance, from the season simulation (the card shows it too); only before kickoff
+    var pH = !done && !lv && SIM && SIM.winP ? SIM.winP.get(g) : null, hubOk = pH != null && isFinite(pH) && pH >= 0 && pH <= 1;
     var b = BETN && BETN.games && BETN.games[gkey(g)], k = b && b.k, x = b && b.an, kOk = k && k.h != null && k.a != null && (k.v || 0) >= 500;
-    var side = function (c, sc, won) { return { logo: logo(c, 44), name: team(c).name, rec: recordOf(c), href: href("team/" + c, {}), color: team(c).color, score: done ? sc : null, won: won }; };
+    var side = function (c, sc, won) { return { logo: logo(c, 44), name: team(c).name, rec: recordOf(c), href: href("team/" + c, {}), color: team(c).color, score: done || lv ? sc : null, won: won }; };
     var injN = function (c) { try { return injuredOf(c, wk).length; } catch (e) { return 0; } }, nInj = injN(a) + injN(h);
     // the shared game page (assets/pcard.js)
     view.innerHTML = window.PCard.game({
       before: '<p class="back"><a href="' + href("week", { w: wk }) + '">← Week ' + wk + "</a></p>",
-      away: side(a, g[5], done && g[5] > g[6]), home: side(h, g[6], done && g[6] > g[5]), at: g[8] ? "vs" : "at",
-      status: done ? "<b>Final</b>" : kickTxt(g), meta: ["Week " + wk, g[9] ? "Division game" : "", g[8] ? "Neutral site" : ""],
+      away: side(a, sa, done && sa > sh), home: side(h, sh, done && sh > sa), at: g[8] ? "vs" : "at",
+      status: done ? "<b>Final</b>" : lv ? '<b class="live">● ' + esc(L.detail || "Live") + "</b>" : kickTxt(g), meta: ["Week " + wk, g[9] ? "Division game" : "", g[8] ? "Neutral site" : ""],
       head: [
-        lineOf(g) !== "—" ? { v: lineOf(g), l: "Line", html: true } : null,
-        x && x.tot && x.tot[0] != null ? { v: x.tot[0], l: "Total" } : null,
+        hubOk ? { v: (pH >= 0.5 ? h : a) + " " + Math.round(100 * Math.max(pH, 1 - pH)) + "%", l: "Hub's chance" } : null,
+        lineOf(g) !== "—" ? { v: lineOf(g), l: "Line" + (x && x.tot && x.tot[0] != null ? ", O/U " + x.tot[0] : ""), html: true } : x && x.tot && x.tot[0] != null ? { v: x.tot[0], l: "Total" } : null,
         kOk ? { v: (k.h >= k.a ? h : a) + " " + Math.round(100 * Math.max(k.h, k.a)) + "¢", l: "Kalshi price" } : null,
         x && x.sp && x.sp[0] != null && betOk(x.sp[1]) ? { v: Math.round(Math.max(x.sp[1], 100 - x.sp[1])) + "%", l: "Bets on " + (x.sp[1] >= 50 ? h : a) + " " + sgn(x.sp[1] >= 50 ? x.sp[0] : -x.sp[0]) } : null
       ],

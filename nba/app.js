@@ -688,10 +688,14 @@
   function tonightPage() {
     if (!window.Tonight || !Tonight.ready()) { view.innerHTML = '<p class="loading">Loading tonight\'s games…</p>'; if (window.Tonight) Tonight.load().then(function () { if (state.route === "tonight") render(); }); return; }
     view.innerHTML = Tonight.list(tonightCfg(), state.q || {});
+    liveScores();
   }
+  // scores and clocks from ESPN while a game is on (assets/tonight.js); only the slate or the preview on screen redraws
+  function liveScores() { Tonight.watch("basketball/nba", function () { if (state.route === "tonight") tonightPage(); else if (state.route === "game") gamePage(); }); }
   function gamePage() {
     if (!window.Tonight || !Tonight.ready()) { view.innerHTML = '<p class="loading">Loading the preview…</p>'; if (window.Tonight) Tonight.load().then(function () { if (state.route === "game") render(); }); return; }
     view.innerHTML = Tonight.preview(tonightCfg(), state.arg);
+    liveScores();
   }
   function drawYears() {
     var b = "";
