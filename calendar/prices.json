@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T07:23:47Z",
+ "updated": "2026-12-29T23:46:43Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -992,7 +992,7 @@
    "venue": "Cutting Room",
    "url": "https://www.ticketweb.com/event/night-zero-dobbs-dead-phish-cutting-room-tickets/15057223",
    "src": "Ticketmaster",
-   "low": 34,
+   "low": 39,
    "first": 34
   },
   "tm-vv1AvZkfyGkdOmyJZ": {
@@ -1808,6 +1808,22 @@
    "url": "https://www.espn.com/nhl/game/_/gameId/401893120/hurricanes-bruins",
    "src": null,
    "low": null
+  },
+  "tm-rZ7HnEZ1A4AAPN": {
+   "history": [
+    [
+     "2026-12-29",
+     12
+    ]
+   ],
+   "sg": null,
+   "title": "The Reality Check Experiment: Phish Pre Party",
+   "date": "2027-01-02",
+   "venue": "Bowery Palace",
+   "url": "https://www.ticketweb.com/event/the-reality-check-experiment-phish-bowery-palace-tickets/15145963",
+   "src": "Ticketmaster",
+   "low": 12,
+   "first": 12
   }
  },
  "misses": {
@@ -1824,7 +1840,8 @@
   "tm-rZ7HnEZ1A4vg-d": "2026-12-27",
   "tm-rZ7HnEZ1A4eZvd": "2026-12-27",
   "tm-rZ7HnEZ1Af89G0": "2026-12-27",
-  "tm-rZ7HnEZ1A4e3AK": "2026-12-27"
+  "tm-rZ7HnEZ1A4e3AK": "2026-12-27",
+  "tm-rZ7HnEZ1A4AAPN": "2026-12-29"
  },
  "drops": []
 }
