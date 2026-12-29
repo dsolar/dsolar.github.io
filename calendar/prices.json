@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T22:42:26Z",
+ "updated": "2026-12-29T07:23:47Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -378,6 +378,10 @@
     [
      "2026-12-28",
      56
+    ],
+    [
+     "2026-12-29",
+     61
     ]
    ],
    "sg": null,
@@ -694,6 +698,10 @@
     [
      "2026-12-28",
      22
+    ],
+    [
+     "2026-12-29",
+     22
     ]
    ],
    "sg": null,
@@ -972,6 +980,10 @@
     [
      "2026-12-28",
      34
+    ],
+    [
+     "2026-12-29",
+     34
     ]
    ],
    "sg": null,
@@ -1156,6 +1168,10 @@
     [
      "2026-12-28",
      28
+    ],
+    [
+     "2026-12-29",
+     28
     ]
    ],
    "sg": null,
@@ -1279,6 +1295,10 @@
     ],
     [
      "2026-12-28",
+     43
+    ],
+    [
+     "2026-12-29",
      43
     ]
    ],
@@ -1418,6 +1438,10 @@
     [
      "2026-12-28",
      44
+    ],
+    [
+     "2026-12-29",
+     44
     ]
    ],
    "sg": null,
@@ -1526,6 +1550,10 @@
     [
      "2026-12-28",
      44
+    ],
+    [
+     "2026-12-29",
+     44
     ]
    ],
    "sg": null,
@@ -1594,16 +1622,6 @@
    "date": "2027-04-16",
    "venue": "Kings Theatre",
    "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAAgfI",
-   "src": null,
-   "low": null
-  },
-  "espn-401910208": {
-   "history": [],
-   "sg": 18495305,
-   "title": "Celtics vs Cavaliers",
-   "date": "2026-12-28",
-   "venue": "TD Garden",
-   "url": "https://www.espn.com/nba/game/_/gameId/401910208/cavaliers-celtics",
    "src": null,
    "low": null
   },
@@ -1736,6 +1754,10 @@
     [
      "2026-12-28",
      22
+    ],
+    [
+     "2026-12-29",
+     22
     ]
    ],
    "sg": 19017443,
@@ -1774,6 +1796,16 @@
    "date": "2027-01-02",
    "venue": "Brooklyn Bowl",
    "url": "https://www.ticketmaster.com/phish-livestream-party-100th-show-at-brooklyn-new-york-01-02-2027/event/0000659CD09C8040",
+   "src": null,
+   "low": null
+  },
+  "espn-401893120": {
+   "history": [],
+   "sg": 18378540,
+   "title": "Bruins vs Hurricanes",
+   "date": "2027-01-12",
+   "venue": "TD Garden",
+   "url": "https://www.espn.com/nhl/game/_/gameId/401893120/hurricanes-bruins",
    "src": null,
    "low": null
   }
