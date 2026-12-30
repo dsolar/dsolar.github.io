@@ -328,7 +328,7 @@
     // the ones that keep a player off the field read as words; probable and questionable stay a letter
     const label = { O: "Out", D: "Doubtful" }[code] || code;
     // how long: ESPN's return date, or the timeline in the injury note ("re-evaluated in two weeks"), as p.back
-    const bk = injBack(p), when = bk === "season" ? "for the season" : bk ? "to " + bk.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+    const bk = /^(O|D|IR|IL|SUS|PUP|NFI)/.test(code) ? injBack(p) : null, when = bk === "season" ? "for the season" : bk ? "to " + bk.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
     const tip = word + (when ? (bk === "season" ? " for the season" : ", back about " + bk.toLocaleDateString("en-US", { month: "short", day: "numeric" })) : "") + (p.injNote ? ". " + p.injNote : "") + (hit && word.toLowerCase() !== raw.toLowerCase() && !/^(p|q|d|o)$/i.test(raw) ? " (" + raw + ")" : "");
     const body = code === "D" ? `<span class="inj-w">Doubtful</span><span class="inj-a">D</span>` : when && (code === "O" || /^(IR|IL)/.test(code)) ? `<span class="inj-w">${esc(label)} ${esc(when)}</span><span class="inj-a">${esc(label)}</span>` : esc(label);
     return ` <span class="tag inj inj-${code.toLowerCase()}" data-tip="${esc(tip)}" tabindex="0" role="img" aria-label="${esc(word + (when ? " " + when : ""))}">${body}</span>`;
