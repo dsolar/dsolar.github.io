@@ -22,7 +22,9 @@ window.__torvikDone = null;
   for (let i = 0; i < days; i++) {
     const d = new Date(now.getTime() - i * 86400000), key = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
     try { hist[key] = (await get("/timemachine/team_results/" + key + "_team_results.json.gz")).map((t) => [t[1], r3(t[4]), r3(t[6]), r3(t[44])]); }
-    catch (e) { missing.push(key); }
+    // since late Dec 2026 the archive answers 410 Gone for every day: stop asking (the Torvik job keeps its own day-by-day
+    // history from each pull's current ratings instead)
+    catch (e) { missing.push(key); if (/ 410$/.test(String(e && e.message))) break; }
     await new Promise((ok) => setTimeout(ok, 300));
   }
   const body = { season, pulled: now.toISOString().slice(0, 16) + "Z", cur, hist };

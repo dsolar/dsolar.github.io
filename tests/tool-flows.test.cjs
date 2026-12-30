@@ -53,6 +53,9 @@ test("NFL trade tool: a star no five picks can buy still gets an offer (the buye
   const h = await boot("nfl", "#/trade"), { view } = h;
   try {
     const top = view.querySelector("a.plink").getAttribute("href");                   // the most valuable trade asset
+    // the buyers as the page lists them once he's picked: every team but his own (when the top asset was Josh Allen,
+    // reading the list first offered Buffalo a trade for its own quarterback)
+    await h.go(top);
     const buyers = [...view.querySelector('select[data-q="t"]').options].map((o) => o.value).filter(Boolean);
     let short = 0;
     for (const t of buyers.slice(0, 12)) {

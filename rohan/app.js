@@ -80,21 +80,38 @@
     var second = racers[1] ? racers[1].pts : 0;
     $("chase-title").textContent = round === 1 ? "Round 1: four teams, two spots" : "The championship";
     var byProj = racers.filter(function (r) { return r.proj != null; }).slice().sort(function (a, b) { return b.proj - a.proj; });
-    $("chase-note").textContent = (d.chase.projNote ? d.chase.projNote + " " : (played.length ? "Week " + played.join(" and ") + " of the two-week round is in progress. " : "")) + (byProj.length >= 2 ? "On those projections, " + byProj[0].t.name + " and " + byProj[1].t.name + " advance." : "");
+    // the championship: the two byes and round 1's top two, over weeks 16 and 17 (ESPN's projection for the two weeks rides on week 17)
+    var fw = (d.chase.final && d.chase.final.weeks) || [16, 17], sumW = function (id, ws, key) { var s = 0, any = false; ws.forEach(function (w) { (live[w] || []).forEach(function (e) { if (e.team === id && e[key] != null) { s += e[key]; any = true; } }); }); return any ? s : null; };
+    var finalists = round === 2 ? teams.filter(function (t) { return t.seed <= 2; }).concat(racers.slice(0, 2).map(function (r) { return r.t; }))
+      .map(function (t) { return { t: t, pts: sumW(t.id, fw, "pts") || 0, proj: sumW(t.id, fw, "proj") }; }).sort(function (a, b) { return b.pts - a.pts || a.t.seed - b.t.seed; }) : [];
+    var finalProj = finalists.filter(function (r) { return r.proj != null; }).slice().sort(function (a, b) { return b.proj - a.proj; });
+    $("chase-note").textContent = (d.chase.projNote ? d.chase.projNote + " " : (played.length ? "Week " + played.join(" and ") + " of the two-week round is in progress. " : "")) +
+      (round === 2 ? (finalProj.length ? "On those projections, " + finalProj[0].t.name + " takes the CHASE." : "") : byProj.length >= 2 ? "On those projections, " + byProj[0].t.name + " and " + byProj[1].t.name + " advance." : "");
     $("race").innerHTML = racers.map(function (r, i) {
-      var behind = i >= 2 ? "<small>" + fmt(second - r.pts, 1) + " behind 2nd</small>" : "<small>" + (i === 0 ? "Leads the round" : "Holding the last spot") + "</small>";
+      var done = round === 2;   // round 1 is over: who went through and who didn't
+      var behind = i >= 2 ? "<small>" + fmt(second - r.pts, 1) + " behind 2nd" + (done ? ", out" : "") + "</small>" : "<small>" + (done ? (i === 0 ? "Won the round" : "Took the last spot") : i === 0 ? "Leads the round" : "Holding the last spot") + "</small>";
       return "<li class=\"" + (i === 2 ? "cut " : "") + (r.t.id === mine ? "mine" : "") + "\"><span class=\"seed\">" + r.t.seed + "</span>" +
-        "<span class=\"nm\">" + esc(r.t.name) + "<span class=\"tag " + (i < 2 ? "in" : "out") + "\">" + (i < 2 ? "TOP 2" : "CHASING") + "</span>" + behind + "</span>" +
+        "<span class=\"nm\">" + esc(r.t.name) + "<span class=\"tag " + (i < 2 ? "in" : "out") + "\">" + (i < 2 ? (done ? "ADVANCED" : "TOP 2") : done ? "OUT" : "CHASING") + "</span>" + behind + "</span>" +
         "<span class=\"num\">" + fmt(r.pts) + (r.proj != null ? "<small>proj " + fmt(r.proj, 1) + "</small>" : "") + "</span>" +
         "<span class=\"bar\"><u style=\"width:" + ((r.proj || 0) / max * 100).toFixed(1) + "%\"></u><i style=\"width:" + (r.pts / max * 100).toFixed(1) + "%\"></i></span></li>";
     }).join("");
     var byes = teams.filter(function (t) { return t.seed <= 2; });
+    if (round === 2) {
+      var fmax = Math.max.apply(null, finalists.map(function (r) { return Math.max(r.pts, r.proj || 0); })) || 1, PRIZE = ["$700", "$225", "$100", ""];
+      $("final-list").innerHTML = finalists.map(function (r, i) {
+        return "<li class=\"" + (r.t.id === mine ? "mine" : "") + "\"><span class=\"seed\">" + r.t.seed + "</span><span class=\"nm\">" + esc(r.t.name) + "<small>" + esc(r.t.owner) + (PRIZE[i] ? " · " + PRIZE[i] + " if it ends this way" : "") + "</small></span>" +
+          "<span class=\"num\">" + fmt(r.pts) + (r.proj != null ? "<small>proj " + fmt(r.proj, 1) + "</small>" : "") + "</span>" +
+          "<span class=\"bar\"><u style=\"width:" + ((r.proj || 0) / fmax * 100).toFixed(1) + "%\"></u><i style=\"width:" + (r.pts / fmax * 100).toFixed(1) + "%\"></i></span></li>";
+      }).join("");
+      $("final-list").className = "race";   // the same leaderboard as round 1's
+    } else
     $("final-list").innerHTML = byes.map(function (t) { return "<li><span class=\"seed\">" + t.seed + "</span><span>" + esc(t.name) + "<small>" + esc(t.owner) + " · " + t.w + "–" + t.l + " · bye</small></span></li>"; }).join("") +
       "<li class=\"tbd\"><span class=\"seed\">?</span><span>Round 1 leader<small>Currently " + esc(racers[0] ? racers[0].t.name : "TBD") + "</small></span></li>" +
       "<li class=\"tbd\"><span class=\"seed\">?</span><span>Round 1 runner-up<small>Currently " + esc(racers[1] ? racers[1].t.name : "TBD") + "</small></span></li>";
     $("final").insertAdjacentHTML("beforeend", "<p class=\"trophy-line\">Highest combined score over weeks 16 and 17 takes the CHASE and $700. Second gets $225, third $100.</p>");
     var consTeams = teams.filter(function (t) { return t.seed >= 7; });
-    var lw = live[d.week] || [];
+    // the consolation teams' points this round (both weeks of the championship once it's on)
+    var lw = round === 2 ? consTeams.map(function (t) { return { team: t.id, pts: sumW(t.id, fw, "pts") || 0 }; }) : live[d.week] || [];
     $("consolation").innerHTML = "<b>Consolation:</b> " + consTeams.map(function (t) {
       var e = lw.filter(function (x) { return x.team === t.id; })[0];
       return esc(t.name) + (e ? " " + fmt(e.pts, 1) : "");

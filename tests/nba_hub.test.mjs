@@ -33,11 +33,12 @@ test('shared library: the lottery draw keeps the worst three in the top 12 and d
   }
 });
 
-test('league: 30 teams, real records, standard rosters of 12 to 16', () => {
+// up to 17: a pending trade can leave a team a man over for a day or two (Washington, late Dec 2026)
+test('league: 30 teams, real records, standard rosters of 12 to 17', () => {
   assert.equal(H.codes.length, 30);
   for (const c of H.codes) {
     const n = H.roster0(c).length;
-    assert.ok(n >= 12 && n <= 16, c + ' has ' + n);
+    assert.ok(n >= 12 && n <= 17, c + ' has ' + n);
   }
 });
 
