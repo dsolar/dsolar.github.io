@@ -390,8 +390,9 @@
     if (resetTo) return band("Check your email", `<p>If <b style="color:#fff;overflow-wrap:anywhere">${esc(resetTo)}</b> has an account, we sent it a link to reset the password.</p>
         <div class="si-card"><ol class="si-steps"><li>Open the email and tap the reset link.</li><li>You land back here and pick a new password.</li></ol>
           <div class="si-row"><button class="btn" data-a="si-mode" data-m="password">Back to sign in</button></div></div>`);
-    const lead = !inv && waiting ? `<h1 class="disp">Sign in to make ${esc(form.name || "your league")}</h1>
-        <p>Your settings are saved. Sign in or make an account and the league is made right away. <button type="button" class="si-link" data-a="new" style="color:#fff">Back to the settings</button></p>`
+    const guestOk = oneWeek() && provs && provs.anonymous;
+    const lead = !inv && waiting ? `<h1 class="disp">${guestOk ? "Start" : "Sign in to make"} ${esc(form.name || (guestOk ? "your game" : "your league"))}</h1>
+        <p>Your settings are saved. ${guestOk ? "Start as a guest, or sign in, and the game is made right away." : "Sign in or make an account and the league is made right away."} <button type="button" class="si-link" data-a="new" style="color:#fff">Back to the settings</button></p>`
       : inv ? `<p class="jn-kick">${icon(k0, "sp-ic")}You're invited</p><h1 class="disp">${esc(inv.name)}</h1>
         <p>${inv.coTeam != null ? `Co-manage ${esc(inv.coTeam)}${inv.manager ? ` with ${esc(inv.manager)}` : ""}. Sign in or make an account to join.` : inv.club ? `An all-sport league: ${esc(inv.club)}. Sign in or make an account and you have a team in each.` : `A ${esc(S[k0].name.toLowerCase())} league with ${inv.draft.teams.length} teams. Sign in or make an account, then pick your team.`}</p>` : `<h1 class="disp">Draft with your friends.</h1>
         <p>Start a league, send the invite link and draft live. Every move saves for the whole league, and you can get an email when a trade offer or a waiver result needs you.</p>
@@ -404,6 +405,8 @@
     if (!provs) C.providers().then((p) => { provs = p; if (p.google || p.apple || p.anonymous) render(); });
     // an invite, with guest accounts on: join with just a name, no email or password (an email comes later, to keep the team)
     const guestJoin = inv && provs && provs.anonymous && !sent && !confirmTo && !resetTo ? `<div class="si-card si-guest"><button type="button" class="btn go si-go" data-a="guest"${busy ? " disabled" : ""}>${busy ? "One moment…" : "Join with just your name"}</button><p class="ps">No account needed: pick your team on the next screen. Add your email any time to keep it on another phone or computer.</p><p class="ps si-or">or sign in</p></div>` : "";
+    // a quick game (one week, one night) waiting on sign-in: make it as a guest, same as joining one
+    const guestMake = !inv && waiting && oneWeek() && provs && provs.anonymous && !sent && !confirmTo && !resetTo ? `<div class="si-card si-guest"><button type="button" class="btn go si-go" data-a="guest"${busy ? " disabled" : ""}>${busy ? "One moment…" : "Start it as a guest"}</button><p class="ps">No account needed: the game is made right away and you send your friends the link. Add your email any time to keep it on another phone or computer.</p><p class="ps si-or">or sign in</p></div>` : "";
     const outside = provs && (provs.google || provs.apple) ? `<div class="si-oauth">${provs.google ? `<button type="button" class="btn si-oa" data-a="oauth" data-p="google">Continue with Google</button>` : ""}${provs.apple ? `<button type="button" class="btn si-oa" data-a="oauth" data-p="apple">Continue with Apple</button>` : ""}<p class="ps si-or">or</p></div>` : "";
     const forms = {
       password: `<form class="si-card" id="pw-in">${tabs}${outside}
@@ -425,7 +428,7 @@
           <p class="ps">No password needed: the link signs you in.</p>${alt([["password", "Use a password instead"]])}</form>`,
     };
     return inv ? `<div class="su sp-${k0}"><div class="nl-band si-band">${FIELD[k0]}<div class="nl-bi">${lead}${guestJoin}${forms[siMode] || forms.password}</div></div>`
-      : `<div class="su"><div class="nl-band si-band dl-band"><div class="nl-bi"><span class="dl-eyebrow">Draft Lab</span>${lead}${forms[siMode] || forms.password}</div></div>
+      : `<div class="su"><div class="nl-band si-band dl-band"><div class="nl-bi"><span class="dl-eyebrow">Draft Lab</span>${lead}${guestMake ? `<div class="si-stack">${guestMake}${forms[siMode] || forms.password}</div>` : forms[siMode] || forms.password}</div></div>
       <div class="mk-how" style="margin-top:14px">
         <div class="mk-tip"><b>Draft live or slow</b><p>Snake, auction, mystery packages or white elephant, with a pick clock from 30 seconds to 8 hours.</p></div>
         <div class="mk-tip"><b>A whole season</b><p>Lineups, waivers, trades and playoffs, scored from real games. Redraft, keeper or dynasty.</p></div>

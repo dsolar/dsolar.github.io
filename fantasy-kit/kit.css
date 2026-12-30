@@ -1231,6 +1231,7 @@ ol.ord{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap
 @media (max-width:760px){.mk-how{grid-template-columns:1fr}}
 /* sign-in and your leagues: the setup header */
 .si-band .nl-bi{max-width:640px;padding-bottom:28px}
+.si-stack{display:grid;gap:12px}.si-stack>.si-card{margin:0}
 .si-band h1{font-size:clamp(36px,6vw,64px)}
 .si-card{display:grid;gap:6px;margin-top:20px;padding:16px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 12px 30px -16px rgba(0,0,0,.5)}
 .si-card label{font-size:13px;font-weight:700;color:var(--muted)}
@@ -3204,6 +3205,7 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
   .si-band.dl-band .nl-bi{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);column-gap:44px;align-items:start;justify-items:stretch;max-width:none;width:100%;box-sizing:border-box}
   .si-band.dl-band .nl-bi>*{grid-column:1;justify-self:start}
   .si-band.dl-band .nl-bi>.si-card{grid-column:2;grid-row:1 / span 8;align-self:center;justify-self:stretch;margin:0}
+  .si-band.dl-band .nl-bi>.si-stack{grid-column:2;grid-row:1 / span 8;align-self:center;justify-self:stretch}
 }
 
 
