@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T06:49:20Z",
+ "updated": "2026-12-30T23:46:04Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
@@ -718,7 +718,7 @@
    "venue": "Hill Country Live",
    "url": "https://www.ticketweb.com/event/a-phish-after-party-tad-hill-country-live-tickets/14370224",
    "src": "Ticketmaster",
-   "low": 22,
+   "low": 33,
    "first": 22
   },
   "tm-G5vVZ_4hZldpy": {
@@ -1020,7 +1020,7 @@
    "venue": "Cutting Room",
    "url": "https://www.ticketweb.com/event/a-phish-after-party-bushwicks-cutting-room-tickets/15075843",
    "src": "Ticketmaster",
-   "low": 28,
+   "low": 34,
    "first": 28
   },
   "tm-rZ7HnEZ1A4eZvd": {
@@ -1692,6 +1692,26 @@
    "date": "2027-01-13",
    "venue": "TD Garden",
    "url": "https://www.espn.com/nba/game/_/gameId/401910328/knicks-celtics",
+   "src": null,
+   "low": null
+  },
+  "sg-19120218": {
+   "history": [],
+   "sg": 19120218,
+   "title": "Spafford",
+   "date": "2027-03-10",
+   "venue": "Sanctuary",
+   "url": "https://seatgeek.com/spafford-tickets/maynard-massachusetts-sanctuary-7-2027-03-10-8-pm/concert/19120218",
+   "src": null,
+   "low": null
+  },
+  "sg-19120219": {
+   "history": [],
+   "sg": 19120219,
+   "title": "Spafford",
+   "date": "2027-03-11",
+   "venue": "Sanctuary",
+   "url": "https://seatgeek.com/spafford-tickets/maynard-massachusetts-sanctuary-7-2027-03-11-8-pm/concert/19120219",
    "src": null,
    "low": null
   }
