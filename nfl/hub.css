@@ -340,3 +340,17 @@ tr.hunt td{color:var(--muted,inherit)}
 @media (pointer:coarse){
   .wgt a.nm,.gt a.nm,.wg footer a,.gm footer a,.wg .injline a,.wknav a,li>a.tl,small>a{padding-block:4px;margin-block:-4px}
 }
+
+/* the playoff bracket (standings): the first round if the season ended today, then the real rounds */
+.bracket{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
+@media (max-width:900px){.bracket{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.bracket{grid-template-columns:1fr}}
+.br-col h4{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.br-g{display:grid;gap:4px;padding:8px 10px;margin:0 0 8px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:inherit;text-decoration:none}
+.br-g:hover{border-color:var(--ink)}
+.br-t{display:flex;align-items:center;gap:7px;font-size:14px}.br-t b{font-weight:600}.br-t.won b{font-weight:800}
+.br-s{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700}
+.br-g small{font-size:12px;color:var(--muted)}.br-g small.live{color:var(--accent,#b42318);font-weight:700}
+.br-wc .br-g{margin:0 12px 8px}.br-wc .br-bye{display:flex;align-items:center;gap:7px;margin:8px 12px;font-size:13.5px;color:var(--muted)}.br-wc .br-bye b{color:var(--ink)}
+/* the playoff race tables carry a column per round, so each conference gets the full width */
+.races .panel{margin-bottom:14px}

@@ -95,7 +95,13 @@
     const sims = opts.sims || 10000, r = rng(opts.seed || 2026), rat = S.ratings(games, teams, S.RATE_OPTS), base = S.records(games, teams);
     teams.forEach(t => { rat[t] *= S.RATE_STRETCH; });
     const left = games.filter(g => g[0] === "REG" && g[5] == null);
-    const out = {}; teams.forEach(t => { out[t] = { wins: 0, losses: 0, div: 0, playoffs: 0, bye: 0, conf: 0, sb: 0, seeds: new Array(8).fill(0), winDist: new Array(18).fill(0), pick: 0, pickDist: new Array(33).fill(0) }; });
+    // the playoffs as played: once nflverse lists a round (game types WC, DIV, CON, SB), its matchups are real, and a
+    // finished game's winner is the winner in every simulated season
+    const post = games.filter(g => g[0] !== "REG"), done = {};
+    for (const g of post) if (g[5] != null && g[6] != null && g[5] !== g[6]) done[[g[3], g[4]].sort().join("-")] = g[6] > g[5] ? g[4] : g[3];
+    const wc = { AFC: [], NFC: [] };
+    for (const g of post) if (g[0] === "WC" && S.confOf[g[4]]) wc[S.confOf[g[4]]].push([g[4], g[3]]);      // [home, away]
+    const out = {}; teams.forEach(t => { out[t] = { wins: 0, losses: 0, div: 0, playoffs: 0, bye: 0, rd: 0, cg: 0, conf: 0, sb: 0, seeds: new Array(8).fill(0), winDist: new Array(18).fill(0), pick: 0, pickDist: new Array(33).fill(0) }; });
     const winP = new Map();                                               // each remaining game's average home win chance
     const pct = rec => (rec.w + 0.5 * rec.t) / Math.max(1, rec.w + rec.l + rec.t);
     for (let s = 0; s < sims; s++) {
@@ -120,13 +126,20 @@
         }
         const ord = (x, y) => (pct(R[y]) - pct(R[x])) || ((R[y].cw - R[y].cl) - (R[x].cw - R[x].cl)) || (r() - 0.5);
         winners.sort(ord); rest.sort(ord);
-        const seeds = winners.concat(rest.slice(0, 3));
+        let seeds = winners.concat(rest.slice(0, 3));
+        // the field is set: seed 1 sits out the Wild Card round, its hosts are seeds 2-4 (by record), each guest the
+        // seed its host faces (7, 6, 5), so the simulated bracket is the real one
+        if (wc[conf].length === 3) {
+          const inWc = new Set(wc[conf].flat()), hosts = wc[conf].map(x => x[0]).sort(ord);
+          const bye = teams.filter(t => S.confOf[t] === conf && !inWc.has(t)).sort(ord)[0];
+          seeds = [bye].concat(hosts).concat(hosts.slice().reverse().map(h => wc[conf].find(x => x[0] === h)[1]));
+        }
         seeds.forEach((t, i) => { out[t].playoffs++; out[t].seeds[i]++; });
         out[seeds[0]].bye++;
         seedsBy[conf] = seeds;
       }
       // playoffs
-      const game = (hi, lo, neutral) => S.winProb(rat[hi] - rat[lo] + noise[hi] - noise[lo] + (neutral ? 0 : HFA)) > r() ? hi : lo;
+      const game = (hi, lo, neutral) => done[[hi, lo].sort().join("-")] || (S.winProb(rat[hi] - rat[lo] + noise[hi] - noise[lo] + (neutral ? 0 : HFA)) > r() ? hi : lo);
       const champ = {}, exit = {};                                        // round each playoff team went out in
       for (const conf of ["AFC", "NFC"]) {
         const sd = seedsBy[conf];
@@ -146,15 +159,17 @@
       // draft order: non-playoff teams worst record first, then playoff teams by the round they went out in
       const ord = teams.slice().sort((x, y) => ((exit[x] || 0) - (exit[y] || 0)) || (pct(R[x]) - pct(R[y])) || (r() - 0.5));
       ord.forEach((t, i) => { out[t].pick += i + 1; out[t].pickDist[i + 1]++; });
+      for (const t of teams) { if ((exit[t] || 0) >= 2) out[t].rd++; if ((exit[t] || 0) >= 3) out[t].cg++; }
       for (const t of teams) { out[t].wins += R[t].w + 0.5 * R[t].t; out[t].losses += R[t].l + 0.5 * R[t].t; out[t].winDist[Math.min(17, Math.round(R[t].w + 0.5 * R[t].t))]++; }
     }
     for (const t of teams) {
       const o = out[t];
-      ["wins", "losses", "div", "playoffs", "bye", "conf", "sb"].forEach(k => { o[k] /= sims; });
+      ["wins", "losses", "div", "playoffs", "bye", "rd", "cg", "conf", "sb"].forEach(k => { o[k] /= sims; });
       o.seeds = o.seeds.map(v => v / sims); o.winDist = o.winDist.map(v => v / sims);
       o.pick /= sims; o.pickDist = o.pickDist.map(v => v / sims);
       o.rating = rat[t]; o.rec = base[t];
     }
+    for (const g of post) if (g[5] == null && rat[g[3]] != null && rat[g[4]] != null) winP.set(g, S.winProb(g[7] != null ? g[7] : rat[g[4]] - rat[g[3]] + (g[8] ? 0 : HFA)));
     return { teams: out, ratings: rat, records: base, winP, left, sims };
   };
 
@@ -213,6 +228,7 @@
     const sim = saved.sim, rat = sim.ratings, winP = new Map();
     const left = games.filter(g => g[0] === "REG" && g[5] == null);
     for (const g of left) { const a = g[3], h = g[4]; winP.set(g, S.winProb(g[7] != null ? g[7] : rat[h] - rat[a] + (g[8] ? 0 : HFA))); }
+    for (const g of games) if (g[0] !== "REG" && g[5] == null && rat[g[3]] != null && rat[g[4]] != null) winP.set(g, S.winProb(g[7] != null ? g[7] : rat[g[4]] - rat[g[3]] + (g[8] ? 0 : HFA)));
     return Object.assign({}, sim, { winP, left });
   };
 

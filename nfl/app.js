@@ -144,6 +144,20 @@
     return wkWait;
   }
   function regGames() { return W.games.filter(function (g) { return g[0] === "REG"; }); }
+  // every game, playoffs included (nflverse lists them as weeks 19-22 once each round is set: WC, DIV, CON, SB)
+  function allGames() { return W.games.slice(); }
+  var ROUND = { 19: "Wild Card round", 20: "Divisional round", 21: "Conference championships", 22: "Super Bowl" };
+  function wkName(w) { return ROUND[w] || "Week " + w; }
+  // ESPN's scoreboard numbers the postseason on its own (season type 3): Wild Card 1, Divisional 2, Conference 3, Super Bowl 5
+  function espnWeek(w) { return w >= 19 ? "seasontype=3&week=" + ({ 19: 1, 20: 2, 21: 3, 22: 5 }[w] || 1) : "seasontype=2&week=" + w; }
+  // a game's home win chance: the season sim's for a regular-season game; a playoff game from the line, else the ratings
+  function winPOf(g) {
+    if (!SIM) return null;
+    if (SIM.winP && SIM.winP.has(g)) return SIM.winP.get(g);
+    if (g[0] === "REG" || !SIM.ratings) return null;
+    var rt = SIM.ratings, a = rt[g[3]], h = rt[g[4]]; if (a == null || h == null) return null;
+    return S.winProb(g[7] != null ? g[7] : h - a + (g[8] ? 0 : S.HFA || 2));
+  }
   /* ---------- live scores ----------
      games.json comes from a run or two a day, so a game in progress, or one that ended last night, has no score yet.
      While a game should be on, poll ESPN's public scoreboard (assets/tonight.js reads it) and lay scores and clocks
@@ -155,10 +169,10 @@
   function livePoll() {
     clearTimeout(liveT); liveT = null;
     if (!window.Tonight || !Tonight.espn || !W) return;
-    var now = Date.now(), due = regGames().filter(function (g) { var t = kickAt(g), L = liveOf(g); return g[5] == null && t - 36e5 <= now && t > now - 30 * 36e5 && !(L && L.st === "post"); });
+    var now = Date.now(), due = allGames().filter(function (g) { var t = kickAt(g), L = liveOf(g); return g[5] == null && t - 36e5 <= now && t > now - 30 * 36e5 && !(L && L.st === "post"); });
     if (!due.length || document.hidden) { liveT = setTimeout(livePoll, 2 * 60e3); return; }
     var wks = {}; due.forEach(function (g) { wks[g[1]] = +g[2].slice(0, 4) - (+g[2].slice(5, 7) < 4 ? 1 : 0); });   // week -> season (January games belong to the fall's season)
-    Promise.all(Object.keys(wks).map(function (w) { return Tonight.espn("football/nfl", "seasontype=2&week=" + w + "&dates=" + wks[w]); })).then(function (rs) {
+    Promise.all(Object.keys(wks).map(function (w) { return Tonight.espn("football/nfl", espnWeek(+w) + "&dates=" + wks[w]); })).then(function (rs) {
       var changed = false;
       rs.forEach(function (r) { (r || []).forEach(function (e) {
         if (!e.a || !e.h || !/^(in|post)$/.test(e.st)) return;
@@ -171,7 +185,7 @@
     });
   }
   function liveStart() { if (liveT == null && !livePoll.on) { livePoll.on = true; livePoll(); document.addEventListener("visibilitychange", function () { if (!document.hidden && liveT) livePoll(); }); } }
-  function upcomingWeek() { var open = regGames().filter(function (g) { return g[5] == null; }).map(function (g) { return g[1]; }); return open.length ? Math.min.apply(null, open) : Math.max.apply(null, regGames().map(function (g) { return g[1]; })); }
+  function upcomingWeek() { var open = allGames().filter(function (g) { return g[5] == null; }).map(function (g) { return g[1]; }); return open.length ? Math.min.apply(null, open) : Math.max.apply(null, allGames().map(function (g) { return g[1]; })); }
   function gkey(g) { return g[2] + "|" + g[3] + "|" + g[4]; }
   function recordOf(code) {
     var w = 0, l = 0, t = 0;
@@ -227,14 +241,14 @@
   function weekPage() {
     if (!TS) { view.innerHTML = '<p class="loading">Loading this week…</p>'; loadWeek().then(function () { if (state.route === "week") render(); }); return; }
     liveStart();
-    var up = upcomingWeek(), wk = +state.q.w || up, maxW = Math.max.apply(null, regGames().map(function (g) { return g[1]; }));
-    var gs = regGames().filter(function (g) { return g[1] === wk; }).sort(function (a, b) { return (a[2] + (a[10] || "")).localeCompare(b[2] + (b[10] || "")); });
+    var up = upcomingWeek(), wk = +state.q.w || up, maxW = Math.max.apply(null, allGames().map(function (g) { return g[1]; }));
+    var gs = allGames().filter(function (g) { return g[1] === wk; }).sort(function (a, b) { return (a[2] + (a[10] || "")).localeCompare(b[2] + (b[10] || "")); });
     // the college hubs' slate tools (assets/tonight.js): sort by watchability or closeness, the teams you follow, where
     // the hub and the market split, and the hub's record picking winners
     var T2 = window.Tonight, sort = ["watch", "close"].indexOf(state.q.sort) >= 0 ? state.q.sort : "time", followOnly = state.q.follow === "1";
     var favs = window.Follow ? Follow.list("nfl") : [], dayCount = gs.length, rat = SIM && SIM.ratings, codes = rat ? Object.keys(rat) : [];
     var qual = function (c) { return rat && rat[c] != null ? codes.filter(function (k) { return rat[k] < rat[c]; }).length / Math.max(1, codes.length - 1) : null; };
-    var pOf = function (g) { var p = SIM && SIM.winP ? SIM.winP.get(g) : null; return p != null && isFinite(p) && p >= 0 && p <= 1 ? p : null; };
+    var pOf = function (g) { var p = winPOf(g); return p != null && isFinite(p) && p >= 0 && p <= 1 ? p : null; };
     var kick = function (g) { return g[2] + (g[10] || "13:00"); };
     // national TV: everything outside Sunday afternoon (Thursday, Monday, Saturday and holiday games, and Sunday night)
     var nat = function (g) { var d = new Date(g[2] + "T12:00:00").getDay(); return d !== 0 || (g[10] || "") >= "20:00" ? ["NBC"] : []; };
@@ -249,7 +263,7 @@
     var splitTxt = function (r) { var up = r.p > r.mk, t = up ? r.g[4] : r.g[3]; return "Hub <b>" + esc(t) + " " + Math.round(100 * (up ? r.p : 1 - r.p)) + "%</b> · Kalshi <b>" + Math.round(100 * (up ? r.mk : 1 - r.mk)) + "%</b>"; };
     var byKey = {}; rows.forEach(function (r) { byKey[gkey(r.g)] = r; });
     gs = rows.map(function (r) { return r.g; });
-    var nav = '<div class="wknav">' + (wk > 1 ? '<a href="' + href("week", { w: wk - 1, sort: state.q.sort, follow: state.q.follow }) + '">← Week ' + (wk - 1) + "</a>" : "<span></span>") + "<b>Week " + wk + (wk === up ? " · this week" : "") + "</b>" + (wk < maxW ? '<a href="' + href("week", { w: wk + 1, sort: state.q.sort, follow: state.q.follow }) + '">Week ' + (wk + 1) + " →</a>" : "<span></span>") + "</div>";
+    var nav = '<div class="wknav">' + (wk > 1 ? '<a href="' + href("week", { w: wk - 1, sort: state.q.sort, follow: state.q.follow }) + '">← ' + wkName(wk - 1) + "</a>" : "<span></span>") + "<b>" + wkName(wk) + (wk === up ? " · this week" : "") + "</b>" + (wk < maxW ? '<a href="' + href("week", { w: wk + 1, sort: state.q.sort, follow: state.q.follow }) + '">' + wkName(wk + 1) + " →</a>" : "<span></span>") + "</div>";
     var cards = gs.map(function (g) {
       var L = liveOf(g), fin = g[5] != null || !!(L && L.st === "post"), lv = !!(L && L.st === "in"), done = fin, a = g[3], h = g[4];
       var sa = g[5] != null ? g[5] : L ? L.a : null, sh = g[6] != null ? g[6] : L ? L.h : null;
@@ -264,7 +278,7 @@
         sides: [side(a, sa, done && sa > sh), side(h, sh, done && sh > sa)],
         foot: "<span>Line <b>" + lineOf(g) + '</b></span><span class="tn-wi" title="Watchability, 0 to 100: both teams\' strength, how close the hub has it and national TV">' + R.w + '</span><a href="' + href("game/" + a + "-" + h, { w: wk }) + '">Preview →</a>',
         // the hub's chance for the game, from the season simulation's game odds (the row the other hubs' cards show)
-        after: (!done && !lv && window.Tonight && Tonight.probRow && SIM && SIM.winP ? Tonight.probRow(SIM.winP.get(g), h, a) : "") +
+        after: (!done && !lv && window.Tonight && Tonight.probRow && winPOf(g) != null ? Tonight.probRow(winPOf(g), h, a) : "") +
           (split(R) ? '<div class="tn-split" title="The hub and the Kalshi market are 8+ points apart on this one">' + splitTxt(R) + "</div>" : "") +
           (inj ? '<div class="injline">' + inj + "</div>" : "") + betLine(g) });
     }).join("");
@@ -370,7 +384,7 @@
   function gamePage() {
     if (!TS) { view.innerHTML = '<p class="loading">Loading the preview…</p>'; loadWeek().then(function () { if (state.route === "game") render(); }); return; }
     var pr = String(state.arg || "").split("-"), a = pr[0], h = pr[1], wk = +state.q.w || upcomingWeek();
-    var g = regGames().filter(function (x) { return x[3] === a && x[4] === h && (!state.q.w || x[1] === wk); })[0];
+    var g = allGames().filter(function (x) { return x[3] === a && x[4] === h && (!state.q.w || x[1] === wk); })[0];
     if (!g) { view.innerHTML = '<p class="note">That game isn\'t on the schedule. <a href="' + href("week", {}) + '">This week\'s games</a></p>'; return; }
     wk = g[1];
     var L = liveOf(g), done = g[5] != null || !!(L && L.st === "post"), lv = !!(L && L.st === "in");
@@ -378,7 +392,7 @@
     liveStart();
     var ts = TS.teams[a] && TS.teams[h];
     // the hub's own chance, from the season simulation (the card shows it too); only before kickoff
-    var pH = !done && !lv && SIM && SIM.winP ? SIM.winP.get(g) : null, hubOk = pH != null && isFinite(pH) && pH >= 0 && pH <= 1;
+    var pH = !done && !lv ? winPOf(g) : null, hubOk = pH != null && isFinite(pH) && pH >= 0 && pH <= 1;
     var b = BETN && BETN.games && BETN.games[gkey(g)], k = b && b.k, x = b && b.an, kOk = k && k.h != null && k.a != null && (k.v || 0) >= 500;
     var side = function (c, sc, won) { return { logo: logo(c, 44), name: team(c).name, rec: recordOf(c), href: href("team/" + c, {}), color: team(c).color, score: done || lv ? sc : null, won: won }; };
     var injN = function (c) { try { return injuredOf(c, wk).length; } catch (e) { return 0; } }, nInj = injN(a) + injN(h);
@@ -386,7 +400,7 @@
     view.innerHTML = window.PCard.game({
       before: '<p class="back"><a href="' + href("week", { w: wk }) + '">← Week ' + wk + "</a></p>",
       away: side(a, sa, done && sa > sh), home: side(h, sh, done && sh > sa), at: g[8] ? "vs" : "at",
-      status: done ? "<b>Final</b>" : lv ? '<b class="live">● ' + esc(L.detail || "Live") + "</b>" : kickTxt(g), meta: ["Week " + wk, g[9] ? "Division game" : "", g[8] ? "Neutral site" : ""],
+      status: done ? "<b>Final</b>" : lv ? '<b class="live">● ' + esc(L.detail || "Live") + "</b>" : kickTxt(g), meta: [wkName(wk), g[9] ? "Division game" : "", g[8] ? "Neutral site" : ""],
       head: [
         hubOk ? { v: (pH >= 0.5 ? h : a) + " " + Math.round(100 * Math.max(pH, 1 - pH)) + "%", l: "Hub's chance" } : null,
         lineOf(g) !== "—" ? { v: lineOf(g), l: "Line" + (x && x.tot && x.tot[0] != null ? ", O/U " + x.tot[0] : ""), html: true } : x && x.tot && x.tot[0] != null ? { v: x.tot[0], l: "Total" } : null,
@@ -434,6 +448,36 @@
   function bar(x, cls) { return '<span class="obar ' + (cls || "") + '"><i style="width:' + Math.max(0, Math.min(100, x * 100)).toFixed(1) + '%"></i><b>' + pctTxt(x) + "</b></span>"; }
   // the playoff picture today (S.picture), worked out once per load: seeds, the hunt, and marks that are certain
   var PIC = null;
+  /* ---------- the playoff bracket ----------
+     Once nflverse lists a round (game types WC, DIV, CON, SB; weeks 19-22), its games are real: results, or the hub's
+     chance from the line (else the ratings). Before that, the Wild Card round if the season ended today, from the
+     playoff picture: 2 hosts 7, 3 hosts 6, 4 hosts 5, and 1 waits. */
+  function bracketHtml() {
+    var post = W.games.filter(function (g) { return g[0] !== "REG"; }), real = post.length > 0;
+    var row = function (g) {
+      var a = g[3], h = g[4], done = g[5] != null && g[6] != null, L = done ? null : liveOf(g), lv = !!(L && L.st === "in");
+      var sa = done ? g[5] : L ? L.a : null, sh = done ? g[6] : L ? L.h : null, p = done || lv ? null : winPOf(g);
+      var side = function (c, sc, won) { return '<span class="br-t' + (won ? " won" : "") + '">' + logo(c, 20) + "<b>" + esc(team(c).short) + "</b>" + (sc != null ? '<span class="br-s">' + sc + "</span>" : "") + "</span>"; };
+      var right = done ? "<small>Final</small>" : lv ? '<small class="live">' + esc(L.detail || "Live") + "</small>" : p != null ? "<small>Hub: " + esc(p >= 0.5 ? h : a) + " " + Math.round(100 * Math.max(p, 1 - p)) + "%</small>" : "";
+      var to = href("game/" + a + "-" + h, { w: g[1] });
+      return '<a class="br-g" href="' + to + '">' + side(a, sa, done && sa > sh) + side(h, sh, done && sh > sa) + right + "</a>";
+    };
+    var html = '<h3 class="subsec">' + (real ? "Playoff bracket" : "If the playoffs started today") + "</h3>";
+    if (real) {
+      html += '<div class="bracket">' + [19, 20, 21, 22].map(function (w) {
+        var gs = post.filter(function (g) { return g[1] === w; }).sort(function (x, y) { return (x[2] + (x[10] || "")).localeCompare(y[2] + (y[10] || "")); });
+        return '<div class="br-col"><h4>' + esc(wkName(w)) + "</h4>" + (gs.length ? gs.map(row).join("") : '<p class="note">Set once the round before is done.</p>') + "</div>";
+      }).join("") + "</div>";
+    } else {
+      var P = pic();
+      html += '<div class="two">' + ["AFC", "NFC"].map(function (cf) {
+        var sd = P[cf] && P[cf].seeds; if (!sd || sd.length < 7) return "";
+        var gs = [[1, 6], [2, 5], [3, 4]].map(function (x) { return ["WC", 19, "", sd[x[1]], sd[x[0]], null, null, null, 0, 0, ""]; });
+        return '<div class="panel br-wc"><h3>' + cf + " Wild Card round</h3>" + '<p class="br-bye">' + logo(sd[0], 20) + "<b>" + esc(team(sd[0]).short) + "</b> has the bye as the No. 1 seed</p>" + gs.map(row).join("") + "</div>";
+      }).join("") + '</div><p class="note">Seeds as the playoff picture below has them today. Each game shows the hub\'s chance from its ratings, with home field.</p>';
+    }
+    return html;
+  }
   function pic() { return PIC || (PIC = S.picture(W.games, Object.keys(S.divOf))); }
   var MARK = { z: "Clinched the top seed and the bye", y: "Clinched the division", x: "Clinched a playoff spot", e: "Eliminated" };
   function markTag(t) { var k = pic().marks[t]; return k ? ' <abbr class="pmark pm-' + k + '" title="' + MARK[k] + '">' + k + "</abbr>" : ""; }
@@ -462,16 +506,18 @@
     ["AFC", "NFC"].forEach(function (cf) {
       html += '<h3 class="subsec">' + cf + '</h3><div class="divgrid">' + Object.keys(S.DIV).filter(function (d) { return d.indexOf(cf) === 0; }).map(divCard).join("") + "</div>";
     });
+    // the bracket: the real rounds once nflverse lists them, else the first round if the season ended today
+    html += bracketHtml();
     // the playoff picture: the seeds if the season ended today, then the race in odds
     var anyMark = Object.keys(pic().marks).length;
     html += '<h3 class="subsec">Playoff picture</h3><div class="two">' + ["AFC", "NFC"].map(picturePanel).join("") + "</div>" +
       '<p class="note">Today\'s order breaks ties on division record, then conference record, then point differential: a simplified version of the NFL\'s tiebreakers. ' +
       (anyMark ? "Marks are certain from the records alone: z clinched the top seed, y clinched the division, x clinched a playoff spot, e eliminated." : "Clinched and eliminated marks (z, y, x, e) appear here once a team's spot is certain from the records alone.") + "</p>";
-    html += '<div class="two">' + ["AFC", "NFC"].map(function (cf) {
+    html += '<div class="races">' + ["AFC", "NFC"].map(function (cf) {
       var ts = Object.keys(SIM.teams).filter(function (t) { return S.confOf[t] === cf; }).sort(function (a, b) { return SIM.teams[b].playoffs - SIM.teams[a].playoffs || SIM.teams[b].wins - SIM.teams[a].wins; });
-      return tablePanel(cf + " playoff race", "<th>Team</th><th>Proj. wins</th><th>Bye</th><th>Playoffs</th><th>Conference</th><th>Super Bowl</th>", ts.map(function (t, i) {
-        var o = SIM.teams[t];
-        return '<tr class="go' + (i === 7 ? " cutline" : "") + '" data-team="' + t + '"><td class="tm">' + logo(t) + '<span class="nm">' + esc(team(t).short) + "</span></td><td>" + o.wins.toFixed(1) + "</td><td>" + pctTxt(o.bye) + "</td><td><b>" + pctTxt(o.playoffs) + "</b></td><td>" + pctTxt(o.conf) + "</td><td>" + pctTxt(o.sb) + "</td></tr>";
+      return tablePanel(cf + " playoff race", "<th>Team</th><th>Proj. wins</th><th>Bye</th><th>Playoffs</th><th title=\"Reach the divisional round\">Divisional</th><th title=\"Reach the conference championship game\">Title game</th><th title=\"Win the conference: reach the Super Bowl\">Conference</th><th>Super Bowl</th>", ts.map(function (t, i) {
+        var o = SIM.teams[t], opt = function (v) { return v == null ? "—" : pctTxt(v); };
+        return '<tr class="go' + (i === 7 ? " cutline" : "") + '" data-team="' + t + '"><td class="tm">' + logo(t) + '<span class="nm">' + esc(team(t).short) + "</span></td><td>" + o.wins.toFixed(1) + "</td><td>" + pctTxt(o.bye) + "</td><td><b>" + pctTxt(o.playoffs) + "</b></td><td>" + opt(o.rd) + "</td><td>" + opt(o.cg) + "</td><td>" + pctTxt(o.conf) + "</td><td>" + pctTxt(o.sb) + "</td></tr>";
       }).join(""), "seven make it; the top seed gets the bye");
     }).join("") + "</div>";
     view.innerHTML = html;
