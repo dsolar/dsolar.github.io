@@ -176,7 +176,10 @@ def injury_back(rec):
     status, note, day = (rec + ["", "", ""])[:3]
     note = str(note or "").strip()
     if len(rec) > 3 and re.match(r"\d{4}-\d\d-\d\d$", str(rec[3] or "")):
-        return note, rec[3]
+        # a date past the regular season's end (mid-April) is ESPN's way of saying the season is over for him
+        ret, rep = date.fromisoformat(rec[3]), date.fromisoformat(day) if re.match(r"\d{4}-\d\d-\d\d$", str(day or "")) else None
+        end = date((rep.year + 1 if rep.month >= 7 else rep.year) if rep else ret.year, 4, 15)
+        return note, "season" if ret > end else rec[3]
     low = note.lower()
     if re.search(r"(miss|out for|ruled out for|sidelined for) (the )?(rest of the |remainder of the |entire )?(20\d\d-\d\d )?season|season-ending|out for the season", low):
         return note, "season"

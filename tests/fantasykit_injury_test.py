@@ -14,6 +14,7 @@ def back(note, day="2026-12-28", ret=None):
 class InjuryBack(unittest.TestCase):
     def test_espn_return_date_wins(self):
         self.assertEqual(back("re-evaluated in two weeks", ret="2027-01-20"), "2027-01-20")
+        self.assertEqual(back("torn ACL", day="2026-09-21", ret="2027-07-01"), "season")
 
     def test_timelines_use_the_longer_end(self):
         self.assertEqual(back("will be re-evaluated in approximately two weeks"), "2027-01-11")
