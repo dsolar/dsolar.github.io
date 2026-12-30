@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T18:17:52Z",
+ "updated": "2026-12-30T18:01:08Z",
  "votes_url": "https://baxrczyufqbzrogftmyn.supabase.co/rest/v1/rpc/nightout_box?apikey=sb_publishable_brDXGevzcoI7mBaPO7Plow_yaUy4gk4",
  "theaters": {
   "weekday": {
@@ -13,25 +13,6 @@
   }
  },
  "events": [
-  {
-   "id": "tm-rZ7HnEZ1A4v9FN",
-   "date": "2026-12-29",
-   "time": "20:00",
-   "title": "Night Zero: Dobbs’ Dead Phish MSG Run Pre-Party Feat. Brian Murray & Jimmy Law (Dogs in a Pile), Cotter Ellis (Goose), and more.",
-   "cat": "music",
-   "venue": "Cutting Room",
-   "city": "New York, NY",
-   "url": "https://www.ticketweb.com/event/night-zero-dobbs-dead-phish-cutting-room-tickets/15057223",
-   "source": "ticketmaster",
-   "drive_hours": 4.25,
-   "act": "Phish",
-   "aka": [
-    "tm-rZ7HnEZ1A4v9FN"
-   ],
-   "from": 39,
-   "score": 3,
-   "why": "love"
-  },
   {
    "id": "tm-vvG17Z_29NYHQR",
    "date": "2026-12-30",
@@ -255,6 +236,18 @@
    "score": 0
   },
   {
+   "id": "sg-18825183",
+   "date": "2026-12-31",
+   "time": "20:00",
+   "title": "A Rockin' New Year's Eve",
+   "cat": "music",
+   "venue": "The Cabot",
+   "city": "Beverly, MA",
+   "url": "https://seatgeek.com/rockin-new-year-s-eve-tickets/beverly-massachusetts-the-cabot-2026-12-31-8-pm/concert/18825183",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-G5vVZ_8YGWxwn",
    "date": "2026-12-31",
    "time": "20:00",
@@ -428,7 +421,7 @@
    "source": "ticketmaster",
    "drive_hours": 4.25,
    "act": "Phish",
-   "from": 28,
+   "from": 34,
    "score": 3,
    "why": "love"
   },
@@ -444,7 +437,7 @@
    "source": "ticketmaster",
    "drive_hours": 4.25,
    "act": "Phish",
-   "from": 22,
+   "from": 33,
    "score": 3,
    "why": "love"
   },
@@ -1007,6 +1000,18 @@
    "score": 1
   },
   {
+   "id": "sg-19130438",
+   "date": "2027-01-15",
+   "time": "19:00",
+   "title": "Sh!t-Faced Shakespeare",
+   "cat": "comedy",
+   "venue": "The Rockwell - Somerville",
+   "city": "Somerville, MA",
+   "url": "https://seatgeek.com/sht-faced-shakespeare-tickets/comedy/2027-01-15-7-pm/19130438",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-vv177Z_fGkXIqiIp",
    "date": "2027-01-15",
    "time": "19:30",
@@ -1263,6 +1268,18 @@
    "city": "Beverly, MA",
    "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7NZ3",
    "source": "ticketmaster",
+   "score": 0
+  },
+  {
+   "id": "sg-19130439",
+   "date": "2027-01-16",
+   "time": "19:00",
+   "title": "Sh!t-Faced Shakespeare",
+   "cat": "comedy",
+   "venue": "The Rockwell - Somerville",
+   "city": "Somerville, MA",
+   "url": "https://seatgeek.com/sht-faced-shakespeare-tickets/comedy/2027-01-16-7-pm/19130439",
+   "source": "seatgeek",
    "score": 0
   },
   {
@@ -1638,6 +1655,18 @@
    "score": 0
   },
   {
+   "id": "sg-19130441",
+   "date": "2027-01-22",
+   "time": "19:00",
+   "title": "Sh!t-Faced Shakespeare",
+   "cat": "comedy",
+   "venue": "The Rockwell - Somerville",
+   "city": "Somerville, MA",
+   "url": "https://seatgeek.com/sht-faced-shakespeare-tickets/comedy/2027-01-22-7-pm/19130441",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "tm-vv1AvZkfIGkd69F3F",
    "date": "2027-01-22",
    "time": "19:30",
@@ -1662,6 +1691,18 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/late-nite-catechism-til-death-do-boston-massachusetts-01-22-2027/event/01006582C023AF72",
    "source": "ticketmaster",
+   "score": 0
+  },
+  {
+   "id": "sg-19130769",
+   "date": "2027-01-22",
+   "time": "19:30",
+   "title": "Laugh for a Cause",
+   "cat": "comedy",
+   "venue": "Venu",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/laugh-for-a-cause-tickets/comedy/2027-01-22-7-30-pm/19130769",
+   "source": "seatgeek",
    "score": 0
   },
   {
@@ -2177,6 +2218,18 @@
    "score": 1
   },
   {
+   "id": "sg-19130433",
+   "date": "2027-01-29",
+   "time": "19:00",
+   "title": "Sh!t-Faced Shakespeare",
+   "cat": "comedy",
+   "venue": "The Rockwell - Somerville",
+   "city": "Somerville, MA",
+   "url": "https://seatgeek.com/sht-faced-shakespeare-tickets/comedy/2027-01-29-7-pm/19130433",
+   "source": "seatgeek",
+   "score": 0
+  },
+  {
    "id": "espn-401910446",
    "date": "2027-01-29",
    "time": "19:30",
@@ -2445,6 +2498,18 @@
    "aka": [
     "sg-18989575"
    ],
+   "score": 0
+  },
+  {
+   "id": "sg-19130437",
+   "date": "2027-01-30",
+   "time": "19:00",
+   "title": "Sh!t-Faced Shakespeare",
+   "cat": "comedy",
+   "venue": "The Rockwell - Somerville",
+   "city": "Somerville, MA",
+   "url": "https://seatgeek.com/sht-faced-shakespeare-tickets/comedy/2027-01-30-7-pm/19130437",
+   "source": "seatgeek",
    "score": 0
   },
   {
@@ -3125,6 +3190,25 @@
    "score": 0
   },
   {
+   "id": "tm-vv1AvZkfUGkdYXVF6",
+   "date": "2027-02-07",
+   "time": "17:00",
+   "title": "Jubin Nautiyal",
+   "cat": "music",
+   "venue": "MGM Music Hall at Fenway",
+   "city": "Boston, MA",
+   "url": "https://www.ticketmaster.com/jubin-nautiyal-boston-massachusetts-02-07-2027/event/01006536F0FB4207",
+   "source": "ticketmaster",
+   "times": [
+    "17:00",
+    "20:00"
+   ],
+   "aka": [
+    "sg-19132132"
+   ],
+   "score": 0
+  },
+  {
    "id": "sg-19087169",
    "date": "2027-02-07",
    "time": "18:00",
@@ -3176,18 +3260,6 @@
    "aka": [
     "sg-18672968"
    ],
-   "score": 0
-  },
-  {
-   "id": "tm-vv1AvZkfUGkdYXVF6",
-   "date": "2027-02-07",
-   "time": "20:00",
-   "title": "Jubin Nautiyal",
-   "cat": "music",
-   "venue": "MGM Music Hall at Fenway",
-   "city": "Boston, MA",
-   "url": "https://www.ticketmaster.com/jubin-nautiyal-boston-massachusetts-02-07-2027/event/01006536F0FB4207",
-   "source": "ticketmaster",
    "score": 0
   },
   {
@@ -4281,6 +4353,13 @@
    "city": "Boston, MA",
    "url": "https://seatgeek.com/nish-kumar-tickets/comedy/2027-02-21-6-pm/19002965",
    "source": "seatgeek",
+   "times": [
+    "18:00",
+    "20:30"
+   ],
+   "aka": [
+    "sg-19134123"
+   ],
    "score": 1
   },
   {
@@ -4677,6 +4756,18 @@
    "url": "https://www.ticketmaster.com/gasolina-reggaeton-party-21-boston-massachusetts-02-26-2027/event/01006585E44BF6C4",
    "source": "ticketmaster",
    "score": 0
+  },
+  {
+   "id": "sg-19134122",
+   "date": "2027-02-26",
+   "time": "21:30",
+   "title": "Yannis Pappas",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/yannis-pappas-tickets/comedy/2027-02-26-9-30-pm/19134122",
+   "source": "seatgeek",
+   "score": 1
   },
   {
    "id": "espn-401893410",
@@ -5761,6 +5852,20 @@
    "score": 0
   },
   {
+   "id": "sg-19120218",
+   "date": "2027-03-10",
+   "time": "20:00",
+   "title": "Spafford",
+   "cat": "music",
+   "venue": "Sanctuary",
+   "city": "Maynard, MA",
+   "url": "https://seatgeek.com/spafford-tickets/maynard-massachusetts-sanctuary-7-2027-03-10-8-pm/concert/19120218",
+   "source": "seatgeek",
+   "act": "Spafford",
+   "score": 2,
+   "why": "like"
+  },
+  {
    "id": "tm-vv1AvZk4xGkdSA3R_",
    "date": "2027-03-11",
    "time": "17:30",
@@ -5877,6 +5982,20 @@
    "url": "https://seatgeek.com/mr-brock-of-modest-mouse-tickets/boston-massachusetts-royale-boston-2027-03-11-8-pm/concert/19102570",
    "source": "seatgeek",
    "score": 0
+  },
+  {
+   "id": "sg-19120219",
+   "date": "2027-03-11",
+   "time": "20:00",
+   "title": "Spafford",
+   "cat": "music",
+   "venue": "Sanctuary",
+   "city": "Maynard, MA",
+   "url": "https://seatgeek.com/spafford-tickets/maynard-massachusetts-sanctuary-7-2027-03-11-8-pm/concert/19120219",
+   "source": "seatgeek",
+   "act": "Spafford",
+   "score": 2,
+   "why": "like"
   },
   {
    "id": "tm-vv1AvZk48GkeSgCZP",
@@ -9783,6 +9902,18 @@
    "score": 0
   },
   {
+   "id": "sg-19134121",
+   "date": "2027-04-30",
+   "time": "10:00",
+   "title": "Ian Edwards",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/ian-edwards-tickets/comedy/2027-04-30-10-am/19134121",
+   "source": "seatgeek",
+   "score": 1
+  },
+  {
    "id": "tm-vv177Z_fGkTUNl92",
    "date": "2027-04-30",
    "time": "18:00",
@@ -9884,6 +10015,18 @@
    "aka": [
     "sg-18918358"
    ],
+   "score": 1
+  },
+  {
+   "id": "sg-19134120",
+   "date": "2027-05-01",
+   "time": "18:30",
+   "title": "Ian Edwards",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/ian-edwards-tickets/comedy/2027-05-01-6-30-pm/19134120",
+   "source": "seatgeek",
    "score": 1
   },
   {
@@ -10712,6 +10855,25 @@
    "score": 0
   },
   {
+   "id": "sg-19134118",
+   "date": "2027-05-15",
+   "time": "18:30",
+   "title": "Learnmore Jonasi",
+   "cat": "comedy",
+   "venue": "Laugh Boston",
+   "city": "Boston, MA",
+   "url": "https://seatgeek.com/learnmore-jonasi-tickets/comedy/2027-05-15-6-30-pm/19134118",
+   "source": "seatgeek",
+   "times": [
+    "18:30",
+    "21:00"
+   ],
+   "aka": [
+    "sg-19134119"
+   ],
+   "score": 1
+  },
+  {
    "id": "tm-vv177Z_pGkmRND3g",
    "date": "2027-05-15",
    "time": "19:00",
@@ -11276,9 +11438,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/papa-roach-rise-of-the-roach-boston-massachusetts-06-02-2027/event/0100654CF4A82DCF",
    "source": "ticketmaster",
-   "aka": [
-    "sg-18696620"
-   ],
    "score": 0
   },
   {
@@ -11345,13 +11504,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/reel-big-fish-turn-the-radio-boston-massachusetts-06-15-2027/event/0100658AE5E0BE55",
    "source": "ticketmaster",
-   "times": [
-    "18:30",
-    "19:30"
-   ],
-   "aka": [
-    "sg-19084546"
-   ],
    "score": 0
   },
   {
@@ -11364,33 +11516,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/natanya-more-attitude-tour-boston-massachusetts-06-15-2027/event/01006576D5B8BDFF",
    "source": "ticketmaster",
-   "aka": [
-    "sg-19000405"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-18798827",
-   "date": "2027-06-16",
-   "time": "20:00",
-   "title": "Whitney",
-   "cat": "music",
-   "venue": "Royale - Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/whitney-tickets/boston-massachusetts-royale-boston-2027-06-16-8-pm/concert/18798827",
-   "source": "seatgeek",
-   "score": 0
-  },
-  {
-   "id": "sg-19021115",
-   "date": "2027-06-17",
-   "time": "19:30",
-   "title": "Joshua Slone",
-   "cat": "music",
-   "venue": "Roadrunner - Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/joshua-slone-tickets/boston-massachusetts-roadrunner-boston-2027-06-17-7-30-pm/concert/19021115",
-   "source": "seatgeek",
    "score": 0
   },
   {
@@ -11403,9 +11528,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/slayyyter-wort-man-in-the-world-boston-massachusetts-06-17-2027/event/01006554B235B3C0",
    "source": "ticketmaster",
-   "aka": [
-    "sg-19007335"
-   ],
    "score": 0
   },
   {
@@ -11425,18 +11547,6 @@
    ],
    "score": 2,
    "why": "big"
-  },
-  {
-   "id": "sg-18798829",
-   "date": "2027-06-18",
-   "time": "19:00",
-   "title": "Council Hill - Dad Rock Night: 2000s Rock Tribute",
-   "cat": "music",
-   "venue": "Royale - Boston",
-   "city": "Boston, MA",
-   "url": "https://seatgeek.com/council-hill-tickets/boston-massachusetts-royale-boston-2027-06-18-7-pm/concert/18798829",
-   "source": "seatgeek",
-   "score": 0
   },
   {
    "id": "tm-vv177Z_fGkXIfjJl",
@@ -11463,21 +11573,6 @@
    "city": "Boston, MA",
    "url": "https://www.ticketmaster.com/slayyyter-wort-man-in-the-world-boston-massachusetts-06-18-2027/event/01006554B23AB3D5",
    "source": "ticketmaster",
-   "aka": [
-    "sg-19045375"
-   ],
-   "score": 0
-  },
-  {
-   "id": "sg-19017532",
-   "date": "2027-06-18",
-   "time": "20:30",
-   "title": "Windhand",
-   "cat": "music",
-   "venue": "The Sinclair - Cambridge",
-   "city": "Cambridge, MA",
-   "url": "https://seatgeek.com/windhand-tickets/cambridge-massachusetts-the-sinclair-cambridge-2027-06-18-8-30-pm/concert/19017532",
-   "source": "seatgeek",
    "score": 0
   },
   {
@@ -11693,7 +11788,7 @@
   "picks": 0,
   "venues": 0,
   "espn": 45,
-  "ticketmaster": 533,
-  "seatgeek": 204
+  "ticketmaster": 532,
+  "seatgeek": 213
  }
 }
