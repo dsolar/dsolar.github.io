@@ -419,7 +419,24 @@
     }
     h += '<p class="note">Strength is goals a game better than an average team on neutral ice. Home ice is worth another ' + H.params.homeEdge.toFixed(2) +
       " goals a game. The dashed line marks the playoff cut. Ties in the table go to fewer games played, then regulation wins.</p>";
+    h += luckPanel(teams);
     return h;
+  }
+  /* Luck: each team's real goal differential a game against what its shots were worth (expected goals, all situations,
+     from MoneyPuck). The gap is mostly finishing and goaltending running hot or cold (the idea behind PDO), and it
+     tends to fade, so the teams far above the line are the ones most likely to slide. */
+  function luckPanel(teams) {
+    var rows = teams.filter(function (t) { return t.xgd != null && t.rec && t.rec.gamesPlayed; }).map(function (t) {
+      var gd = (t.rec.goalFor - t.rec.goalAgainst) / t.rec.gamesPlayed;
+      return { t: t, gd: gd, xgd: t.xgd, luck: gd - t.xgd, pts: t.rec.gamesPlayed * (gd - t.xgd) / 6 };   // about six goals make a win
+    }).sort(function (a, b) { return b.luck - a.luck; });
+    if (rows.length < 10) return "";
+    var sg = function (v, d) { return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(d == null ? 2 : d); };
+    var row = function (r) { return '<tr class="go" data-team="' + r.t.abbr + '"><td class="tm">' + logo(r.t) + '<span class="nm">' + esc(r.t.common) + "</span></td><td>" + sg(r.gd) + "</td><td>" + sg(r.xgd) + '</td><td class="' + (r.luck >= 0 ? "pos" : "neg") + '"><b>' + sg(r.luck) + "</b></td><td>" + sg(r.pts, 1) + "</td></tr>"; };
+    var head = '<thead><tr><th>Team</th><th title="Real goal differential a game">Goals</th><th title="Expected goal differential a game, from shot quality">Expected</th><th title="Real minus expected">Luck</th><th title="Wins it has gained or lost to the gap so far, at about six goals a win">Wins</th></tr></thead>';
+    return '<h2 class="sec">Luck</h2><p class="lede">Real goal differential a game against what the shots were worth (expected goals). The gap is mostly shooting and goaltending running hot or cold, and it tends not to last: the teams at the top are the likeliest to slide, the ones at the bottom to climb.</p>' +
+      '<div class="two"><div class="div"><h3>Running hot</h3><table class="t">' + head + "<tbody>" + rows.slice(0, 6).map(row).join("") + '</tbody></table></div><div class="div"><h3>Running cold</h3><table class="t">' + head + "<tbody>" + rows.slice(-6).reverse().map(row).join("") + "</tbody></table></div></div>" +
+      '<p class="note">Expected goals: MoneyPuck\'s, adjusted for score and venue, all situations. Wins: the gap times games played, at about six goals a win.</p>';
   }
   function fmtDate(s) {
     if (!s) return "";
