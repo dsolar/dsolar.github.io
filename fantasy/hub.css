@@ -398,3 +398,4 @@ a.pl:hover b,a.pl:focus-visible b{text-decoration:underline}
   .door .field{height:160px}
   .door .status{display:none}   /* "In season through Apr 15" doesn't fit a half-width door; the calendar below has it */
 }
+@media (min-width:761px){.modes.three{grid-template-columns:repeat(3,minmax(0,1fr))}}

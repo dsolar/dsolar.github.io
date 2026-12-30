@@ -238,7 +238,9 @@ def pull_injuries(notes):
             if not pid:
                 continue
             note = row.get("shortComment") or ((row.get("details") or {}).get("type") or "")
-            out[pid] = [row.get("status") or (row.get("type") or {}).get("description") or "", str(note)[:140], (row.get("date") or "")[:10]]
+            # a fourth item when ESPN gives one: the date he's expected back (Draft Lab shows it and plans around it)
+            ret = str(((row.get("details") or {}).get("returnDate")) or "")[:10]
+            out[pid] = [row.get("status") or (row.get("type") or {}).get("description") or "", str(note)[:140], (row.get("date") or "")[:10]] + ([ret] if re.match(r"\d{4}-\d\d-\d\d$", ret) else [])
     if not out:
         notes.append(f"injuries: no rows; top-level keys {sorted(d.keys())[:12]}")
     return out

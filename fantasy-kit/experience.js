@@ -124,7 +124,9 @@
   function draftAdvice(F, D, ctx, team) {
     if (team == null || !D.teams[team] || D.phase === "done" || !["snake", "linear", "3rr", "auction"].includes(D.type) || (D.auction && D.auction.dutch) || D.roulette || D.trivia) return null;
     // guidance skips players who won't play for a while (IR, PUP, NFI, suspended); they can still be drafted
-    const away = (p) => /^(ir|il|injured reserve|pup|nfi|sus|suspended)\b/i.test(String(p.inj || "").trim());
+    // and players out for the season or for 3+ more weeks (p.back: ESPN's return date or the note's timeline)
+    const longOut = (p) => !!p.inj && !!p.back && (p.back === "season" || Date.parse(p.back + "T12:00:00") - Date.now() > 21 * 864e5);
+    const away = (p) => /^(ir|il|injured reserve|pup|nfi|sus|suspended)\b/i.test(String(p.inj || "").trim()) || longOut(p);
     const all = ctx.available.slice(0, 120).filter((p) => F.canAdd(D, ctx, team, p).ok), legal = all.filter((p) => !away(p)).length ? all.filter((p) => !away(p)) : all;
     if (!legal.length) return null;
     const best = legal[0], fit = legal.reduce((b, p) => F.worth(D, ctx, team, p) > F.worth(D, ctx, team, b) ? p : b, best);

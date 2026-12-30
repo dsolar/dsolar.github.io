@@ -163,6 +163,49 @@ def hc_val(arr, ix, c):
 LETTER_POS = {"G": ["PG", "SG"], "F": ["SF", "PF"], "C": ["C"]}
 
 
+_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+        "eleven": 11, "twelve": 12, "a": 1, "an": 1, "several": 3, "a few": 3, "a couple": 2, "a couple of": 2}
+_UNIT = {"day": 1, "week": 7, "month": 30}
+
+
+def injury_back(rec):
+    """(note, back) for an ESPN injury row [status, note, date, return date?]. back is ESPN's return date when it gives
+    one, "season" when the note rules him out for the year, else the note's timeline added to the report's date
+    ("re-evaluated in approximately two weeks", "out four to six weeks": the longer end), else None."""
+    rec = list(rec or [])
+    status, note, day = (rec + ["", "", ""])[:3]
+    note = str(note or "").strip()
+    if len(rec) > 3 and re.match(r"\d{4}-\d\d-\d\d$", str(rec[3] or "")):
+        return note, rec[3]
+    low = note.lower()
+    if re.search(r"(miss|out for|ruled out for|sidelined for) (the )?(rest of the |remainder of the |entire )?(20\d\d-\d\d )?season|season-ending|out for the season", low):
+        return note, "season"
+    ok_day = re.match(r"\d{4}-\d\d-\d\d$", str(day or ""))
+    if ok_day:
+        rep = date.fromisoformat(day)
+        # "until at least the All-Star break": the NBA's break comes mid-February
+        if re.search(r"(until|through|past|after) (at least )?the all-star break", low):
+            y = rep.year + (1 if rep.month >= 7 else 0)
+            return note, date(y, 2, 19).isoformat()
+        # "until at least mid-January", "out through February": that point of the month (the next one with that name)
+        mo = re.search(r"(until|through|into|out (?:until|through)) (at least )?(early |mid-|mid |late )?(january|february|march|april|may|october|november|december)\b", low)
+        if mo:
+            months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
+            mm = months.index(mo.group(4)) + 1
+            y = rep.year + (1 if mm < rep.month else 0)
+            dd = {"early ": 7, "mid-": 15, "mid ": 15, "late ": 25}.get(mo.group(3) or "", 1 if mo.group(1) == "until" or mo.group(1).startswith("out until") else 28)
+            return note, date(y, mm, dd).isoformat()
+    num = r"(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|several|a few|a couple(?: of)?|an?)"
+    m = re.search(num + r"(?:\s*(?:to|-|or)\s*" + num + r")?\s+(day|week|month)s?\b", low)
+    if not m or not re.match(r"\d{4}-\d\d-\d\d$", str(day or "")):
+        return note, None
+    val = lambda w: int(w) if w and w.isdigit() else _NUM.get(w or "", 0)
+    n = max(val(m.group(1)), val(m.group(2)))
+    if not n or n > 400:
+        return note, None
+    return note, (date.fromisoformat(day) + timedelta(days=n * _UNIT[m.group(3)])).isoformat()
+
+
 def nba():
     st = load("hardcap/stats.json", {})
     bio = {p["id"]: p for p in (load("celtics/data.json", {}) or {}).get("players", [])}
@@ -233,6 +276,11 @@ def nba():
             row["rk"] = 1
         if inj.get(pid):
             row["inj"] = inj[pid][0]
+            note, back = injury_back(inj[pid])
+            if note:
+                row["injNote"] = note
+            if back:
+                row["back"] = back             # "YYYY-MM-DD" (expected back) or "season"; the draft coach plans around it
         r = rosters.get(pid) or []
         if len(r) > 3 and r[3]:
             row["espn"] = r[3]                 # ESPN athlete id, for his photo

@@ -428,8 +428,27 @@
       return '<a class="mode" href="' + ROOT + m.u + '"><span class="mi">' + ic(m.i) + "</span><b>" + esc(m.t) + (m.n ? ' <em class="new">New</em>' : "") + "</b><span>" + esc(m.d) + '</span><span class="go">' + esc(m.go) + " &rarr;</span></a>";
     }).join("");
     $("[data-modes-h]").textContent = "More ways to play " + s.name.toLowerCase();
+    tonightRow(k);
     scoring($("[data-scoring]"), k);
     fillMine();
+  }
+
+  // the daily games, on the sports they run for (basketball, hockey, college hoops) while the season is on:
+  // a section above "More ways to play", in the same cards
+  function tonightRow(k) {
+    var old = document.querySelector("[data-tonight-row]"); if (old) old.remove();
+    if (["nba", "nhl", "cbb"].indexOf(k) < 0 || !inSeason(k)) return;
+    var modes = $("[data-modes]"), sec = modes && modes.closest("section"); if (!sec) return;
+    var lg = { nba: "NBA", nhl: "NHL", cbb: "college" }[k];
+    var cards = [
+      { u: "fantasy/duel/?s=" + k, i: "i-friends", t: "Duel", d: "Five players each from tonight's " + lg + " games, against one friend. Send a link, take turns, and the box scores decide it. No accounts.", go: "Start a duel" },
+      { u: "fantasy/start-or-sit/?s=" + k, i: "i-half", t: "Start or Sit", d: "Tonight's calls: in each pair, start the player who scores more. Locks at tipoff and settles from the box scores.", go: "Make tonight's calls" },
+      { u: "fantasy/mock/#daily", i: "i-bolt", t: "Mock of the day", d: "One draft everyone gets, with the same bots and the same picks. Post your grade on the day's board.", go: "Draft today's mock" }
+    ];
+    var el = document.createElement("section"); el.className = "sec"; el.setAttribute("data-tonight-row", "");
+    el.innerHTML = '<div class="sec-h"><div><h2>Play tonight\'s games</h2><p>Quick games on tonight\'s ' + lg + ' slate, a few minutes each.</p></div><a href="' + ROOT + 'fantasy/quick/#daily">Every daily game &rarr;</a></div><div class="modes three">' +
+      cards.map(function (m) { return '<a class="mode" href="' + ROOT + m.u + '"><span class="mi">' + ic(m.i) + "</span><b>" + esc(m.t) + "</b><span>" + esc(m.d) + '</span><span class="go">' + esc(m.go) + " &rarr;</span></a>"; }).join("") + "</div>";
+    sec.parentNode.insertBefore(el, sec);
   }
 
   /* ---------- the overview ---------- */

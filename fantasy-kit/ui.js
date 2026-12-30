@@ -315,13 +315,23 @@
   // An injury as one letter: P probable, Q questionable (day-to-day and game-time decisions too), D doubtful, O out;
   // IR, SUS, PUP and NFI stay as they are. The feed's full status shows on hover.
   const INJ_CODE = [[/^(probable|p)$/i, "P", "Probable"], [/^(questionable|q|day[- ]?to[- ]?day|dtd|gtd|game[- ]time)/i, "Q", "Questionable"], [/^(doubtful|d)$/i, "D", "Doubtful"], [/^(out|o|dtd-out)$/i, "O", "Out"], [/^(ir|il|injured reserve|injured list|il\d+)/i, "IR", "Injured reserve"], [/^(sus|suspended|suspension)/i, "SUS", "Suspended"], [/^pup/i, "PUP", "Physically unable to perform"], [/^nfi/i, "NFI", "Non-football injury"]];
+  // when an injured player is expected back: "season", a Date still ahead, or null (none given, or it has passed)
+  const injBack = (p) => {
+    if (!p || !p.back || !p.inj) return null;
+    if (p.back === "season") return "season";
+    const d = new Date(p.back + "T12:00:00");
+    return isFinite(d) && d > new Date() ? d : null;
+  };
   const injTag = (p) => {
     if (!p || !p.inj) return "";
     const raw = String(p.inj).trim(), hit = INJ_CODE.find(([re]) => re.test(raw)), code = hit ? hit[1] : raw.slice(0, 3).toUpperCase(), word = hit ? hit[2] : raw;
     // the ones that keep a player off the field read as words; probable and questionable stay a letter
     const label = { O: "Out", D: "Doubtful" }[code] || code;
-    const tip = word + (p.injNote ? ". " + p.injNote : "") + (hit && word.toLowerCase() !== raw.toLowerCase() && !/^(p|q|d|o)$/i.test(raw) ? " (" + raw + ")" : "");
-    return ` <span class="tag inj inj-${code.toLowerCase()}" data-tip="${esc(tip)}" tabindex="0" role="img" aria-label="${esc(word)}">${code === "D" ? `<span class="inj-w">Doubtful</span><span class="inj-a">D</span>` : esc(label)}</span>`;
+    // how long: ESPN's return date, or the timeline in the injury note ("re-evaluated in two weeks"), as p.back
+    const bk = injBack(p), when = bk === "season" ? "for the season" : bk ? "to " + bk.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+    const tip = word + (when ? (bk === "season" ? " for the season" : ", back about " + bk.toLocaleDateString("en-US", { month: "short", day: "numeric" })) : "") + (p.injNote ? ". " + p.injNote : "") + (hit && word.toLowerCase() !== raw.toLowerCase() && !/^(p|q|d|o)$/i.test(raw) ? " (" + raw + ")" : "");
+    const body = code === "D" ? `<span class="inj-w">Doubtful</span><span class="inj-a">D</span>` : when && (code === "O" || /^(IR|IL)/.test(code)) ? `<span class="inj-w">${esc(label)} ${esc(when)}</span><span class="inj-a">${esc(label)}</span>` : esc(label);
+    return ` <span class="tag inj inj-${code.toLowerCase()}" data-tip="${esc(tip)}" tabindex="0" role="img" aria-label="${esc(word + (when ? " " + when : ""))}">${body}</span>`;
   };
   // Avatar, name and a small line (positions and team) for any player.
   // A draft pick as a tradeable item: { id, n: "Pick 2.5", pick: true, sub, price }.
