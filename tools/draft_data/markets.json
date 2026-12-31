@@ -1,6 +1,6 @@
 {
  "source": "Kalshi",
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "events": [
   {
    "league": "nba",
@@ -19,6 +19,14 @@
      "volume": 0
     },
     {
+     "name": "JuJu Watkins",
+     "price": 79.0,
+     "last": 79.0,
+     "bid": 70.0,
+     "ask": 88.0,
+     "volume": 205
+    },
+    {
      "name": "Hannah Hidalgo",
      "price": 76.5,
      "last": 87.0,
@@ -33,14 +41,6 @@
      "bid": 62.0,
      "ask": 81.0,
      "volume": 0
-    },
-    {
-     "name": "JuJu Watkins",
-     "price": 68.5,
-     "last": 79.0,
-     "bid": 59.0,
-     "ask": 78.0,
-     "volume": 100
     },
     {
      "name": "Tessa Johnson",
@@ -68,9 +68,9 @@
     },
     {
      "name": "Clara Strack",
-     "price": 48.0,
+     "price": 47.5,
      "last": 58.0,
-     "bid": 39.0,
+     "bid": 38.0,
      "ask": 57.0,
      "volume": 0
     },
@@ -92,9 +92,9 @@
     },
     {
      "name": "Addy Brown",
-     "price": 38.0,
+     "price": 37.5,
      "last": 0.0,
-     "bid": 29.0,
+     "bid": 28.0,
      "ask": 47.0,
      "volume": 0
     },
@@ -107,14 +107,6 @@
      "volume": 0
     },
     {
-     "name": "Ashlyn Watkins",
-     "price": 28.0,
-     "last": 0.0,
-     "bid": 19.0,
-     "ask": 37.0,
-     "volume": 0
-    },
-    {
      "name": "Talaysia Cooper",
      "price": 27.5,
      "last": 0.0,
@@ -123,10 +115,18 @@
      "volume": 0
     },
     {
-     "name": "KK Arnold",
-     "price": 25.0,
+     "name": "Ashlyn Watkins",
+     "price": 27.5,
      "last": 0.0,
-     "bid": 16.0,
+     "bid": 18.0,
+     "ask": 37.0,
+     "volume": 0
+    },
+    {
+     "name": "KK Arnold",
+     "price": 24.5,
+     "last": 0.0,
+     "bid": 15.0,
      "ask": 34.0,
      "volume": 0
     },
@@ -156,9 +156,9 @@
     },
     {
      "name": "Audi Crooks",
-     "price": 18.0,
+     "price": 17.5,
      "last": 0.0,
-     "bid": 9.0,
+     "bid": 8.0,
      "ask": 27.0,
      "volume": 0
     },
@@ -358,66 +358,66 @@
     },
     {
      "name": "JuJu Watkins",
-     "price": 57.5,
+     "price": 67.5,
      "last": 0.0,
-     "bid": 53.0,
-     "ask": 62.0,
+     "bid": 63.0,
+     "ask": 72.0,
      "volume": 0
     },
     {
      "name": "Mikaylah Williams",
-     "price": 48.5,
+     "price": 46.5,
      "last": 0.0,
-     "bid": 44.0,
-     "ask": 53.0,
+     "bid": 42.0,
+     "ask": 51.0,
      "volume": 0
     },
     {
      "name": "Tessa Johnson",
-     "price": 38.5,
+     "price": 36.5,
      "last": 44.0,
-     "bid": 34.0,
-     "ask": 43.0,
+     "bid": 32.0,
+     "ask": 41.0,
      "volume": 0
     },
     {
      "name": "Kymora Johnson",
-     "price": 33.5,
+     "price": 31.5,
      "last": 0.0,
-     "bid": 29.0,
-     "ask": 38.0,
+     "bid": 27.0,
+     "ask": 36.0,
      "volume": 0
     },
     {
      "name": "Sarah Ciss\u00e9",
-     "price": 22.5,
+     "price": 21.5,
      "last": 0.0,
-     "bid": 18.0,
-     "ask": 27.0,
+     "bid": 17.0,
+     "ask": 26.0,
      "volume": 0
     },
     {
      "name": "Clara Strack",
-     "price": 21.0,
+     "price": 19.5,
      "last": 0.0,
-     "bid": 17.0,
-     "ask": 25.0,
+     "bid": 15.0,
+     "ask": 24.0,
      "volume": 0
     },
     {
      "name": "Addy Brown",
-     "price": 20.5,
+     "price": 19.5,
      "last": 0.0,
-     "bid": 16.0,
-     "ask": 25.0,
+     "bid": 15.0,
+     "ask": 24.0,
      "volume": 0
     },
     {
      "name": "Chloe Kitts",
-     "price": 18.0,
+     "price": 16.5,
      "last": 0.0,
-     "bid": 14.0,
-     "ask": 22.0,
+     "bid": 12.0,
+     "ask": 21.0,
      "volume": 0
     },
     {
@@ -552,34 +552,34 @@
    "outcomes": [
     {
      "name": "JuJu Watkins",
-     "price": 53.5,
+     "price": 63.5,
      "last": 59.0,
-     "bid": 49.0,
-     "ask": 58.0,
+     "bid": 59.0,
+     "ask": 68.0,
      "volume": 0
     },
     {
      "name": "Hannah Hidalgo",
-     "price": 15.5,
-     "last": 0.0,
-     "bid": 12.0,
-     "ask": 19.0,
-     "volume": 0
-    },
-    {
-     "name": "Madison Booker",
      "price": 11.5,
-     "last": 17.0,
+     "last": 0.0,
      "bid": 7.0,
      "ask": 16.0,
      "volume": 0
     },
     {
+     "name": "Madison Booker",
+     "price": 8.5,
+     "last": 17.0,
+     "bid": 4.0,
+     "ask": 13.0,
+     "volume": 0
+    },
+    {
      "name": "Mikaylah Williams",
-     "price": 5.0,
+     "price": 4.5,
      "last": 0.0,
      "bid": 1.0,
-     "ask": 9.0,
+     "ask": 8.0,
      "volume": 0
     },
     {
@@ -599,14 +599,6 @@
      "volume": 0
     },
     {
-     "name": "Sarah Ciss\u00e9",
-     "price": 3.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 6.0,
-     "volume": 0
-    },
-    {
      "name": "S'Mya Nichols",
      "price": 3.0,
      "last": 0.0,
@@ -616,6 +608,14 @@
     },
     {
      "name": "MiLaysia Fulwiley",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Sarah Ciss\u00e9",
      "price": 3.0,
      "last": 0.0,
      "bid": 1.0,
@@ -762,10 +762,10 @@
    "outcomes": [
     {
      "name": "Madison Booker",
-     "price": 40.5,
+     "price": 41.5,
      "last": 0.0,
-     "bid": 36.0,
-     "ask": 45.0,
+     "bid": 37.0,
+     "ask": 46.0,
      "volume": 0
     },
     {
@@ -778,10 +778,10 @@
     },
     {
      "name": "Mikaylah Williams",
-     "price": 6.5,
+     "price": 5.5,
      "last": 0.0,
-     "bid": 2.0,
-     "ask": 11.0,
+     "bid": 1.0,
+     "ask": 10.0,
      "volume": 0
     },
     {
@@ -794,10 +794,10 @@
     },
     {
      "name": "JuJu Watkins",
-     "price": 3.5,
+     "price": 4.0,
      "last": 0.0,
      "bid": 1.0,
-     "ask": 6.0,
+     "ask": 7.0,
      "volume": 0
     },
     {
@@ -980,18 +980,18 @@
     },
     {
      "name": "Hannah Hidalgo",
-     "price": 11.5,
+     "price": 15.5,
      "last": 0.0,
-     "bid": 2.0,
-     "ask": 21.0,
+     "bid": 6.0,
+     "ask": 25.0,
      "volume": 0
     },
     {
      "name": "Mikaylah Williams",
-     "price": 10.5,
+     "price": 13.5,
      "last": 0.0,
-     "bid": 1.0,
-     "ask": 20.0,
+     "bid": 4.0,
+     "ask": 23.0,
      "volume": 0
     },
     {
@@ -1004,14 +1004,6 @@
     },
     {
      "name": "Clara Strack",
-     "price": 8.0,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 15.0,
-     "volume": 0
-    },
-    {
-     "name": "Sarah Ciss\u00e9",
      "price": 7.5,
      "last": 0.0,
      "bid": 1.0,
@@ -1019,23 +1011,23 @@
      "volume": 0
     },
     {
-     "name": "S'Mya Nichols",
-     "price": 6.5,
+     "name": "Sarah Ciss\u00e9",
+     "price": 7.0,
      "last": 0.0,
      "bid": 1.0,
-     "ask": 12.0,
-     "volume": 0
-    },
-    {
-     "name": "Chloe Kitts",
-     "price": 6.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 12.0,
+     "ask": 13.0,
      "volume": 0
     },
     {
      "name": "Tessa Johnson",
+     "price": 6.5,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 12.0,
+     "volume": 0
+    },
+    {
+     "name": "S'Mya Nichols",
      "price": 6.0,
      "last": 0.0,
      "bid": 1.0,
@@ -1051,7 +1043,7 @@
      "volume": 0
     },
     {
-     "name": "Khamil Pierre",
+     "name": "Chloe Kitts",
      "price": 6.0,
      "last": 0.0,
      "bid": 1.0,
@@ -1059,11 +1051,11 @@
      "volume": 0
     },
     {
-     "name": "MiLaysia Fulwiley",
-     "price": 5.5,
+     "name": "Khamil Pierre",
+     "price": 6.0,
      "last": 0.0,
      "bid": 1.0,
-     "ask": 10.0,
+     "ask": 11.0,
      "volume": 0
     },
     {
@@ -1075,39 +1067,7 @@
      "volume": 0
     },
     {
-     "name": "Ainhoa Risacher",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
      "name": "Addy Brown",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "KK Arnold",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Zhang Ziyu",
-     "price": 5.5,
-     "last": 0.0,
-     "bid": 1.0,
-     "ask": 10.0,
-     "volume": 0
-    },
-    {
-     "name": "Zoe Brooks",
      "price": 5.5,
      "last": 0.0,
      "bid": 1.0,
@@ -1139,7 +1099,23 @@
      "volume": 0
     },
     {
+     "name": "MiLaysia Fulwiley",
+     "price": 5.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 9.0,
+     "volume": 0
+    },
+    {
      "name": "Ashlyn Watkins",
+     "price": 5.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 9.0,
+     "volume": 0
+    },
+    {
+     "name": "Ainhoa Risacher",
      "price": 5.0,
      "last": 0.0,
      "bid": 1.0,
@@ -1155,7 +1131,31 @@
      "volume": 0
     },
     {
+     "name": "KK Arnold",
+     "price": 5.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 9.0,
+     "volume": 0
+    },
+    {
+     "name": "Zhang Ziyu",
+     "price": 5.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 9.0,
+     "volume": 0
+    },
+    {
      "name": "Sayvia Sellers",
+     "price": 5.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 9.0,
+     "volume": 0
+    },
+    {
+     "name": "Zoe Brooks",
      "price": 5.0,
      "last": 0.0,
      "bid": 1.0,
@@ -1248,7 +1248,15 @@
    "keys": null
   },
   {
+   "series": "KXNFLFIRSTPICK",
+   "error": "HTTP Error 429: Too Many Requests"
+  },
+  {
    "series": "KXNFLDRAFTTOP",
+   "error": "HTTP Error 429: Too Many Requests"
+  },
+  {
+   "series": "KXNFLDRAFTTEAMPOS",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1256,11 +1264,11 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNFLDRAFTTE",
+   "series": "KXNFLDRAFTSELECT",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNFLDRAFTSELECT",
+   "series": "KXNFLDRAFTRB",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1276,7 +1284,7 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNFLDRAFTOL",
+   "series": "KXNFLDRAFTMATCHUP",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1288,15 +1296,19 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
+   "series": "KXNFLDRAFTEAMPOS",
+   "error": "HTTP Error 429: Too Many Requests"
+  },
+  {
    "series": "KXNFLDRAFTDT",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNFLDRAFTDB",
+   "series": "KXNFLDRAFTCOMPARE",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNFLDRAFTCOMPARE",
+   "series": "KXNFLDRAFTCAT",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1308,11 +1320,11 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNCAAFDRAFTDECLARE",
+   "series": "KXNCAAFFFFF",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBATOPPICK",
+   "series": "KXNCAAFDRAFTDECLARE",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1320,7 +1332,7 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBATOP3",
+   "series": "KXNBATOP5ROTY",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1336,6 +1348,10 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
+   "series": "KXNBADRAFTTOP30",
+   "error": "HTTP Error 429: Too Many Requests"
+  },
+  {
    "series": "KXNBADRAFTTOP25",
    "error": "HTTP Error 429: Too Many Requests"
   },
@@ -1344,11 +1360,11 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFTTOP15",
+   "series": "KXNBADRAFTTOP10",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFTTOP10",
+   "series": "KXNBADRAFTTOP",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1380,11 +1396,15 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFT9",
+   "series": "KXNBADRAFTCAT",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
    "series": "KXNBADRAFT8",
+   "error": "HTTP Error 429: Too Many Requests"
+  },
+  {
+   "series": "KXNBADRAFT7",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1400,15 +1420,11 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFT3",
+   "series": "KXNBADRAFT2",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
    "series": "KXNBADRAFT10",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "series": "KXNBADRAFT1",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
