@@ -972,9 +972,9 @@
    "outcomes": [
     {
      "name": "Madison Booker",
-     "price": 20.0,
+     "price": 19.5,
      "last": 0.0,
-     "bid": 11.0,
+     "bid": 10.0,
      "ask": 29.0,
      "volume": 0
     },
@@ -1171,6 +1171,320 @@
      "volume": 0
     }
    ]
+  },
+  {
+   "league": "nfl",
+   "series": "KXNFLDRAFTTOP",
+   "event": "KXNFLDRAFTTOP-27-5",
+   "title": "Pro Football Players Drafted Top 5",
+   "sub": "Top 5 2027",
+   "url": "https://kalshi.com/markets/kxnfldrafttop",
+   "outcomes": [
+    {
+     "name": "Drew Mestemaker",
+     "price": 93.5,
+     "last": 93.0,
+     "bid": 93.0,
+     "ask": 94.0,
+     "volume": 2944
+    },
+    {
+     "name": "Jeremiah Smith",
+     "price": 75.0,
+     "last": 76.0,
+     "bid": 74.0,
+     "ask": 76.0,
+     "volume": 41760
+    },
+    {
+     "name": "Leonard Moore",
+     "price": 72.0,
+     "last": 69.0,
+     "bid": 69.0,
+     "ask": 75.0,
+     "volume": 2851
+    },
+    {
+     "name": "Colin Simmons",
+     "price": 71.0,
+     "last": 97.0,
+     "bid": 67.0,
+     "ask": 75.0,
+     "volume": 1604
+    },
+    {
+     "name": "CJ Carr",
+     "price": 55.0,
+     "last": 59.0,
+     "bid": 52.0,
+     "ask": 58.0,
+     "volume": 1370
+    },
+    {
+     "name": "Austin Simmons",
+     "price": 34.5,
+     "last": 38.0,
+     "bid": 32.0,
+     "ask": 37.0,
+     "volume": 2575
+    },
+    {
+     "name": "Dylan Stewart",
+     "price": 32.0,
+     "last": 58.0,
+     "bid": 30.0,
+     "ask": 34.0,
+     "volume": 930
+    },
+    {
+     "name": "Charlie Becker",
+     "price": 25.5,
+     "last": 28.0,
+     "bid": 25.0,
+     "ask": 26.0,
+     "volume": 980
+    },
+    {
+     "name": "Jordan Seaton",
+     "price": 13.5,
+     "last": 42.0,
+     "bid": 11.0,
+     "ask": 16.0,
+     "volume": 393
+    },
+    {
+     "name": "Arch Manning",
+     "price": 7.5,
+     "last": 8.0,
+     "bid": 6.0,
+     "ask": 9.0,
+     "volume": 17266
+    },
+    {
+     "name": "Zereoue Williams",
+     "price": 7.0,
+     "last": 6.0,
+     "bid": 5.0,
+     "ask": 9.0,
+     "volume": 14
+    },
+    {
+     "name": "Chris Cole",
+     "price": 6.0,
+     "last": 24.0,
+     "bid": 3.0,
+     "ask": 9.0,
+     "volume": 262
+    },
+    {
+     "name": "Darian Mensah",
+     "price": 5.5,
+     "last": 2.0,
+     "bid": 2.0,
+     "ask": 9.0,
+     "volume": 2166
+    },
+    {
+     "name": "Ashton Hampton",
+     "price": 4.5,
+     "last": 7.0,
+     "bid": 2.0,
+     "ask": 7.0,
+     "volume": 0
+    },
+    {
+     "name": "Xavier Gilliam",
+     "price": 4.0,
+     "last": 7.0,
+     "bid": 2.0,
+     "ask": 6.0,
+     "volume": 29
+    },
+    {
+     "name": "Dante Moore",
+     "price": 3.5,
+     "last": 5.0,
+     "bid": 0.0,
+     "ask": 7.0,
+     "volume": 689
+    },
+    {
+     "name": "Trevor Lauck",
+     "price": 3.0,
+     "last": 0.0,
+     "bid": 1.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "DJ Lagway",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Cam Coleman",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Quincy Rhodes Jr.",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Ryan Williams",
+     "price": 2.5,
+     "last": 25.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 103
+    },
+    {
+     "name": "John Mateer",
+     "price": 2.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 968
+    },
+    {
+     "name": "Nico Iamaleava",
+     "price": 2.5,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 104
+    },
+    {
+     "name": "Jayden Maiava",
+     "price": 2.5,
+     "last": 2.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 214
+    },
+    {
+     "name": "Boubacar Traore",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Ellis Robinson IV",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Greg Johnson",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Jackson Harris",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Jadan Baugh",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Kade Pieper",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Kelley Jones",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Bolden",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "KJ Duff",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Nick Marsh",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Trevor Goosby",
+     "price": 2.5,
+     "last": 0.0,
+     "bid": 0.0,
+     "ask": 5.0,
+     "volume": 0
+    },
+    {
+     "name": "Trinidad Chambliss",
+     "price": 2.0,
+     "last": 2.0,
+     "bid": 1.0,
+     "ask": 3.0,
+     "volume": 946
+    },
+    {
+     "name": "Julian Sayin",
+     "price": 1.0,
+     "last": 3.0,
+     "bid": 0.0,
+     "ask": 2.0,
+     "volume": 95
+    },
+    {
+     "name": "LaNorris Sellers",
+     "price": 0.5,
+     "last": 1.0,
+     "bid": 0.0,
+     "ask": 1.0,
+     "volume": 840
+    }
+   ]
   }
  ],
  "_seen": [
@@ -1248,27 +1562,17 @@
    "keys": null
   },
   {
-   "series": "KXNFLFIRSTPICK",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
    "series": "KXNFLDRAFTTOP",
-   "error": "HTTP Error 429: Too Many Requests"
+   "event": "KXNFLDRAFTTOP-27-5",
+   "n": 38,
+   "keys": null
   },
   {
-   "series": "KXNFLDRAFTTEAMPOS",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "series": "KXNFLDRAFTTEAM",
+   "series": "KXNFLDRAFTTE",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
    "series": "KXNFLDRAFTSELECT",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "series": "KXNFLDRAFTRB",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1280,11 +1584,7 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNFLDRAFTOU",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "series": "KXNFLDRAFTMATCHUP",
+   "series": "KXNFLDRAFTOL",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1296,15 +1596,11 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNFLDRAFTEAMPOS",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
    "series": "KXNFLDRAFTDT",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNFLDRAFTCOMPARE",
+   "series": "KXNFLDRAFTDB",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1313,10 +1609,6 @@
   },
   {
    "series": "KXNFLDRAFT1ST",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "series": "KXNFLDRAFT1",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1348,10 +1640,6 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFTTOP30",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
    "series": "KXNBADRAFTTOP25",
    "error": "HTTP Error 429: Too Many Requests"
   },
@@ -1368,19 +1656,11 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFTTEAM",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "series": "KXNBADRAFTPICKKK",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
    "series": "KXNBADRAFTPICK",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFTMATCHUP",
+   "series": "KXNBADRAFTOU",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1392,15 +1672,11 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFTCOMP",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
    "series": "KXNBADRAFTCAT",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFT8",
+   "series": "KXNBADRAFT9",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1412,15 +1688,11 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFT5",
-   "error": "HTTP Error 429: Too Many Requests"
-  },
-  {
    "series": "KXNBADRAFT4",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXNBADRAFT2",
+   "series": "KXNBADRAFT3",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
@@ -1428,11 +1700,11 @@
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXMLBDRAFTTOP",
+   "series": "KXNBADRAFT1",
    "error": "HTTP Error 429: Too Many Requests"
   },
   {
-   "series": "KXMLBDRAFTPICK",
+   "series": "KXMLBDRAFTTOP",
    "error": "HTTP Error 429: Too Many Requests"
   }
  ]
