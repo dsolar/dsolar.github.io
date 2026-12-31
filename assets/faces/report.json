@@ -1,5 +1,5 @@
 {
- "built": "2026-12-30",
+ "built": "2026-12-31",
  "sports": {
   "mlb": {
    "registry": 12389,
@@ -380,7 +380,7 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
+    "Stefan Joksimovic",
     "Swann Penda"
    ],
    "noPhoto": [
@@ -425,7 +425,6 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
     "Swann Penda",
     "Tony Bryant"
    ]
