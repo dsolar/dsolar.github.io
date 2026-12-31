@@ -213,6 +213,13 @@ function currentWeek() { return D.current && D.current.type === 3 ? "post" : Str
 function week(q) {
   const wk = q.get("w") || currentWeek(), sort = q.get("sort") || "watch", show = q.get("show") || "all";
   let games = gamesOf(wk);
+  // bowl season runs a month: a day picker, starting on today and what's left (earlier bowls stay a pick away)
+  const etToday = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const postDays = wk === "post" ? [...new Set(games.map(g => g.day).filter(Boolean))].sort() : [];
+  const left = games.filter(g => g.day >= etToday || g.state === "in").length;
+  const dayQ = wk !== "post" ? "all" : q.get("day") || (left ? "next" : "all");
+  if (dayQ === "next") games = games.filter(g => g.day >= etToday || g.state === "in");
+  else if (dayQ !== "all") games = games.filter(g => g.day === dayQ);
   if (show === "follow") games = games.filter(g => faves.has(g.home) || faves.has(g.away));
   if (show === "ranked") games = games.filter(g => pollRank(byId[g.home]) || pollRank(byId[g.away]));
   if (show === "conf") games = games.filter(g => g.conf);
@@ -232,6 +239,7 @@ function week(q) {
     '<p class="lede">Every FBS game with the hub\'s spread, total and win probability, next to the sportsbook line ESPN shows. Games are sorted by watchability: both teams\' quality, how close the line is, what\'s at stake for the playoff, and the polls.</p>' +
     tiles([[all.length, "Games"], [ranked, "Ranked vs ranked"], [alerts, "Upset alerts"], [edges.filter(x => Math.abs(x.e) >= 3).length, "Hub 3+ pts off the book"], [r && r.games ? r.right + "-" + (r.games - r.right) : "New", "Hub record (SU)"], (r && r.atsClose && (r.atsClose[0] + r.atsClose[1]) ? [r.atsClose[0] + "-" + r.atsClose[1] + (r.atsClose[2] ? "-" + r.atsClose[2] : ""), "Hub ATS vs close"] : [r && (r.ats[0] + r.ats[1]) ? r.ats[0] + "-" + r.ats[1] + (r.ats[2] ? "-" + r.ats[2] : "") : "New", "Hub ATS"])]) +
     '<div class="controls"><label>Week<select data-param="w">' + weekOptions().map(([v, l]) => '<option value="' + v + '"' + (v === wk ? " selected" : "") + ">" + esc(l) + (v === currentWeek() ? " · now" : "") + "</option>").join("") + "</select></label>" +
+    (postDays.length > 1 ? '<label>Day<select data-param="day">' + [["next", "Today and later (" + left + ")"], ["all", "Every bowl (" + gamesOf("post").length + ")"]].concat(postDays.map(d => [d, dLabel(d, { weekday: "short", month: "short", day: "numeric" }) + " (" + gamesOf("post").filter(g => g.day === d).length + ")" + (d === etToday ? " · today" : "")])).map(([v, l]) => '<option value="' + v + '"' + (v === dayQ ? " selected" : "") + ">" + esc(l) + "</option>").join("") + "</select></label>" : "") +
     '<label>Sort<select data-param="sort">' + [["watch", "Watchability"], ["time", "Kickoff"], ["close", "Closest line"], ["edge", "Hub vs book"]].map(([v, l]) => '<option value="' + v + '"' + (sort === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label>" +
     seg("show", [["all", "All"], ["ranked", "Ranked"], ["conf", "Conference"], ["follow", "Following"]], show) +
     '<button class="btn" type="button" data-refresh>Refresh scores ↻</button><span class="note" id="stamp">' + (liveStamp ? "Scores checked " + dLabel(liveStamp, { hour: "numeric", minute: "2-digit" }) : "Snapshot " + dLabel(D.updated, { hour: "numeric", minute: "2-digit" })) + "</span></div>" +
