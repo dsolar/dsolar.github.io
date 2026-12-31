@@ -64,9 +64,18 @@
           rows.forEach(function (e) { if (e.team === t.id) e.pts = Math.round(sum * 100) / 100; });
         });
         if (!any) return;
+        return fetch("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=" + wk + "&dates=" + (d.season || new Date().getFullYear() - 1), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (sb) {
+            var ev = (sb && sb.events) || [];
+            d.chase.done = ev.length > 0 && ev.every(function (e) { return e.status && e.status.type && e.status.type.completed; });
+            return W;
+          });
+      }).then(function (W) {
+        if (!W) return;
         render(d);
         var at = new Date(W.at).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
-        $("source").innerHTML = "<b>Live</b> · Week " + wk + " from box scores, scored with the league's rules, as of " + esc(at) + " ET · " +
+        if (d.chase.done) stop();
+        $("source").innerHTML = "<b>" + (d.chase.done ? "Final, unofficial" : "Live") + "</b> · Week " + wk + " from box scores, scored with the league's rules, as of " + esc(at) + " ET · " +
           "ESPN's lineups as of the last import · <a href=\"" + esc(d.espn) + "\">Official scores on ESPN ↗</a>";
         $("status-chip").classList.add("live");
       }).catch(function () {});
@@ -141,7 +150,7 @@
     if (round === 2) {
       var fmax = Math.max.apply(null, finalists.map(function (r) { return Math.max(r.pts, r.proj || 0); })) || 1, PRIZE = ["$700", "$225", "$100", ""];
       $("final-list").innerHTML = finalists.map(function (r, i) {
-        return "<li class=\"" + (r.t.id === mine ? "mine" : "") + "\"><span class=\"seed\">" + r.t.seed + "</span><span class=\"nm\">" + esc(r.t.name) + "<small>" + esc(r.t.owner) + (PRIZE[i] ? " · " + PRIZE[i] + " if it ends this way" : "") + "</small></span>" +
+        return "<li class=\"" + (r.t.id === mine ? "mine" : "") + "\"><span class=\"seed\">" + r.t.seed + "</span><span class=\"nm\">" + esc(r.t.name) + "<small>" + esc(r.t.owner) + (PRIZE[i] ? " · " + (d.chase.done ? (i === 0 ? "wins the CHASE and " + PRIZE[i] : "wins " + PRIZE[i]) : PRIZE[i] + " if it ends this way") : "") + "</small></span>" +
           "<span class=\"num\">" + fmt(r.pts) + (r.proj != null ? "<small>proj " + fmt(r.proj, 1) + "</small>" : "") + "</span>" +
           "<span class=\"bar\"><u style=\"width:" + ((r.proj || 0) / fmax * 100).toFixed(1) + "%\"></u><i style=\"width:" + (r.pts / fmax * 100).toFixed(1) + "%\"></i></span></li>";
       }).join("");
