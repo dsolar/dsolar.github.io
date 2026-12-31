@@ -501,6 +501,73 @@
         "<span>" + bar(o.div, "dv") + "</span><span>" + bar(o.playoffs, "po") + '</span><span class="sbp">' + pctTxt(o.sb) + "</span></a>";
     }).join("") + "</div></div>";
   }
+  // history (data/hist.json, tools/nfl_hist.py): each day's [rating, playoff odds, Super Bowl odds, wins] per team, from
+  // Nov 26 on, for the team page's trend and the week's movers. Loaded the first time either page needs it.
+  var HIST = null;
+  function ensureHist() {
+    if (HIST !== null) return HIST;
+    HIST = false;
+    fetch("data/hist.json?d=" + new Date().toISOString().slice(0, 10)).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+      if (!v) return;
+      HIST = { days: Object.keys(v).sort(), v: v };
+      if (state.route === "team" || state.route === "standings") render();
+    }).catch(function () {});
+    return HIST;
+  }
+  function hDay(d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); }
+  function sgn1(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1); }
+  // the saved day nearest a week before the latest; null unless it's 6 to 8 days back, so "this week" stays true
+  function weekAgo(Hs) {
+    var last = Date.parse(Hs.days[Hs.days.length - 1] + "T12:00:00Z"), best = null, gap = 99;
+    Hs.days.slice(0, -1).forEach(function (d) { var g = (last - Date.parse(d + "T12:00:00Z")) / 864e5; if (Math.abs(g - 7) < Math.abs(gap - 7)) { best = d; gap = g; } });
+    return best && gap >= 6 && gap <= 8 ? best : null;
+  }
+  // a team's line color, unless it's too light or too dark to read on the card: then ink
+  function lineInk(c) { var m = /^#?([0-9a-f]{6})$/i.exec(c || ""); if (!m) return "var(--ink)"; var n = parseInt(m[1], 16), l = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; return l > 0.72 || l < 0.12 ? "var(--ink)" : "#" + m[1]; }
+  function tinySpark(vals, up) {
+    if (vals.length < 2) return "";
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), W = 70, Hh = 20;
+    var d = vals.map(function (v, i) { return (i ? "L" : "M") + (i / (vals.length - 1) * W).toFixed(1) + " " + (hi === lo ? Hh / 2 : Hh - 2 - (v - lo) / (hi - lo) * (Hh - 4)).toFixed(1); }).join(" ");
+    return '<svg class="nh-spark ' + (up ? "up" : "dn") + '" viewBox="0 0 ' + W + " " + Hh + '" width="' + W + '" height="' + Hh + '" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
+  // the team page: playoff odds by day as a line, and the story of the stretch run
+  function trendPanel(code) {
+    var Hs = ensureHist(); if (!Hs) return "";
+    var h = Hs.days.map(function (d) { var x = Hs.v[d][code]; return x ? { d: d, r: x[0], po: x[1], sb: x[2] } : null; }).filter(Boolean);
+    if (h.length < 3) return "";
+    var a = h[0], z = h[h.length - 1], wd = weekAgo(Hs), wk = wd && h.filter(function (x) { return x.d === wd; })[0];
+    var W = Math.round(Math.max(300, Math.min(1000, (window.innerWidth || 900) - 70))), Hh = W < 600 ? 170 : 200, L = 40, R = 12, T = 14, B = 26;
+    var sx = function (i) { return L + (i / (h.length - 1)) * (W - L - R); }, sy = function (p) { return T + (1 - p) * (Hh - T - B); };
+    var ink = lineInk(team(code).color), step = (W - L - R) / (h.length - 1);
+    var svg = '<svg class="nh-trend" viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-label="' + esc(team(code).short) + " playoff odds by day, from " + pctTxt(a.po) + " on " + hDay(a.d) + " to " + pctTxt(z.po) + " on " + hDay(z.d) + '">';
+    svg += [0, 0.5, 1].map(function (v) { return '<line class="gr" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(v).toFixed(1) + '" y2="' + sy(v).toFixed(1) + '"/><text class="yl" x="' + (L - 6) + '" y="' + (sy(v) + 4).toFixed(1) + '" text-anchor="end">' + Math.round(v * 100) + "%</text>"; }).join("");
+    svg += '<text class="xl" x="' + L + '" y="' + (Hh - 6) + '">' + hDay(a.d) + '</text><text class="xl" x="' + (W - R) + '" y="' + (Hh - 6) + '" text-anchor="end">' + hDay(z.d) + "</text>";
+    svg += '<path class="ln" style="stroke:' + ink + '" d="' + h.map(function (x, i) { return (i ? "L" : "M") + sx(i).toFixed(1) + " " + sy(x.po).toFixed(1); }).join(" ") + '"/>';
+    svg += '<circle cx="' + sx(h.length - 1).toFixed(1) + '" cy="' + sy(z.po).toFixed(1) + '" r="4.5" style="fill:' + ink + '"/>';
+    svg += h.map(function (x, i) { return '<g class="hv"><rect x="' + (sx(i) - step / 2).toFixed(1) + '" y="' + T + '" width="' + step.toFixed(1) + '" height="' + (Hh - T - B) + '"/><line x1="' + sx(i).toFixed(1) + '" x2="' + sx(i).toFixed(1) + '" y1="' + T + '" y2="' + (Hh - B) + '"/><title>' + hDay(x.d) + ": playoffs " + pctTxt(x.po) + ", Super Bowl " + pctTxt(x.sb) + ", rating " + sgn1(x.r) + "</title></g>"; }).join("");
+    svg += "</svg>";
+    var story = "Playoff odds " + pctTxt(z.po) + ", from " + pctTxt(a.po) + " on " + hDay(a.d) + (wk && wk !== a ? " and " + pctTxt(wk.po) + " a week ago" : "") +
+      ". Rating " + sgn1(z.r) + " points a game against an average team, " + (z.r - a.r >= 0.05 ? "up from " : z.r - a.r <= -0.05 ? "down from " : "same as ") + sgn1(a.r) + ".";
+    return '<div class="panel nh-trend-p"><h3>Playoff odds by day <small>the hub\'s simulation at the end of each day</small></h3><div class="body"><p class="tldr">' + story + "</p>" + svg + "</div></div>";
+  }
+  // standings: the teams whose playoff odds moved most over the last week
+  function moversPanel() {
+    var Hs = ensureHist(); if (!Hs || Hs.days.length < 2) return "";
+    var wd = weekAgo(Hs); if (!wd) return "";
+    var zd = Hs.days[Hs.days.length - 1], recent = Hs.days.filter(function (d) { return d >= wd; });
+    var rows = Object.keys(Hs.v[zd]).map(function (c) {
+      var z = Hs.v[zd][c], w = Hs.v[wd][c]; if (!z || !w) return null;
+      return { c: c, d: z[1] - w[1], now: z[1], was: w[1], hist: recent.map(function (d) { var x = Hs.v[d][c]; return x ? x[1] : null; }).filter(function (v) { return v != null; }) };
+    }).filter(function (r) { return r && Math.abs(r.d) >= 0.005; });
+    if (!rows.length) return "";
+    var up = rows.filter(function (r) { return r.d > 0; }).sort(function (a, b) { return b.d - a.d; }).slice(0, 5);
+    var dn = rows.filter(function (r) { return r.d < 0; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 5);
+    var li = function (r) { return '<tr class="go" data-team="' + r.c + '"><td class="tm">' + logo(r.c) + '<span class="nm">' + esc(team(r.c).short) + '</span></td><td class="hide-m">' + pctTxt(r.was) + "</td><td>" + pctTxt(r.now) + "</td><td>" + tinySpark(r.hist, r.d > 0) + '</td><td class="' + (r.d > 0 ? "pos" : "neg") + '"><b>' + (r.d > 0 ? "+" : "−") + Math.round(Math.abs(r.d) * 100) + "</b></td></tr>"; };
+    var tbl = function (title, list) { return tablePanel(title, '<th>Team</th><th class="hide-m">' + hDay(wd) + "</th><th>Now</th><th></th><th title='Change in percentage points'>Change</th>", list.length ? list.map(li).join("") : '<tr><td colspan="5">Nobody this week.</td></tr>'); };
+    return '<h3 class="subsec">This week\'s movers</h3><p class="lede">Playoff odds, ' + hDay(wd) + " to " + hDay(zd) + ", in percentage points.</p>" +
+      '<div class="two">' + tbl("Rising", up) + tbl("Sliding", dn) + "</div>";
+  }
+
   function standingsPage() {
     var html = '<h2 class="sec">Standings and odds</h2><p class="lede">Every division with each team\'s record, projected final record and its odds to win the division, make the playoffs and win the Super Bowl, from the rest of the season played ' + SIM.sims.toLocaleString() + " times. Team strength comes from the betting market's point spreads and this season's scoring margins.</p>";
     ["AFC", "NFC"].forEach(function (cf) {
@@ -508,6 +575,7 @@
     });
     // the bracket: the real rounds once nflverse lists them, else the first round if the season ended today
     html += bracketHtml();
+    html += moversPanel();
     // the playoff picture: the seeds if the season ended today, then the race in odds
     var anyMark = Object.keys(pic().marks).length;
     html += '<h3 class="subsec">Playoff picture</h3><div class="two">' + ["AFC", "NFC"].map(picturePanel).join("") + "</div>" +
@@ -1405,6 +1473,7 @@
     html += '<div class="panel"><h3>Final wins <small>share of simulated seasons</small></h3><div class="wdist">' + o.winDist.map(function (v, k) { return '<span title="' + k + " wins: " + pctTxt(v) + '"><i style="height:' + (maxp ? v / maxp * 100 : 0).toFixed(0) + '%"></i><small>' + k + "</small></span>"; }).join("") + "</div></div>";
     html += '<div class="panel"><h3>Seed odds</h3><div class="seeds">' + o.seeds.slice(0, 7).map(function (v, k) { return '<span><b>' + pctTxt(v) + "</b><small>No. " + (k + 1) + "</small></span>"; }).join("") + '<span><b>' + pctTxt(1 - o.playoffs) + "</b><small>Out</small></span></div></div>";
     html += unitDepth(code) + "</div></div>";
+    html += trendPanel(code);
     return needsPanel(code) + html;
   }
   // Grades by position group for next season and the biggest needs, with why
