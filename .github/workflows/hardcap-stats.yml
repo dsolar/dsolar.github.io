@@ -1,7 +1,7 @@
-# Pulls NBA box scores, season lines, rosters and contracts from ESPN and Basketball-Reference into hardcap/stats.json. (Hard Cap the app is retired: it is a Draft Lab mode now; this data feeds the NBA hub, Draft Lab and the Big Board.)
+# Pulls NBA box scores, season lines, rosters and contracts from ESPN and Basketball-Reference into hardcap/stats.json. (It was named for Hard Cap, the first NBA league; the app is retired and this is now the site's main NBA feed, for the NBA hub, Draft Lab and the Big Board. The file keeps its hardcap/ path because 20-odd pages and tools read it.)
 # Runs every morning and late afternoon from October through June (box scores, then a fresh injury report),
 # when the script or this file changes, or by hand.
-name: Hard Cap stats
+name: NBA data
 
 on:
   schedule:
@@ -61,6 +61,6 @@ jobs:
             echo "Nothing changed."
             exit 0
           fi
-          git commit -m "Update Hard Cap stats"
+          git commit -m "Update NBA data"
           # another job may push at the same moment: pull and try again, up to five times (the fresh pull wins over an older stats commit)
           for i in 1 2 3 4 5; do (git pull --rebase -X theirs -q || { git rebase --abort; false; }) && git push && break; [ $i = 5 ] && exit 1; sleep $((i * 8)); done

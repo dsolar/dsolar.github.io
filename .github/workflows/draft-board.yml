@@ -1,6 +1,6 @@
 # Rebuilds the Big Board (draft/nba.json, draft/nfl.json): pulls the draft order, team records and prospect
 # details (tools/draft_pull.py), then rolls every outlet's saved board into the consensus (tools/draft_build.py).
-# Runs every morning, after each Hard Cap stats pull (that's where Tankathon's NBA reading comes from), when a
+# Runs every morning, after each NBA data pull (that's where Tankathon's NBA reading comes from), when a
 # new board is pasted in or a script changes, and by hand.
 name: Big Board
 
@@ -8,7 +8,7 @@ on:
   schedule:
     - cron: "17 12 * * *"
   workflow_run:
-    workflows: ["Hard Cap stats"]
+    workflows: ["NBA data"]
     types: [completed]
   push:
     branches: [main]
@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main   # pick up the Tankathon reading Hard Cap just committed
+          ref: main   # pick up the Tankathon reading the NBA data job just committed
 
       - name: Set the bot's git identity
         run: |
@@ -55,7 +55,7 @@ jobs:
         continue-on-error: true
         run: python3 tools/draft_pull.py
 
-      # Once a day is plenty for the props tab: skip the re-pull on the runs that follow each Hard Cap stats pull,
+      # Once a day is plenty for the props tab: skip the re-pull on the runs that follow each NBA data pull,
       # where small bid/ask and volume moves would otherwise commit the 230 KB snapshot about six times a day
       - name: Pull Kalshi's draft markets
         if: github.event_name != 'workflow_run'

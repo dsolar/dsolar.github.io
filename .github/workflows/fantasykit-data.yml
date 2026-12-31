@@ -1,7 +1,7 @@
 # Rebuilds the Fantasy Kit's player pools (fantasy-kit/data/nba.json, nfl.json, mlb.json) and real weekly box scores
 # (weeks-nba.json, weeks-nfl.json, weeks-mlb.json, weeks-cbb.json, weeks-cfb.json) for Draft Lab and the
-# league pages: basketball from Hard Cap's ESPN lines, baseball from MLB's Stats API files in tools/mlb, football
-# from Sleeper. Runs after each Hard Cap stats pull, when the script or this file changes, or by hand.
+# league pages: basketball from the NBA data job's ESPN lines, baseball from MLB's Stats API files in tools/mlb, football
+# from Sleeper. Runs after each NBA data pull, when the script or this file changes, or by hand.
 name: Fantasy Kit data
 
 on:
