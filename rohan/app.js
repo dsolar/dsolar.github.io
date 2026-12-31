@@ -28,12 +28,54 @@
     fetch("archive.json", { cache: "force-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
   ]).then(function (res) {
     render(res[0]); if (res[1]) drafts(res[1]);
+    liveFinal(res[0]);
     var teams = res[0].teams;
     fetch("moves.json?v=20261213a", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (m) { moves(m, teams); }).catch(function () { $("moves-note").textContent = "Transactions didn't load."; });
     fetch("grades.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(report).catch(function () { $("rg-note").textContent = "The report card didn't load."; });
     fetch("history.json?v=20261214a", { cache: "no-store" }).then(function (r) { return r.json(); }).then(history).catch(function () { $("champ-note").textContent = "League history didn't load."; });
   })
     .catch(function () { $("source").textContent = "The league data didn't load. Open ESPN for the official league."; });
+
+  /* ---------- the final week, live ----------
+     While the championship's last week is on and season.json still has ESPN's zeros for it, score each team's starters
+     from Sleeper's live box scores with the league's rules (live.js) every 90 seconds the page is open, and redraw.
+     ESPN's numbers take over at the next import. */
+  function liveFinal(d) {
+    var fw = (d.chase && d.chase.final && d.chase.final.weeks) || [], wk = d.week, rows = (d.chase && d.chase.live && d.chase.live[wk]) || [];
+    if (!window.RohanLive || fw.indexOf(wk) < 0 || !rows.length || rows.some(function (e) { return e.pts > 0; })) return;
+    var timer = null, base = JSON.parse(JSON.stringify(d.teams.map(function (t) { return t.roster.map(function (p) { return p.pts; }); })));
+    var STARTER = { QB: 1, RB: 1, WR: 1, TE: 1, FLEX: 1, "D/ST": 1, K: 1 };
+    function tick() {
+      if (document.hidden) return;
+      RohanLive.state().then(function (st) {
+        if (!st || st.season_type !== "regular" || Number(st.week) !== wk) { stop(); return null; }
+        return RohanLive.week(st.season || d.season, wk);
+      }).then(function (W) {
+        if (!W) return;
+        var any = false;
+        d.teams.forEach(function (t, ti) {
+          var sum = 0;
+          t.roster.forEach(function (p, pi) {
+            var hit = RohanLive.find(W, p);
+            p.pts = hit && hit.gp ? hit.pts : base[ti][pi];
+            if (hit && hit.gp) any = any || !!STARTER[p.slot];
+            if (STARTER[p.slot]) sum += p.pts || 0;
+          });
+          rows.forEach(function (e) { if (e.team === t.id) e.pts = Math.round(sum * 100) / 100; });
+        });
+        if (!any) return;
+        render(d);
+        var at = new Date(W.at).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+        $("source").innerHTML = "<b>Live</b> · Week " + wk + " from box scores, scored with the league's rules, as of " + esc(at) + " ET · " +
+          "ESPN's lineups as of the last import · <a href=\"" + esc(d.espn) + "\">Official scores on ESPN ↗</a>";
+        $("status-chip").classList.add("live");
+      }).catch(function () {});
+    }
+    function stop() { if (timer) clearInterval(timer); timer = null; }
+    tick();
+    timer = setInterval(tick, 90000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && timer) tick(); });
+  }
 
   function render(d) {
     var teams = d.teams, byId = {};
@@ -108,7 +150,7 @@
     $("final-list").innerHTML = byes.map(function (t) { return "<li><span class=\"seed\">" + t.seed + "</span><span>" + esc(t.name) + "<small>" + esc(t.owner) + " · " + t.w + "–" + t.l + " · bye</small></span></li>"; }).join("") +
       "<li class=\"tbd\"><span class=\"seed\">?</span><span>Round 1 leader<small>Currently " + esc(racers[0] ? racers[0].t.name : "TBD") + "</small></span></li>" +
       "<li class=\"tbd\"><span class=\"seed\">?</span><span>Round 1 runner-up<small>Currently " + esc(racers[1] ? racers[1].t.name : "TBD") + "</small></span></li>";
-    $("final").insertAdjacentHTML("beforeend", "<p class=\"trophy-line\">Highest combined score over weeks 16 and 17 takes the CHASE and $700. Second gets $225, third $100.</p>");
+    if (!$("final").querySelector(".trophy-line")) $("final").insertAdjacentHTML("beforeend", "<p class=\"trophy-line\">Highest combined score over weeks 16 and 17 takes the CHASE and $700. Second gets $225, third $100.</p>");
     var consTeams = teams.filter(function (t) { return t.seed >= 7; });
     // the consolation teams' points this round (both weeks of the championship once it's on)
     var lw = round === 2 ? consTeams.map(function (t) { return { team: t.id, pts: sumW(t.id, fw, "pts") || 0 }; }) : live[d.week] || [];
@@ -168,7 +210,7 @@
     /* ---------- rosters ---------- */
     var current = mine && byId[mine] ? mine : teams.filter(function (t) { return t.name === "Vaginette Butts"; }).map(function (t) { return t.id; })[0] || teams[0].id;
     $("team-pick").innerHTML = teams.map(function (t) { return "<button type=\"button\" role=\"tab\" data-team=\"" + t.id + "\"><span class=\"s\">" + t.seed + "</span>" + esc(t.name) + "</button>"; }).join("");
-    $("team-pick").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; current = Number(b.dataset.team); store.set("rohan:team", current); drawRoster(); });
+    $("team-pick").onclick = (function (e) { var b = e.target.closest("button"); if (!b) return; current = Number(b.dataset.team); store.set("rohan:team", current); drawRoster(); });
     var ORDER = { QB: 1, RB: 2, WR: 3, TE: 4, FLEX: 5, "D/ST": 6, K: 7 };
     function drawRoster() {
       var t = byId[current];
