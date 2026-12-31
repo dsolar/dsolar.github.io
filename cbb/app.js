@@ -197,7 +197,7 @@ function gamesOn(day) {
 }
 function gameDays() { return [...new Set([dayNY(), ...D.games.map(g => g.day), ...(SCHED ? SCHED.games.map(g => g.day) : [])])].sort(); }
 function today(q) {
-  const day = q.get("day") || dayNY(), followOnly = q.get("follow") === "1", sort = q.get("sort") || "watch", conf = q.get("conf") || "";
+  const day = (q.get("day") || q.get("d")) || dayNY(), followOnly = q.get("follow") === "1", sort = q.get("sort") || "watch", conf = q.get("conf") || "";
   const days = gameDays(), at = days.indexOf(day), prev = at > 0 ? days[at - 1] : days.filter(d => d < day).pop(), next = at >= 0 ? days[at + 1] : days.find(d => d > day);
   if (!SCHED) ensureSched();
   const all = gamesOn(day);
@@ -1132,7 +1132,7 @@ async function loadPlayers() {
 }
 async function refreshLive(manual) {
   if (!D || document.hidden) return;
-  const day = route().q.get("day") || dayNY(), url = "https://site.web.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?region=us&lang=en&contentorigin=espn&dates=" + day.replace(/-/g, "") + "&groups=50&limit=1000";
+  const day = (route().q.get("day") || route().q.get("d")) || dayNY(), url = "https://site.web.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?region=us&lang=en&contentorigin=espn&dates=" + day.replace(/-/g, "") + "&groups=50&limit=1000";
   const btn = view.querySelector("[data-refresh]"); if (btn && manual) { btn.disabled = true; btn.textContent = "Checking…"; }
   try {
     const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(12000) }); if (!res.ok) throw Error("feed");
@@ -1140,7 +1140,7 @@ async function refreshLive(manual) {
     const rows = M.gamesFromESPN(body, byId, D.season), map = new Map(D.games.map(g => [g.day + "-" + g.away + "-" + g.home, g]));
     rows.forEach(g => { const k = g.day + "-" + g.away + "-" + g.home, old = map.get(k); map.set(k, old ? { ...old, ...g, id: old.id } : g); });
     D.games = [...map.values()]; liveStamp = new Date().toISOString();
-    if (route().page === "today" && (route().q.get("day") || dayNY()) === day) render();
+    if (route().page === "today" && ((route().q.get("day") || route().q.get("d")) || dayNY()) === day) render();
   } catch (e) { const s = $("#stamp"); if (s && manual) s.textContent = "Live scores unavailable, showing the snapshot"; }
   finally { const b = view.querySelector("[data-refresh]"); if (b) { b.disabled = false; b.textContent = "Refresh scores ↻"; } }
 }

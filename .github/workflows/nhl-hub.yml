@@ -48,6 +48,11 @@ jobs:
         run: |
           if [ -f tools/nhl_hub_build.py ]; then python3 tools/nhl_hub_build.py; fi
 
+      # each day's ratings and odds, for the team page's trend and the week's movers
+      - name: Record the day in the history
+        continue-on-error: true
+        run: python3 tools/nhl_hist.py
+
       # NHL Edge tracking (skating speed, shot speed, zone time; goalie save % by shot location) for every player,
       # about 800 small calls; a miss keeps the last good file
       - name: Pull NHL Edge

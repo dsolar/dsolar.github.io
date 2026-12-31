@@ -391,6 +391,7 @@
     var h = '<h2 class="sec">Stanley Cup odds</h2><p class="lede">The rest of the regular season, ' + H.gamesLeft.toLocaleString() + " games, played out " +
       H.sims.toLocaleString() + " times from each team's strength, then the playoffs to the Cup. Updated daily, through " + fmtDate(H.asOf) + ".</p>" +
       '<div class="cupstrip">' + fav.map(function (t) { return '<a href="#/team/' + t.abbr + '">' + logo(t, 30) + "<div><b>" + pct(t.odds.cup) + "</b><span>" + esc(t.common) + "</span></div></a>"; }).join("") + "</div>";
+    h += moversPanel();
     h += '<div class="toolbar"><h2 class="sec" style="margin:0">Standings</h2><div class="seg" role="group" aria-label="Standings view">' +
       [["div", "Division"], ["wc", "Wild card"], ["league", "League"]].map(function (x) { return '<button type="button" data-v="' + x[0] + '" aria-pressed="' + (v === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div></div>";
     if (v === "league") {
@@ -481,6 +482,72 @@
     return "<b>" + (l.xgp == null ? "—" : (l.xgp * 100).toFixed(0) + "%") + "</b>xG share · " + l.gf + "-" + l.ga + " goals<br>" + Math.round(l.min) + " min together";
   }
 
+  // history (data/hist.json, tools/nhl_hist.py): each day's [rating, playoff odds, Cup odds, points] per team, from
+  // Nov 13 on, for the team page's trend and the week's movers. Loaded the first time either page needs it.
+  var HIST = null;
+  function ensureHist() {
+    if (HIST !== null) return HIST;
+    HIST = false;
+    fetch("data/hist.json?d=" + new Date().toISOString().slice(0, 10)).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+      if (!v) return;
+      HIST = { days: Object.keys(v).sort(), v: v };
+      if (state.route === "team" || state.route === "standings") render();
+    }).catch(function () {});
+    return HIST;
+  }
+  function hDay(d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); }
+  // the saved day nearest a week before the latest; null unless it's 6 to 8 days back, so "this week" stays true
+  function weekAgo(Hs) {
+    var last = Date.parse(Hs.days[Hs.days.length - 1] + "T12:00:00Z"), best = null, gap = 99;
+    Hs.days.slice(0, -1).forEach(function (d) { var g = (last - Date.parse(d + "T12:00:00Z")) / 864e5; if (Math.abs(g - 7) < Math.abs(gap - 7)) { best = d; gap = g; } });
+    return best && gap >= 6 && gap <= 8 ? best : null;
+  }
+  // a team's line color, unless it's too light or too dark to read on the card: then ink
+  function lineInk(c) { var m = /^#?([0-9a-f]{6})$/i.exec(c || ""); if (!m) return "var(--ink)"; var n = parseInt(m[1], 16), l = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; return l > 0.72 || l < 0.12 ? "var(--ink)" : "#" + m[1]; }
+  function tinySpark(vals, up) {
+    if (vals.length < 2) return "";
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), W = 70, Hh = 20;
+    var d = vals.map(function (v, i) { return (i ? "L" : "M") + (i / (vals.length - 1) * W).toFixed(1) + " " + (hi === lo ? Hh / 2 : Hh - 2 - (v - lo) / (hi - lo) * (Hh - 4)).toFixed(1); }).join(" ");
+    return '<svg class="nh-spark ' + (up ? "up" : "dn") + '" viewBox="0 0 ' + W + " " + Hh + '" width="' + W + '" height="' + Hh + '" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
+  // the team page: playoff odds by day as a line, and the story of the season so far
+  function trendPanel(t) {
+    var Hs = ensureHist(); if (!Hs) return "";
+    var h = Hs.days.map(function (d) { var x = Hs.v[d][t.abbr]; return x ? { d: d, r: x[0], po: x[1], cup: x[2], pts: x[3] } : null; }).filter(Boolean);
+    if (h.length < 3) return "";
+    var a = h[0], z = h[h.length - 1], wd = weekAgo(Hs), wk = wd && h.filter(function (x) { return x.d === wd; })[0];
+    var W = Math.round(Math.max(300, Math.min(1000, (window.innerWidth || 900) - 70))), Hh = W < 600 ? 170 : 200, L = 40, R = 12, T = 14, B = 26;
+    var sx = function (i) { return L + (i / (h.length - 1)) * (W - L - R); }, sy = function (p) { return T + (1 - p) * (Hh - T - B); };
+    var ink = lineInk(NHL_COLOR[t.abbr]), step = (W - L - R) / (h.length - 1);
+    var svg = '<svg class="nh-trend" viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-label="' + esc(t.common) + "' playoff odds by day, from " + pct(a.po) + " on " + hDay(a.d) + " to " + pct(z.po) + " on " + hDay(z.d) + '">';
+    svg += [0, 0.5, 1].map(function (v) { return '<line class="gr" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(v).toFixed(1) + '" y2="' + sy(v).toFixed(1) + '"/><text class="yl" x="' + (L - 6) + '" y="' + (sy(v) + 4).toFixed(1) + '" text-anchor="end">' + Math.round(v * 100) + "%</text>"; }).join("");
+    svg += '<text class="xl" x="' + L + '" y="' + (Hh - 6) + '">' + hDay(a.d) + '</text><text class="xl" x="' + (W - R) + '" y="' + (Hh - 6) + '" text-anchor="end">' + hDay(z.d) + "</text>";
+    svg += '<path class="ln" style="stroke:' + ink + '" d="' + h.map(function (x, i) { return (i ? "L" : "M") + sx(i).toFixed(1) + " " + sy(x.po).toFixed(1); }).join(" ") + '"/>';
+    svg += '<circle cx="' + sx(h.length - 1).toFixed(1) + '" cy="' + sy(z.po).toFixed(1) + '" r="4.5" style="fill:' + ink + '"/>';
+    svg += h.map(function (x, i) { return '<g class="hv"><rect x="' + (sx(i) - step / 2).toFixed(1) + '" y="' + T + '" width="' + step.toFixed(1) + '" height="' + (Hh - T - B) + '"/><line x1="' + sx(i).toFixed(1) + '" x2="' + sx(i).toFixed(1) + '" y1="' + T + '" y2="' + (Hh - B) + '"/><title>' + hDay(x.d) + ": playoffs " + pct(x.po) + ", Cup " + pct(x.cup) + ", strength " + sgn(x.r, 2) + "</title></g>"; }).join("");
+    svg += "</svg>";
+    var story = "Playoff odds " + pct(z.po) + ", from " + pct(a.po) + " on " + hDay(a.d) + (wk && wk !== a ? " and " + pct(wk.po) + " a week ago" : "") +
+      ". Strength " + sgn(z.r, 2) + " goals a game against an average team, " + (z.r - a.r >= 0.005 ? "up from " : z.r - a.r <= -0.005 ? "down from " : "same as ") + sgn(a.r, 2) + ".";
+    return '<div class="panel nh-trend-p"><h3>Playoff odds by day <small>the hub\'s simulation at the end of each day</small></h3><div class="body"><p class="tldr">' + story + "</p>" + svg + "</div></div>";
+  }
+  // standings: the teams whose playoff odds moved most over the last week
+  function moversPanel() {
+    var Hs = ensureHist(); if (!Hs || Hs.days.length < 2) return "";
+    var wd = weekAgo(Hs); if (!wd) return "";
+    var zd = Hs.days[Hs.days.length - 1], recent = Hs.days.filter(function (d) { return d >= wd; });
+    var rows = H.teams.map(function (t) {
+      var z = Hs.v[zd][t.abbr], w = Hs.v[wd][t.abbr]; if (!z || !w) return null;
+      return { t: t, d: z[1] - w[1], now: z[1], was: w[1], hist: recent.map(function (d) { var x = Hs.v[d][t.abbr]; return x ? x[1] : null; }).filter(function (v) { return v != null; }) };
+    }).filter(function (r) { return r && Math.abs(r.d) >= 0.005; });
+    if (!rows.length) return "";
+    var up = rows.filter(function (r) { return r.d > 0; }).sort(function (a, b) { return b.d - a.d; }).slice(0, 5);
+    var dn = rows.filter(function (r) { return r.d < 0; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 5);
+    var li = function (r) { return '<tr class="go" data-team="' + r.t.abbr + '"><td class="tm">' + logo(r.t) + '<span class="nm">' + esc(r.t.common) + '</span></td><td class="hide-m">' + pct(r.was) + "</td><td>" + pct(r.now) + "</td><td>" + tinySpark(r.hist, r.d > 0) + '</td><td class="' + (r.d > 0 ? "pos" : "neg") + '"><b>' + (r.d > 0 ? "+" : "−") + Math.round(Math.abs(r.d) * 100) + "</b></td></tr>"; };
+    var tbl = function (title, list) { return '<div class="panel"><h3>' + title + "</h3>" + (list.length ? '<table class="t"><thead><tr><th class="l">Team</th><th class="hide-m">' + hDay(wd) + "</th><th>Now</th><th></th><th title='Change in percentage points'>Change</th></tr></thead><tbody>" + list.map(li).join("") + "</tbody></table>" : '<p class="note">Nobody this week.</p>') + "</div>"; };
+    return '<h2 class="sec">This week\'s movers</h2><p class="lede">Playoff odds, ' + hDay(wd) + " to " + hDay(zd) + ", in percentage points.</p>" +
+      '<div class="two">' + tbl("Rising", up) + tbl("Sliding", dn) + "</div>";
+  }
+
   function teamView(t) {
     var r = t.rec, ps = ROSTER[t.abbr] || [];
     var rank = H.teams.slice().sort(function (a, b) { return b.rating - a.rating; }).indexOf(t) + 1;
@@ -494,6 +561,7 @@
     // the road through the playoffs, round by round, and the Presidents' Trophy
     var o = t.odds, path = [["Playoffs", o.po], ["Win a round", o.r2], ["Conference final", o.cf], ["Cup final", o.final], ["Stanley Cup", o.cup]].filter(function (x) { return x[1] != null; });
     h += '<p class="note">Round by round: ' + path.map(function (x) { return x[0] + " " + pct(x[1]); }).join(", ") + (o.pres != null ? ". Presidents' Trophy (best record): " + pct(o.pres) : "") + ".</p>";
+    h += trendPanel(t);
 
     // lines and pairings
     var lines = '<div class="rink"><h3>Forward lines <small>Most-used 5-on-5 trios this season, among players still here</small></h3>';

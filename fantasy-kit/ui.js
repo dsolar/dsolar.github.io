@@ -1514,8 +1514,8 @@
     paint();
   }
   /* ---------- bot speed: how long a bot takes to pick in a mock, kept in this browser ---------- */
-  // the order is the button's cycle: from Normal, one tap is Fast
-  const BOT_SPEEDS = [["normal", "Normal", 1200], ["fast", "Fast", 400], ["slow", "Slow", 2500]];
+  // the order is the button's cycle: Fast is the default (a 13-round mock at Normal took about 7 minutes), one tap is Normal
+  const BOT_SPEEDS = [["fast", "Fast", 400], ["normal", "Normal", 1200], ["slow", "Slow", 2500]];
   const botSpeed = {
     get() { let v = null; try { v = localStorage.getItem("fk-botspeed"); } catch (e) { /* private mode */ } return BOT_SPEEDS.find((x) => x[0] === v) || BOT_SPEEDS[0]; },
     set(k) { try { localStorage.setItem("fk-botspeed", k); } catch (e) { /* private mode */ } },
