@@ -355,6 +355,16 @@
       // a team's strength for the slate's watchability: its rating's percentile in the league (0 worst, 1 best)
       quality: function (c) { var t = TEAMS[c]; if (!t || !isFinite(t.rating)) return null; return H.teams.filter(function (x) { return x.rating < t.rating; }).length / Math.max(1, H.teams.length - 1); },
       follow: "nhl",
+      // the preview's Key players tab: each side's top four skaters by wins above replacement, then its busiest goalie
+      keyPlayers: function (c) {
+        var ps = ROSTER[c] || []; if (!ps.length) return "";
+        var sk = ps.filter(function (p) { return p.grp !== "G" && p.now && p.now.gp >= 5; }).sort(function (a, b) { return (b.war || 0) - (a.war || 0) || (b.now.pts || 0) - (a.now.pts || 0); }).slice(0, 4);
+        var g = ps.filter(function (p) { return p.grp === "G" && p.now && p.now.gp; }).sort(function (a, b) { return b.now.gp - a.now.gp; })[0];
+        var li = function (p, sub, big, lab) { return '<li><span><a href="#" data-p="' + p.id + '">' + esc(p.name) + "</a><small>" + sub + '</small></span><span class="rt"><b>' + big + "</b><small>" + lab + "</small></span></li>"; };
+        var rows = sk.map(function (p) { var n = p.now; return li(p, esc(p.pos) + " · " + n.g + " G, " + n.a + " A in " + n.gp + " games" + (p.use && p.use.all ? " · " + p.use.all.toFixed(1) + " min" : ""), p.war != null ? p.war.toFixed(1) : String(n.pts), p.war != null ? "WAR" : "pts"); });
+        if (g) rows.push(li(g, "G · " + g.now.w + "-" + g.now.l + (g.now.otl ? "-" + g.now.otl : "") + " in " + g.now.gp + " starts" + (g.now.gaa != null ? " · " + g.now.gaa.toFixed(2) + " GAA" : ""), g.now.sv != null ? g.now.sv.toFixed(3).replace(/^0/, "") : "—", "save %"));
+        return '<div class="panel tn-kp"><h3>' + esc((TEAMS[c] && TEAMS[c].common) || c) + " <small>top skaters by WAR, and the goalie</small></h3><ul>" + rows.join("") + "</ul></div>";
+      },
       // the hub's chance for a game, the same one a team page's next ten games show
       prob: function (g, hm, aw) { var h = TEAMS[hm.code], a = TEAMS[aw.code]; return h && a && isFinite(h.rating) && isFinite(a.rating) ? (g.neutral ? homeWin(h.rating - a.rating) : winVs(h, a, true)) : null; },
       href: function (route, q) { var k = Object.keys(q || {}).filter(function (x) { return q[x]; }); return "#/" + route + (k.length ? "?" + k.map(function (x) { return x + "=" + encodeURIComponent(q[x]); }).join("&") : ""); },

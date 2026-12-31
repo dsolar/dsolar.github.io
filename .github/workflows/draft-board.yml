@@ -65,6 +65,10 @@ jobs:
       - name: Project the NBA season with the hub's simulations
         continue-on-error: true
         run: node tools/nba_proj.mjs
+      # each day's projected wins, for the NBA team page's trend and the standings' movers
+      - name: Record the day in the NBA history
+        continue-on-error: true
+        run: python3 tools/nba_hist.py
 
       - name: Build the consensus
         run: python3 tools/draft_build.py
@@ -75,7 +79,7 @@ jobs:
 
       - name: Commit the board
         run: |
-          git add draft/nba.json draft/nba2028.json draft/nfl.json draft/prospects.json nba/data/proj.json tools/draft_data tools/draft_boards tools/draft_schools.json
+          git add draft/nba.json draft/nba2028.json draft/nfl.json draft/prospects.json nba/data/proj.json nba/data/hist.json tools/draft_data tools/draft_boards tools/draft_schools.json
           if git diff --cached --quiet; then
             echo "Nothing changed."
             exit 0

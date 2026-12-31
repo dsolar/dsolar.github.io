@@ -673,6 +673,16 @@
       // a team's strength for the slate's watchability: its net rating's percentile in the league (0 worst, 1 best)
       quality: function (c) { if (!H) return null; var v = netOf(c); if (v == null || !isFinite(v)) return null; var ks = Object.keys(nets); return ks.filter(function (k) { return nets[k] < v; }).length / Math.max(1, ks.length - 1); },
       follow: "nba",
+      // the preview's Key players tab: each side's top five scorers this season (3+ games with the team), injuries tagged
+      keyPlayers: function (c) {
+        if (!H) return "";
+        var ps = H.players().filter(function (p) { return p.t === c && p.line && p.line.gp >= 3; }).sort(function (a, b) { return b.line.pts - a.line.pts; }).slice(0, 5);
+        if (!ps.length) return "";
+        return '<div class="panel tn-kp"><h3>' + esc(team(c).short || c) + " <small>top scorers this season</small></h3><ul>" + ps.map(function (p) {
+          var L = p.line;
+          return "<li><span>" + pname(p, 26) + "<small>" + f1(L.min) + " min · " + f1(L.reb) + " reb · " + f1(L.ast) + " ast</small></span><span class=\"rt\"><b>" + f1(L.pts) + "</b><small>pts</small></span></li>";
+        }).join("") + "</ul></div>";
+      },
       prob: function (g, hm, aw) {
         if (!H || !Mo || !Mo.winPct) return null;
         var n = netOf(hm.code), m = netOf(aw.code); if (n == null || m == null || !isFinite(n) || !isFinite(m)) return null;
@@ -718,6 +728,73 @@
   var BPI = null, bpiWait = null;
   function loadBpi() { if (!bpiWait) bpiWait = fetch("data/bpi.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { BPI = j && j.teams ? j : { teams: {} }; return BPI; }); return bpiWait; }
   // ---------- standings ----------
+  // history (data/hist.json, tools/nba_hist.py): each day's projected wins per team from the hub's season simulations,
+  // from Nov 19 on, for the team page's trend and the standings' movers. Loaded the first time either page needs it.
+  var HIST = null;
+  function ensureHist() {
+    if (HIST !== null) return HIST;
+    HIST = false;
+    fetch("data/hist.json?d=" + new Date().toISOString().slice(0, 10)).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+      if (!v) return;
+      HIST = { days: Object.keys(v).sort(), v: v };
+      if ((state.route === "team" || state.route === "standings") && state.year === 0) render();
+    }).catch(function () {});
+    return HIST;
+  }
+  function hDay(d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); }
+  // the saved day nearest a week before the latest; null unless it's 6 to 8 days back, so "this week" stays true
+  function weekAgo(Hs) {
+    var last = Date.parse(Hs.days[Hs.days.length - 1] + "T12:00:00Z"), best = null, gap = 99;
+    Hs.days.slice(0, -1).forEach(function (d) { var g = (last - Date.parse(d + "T12:00:00Z")) / 864e5; if (Math.abs(g - 7) < Math.abs(gap - 7)) { best = d; gap = g; } });
+    return best && gap >= 6 && gap <= 8 ? best : null;
+  }
+  function lineInk(c) { var m = /^#?([0-9a-f]{6})$/i.exec(c || ""); if (!m) return "var(--ink)"; var n = parseInt(m[1], 16), l = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; return l > 0.72 || l < 0.12 ? "var(--ink)" : "#" + m[1]; }
+  function tinySpark(vals, up) {
+    if (vals.length < 2) return "";
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), W = 70, Hh = 20;
+    var d = vals.map(function (v, i) { return (i ? "L" : "M") + (i / (vals.length - 1) * W).toFixed(1) + " " + (hi === lo ? Hh / 2 : Hh - 2 - (v - lo) / (hi - lo) * (Hh - 4)).toFixed(1); }).join(" ");
+    return '<svg class="nh-spark ' + (up ? "up" : "dn") + '" viewBox="0 0 ' + W + " " + Hh + '" width="' + W + '" height="' + Hh + '" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
+  // the team page: projected wins by day as a line, and how the projection has moved
+  function trendPanel(code) {
+    var Hs = ensureHist(); if (!Hs) return "";
+    var h = Hs.days.map(function (d) { var w = Hs.v[d][code]; return w != null ? { d: d, w: w } : null; }).filter(Boolean);
+    if (h.length < 3) return "";
+    var a = h[0], z = h[h.length - 1], wd = weekAgo(Hs), wk = wd && h.filter(function (x) { return x.d === wd; })[0];
+    var lo = Math.floor(Math.min.apply(null, h.map(function (x) { return x.w; })) / 5) * 5, hi = Math.ceil(Math.max.apply(null, h.map(function (x) { return x.w; })) / 5) * 5;
+    if (hi - lo < 10) { var mid = (hi + lo) / 2; lo = Math.max(0, Math.floor((mid - 5) / 5) * 5); hi = Math.min(82, lo + 10); }
+    var W = Math.round(Math.max(300, Math.min(1000, (window.innerWidth || 900) - 70))), Hh = W < 600 ? 170 : 200, L = 34, R = 12, T = 14, B = 26;
+    var sx = function (i) { return L + (i / (h.length - 1)) * (W - L - R); }, sy = function (v) { return T + (1 - (v - lo) / (hi - lo)) * (Hh - T - B); };
+    var ink = lineInk(team(code).color), step = (W - L - R) / (h.length - 1);
+    var ticks = [lo, (lo + hi) / 2, hi];
+    var svg = '<svg class="nh-trend" viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-label="' + esc(team(code).short || code) + " projected wins by day, from " + a.w.toFixed(1) + " on " + hDay(a.d) + " to " + z.w.toFixed(1) + " on " + hDay(z.d) + '">';
+    svg += ticks.map(function (v) { return '<line class="gr" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(v).toFixed(1) + '" y2="' + sy(v).toFixed(1) + '"/><text class="yl" x="' + (L - 6) + '" y="' + (sy(v) + 4).toFixed(1) + '" text-anchor="end">' + Math.round(v) + "</text>"; }).join("");
+    svg += '<text class="xl" x="' + L + '" y="' + (Hh - 6) + '">' + hDay(a.d) + '</text><text class="xl" x="' + (W - R) + '" y="' + (Hh - 6) + '" text-anchor="end">' + hDay(z.d) + "</text>";
+    svg += '<path class="ln" style="stroke:' + ink + '" d="' + h.map(function (x, i) { return (i ? "L" : "M") + sx(i).toFixed(1) + " " + sy(x.w).toFixed(1); }).join(" ") + '"/>';
+    svg += '<circle cx="' + sx(h.length - 1).toFixed(1) + '" cy="' + sy(z.w).toFixed(1) + '" r="4.5" style="fill:' + ink + '"/>';
+    svg += h.map(function (x, i) { return '<g class="hv"><rect x="' + (sx(i) - step / 2).toFixed(1) + '" y="' + T + '" width="' + step.toFixed(1) + '" height="' + (Hh - T - B) + '"/><line x1="' + sx(i).toFixed(1) + '" x2="' + sx(i).toFixed(1) + '" y1="' + T + '" y2="' + (Hh - B) + '"/><title>' + hDay(x.d) + ": " + x.w.toFixed(1) + " projected wins</title></g>"; }).join("");
+    svg += "</svg>";
+    var story = "Projected for " + z.w.toFixed(1) + " wins, from " + a.w.toFixed(1) + " on " + hDay(a.d) + (wk && wk !== a ? " and " + wk.w.toFixed(1) + " a week ago" : "") + ".";
+    return '<div class="panel nh-trend-p"><h3>Projected wins by day <small>the hub\'s season simulations each day</small></h3><div class="body"><p class="tldr">' + story + "</p>" + svg + "</div></div>";
+  }
+  // standings: the teams whose projected wins moved most over the last week
+  function moversPanel() {
+    var Hs = ensureHist(); if (!Hs || Hs.days.length < 2) return "";
+    var wd = weekAgo(Hs); if (!wd) return "";
+    var zd = Hs.days[Hs.days.length - 1], recent = Hs.days.filter(function (d) { return d >= wd; });
+    var rows = Object.keys(Hs.v[zd]).map(function (c) {
+      var z = Hs.v[zd][c], w = Hs.v[wd][c]; if (z == null || w == null || !H.teams[c]) return null;
+      return { c: c, d: z - w, now: z, was: w, hist: recent.map(function (d) { return Hs.v[d][c]; }).filter(function (v) { return v != null; }) };
+    }).filter(function (r) { return r && Math.abs(r.d) >= 0.3; });
+    if (!rows.length) return "";
+    var up = rows.filter(function (r) { return r.d > 0; }).sort(function (a, b) { return b.d - a.d; }).slice(0, 5);
+    var dn = rows.filter(function (r) { return r.d < 0; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 5);
+    var li = function (r) { return '<tr class="go" data-team="' + r.c + '"><td class="tm">' + logo(r.c, 22) + '<span class="nm">' + esc(team(r.c).short || r.c) + '</span></td><td class="hide-m">' + r.was.toFixed(1) + "</td><td>" + r.now.toFixed(1) + "</td><td>" + tinySpark(r.hist, r.d > 0) + '</td><td class="' + (r.d > 0 ? "pos" : "neg") + '"><b>' + (r.d > 0 ? "+" : "−") + Math.abs(r.d).toFixed(1) + "</b></td></tr>"; };
+    var tbl = function (title, list) { return tablePanel(title, '<th>Team</th><th class="hide-m">' + hDay(wd) + "</th><th>Now</th><th></th><th>Change</th>", list.length ? list.map(li).join("") : '<tr><td colspan="5">Nobody this week.</td></tr>'); };
+    return '<h3 class="subsec">This week\'s movers</h3><p class="lede">Projected wins from the hub\'s season simulations, ' + hDay(wd) + " to " + hDay(zd) + ".</p>" +
+      '<div class="two">' + tbl("Rising", up) + tbl("Sliding", dn) + "</div>";
+  }
+
   function standings() {
     var i = state.year, rows = H.standings(i), first = i === 0;
     if (!BPI) loadBpi().then(function () { if (state.route === "standings" && BPI && Object.keys(BPI.teams).length) render(); });
@@ -743,6 +820,7 @@
       html += "</tbody></table></div></div>";
     });
     html += "</div>";
+    if (first) html += moversPanel();
     if (first) html += '<p class="note">Lottery odds for every team are under <a href="' + href("draft", {}) + '">Draft</a>.</p>';
     html += '<p class="note">Seeds 1-6 make the playoffs; 7-10 go to the play-in (lines mark the cuts). Net is projected points per 100 possessions better than an average team.' + (bp ? " ESPN BPI is ESPN\'s own Basketball Power Index (points per game better than average) and its projected record, for comparison" + (BPI.updated ? " (updated " + esc(String(BPI.updated).slice(0, 10)) + ")" : "") + "." : "") + "</p>";
     view.innerHTML = html;
@@ -867,6 +945,7 @@
     var w = Math.round(st.projW);
     var html = teamHead(code, i, "team") + teamPicker(code, i, "team");
     if (i === 0) html += '<div class="tsched" data-team="' + esc(code) + '"><p class="note">Loading the schedule…</p></div>';
+    if (i === 0) html += trendPanel(code);
     var lu = H.lineup(code, i), roster = H.rosterAt(code, i);
     html += '<div class="legend">' + ["Fringe", "Weak", "Average", "Strong", "Elite"].map(function (k) { return '<span class="T-' + k + '">' + k + "</span>"; }).join("") + '<span class="note">impact per 100 possessions</span></div>';
     html += court(lu.starters, lu.slots);

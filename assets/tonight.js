@@ -113,7 +113,7 @@
   function slateTiles(list) { return '<div class="tn-tiles">' + list.filter(Boolean).map(function (t) { return '<div title="' + esc(t[2] || "") + '"><b>' + t[0] + "</b><small>" + esc(t[1]) + "</small></div>"; }).join("") + "</div>"; }
   if (typeof document !== "undefined" && !document.getElementById("ds-tn-css")) {
     var tnCss = document.createElement("style"); tnCss.id = "ds-tn-css";
-    tnCss.textContent = ".tn-tiles{display:flex;flex-wrap:wrap;gap:6px 26px;margin:2px 0 14px}.tn-tiles div{display:flex;align-items:baseline;gap:7px}.tn-tiles b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--ink,#111)}.tn-tiles small{font-size:13px;color:var(--muted,#6b7280)}" +
+    tnCss.textContent = ".tn-edges ul,.tn-kp ul{list-style:none;margin:0;padding:4px 14px 10px}.tn-edges li,.tn-kp li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--rule-2,#e5e7eb);line-height:1.45}.tn-edges li:first-child,.tn-kp li:first-child{border-top:0}.tn-edges li>img,.tn-edges li>svg,.tn-edges .logo{width:22px;height:22px;flex:none;margin-top:1px}.tn-kp li>span:first-child{flex:1;min-width:0}.tn-kp li>span>small,.tn-kp li .rt small{display:block;color:var(--muted,#6b7280)}.tn-kp li em{font-style:normal;font-weight:700;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--down,#C0392B);color:#fff;margin-left:6px}.tn-kp li .rt{flex:none;text-align:right;font-variant-numeric:tabular-nums}" + ".tn-tiles{display:flex;flex-wrap:wrap;gap:6px 26px;margin:2px 0 14px}.tn-tiles div{display:flex;align-items:baseline;gap:7px}.tn-tiles b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--ink,#111)}.tn-tiles small{font-size:13px;color:var(--muted,#6b7280)}" +
       ".tn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}.tn-lab{font-size:12px;font-weight:700;color:var(--muted,#6b7280)}.tn-seg{display:inline-flex;border:1px solid var(--rule,#d1d5db);border-radius:8px;overflow:hidden}" +
       ".tn-seg a{padding:6px 11px;font-size:13px;font-weight:600;color:var(--ink,#111);text-decoration:none}.tn-seg a+a{border-left:1px solid var(--rule,#d1d5db)}.tn-seg a[aria-current]{background:var(--ink,#111);color:var(--paper,#fff)}" +
       ".tn-follow{padding:6px 11px;border:1px solid var(--rule,#d1d5db);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink,#111);text-decoration:none}.tn-follow[aria-pressed=true]{background:var(--ink,#111);color:var(--paper,#fff)}" +
@@ -208,6 +208,26 @@
     var verdict = wins > loses ? esc(offT.code) + " has the edge in " + wins + " of " + n : loses > wins ? esc(defT.code) + " has the edge in " + loses + " of " + n : "Even";
     return '<div class="panel"><h3>' + esc(offT.short) + " " + word + " <small>" + verdict + '</small></h3><div class="body"><div class="mups"><div class="mu-r mu-h"><span>' + offT.logo + esc(offT.code) + " " + cfg.sides[0] + '</span><span></span><span>' + esc(defT.code) + " " + cfg.sides[1] + " " + defT.logo + "</span></div>" + rows + "</div></div></div>";
   }
+  // "What could decide it": the matchup rows where one side's offense is far ahead of the other's defense (75th
+  // percentile or better against 30th or worse), or the defense far ahead of the offense, the four widest gaps first
+  function ordn(n) { var v = n % 100; return n + (v >= 11 && v <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); }
+  function decidePanel(cfg, g, A, H) {
+    if (!cfg.rows) return "";
+    var out = [];
+    [[g.a.ab, g.h.ab, A, H], [g.h.ab, g.a.ab, H, A]].forEach(function (x) {
+      var off = x[0], def = x[1], O = x[2], D = x[3];
+      cfg.rows.forEach(function (r) {
+        var ov = val(off, r[1]), dv = val(def, r[2]), op = pct(r[1], ov, r[3]), dp = pct(r[2], dv, -r[3] * (r[5] || 1));
+        if (op == null || dp == null) return;
+        if (op >= 75 && dp <= 30) out.push({ s: op - dp, t: O, h: "<b>" + esc(O.short) + " " + esc(r[0].toLowerCase()) + ".</b> " + esc(O.code) + " is in the " + ordn(op) + " percentile on offense (" + r[4](ov) + "); " + esc(D.code) + "'s defense is in the " + ordn(dp) + " (" + r[4](dv) + " allowed)." });
+        else if (op <= 30 && dp >= 75) out.push({ s: dp - op, t: D, h: "<b>" + esc(D.short) + " take away " + esc(r[0].toLowerCase()) + ".</b> " + esc(D.code) + "'s defense is in the " + ordn(dp) + " percentile (" + r[4](dv) + " allowed); " + esc(O.code) + " is in the " + ordn(op) + " on offense (" + r[4](ov) + ")." });
+      });
+    });
+    out.sort(function (a, b) { return b.s - a.s; });
+    if (!out.length) return "";
+    return '<div class="panel tn-edges"><h3>What could decide it <small>the widest gaps in the matchup below</small></h3><ul>' +
+      out.slice(0, 4).map(function (e) { return "<li>" + (e.t.logo || "") + "<span>" + e.h + "</span></li>"; }).join("") + "</ul></div>";
+  }
   function injPanel(t, name) {
     var rows = injFor(name).slice(0, 12);
     return '<div class="panel"><h3>' + t.logo + " " + esc(t.short) + " injuries <small>" + (rows.length ? "ESPN's report" : "none listed") + "</small></h3>" +
@@ -239,7 +259,8 @@
       head: head,
       prob: kOk ? { away: k.a / (k.a + k.h), src: "Kalshi prices" } : null,
       tabs: [
-        { id: "matchup", label: "Matchup", html: stats ? '<div class="two">' + muSide(cfg, g.a.ab, g.h.ab, A, H, cfg.word) + muSide(cfg, g.h.ab, g.a.ab, H, A, cfg.word) + '</div><p class="note">' + cfg.note + "</p>" : '<p class="note">Team stats aren\'t in yet.</p>' },
+        { id: "matchup", label: "Matchup", html: stats ? decidePanel(cfg, g, A, H) + '<div class="two">' + muSide(cfg, g.a.ab, g.h.ab, A, H, cfg.word) + muSide(cfg, g.h.ab, g.a.ab, H, A, cfg.word) + '</div><p class="note">' + cfg.note + "</p>" : '<p class="note">Team stats aren\'t in yet.</p>' },
+        cfg.keyPlayers ? { id: "players", label: "Key players", html: '<div class="two"><div>' + cfg.keyPlayers(A.code, g.a.n) + "</div><div>" + cfg.keyPlayers(H.code, g.h.n) + "</div></div>" } : null,
         { id: "injuries", label: "Injuries" + (injCount(g.a.n) + injCount(g.h.n) ? " (" + (injCount(g.a.n) + injCount(g.h.n)) + ")" : ""), html: '<div class="two">' + injPanel(A, g.a.n) + injPanel(H, g.h.n) + "</div>" },
         { id: "betting", label: "Betting", html: (betLine(g, cfg, true) || '<p class="note">No betting numbers for this game yet.</p>') + '<p class="note">Line and total: DraftKings, via ESPN. Bets: share of bets across the books <a href="https://www.actionnetwork.com" target="_blank" rel="noopener">Action Network</a> tracks. Kalshi: the price of each team\'s win contract at <a href="https://kalshi.com" target="_blank" rel="noopener">Kalshi</a>, shown once 500+ contracts have traded; a 56¢ price is about a 56% chance.</p>' }
       ]
