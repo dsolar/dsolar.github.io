@@ -78,7 +78,7 @@ ul.sched .rs{text-align:right;font-variant-numeric:tabular-nums}
 .wdist small{font:600 10px/1.4 var(--cond);color:var(--faint)}
 .seeds{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:10px 12px}
 .seeds span{text-align:center;background:var(--paper-2);border-radius:8px;padding:6px 2px}
-.seeds b{display:block;font:700 15px/1.2 var(--cond)} .seeds small{font-size:10.5px;color:var(--faint)}
+.seeds b{display:block;font:700 15px/1.2 var(--cond)} .seeds small{font-size:10.5px;color:var(--muted)}
 @media (max-width:640px){ .seeds{grid-template-columns:repeat(4,1fr)} }
 /* depth chart by unit */
 .ulist{display:flex;flex-direction:column}

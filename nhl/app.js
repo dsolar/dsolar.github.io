@@ -880,7 +880,7 @@
         var ex = EDGE && (g === "G" ? EDGE.g : EDGE.sk)[p.id];
         ecols.forEach(function (c) { var m = ex && ex[c[0].slice(2)]; cells.push(m ? { ec: m[1], v: edgeFmt(m[0], c[3]) } : EDGE ? "—" : "…"); });
         return "<tr><td>" + (page * per + i + 1) + "</td><td>" + pname(p) + '</td><td class="hide-m"><a href="#/team/' + p.team + '" style="display:inline-flex;gap:5px;align-items:center;color:inherit;text-decoration:none">' + logo(t, 18) + p.team + "</a></td><td>" + posLabel(p) +
-          '</td><td class="hide-m">' + (p.age || "—") + '</td><td class="hide-m">' + tierDot(p) + esc(tier(p).label) + "</td>" + cells.map(function (c, j) { return c && c.ec != null ? '<td class="ec hide-m" style="background:' + edgeColor(c.ec) + ";color:" + (c.ec >= 80 || c.ec <= 20 ? "#fff" : "inherit") + '" title="' + ord(c.ec) + ' percentile">' + c.v + "</td>" : "<td" + (j > 0 ? ' class="hide-m"' : "") + ">" + c + "</td>"; }).join("") + "</tr>";
+          '</td><td class="hide-m">' + (p.age || "—") + '</td><td class="hide-m">' + tierDot(p) + esc(tier(p).label) + "</td>" + cells.map(function (c, j) { return c && c.ec != null ? '<td class="ec hide-m" style="background:' + edgeBg(c.ec) + ";color:" + edgeInk(c.ec) + '" title="' + ord(c.ec) + ' percentile">' + c.v + "</td>" : "<td" + (j > 0 ? ' class="hide-m"' : "") + ">" + c + "</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>";
     if (pages > 1) h += '<div class="pager">' + (page * per + 1) + "–" + Math.min(list.length, page * per + per) + " of " + list.length +
       ' <button class="btn" data-pg="' + (page - 1) + '"' + (page ? "" : " disabled") + '>Previous</button><button class="btn" data-pg="' + (page + 1) + '"' + (page < pages - 1 ? "" : " disabled") + ">Next</button></div>";
@@ -1015,6 +1015,13 @@
     ["defensiveZonePctg", "D-zone time", "p", "Share of his ice time in the defensive zone (less ranks higher)"], ["sog.high.shots", "High-danger shots", "n", "Shots on goal from the slot and crease"], ["sog.high.shootingPctg", "High-danger Sh%", "p"], ["sog.all.shootingPctg", "Sh%", "p", "Shooting percentage, all shots"]];
   var EDGE_G = [["all.savePctg", "Sv%", "v"], ["high.savePctg", "High-danger Sv%", "v", "Save % on shots from the slot and crease"], ["mid.savePctg", "Mid-range Sv%", "v"], ["long.savePctg", "Long-range Sv%", "v"],
     ["goalsAgainstAvg", "GAA", "g", "Goals against a game (lower ranks higher)"], ["gamesAbove900", ".900+ games", "p", "Share of his games with a .900 save % or better"], ["goalDifferentialPer60", "Goal diff / 60", "g", "Team goal differential a 60 minutes with him in net"], ["goalSupportAvg", "Goal support", "g", "Goals his team scores for him a game"], ["pointPctg", "Points %", "p", "Share of available standings points in his starts"]];
+  // a percentile cell: the scale's color tinted 35% toward white, under ink text, which keeps every cell over 4.5:1
+  // (full-strength mid reds and blues failed with white and with ink)
+  function edgeBg(v) {
+    var m = /rgb\((\d+),(\d+),(\d+)\)/.exec(edgeColor(v)); if (!m) return "transparent";
+    return "rgb(" + [m[1], m[2], m[3]].map(function (x) { return Math.round(+x + (255 - x) * 0.35); }).join(",") + ")";
+  }
+  function edgeInk() { return "#002244"; }
   function edgeColor(v) {
     if (v == null) return "transparent";
     var t = Math.max(0, Math.min(100, v)) / 100, mx = function (a, b, k) { return Math.round(a + (b - a) * k); };
@@ -1049,7 +1056,7 @@
       list.slice(0, 150).map(function (p, i) {
         var e = src[p.id];
         return '<tr><td class="hm">' + (i + 1) + '</td><td class="stk">' + pname(p) + '</td><td class="hide-m">' + logo(TEAMS[p.team], 18) + " " + p.team + "</td>" +
-          cols.map(function (c) { var x = e[c[0]]; return x ? '<td class="ec" style="background:' + edgeColor(x[1]) + ";color:" + (x[1] >= 80 || x[1] <= 20 ? "#fff" : "inherit") + '" title="' + ord(x[1]) + ' percentile">' + edgeFmt(x[0], c[2]) + "</td>" : "<td>—</td>"; }).join("") + "</tr>";
+          cols.map(function (c) { var x = e[c[0]]; return x ? '<td class="ec" style="background:' + edgeBg(x[1]) + ";color:" + edgeInk(x[1]) + '" title="' + ord(x[1]) + ' percentile">' + edgeFmt(x[0], c[2]) + "</td>" : "<td>—</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table></div></div>";
     h += '<p class="note">' + list.length + (G ? " goalies" : " skaters") + (find ? "" : " with " + minGp + "+ games") + ", top 150 shown. From <a href=\"https://edge.nhl.com/\" rel=\"noopener\">NHL Edge</a>, pulled " + esc((EDGE.pulled || "").slice(0, 10)) + ". Speeds in mph, distance in miles.</p>";
     return h;
@@ -1060,7 +1067,7 @@
     var ros = (ROSTER[t.abbr] || []).slice();
     var row = function (p, cols, src) {
       var e = src[p.id];
-      return "<tr><td>" + pname(p) + "</td>" + cols.map(function (c) { var x = e && e[c[0]]; return x ? '<td class="ec" style="background:' + edgeColor(x[1]) + ";color:" + (x[1] >= 80 || x[1] <= 20 ? "#fff" : "inherit") + '" title="' + ord(x[1]) + ' percentile">' + edgeFmt(x[0], c[2]) + "</td>" : "<td>—</td>"; }).join("") + "</tr>";
+      return "<tr><td>" + pname(p) + "</td>" + cols.map(function (c) { var x = e && e[c[0]]; return x ? '<td class="ec" style="background:' + edgeBg(x[1]) + ";color:" + edgeInk(x[1]) + '" title="' + ord(x[1]) + ' percentile">' + edgeFmt(x[0], c[2]) + "</td>" : "<td>—</td>"; }).join("") + "</tr>";
     };
     var sk = ros.filter(function (p) { return p.grp !== "G" && EDGE.sk[p.id]; }).sort(function (a, b) { return b.war - a.war; });
     var gs = ros.filter(function (p) { return p.grp === "G" && EDGE.g[p.id]; }).sort(function (a, b) { return b.war - a.war; });
