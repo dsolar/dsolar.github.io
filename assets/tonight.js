@@ -31,14 +31,21 @@
   }
   // Where the line opened, when it has moved since: Action Network's consensus opener against its number now.
   // an: a game's betting entry (sp: [home spread, ...], tot: [total, ...], op: [home spread, total] at the open);
-  // home and away are the two teams' short codes. Nothing when there's no opener or nothing moved.
-  function openTxt(an, home, away) {
+  // home and away are the two teams' short codes; sport is the hub's ("nba", "nhl", "nfl"). Nothing when there's no
+  // opener or nothing moved. Hockey's puck line is always 1.5, so a side swap there is a near pick'em game tipping over,
+  // not news: it's left out. NFL openers are the look-ahead lines posted weeks or months before kickoff, so they're
+  // labeled as first posted, not as this week's open.
+  function openTxt(an, home, away, sport) {
     if (!an || !an.op) return "";
     var os = an.op[0], ot = an.op[1], bits = [];
     var fav = function (v) { return Math.abs(v) < 0.25 ? "pick'em" : esc(v < 0 ? home : away) + " −" + String(Math.abs(v)).replace(/\.0$/, ""); };
-    if (os != null && an.sp && an.sp[0] != null && os !== an.sp[0]) bits.push("<b>" + fav(os) + "</b>");
+    var puck = sport === "nhl" && os != null && an.sp && Math.abs(os) === 1.5 && Math.abs(an.sp[0]) === 1.5;
+    if (os != null && an.sp && an.sp[0] != null && os !== an.sp[0] && !puck) bits.push("<b>" + fav(os) + "</b>");
     if (ot != null && an.tot && an.tot[0] != null && ot !== an.tot[0]) bits.push("O/U <b>" + esc(ot) + "</b>");
-    return bits.length ? '<span title="Where the consensus line opened (Action Network). It has moved since.">Opened ' + bits.join(" · ") + "</span>" : "";
+    if (!bits.length) return "";
+    return sport === "nfl"
+      ? '<span title="The first line posted for this game, often weeks or months before kickoff (Action Network). It has moved since.">First posted ' + bits.join(" · ") + "</span>"
+      : '<span title="Where the consensus line opened (Action Network). It has moved since.">Opened ' + bits.join(" · ") + "</span>";
   }
   // The hub's own chance for the game: p is the home team's chance (0 to 1). The bar is the favorite's share.
   // note: a hub's own caveat for the hover text (what its ratings do and don't know about)
@@ -60,7 +67,7 @@
     if (x && x.sp && x.sp[0] != null && betOk(x.sp[1])) { var hs = x.sp[1] >= 50; bits.push("<b>" + Math.round(hs ? x.sp[1] : 100 - x.sp[1]) + "%</b> " + esc((hs ? H : A).code) + " " + sgn(hs ? x.sp[0] : -x.sp[0])); }
     else if (x && x.ml && betOk(x.ml[2])) { var hm = x.ml[2] >= 50; bits.push("<b>" + Math.round(hm ? x.ml[2] : 100 - x.ml[2]) + "%</b> " + esc((hm ? H : A).code) + " to win"); }
     if (x && x.tot && x.tot[0] != null && betOk(x.tot[1])) bits.push("<b>" + Math.round(Math.max(x.tot[1], 100 - x.tot[1])) + "%</b> " + (x.tot[1] >= 50 ? "over" : "under") + " " + x.tot[0]);
-    var out = openTxt(x, H.code, A.code) + (bits.length ? '<span title="Share of bets across the books Action Network tracks' + (x.n ? ", " + x.n.toLocaleString() + " bets" : "") + '">Bets ' + bits.join(" · ") + (x.n ? " <small>" + kfmt(x.n) + " bets</small>" : "") + "</span>" : "");
+    var out = openTxt(x, H.code, A.code, cfg.follow) + (bits.length ? '<span title="Share of bets across the books Action Network tracks' + (x.n ? ", " + x.n.toLocaleString() + " bets" : "") + '">Bets ' + bits.join(" · ") + (x.n ? " <small>" + kfmt(x.n) + " bets</small>" : "") + "</span>" : "");
     if (k && k.h != null && k.a != null && (k.v || 0) >= 500) { var hf = k.h >= k.a; out += '<span title="Kalshi price on each team\'s wins market, ' + Math.round(k.v).toLocaleString() + ' contracts traded">Kalshi <b>' + esc((hf ? H : A).code) + " " + Math.round(100 * (hf ? k.h : k.a)) + "¢</b> <small>" + kfmt(k.v) + " traded</small></span>"; }
     return out ? '<div class="' + (big ? "bets big" : "bets") + '">' + out + "</div>" : "";
   }
