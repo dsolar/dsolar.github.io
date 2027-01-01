@@ -140,7 +140,8 @@
   var TS = null, BETN = null, wkWait = null;
   function loadWeek() {
     var get = function (u) { return fetch(u, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
-    if (!wkWait) wkWait = Promise.all([get("data/teamstats.json"), get("data/betting.json"), loadNgs(), loadAdv()]).then(function (r) { TS = r[0] || { teams: {} }; BETN = r[1] || { games: {} }; });
+    // (the advanced stats, about 35 KB, only feed a preview's "What could decide it": the preview loads them itself)
+    if (!wkWait) wkWait = Promise.all([get("data/teamstats.json"), get("data/betting.json"), loadNgs()]).then(function (r) { TS = r[0] || { teams: {} }; BETN = r[1] || { games: {} }; });
     return wkWait;
   }
   function regGames() { return W.games.filter(function (g) { return g[0] === "REG"; }); }
@@ -382,7 +383,7 @@
       list.map(function (e) { return "<li>" + logo(e.off, 20) + "<span>" + e.h + "</span></li>"; }).join("") + '</ul><p class="note">Each note sets one side\'s offense against the other\'s defense. Percentiles are among all 32 teams (or starters at the position), this regular season; the <a href="' + href("adv", { g: "TEAM" }) + '">Advanced page</a> has every number.</p></div>';
   }
   function gamePage() {
-    if (!TS) { view.innerHTML = '<p class="loading">Loading the preview…</p>'; loadWeek().then(function () { if (state.route === "game") render(); }); return; }
+    if (!TS || !AD) { view.innerHTML = '<p class="loading">Loading the preview…</p>'; Promise.all([loadWeek(), loadAdv()]).then(function () { if (state.route === "game") render(); }); return; }
     var pr = String(state.arg || "").split("-"), a = pr[0], h = pr[1], wk = +state.q.w || upcomingWeek();
     var g = allGames().filter(function (x) { return x[3] === a && x[4] === h && (!state.q.w || x[1] === wk); })[0];
     if (!g) { view.innerHTML = '<p class="note">That game isn\'t on the schedule. <a href="' + href("week", {}) + '">This week\'s games</a></p>'; return; }
@@ -2169,14 +2170,16 @@
   // This week (the front page) draws from the small schedule file (games.json) before the league (league.json) is in;
   // the injury lines on the cards fill in when it is
   parse();
-  if (state.route === "week") Promise.all([get("data/games.json", true), get("../tools/draft_teams.json", true), loadWeek()]).then(function (r) {
+  // On the week page the small files go first and the big league file (rosters and every contract, about 350 KB) waits
+  // for them, so a slow phone isn't splitting its connection between what it shows now and what it needs later
+  var lite = state.route === "week" ? Promise.all([get("data/games.json", true), get("../tools/draft_teams.json", true), loadWeek()]).then(function (r) {
     if (W || !r[0] || !r[1] || state.route !== "week") return;
     TEAMS = TEAMS || r[1].nfl;
     W = { games: r[0].games || [], players: [], byId: {}, lite: true };
     weekPage();
     var tb = document.querySelector('.tabs a[data-tab="games"]'); if (tb) tb.setAttribute("aria-current", "page");
-  });
-  Promise.all([get("data/league.json"), get("data/teamcap.json", true), get("../tools/draft_teams.json"), get("../draft/nfl.json", true), get("data/rating.json", true), get("data/sim.json", true)]).then(function (r) {
+  }).catch(function () {}) : Promise.resolve();
+  lite.then(function () { return Promise.all([get("data/league.json"), get("data/teamcap.json", true), get("../tools/draft_teams.json"), get("../draft/nfl.json", true), get("data/rating.json", true), get("data/sim.json", true)]).then(function (r) {
     TEAMS = r[2].nfl;
     W = P.init(C.newWorld(r[0], r[1], r[4]));
     // data freshness: a banner when a feed has gone quiet, and the list under How it works
@@ -2203,7 +2206,7 @@
     if (dl && !hit && /^\d+$/.test(dl)) { var be = W.players.filter(function (p) { return String(p.espn || "") === dl; })[0]; if (be) hit = be.id; }
     if (hit) openCard(hit); else if (dl && window.Search) Search.miss(dl);
     setTimeout(warmTrade, 1200);
-  }).catch(function (e) { view.innerHTML = '<p class="loading">Couldn\'t load the league: ' + esc(e.message) + "</p>"; });
+  }).catch(function (e) { view.innerHTML = '<p class="loading">Couldn\'t load the league: ' + esc(e.message) + "</p>"; }); });
   // find any player or team (assets/search.js)
   if (window.Search) Search.mount({ sport: "nfl", placeholder: "Search NFL players and teams", hint: "Type a player or a team, like Maye or Patriots.",
     index: function () {
