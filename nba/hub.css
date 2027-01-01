@@ -1487,3 +1487,14 @@ details.mdl-about[open]>summary{margin-bottom:8px}
 .nh-spark{vertical-align:middle;overflow:visible}
 .nh-spark path{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round}
 .nh-spark.up path{stroke:var(--up)} .nh-spark.dn path{stroke:var(--down)}
+/* player card: the five value models (nba/data/value_models.json) */
+.vmods{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--rule-2);border-radius:12px}
+.vmods .vr-h span{font-size:12.5px;color:var(--muted)}
+.vmods ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}
+.vmods li{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:9px;background:var(--paper-2)}
+.vmods li span{font-weight:700;font-size:13px;line-height:1.25}
+.vmods li small{display:block;font-weight:500;font-size:11.5px;color:var(--muted)}
+.vmods li b{font:700 14px/1.2 var(--cond, inherit);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vmods li.med{box-shadow:inset 0 0 0 2px var(--ink)}
+.vmods li.odd{background:transparent;border:1px dashed var(--rule)}
+.vmods .note{margin:8px 0 0}

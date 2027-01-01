@@ -1543,10 +1543,25 @@
       const contract = (sum(sp.rows.map(r => r.pv)) + sum(sm.rows.map(r => r.pv))) / 2, rfa = ((sp.rights || 0) + (sm.rights || 0)) / 2;
       const slot = sp.prior && sm.prior ? { w: (sp.prior.w + sm.prior.w) / 2, value: (sp.prior.value + sm.prior.value) / 2, pick: sp.prior.slot } : null;
       const bird = slot ? 0 : H.birdValue(p, null, true);
-      const total = (sp.pv + sm.pv) / 2 + bird;
-      return { contract, rfa, slot, bird, total };
+      const own = (sp.pv + sm.pv) / 2 + bird;
+      // the five value models (nba/data/value_models.json, tools/nba_value_models.cjs): trade value is their median.
+      // "now" in that file is this value at the page's default settings, so the gap between the two moves over on top
+      // of whatever the settings make of this one (at the defaults it's the median exactly)
+      const vm = H.models(p), shift = vm ? (vm.med - vm.now) * 1e6 : 0;
+      return { contract, rfa, slot, bird, own, models: shift, total: own + shift };
     });
     H.tradeValue = p => H.tradeParts(p).total;
+    // a player's five models ($M): { now, track, marginal, market, noh, med, odd } (odd: the ones far enough from the
+    // median, $20M or half of it, that they'd make a different call on him); null for a player the file doesn't have
+    const VMS = inp.valueModels && inp.valueModels.p ? inp.valueModels : null;
+    H.valueModels = VMS;
+    H.models = p => {
+      const v = VMS && VMS.p[p.id]; if (!v || v[0] == null) return null;
+      const names = VMS.models || ["now", "track", "marginal", "market", "noh"], o = { med: v[5] };
+      names.forEach((k, i) => { o[k] = v[i]; });
+      o.odd = names.filter(k => o[k] != null && Math.abs(o[k] - o.med) >= Math.max(20, 0.5 * Math.abs(o.med)));
+      return o;
+    };
     H.valueBoard = mode => cache("vb" + (mode || cfg.mode) + cfg.disc + cfg.growth + cfg.salW, () =>
       H.players().map(p => ({ p, s: H.surplus(p, mode), tv: H.tradeValue(p) })).sort((a, b) => b.tv - a.tv));
     // This summer's class: everyone whose deal ends after this season (options as the model expects them to go)
@@ -2051,6 +2066,8 @@
         pv = w * pv + (1 - w) * slotV * mul;
       }
       else pv += H.birdValue(p, c) * mul;                 // (a rookie's draft-slot value already counts his second deal)
+      // the five value models' median, the same shift as in H.tradeParts, read through this team's multiplier
+      if (!from) { const vm = H.models(p); if (vm) pv += (vm.med - vm.now) * 1e6 * mul; }
       return pv;
     });
     // Bird rights: when his deal ends, the team holding him can re-sign him over the cap. A season he re-signs for is
