@@ -397,6 +397,18 @@ test("calls and bets, the trip planner, the Sweet 16 draft and settling up", asy
     assert.match(app.querySelector(".sl-bl").textContent, /You've got it/);
     assert.deepEqual(errs, []);
   } finally { w.close(); }
+  // the TV: the calls still on under the trip standings, with the live one's chance, then today's settled ones
+  const tv = await boot(S, "https://davidsolar.dev/pools/seed-line-draft/?p=TRIP27&tv=1");
+  try {
+    await pause(200);
+    const tc = tv.app.querySelector("#sl-tv .sl-tv-left .sl-tvc");
+    assert.ok(tc, "the calls on the TV");
+    const rows = [...tc.querySelectorAll("li")].map((li) => [".sl-tvc-who", ".sl-tvc-what b", ".sl-tvc-what small", ".sl-tvc-p"].map((q) => li.querySelector(q).textContent.replace(/\s+/g, " ").trim()).join(" | "));
+    assert.match(rows[0], /^David \| W2 by 4\+ \| \$15, Offered to Joe \| \d+%to hit$/, "my new call first");
+    assert.ok(rows.some((r) => /^Joe \| W2 by 3\+ \| Trip point, David has the other side \| \d+%to hit$/.test(r)), rows.join("\n"));
+    assert.ok(rows.some((r) => /^Joe \| E1 by 5\+ \| Trip point, David has the other side \| Hit$/.test(r)), "today's settled call: Hit");
+    assert.deepEqual(tv.errs, []);
+  } finally { tv.w.close(); }
   // the second weekend: every Round of 32 game final, so the Sweet 16 draft can start
   S.games = S.games.filter((g) => g.round === 1);
   REG.forEach((r) => { for (let s = 1; s <= 4; s++) S.games.push({ id: `r2${r}${s}`, round: 2, region: r, day: PAST, tip: PAST + "T20:00:00Z", a: `${r[0]}${s}`, as: s, b: `${r[0]}${9 - s}`, bs: 9 - s, w: `${r[0]}${s}`, final: true, ap: 75, bp: 70 }); });

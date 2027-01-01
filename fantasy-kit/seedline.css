@@ -447,3 +447,24 @@ p.sl-fl-w{margin:0;font-weight:400}
 .sl-recap p{margin:0;flex:1 1 260px;font-size:14px}
 .sl-recap .pl-row{margin:0}
 .sl-recap .sl-msg{flex-basis:100%}
+
+/* the TV's calls, under the trip standings */
+.sl-tv-left{display:grid;gap:2vh;align-content:start}
+.sl-tvc h2{margin:0;padding:1.2vh 1.4vw;font-size:1.8vw}
+.sl-tvc h2 small{font-size:1.1vw;font-weight:600;margin-left:.6vw}
+.sl-tvc ol{list-style:none;margin:0;padding:0}
+.sl-tvc li{display:flex;align-items:center;gap:1vw;padding:.9vh 1.4vw;border-top:1px solid rgba(255,255,255,.12)}
+.sl-tvc-who{flex:none;width:6vw;font-family:var(--f-cond,"Barlow Condensed",sans-serif);font-weight:800;font-size:1.5vw;color:#FFB347;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl-tvc-what{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.sl-tvc-what b{font-size:1.4vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl-tvc-what small{font-size:.9vw}
+.sl-tvc-p{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-family:var(--f-cond,"Barlow Condensed",sans-serif);font-weight:800;font-size:2vw;line-height:1;color:#fff}
+.sl-tvc-p small{font-family:var(--f,system-ui,sans-serif);font-weight:600;font-size:.85vw}
+.sl-tvc li.done{opacity:.8}
+.sl-tvc li.by .sl-tvc-p{color:#3DD68C}
+.sl-tvc li.take .sl-tvc-p{color:#FF8A8A}
+.sl-tvc li.push .sl-tvc-p{color:rgba(255,255,255,.6)}
+/* the TV's games list: tight enough that four games, the calls and the footer fit one 16:9 screen */
+.sl-tv .sl-sweat li{padding:.7vh 1.2vw}
+.sl-tv .sl-sw-st{line-height:1.15}
+.sl-tv{padding:2.4vh 3vw;gap:2vh}

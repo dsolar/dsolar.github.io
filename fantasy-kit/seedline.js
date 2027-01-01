@@ -1057,6 +1057,26 @@
       return Promise.resolve("Saved the image.");
     }
 
+    /* The TV's calls: everything still on (who called what, for what, who has the other side, and the chance it hits as
+       the game goes), newest first, then today's last few to settle */
+    function tvCalls(b, day) {
+      const calls = slOf(b).calls || [], games = b.games || [], gById = {};
+      games.forEach((g) => { gById[g.id] = g; });
+      const recent = (c) => { const g = c.g && gById[c.g]; return c.kind === "custom" ? !!(c.res && c.res.at && Date.now() - Date.parse(c.res.at) < 4 * 3600e3) : !!(g && g.day === day); };
+      // three rows fit under the standings on one screen: the newest calls still on, then the last to settle today
+      const live = calls.filter((c) => !More.callResult(c, games).done).reverse(), on = live.slice(0, 3);
+      const done = calls.filter((c) => More.callResult(c, games).done && recent(c)).reverse().slice(0, 3 - on.length);
+      if (!on.length && !done.length) return "";
+      const row = (c) => {
+        const g = c.g ? gById[c.g] : null, T = More.callText(c, tName, g), R = More.callResult(c, games), money = (+c.stake || 0) > 0;
+        const p = R.done ? null : More.callProb(c, g, g ? liveOf(g.day)[g.id] : null, g ? spreadOf(g) : null), takers = (c.takers || []).map((y) => esc(first(nameOf(b, y.u))));
+        const side = takers.length ? `${andJoin(takers)} ${takers.length === 1 ? "has" : "have"} the other side` : c.to ? `offered to ${esc(first(nameOf(b, c.to)))}` : "nobody's taken it";
+        return `<li class="${R.done ? "done " + R.w : ""}"><span class="sl-tvc-who">${esc(first(nameOf(b, c.by)))}</span><span class="sl-tvc-what"><b>${esc(T.by)}</b><small>${money ? "$" + esc(c.stake) : "Trip point"}, ${side}</small></span>
+          <span class="sl-tvc-p">${R.done ? (R.w === "push" ? "Push" : R.w === "by" ? "Hit" : "Missed") : p != null ? `${pct(p)}<small>to hit</small>` : ""}</span></li>`;
+      };
+      return `<section class="card sl-tvc"><h2>Calls${live.length ? ` <small>${live.length} on${live.length > on.length ? `, the newest ${on.length} here` : ""}</small>` : ""}</h2><ol>${on.map(row).join("")}${done.map(row).join("")}</ol></section>`;
+    }
+
     // ---------- the TV view (?tv=1): whatever's live, big ----------
     function tv(b) {
       const sl = slOf(b), lots = lotsOf(b), D = K.draft(sl, lots), days = K.days(b.games || []), t = todayET();
@@ -1081,8 +1101,8 @@
         const right = today && today.games.some((g) => !g.final) ? tvCard(b, today, true) + sweat(b, today, S, true)
           : weekendOver(b) ? awardsCard(b, T, E, true) || `<section class="card"><div class="bd"><p>The weekend's done.</p></div></section>`
           : today ? sweat(b, today, S, true) : `<section class="card"><div class="bd"><p>No games today.</p></div></section>`;
-        main = closeBanner(b, today, true) + `<div class="sl-tv-split"><section class="card sl-tv-st"><h2>${T.over ? "Final trip standings" : "Trip standings"}</h2><ol>${T.rows.map((r) => `<li><span class="sl-tv-pl">${r.place}</span>${who(r)}<b class="num">${pt(r.pts)}</b><small>Seed Line ${r.seed}<br>${al[r.id]} alive</small></li>`).join("")}</ol></section>
-          <div class="sl-tv-right">${right}</div></div>`;
+        main = closeBanner(b, today, true) + `<div class="sl-tv-split"><div class="sl-tv-left"><section class="card sl-tv-st"><h2>${T.over ? "Final trip standings" : "Trip standings"}</h2><ol>${T.rows.map((r) => `<li><span class="sl-tv-pl">${r.place}</span>${who(r)}<b class="num">${pt(r.pts)}</b><small>Seed Line ${r.seed}<br>${al[r.id]} alive</small></li>`).join("")}</ol></section>
+          ${tvCalls(b, t)}</div><div class="sl-tv-right">${right}</div></div>`;
       } else main = `<div class="sl-tv-top"><div><p class="sl-tv-k">Seed Line Draft</p><h1>${esc(b.pool.name)}</h1><p class="sl-tv-sub">The draft starts when the owner starts it.</p></div></div>`;
       return `<div class="sl-tv">${main}<p class="sl-tv-foot">${esc(b.pool.name)} &middot; davidsolar.dev/pools</p>${spinOverlay(b)}</div>`;
     }
