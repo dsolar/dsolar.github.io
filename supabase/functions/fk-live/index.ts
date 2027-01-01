@@ -269,17 +269,27 @@ const NFL_COLS = ["g", "pass_yd", "pass_td", "pass_int", "rush_att", "rush_yd", 
   "fum_rec", "ff", "safe", "def_st_td", "yds_allow"];
 const NFL_POS = ["QB", "RB", "WR", "TE", "K", "DEF"];
 const NFL_TEAM: Record<string, string> = { WSH: "WAS" };
-async function nfl() {
-  const state: any = await getJSON("https://api.sleeper.app/v1/state/nfl");
-  const season = Number(state.season), week = Number(state.week || 0);
-  if (state.season_type !== "regular" || !week) return { sport: "nfl", season: String(season), start: null, end: null, line: "tot", cols: NFL_COLS, players: {}, teams: {} };
-  // weeks run Tuesday to Monday, from the Tuesday on or before kickoff (as weeks-nfl.json does)
-  const kick = state.season_start_date || `${season}-09-05`, kd = new Date(kick + "T12:00:00Z");
-  const tue1 = addDays(kick, -((kd.getUTCDay() - 2 + 7) % 7)), start = addDays(tue1, 7 * (week - 1)), end = addDays(start, 6);
+// The playoffs (Dec 2026): Draft Lab numbers the rounds as weeks 19 to 22 (Wild Card, Divisional, Conference, Super
+// Bowl), each a Tuesday-to-Monday window after Week 18; the Super Bowl's skips the bye week before it. Sleeper's stats
+// take the round (season_type=post, 1 to 4); ESPN's scoreboard takes seasontype 3 with the Super Bowl as week 5.
+const NFL_POST_NAME = ["", "Wild Card round", "Divisional round", "Conference championships", "Super Bowl"];
+const espnPostWeek = (round: number) => (round === 4 ? 5 : round);
+const nflTue1 = (season: number, state: any) => { const kick = (state && state.season_start_date) || `${season}-09-05`, kd = new Date(kick + "T12:00:00Z"); return addDays(kick, -((kd.getUTCDay() - 2 + 7) % 7)); };
+const nflWindow = (tue1: string, week: number) => { const off = week <= 18 ? week - 1 : week === 22 ? 22 : week - 1; const start = addDays(tue1, 7 * off); return { start, end: addDays(start, 6) }; };
+// the round ESPN's scoreboard is on now, once the regular season is over: 1 to 4, or 0
+async function nflPostRound(): Promise<number> {
+  const sb: any = await getJSON("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard").catch(() => null);
+  if (!sb || Number(sb.season?.type) !== 3) return 0;
+  const w = Number(sb.week?.number || 0);
+  return w >= 5 ? 4 : w >= 1 && w <= 3 ? w : 0;   // (week 4 is the Pro Bowl: no fantasy round)
+}
+// one week's stat lines, games and projections: a regular-season week, or a playoff round as week 19 to 22
+async function nflWeek(season: number, week: number, tue1: string) {
+  const post = week > 18, round = post ? week - 18 : 0, { start, end } = nflWindow(tue1, week);
   const q = NFL_POS.map((p) => `&position%5B%5D=${p}`).join("");
   const [rows, board]: any[] = await Promise.all([
-    getJSON(`https://api.sleeper.com/stats/nfl/${season}/${week}?season_type=regular${q}`).catch(() => []),
-    getJSON(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=${week}&dates=${season}`).catch(() => ({ events: [] })),
+    getJSON(`https://api.sleeper.com/stats/nfl/${season}/${post ? round : week}?season_type=${post ? "post" : "regular"}${q}`).catch(() => []),
+    getJSON(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=${post ? 3 : 2}&week=${post ? espnPostWeek(round) : week}&dates=${season}`).catch(() => ({ events: [] })),
   ]);
   const lines: Record<string, number[]> = {};
   for (const r of Array.isArray(rows) ? rows : Object.values(rows || {})) {
@@ -291,7 +301,20 @@ async function nfl() {
   }
   const teams: Teams = {}, sched: Games = {};
   for (const e of board.events || []) { espnGames(sched, e, NFL_TEAM); for (const c of e.competitions?.[0]?.competitors || []) tally(teams, NFL_TEAM[c.team?.abbreviation] || c.team?.abbreviation, e.status?.type?.state || "pre"); }
-  return { sport: "nfl", season: String(season), week, start, end, line: "tot", cols: NFL_COLS, players: lines, teams, games: sched, proj: await nflProj(season, week, q) };
+  return { sport: "nfl", season: String(season), week, round: round || undefined, name: post ? NFL_POST_NAME[round] : undefined, start, end, line: "tot", cols: NFL_COLS, players: lines, teams, games: sched,
+    proj: await nflProj(season, week, q) };
+}
+async function nfl() {
+  const state: any = await getJSON("https://api.sleeper.app/v1/state/nfl");
+  const season = Number(state.season), week = Number(state.week || 0);
+  // weeks run Tuesday to Monday, from the Tuesday on or before kickoff (as weeks-nfl.json does)
+  const tue1 = nflTue1(season, state);
+  if (state.season_type === "regular" && week) return nflWeek(season, week, tue1);
+  // past the regular season: the playoff round that's on, if any (the season is still the one that started in September)
+  const round = await nflPostRound();
+  const sy = /^\d{4}$/.test(String(state.season)) ? season : new Date().getUTCMonth() >= 6 ? new Date().getUTCFullYear() : new Date().getUTCFullYear() - 1;
+  if (round) return nflWeek(sy, 18 + round, nflTue1(sy, state.season === String(sy) ? state : null));
+  return { sport: "nfl", season: String(season), start: null, end: null, line: "tot", cols: NFL_COLS, players: {}, teams: {} };
 }
 
 // Sleeper's projections for this week, same columns as the stat lines, so any scoring can total them. They move a
@@ -301,7 +324,7 @@ async function nflProj(season: number, week: number, q: string) {
   const r = await db(`fk_live?sport=eq.${key}&select=data,updated_at`);
   const row = r.ok ? (await r.json())[0] : null;
   if (row && row.data && row.data.week === week && Date.now() - Date.parse(row.updated_at) < 30 * 60e3) return row.data.lines;
-  const rows: any = await getJSON(`https://api.sleeper.com/projections/nfl/${season}/${week}?season_type=regular${q}`).catch(() => null);
+  const rows: any = await getJSON(`https://api.sleeper.com/projections/nfl/${season}/${week > 18 ? week - 18 : week}?season_type=${week > 18 ? "post" : "regular"}${q}`).catch(() => null);
   if (!rows) return row && row.data && row.data.week === week ? row.data.lines : {};
   const lines: Record<string, number[]> = {};
   for (const x of Array.isArray(rows) ? rows : Object.values(rows || {})) {
@@ -459,19 +482,24 @@ async function nflSlates() {
   const state: any = await getJSON("https://api.sleeper.app/v1/state/nfl").catch(() => null);
   if (!state) return row ? row.data : { weeks: [] };
   const season = Number(state.season), week = Number(state.week || 0) || 1;
-  const kick = state.season_start_date || `${season}-09-05`, kd = new Date(kick + "T12:00:00Z");
-  const tue1 = addDays(kick, -((kd.getUTCDay() - 2 + 7) % 7));
+  const tue1 = nflTue1(season, state);
+  // this week and next: regular-season weeks 1 to 18, then the playoff rounds as weeks 19 to 22 (Week 18 offers the
+  // Wild Card round next, once ESPN lists its games; the Conference championships offer the Super Bowl)
+  let cur = week;
+  if (state.season_type !== "regular") { const rd = await nflPostRound(); cur = rd ? 18 + rd : 0; }
+  const ids = !cur ? [] : [cur, cur === 21 ? 22 : cur + 1].filter((w) => w <= 22);
   const weeks = [];
-  for (const w of [week, week + 1]) {
-    if (w > 18) continue;
-    const board: any = await getJSON(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=${w}&dates=${season}`).catch(() => ({ events: [] }));
+  for (const w of ids) {
+    const post = w > 18;
+    const board: any = await getJSON(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=${post ? 3 : 2}&week=${post ? espnPostWeek(w - 18) : w}&dates=${season}`).catch(() => ({ events: [] }));
     const games = (board.events || []).map((e: any) => {
       const cs = e.competitions?.[0]?.competitors || [], side = (h: string) => cs.find((c: any) => c.homeAway === h)?.team?.abbreviation;
       const ab = (x: string) => NFL_TEAM[x] || x;
       return { id: String(e.id), at: e.date, away: ab(side("away")), home: ab(side("home")), state: e.status?.type?.state || "pre" };
-    }).filter((g: any) => g.away && g.home).sort((a: any, b: any) => Date.parse(a.at) - Date.parse(b.at));
-    const start = addDays(tue1, 7 * (w - 1));
-    weeks.push({ week: w, start, end: addDays(start, 6), games });
+    }).filter((g: any) => g.away && g.home && g.away !== "TBD" && g.home !== "TBD").sort((a: any, b: any) => Date.parse(a.at) - Date.parse(b.at));
+    if (post && !games.length) continue;   // a round whose matchups aren't set yet
+    const { start, end } = nflWindow(tue1, w);
+    weeks.push({ week: w, start, end, games, name: post ? NFL_POST_NAME[w - 18] : undefined });
   }
   const data = { season: String(season), weeks, updated: new Date().toISOString() };
   await db("fk_live", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ sport: key, data, updated_at: data.updated }) });

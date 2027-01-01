@@ -1357,7 +1357,8 @@ def nfl_weeks(season, state, nv=None):
     """Each regular-season week's stats, Tuesday to Monday. Final weeks already in the file aren't fetched again, but
     nflverse's columns (nv) are laid over every week each run. A week is final once Sleeper's is over and nflverse covers
     every team that played in it (or two days after that, if nflverse never does), so a league closes it with its EPA."""
-    if not state or state.get("season_type") not in ("regular", "post"):
+    # (in February, after the Super Bowl, Sleeper calls it the off season: run once more so the last round closes)
+    if not state or (state.get("season_type") not in ("regular", "post") and not (state.get("season_type") == "off" and datetime.now(timezone.utc).month == 2)):
         print("No NFL weeks: not the regular season")
         return
     cur = int(state.get("week") or 0) if state.get("season_type") == "regular" else 18
@@ -1371,6 +1372,9 @@ def nfl_weeks(season, state, nv=None):
     old = load("fantasy-kit/data/weeks-nfl.json") or {}
     # new columns: fetch every week again
     weeks = old.get("weeks", {}) if str(old.get("season")) == str(season) and old.get("cols") == NFL_COLS else {}
+    if state.get("season_type") == "off" and str(old.get("season")) != str(season):
+        print("No NFL weeks: Sleeper has moved on to the next season")
+        return
     now = datetime.now(timezone.utc)
     for w in range(1, min(cur, 18) + 1):
         k = str(w)
@@ -1406,6 +1410,31 @@ def nfl_weeks(season, state, nv=None):
         covered = bool(nv) and {alias.get(t, t) for t in played} <= {alias.get(t, t) for t in nv["teams"].get(k, set())}
         over = now >= after_night(end)
         weeks[k] = {"start": start.isoformat(), "end": end.isoformat(), "final": over and (covered or now >= after_night(end) + timedelta(days=2)), "lines": lines}
+    # the playoffs (Dec 2026), for one-week games: each round as week 19 to 22 (Wild Card, Divisional, Conference, Super
+    # Bowl), a Tuesday-to-Monday window after Week 18 (the Super Bowl's skips the bye week before it), from Sleeper's
+    # postseason stats; a round is kept once its window opens and closed the morning after its Monday
+    POST_NAMES = ["Wild Card round", "Divisional round", "Conference championships", "Super Bowl"]
+    for rd in range(1, 5):
+        k = str(18 + rd)
+        start = tue1 + timedelta(days=7 * (22 if rd == 4 else 17 + rd))
+        end = start + timedelta(days=6)
+        if now.date() < start or weeks.get(k, {}).get("final"):
+            continue
+        rows = nfl_rows(f"https://api.sleeper.com/stats/nfl/{season}/{rd}?season_type=post{POS_Q}")
+        lines = {}
+        for r in rows:
+            pl = r.get("player") or {}
+            if (pl.get("position") or r.get("position")) not in NFL_POS:
+                continue
+            st = r.get("stats") or {}
+            g = st.get("gp") or st.get("gms_active") or 0
+            line = [g] + [round(st.get(c, 0) or 0, 2) for c in NFL_COLS[1:]]
+            if g or any(line[1:]):
+                lines[str(r.get("player_id"))] = line
+        if not lines and weeks.get(k, {}).get("lines"):
+            continue
+        weeks[k] = {"start": start.isoformat(), "end": end.isoformat(), "name": POST_NAMES[rd - 1], "post": rd,
+                    "final": now >= after_night(end) + timedelta(days=1), "lines": lines}
     for k, got in ((nv or {}).get("weeks") or {}).items():
         if k not in weeks:
             continue

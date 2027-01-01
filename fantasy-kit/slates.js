@@ -99,7 +99,9 @@
       return out;
     }
     const full = gs, sun = gs.filter(sunday), pr = gs.filter(night);
-    if (full.length >= 2) out.push({ key: "full", kind: "full", label: full.length < all.length ? "Rest of the week" : "Full week", sub: `${gamesN(full.length)}, ${days(full)[0]} to ${days(full).slice(-1)[0]}`, games: full });
+    // a playoff round (weeks 19 to 22) goes by its name: "Wild Card round", not "Full week"
+    const whole = week && week.name ? (full.length < all.length ? "Rest of the " + week.name.replace(/ round$/, "") : week.name) : full.length < all.length ? "Rest of the week" : "Full week";
+    if (full.length >= 2) out.push({ key: "full", kind: "full", label: whole, sub: `${gamesN(full.length)}, ${days(full)[0]} to ${days(full).slice(-1)[0]}`, games: full });
     if (sun.length >= 2 && sun.length < full.length) {
       const t = et(sun[0].at), early = t.h < 12;
       out.push({ key: "sunday", kind: "sunday", label: "Sunday", sub: `${gamesN(sun.length)}, ${early ? "from the morning game" : "1 PM"} to the late afternoon`, games: sun });
