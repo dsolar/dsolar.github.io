@@ -848,7 +848,8 @@ test('trade targets: every player has a reason and a best fit that is not his ow
 test('rankings count health and minutes: a player out for the season adds nothing this season, and stepping away cuts next season too', () => {
   const p = Object.values(H.W.P).filter(q => !q.rook && !q.injury && q.line && q.line.gp >= 10 && H.valRanks()[q.id]).sort((a, b) => H.valRanks()[b.id].wins - H.valRanks()[a.id].wins)[5];
   const before = { ...H.valRanks()[p.id] };
-  assert.ok(before.w0 > 0 && before.w1 > 0 && before.wR <= 10, p.n);
+  // (a top-20 player by wins: injured players ahead of him in the ranking can push the sixth-best healthy one past 10)
+  assert.ok(before.w0 > 0 && before.w1 > 0 && before.wR <= 20, p.n + ' is No. ' + before.wR);
   p.injury = { st: 'Out', note: 'He announced he is stepping away from basketball.', season: true, away: true };
   H.setAdj('__clear', 0);
   const o = H.valRanks()[p.id];
