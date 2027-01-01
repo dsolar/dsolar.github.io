@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09",
+ "updated": "2027-01-01",
  "about": "Contracts the main data file is missing or has out of date. Hard Cap merges these over celtics/data.json everywhere (pages and server clock). add: standard deals; nonCap: on an NBA roster but not on a cap-counting deal (two-way, 10-day), kept out of the pool until they sign one; gone: no longer under contract.",
  "add": {
   "alpha-diallo": {
@@ -424,6 +424,27 @@
    },
    "note": "2-year, $33.8M extension from 2027-28, second year a player option",
    "src": "https://www.yardbarker.com/nba/articles/202627_nba_contract_extension_tracker/s1_14822_44064440"
+  },
+  "gary-trent-jr": {
+   "n": "Gary Trent Jr.",
+   "t": "POR",
+   "pos": "G",
+   "ps": [
+    "SG",
+    "SF"
+   ],
+   "age": 27,
+   "sal": [
+    1520330,
+    0,
+    0,
+    0,
+    0
+   ],
+   "opt": {},
+   "force": true,
+   "note": "Released by Milwaukee Dec. 25, 2026 after the NBA cut his deal to one year for cap circumvention (the Bucks carry all four years as dead money, nba/data/dead.json); signed a rest-of-season minimum with Portland the same day. One-year veteran minimum counts as the two-year minimum, $2,449,421, for 108 of 174 days: $1,520,330, which is what Basketball-Reference's $16,720,330 adds to his $15.2M Bucks salary. Forced because Basketball-Reference lists both rows.",
+   "src": "https://www.hoopsrumors.com/2026/12/bucks-found-guilty-of-salary-cap-circumvention.html"
   }
  },
  "nonCap": {
@@ -1029,6 +1050,12 @@
    "n": "Walter Clayton",
    "t": "MEM",
    "note": "Waived 2026-10-19. Signed a two-way with DAL Oct 21."
+  },
+  "demar-derozan": {
+   "n": "DeMar DeRozan",
+   "t": "DEN",
+   "note": "Waived Dec. 28, 2026 (mutual release). His $2,449,421 cap charge stays on Denver as dead money (nba/data/dead.json). Forced because Basketball-Reference still lists the Denver row.",
+   "force": true
   }
  }
 }

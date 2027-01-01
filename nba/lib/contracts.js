@@ -22,11 +22,15 @@
     }, []);
     return [parts.join("-"), parts.length > 1 ? parts[0][0] + "-" + parts[parts.length - 1] : parts.join("-")];
   };
+  // The first-initial match is for the same first name spelled two ways (Nic/Nicolas, Ron/Ronald): one first name has
+  // to start with the other. Dillon Jones (off every roster) isn't Derrick Jones Jr. just because both are "D. Jones"
+  // (Jan. 2027: he took Derrick's team and contract, and Denver's payroll read $10.5M high).
+  const sameFirst = (a, b) => { const x = nameKeys(a)[0].split("-")[0], y = nameKeys(b)[0].split("-")[0]; return x.startsWith(y) || y.startsWith(x); };
   function rosterIndex(stats) {
     const r = stats && stats.rosters;
     if (!r || (stats.rosterTeams || 0) < 30) return null;          // only trust a complete pull
     const full = {}, short = {};
-    for (const [id, v] of Object.entries(r)) { const [f, s2] = nameKeys(id); full[f] = v[0]; short[s2] = short[s2] ? "?" : v[0]; }
+    for (const [id, v] of Object.entries(r)) { const [f, s2] = nameKeys(id); full[f] = v[0]; short[s2] = short[s2] ? "?" : id; }
     return { r, full, short };
   }
   // His current NBA team, or null when he's on no roster. undefined when there's no complete roster pull.
@@ -35,7 +39,7 @@
     if (idx.r[p.id]) return idx.r[p.id][0];
     const [f, s2] = nameKeys(p.id);
     if (idx.full[f]) return idx.full[f];
-    if (idx.short[s2]) return idx.short[s2] === "?" ? p.t : idx.short[s2];
+    if (idx.short[s2]) return idx.short[s2] === "?" ? p.t : sameFirst(p.id, idx.short[s2]) ? idx.r[idx.short[s2]][0] : null;
     return null;
   }
   const onNbaRoster = (p, idx) => nbaTeam(p, idx) !== null;
@@ -74,7 +78,7 @@
       for (const id of Object.keys(bb)) { const k = nameKeys(id)[1]; short[k] = short[k] ? "?" : id; }
       const full = {};
       for (const id of Object.keys(bb)) full[nameKeys(id)[0]] = id;
-      const find0 = (id) => (bb[id] ? id : full[nameKeys(id)[0]] || (short[nameKeys(id)[1]] !== "?" && short[nameKeys(id)[1]]) || null);
+      const find0 = (id) => { if (bb[id]) return id; if (full[nameKeys(id)[0]]) return full[nameKeys(id)[0]]; const k = short[nameKeys(id)[1]]; return k && k !== "?" && sameFirst(id, k) ? k : null; };
       // The row for the team he's on now. Basketball-Reference also lists dead money owed by teams that waived a
       // player; when the ESPN rosters put him somewhere else, that row isn't a contract he holds.
       const rowFor = (k, id) => {
@@ -138,7 +142,10 @@
     }
     if (fixes) {
       const applies = ([id, f]) => f.force || !onBB.has(id) || (report.mismatch || []).includes(id);
-      const drop = new Set([...Object.entries(fixes.nonCap || {}), ...Object.entries(fixes.gone || {})].filter(applies).map(([id]) => id));
+      // (a forced "gone" is for a waived player a feed still lists with his old team; once he turns up on another
+      // team's roster he has signed again, and the entry stops applying)
+      const signedAgain = ([id, f]) => !!(f.t && rosters[id] && rosters[id][0] !== f.t);
+      const drop = new Set([...Object.entries(fixes.nonCap || {}), ...Object.entries(fixes.gone || {}).filter((e) => !signedAgain(e))].filter(applies).map(([id]) => id));
       players = players.map((p) => (drop.has(p.id) ? Object.assign({}, p, { noDeal: true }) : p));
       players = mergeContracts({ players }, Object.fromEntries(Object.entries(fixes.add || {}).filter(applies))).players;
     }
