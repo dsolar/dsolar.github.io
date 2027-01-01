@@ -385,7 +385,7 @@
         return `<li><span class="sl-md">${esc(dayName(d.day))}</span>${rows.map((x) => `<span class="${x.n && x.n === rows[0].n ? "win" : ""}${x.m.me ? " me" : ""}">${esc(first(x.m.name))} <b class="num">${x.n}</b></span>`).join("")}</li>`;
       }).join("");
       const E = extras(b), T = tripOf(b, E);
-      return closeBanner(b, today) + tvCard(b, today) + tripTable(b, T) + (today ? sweat(b, today, S) : "") + awardsCard(b, T, E) + wheelCard(b, T) + seed
+      return closeBanner(b, today) + tvCard(b, today) + tripTable(b, T) + (today ? sweat(b, today, S) : "") + alertsCard(b) + awardsCard(b, T, E) + wheelCard(b, T) + seed
         + (mornings ? `<section class="card sl-days-t"><div class="mod-h"><h2>Morning drafts</h2><span class="grow"></span><span class="ps">Points that day</span></div><ul class="sl-dl">${mornings}</ul></section>` : "")
         + (bingo ? `<section class="card sl-days-t"><div class="mod-h"><h2>Chaos Bingo</h2><span class="grow"></span><span class="ps">Lines that day</span></div><ul class="sl-dl">${bingo}</ul></section>` : "");
     }
@@ -405,8 +405,8 @@
         const clock = on && x && x.st === "in" ? More.clock(x) : g.status || "";
         return `<li class="${on ? "live" : g.final ? "final" : ""}${close ? " close" : ""}">${side(g.a, g.as, sc[0], p)}${side(g.b, g.bs, sc[1], p == null ? null : 1 - p)}<span class="sl-sw-st">${g.final ? "Final" : on ? `<b>${close ? "Close" : "Live"}</b>${clock ? ` <small>${esc(clock)}</small>` : ""}` : esc(tipTime(g.tip))}${!g.final && own[g.a] && own[g.b] && own[g.a] !== own[g.b] ? `<small>Swing: ${pts(g.a, g)} or ${pts(g.b, g)} pts</small>` : ""}</span></li>`;
       }).join("");
-      const done = d.games.length - left.length, live1 = !tv && left.length > 0 && d.day === todayET();
-      return `<section class="card sl-sweat${tv ? " tv" : ""}"><div class="mod-h"><h2>${tv ? (list === left && done ? `Still to finish <small>${done} final</small>` : "Today") : `Today: ${esc(dayName(d.day))}`}</h2><span class="grow"></span>${live1 ? `<button type="button" class="btn xs${alertsOn() ? " go" : " ghost"}" data-slalert aria-pressed="${alertsOn()}">${alertsOn() ? "Buzzing for close games" : "Buzz me for close games"}</button>` : `<span class="ps">Names are whose Seed Line team it is; the percent is each side's chance</span>`}</div><ul>${rows}</ul></section>`;
+      const done = d.games.length - left.length;
+      return `<section class="card sl-sweat${tv ? " tv" : ""}"><div class="mod-h"><h2>${tv ? (list === left && done ? `Still to finish <small>${done} final</small>` : "Today") : `Today: ${esc(dayName(d.day))}`}</h2><span class="grow"></span><span class="ps">Names are whose Seed Line team it is; the percent is each side's chance</span></div><ul>${rows}</ul></section>`;
     }
     const AV = ["#3B6FF0", "#C2410C", "#10A36B", "#7C4DDB", "#C8102E", "#168AA4", "#B88A14", "#D6336C"];
     const avColor = (id) => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AV[h % AV.length]; };
@@ -571,20 +571,36 @@
         <div class="bd">${one(L[0], true)}${L.length > 1 ? `<div class="sl-tvp-more">${L.slice(1).map((x) => one(x, false)).join("")}</div>` : ""}</div></section>`;
     }
 
-    // close-game buzzes on this device while the page is open: a notification where the browser allows one, a short
-    // chime and a buzz on a phone
-    const alertKey = () => "fk-sl-alerts:" + st.code;
-    const alertsOn = () => { try { return localStorage.getItem(alertKey()) === "1"; } catch (e) { return false; } };
-    async function alertsToggle() {
-      if (alertsOn()) { try { localStorage.removeItem(alertKey()); } catch (e) { /* private mode */ } st.slMsg = "No more buzzes on this device."; return; }
-      try { localStorage.setItem(alertKey(), "1"); } catch (e) { /* works for this visit */ }
-      chime(true);
-      if (window.Notification && Notification.permission === "default") { try { await Notification.requestPermission(); } catch (e) { /* the chime still works */ } }
-      if (window.Notification && Notification.permission === "granted" && navigator.serviceWorker) { try { await navigator.serviceWorker.register(new URL("sw.js", document.baseURI).href); } catch (e) { /* a plain notification then */ } }
-      st.slMsg = window.Notification && Notification.permission === "granted" ? "This device buzzes when a game gets close, while this page is open."
-        : "This device chimes when a game gets close, while this page is open. (Notifications are off for this site, so no pop-up.)";
+    /* Close-game alerts: a push from the server (supabase/functions/mm-close) to everyone who turned them on, on each of
+       their devices, even with the page closed. This device gets them once it's set up for phone alerts (C.push, the
+       same ones as the pool reminders); a device that can't (an iPhone before the site is on its Home Screen) chimes and
+       buzzes instead while this page is open. */
+    const alertsOn = (b) => (slOf(b).alerts || []).indexOf(meId(b)) >= 0;
+    async function alertsSet(on) {
+      const r = await C.rpc("mm_sl_alerts", { p_pool: st.code, p_on: on });
+      if (r && r.sl) apply(r);
+      if (r && r.error) throw new Error(r.error);
     }
-    // a two-note chime (the tap that turned buzzes on unlocks the sound)
+    async function alertsToggle(b) {
+      if (alertsOn(b)) { await alertsSet(false); st.slAlertMsg = "Close-game alerts are off."; return; }
+      // this device first, so the push saying they're on finds it
+      let dev = st.pushSt;
+      if (C.push && dev === "off") { try { await C.push.on(); dev = st.pushSt = "on"; } catch (e) { dev = st.pushSt = "blocked"; } }
+      chime(true);
+      await alertsSet(true);
+      st.slAlertMsg = dev === "on" ? "Close-game alerts are on. A test one is on its way to this device."
+        : dev === "install" ? "Close-game alerts are on. On an iPhone they need the site on your Home Screen: Share, then Add to Home Screen, then open it from there and turn them on again. Until then this page chimes while it's open."
+        : dev === "blocked" ? "Close-game alerts are on, but this browser is blocking notifications from the site. Allow them in its settings; until then this page chimes while it's open."
+        : "Close-game alerts are on. This browser can't get them, so this page chimes while it's open.";
+    }
+    function alertsCard(b) {
+      const games = (b.games || []).filter((g) => g.round >= 1);
+      if (games.length && games.every((g) => g.final)) return "";
+      const on = alertsOn(b), others = (slOf(b).alerts || []).filter((u) => u !== meId(b)).map((u) => esc(first(nameOf(b, u))));
+      return `<section class="card sl-alerts${on ? " on" : ""}"><div class="bd"><p><b>Close-game alerts</b> <span class="ps">${on ? "On for you" : "A push when a tournament game is within 5 in the last four minutes, or in overtime"}${others.length ? `. On for ${others.join(", ")}` : ""}.</span></p>
+        <button type="button" class="btn sm${on ? " ghost" : " go"}" data-slalert aria-pressed="${on}">${on ? "Turn off" : "Turn on"}</button>${st.slAlertMsg ? `<p class="sl-alerts-msg" role="status">${esc(st.slAlertMsg)}</p>` : ""}</div></section>`;
+    }
+    // a two-note chime (the tap that turned alerts on unlocks the sound)
     function chime(silent) {
       try {
         const A = st.slAudio || (st.slAudio = new (window.AudioContext || window.webkitAudioContext)());
@@ -593,24 +609,18 @@
         [[880, 0], [1320, 0.16]].forEach(([f, t]) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, A.currentTime + t); g.gain.exponentialRampToValueAtTime(0.25, A.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + t + 0.5); o.connect(g).connect(A.destination); o.start(A.currentTime + t); o.stop(A.currentTime + t + 0.55); });
       } catch (e) { /* no sound */ }
     }
+    // the page's own buzz, for a device the pushes can't reach: once a game, while the page is open
     async function buzz(b) {
-      if (!alertsOn() || !b || !b.ok) return;
+      if (!b || !b.ok || !alertsOn(b) || st.pushSt === "on") return;
       const d = K.days(b.games || []).find((x) => x.day === todayET());
       if (!d || !d.games.some((g) => !g.final && Date.parse(g.tip) <= Date.now())) return;
       await loadSb(d.day, d.games);
       st.slBuzzed = st.slBuzzed || {};
-      const own = K.owners(slOf(b), lotsOf(b)), live = liveOf(d.day), fresh = closeGames(d).filter((g) => !st.slBuzzed[g.id]);
+      const fresh = closeGames(d).filter((g) => !st.slBuzzed[g.id]);
       if (!fresh.length) return;
       fresh.forEach((g) => { st.slBuzzed[g.id] = 1; });
       chime();
       try { if (navigator.vibrate) navigator.vibrate([140, 80, 140]); } catch (e) { /* no buzz */ }
-      if (!(window.Notification && Notification.permission === "granted")) return;
-      const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration(new URL("sw.js", document.baseURI).href).catch(() => null) : null;
-      fresh.forEach((g) => {
-        const x = live[g.id], tags = [own[g.a], own[g.b]].filter(Boolean).map((u) => first(nameOf(b, u)));
-        const title = `Close: ${team(g.a).ab || "?"} ${x.sc[0]}, ${team(g.b).ab || "?"} ${x.sc[1]}`, opts = { body: More.clock(x) + (tags.length ? ". " + tags.join(" vs ") + "." : ""), tag: "sl-" + g.id, icon: "/fantasy-kit/icon-192.png", data: { url: location.href } };
-        try { if (reg) reg.showNotification(title, opts); else new Notification(title, opts); } catch (e) { /* the banner and chime still went */ }
-      });
     }
 
     // ---------- the recap and the wheel ----------
@@ -769,7 +779,7 @@
         <li><b>Props.</b> A sheet of 6 to 8 calls for each day of the opening weekend (upsets, the closest finish, overtime and more), answered before the first tip. They settle themselves from the scores: a point each, and the day's best sheet gets trip points.</li>
         <li><b>Squares.</b> A new 10 by 10 board each day, 25 squares each for four of you, dealt the same on every phone. Every final pays the square where the better seed's last digit meets the worse seed's.</li>
         <li><b>Trip standings.</b> Every game scores on where you finish: the Seed Line Draft 10, 6, 3, 0; each morning draft 4, 2, 1, 0; each day's bingo, props and squares 2 to the winner (props 2, 1). The owner can count the group's other March Madness pools too: 6, 3, 1, 0 among you.</li>
-        <li><b>Live.</b> Today's games show each side's chance to win as they go. The Standings tab picks the game for the big TV, the one the room has the most riding on, and flags close finishes; a phone with this page open can buzz for them.</li>
+        <li><b>Live.</b> Today's games show each side's chance to win as they go. The Standings tab picks the game for the big TV, the one the room has the most riding on, and flags close finishes. Turn on close-game alerts there and your phone gets a push when a tournament game is within 5 in the last four minutes, or in overtime, even with the page closed (on an iPhone, once the site is on the Home Screen).</li>
         <li><b>The wheel.</b> The owner writes the penalties; whoever's last in the trip standings spins, and every screen watches it land.</li>
         <li><b>On the TV.</b> Open the TV view in a browser on the TV: it shows whoever's on the clock, then the standings, the game to watch and today's games, and the awards when the weekend's done.</li></ul>`;
     }
@@ -879,7 +889,7 @@
           await call("spin", { loser: t.dataset.slspin || null });
           return redraw();
         }
-        if (t.dataset.slalert != null) { await alertsToggle(); return redraw(); }
+        if (t.dataset.slalert != null) { t.disabled = true; await alertsToggle(b); return redraw(); }
         const d = t.dataset.sldo;
         if (d === "reset" && st.slArmDo !== "reset") { st.slArmDo = "reset"; return redraw(); }
         st.slArmDo = null; t.disabled = true;

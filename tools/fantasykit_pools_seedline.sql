@@ -14,6 +14,7 @@
 --          day's cards never change once it starts
 --   wheel  [penalties]: the last-place wheel          spin { i, n, at, by, loser, what }  spins [the last 20]
 --   linked [pool ids]: the group's other March Madness pools that count in the trip table
+--   alerts [member ids]: who wants a push for close games (mm_sl_alerts; the mm-close edge function sends them, see the end)
 --   seq    bumps on every change, which sends a realtime nudge on topic mm:<pool> ("sl", { seq })
 -- Lots are the Calcutta's (mm_cal_lots): 64 first-round slots, an Opening Round pair being one, four on every seed line.
 -- A practice draft can run on the college hub's projected field; it clears itself when the real field comes out.
@@ -69,7 +70,8 @@ end $$;
    mlines { day, lines: { player: line } }  keep drafted players' final box scores (any member; the owner can correct one)
    bingo { day, u }                     a card that has a line: keeps the first time it was seen (any member, for anyone)
    prop { day, q, a, for }              your answer to one of the day's props, until its first tip
-   spin { loser }                       spin the last-place wheel: the server picks the spot */
+   spin { loser }                       spin the last-place wheel: the server picks the spot
+   (close-game alerts have their own function, mm_sl_alerts, at the end of this file) */
 CREATE OR REPLACE FUNCTION public.mm_sl(p_pool text, p_do text, p_args jsonb DEFAULT '{}'::jsonb)
  RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
 AS $function$
@@ -353,3 +355,137 @@ end $function$;
 
 grant execute on function mm_sl(text, text, jsonb) to authenticated;
 revoke execute on function mm_sl_save(text, jsonb) from public, anon, authenticated;
+
+-- ============================================================================
+-- Close-game alerts (2027-01-01). A push to each member who turned them on (sl.alerts), once per game per pool, when a
+-- real tournament game is within 5 in its last 4 minutes, or in overtime. pg_cron runs mm_sl_close_tick() every minute;
+-- it only wakes the mm-close edge function (supabase/functions/mm-close) while a game is on and some pool wants alerts.
+-- The function reads ESPN's college scoreboard, claims each (pool, game) here so it goes out once, and sends it to each
+-- member's devices (fk_push) with the site's VAPID keys (fk_clock_vapid). Turning alerts on queues a push saying so
+-- (mm_sl_hello), which wakes the function right away.
+-- ============================================================================
+create table if not exists public.mm_sl_close (
+  pool text not null,
+  game text not null,
+  at timestamptz not null default now(),
+  primary key (pool, game)
+);
+alter table public.mm_sl_close enable row level security;   -- no policies: only the functions below touch it
+create table if not exists public.mm_sl_hello (
+  pool text not null,
+  user_id uuid not null,
+  at timestamptz not null default now(),
+  primary key (pool, user_id)
+);
+alter table public.mm_sl_hello enable row level security;
+
+-- close-game alerts for you, on or off; turning them on queues a push saying so and wakes the function for it
+create or replace function public.mm_sl_alerts(p_pool text, p_on boolean) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); p mm_pools; s jsonb; v jsonb; want boolean := coalesce(p_on, true);
+begin
+  if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
+  select * into p from mm_pools where id = upper(trim(coalesce(p_pool, ''))) for update;
+  if not found or p.kind <> 'seedline' then return jsonb_build_object('error', 'That isn''t an Opening Weekend pool.'); end if;
+  if not exists (select 1 from mm_members where pool = p.id and user_id = uid) then return jsonb_build_object('error', 'Join this pool first.'); end if;
+  s := mm_sl_fresh(p.extra -> 'sl', p.season);
+  v := coalesce(s -> 'alerts', '[]'::jsonb) - uid::text;
+  if want then
+    v := v || to_jsonb(uid::text);
+    insert into mm_sl_hello (pool, user_id) values (p.id, uid) on conflict (pool, user_id) do update set at = now();
+  end if;
+  s := mm_sl_save(p.id, s || jsonb_build_object('alerts', v));
+  if want then perform mm_sl_close_wake('hello'); end if;
+  return jsonb_build_object('ok', true, 'now', now(), 'sl', s);
+end $$;
+
+-- wake the function: every minute while games are on, or now for a hello
+create or replace function public.mm_sl_close_wake(p_mode text default null) returns void
+language plpgsql security definer set search_path = public, net as $$
+begin
+  perform net.http_post(
+    url := 'https://baxrczyufqbzrogftmyn.supabase.co/functions/v1/mm-close' || case when p_mode = 'hello' then '?hello=1' else '' end,
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-fk-token', (select value from public.fk_config where name = 'mailer_token')),
+    body := '{}'::jsonb, timeout_milliseconds := 30000);
+exception when others then null;
+end $$;
+
+-- the real tournament games on now (tipped in the last five hours, not final)
+create or replace function public.mm_sl_close_games() returns setof mm_games
+language sql stable security definer set search_path = public as $$
+  select * from mm_games where round >= 1 and not coalesce(projected, false) and not coalesce(final, false)
+    and tip <= now() and tip > now() - interval '5 hours'
+$$;
+
+create or replace function public.mm_sl_close_tick() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from mm_sl_close_games())
+     and exists (select 1 from mm_pools where kind = 'seedline' and jsonb_array_length(coalesce(extra -> 'sl' -> 'alerts', '[]'::jsonb)) > 0) then
+    perform mm_sl_close_wake(null);
+  end if;
+end $$;
+
+-- for mm-close: the games on, and each pool that wants alerts (its name, whose Seed Line team each team is, the games
+-- it's already had, and everyone who turned alerts on with their devices)
+create or replace function public.mm_sl_close_list() returns jsonb
+language sql stable security definer set search_path = public as $$
+  with g as (select * from mm_sl_close_games()),
+  p as (
+    select q.id, q.name, q.season, q.extra -> 'sl' as sl from mm_pools q
+    where q.kind = 'seedline' and jsonb_array_length(coalesce(q.extra -> 'sl' -> 'alerts', '[]'::jsonb)) > 0
+      and q.season in (select season from g))
+  select jsonb_build_object(
+    'games', coalesce((select jsonb_agg(jsonb_build_object('id', g.game_id, 'day', g.day, 'a', g.a, 'b', g.b, 'as', g.a_seed, 'bs', g.b_seed)) from g), '[]'::jsonb),
+    'pools', coalesce((select jsonb_agg(jsonb_build_object(
+      'pool', p.id, 'name', p.name,
+      'owners', (select coalesce(jsonb_object_agg(t, mm_name(p.id, (k ->> 'u')::uuid)), '{}'::jsonb)
+                 from jsonb_array_elements(coalesce(p.sl -> 'picks', '[]'::jsonb)) k, jsonb_array_elements(mm_cal_lots(p.season)) l, jsonb_array_elements_text(l -> 't') t
+                 where l ->> 'k' = k ->> 'k'),
+      'sent', (select coalesce(jsonb_agg(c.game), '[]'::jsonb) from mm_sl_close c where c.pool = p.id),
+      'to', (select coalesce(jsonb_agg(jsonb_build_object('user', u, 'push', (select coalesce(jsonb_agg(f.sub), '[]'::jsonb) from fk_push f where f.user_id = u::uuid))), '[]'::jsonb)
+             from jsonb_array_elements_text(p.sl -> 'alerts') u where exists (select 1 from mm_members m where m.pool = p.id and m.user_id = u::uuid))
+    )) from p), '[]'::jsonb))
+$$;
+create or replace function public.mm_sl_close_due(p_token text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not fk_token_ok(p_token) then return jsonb_build_object('error', 'no'); end if;
+  return mm_sl_close_list();
+end $$;
+
+-- each (pool, game) goes out once: the rows this call got to first
+create or replace function public.mm_sl_close_claim(p_token text, p_rows jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare out jsonb;
+begin
+  if not fk_token_ok(p_token) then return jsonb_build_object('error', 'no'); end if;
+  with ins as (
+    insert into mm_sl_close (pool, game)
+    select x ->> 'pool', x ->> 'game' from jsonb_array_elements(coalesce(p_rows, '[]'::jsonb)) x
+    where x ->> 'pool' is not null and x ->> 'game' is not null
+    on conflict (pool, game) do nothing returning pool, game)
+  select coalesce(jsonb_agg(jsonb_build_object('pool', pool, 'game', game)), '[]'::jsonb) into out from ins;
+  return jsonb_build_object('claimed', out);
+end $$;
+
+-- the members who just turned alerts on, with their devices (a queued hello over ten minutes old is dropped)
+create or replace function public.mm_sl_hello_take(p_token text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare out jsonb;
+begin
+  if not fk_token_ok(p_token) then return jsonb_build_object('error', 'no'); end if;
+  with d as (delete from mm_sl_hello where at <= now() returning pool, user_id, at)   -- (a delete needs a where here)
+  select coalesce(jsonb_agg(jsonb_build_object('pool', d.pool, 'name', q.name, 'user', d.user_id,
+    'push', (select coalesce(jsonb_agg(f.sub), '[]'::jsonb) from fk_push f where f.user_id = d.user_id))), '[]'::jsonb) into out
+  from d join mm_pools q on q.id = d.pool where d.at > now() - interval '10 minutes';
+  return jsonb_build_object('hello', out);
+end $$;
+
+revoke all on function public.mm_sl_close_wake(text), public.mm_sl_close_games(), public.mm_sl_close_tick(), public.mm_sl_close_list() from public, anon, authenticated;
+revoke all on function public.mm_sl_close_due(text), public.mm_sl_close_claim(text, jsonb), public.mm_sl_hello_take(text) from public, authenticated;
+revoke all on function public.mm_sl_alerts(text, boolean) from public, anon;
+grant execute on function public.mm_sl_alerts(text, boolean) to authenticated;
+grant execute on function public.mm_sl_close_due(text), public.mm_sl_close_claim(text, jsonb), public.mm_sl_hello_take(text) to anon;
+
+select cron.schedule('mm-close', '* * * * *', $job$ select public.mm_sl_close_tick() $job$);

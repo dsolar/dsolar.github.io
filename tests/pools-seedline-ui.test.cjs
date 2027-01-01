@@ -33,6 +33,7 @@ function server(opts = {}) {
       games: S.games, members: MEM, picks: [], log: [] };
     if (fn === "mm_remind_get") return { remind: false, recap: false };
     if (fn === "mm_pools_mine") return S.mine || [];
+    if (fn === "mm_sl_alerts") { S.sl.alerts = (S.sl.alerts || []).filter((u) => u !== "me").concat(a.p_on ? ["me"] : []); S.sl.seq++; return reply(); }
     if (fn !== "mm_sl") return [];
     const x = a.p_args || {}, sl = S.sl;
     if (a.p_do === "start") Object.assign(sl, { state: "live", order: ["me", "jo", "al", "ty"], picks: [] });
@@ -224,7 +225,12 @@ test("the trip's extra games: props, squares, house squares, live odds and the T
     const sw = app.querySelector(".sl-sweat li.close");
     assert.ok(sw, "the close game in today's list");
     assert.equal([...sw.querySelectorAll(".sl-sw-p")].length, 2);
-    assert.ok(app.querySelector("[data-slalert]"), "the buzz switch while games are on");
+    // close-game alerts: the server sends them, to everyone who turns them on
+    assert.match(app.querySelector(".sl-alerts").textContent, /A push when a tournament game is within 5/);
+    app.querySelector("[data-slalert]").click(); await pause(120);
+    assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_alerts").pop()[1], { p_pool: "TRIP27", p_on: true });
+    assert.match(app.querySelector(".sl-alerts").textContent, /On for you/);
+    assert.match(app.textContent, /This browser can't get them, so this page chimes while it's open/);
     const heads = [...app.querySelectorAll(".sl-trip thead th")].map((x) => x.textContent.replace(/\s*\(\d+\)/, ""));
     assert.deepEqual(heads, ["#", "Entry", "Trip", "Seed Line", "Mornings", "Bingo", "Props", "Squares", "Pools"]);
     const col = (i) => Object.fromEntries([...app.querySelectorAll(".sl-trip tbody tr")].map((r) => [r.querySelector(".nm b").textContent, r.children[i].textContent]));

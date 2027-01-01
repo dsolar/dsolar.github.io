@@ -327,3 +327,9 @@ button.sl-pop:hover{border-color:var(--sl-or)}
 
 /* seven tabs: on a phone the strip scrolls sideways */
 @media (max-width:640px){.g-sl .pl-tabs{grid-auto-columns:max-content;overflow-x:auto;scrollbar-width:none}.g-sl .pl-tabs::-webkit-scrollbar{display:none}.g-sl .pl-tabs button{padding:9px 12px}}
+
+/* close-game alerts: the switch on the Standings tab */
+.sl-alerts .bd{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.sl-alerts p{margin:0;flex:1;min-width:220px;font-size:14px}
+.sl-alerts.on{box-shadow:inset 4px 0 0 var(--sl-or)}
+.sl-alerts p.sl-alerts-msg{flex-basis:100%;font-size:13px;color:var(--muted)}
