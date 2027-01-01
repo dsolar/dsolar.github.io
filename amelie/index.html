@@ -61,7 +61,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 .title-card h1{font-size:7.2cqw;line-height:.9;font-style:italic;font-weight:600;color:var(--rose-d)}
 .title-card p{margin:.8cqw 0 0;font-family:"Cormorant Garamond",serif;font-size:2.3cqw;color:var(--plum)}
 .title-card small{display:block;margin-top:1cqw;font-size:1.35cqw;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.menu{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:14px}
 .menu button{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:left;box-shadow:0 6px 18px -14px rgba(59,37,48,.6);transition:transform .15s,border-color .15s}
 .menu button:hover{transform:translateY(-2px);border-color:var(--gold)}
 .menu b{display:block;font-family:"Cormorant Garamond",serif;font-size:1.45rem;color:var(--rose-d);line-height:1.05}
@@ -238,6 +238,35 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
   .lane{height:58px}
   .cue{font-size:.92rem}.cue img{height:34px;width:34px}
 }
+
+/* photo mode */
+.snap{position:absolute;right:2.2%;top:3.5%;z-index:14;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;background:rgba(255,251,245,.92);border:1px solid rgba(180,138,76,.6);color:var(--rose-d);font:600 .9rem/1 Jost,sans-serif;box-shadow:0 6px 16px -10px rgba(59,37,48,.7);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.snap svg{width:20px;height:20px;flex:none}
+.snap:active{transform:scale(.95)}
+.flash{position:absolute;inset:0;z-index:30;background:#fff;pointer-events:none;animation:flash .55s ease-out forwards}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.sheet{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:rgba(40,22,30,.72);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sheet.hidden{display:none}
+.sheet-card{width:100%;max-width:460px;background:var(--paper);border-radius:20px;padding:14px;box-shadow:0 24px 60px -20px rgba(0,0,0,.6);margin:auto}
+.sheet-card.wide{max-width:760px}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sheet-top h3{font-size:1.5rem;color:var(--rose-d)}
+.xbtn{min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--plum);font-size:1.4rem;line-height:1;cursor:pointer}
+.sheet-card .photo{display:block;width:100%;height:auto;max-height:calc(100dvh - 200px);object-fit:contain;border-radius:10px;background:#f4ece2}
+.sheet-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sheet-btns .bigbtn{flex:1 1 auto;min-height:48px;font-size:1.15rem;padding:10px 14px}
+.sheet-btns .del{flex:0 0 auto;color:var(--rose-d)}
+.album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.album button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f4ece2;aspect-ratio:4/5;cursor:pointer}
+.album img{display:block;width:100%;height:100%;object-fit:cover}
+.album-empty{margin:6px 2px 4px;color:var(--muted)}
+body.sheet-open{overflow:hidden}
+@media (max-width:760px){
+  .snap{padding:0 12px 0 10px;font-size:.82rem;right:2.5%;top:3%}
+  .album{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .sheet-card{padding:12px;border-radius:18px}
+  .sheet-btns .bigbtn{font-size:1.05rem}
+}
 </style>
 </head>
 <body>
@@ -264,6 +293,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
       <button data-go="choreo"><b>Choreograph</b><span>Make your own dance for Amélie to perform</span></button>
       <button data-go="dress"><b>Dressing room</b><span>Tutus, rehearsal clothes and cozy outfits</span></button>
       <button data-go="tour"><b>World tour</b><span>Six stages, from Paris to Madrid. Collect every stamp</span></button>
+      <button data-album><b>Photo album</b><span>Her best poses from the studio and the stage</span></button>
     </div>
     <div class="rank" id="rank"></div>
     <div class="stamps" id="stamps"></div>
@@ -300,8 +330,9 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
       <div class="floor-hit" id="floorHit" aria-hidden="true"></div>
       <div class="say" id="studioSay"></div>
       <div class="move-name" id="studioMoveName"></div>
+      <button class="snap" data-snap="studio" aria-label="Take a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.6"/></svg><span>Photo</span></button>
     </div>
-    <p class="tip">Tap the floor to move Amélie. Tap a move to practice it.</p>
+    <p class="tip">Tap the floor to move Amélie. Tap a move to practice it, then tap Photo to catch her mid-move.</p>
     <div class="panel">
       <h3>Practice</h3>
       <div class="moves" id="studioMoves"></div>
@@ -372,6 +403,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
       <div class="stage-floor" id="stageFloor" aria-hidden="true"></div>
       <div class="say" id="stageSay"></div>
       <div class="move-name" id="stageMoveName"></div>
+      <button class="snap" data-snap="stage" aria-label="Take a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.6"/></svg><span>Photo</span></button>
     </div>
     <div class="modes">
       <button class="bigbtn" id="startShow">Perform Swan Lake</button>
@@ -391,6 +423,24 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 
 </main>
 <div class="toast" id="toast" role="status"></div>
+<div class="sheet hidden" id="photoSheet" role="dialog" aria-modal="true" aria-labelledby="photoTitle">
+  <div class="sheet-card">
+    <div class="sheet-top"><h3 id="photoTitle">Her photo</h3><button class="xbtn" id="photoX" aria-label="Close">×</button></div>
+    <img class="photo" id="photoImg" alt="">
+    <div class="sheet-btns">
+      <button class="bigbtn" id="photoSave">Save photo</button>
+      <button class="bigbtn alt" id="photoToAlbum">Album</button>
+      <button class="bigbtn alt del hidden" id="photoDel">Delete</button>
+    </div>
+  </div>
+</div>
+<div class="sheet hidden" id="albumSheet" role="dialog" aria-modal="true" aria-labelledby="albumTitle">
+  <div class="sheet-card wide">
+    <div class="sheet-top"><h3 id="albumTitle">Photo album</h3><button class="xbtn" id="albumX" aria-label="Close">×</button></div>
+    <div class="album" id="albumGrid"></div>
+    <p class="album-empty hidden" id="albumEmpty">No photos yet. In the studio or on stage, tap Photo while Amélie dances.</p>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -485,6 +535,7 @@ Dancer.prototype.draw=function(fr){
  this.wrap.style.left=(x*W-s.cx*sc)+"px";
  this.wrap.style.bottom=((1-this.ground)*H+lift)+"px";
  var mir=(fr.mirrorTravel&&this.anim&&this.anim.dir<0)||(this.face<0&&!fr.mirrorTravel)?-1:1;
+ this.last={fx:x*W,left:x*W-s.cx*sc,bottom:(1-this.ground)*H+lift,w:s.w*sc,h:s.h*sc,ox:s.cx*sc,mir:mir,ry:fr.ry||0,rot:fr.rot||0,src:src,lift:lift,W:W,H:H};
  this.img.style.transformOrigin=(s.cx*sc)+"px 100%";
  this.img.style.transform="perspective(900px) scaleX("+mir+") rotateY("+(fr.ry||0)+"deg) rotate("+(fr.rot||0)+"deg)";
  var shw=Math.max(.04,.09-(lift/H)*.2)*W;
@@ -972,6 +1023,120 @@ document.addEventListener("keydown",function(e){if(screen!=="perform"&&screen!==
 function frame(now){dancers.forEach(function(d){if(d.scene.offsetParent!==null)d.tick(now);});laneTick();routineTick();requestAnimationFrame(frame);}
 window.addEventListener("resize",function(){dancers.forEach(function(d){d.draw({k:"idle"});});if(screen==="studio")renderDecor();});
 soundLabels();renderHome();if(S.design)buildCustom();if(PRESET[S.outfit])buildPreset(S.outfit);requestAnimationFrame(frame);
+
+/* photo mode: rebuild the scene on a canvas and frame it like a program photo */
+var IMGS={};
+function loadImg(src){if(!IMGS[src])IMGS[src]=new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i);};i.onerror=rej;i.src=src;});return IMGS[src];}
+function svgImg(svg,w,h){var c=svg.cloneNode(true);c.setAttribute("xmlns","http://www.w3.org/2000/svg");c.setAttribute("width",w);c.setAttribute("height",h);
+ return loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(c)));}
+function bgUrl(el){var m=/url\(["']?([^"')]+)["']?\)/.exec(getComputedStyle(el).backgroundImage||"");return m?m[1]:null;}
+function photoContext(which){
+ var d=which==="studio"?studioD:stageD,a=d.anim,mv=a&&MOVES[a.id]?MOVES[a.id].name:"";
+ if(which==="studio")return{move:mv,song:songName(S.studio.music||"gymnopedie")||"Gymnopédie No. 1",place:S.studio.name||"Studio Amélie"};
+ var c=cityById(S.city),song=S.song&&S.song!==c.id?songName(S.song):c.ballet;
+ if(routineState&&!mv)mv="Her own dance";
+ return{move:mv,song:song,place:c.venue+", "+c.name};}
+function drawScene(which){
+ var scene=which==="studio"?studioScene:stageScene,d=which==="studio"?studioD:stageD,L=d.last;
+ var W=scene.clientWidth,H=scene.clientHeight,sr=scene.getBoundingClientRect();if(!L||!W)return Promise.reject("no scene");
+ var PW=968,PH=1000,ar=PW/PH,cropH=Math.min(H,H*d.fig/.6),cropW=cropH*ar;if(cropW>W){cropW=W;cropH=W/ar;}
+ var bottom=Math.min(H,d.ground*H+.1*cropH),top=Math.max(0,bottom-cropH);bottom=top+cropH;
+ var left=Math.max(0,Math.min(W-cropW,L.fx-cropW/2)),k=PW/cropW;
+ var cv=document.createElement("canvas");cv.width=PW;cv.height=PH;var g=cv.getContext("2d");
+ g.fillStyle="#2a1b22";g.fillRect(0,0,PW,PH);g.scale(k,k);g.translate(-left,-top);
+ var jobs=[],bg=bgUrl(scene);
+ jobs.push(bg?loadImg(bg):Promise.resolve(null));
+ var decor=[];
+ if(which==="studio")[].forEach.call(document.getElementById("studioDecor").children,function(el){var r=el.getBoundingClientRect(),rc={x:r.left-sr.left,y:r.top-sr.top,w:r.width,h:r.height};
+  var svg=el.querySelector("svg"),im=el.querySelector("img");
+  if(svg)decor.push({r:rc,p:svgImg(svg,Math.max(1,Math.round(rc.w*k)),Math.max(1,Math.round(rc.h*k)))});
+  else if(im){var ir=im.getBoundingClientRect();decor.push({r:rc,frame:true,ir:{x:ir.left-sr.left,y:ir.top-sr.top,w:ir.width,h:ir.height},p:loadImg(im.src)});}});
+ jobs.push(Promise.all(decor.map(function(o){return o.p.then(function(i){o.img=i;},function(){});})));
+ jobs.push(loadImg(L.src));
+ return Promise.all(jobs).then(function(r){var bgi=r[0],di=r[2];
+  if(bgi){var iw=Math.max(W,H*bgi.naturalWidth/bgi.naturalHeight),ih=iw*bgi.naturalHeight/bgi.naturalWidth;if(ih<H){ih=H;iw=ih*bgi.naturalWidth/bgi.naturalHeight;}g.drawImage(bgi,(W-iw)/2,(H-ih)/2,iw,ih);}
+  decor.forEach(function(o){if(!o.img)return;var R=o.r;
+   if(o.frame){var b=.0045*W;g.save();g.fillStyle="#fbf4e8";g.fillRect(R.x,R.y,R.w,R.h);g.beginPath();g.rect(R.x,R.y,R.w,R.h);g.clip();g.drawImage(o.img,o.ir.x,o.ir.y,o.ir.w,o.ir.h);g.restore();
+    g.strokeStyle="#c9a464";g.lineWidth=b;g.strokeRect(R.x+b/2,R.y+b/2,R.w-b,R.h-b);g.strokeStyle="#8a6a36";g.lineWidth=.002*W;g.strokeRect(R.x+b,R.y+b,R.w-2*b,R.h-2*b);}
+   else g.drawImage(o.img,R.x,R.y,R.w,R.h);});
+  /* floor shadow */
+  var shw=Math.max(.04,.09-(L.lift/H)*.2)*W,sho=Math.max(.25,1-(L.lift/H)*2.2),shy=H-((1-d.ground)*H-.012*H)-.011*W;
+  g.save();g.translate(L.fx,shy);g.scale(1,(.022*W)/shw);var rg=g.createRadialGradient(0,0,0,0,0,shw/2);rg.addColorStop(0,"rgba(70,35,20,"+(.32*sho)+")");rg.addColorStop(1,"rgba(70,35,20,0)");g.fillStyle=rg;g.beginPath();g.arc(0,0,shw/2,0,Math.PI*2);g.fill();g.restore();
+  /* Amélie */
+  g.save();g.shadowColor="rgba(60,30,20,.25)";g.shadowBlur=.005*W*k*2;g.shadowOffsetY=.004*W*k;
+  g.translate(L.left+L.ox,H-L.bottom);g.scale(L.mir*Math.max(.02,Math.abs(Math.cos(L.ry*Math.PI/180))),1);g.rotate(L.rot*Math.PI/180);g.drawImage(di,-L.ox,-L.h,L.w,L.h);g.restore();
+  /* studio light */
+  if(which==="studio"){var st=S.studio.light;
+   if(st==="golden"||st==="evening"){g.save();g.globalCompositeOperation="multiply";g.fillStyle=st==="golden"?"rgba(255,190,130,.28)":"rgba(70,78,150,.5)";g.fillRect(0,0,W,H);g.restore();}
+   if(st==="evening"){g.save();g.globalCompositeOperation="screen";var gl=g.createRadialGradient(.51*W,.19*H,0,.51*W,.19*H,.3*Math.max(W,H));gl.addColorStop(0,"rgba(255,214,150,.6)");gl.addColorStop(.4,"rgba(255,200,130,.18)");gl.addColorStop(1,"rgba(255,200,130,0)");g.fillStyle=gl;g.fillRect(0,0,W,H);g.restore();}}
+  /* soft vignette */
+  g.setTransform(1,0,0,1,0,0);var vg=g.createRadialGradient(PW/2,PH*.55,PH*.35,PW/2,PH*.55,PH*.8);vg.addColorStop(0,"rgba(30,12,20,0)");vg.addColorStop(1,"rgba(30,12,20,.32)");g.fillStyle=vg;g.fillRect(0,0,PW,PH);
+  return cv;});}
+function fitText(g,t,font,size,maxW){var s=size;do{g.font=font.replace("{s}",s);s-=2;}while(g.measureText(t).width>maxW&&s>14);}
+function makeCard(photo,ctx){var cv=document.createElement("canvas");cv.width=1080;cv.height=1350;var g=cv.getContext("2d");
+ g.fillStyle="#fbf6ef";g.fillRect(0,0,1080,1350);
+ g.strokeStyle="#c9a464";g.lineWidth=3;g.strokeRect(22,22,1036,1306);g.lineWidth=1;g.strokeRect(32,32,1016,1286);
+ g.fillStyle="rgba(59,37,48,.18)";g.fillRect(58,60,968,1000);g.drawImage(photo,56,56);
+ g.strokeStyle="#b48a4c";g.lineWidth=2;g.strokeRect(56,56,968,1000);
+ g.textAlign="center";g.textBaseline="alphabetic";
+ g.fillStyle="#8f4458";g.font='italic 600 96px "Cormorant Garamond",Georgia,serif';g.fillText("Amélie",540,1152);
+ g.strokeStyle="#c9a464";g.lineWidth=2;g.beginPath();g.moveTo(400,1180);g.lineTo(520,1180);g.moveTo(560,1180);g.lineTo(680,1180);g.stroke();
+ g.fillStyle="#c9a464";g.save();g.translate(540,1180);g.rotate(Math.PI/4);g.fillRect(-7,-7,14,14);g.restore();
+ var l2=(ctx.move?ctx.move+"  ·  ":"")+ctx.song;g.fillStyle="#3b2530";fitText(g,l2,'600 {s}px "Cormorant Garamond",Georgia,serif',50,960);g.fillText(l2,540,1240);
+ var dt=new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}),l3=(ctx.place+"  ·  "+dt).toUpperCase();
+ g.fillStyle="#7a6468";try{g.letterSpacing="3px";}catch(e){}fitText(g,l3,'500 {s}px Jost,system-ui,sans-serif',26,940);g.fillText(l3,540,1296);
+ return cv;}
+/* album, kept on this device */
+var albumMem=[],dbp=null;
+function db(){if(!dbp)dbp=new Promise(function(res,rej){try{var r=indexedDB.open("amelie-album",1);r.onupgradeneeded=function(){r.result.createObjectStore("photos",{keyPath:"id"});};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};}catch(e){rej(e);}});return dbp;}
+function tx(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction("photos",mode),st=t.objectStore("photos"),out=fn(st);t.oncomplete=function(){res(out&&out.result!==undefined?out.result:out);};t.onerror=function(){rej(t.error);};});});}
+function albumAll(){return tx("readonly",function(st){return st.getAll();}).then(function(a){return a.sort(function(x,y){return y.id-x.id;});},function(){return albumMem.slice().sort(function(x,y){return y.id-x.id;});});}
+function albumAdd(rec){return tx("readwrite",function(st){st.put(rec);}).then(function(){return albumAll();}).then(function(a){if(a.length>40)return tx("readwrite",function(st){a.slice(40).forEach(function(o){st.delete(o.id);});});},function(){albumMem.push(rec);if(albumMem.length>40)albumMem.shift();});}
+function albumDel(id){return tx("readwrite",function(st){st.delete(id);}).catch(function(){albumMem=albumMem.filter(function(o){return o.id!==id;});});}
+var shooting=false,curPhoto=null,photoURL=null;
+function takePhoto(which){if(shooting)return;shooting=true;
+ var scene=which==="studio"?studioScene:stageScene,ctx=photoContext(which),f=document.createElement("div");f.className="flash";scene.appendChild(f);setTimeout(function(){f.remove();},600);
+ shutter();
+ var busy=!!(showState||routineState);
+ var fonts=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('italic 600 96px "Cormorant Garamond"'),document.fonts.load('600 50px "Cormorant Garamond"'),document.fonts.load('500 26px Jost')]).catch(function(){}):Promise.resolve();
+ drawScene(which).then(function(ph){return fonts.then(function(){return makeCard(ph,ctx);});}).then(function(card){
+  return new Promise(function(res){card.toBlob(function(b){res(b);},"image/jpeg",.9);});}).then(function(blob){shooting=false;if(!blob)return;
+  var rec={id:Date.now(),blob:blob,move:ctx.move,song:ctx.song,place:ctx.place};
+  albumAdd(rec);
+  if(busy)toast("Photo saved to her album");else openPhoto(rec,false);
+ }).catch(function(){shooting=false;toast("That photo didn't work. Try again.");});}
+function shutter(){try{var c=audio();if(!c||S.muted)return;var t=c.currentTime,n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*.08,c.sampleRate),dd=b.getChannelData(0);
+ for(var i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,3);n.buffer=b;var gn=c.createGain();gn.gain.value=.18;n.connect(gn);gn.connect(c.destination);n.start(t);}catch(e){}}
+function openSheet(id){document.getElementById(id).classList.remove("hidden");document.body.classList.add("sheet-open");}
+function closeSheet(id){document.getElementById(id).classList.add("hidden");if(document.querySelectorAll(".sheet:not(.hidden)").length===0)document.body.classList.remove("sheet-open");}
+function openPhoto(rec,fromAlbum){curPhoto=rec;if(photoURL)URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(rec.blob);
+ var im=document.getElementById("photoImg");im.src=photoURL;im.alt="Photo of Amélie"+(rec.move?" doing a "+rec.move:"")+", "+rec.place;
+ document.getElementById("photoTitle").textContent=fromAlbum?"From her album":"Her photo";
+ document.getElementById("photoDel").classList.toggle("hidden",!fromAlbum);
+ document.getElementById("photoToAlbum").textContent=fromAlbum?"Back to album":"Album";
+ openSheet("photoSheet");document.getElementById("photoSave").focus({preventScroll:true});}
+function savePhoto(){if(!curPhoto)return;var name="amelie-"+new Date(curPhoto.id).toISOString().slice(0,10)+"-"+String(curPhoto.id).slice(-4)+".jpg";
+ var file=null;try{file=new File([curPhoto.blob],name,{type:"image/jpeg"});}catch(e){}
+ var touch=window.matchMedia&&matchMedia("(pointer:coarse)").matches;
+ if(touch&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:"Amélie"}).catch(function(){});return;}
+ var a=document.createElement("a");a.href=photoURL;a.download=name;document.body.appendChild(a);a.click();a.remove();toast("Photo saved");}
+function openAlbum(){albumAll().then(function(list){var gr=document.getElementById("albumGrid");gr.innerHTML="";
+ [].forEach.call(gr.querySelectorAll("img"),function(i){URL.revokeObjectURL(i.src);});
+ list.forEach(function(rec){var b=document.createElement("button"),i=document.createElement("img");i.src=URL.createObjectURL(rec.blob);i.alt=(rec.move||"Amélie")+", "+rec.place;b.appendChild(i);
+  b.addEventListener("click",function(){closeSheet("albumSheet");openPhoto(rec,true);});gr.appendChild(b);});
+ document.getElementById("albumEmpty").classList.toggle("hidden",list.length>0);openSheet("albumSheet");});}
+[].forEach.call(document.querySelectorAll("[data-snap]"),function(b){b.addEventListener("click",function(e){e.stopPropagation();audio();takePhoto(b.getAttribute("data-snap"));});});
+[].forEach.call(document.querySelectorAll("[data-album]"),function(b){b.addEventListener("click",openAlbum);});
+document.getElementById("photoSave").addEventListener("click",savePhoto);
+document.getElementById("photoX").addEventListener("click",function(){closeSheet("photoSheet");});
+document.getElementById("photoToAlbum").addEventListener("click",function(){closeSheet("photoSheet");openAlbum();});
+document.getElementById("photoDel").addEventListener("click",function(){if(!curPhoto)return;albumDel(curPhoto.id).then(function(){closeSheet("photoSheet");openAlbum();});});
+document.getElementById("albumX").addEventListener("click",function(){closeSheet("albumSheet");});
+[].forEach.call(document.querySelectorAll(".sheet"),function(sh){sh.addEventListener("click",function(e){if(e.target===sh)closeSheet(sh.id);});});
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"){["photoSheet","albumSheet"].forEach(function(id){if(!document.getElementById(id).classList.contains("hidden"))closeSheet(id);});return;}
+ if((e.key==="p"||e.key==="P")&&!/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||"")&&!document.body.classList.contains("sheet-open")){
+  if(!document.getElementById("studio").classList.contains("hidden"))takePhoto("studio");else if(!document.getElementById("perform").classList.contains("hidden"))takePhoto("stage");}});
 })();
 </script>
 </body>
