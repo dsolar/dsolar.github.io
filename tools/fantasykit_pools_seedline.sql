@@ -497,13 +497,16 @@ select cron.schedule('mm-close', '* * * * *', $job$ select public.mm_sl_close_ti
 --          otherwise), to (who a money bet is offered to), takers: [{ u, at }], res: { w, u, at } (a custom one, settled by
 --          hand) }]
 --   trip   { stay: { name, addr, in, out, note }, plan: [{ id, day, time, what, where, note }], bring: [{ id, what, u,
---          done }], flights: { member: { arr: { at, fl, note }, dep: { at, fl, note } } } }
+--          done }], flights: { member: { arr: { at, fl, note }, dep: { at, fl, note } } },
+--          costs: [{ id, what, c (cents), paid (who paid), split: [who it's split between], by, at }] (the trip's shared
+--          costs), pays: [{ id, from, to, c, by, at }] (money paid back since: the bets and the costs, squared up) }
 --   w2     { order, picks: [{ t, u, at }], at }: the Sweet 16 drafted in a snake, worst trip finisher first
 -- Everything goes through mm_sl_more(pool, do, args); a push someone should get (a bet offered to them, someone taking
 -- their call, their turn in the Sweet 16 draft) waits in mm_sl_note for the mm-close function, which sends it at once.
 --   call { kind, g, t, n, ou, text, stake, to }   take { id }   cancel { id }   settle { id, w: by | take | push }
 --   stay { name, addr, in, out, note }   plan { add: { day, time, what, where, note } } or { rm }
 --   bring { add } or { claim, on } or { done, on } or { rm }   flight { arr: { at, fl, note }, dep: { ... }, for }
+--   cost { add: { what, amt, paid, split } } or { rm }   pay { from, to, amt } or { rm }
 --   w2start { order }   w2pick { team, for }   w2undo   w2reset
 -- ============================================================================
 create table if not exists public.mm_sl_note (
@@ -540,6 +543,7 @@ create or replace function public.mm_sl_more(p_pool text, p_do text, p_args json
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); p mm_pools; s jsonb; ar jsonb := coalesce(p_args, '{}'::jsonb); boss boolean; who text; me text;
   v jsonb; lst jsonb; k text; n int; m int; i int; up text; tx text; tr jsonb; w2 jsonb; per int; g mm_games; amt int; nm text;
+  sp jsonb; cents int;
 begin
   if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
   select * into p from mm_pools where id = upper(trim(coalesce(p_pool, ''))) for update;
@@ -620,7 +624,7 @@ begin
     end if;
 
   -- ---------- the trip planner ----------
-  elsif p_do in ('stay', 'plan', 'bring', 'flight') then
+  elsif p_do in ('stay', 'plan', 'bring', 'flight', 'cost', 'pay') then
     tr := coalesce(s -> 'trip', '{}'::jsonb);
     if p_do = 'stay' then
       tr := tr || jsonb_build_object('stay', jsonb_strip_nulls(jsonb_build_object(
@@ -664,6 +668,64 @@ begin
         end if;
       end if;
       tr := tr || jsonb_build_object('bring', lst);
+    elsif p_do = 'cost' then
+      lst := coalesce(tr -> 'costs', '[]'::jsonb);
+      if ar ? 'rm' then
+        select (t.o - 1)::int, t.x into i, v from jsonb_array_elements(lst) with ordinality as t(x, o) where t.x ->> 'id' = ar ->> 'rm';
+        if v is null then return jsonb_build_object('error', 'That cost is already gone.', 'now', now(), 'sl', s); end if;
+        if not boss and me is distinct from v ->> 'by' and me is distinct from v ->> 'paid' then
+          return jsonb_build_object('error', 'Only whoever paid it or put it in, or the pool''s owner, can take it off.');
+        end if;
+        lst := lst - i;
+      else
+        v := coalesce(ar -> 'add', '{}'::jsonb);
+        tx := left(trim(regexp_replace(coalesce(v ->> 'what', ''), '\s+', ' ', 'g')), 60);
+        if length(tx) < 2 then return jsonb_build_object('error', 'Say what it was for.'); end if;
+        if coalesce(v ->> 'amt', '') !~ '^[0-9]{1,6}(\.[0-9]{1,2})?$' or (v ->> 'amt')::numeric <= 0 or (v ->> 'amt')::numeric > 100000 then
+          return jsonb_build_object('error', 'Put in what it cost, like 842.50.');
+        end if;
+        k := coalesce(nullif(v ->> 'paid', ''), me);
+        if not exists (select 1 from mm_members where pool = p.id and user_id::text = k) then return jsonb_build_object('error', 'Whoever paid has to be in the pool.'); end if;
+        -- split between the members named, once each; everyone in the pool when it's left out
+        if jsonb_typeof(v -> 'split') = 'array' and jsonb_array_length(v -> 'split') > 0 then
+          if exists (select 1 from jsonb_array_elements_text(v -> 'split') x where not exists (select 1 from mm_members where pool = p.id and user_id::text = x)) then
+            return jsonb_build_object('error', 'Split it between people in the pool.');
+          end if;
+          sp := (select jsonb_agg(distinct x) from jsonb_array_elements_text(v -> 'split') x);
+        else
+          sp := (select jsonb_agg(user_id::text order by user_id::text) from mm_members where pool = p.id);
+        end if;
+        if jsonb_array_length(lst) >= 150 then return jsonb_build_object('error', 'That''s a lot of costs. Take a few old ones off first.'); end if;
+        lst := lst || jsonb_build_array(jsonb_build_object('id', substr(md5(random()::text || clock_timestamp()::text), 1, 8), 'what', tx,
+          'c', round((v ->> 'amt')::numeric * 100)::int, 'paid', k, 'split', sp, 'by', me, 'at', now()));
+      end if;
+      tr := tr || jsonb_build_object('costs', lst);
+    elsif p_do = 'pay' then
+      lst := coalesce(tr -> 'pays', '[]'::jsonb);
+      if ar ? 'rm' then
+        select (t.o - 1)::int, t.x into i, v from jsonb_array_elements(lst) with ordinality as t(x, o) where t.x ->> 'id' = ar ->> 'rm';
+        if v is null then return jsonb_build_object('error', 'That payment is already gone.', 'now', now(), 'sl', s); end if;
+        if not boss and me is distinct from v ->> 'from' and me is distinct from v ->> 'to' and me is distinct from v ->> 'by' then
+          return jsonb_build_object('error', 'Only the two of you, or the pool''s owner, can take that back.');
+        end if;
+        lst := lst - i;
+      else
+        k := coalesce(ar ->> 'from', ''); tx := coalesce(ar ->> 'to', '');
+        if k = tx or not exists (select 1 from mm_members where pool = p.id and user_id::text = k) or not exists (select 1 from mm_members where pool = p.id and user_id::text = tx) then
+          return jsonb_build_object('error', 'Say who paid whom.');
+        end if;
+        if not boss and me <> k and me <> tx then return jsonb_build_object('error', 'Only the two of you, or the pool''s owner, can mark it paid.'); end if;
+        if coalesce(ar ->> 'amt', '') !~ '^[0-9]{1,6}(\.[0-9]{1,2})?$' or (ar ->> 'amt')::numeric <= 0 then return jsonb_build_object('error', 'Put in how much was paid.'); end if;
+        if jsonb_array_length(lst) >= 300 then return jsonb_build_object('error', 'That''s a lot of payments.'); end if;
+        cents := round((ar ->> 'amt')::numeric * 100)::int;
+        lst := lst || jsonb_build_array(jsonb_build_object('id', substr(md5(random()::text || clock_timestamp()::text), 1, 8), 'from', k, 'to', tx, 'c', cents, 'by', me, 'at', now()));
+        -- whoever's on the other end hears about it
+        for up in select x from unnest(array[k, tx]) x where x <> me loop
+          perform mm_sl_notify(p.id, up::uuid, p.name, format('%s marked $%s paid: %s to %s.', nm, to_char(cents / 100.0, 'FM999,990.00'),
+            split_part(coalesce(mm_name(p.id, k::uuid), 'Someone'), ' ', 1), split_part(coalesce(mm_name(p.id, tx::uuid), 'Someone'), ' ', 1)));
+        end loop;
+      end if;
+      tr := tr || jsonb_build_object('pays', lst);
     else
       v := jsonb_build_object();
       for k in select unnest(array['arr', 'dep']) loop
