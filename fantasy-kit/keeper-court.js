@@ -63,7 +63,7 @@
         '<span class="kc-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span><span class="kc-p">' + (T.n ? pct + "%" : "") + "</span></button>";
     }).join("");
     var top = Object.keys(T.v).sort(function (a, b) { return T.v[b] - T.v[a]; }).slice(0, k).map(function (pid) { var o = (M.keep[i] || []).filter(function (x) { return x.pid === pid; })[0]; return o ? o.n : ""; }).filter(Boolean);
-    return '<details class="kc-team"' + (open[i] ? " open" : "") + ' data-i="' + i + '"><summary><span class="kc-tn"><b>' + esc(t.name) + "</b><small>" + esc(t.owner || "") + "</small></span>" +
+    return '<details class="kc-team"' + (open[i] ? " open" : "") + ' data-i="' + i + '"><summary><span class="kc-tn"><b title="' + esc(t.name) + '">' + esc(t.name) + "</b><small>" + esc(t.owner || "") + "</small></span>" +
       '<span class="kc-ts">' + (my.length ? "Your picks: " + my.length + " of " + k : "Pick " + k) + "<small>" + (T.n ? T.n + " ballot" + (T.n === 1 ? "" : "s") + (top.length ? ": " + esc(top.join(", ")) : "") : "No ballots yet") + "</small></span></summary>" +
       '<div class="kc-opts">' + opts + '</div><p class="kc-msg" id="kc-msg-' + i + '" role="status"></p></details>';
   }

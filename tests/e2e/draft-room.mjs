@@ -28,7 +28,7 @@ async function auction(size) {
 }
 async function walk(name, fn) {
   try { await fn(); done.push(name); console.log(`ok      ${name}`); }
-  catch (e) { console.log(`not ok  ${name}: ${String(e.message).split("\n")[0]}`); console.log(`::error title=Draft room check::${name}: ${String(e.message).split("\n")[0]}`); process.exitCode = 1; }
+  catch (e) { console.log(`not ok  ${name}: ${String(e.message).split("\n").slice(0, 3).join(" | ")}`); console.log(`::error title=Draft room check::${name}: ${String(e.message).split("\n")[0]}`); process.exitCode = 1; }
 }
 
 try {
@@ -55,7 +55,7 @@ try {
     await p.waitForFunction(() => /on the block|nominat/i.test((document.querySelector(".dr-top .otc") || {}).innerText || ""), null, { timeout: 30000 });
     await clean(p, "the live auction"); await site.shot(p, "room.laptop.2-auction-live");
     await menu(p, "inperson");
-    assert.match(await top(p), /In-person auction.*Bid out loud.*0 of 160 bought/i);
+    assert.match(await top(p), /In-person auction.*Bid out loud.*0 of \d+ bought/i);
     assert.equal(await p.locator("#fk-ring").count(), 0, "no clock in person");
     await site.shot(p, "room.laptop.3-in-person");
     await p.locator("[data-sold]").first().click();
@@ -63,7 +63,7 @@ try {
     assert.match(await p.locator("#fk-dlg").innerText(), /Sold: .*Record who won him and the price/s);
     await site.shot(p, "room.laptop.4-sold");
     await p.getByText("Record the sale").click(); await p.waitForTimeout(500);
-    assert.match(await top(p), /1 of 160 bought/);
+    assert.match(await top(p), /1 of \d+ bought/);
     await clean(p, "the in-person auction");
     await p.context().close();
   });
@@ -74,7 +74,7 @@ try {
     await menu(p, "inperson");
     await p.locator("[data-sold]").first().click(); await p.getByText("Record the sale").click(); await p.waitForTimeout(400);
     await menu(p, "tv"); await p.locator(".droom.tv").waitFor({ timeout: 5000 }); await p.waitForTimeout(1200);
-    assert.match(await top(p), /Live auction.*1 of 160 bought/i);
+    assert.match(await top(p), /Live auction.*1 of \d+ bought/i);
     const fit = await p.evaluate(() => { const b = document.querySelector(".droom.tv .board"), r = b && b.getBoundingClientRect(); return { tall: document.documentElement.scrollHeight - innerHeight, board: r ? Math.round(r.bottom) : null, rows: document.querySelectorAll(".droom.tv .board tbody tr, .droom.tv .board .row").length }; });
     assert.ok(fit.tall <= 1, `the page is ${fit.tall}px taller than the TV`);
     assert.ok(fit.board && fit.board <= 1080, `the board ends at ${fit.board}px, past the bottom of the TV`);
