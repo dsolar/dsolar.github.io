@@ -100,8 +100,8 @@
   function render() {
     parse();
     // Three sections, as in the NBA Hub; grouped pages get a sub-tab row, and a section tab returns to the page last used in it
-    var r = state.route, GROUP = { tonight: "tonight", game: "tonight", lines: "lines", standings: "standings", teams: "teams", team: "teams", contracts: "teams", fa: "teams", draft: "teams", players: "players", stats: "players", edge: "players" };
-    var SUBS = { teams: [["teams", "Teams"], ["contracts", "Contracts"], ["fa", "Free agents"], ["draft", "Draft lottery"]], players: [["players", "Player ratings"], ["stats", "Stats"], ["edge", "Edge tracking"], ["", "Fantasy NHL ↗", "../fantasy/nhl/"]] };
+    var r = state.route, GROUP = { tonight: "tonight", game: "tonight", lines: "lines", standings: "standings", teams: "teams", team: "teams", deadline: "teams", contracts: "teams", fa: "teams", draft: "teams", players: "players", stats: "players", edge: "players" };
+    var SUBS = { teams: [["teams", "Teams"], ["deadline", "Deadline"], ["contracts", "Contracts"], ["fa", "Free agents"], ["draft", "Draft lottery"]], players: [["players", "Player ratings"], ["stats", "Stats"], ["edge", "Edge tracking"], ["", "Fantasy NHL ↗", "../fantasy/nhl/"]] };
     var group = GROUP[r] || "standings", cur = r === "team" ? "teams" : r, subs = SUBS[group];
     if (subs && subs.some(function (x) { return x[0] === cur; })) { try { localStorage.setItem("nhl.sub." + group, cur); } catch (e) { /* private mode */ } }
     document.querySelectorAll(".tabs a").forEach(function (a) {
@@ -120,11 +120,12 @@
     else if (r === "stats") view.innerHTML = statsView();
     else if (r === "edge") view.innerHTML = edgeView();
     else if (r === "contracts") view.innerHTML = contractsView();
+    else if (r === "deadline") view.innerHTML = deadlineView();
     else if (r === "fa") view.innerHTML = faView();
     else if (r === "draft") view.innerHTML = draftView();
     else if (r === "method") view.innerHTML = methodView();
     else view.innerHTML = standingsView();
-    var k = { tonight: "Tonight", game: "Game preview", lines: "Line maker", standings: "Standings", teams: "Teams", team: TEAMS[state.arg] ? TEAMS[state.arg].name : "Teams", players: "Player Ratings", stats: "Stats", edge: "Edge tracking", contracts: "Contracts", fa: "Free agents", draft: "Draft lottery", method: "How it works" }[r] || "Standings";
+    var k = { tonight: "Tonight", game: "Game preview", lines: "Line maker", standings: "Standings", teams: "Teams", deadline: "Trade deadline", team: TEAMS[state.arg] ? TEAMS[state.arg].name : "Teams", players: "Player Ratings", stats: "Stats", edge: "Edge tracking", contracts: "Contracts", fa: "Free agents", draft: "Draft lottery", method: "How it works" }[r] || "Standings";
     document.title = k + " · NHL Hub | David Solar";
     yoursSlot();
   }
@@ -692,6 +693,64 @@
   }
 
 
+  // ---------- Trade deadline: Monday, March 1, 2027, 3 p.m. ET ----------
+  // Deadline season on one page: the clock; every team as a buyer, in the middle or a seller by its playoff odds, with
+  // its cap space and how much cap hit that space covers at the deadline (space builds up over the season: a team that
+  // stays this far under the ceiling can add about space x season days / days left); sellers' best rentals (deals that
+  // run out this season); and every trade or waiver claim since the hub started keeping rosters (data/moves.json,
+  // tools/nhl_moves.py, from each morning's rosters).
+  var NHL_DEADLINE = Date.UTC(2027, 2, 1, 20, 0), MOVES = null, movesWait = null, dlTick = null;
+  function nhlClock() {
+    var left = NHL_DEADLINE - Date.now();
+    if (left <= 0) return "<b>Done</b><span>The deadline passed Monday, March 1, at 3 p.m. ET.</span>";
+    var d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 36e5), mi = Math.floor(left % 36e5 / 6e4);
+    return "<b>" + (d >= 2 ? d : (d * 24 + h) + ":" + String(mi).padStart(2, "0")) + "</b><span>" + (d >= 2 ? "days" : "hours and minutes") + " to the trade deadline, Monday, March 1, at 3 p.m. ET</span>";
+  }
+  function deadlineView() {
+    if (!MOVES && !movesWait) movesWait = fetch("data/moves.json?d=" + new Date().toISOString().slice(0, 10)).then(function (r) { return r.ok ? r.json() : { moves: [] }; }).catch(function () { return { moves: [] }; }).then(function (v) { MOVES = v; if (state.route === "deadline") render(); });
+    var yr = +String(H.season).slice(0, 4), days = H.schedule.map(function (g) { return g[0]; }).sort();
+    var first = Date.parse(days[0] + "T12:00:00Z"), lastD = Date.parse(days[days.length - 1] + "T12:00:00Z"), N = (lastD - first) / 864e5 + 1, rem = Math.max(1, (lastD - Date.parse("2027-03-01T12:00:00Z")) / 864e5 + 1);
+    // each team's weakest area, when it's in the league's bottom third
+    var AREAS = [["evo", "even-strength offense"], ["evd", "even-strength defense"], ["ppo", "the power play"], ["pkd", "the penalty kill"], ["gk", "goaltending"]];
+    var rankOf = {}; AREAS.forEach(function (a) { H.teams.slice().sort(function (x, y) { return y.comp[a[0]] - x.comp[a[0]]; }).forEach(function (t, i) { (rankOf[t.abbr] = rankOf[t.abbr] || {})[a[0]] = i + 1; }); });
+    var need = function (t) { var w = AREAS.map(function (a) { return [a, rankOf[t.abbr][a[0]]]; }).sort(function (x, y) { return y[1] - x[1]; })[0]; return w && w[1] >= 22 ? w[0][1] + " (" + ord(w[1]) + ")" : ""; };
+    // rentals: deals that run out after this season for players who'll be unrestricted (a restricted player's rights stay with his team)
+    var rentals = function (t) { return (ROSTER[t.abbr] || []).filter(function (p) { return p.k && p.k.end === yr && p.war != null && faStatus(p, yr).s === "UFA"; }).sort(function (a, b) { return b.war - a.war; }); };
+    var w1 = function (x) { var r = Math.round(x * 10) / 10; return sgn(r === 0 ? 0 : r); };
+    var row = function (t) {
+      var c = t.cap, po = t.odds.po, tier = po >= 0.65 ? "buy" : po <= 0.3 ? "sell" : "mid", rs = rentals(t), top = rs[0];
+      var room = c.space > 0 ? "could take on about " + m(c.space * N / rem, 1) + " in cap hits at the deadline" : "no room under the ceiling";
+      var side = tier === "buy" ? (need(t) ? '<span class="ddl-k">Weakest</span>' + esc(need(t)) : "") : top ? '<span class="ddl-k">Top rental</span>' + pname(top, 18) + " <small>" + w1(top.war) + " WAR, " + m(top.k.cap, 1) + (top.k.years && top.k.years[0] && top.k.years[0][4] ? ", " + esc(top.k.years[0][4]) : "") + "</small>" : "";
+      return '<li style="--tc:' + (NHL_COLOR[t.abbr] || "#33415c") + '"><a class="ddl-t" href="#/team/' + t.abbr + '">' + logo(t, 22) + "<b>" + esc(t.common) + "</b><small>" + rec(t) + "</small></a>" +
+        '<span class="ddl-po"><b>' + pct(po) + "</b><small>playoffs</small></span>" +
+        '<span class="ddl-m">' + (c.space >= 0 ? m(c.space, 1) + " in cap space" : m(-c.space, 1) + " over the ceiling (LTIR)") + "<small>" + room + (rs.length ? ", " + rs.length + (rs.length > 1 ? " rentals" : " rental") : "") + "</small></span>" +
+        '<span class="ddl-s">' + side + "</span></li>";
+    };
+    var by = { buy: [], mid: [], sell: [] };
+    H.teams.forEach(function (t) { by[t.odds.po >= 0.65 ? "buy" : t.odds.po <= 0.3 ? "sell" : "mid"].push(t); });
+    by.buy.sort(function (a, b) { return b.odds.po - a.odds.po; }); by.mid.sort(function (a, b) { return b.odds.po - a.odds.po; }); by.sell.sort(function (a, b) { return a.odds.po - b.odds.po; });
+    var col = function (k, cls, h, sub) { return by[k].length ? '<section class="ddl-col ddl-' + cls + '"><h3>' + h + " <small>" + by[k].length + "</small></h3><p>" + sub + "</p><ul>" + by[k].map(row).join("") + "</ul></section>" : ""; };
+    // the rental market: the best expiring deals on teams out of the race or in the middle
+    var market = H.teams.filter(function (t) { return t.odds.po < 0.65; }).reduce(function (a, t) { return a.concat(rentals(t).slice(0, 4)); }, []).sort(function (a, b) { return b.war - a.war; }).slice(0, 12);
+    var h = '<div class="ddl"><h2 class="sec">Trade deadline</h2><div class="ddl-clock" id="ddl-clock">' + nhlClock() + "</div>" +
+      '<p class="lede">Where all 32 teams stand going into the deadline, what their cap space buys, the best rentals on teams out of the race, and every player who has changed teams this season.</p>';
+    h += '<div class="ddl-cols">' + col("buy", "contend", "Buying", "65% or better to make the playoffs") + col("mid", "middle", "In the middle", "Between 30% and 65%") + col("sell", "rebuild", "Selling", "30% or worse") + "</div>";
+    if (market.length) h += '<section class="panel ddl-deals"><h3>The rental market <small>the best players headed for unrestricted free agency, on teams under 65% to make the playoffs</small></h3><div class="div"><table class="t"><thead><tr><th>Player</th><th>Team</th><th class="hide-m">Age</th><th>WAR</th><th>Cap hit</th><th class="hide-m">Clause</th></tr></thead><tbody>' +
+      market.map(function (p) { var t = TEAMS[p.team], cl = p.k.years && p.k.years[0] ? p.k.years[0][4] : null;
+        return "<tr><td>" + pname(p, 22) + " <small>" + posLabel(p) + '</small></td><td class="tm">' + logo(t, 18) + "<span class=\"nm\">" + esc(p.team) + '</span></td><td class="hide-m">' + p.age + "</td><td>" + w1(p.war) + "</td><td>" + m(p.k.cap, 2) + '</td><td class="hide-m">' + (cl ? esc(cl) : "—") + "</td></tr>"; }).join("") + "</tbody></table></div></section>";
+    // moves, grouped into deals: the same day and the same two teams
+    var mv = (MOVES && MOVES.moves) || [], deals = [];
+    mv.forEach(function (x) { var k = x.date + "|" + [x.from, x.to].sort().join("-"), d = deals.filter(function (y) { return y.k === k; })[0]; if (!d) deals.push(d = { k: k, date: x.date, teams: [x.from, x.to].sort(), ps: [] }); d.ps.push(x); });
+    deals.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    var side = function (d, tm) { var got = d.ps.filter(function (x) { return x.to === tm; }); return got.length ? '<div class="nmv-s">' + logo(TEAMS[tm], 18) + "<b>" + esc(tm) + "</b> get " + got.map(function (x) { var p = PLAYERS[x.id]; return '<span class="nmv-p">' + (p ? pname(p, 18) + " <small>" + w1(p.war) + " WAR" + (p.k ? ", " + m(p.k.cap, 1) : "") + "</small>" : esc(x.n)) + "</span>"; }).join("") + "</div>" : ""; };
+    h += '<section class="panel ddl-deals"><h3>Trades and waiver claims <small>' + (MOVES ? deals.length + " since " + fmtD(MOVES.since) : "loading") + "</small></h3><div class=\"body\">" +
+      (deals.length ? '<ul class="nmv">' + deals.map(function (d) { return '<li><span class="ddl-d">' + fmtD(d.date) + "</span><div>" + side(d, d.teams[0]) + side(d, d.teams[1]) + "</div></li>"; }).join("") + "</ul>" : '<p class="note">' + (MOVES ? "None yet." : "Loading…") + "</p>") + "</div></section>";
+    h += '<p class="note">Playoff odds from the hub\'s ' + H.sims.toLocaleString() + " season simulations. Cap space is today's, before any long-term injured reserve relief; the deadline figure assumes the roster stays as it is until then. Weakest: the team's lowest-ranked area among even-strength offense and defense, the power play, the penalty kill and goaltending, when it's 22nd or worse. Rentals are players whose deals run out after this season and who will be unrestricted free agents (the contract data's status where it has one, by age where it doesn't). Moves come from each morning's rosters: a player on one NHL roster who turns up on another, so picks and prospects in a trade aren't listed.</p></div>";
+    clearInterval(dlTick);
+    dlTick = setInterval(function () { var el = document.getElementById("ddl-clock"); if (!el || state.route !== "deadline") { clearInterval(dlTick); return; } el.innerHTML = nhlClock(); }, 30000);
+    return h;
+  }
+  function fmtD(d) { var x = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ""); return x ? ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."][+x[2] - 1] + " " + (+x[3]) : ""; }
   // ---------- free agents: every contract that runs out after this season (the contract years in data/hub.json) ----------
   // The open contract data lists who is unrestricted or restricted for about a third of them. For the rest the status is
   // worked out the way the league does for most players: 27 or older on June 30 is unrestricted, an entry-level deal or a

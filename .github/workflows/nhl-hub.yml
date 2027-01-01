@@ -48,6 +48,11 @@ jobs:
         run: |
           if [ -f tools/nhl_hub_build.py ]; then python3 tools/nhl_hub_build.py; fi
 
+      # players who changed NHL teams (trades and waiver claims), for the deadline page
+      - name: Track team changes
+        continue-on-error: true
+        run: python3 tools/nhl_moves.py
+
       # each day's ratings and odds, for the team page's trend and the week's movers
       - name: Record the day in the history
         continue-on-error: true
