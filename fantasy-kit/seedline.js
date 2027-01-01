@@ -741,6 +741,8 @@
     const lateOf = (x) => !!(x && (x.st === "post" || (x.st === "in" && (x.per > 2 || (x.per === 2 && (x.clk || 0) <= 240)))));
     const callable = (g) => !!(g && g.a && g.b && !g.final && !lateOf(liveOf(g.day)[g.id]));
     const tName = (t) => team(t).ab || team(t).n || "TBD";
+    // cents as dollars: $2,400 or $212.47
+    const usd = (c) => { const v = Math.round(+c || 0), a = Math.abs(v), r = a % 100; return (v < 0 ? "\u2212" : "") + "$" + Math.floor(a / 100).toLocaleString("en-US") + (r ? "." + String(r).padStart(2, "0") : ""); };
     const andJoin = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
     const signed = (v) => (v > 0 ? "+" + v : v < 0 ? "\u2212" + -v : "0");
     // a game in one line: seeds, teams, the score once it's on, and the clock, the final or the tip
@@ -778,7 +780,8 @@
       const item = (c) => callItem(b, c, gById, uid, owner);
       const CS = More.callsScore(calls, games, tripIds(b)), L = More.ledger(calls, games);
       const units = CS.counted ? `<p class="sl-units"><small>Point calls</small>${CS.rows.map((r) => `<span class="${r.id === uid ? "me" : ""}">${esc(first(nameOf(b, r.id)))} <b class="num">${signed(r.units)}</b></span>`).join("")}</p>` : "";
-      const owe = L.settle.length ? `<p class="sl-units"><small>Money</small>${L.settle.map((s) => `<span class="${s.from === uid || s.to === uid ? "me" : ""}">${esc(first(nameOf(b, s.from)))} pays ${esc(first(nameOf(b, s.to)))} <b class="num">$${s.amt}</b></span>`).join("")}</p>` : "";
+      const up = Object.keys(L.net).filter((u) => L.net[u]).sort((x, y) => L.net[y] - L.net[x]);
+      const owe = up.length ? `<p class="sl-units"><small>Money bets</small>${up.map((u) => `<span class="${u === uid ? "me" : ""}">${esc(first(nameOf(b, u)))} <b class="num">${L.net[u] > 0 ? "+" : ""}${usd(L.net[u] * 100)}</b></span>`).join("")}</p>` : "";
       return `<section class="card sl-calls" id="sl-calls"><div class="mod-h"><h2>Calls and bets</h2><span class="grow"></span><button type="button" class="btn sm${st.slCallOpen ? " ghost" : " go"}" data-slcallopen aria-expanded="${!!st.slCallOpen}">${st.slCallOpen ? "Close" : "Make a call"}</button></div>
         ${msgFor("calls")}${st.slCallOpen ? callForm(b, d) : ""}
         ${live.length ? `<ul class="sl-cl">${live.slice().reverse().map(item).join("")}</ul>` : st.slCallOpen ? "" : `<p class="bd ps">No calls on yet. Call a side or the total on any game for a trip point, or bet anyone in the pool on anything for money.</p>`}
@@ -843,7 +846,7 @@
     const input = (key, name, attrs, val) => `<input id="sl-f-${key.replace(/\./g, "-")}" name="${name}" data-slf="${key}" value="${esc(fv(key, val || ""))}" ${attrs}>`;
     function tripTab(b) {
       const tr = slOf(b).trip || {}, uid = meId(b);
-      return stayCard(b, tr) + planCard(b, tr) + flightsCard(b, tr, uid) + bringCard(b, tr, uid) + `<p class="ps">Everyone in the pool can see the trip plan and change it.</p>`;
+      return stayCard(b, tr) + planCard(b, tr) + flightsCard(b, tr, uid) + costsCard(b, tr, uid) + bringCard(b, tr, uid) + `<p class="ps">Everyone in the pool can see the trip plan and change it.</p>`;
     }
     function stayCard(b, tr) {
       const s = tr.stay, edit = st.slEdit === "stay" || !s || !(s.name || s.addr);
@@ -892,6 +895,26 @@
         <div class="pl-row sl-fl-full"><button class="btn sm go">Save</button><button type="button" class="btn sm ghost" data-slopen="flight">Cancel</button></div></form>`;
       return `<section class="card sl-flights"><div class="mod-h"><h2>Flights</h2><span class="grow"></span>${open ? "" : `<button type="button" class="btn xs${mine.arr ? " ghost" : " go"}" data-slopen="flight">${mine.arr || mine.dep ? "Change yours" : "Add yours"}</button>`}</div>${msgFor("flight")}
         ${open ? form : ""}<ul class="sl-fll">${rows}</ul>${rides ? `<div class="bd sl-rides">${rides}</div>` : ""}</section>`;
+    }
+    // the trip's shared costs: who paid for what and who it's split between; Settle up (Standings) nets it with the bets
+    const splitOf = (b) => { const v = (st.slF || {})["cost.split"]; return v == null ? b.members.map((m) => m.id) : v ? v.split(",") : []; };
+    function costsCard(b, tr, uid) {
+      const list = tr.costs || [], X = More.costs(list, []), open = st.slOpenF === "cost", owner = isOwner(b), n = b.members.length;
+      const splitWords = (x) => (x.split.length === n ? `split ${n} ways` : x.split.length === 1 ? `all on ${x.split[0] === uid ? "you" : esc(first(nameOf(b, x.split[0])))}` : `split between ${andJoin(x.split.map((u) => (u === uid ? "you" : esc(first(nameOf(b, u))))))}`);
+      const each = (x) => (x.split.length > 1 ? `, ${x.c % x.split.length ? "about " : ""}${usd(Math.round(x.c / x.split.length))} each` : "");
+      const item = (x) => `<li><span class="sl-cw"><b>${esc(x.what)}</b><small class="ps">${x.paid === uid ? "You" : esc(first(nameOf(b, x.paid)))} paid, ${splitWords(x)}${each(x)}</small></span><b class="num sl-camt">${usd(x.c)}</b>
+        ${owner || x.by === uid || x.paid === uid ? `<button type="button" class="sl-rm" data-slcostrm="${esc(x.id)}" aria-label="Take ${esc(x.what)} off the costs" title="Take it off">&times;</button>` : `<span class="sl-rm-sp"></span>`}</li>`;
+      const sp = splitOf(b);
+      const form = `<form id="sl-costf" class="sl-f bd">
+        <label class="sl-fl-w">What${input("cost.what", "what", 'maxlength="60" placeholder="The house, groceries, the Uber XL" required autocomplete="off"')}</label>
+        <label class="sl-fl-n">Amount${input("cost.amt", "amt", 'inputmode="decimal" placeholder="842.50" required autocomplete="off"')}</label>
+        <label class="sl-fl-n">Paid by<select id="sl-f-cost-paid" name="paid" data-slf="cost.paid">${b.members.map((m) => `<option value="${esc(m.id)}"${fv("cost.paid", uid) === m.id ? " selected" : ""}>${esc(m.id === uid ? "You" : m.name)}</option>`).join("")}</select></label>
+        <div class="sl-fl-w sl-fl-full"><span class="sl-fl-l">Split between</span><div class="sl-pos">${b.members.map((m) => `<button type="button" class="sl-pop${sp.includes(m.id) ? " mine" : ""}" data-slsplit="${esc(m.id)}" aria-pressed="${sp.includes(m.id)}">${esc(m.id === uid ? "You" : first(m.name))}</button>`).join("")}</div></div>
+        <div class="pl-row sl-fl-full"><button class="btn sm go">Add it</button><button type="button" class="btn sm ghost" data-slopen="cost">Cancel</button></div></form>`;
+      const mine = X.share[uid] || 0;
+      return `<section class="card sl-costs"><div class="mod-h"><h2>Shared costs</h2><span class="grow"></span>${X.total ? `<span class="ps">${usd(X.total)} so far</span>` : ""}${open ? "" : `<button type="button" class="btn xs${list.length ? " ghost" : " go"}" data-slopen="cost">Add</button>`}</div>${msgFor("cost")}
+        ${list.length ? `<ul class="sl-costl">${list.slice().reverse().map(item).join("")}</ul>` : open ? "" : `<p class="bd ps">The house, the groceries, the rides: put in who paid and who it's split between, and Settle up on Standings works out who owes who, money bets included.</p>`}
+        ${open ? form : ""}${list.length ? `<p class="bd ps sl-cfoot">Your share so far: <b>${usd(mine)}</b>. <button type="button" class="sl-off" data-tab="standings">Settle up is on Standings</button>, with the money bets.</p>` : ""}</section>`;
     }
     function bringCard(b, tr, uid) {
       const list = (tr.bring || []).slice().sort((x, y) => (x.done ? 1 : 0) - (y.done ? 1 : 0));
@@ -967,11 +990,17 @@
 
     // ---------- settling up: the money bets, who owes who ----------
     function settleCard(b) {
-      const L = More.ledger(slOf(b).calls, b.games || []), uid = meId(b);
-      if (!L.settled && !L.open) return "";
-      const lines = L.settle.map((x) => `<li class="${x.from === uid || x.to === uid ? "me" : ""}"><span><b>${esc(nameOf(b, x.from))}</b> pays <b>${esc(nameOf(b, x.to))}</b></span><b class="num">$${x.amt}</b></li>`).join("");
-      return `<section class="card sl-owe-c"><div class="mod-h"><h2>Settle up</h2><span class="grow"></span><span class="ps">${L.settled} money ${L.settled === 1 ? "bet" : "bets"} settled${L.open ? `, ${L.open} still on` : ""}</span></div>
-        <div class="bd">${lines ? `<ul class="sl-owe">${lines}</ul>` : `<p>${L.settled ? "Everyone's square." : "Nothing's settled yet."}</p>`}<p class="ps">The fewest payments that square everyone up from the money bets on the Live tab.</p></div></section>`;
+      const sl = slOf(b), tr = sl.trip || {}, uid = meId(b), owner = isOwner(b);
+      const Q = More.squareUp(sl.calls, b.games || [], tr.costs, tr.pays), B = Q.bets, X = Q.costs, pays = (tr.pays || []).slice(-6).reverse();
+      if (!B.settled && !B.open && !X.total && !pays.length) return "";
+      const lines = Q.settle.map((x) => `<li class="${x.from === uid || x.to === uid ? "me" : ""}"><span><b>${esc(first(nameOf(b, x.from)))}</b> pays <b>${esc(first(nameOf(b, x.to)))}</b></span><b class="num">${usd(x.c)}</b>
+        ${owner || x.from === uid || x.to === uid ? `<button type="button" class="btn xs" data-slpay="${esc(x.from)}|${esc(x.to)}|${x.c}" title="Mark it paid once it's sent">Paid</button>` : ""}</li>`).join("");
+      const what = [B.settled ? `${B.settled} money ${B.settled === 1 ? "bet" : "bets"}` : "", X.total ? `${usd(X.total)} in shared costs` : ""].filter(Boolean).join(" and ");
+      const paid = pays.map((p) => `<li><span>${esc(first(nameOf(b, p.from)))} paid ${esc(first(nameOf(b, p.to)))} <b class="num">${usd(p.c)}</b></span>${owner || [p.from, p.to, p.by].includes(uid) ? `<button type="button" class="sl-off" data-slpayrm="${esc(p.id)}">Undo</button>` : ""}</li>`).join("");
+      return `<section class="card sl-owe-c"><div class="mod-h"><h2>Settle up</h2><span class="grow"></span><span class="ps">${what || "Nothing yet"}${B.open ? `, ${B.open} ${B.open === 1 ? "bet" : "bets"} still on` : ""}</span></div>
+        <div class="bd">${msgFor("owe")}${lines ? `<ul class="sl-owe">${lines}</ul>` : `<p>${what || pays.length ? "Everyone's square." : "Nothing's settled yet."}</p>`}
+        <p class="ps">The fewest payments that square everyone up: the money bets on the Live tab and the shared costs on the Trip tab, together. Tap Paid once it's sent and it comes off.</p>
+        ${paid ? `<h3 class="sl-paid-h">Paid back</h3><ul class="sl-paid">${paid}</ul>` : ""}</div></section>`;
     }
 
     // ---------- the recap image: a 1080 x 1350 card for the group chat ----------
@@ -984,11 +1013,11 @@
     function recapBar(b, T) {
       if (slOf(b).state !== "done" || T.rows.length < 2) return "";
       fontsWarm();
-      return `<section class="card sl-recap"><div class="bd"><p><b>${T.over ? "The recap" : "The standings so far"}, as an image</b> <span class="ps">For the group chat: ${T.over ? "the champion" : "who's leading"}, the trip standings, the awards${slOf(b).spin ? ", the wheel" : ""}${More.ledger(slOf(b).calls, b.games || []).settle.length ? " and who owes who" : ""}.</span></p>
+      return `<section class="card sl-recap"><div class="bd"><p><b>${T.over ? "The recap" : "The standings so far"}, as an image</b> <span class="ps">For the group chat: ${T.over ? "the champion" : "who's leading"}, the trip standings, the awards${slOf(b).spin ? ", the wheel" : ""}${More.squareUp(slOf(b).calls, b.games || [], (slOf(b).trip || {}).costs, (slOf(b).trip || {}).pays).settle.length ? " and who owes who" : ""}.</span></p>
         <div class="pl-row">${canShareFiles() ? `<button type="button" class="btn sm go" data-slrecap="share">Share it</button>` : ""}<button type="button" class="btn sm${canShareFiles() ? " ghost" : " go"}" data-slrecap="save">Save the image</button></div>${msgFor("recap")}</div></section>`;
     }
     function recapCanvas(b) {
-      const sl = slOf(b), E = extras(b), T = tripOf(b, E), A = awardsOf(b, T, E).filter((a) => a.k !== "champ"), L = More.ledger(sl.calls, b.games || []), sp = sl.spin;
+      const sl = slOf(b), E = extras(b), T = tripOf(b, E), A = awardsOf(b, T, E).filter((a) => a.k !== "champ"), Q = More.squareUp(sl.calls, b.games || [], (sl.trip || {}).costs, (sl.trip || {}).pays), sp = sl.spin;
       const W = 1080, H = 1350, M = 72, cv = document.createElement("canvas");
       cv.width = W; cv.height = H;
       const x = cv.getContext("2d"), COND = '"Barlow Condensed", "Arial Narrow", sans-serif', BODY = '"Barlow", system-ui, sans-serif';
@@ -1024,8 +1053,12 @@
         y += 64;
       });
       y += 4; rule(y); y += 64;
-      const colW = (W - M * 2 - 48) / 2;
-      for (let i = 0; i < A.length && y < H - 250; i += 2) {
+      // the wheel and who owes who go at the bottom; the awards get the room above them
+      const tail = [];
+      if (sp && sp.what) tail.push(`${sp.loser ? first(nameOf(b, sp.loser)) + "'s spin" : "The wheel"}: ${sp.what}`);
+      Q.settle.slice(0, 4).forEach((s) => tail.push(`${first(nameOf(b, s.from))} pays ${first(nameOf(b, s.to))} ${usd(s.c).replace("\u2212", "-")}`));
+      const room = H - 100 - (tail.length ? tail.length * 46 + 12 : 0), colW = (W - M * 2 - 48) / 2;
+      for (let i = 0; i < A.length && y + 84 <= room; i += 2) {
         [A[i], A[i + 1]].forEach((a, j) => {
           if (!a) return;
           const x0 = M + j * (colW + 48);
@@ -1035,11 +1068,8 @@
         });
         y += 132;
       }
-      const tail = [];
-      y += 8;
-      if (sp && sp.what) tail.push(`${sp.loser ? first(nameOf(b, sp.loser)) + "'s spin" : "The wheel"}: ${sp.what}`);
-      L.settle.slice(0, 4).forEach((s) => tail.push(`${first(nameOf(b, s.from))} pays ${first(nameOf(b, s.to))} $${s.amt}`));
-      tail.forEach((t) => { if (y > H - 110) return; text(t, 30, y, { w: 600, f: BODY, c: "rgba(255,255,255,0.88)" }); y += 46; });
+      y = Math.max(y, room + 30);
+      tail.forEach((t) => { text(t, 30, y, { w: 600, f: BODY, c: "rgba(255,255,255,0.88)" }); y += 46; });
       text("davidsolar.dev/pools", 24, H - 54, { w: 600, f: BODY, c: "rgba(255,255,255,0.5)" });
       return cv;
     }
@@ -1160,7 +1190,8 @@
         <li><b>Trip standings.</b> Every game scores on where you finish: the Seed Line Draft 10, 6, 3, 0; each morning draft 4, 2, 1, 0; each day's bingo, props and squares 2 to the winner (props 2, 1). The owner can count the group's other March Madness pools too: 6, 3, 1, 0 among you.</li>
         <li><b>Live.</b> The Live tab shows every game's score and each side's chance to win as it goes, picks the game for the big TV (the one the room has the most riding on) and flags close finishes. Turn on close-game alerts there and your phone gets a push when a tournament game is within 5 in the last four minutes, or in overtime, even with the page closed (on an iPhone, once the site is on the Home Screen).</li>
         <li><b>Calls and bets.</b> Call a game on the Live tab as it goes: a side (Duke by 5 or more) or the total. A call for a trip point is open to everyone, and each person who takes the other side is a point one way or the other at the final; the weekend's point calls score 4, 2, 1, 0 in the trip standings. For money, bet one person (or whoever takes it first) on a game or on anything at all, and Standings keeps who owes who. Calls close in a game's last four minutes.</li>
-        <li><b>The trip.</b> The Trip tab keeps where you're staying, the schedule, everyone's flights (and who lands close enough to share a ride) and what to bring. Everyone in the pool can change it.</li>
+        <li><b>The trip.</b> The Trip tab keeps where you're staying, the schedule, everyone's flights (and who lands close enough to share a ride), the shared costs and what to bring. Everyone in the pool can change it.</li>
+        <li><b>Settling up.</b> Put each shared cost in with who paid and who it's split between. Settle up on Standings nets the costs with the money bets into the fewest payments; tap Paid once one's sent and it comes off.</li>
         <li><b>The Sweet 16 draft.</b> Once the Round of 32 is done, the owner can run a second draft of the 16 teams left, worst in the trip standings first, on the Draft tab. Every win from there scores its seed times (round - 1).</li>
         <li><b>The wheel.</b> The owner writes the penalties; whoever's last in the trip standings spins, and every screen watches it land.</li>
         <li><b>On the TV.</b> Open the TV view in a browser on the TV: it shows whoever's on the clock, then the standings, the game to watch and today's games, and the awards when the weekend's done.</li></ul>`;
@@ -1228,7 +1259,7 @@
       clearTimeout(st.slLaterT); st.slLaterT = setTimeout(() => { if (st.slLater) redraw(); }, 450);
     });
     ctx.app.addEventListener("click", async (e) => {
-      const t = e.target.closest("[data-sldo],[data-slarm],[data-slpick],[data-slday],[data-slam],[data-slmpick],[data-slmdo],[data-slcap],[data-slsq],[data-slprop],[data-slspin],[data-slalert],[data-slcallopen],[data-slcallg],[data-slset],[data-sltake],[data-sloff],[data-slsettle],[data-slcdone],[data-sledit],[data-slopen],[data-slplanrm],[data-slbring],[data-slw2],[data-slw2arm],[data-slw2pick],[data-slrecap]");
+      const t = e.target.closest("[data-sldo],[data-slarm],[data-slpick],[data-slday],[data-slam],[data-slmpick],[data-slmdo],[data-slcap],[data-slsq],[data-slprop],[data-slspin],[data-slalert],[data-slcallopen],[data-slcallg],[data-slset],[data-sltake],[data-sloff],[data-slsettle],[data-slcdone],[data-sledit],[data-slopen],[data-slplanrm],[data-slbring],[data-slw2],[data-slw2arm],[data-slw2pick],[data-slrecap],[data-slsplit],[data-slcostrm],[data-slpay],[data-slpayrm]");
       if (!t || t.disabled || !st.board || !st.board.ok || st.board.pool.kind !== "seedline") return;
       e.preventDefault();
       st.slMsg = ""; st.slMsgAt = "";
@@ -1267,6 +1298,21 @@
           await more("bring", what === "rm" ? { rm: id } : { [what]: id, on: on === "1" });
           return redraw();
         }
+        // shared costs and paying back
+        if (t.dataset.slsplit) {
+          const on = splitOf(b), u = t.dataset.slsplit, next = on.includes(u) ? on.filter((x) => x !== u) : on.concat([u]);
+          st.slF = Object.assign({}, st.slF, { "cost.split": next.join(",") });
+          return redraw();
+        }
+        if (t.dataset.slcostrm) { t.disabled = true; await more("cost", { rm: t.dataset.slcostrm }); said("Taken off.", "cost"); return redraw(); }
+        if (t.dataset.slpay) {
+          const [from, to, c] = t.dataset.slpay.split("|");
+          t.disabled = true;
+          await more("pay", { from, to, amt: (+c / 100).toFixed(2) });
+          said(`Marked paid: ${first(nameOf(b, from))} to ${first(nameOf(b, to))}, ${usd(+c)}.`, "owe");
+          return redraw();
+        }
+        if (t.dataset.slpayrm) { t.disabled = true; await more("pay", { rm: t.dataset.slpayrm }); said("Taken back.", "owe"); return redraw(); }
         // the Sweet 16 draft
         if (t.dataset.slw2) {
           const d = t.dataset.slw2;
@@ -1348,7 +1394,8 @@
       } catch (x) {
         // the message goes where the tap was
         st.slMsg = x.message;
-        st.slMsgAt = t.closest("#sl-calls") ? "calls" : t.dataset.slw2 || t.dataset.slw2pick ? "w2" : t.dataset.slbring ? "bring" : t.dataset.slplanrm ? "plan" : t.dataset.slrecap ? "recap" : "";
+        st.slMsgAt = t.closest("#sl-calls") ? "calls" : t.dataset.slw2 || t.dataset.slw2pick ? "w2" : t.dataset.slbring ? "bring" : t.dataset.slplanrm ? "plan" : t.dataset.slrecap ? "recap"
+          : t.dataset.slpay || t.dataset.slpayrm ? "owe" : t.dataset.slcostrm ? "cost" : "";
         redraw();
       }
     });
@@ -1387,6 +1434,16 @@
         clearF("fl."); st.slOpenF = null;
         return ["Saved.", "flight"];
       },
+      "sl-costf": async (f, v) => {
+        const amt = String(v("amt")).replace(/[$,\s]/g, "");
+        if (String(v("what")).trim().length < 2) throw new Error("Say what it was for.");
+        if (!/^\d{1,6}(\.\d{1,2})?$/.test(amt) || !(+amt > 0)) throw new Error("Put in what it cost, like 842.50.");
+        const split = splitOf(st.board);
+        if (!split.length) throw new Error("Split it between at least one person.");
+        await more("cost", { add: { what: v("what"), amt, paid: v("paid") || meId(st.board), split } });
+        clearF("cost."); st.slOpenF = null;
+        return ["Added. Settle up on Standings has it.", "cost"];
+      },
       "sl-bringf": async (f, v) => {
         if (String(v("what")).trim().length < 2) throw new Error("Say what to bring.");
         await more("bring", { add: v("what") });
@@ -1399,7 +1456,7 @@
       if (FORMS[f.id] && st.board && st.board.ok) {
         e.preventDefault();
         const v = (n) => (f.elements[n] ? f.elements[n].value : ""), btn = f.querySelector("button:not([type])");
-        const at = { "sl-callf": "calls", "sl-stayf": "stay", "sl-planf": "plan", "sl-flightf": "flight", "sl-bringf": "bring" }[f.id];
+        const at = { "sl-callf": "calls", "sl-stayf": "stay", "sl-planf": "plan", "sl-flightf": "flight", "sl-bringf": "bring", "sl-costf": "cost" }[f.id];
         if (btn) btn.disabled = true;
         try { const [m, where] = await FORMS[f.id](f, v); st.slMsg = m; st.slMsgAt = where; }
         catch (x) { st.slMsg = x.message; st.slMsgAt = at; }

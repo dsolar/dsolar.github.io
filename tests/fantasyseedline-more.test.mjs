@@ -284,3 +284,28 @@ test('the trip table counts the weekend\'s point calls as one 4-2-1-0 event', ()
   const rows = [{ id: 'a', place: 1 }, { id: 'b', place: 1 }, { id: 'c', place: 3 }, { id: 'd', place: 3 }];
   assert.deepEqual(K.placePts(rows, K.TRIP.calls), { a: 3, b: 3, c: 0.5, d: 0.5 });
 });
+
+test('shared costs split to the cent, net with the money bets, and square up in the fewest payments', () => {
+  // the house, $2,400 on David, four ways; groceries, $212.47 on Mike, between Mike and Nick (Mike takes the odd cent)
+  const list = [{ what: 'House', c: 240000, paid: 'dave', split: ['chris', 'dave', 'mike', 'nick'] },
+    { what: 'Groceries', c: 21247, paid: 'mike', split: ['mike', 'nick'] }];
+  const X = M.costs(list, []);
+  assert.equal(X.total, 261247);
+  assert.deepEqual(X.share, { chris: 60000, dave: 60000, mike: 70624, nick: 70623 });
+  assert.deepEqual(X.net, { dave: 180000, chris: -60000, mike: -49377, nick: -70623 });
+  assert.equal(Object.values(X.net).reduce((a, v) => a + v, 0), 0, 'the costs net to zero');
+  // a $20 bet Mike won from Dave, settled at the final
+  const games = [{ id: 'g', a: 'A', b: 'B', final: true, w: 'A', ap: 70, bp: 60 }];
+  const calls = [{ id: 'k', by: 'mike', kind: 'side', g: 'g', t: 'A', n: 1, stake: 20, takers: [{ u: 'dave' }] }];
+  const S = M.squareUp(calls, games, list, []);
+  assert.deepEqual(S.net, { mike: -47377, dave: 178000, chris: -60000, nick: -70623 });
+  assert.deepEqual(S.settle, [{ from: 'nick', to: 'dave', c: 70623 }, { from: 'chris', to: 'dave', c: 60000 }, { from: 'mike', to: 'dave', c: 47377 }]);
+  // Nick pays Dave back in full: he drops out, and the rest stands
+  const paid = M.squareUp(calls, games, list, [{ from: 'nick', to: 'dave', c: 70623 }]);
+  assert.deepEqual(paid.settle, [{ from: 'chris', to: 'dave', c: 60000 }, { from: 'mike', to: 'dave', c: 47377 }]);
+  assert.ok(!('nick' in paid.net), 'square');
+  // nothing owed: nothing to settle; a cost with no split or no amount is skipped
+  assert.deepEqual(M.squareUp([], [], [{ c: 100, paid: 'a', split: [] }, { c: 0, paid: 'a', split: ['a', 'b'] }], []).settle, []);
+  // the bets-only ledger still answers in dollars
+  assert.deepEqual(M.ledger(calls, games).settle, [{ from: 'dave', to: 'mike', amt: 20 }]);
+});

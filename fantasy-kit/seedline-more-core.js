@@ -24,6 +24,7 @@
    FK.slMore.callResult(c, games)             a live call or side bet settled from the final (or by hand, for a custom one)
    FK.slMore.callProb(c, g, x, spread)        the chance a call hits, live as the game goes
    FK.slMore.callsScore / ledger              the point calls' standings; the money bets' who-owes-who
+   FK.slMore.costs / squareUp                 the trip's shared costs split to the cent; everything owed, bets and costs together
    FK.slMore.sweet16 / w2Draft / w2Score      the second-weekend draft: the 16 teams left, the draft, its standings
    FK.slMore.arrivals(flights, ids)           the trip planner's flights in arrival order, and who can share a ride */
 (function (root) {
@@ -360,19 +361,56 @@
       net[c.by] = (net[c.by] || 0) + s * amt;
       net[t] = (net[t] || 0) - s * amt;
     });
+    return { net: net, settle: settleOf(net).map(function (x) { return { from: x.from, to: x.to, amt: x.v }; }), settled: settled, open: open };
+  }
+  // who pays whom so everyone's square: the biggest debt to the biggest credit first. net: { uid: up (or down, below
+  // zero) }, in whole units (dollars for the bets, cents once the costs are in). [{ from, to, v }]
+  function settleOf(net) {
     var cred = [], debt = [];
     Object.keys(net).forEach(function (u) { if (net[u] > 0) cred.push({ u: u, v: net[u] }); else if (net[u] < 0) debt.push({ u: u, v: -net[u] }); });
     var big = function (a, b) { return b.v - a.v || String(a.u).localeCompare(String(b.u)); };
     cred.sort(big); debt.sort(big);
-    var settle = [], i = 0, j = 0;
+    var out = [], i = 0, j = 0;
     while (i < debt.length && j < cred.length) {
       var x = Math.min(debt[i].v, cred[j].v);
-      settle.push({ from: debt[i].u, to: cred[j].u, amt: x });
+      out.push({ from: debt[i].u, to: cred[j].u, v: x });
       debt[i].v -= x; cred[j].v -= x;
       if (!debt[i].v) i++;
       if (!cred[j].v) j++;
     }
-    return { net: net, settle: settle, settled: settled, open: open };
+    return out;
+  }
+
+  // ---------- the trip's shared costs ----------
+  /* costs: [{ what, c (cents), paid (who paid), split: [who it's split between] }]; pays: [{ from, to, c }], money paid
+     back since. Each cost's split rounds to the cent: the first few in its split take the odd cents.
+     { net: { uid: cents up (or down) }, share: { uid: cents of the costs that were theirs }, paid: { uid: cents they
+     fronted }, total: cents } */
+  function costs(list, pays) {
+    var net = {}, share = {}, paid = {}, total = 0;
+    (list || []).forEach(function (x) {
+      var c = Math.round(+x.c || 0), who = (x.split || []).slice();
+      if (!(c > 0) || !who.length || !x.paid) return;
+      total += c;
+      net[x.paid] = (net[x.paid] || 0) + c; paid[x.paid] = (paid[x.paid] || 0) + c;
+      var base = Math.floor(c / who.length), odd = c - base * who.length;
+      who.forEach(function (u, i) { var v = base + (i < odd ? 1 : 0); net[u] = (net[u] || 0) - v; share[u] = (share[u] || 0) + v; });
+    });
+    (pays || []).forEach(function (p) {
+      var c = Math.round(+p.c || 0);
+      if (!(c > 0) || !p.from || !p.to) return;
+      net[p.from] = (net[p.from] || 0) + c; net[p.to] = (net[p.to] || 0) - c;
+    });
+    return { net: net, share: share, paid: paid, total: total };
+  }
+  /* Everything owed on the trip, in cents: the money bets that have settled and the shared costs, netted together and
+     less what's been paid back, squared up in the fewest payments. { net, settle: [{ from, to, c }], bets, costs } */
+  function squareUp(calls, games, list, pays) {
+    var B = ledger(calls, games), X = costs(list, pays), net = {};
+    Object.keys(B.net).forEach(function (u) { net[u] = (net[u] || 0) + Math.round(B.net[u] * 100); });
+    Object.keys(X.net).forEach(function (u) { net[u] = (net[u] || 0) + X.net[u]; });
+    Object.keys(net).forEach(function (u) { if (!net[u]) delete net[u]; });
+    return { net: net, settle: settleOf(net).map(function (x) { return { from: x.from, to: x.to, c: x.v }; }), bets: B, costs: X };
   }
 
   // ---------- the second weekend ----------
@@ -437,7 +475,7 @@
 
   var api = { SD: SD, normCdf: normCdf, secsLeft: secsLeft, liveProb: liveProb, gameProb: gameProb, close: close, upset: upset, clock: clock, tvPicks: tvPicks,
     propsFor: propsFor, propAnswer: propAnswer, propsScore: propsScore, sqDeal: sqDeal, sqCell: sqCell, sqHits: sqHits, houseOn: houseOn, awards: awards,
-    callResult: callResult, callText: callText, callProb: callProb, callsScore: callsScore, ledger: ledger, sweet16: sweet16, w2Draft: w2Draft, w2Score: w2Score, arrivals: arrivals };
+    callResult: callResult, callText: callText, callProb: callProb, callsScore: callsScore, ledger: ledger, settleOf: settleOf, costs: costs, squareUp: squareUp, sweet16: sweet16, w2Draft: w2Draft, w2Score: w2Score, arrivals: arrivals };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.FK = root.FK || {}; root.FK.slMore = api; }
 })(typeof window !== "undefined" ? window : this);

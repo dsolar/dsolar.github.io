@@ -53,6 +53,8 @@ function server(opts = {}) {
         else if (x.done) { if (x.on) it.done = true; else delete it.done; }
       }
       if (d === "flight") tr.flights = Object.assign({}, tr.flights, { [who]: { arr: x.arr, dep: x.dep } });
+      if (d === "cost") tr.costs = x.rm ? (tr.costs || []).filter((y) => y.id !== x.rm) : (tr.costs || []).concat([{ id: "c" + (tr.costs || []).length, what: x.add.what, c: Math.round(+x.add.amt * 100), paid: x.add.paid, split: x.add.split, by: "me", at }]);
+      if (d === "pay") tr.pays = x.rm ? (tr.pays || []).filter((y) => y.id !== x.rm) : (tr.pays || []).concat([{ id: "y" + (tr.pays || []).length, from: x.from, to: x.to, c: Math.round(+x.amt * 100), by: "me", at }]);
       if (d === "w2start") sl.w2 = { order: x.order, picks: [], at };
       if (d === "w2pick") sl.w2.picks.push({ t: x.team, u: x.for || "me", at });
       sl.seq++;
@@ -338,7 +340,7 @@ test("calls and bets, the trip planner, the Sweet 16 draft and settling up", asy
     assert.match(c5.textContent, /Joe W2 by 3\+/);
     assert.match(c5.querySelector(".sl-call-p").textContent, /\d+%to hit/, "its live chance");
     assert.match(card().querySelector(".sl-unitw").textContent, /David \+1.*Joe \+1.*Al \u22121.*Ty \u22121/s);
-    assert.match(card().querySelector(".sl-unitw").textContent, /Al pays David \$20/);
+    assert.match(card().querySelector(".sl-unitw").textContent, /Money bets\s*David \+\$20\s*Al \u2212\$20/);
     app.querySelector('[data-sltake="c5"]').click(); await pause(100);
     assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1], { p_pool: "TRIP27", p_do: "take", p_args: { id: "c5" } });
     // a money bet offered to me: take it, then settle it between us
@@ -347,7 +349,7 @@ test("calls and bets, the trip planner, the Sweet 16 draft and settling up", asy
     t4.click(); await pause(100);
     app.querySelector('[data-slsettle="c4|by"]').click(); await pause(100);
     assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1].p_args, { id: "c4", w: "by" });
-    assert.match(card().querySelector(".sl-unitw").textContent, /Al pays David \$10.*Al pays Ty \$10/s);
+    assert.match(card().querySelector(".sl-unitw").textContent, /Money bets\s*David \+\$10\s*Ty \+\$10\s*Al \u2212\$20/);
     // make a call: the game that's on, a side by 4, $15 to Joe
     app.querySelector("[data-slcallopen]").click(); await pause(60);
     const f = () => app.querySelector("#sl-callf");
@@ -372,7 +374,8 @@ test("calls and bets, the trip planner, the Sweet 16 draft and settling up", asy
     assert.ok(heads.includes("Calls"));
     const ci = heads.indexOf("Calls"), col = Object.fromEntries([...app.querySelectorAll(".sl-trip tbody tr")].map((r) => [r.querySelector(".nm b").textContent, r.children[ci].textContent]));
     assert.deepEqual(col, { David: "3", Joe: "3", Al: "0.5", Ty: "0.5" });
-    assert.deepEqual([...app.querySelectorAll(".sl-owe li")].map((li) => [...li.children].map((c) => c.textContent.replace(/\s+/g, " ").trim()).join(" ")), ["Al pays David $10", "Al pays Ty $10"]);
+    const owe = () => [...app.querySelectorAll(".sl-owe li")].map((li) => [...li.querySelectorAll(":scope > span, :scope > b")].map((c) => c.textContent.replace(/\s+/g, " ").trim()).join(" "));
+    assert.deepEqual(owe(), ["Al pays David $10", "Al pays Ty $10"]);
     assert.ok(app.querySelector("[data-slrecap]"), "the recap image");
     // the Trip tab: the stay, the schedule, flights (Joe and Al can share a ride) and what to bring
     await tab(app, "trip"); await pause(80);
@@ -395,6 +398,24 @@ test("calls and bets, the trip planner, the Sweet 16 draft and settling up", asy
     app.querySelector('[data-slbring^="claim|"]').click(); await pause(100);
     assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1].p_args, { claim: "b0", on: true });
     assert.match(app.querySelector(".sl-bl").textContent, /You've got it/);
+    // shared costs: $90 of groceries I paid for, split between me, Joe and Al (Ty's off it)
+    app.querySelector('[data-slopen="cost"]').click(); await pause(60);
+    app.querySelector('[data-slsplit="ty"]').click(); await pause(60);
+    const cf = app.querySelector("#sl-costf");
+    assert.deepEqual([...cf.querySelectorAll("[data-slsplit]")].map((x) => x.getAttribute("aria-pressed")), ["true", "true", "true", "false"]);
+    cf.elements.what.value = "Groceries"; cf.elements.amt.value = "$90";
+    cf.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await pause(100);
+    assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1].p_args, { add: { what: "Groceries", amt: "90", paid: "me", split: ["me", "jo", "al"] } });
+    assert.match(app.querySelector(".sl-costl").textContent, /GroceriesYou paid, split between you, Joe and Al, \$30 each\s*\$90/);
+    assert.match(app.querySelector(".sl-cfoot").textContent, /Your share so far: \$30\./);
+    // Settle up nets the groceries with the bets: Al owes me $50, Joe owes me $20 and Ty $10
+    await tab(app, "standings"); await pause(150);
+    assert.deepEqual(owe(), ["Al pays David $50", "Joe pays David $20", "Joe pays Ty $10"]);
+    assert.match(app.querySelector(".sl-owe-c .mod-h").textContent, /2 money bets and \$90 in shared costs/);
+    app.querySelector('.sl-owe [data-slpay^="al|me|"]').click(); await pause(120);
+    assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1].p_args, { from: "al", to: "me", amt: "50.00" });
+    assert.deepEqual(owe(), ["Joe pays David $20", "Joe pays Ty $10"]);
+    assert.match(app.querySelector(".sl-paid").textContent, /Al paid David \$50/);
     assert.deepEqual(errs, []);
   } finally { w.close(); }
   // the TV: the calls still on under the trip standings, with the live one's chance, then today's settled ones
