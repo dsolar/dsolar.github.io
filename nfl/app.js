@@ -119,6 +119,7 @@
     parse();
     // only This week can draw before the league is in; anything else waits for it (the full load calls render again)
     if (W && W.lite && state.route !== "week") { view.innerHTML = '<p class="loading">Loading the league…</p>'; return; }
+    if (W && W.noC && !LITE_OK[state.route]) { view.innerHTML = '<p class="loading">Loading contracts…</p>'; return; }
     var cur = state.route === "team" ? "teams" : state.route === "league" ? "cap" : state.route === "game" ? "week" : state.route, group = GROUP[state.route] || "standings", subs = SUBS[group];
     if (subs.some(function (x) { return x[0] === cur; })) save("sub." + group, cur);
     document.querySelectorAll(".tabs a").forEach(function (a) {
@@ -1768,7 +1769,32 @@
     return { when: [d.toLocaleDateString("en-US", { weekday: "short" }), d.toLocaleDateString("en-US", { month: "short", day: "numeric" })], what: (home ? "vs " : "at ") + '<a href="' + href("game/" + g[3] + "-" + g[4], { w: g[1] }) + '">' + esc(team(o).name) + "</a>",
       sub: ["Week " + g[1], ln && ln !== "—" ? ln : "", tm].filter(Boolean).join(", ") };
   }
+  // ---------- contracts, after the league ----------
+  // pages that never read a contract draw without them; the rest (and player cards) wait for contracts.json
+  var LITE_OK = { week: 1, game: 1, lines: 1, standings: 1, power: 1, ngs: 1, adv: 1 }, cardWait = null;
+  function loadContracts() {
+    get("data/contracts.json", true).then(function (cs) {
+      if (cs && cs.p) return cs.p;
+      // no split file: take them from the whole league file
+      return get("data/league.json").then(function (L) { var o = {}; (L.players || []).forEach(function (p) { if (p.c || p.c0) o[p.id] = { c: p.c, c0: p.c0 }; }); return o; });
+    }).then(function (byId) {
+      W.players.forEach(function (p) {
+        var k = byId[p.id]; if (!k) return;
+        if (k.c) p.c = k.c; if (k.c0) p.c0 = k.c0;
+        // the same rule as NFLCap.newWorld: a practice-squad player's old deal with another club isn't on these books
+        if (p.st === "DEV" && p.c && p.c.otcTeam && String(p.c.otcTeam).split("/").indexOf(p.t) < 0) { p.c0 = p.c; delete p.c; }
+      });
+      // anything worked out before the contracts were in (needs, pools, trade values) is worked out again
+      P.resetCaches(W); P.init(W);
+      W.noC = false;
+      setTimeout(warmTrade, 300);
+      if (!LITE_OK[state.route]) render();
+      if (cardWait) { var id = cardWait; cardWait = null; openCard(id); }
+    }).catch(function (e) { W.noC = false; view.innerHTML = '<p class="loading">Couldn\'t load the contracts: ' + esc(e.message) + "</p>"; });
+  }
+
   function openCard(id) {
+    if (W && W.noC) { cardWait = id; return; }
     var p = W.byId[id];
     if (!p) return;
     var PC = window.PCard, t = team(p.t), c = p.c || {}, ys = Object.keys(c.rows || {}).map(Number).sort(), g = P.group(p), s = st(p);
@@ -2179,9 +2205,13 @@
     weekPage();
     var tb = document.querySelector('.tabs a[data-tab="games"]'); if (tb) tb.setAttribute("aria-current", "page");
   }).catch(function () {}) : Promise.resolve();
-  lite.then(function () { return Promise.all([get("data/league.json"), get("data/teamcap.json", true), get("../tools/draft_teams.json"), get("../draft/nfl.json", true), get("data/rating.json", true), get("data/sim.json", true)]).then(function (r) {
+  // the league without its contracts first (league-lite.json, about two-thirds the size: tools/nfl_split.js); the
+  // contracts follow, and only the cap pages and player cards wait for them. league.json if the split file isn't there.
+  function leagueGet() { return get("data/league-lite.json", true).then(function (j) { return j && j.players ? j : get("data/league.json"); }); }
+  lite.then(function () { return Promise.all([leagueGet(), get("data/teamcap.json", true), get("../tools/draft_teams.json"), get("../draft/nfl.json", true), get("data/rating.json", true), get("data/sim.json", true)]).then(function (r) {
     TEAMS = r[2].nfl;
     W = P.init(C.newWorld(r[0], r[1], r[4]));
+    if (r[0].contractsSplit) { W.noC = true; loadContracts(); }
     // data freshness: a banner when a feed has gone quiet, and the list under How it works
     if (window.Fresh) {
       var inSeason = (function () { var mo = new Date().getMonth() + 1; return mo >= 9 || mo === 1; })();
