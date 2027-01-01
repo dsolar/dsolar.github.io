@@ -360,7 +360,7 @@
     const wr = els.filter((e) => e.classList.contains("pn-wrap")), w2 = wr.map((e) => [e.scrollWidth, e.clientWidth, parseFloat(e.style.fontSize) || 13]);
     wr.forEach((e, i) => { const [sw, cw, fs] = w2[i]; if (cw > 0 && sw > cw + 1) e.style.fontSize = (fs * Math.max(0.65, (cw - 1) / sw)).toFixed(2) + "px"; });
   }
-  const pname = (sport, p, extra = "", opts = {}) => p && p.pick ? pickItem(p, extra) : p ? `<span class="pname${opts.b ? " b" : ""}">${opts.noAv ? "" : playerAv(sport, p, opts.size || "")}<span>${p.inj ? `<span class="pnl">${pnName(p.n, S.positions(p).includes("DEF"))}${injTag(p)}</span>` : pnName(p.n, S.positions(p).includes("DEF"))}<span class="sub">${p.rk ? `<span class="rkt" title="Rookie">R</span> ` : ""}${S.positions(p).join(", ")} ${proTeam(sport, p.t)}${confTag(sport, p)}${extra ? ", " + extra : ""}</span></span></span>` : `<span class="ps">Empty</span>`;
+  const pname = (sport, p, extra = "", opts = {}) => p && p.pick ? pickItem(p, extra) : p ? `<span class="pname${opts.b ? " b" : ""}">${opts.noAv ? "" : playerAv(sport, p, opts.size || "")}<span>${p.inj ? `<span class="pnl">${pnName(p.n, S.positions(p).includes("DEF"))}${injTag(p)}</span>` : pnName(p.n, S.positions(p).includes("DEF"))}<span class="sub">${p.rk ? `<span class="rkt" title="Rookie">R</span> ` : ""}${S.positions(p).join(", ")} ${proTeam(sport, p.t)}${confTag(sport, p)}${extra ? ", " + extra : ""}${opts.tail || ""}</span></span></span>` : `<span class="ps">Empty</span>`;
   // a league with a conference limit shows each player's college conference
   const confTag = (sport, p) => { const c = sport && sport.conf && S.confOf ? S.confOf(p) : null; return c ? ` <span class="cft" title="${esc(p.col)}, ${esc(c)}">${esc(S.confShort(c))}</span>` : ""; };
   const teamName = (t, opts = {}) => `<span class="row" style="gap:9px">${teamAv(t, opts.size || "sm")}<span class="ell"><b>${esc(t.name)}</b>${opts.you ? ` <span class="tag you">You</span>` : ""}${opts.owner !== false && t.owner && !(opts.you && /^you$/i.test(t.owner)) ? ` <span class="ps">${esc(t.owner)}</span>` : ""}${opts.owner !== false && t.style ? ` <span class="ps bot-style">${esc(t.style)}</span>` : ""}${opts.badge || ""}</span></span>`;
@@ -691,7 +691,8 @@
     const cols = [
       // a prospect with no big-league value shows his place on the prospect board (P12) and sorts after everyone
       { k: "rank", label: "Rk", cls: "r num", title: "Overall rank by value over replacement (P: prospect rank)", sort: (p) => (p.pro && p.prk && !(p.v > 0) ? 1e5 + p.prk : p.rank), asc: true, html: (p) => (p.pro && p.prk && !(p.v > 0) ? `<span class="ps" title="Prospect rank">P${p.prk}</span>` : `<span class="ps">${p.rank}</span>`) },
-      { k: "name", label: "Player", td: "nm", sort: (p) => p.n, asc: true, html: (p) => pname(sport, p) + sampleTag(sport, p) },
+      // opts.nameTail: a tag after his team (a league's Free agents on a phone marks waiver players there)
+      { k: "name", label: "Player", td: "nm", sort: (p) => p.n, asc: true, html: (p) => pname(sport, p, "", opts.nameTail ? { tail: opts.nameTail(p) } : {}) + sampleTag(sport, p) },
       opts.compact ? null : { k: "prank", label: "Pos rk", cls: "r ps", hide: "s", title: "Rank at his position", sort: (p) => parseInt(String(p.prank).replace(/\D+/g, ""), 10), asc: true, html: (p) => esc(p.prank) },
     ];
     cols.splice(0, cols.length, ...cols.filter(Boolean));
@@ -702,7 +703,7 @@
     // player, not every position's columns side by side (passing yards for running backs, mostly zeros)
     const lineAll = !!opts.allLine && !opts.group && (sport.key === "nfl" || sport.key === "cfb") && (sport.statView !== "proj" || hasProj(sport)) && statSet(sport) === "std";
     if (opts.age !== false && sport.hasAge && !(opts.compact && !opts.dynasty)) cols.push({ k: "age", label: "Age", cls: "r num", hide: "s", sort: (p) => p.age, asc: true, html: (p) => (p.age ? Number(p.age).toFixed(1) : `<span class="ps">-</span>`) });
-    if (opts.owner) cols.push({ k: "owner", label: "Status", cls: "st", hide: opts.ownerHide ? "s" : undefined, sort: opts.ownerSort, html: opts.owner });
+    if (opts.owner) cols.push({ k: "owner", label: "Status", cls: "st own", hide: opts.ownerHide ? "s" : undefined, sort: opts.ownerSort, html: opts.owner });
     // the market, when the page loaded it (value.js market): ESPN's rank and what players go for in real ESPN auctions
     // in season the experts' consensus and the trade market; before a season, ESPN's draft market
     const mk = sport.market;
@@ -740,9 +741,10 @@
       // opts.players: the table's pool, for the least volume a rate stat needs to rank (a table without it ranks every rate)
       const small = (p) => !!opts.players && (c.ratio ? (rateVol(sport, p, c) || 0) < rateFloor(sport, c, opts.players)
         : PER_GAME.test(c.line || "") && c.col !== "gp" && !c.fpts && !c.fpg ? fewGames(gamesOf(sport, p, c.line), gamesFloor(sport, c.line, opts.players)) : false);
-      // the draft room on a phone: games played gives way to the numbers you pick on
+      // the draft room on a phone, and a league's player lists (opts.gpHide): games played gives way to the numbers
+      // that score
       const gpCol = c.col === "gp" || (c.col === "g" && !c.title);
-      cols.push({ k: "s" + i, gp: gpCol, fpg: !!c.fpg, label: c.label, title: c.title || STAT_TITLE[c.label] || "", cls: "r num st", hide: opts.compact && gpCol ? "s" : c.hide, asc: !!c.low, sort: (p) => (small(p) ? null : statCell(sport, p, c)),
+      cols.push({ k: "s" + i, gp: gpCol, fpg: !!c.fpg, label: c.label, title: c.title || STAT_TITLE[c.label] || "", cls: gpCol ? "r num st gpc" : "r num st", hide: (opts.compact || opts.gpHide) && gpCol ? "s" : c.hide, asc: !!c.low, sort: (p) => (small(p) ? null : statCell(sport, p, c)),
         html: (p) => { const v = statCell(sport, p, c); return v == null ? `<span class="ps">-</span>` : small(p) ? `<span class="ps" title="Small sample: too little volume to rank">${c.fmt(v)}</span>` : v === 0 && !c.fpts && !c.fpg ? `<span class="zero">${c.fmt(v)}</span>` : c.fmt(v); } });
     }
     // the draft room's All view in football: the season's key stats as one line, instead of a wide empty name column

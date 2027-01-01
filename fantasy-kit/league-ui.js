@@ -537,9 +537,9 @@
       const rows = focus.map(({ category: c, probability: q }) => {
         const p = candidates.filter((p) => !used.has(p.id) && (p.zc && p.zc[c.k] || 0) > 0).sort((a, b) => b.zc[c.k] - a.zc[c.k])[0];
         if (p) used.add(p.id);
-        return `<li><b>${esc(c.label)} · ${Math.round(q * 100)}% to win</b>${p ? `<small>Available specialist: <button type="button" data-player="${esc(p.id)}">${esc(p.n)}</button>${liveLeft(p, w) ? ` · ${esc(liveLeft(p, w))}` : ""}. Strong ${esc(c.label)} contribution for this scoring.</small><a class="small" href="#players/fa">Review pickup options &rarr;</a>` : `<small>Review your starters and remaining games. No eligible immediate pickup stands out for this category.</small>`}</li>`;
+        return `<li><b>${esc(c.label)} · ${Math.round(q * 100)}% to win</b>${p ? `<small>Best free agent for it: <button type="button" data-player="${esc(p.id)}">${esc(p.n)}</button>${liveLeft(p, w) ? `, ${esc(liveLeft(p, w))}` : ""}</small><a class="small" href="#players/fa">More free agents &rarr;</a>` : `<small>No free agent who can still play this week stands out here. Check your starters' games left.</small>`}</li>`;
       }).join("");
-      return `<section class="card"><div class="mod-h"><h2>Your category plan</h2><a href="#players/fa">Free agents</a></div><div class="category-plan"><p>These categories are still within reach. Specialists are ranked by category contribution; review the player you would drop and your other categories before making a move.</p><ul>${rows}</ul></div></section>`;
+      return `<section class="card"><div class="mod-h"><h2>Your category plan</h2><a href="#players/fa">Free agents</a></div><div class="category-plan"><p>Categories you can still swing this week, and the free agent who helps most in each. Check who you'd drop first.</p><ul>${rows}</ul></div></section>`;
     }
     function leaguePulse(game) {
       if (over()) return "";
@@ -581,34 +581,36 @@
           ${watchCard()}
           ${offers.length ? `<div class="card"><div class="mod-h"><h2>Trade offers for you</h2><span class="badge">${offers.length}</span><a href="#team/trades">Review</a></div>${U.feed(offers.map((t) => ({ team: T(t.from), when: U.ago(t.at, now()), lines: t.get.map((id) => U.txLine(sport, "drop", playerVM(id), "you send")).concat(t.give.map((id) => U.txLine(sport, "add", playerVM(id), "you get"))) })))}</div>` : ""}`;
       const total = G.totalWeeks(L());
-      // your matchup: first thing on a phone, under the week's story; in the main column on a desktop
+      // your matchup: first thing on a phone, under anything you need to do; in the main column on a desktop
       const myMatchCard = mine ? `<div class="card"><div class="mod-h"><h2>Your matchup</h2><span class="ps">${weekLabel(w)}${w > L().settings.weeks ? `, ${esc(kindName(mine.kind, w).toLowerCase())}` : ""}</span><a href="${matchHref(w, mine.i)}">Full matchup</a></div>${U.versus(versusVM(w, mine))}</div>` : "";
       return `<div class="wrap page">
         <div class="head sr"><h1 class="disp">${over() ? (L().settings.halves && L().settings.halves.half !== 2 ? "First half over" : "Season over") : w > L().settings.weeks ? `Playoffs, ${weekLabel(w).replace(/Week/, "week")}` : `${weekLabel(w)}`}</h1><span class="ps">${esc(L().season || "")}${L().season ? " season, " : ""}${over() ? `${total} weeks played` : `${Math.max(0, total - w)} week${total - w === 1 ? "" : "s"} after this one`}${myRow ? `. You're ${ord(myRow.rank)} at ${myRow.w}-${myRow.l}${myRow.t ? "-" + myRow.t : ""}` : ""}.</span></div>
         ${noteCard()}
-        ${nextActions()}${leaguePulse(mine)}
-        ${champ != null && oneWeekLg() ? finishCard() : champ != null ? champHero(champ) : ""}
+        ${nextActions()}
         ${mine ? `<div class="m-only stack">${myMatchCard}</div>` : ""}
+        ${leaguePulse(mine)}
+        ${champ != null && oneWeekLg() ? finishCard() : champ != null ? champHero(champ) : ""}
         ${!games.length || over() ? "" : `<div class="stack" style="gap:8px"><div class="row"><h2 style="margin:0;font-size:15px">${over() ? "Final week" : mine ? `Around the league, ${weekLabel(w).replace(/Week/, "week")}` : `${weekLabel(w)} scoreboard`}</h2><a href="#league/scoreboard" class="small" style="margin-left:auto">All scores</a></div>${U.scoreboard(mine ? games.filter((g) => !g.me) : games, fmtS)}</div>`}
         <div class="cols"><div class="stack">
           ${myCards.trim() ? `<div class="m-only stack">${myCards}</div>` : ""}
           ${mine ? `<div class="hide-m">${myMatchCard}</div>` : ""}
           ${categoryPlan(mine, w)}
-          ${lastWeekCard()}
+          ${lastWeekCard({ lede: over() })}
           <div class="card"><div class="mod-h"><h2>Standings</h2><a href="#league/standings">Full standings</a></div>${U.standingsTable(st, { compact: true, pfLabel: pts() ? "PF" : "Cats", fmt: fmtS })}</div>
-          <div class="card feed2"><div class="mod-h"><h2>Recent activity</h2><a href="#players/tx">All transactions</a></div>${U.feed(recent.slice(0, 6).map(txVM), "No moves yet. Pick up a free agent to get things going.")}</div>
+          <div class="card feed2 ov-recent"><div class="mod-h"><h2>Recent activity</h2><a href="#players/tx">All transactions</a></div>${U.feed(recent.slice(0, 6).map(txVM), "No moves yet. Pick up a free agent to get things going.")}</div>
         </div><aside class="stack">
           ${myCards.trim() ? `<div class="d-only stack">${myCards}</div>` : ""}
           ${opts.pyramid ? opts.pyramid() : ""}
           ${chatCard()}
           ${newsCard()}
-          ${blockCard(3)}
-          <div class="card"><div class="mod-h"><h2>Power rankings</h2><a href="#league/standings">More</a></div><ol class="feed">${pw.map((r) => `<li style="grid-template-columns:24px auto minmax(0,1fr) auto;align-items:center;padding:8px 16px"><b class="ps num">${r.rank}</b>${teamAv(T(r.team), "sm")}<span class="ell"><b>${esc(T(r.team).name)}</b></span>${moveTag(r.move)}</li>`).join("")}</ol></div>
-          ${over() ? "" : `<div class="card"><div class="mod-h"><h2>Hot on waivers</h2><a href="#players/fa">Free agents</a></div><ul class="feed">${hot.map(({ p, h }) => `<li style="grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 16px"><span data-player="${esc(p.id)}" style="cursor:pointer;min-width:0">${pname(sport, p, h > 1.15 ? `<span class="win">hot</span>` : "")}</span>${mid != null ? `<button class="btn icon add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.n)}">+</button>` : ""}</li>`).join("") || `<li class="empty">Nobody stands out.</li>`}</ul></div>`}
+          <div class="ov-block">${blockCard(3)}</div>
+          <div class="card ov-power"><div class="mod-h"><h2>Power rankings</h2><a href="#league/standings">More</a></div><ol class="feed">${pw.map((r) => `<li style="grid-template-columns:24px auto minmax(0,1fr) auto;align-items:center;padding:8px 16px"><b class="ps num">${r.rank}</b>${teamAv(T(r.team), "sm")}<span class="ell"><b>${esc(T(r.team).name)}</b></span>${moveTag(r.move)}</li>`).join("")}</ol></div>
+          ${over() ? "" : `<div class="card ov-hot"><div class="mod-h"><h2>Hot on waivers</h2><a href="#players/fa">Free agents</a></div><ul class="feed">${hot.map(({ p, h }) => `<li style="grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 16px"><span data-player="${esc(p.id)}" style="cursor:pointer;min-width:0">${pname(sport, p, h > 1.15 ? `<span class="win">hot</span>` : "")}</span>${mid != null ? `<button class="btn icon add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.n)}">+</button>` : ""}</li>`).join("") || `<li class="empty">Nobody stands out.</li>`}</ul></div>`}
         </aside></div></div>`;
     }
     // The week that just ended: every result, with the high score called out.
-    function lastWeekCard() {
+    // opts.lede false: the page already tells the week's story above (the overview's week card), so only the results
+    function lastWeekCard(opts = {}) {
       if (flat() || (over() && oneWeekLg())) return "";
       const w = Math.min(L().week, G.totalWeeks(L()) + 1) - 1;
       if (w < 1 || !L().results[w] || gl()) return "";
@@ -618,7 +620,7 @@
       const mine = games.find((g) => g.me);
       let line = "";
       if (mine) { const m = isMe(mine.m.b) ? flip(mine.m) : mine.m; line = m.w === "t" ? `You tied ${esc(T(m.b).name)}` : `You ${m.w === "a" ? "beat" : "lost to"} ${esc(T(m.b).name)}, ${fmtS(m.sa)} to ${fmtS(m.sb)}`; }
-      const rc = recapOn() ? recapOf(w) : null, lede = rc ? recapLede(rc) : "";
+      const rc = recapOn() ? recapOf(w) : null, lede = rc && opts.lede !== false ? recapLede(rc) : "";
       return `<div class="card"><div class="mod-h"><h2>${weekLabel(w)} results</h2><span class="ps">${line}${hi ? `${line ? ". " : ""}High score: ${esc(hi[0].abbr)} ${fmtS(hi[1])}` : ""}</span><a href="${rc ? `#league/recap/${w}">Read the recap` : `#league/scoreboard/${w}">Scoreboard`}</a></div>${lede ? `<div class="bd rc-mini" style="padding-bottom:0"><p class="ps" style="margin:0">${lede}</p></div>` : ""}<div class="bd sbtwo">${U.scoreboard(games.map((g) => Object.assign({}, g, { wp: null })), fmtS, { list: true })}</div></div>`;
     }
     /* ---------- the weekly recap: a finished week told as a story, with copy for the group chat ---------- */
@@ -2912,11 +2914,14 @@
         if (own === mid) return `${star}<button class="btn icon drop" data-drop="${esc(p.id)}" aria-label="Drop ${esc(p.n)}">&minus;</button>`;
         return L().settings.trades === false ? star : `${star}<button class="btn icon trade" data-trade="${own}" data-want="${esc(p.id)}" aria-label="Trade for ${esc(p.n)}">&#8644;</button>`;
       };
-      const cols = U.poolColumns(sport, { allLine: true, players: opts.players, salary: !!L().settings.hardCap, money: auctionLg(), value: pts(), group: U.groupOf(sport, ui.pf), scoring: L().scoring, owner: statusOf, ownerHide: ["avail", "fa", "w"].includes(show) || sub === "watch", ownerSort: (p) => (ctx.own[p.id] == null ? -1 : ctx.own[p.id]), actions, extra: pts() && !over() && !G.offseason(L()) && !pre() ? [{ k: "wkp", label: `Wk ${curWeek()}`, cls: "r num", title: `Projected fantasy points for the rest of week ${curWeek()}: his projection for the games he has left`, sort: (p) => projFor(p, 0, curWeek()), html: (p) => { const v = projFor(p, 0, curWeek()); return v > 0.05 ? `<b>${v.toFixed(1)}</b>` : `<span class="ps">0.0</span>`; } }] : [] });
+      // on a phone the Status column sits out when everyone listed is available; a waiver player is marked by his name
+      const ownerHide = ["avail", "fa", "w"].includes(show) || sub === "watch";
+      const nameTail = show === "avail" ? (p) => (ctx.own[p.id] == null && onW(p) ? `<span class="tag gold wtag-s" title="On waivers: put in a claim">W</span>` : "") : null;
+      const cols = U.poolColumns(sport, { allLine: true, players: opts.players, salary: !!L().settings.hardCap, money: auctionLg(), value: pts(), group: U.groupOf(sport, ui.pf), scoring: L().scoring, owner: statusOf, ownerHide, nameTail, gpHide: true, ownerSort: (p) => (ctx.own[p.id] == null ? -1 : ctx.own[p.id]), actions, extra: pts() && !over() && !G.offseason(L()) && !pre() ? [{ k: "wkp", label: `Wk ${curWeek()}`, cls: "r num", title: `Projected fantasy points for the rest of week ${curWeek()}: his projection for the games he has left`, sort: (p) => projFor(p, 0, curWeek()), html: (p) => { const v = projFor(p, 0, curWeek()); return v > 0.05 ? `<b>${v.toFixed(1)}</b>` : `<span class="ps">0.0</span>`; } }] : [] });
       // Yahoo's columns beside ours: games played, last season's preseason and final ranks, and % rostered (another
       // site's, when the league came from one: L.ext)
       { const ext = (L().ext && L().ext.ranks) || null, xr = (p) => (ext && ext[p.id]) || {}, yr = Number(L().season) || "", grp = U.groupOf(sport, ui.pf);
-        const add = [].concat(grp && sport.cols[grp] && sport.cols[grp].g != null ? [{ k: "gp", label: "GP", cls: L().settings.hardCap ? "r num hide-s" : "r num", title: "Games played last season", sort: (p) => S.stat(sport, p, grp, "g") || 0, html: (p) => { const v = S.stat(sport, p, grp, "g"); return v == null ? `<span class="ps">-</span>` : String(Math.round(v)); } }] : [],
+        const add = [].concat(grp && sport.cols[grp] && sport.cols[grp].g != null ? [{ k: "gp", label: "GP", cls: "r num gpc", hide: "s", title: "Games played last season", sort: (p) => S.stat(sport, p, grp, "g") || 0, html: (p) => { const v = S.stat(sport, p, grp, "g"); return v == null ? `<span class="ps">-</span>` : String(Math.round(v)); } }] : [],
           ext ? [{ k: "pre", label: "Pre", cls: "r num hide-s", title: `${L().ext.source} preseason rank, ${yr}`, sort: (p) => xr(p).pre || 1e4, asc: true, html: (p) => (xr(p).pre ? String(xr(p).pre) : `<span class="ps">-</span>`) },
             { k: "fin", label: "Final", cls: "r num hide-s", title: `${L().ext.source} rank for the ${yr} season`, sort: (p) => xr(p).szn || 1e4, asc: true, html: (p) => (xr(p).szn ? String(xr(p).szn) : `<span class="ps">-</span>`) },
             { k: "ros", label: "% Ros", cls: "r num hide-s", title: `Rostered in ${L().ext.source} leagues`, sort: (p) => (xr(p).own != null ? xr(p).own : -1), html: (p) => (xr(p).own != null ? `${Math.round(xr(p).own)}%` : `<span class="ps">-</span>`) }] : []);
@@ -3095,7 +3100,8 @@
         const cs = cols.filter((c) => ((c.group || c.line) === g || (!c.group && !c.line)) && (!sport.gamesCol || c.col !== sport.gamesCol));
         if (!cs.length) return "";
         const gamesCol = sport.gamesCol || "g", gp = sport.cols[g] && sport.cols[g][gamesCol] != null;
-        const row = (lab, line, cls) => `<tr class="${cls}"><th scope="row"><span>${esc(lab)}</span></th>${gp ? `<td class="num">${S.stat(sport, p, line, gamesCol) != null ? Math.round(S.stat(sport, p, line, gamesCol)) : "-"}</td>` : ""}${cs.map((c) => { const v = U.statCell(sport, p, Object.assign({}, c, { line })); return `<td class="num">${v == null ? `<span class="ps">-</span>` : c.fmt(v)}</td>`; }).join("")}</tr>`;
+        // (a projection's per-game line carries no game count: its GP is a dash, not a zero)
+        const row = (lab, line, cls) => `<tr class="${cls}"><th scope="row"><span>${esc(lab)}</span></th>${gp ? `<td class="num">${(() => { const v = S.stat(sport, p, line, gamesCol); return v != null && (v > 0 || cls !== "prj") ? Math.round(v) : `<span class="ps">-</span>`; })()}</td>` : ""}${cs.map((c) => { const v = U.statCell(sport, p, Object.assign({}, c, { line })); return `<td class="num">${v == null ? `<span class="ps">-</span>` : c.fmt(v)}</td>`; }).join("")}</tr>`;
         return `<table class="pc-ln"><thead><tr><th>${sport.groups && sport.groups[g] ? U.groupLabel(sport, g) : "Season"}</th>${gp ? `<th class="num" title="Games">GP</th>` : ""}${cs.map((c) => `<th class="num">${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${p.l[g] ? row(String(yr), g, "act") : ""}${lines["p" + g] && p.l["p" + g] ? row(sport.key === "nhl" ? "Full-season proj" : `${Number(yr) ? Number(yr) + 1 : ""} proj`.trim(), "p" + g, "prj") : ""}</tbody></table>`;
       };
       return `<div class="pc-lns">${groups.map(tbl).join("")}</div>`;
@@ -3611,6 +3617,8 @@
       // the chat opens at the newest post
       const cl = r.sub === "chat" && $(".chat-card .chat", opts.el); if (cl) cl.scrollTop = cl.scrollHeight;
       U.keyboardPlayers(opts.el);
+      // a phone's player lists: a long name shrinks to fit its narrow column (or wraps to two lines) instead of "J. Champ…"
+      if ($("#fk-players") && U.fitLines && matchMedia("(max-width:600px)").matches) U.fitLines(opts.el, "#fk-players td.nm .pn");
       U.refocus(document, focus);
     }
 

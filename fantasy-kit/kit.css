@@ -3906,7 +3906,7 @@ h1.disp,h2.disp,h3.disp,.disp{font-weight:800}
 }
 /* the league's Players page on a phone, the same way: every stat column, rank and name pinned */
 @media (max-width:600px){
-  #fk-players table td.st.hide-s,#fk-players table th.st.hide-s{display:table-cell}
+  #fk-players table td.st.hide-s:not(.own):not(.gpc),#fk-players table th.st.hide-s:not(.own):not(.gpc){display:table-cell}
   #fk-players table td:first-child,#fk-players table th:first-child{position:sticky;left:0;z-index:2;width:34px;min-width:34px;max-width:34px;padding-left:4px!important;padding-right:4px!important;background:var(--surface)}
   #fk-players table td.nm,#fk-players table th:nth-child(2){position:sticky;left:34px;z-index:2;background:var(--surface);box-shadow:6px 0 8px -6px rgba(0,0,0,.35)}
   #fk-players table td.nm{min-width:122px;width:122px;max-width:122px}
@@ -4303,3 +4303,22 @@ table.t td.act::before,table.t th.act::before,table.t tr.me td.act::before{backg
 }
 /* a laptop's list: a long name shrinks to fit rather than losing its end to an ellipsis */
 .droom #fk-pool td.nm .pn.pn-wrap{white-space:normal}
+/* a league's overview on a phone: the side cards keep their first few rows (each has a link to the full list) */
+@media (max-width:640px){
+  .nw-card .nw-l>li:nth-child(n+4){display:none}
+  .ov-recent .feed>li:nth-child(n+5){display:none}
+  .ov-hot .feed>li:nth-child(n+4){display:none}
+  .ov-block .feed>li:nth-child(n+3){display:none}
+  .ov-power{display:none}
+}
+/* a league's Free agents on a phone: the Status column sits out, so a player on waivers carries a W by his team */
+.wtag-s{display:none}
+@media (max-width:600px){#fk-players .wtag-s{display:inline-flex;margin-left:4px;padding:0 5px;font-size:10px;line-height:15px;vertical-align:1px}}
+/* the same list on a phone: the add button keeps its place, the watch star moves to the player's card (Watch), so one
+   more stat fits beside the name */
+@media (max-width:600px){
+  #fk-players td.act .star:not(:only-child){display:none}
+  #fk-players table.t td.act,#fk-players table.t th.act{padding-left:16px}
+  #fk-players table.t td.act::before,#fk-players table.t th.act::before{width:14px}
+}
+@media (max-width:600px){#fk-players table td.nm .pn.pn-wrap{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-overflow:clip}}
