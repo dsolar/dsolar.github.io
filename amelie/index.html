@@ -402,6 +402,10 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
 /* sprites: size, body center line, and "ref", the pixel height of her standing figure at that painting's scale */
 var V="?v=2",SPR={"wardrobe-plum":{"w":366,"h":722,"cx":182.5,"ref":693},"wardrobe-snow":{"w":368,"h":738,"cx":182.9,"ref":693},"wardrobe-firebird":{"w":373,"h":728,"cx":186.2,"ref":693},"wardrobe-garden":{"w":336,"h":716,"cx":167.0,"ref":693},"wardrobe-sweats":{"w":216,"h":712,"cx":116.4,"ref":728},"wardrobe-wrap":{"w":208,"h":716,"cx":124.1,"ref":728},"wardrobe-hoodie":{"w":212,"h":717,"cx":86.5,"ref":728},"wardrobe-paris":{"w":258,"h":734,"cx":130.0,"ref":728},"wardrobe-classic":{"w":362,"h":686,"cx":185.5,"ref":686,"L":0.841},"wardrobe-swan":{"w":367,"h":713,"cx":183.9,"ref":686},"wardrobe-spanish":{"w":341,"h":686,"cx":168.1,"ref":686},"wardrobe-lilac":{"w":368,"h":693,"cx":186.6,"ref":686},"poses-bow":{"w":392,"h":588,"cx":250.0,"ref":677,"L":0.861},"poses-cambre":{"w":423,"h":682,"cx":246.7,"ref":677,"L":0.876},"poses-jete":{"w":811,"h":400,"cx":438.0,"ref":690,"L":0.862},"poses-chat":{"w":507,"h":484,"cx":259.0,"ref":690,"L":0.862},"poses-attitude":{"w":529,"h":748,"cx":200.8,"ref":670,"L":0.872},"poses-developpe":{"w":687,"h":681,"cx":272.8,"ref":681,"L":0.871},"poses-plie":{"w":315,"h":541,"cx":156.1,"ref":627,"L":0.879},"poses-saute":{"w":313,"h":689,"cx":155.9,"ref":627,"L":0.885},"poses-passe":{"w":316,"h":624,"cx":149.0,"ref":627,"L":0.882},"poses-releve":{"w":302,"h":717,"cx":153.4,"ref":627,"L":0.888},"poses-arabesque":{"w":707,"h":691,"cx":352.1,"ref":691,"L":0.873},"wardrobe-rehearsal":{"w":168,"h":707,"cx":98.2,"ref":750},"wardrobe-cozy":{"w":237,"h":692,"cx":90.3,"ref":750}};
+/* painted moves in her other costumes (Jan 2027) */
+(function(){var more={"swan-plie":{"w":381,"h":493,"cx":178.6,"ref":578},"swan-saute":{"w":280,"h":627,"cx":141.0,"ref":578},"swan-passe":{"w":285,"h":578,"cx":141.3,"ref":578},"swan-arabesque":{"w":500,"h":540,"cx":254.3,"ref":578},"swan-jete":{"w":507,"h":340,"cx":278.4,"ref":578},"spanish-plie":{"w":351,"h":468,"cx":178.0,"ref":550},"spanish-saute":{"w":273,"h":621,"cx":137.3,"ref":550},"spanish-passe":{"w":271,"h":550,"cx":133.4,"ref":550},"spanish-arabesque":{"w":488,"h":517,"cx":230.1,"ref":550},"spanish-jete":{"w":509,"h":360,"cx":288.2,"ref":550},"lilac-plie":{"w":336,"h":490,"cx":168.5,"ref":574},"lilac-saute":{"w":358,"h":644,"cx":216.9,"ref":574},"lilac-passe":{"w":289,"h":574,"cx":131.1,"ref":574},"lilac-arabesque":{"w":437,"h":560,"cx":202.7,"ref":574},"lilac-jete":{"w":501,"h":375,"cx":290.9,"ref":574},"rehearsal-plie":{"w":355,"h":488,"cx":168.1,"ref":560},"rehearsal-saute":{"w":171,"h":642,"cx":80.2,"ref":560},"rehearsal-passe":{"w":257,"h":560,"cx":114.8,"ref":560},"rehearsal-arabesque":{"w":444,"h":553,"cx":220.3,"ref":560},"rehearsal-jete":{"w":553,"h":342,"cx":293.9,"ref":560}};for(var k in more)SPR[k]=more[k];})();
+var OWN_POSES={swan:1,spanish:1,lilac:1,rehearsal:1};
+function ownPose(k,stage){if(k&&k.indexOf("poses-")===0&&OWN_POSES[S.outfit]&&!(stage&&NO_TUTU[S.outfit])){var o=S.outfit+"-"+k.slice(6);if(SPR[o])return o;}return null;}
 Object.keys(SPR).forEach(function(k){SPR[k].src="img/"+k+".webp"+V;});
 ["wardrobe-classic","poses-plie","poses-saute","poses-passe","poses-releve","poses-arabesque","poses-jete","poses-bow"].forEach(function(k){new Image().src=SPR[k].src;});
 
@@ -467,8 +471,9 @@ function ownClothes(fr){var o={};for(var k in fr)o[k]=fr[k];var p=fr.k;o.k="idle
  if(p==="poses-jete"){o.dy=(fr.dy||0)+.07;o.rot=(fr.rot||0)+9;o.mirrorTravel=false;}
  return o;}
 Dancer.prototype.draw=function(fr){
- if(fr.k&&fr.k.indexOf("poses")===0&&!this.stage&&NO_TUTU[S.outfit])fr=ownClothes(fr);
- var key=fr.k==="idle"?this.idle():fr.k, s=SPR[key]; if(!s)return;
+ var own=ownPose(fr.k,this.stage);
+ if(!own&&fr.k&&fr.k.indexOf("poses")===0&&!this.stage&&NO_TUTU[S.outfit])fr=ownClothes(fr);
+ var key=own||(fr.k==="idle"?this.idle():fr.k), s=SPR[key]; if(!s)return;
  var W=this.scene.clientWidth,H=this.scene.clientHeight; if(!W||!H)return;
  var sc=H*this.fig/s.ref;
  var src=spriteSrc(key),ck=key+"|"+src;
