@@ -239,6 +239,19 @@ def build(league, sources, aliases):
             fresh = False
         if fresh and len(hub.get("teams", {})) == 30:
             proj = {"updated": hub["updated"], "source": "NBA Hub", "teams": hub["teams"]}
+    # NFL: the NFL Hub's season simulations (tools/nfl_sim.js) when fresh. They play out the playoffs too, so the
+    # projected order puts playoff teams at 19-32 by the round they go out in; ESPN's FPI records alone can't.
+    if league == "nfl":
+        hub = load(os.path.join(ROOT, "nfl", "data", "sim.json"), {}) or {}
+        ht = (hub.get("sim") or {}).get("teams") or {}
+        try:
+            fresh = (date.today() - date.fromisoformat(hub.get("updated", ""))).days <= 3
+        except ValueError:
+            fresh = False
+        if fresh and len(ht) == 32 and all(t.get("pick") for t in ht.values()):
+            proj = {"updated": hub["updated"], "source": "NFL Hub", "teams": {c: {
+                "w": round(t["wins"], 1), "l": round(t["losses"], 1), "pick": round(t["pick"], 2),
+                "po": round(t.get("playoffs", 0), 3)} for c, t in ht.items()}}
     rules = (load(os.path.join(TOOLS, "draft_rules.json"), {}) or {}).get(league)
     return {"league": league, "year": YEAR, "asof": today, "halfLife": HALF_LIFE, "dates": dates,
             "sources": src_out, "teams": teams, "records": records, "seeds": seeds, "proj": proj,

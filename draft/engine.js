@@ -67,6 +67,10 @@
       const r = String((D.records || {})[t] || "").split("-").map(Number);
       return r.length >= 2 && r[0] + r[1] > 0 ? (r[0] + (r[2] || 0) / 2) / (r[0] + r[1] + (r[2] || 0)) : 0.5;
     };
+    // The NFL Hub's simulations give each team's average draft slot, playoff exits included: that is the order
+    const hub = mode === "projected" && D.proj && D.proj.source === "NFL Hub" && D.proj.teams;
+    const slot = (t) => (hub && hub[t] && hub[t].pick) || 0;
+    if (hub) return Object.keys(D.teams).sort((a, b) => slot(a) - slot(b) || pct(a) - pct(b) || tie(a) - tie(b)).map((t) => ({ t, pct: pct(t) }));
     return Object.keys(D.teams).sort((a, b) => pct(a) - pct(b) || tie(a) - tie(b)).map((t) => ({ t, pct: pct(t) }));
   }
 
