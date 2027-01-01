@@ -1,28 +1,8 @@
 {
- "updated": "2026-12-31T06:49:26Z",
+ "updated": "2027-01-01T07:14:27Z",
  "source": "SeatGeek, else Ticketmaster face value",
  "fields": [],
  "events": {
-  "tm-G5diZ_KV3MvXa": {
-   "sg": 18659385,
-   "history": [],
-   "url": "https://www.ticketmaster.com/phish-new-york-new-york-12-31-2026/event/3B00653D12DC1F89",
-   "title": "Phish",
-   "date": "2026-12-31",
-   "venue": "Madison Square Garden",
-   "low": null,
-   "src": null
-  },
-  "tm-G5vVZ_8YGWxwn": {
-   "sg": 18511851,
-   "history": [],
-   "url": "https://www.ticketmaster.com/dark-star-orchestra-port-chester-new-york-12-31-2026/event/1D00650C0CF62CAA",
-   "title": "Dark Star Orchestra",
-   "date": "2026-12-31",
-   "venue": "The Capitol Theatre",
-   "low": null,
-   "src": null
-  },
   "tm-G5diZ_KV3yvXL": {
    "sg": 18659382,
    "history": [],
@@ -380,6 +360,10 @@
     [
      "2026-12-31",
      33
+    ],
+    [
+     "2027-01-01",
+     33
     ]
    ],
    "sg": null,
@@ -418,16 +402,6 @@
    "date": "2027-01-17",
    "venue": "The Capitol Theatre",
    "url": "https://www.ticketmaster.com/joe-russos-almost-dead-port-chester-new-york-01-17-2027/event/1D006556C0B735BF",
-   "src": null,
-   "low": null
-  },
-  "tm-vvG17Z_CxOocr9": {
-   "history": [],
-   "sg": 18449511,
-   "title": "Gov't Mule (18+)",
-   "date": "2026-12-31",
-   "venue": "MGM Music Hall at Fenway",
-   "url": "https://www.ticketmaster.com/govt-mule-18-boston-massachusetts-12-31-2026/event/010064E8A046D797",
    "src": null,
    "low": null
   },
@@ -676,6 +650,10 @@
     [
      "2026-12-31",
      34
+    ],
+    [
+     "2027-01-01",
+     34
     ]
    ],
    "sg": null,
@@ -811,6 +789,10 @@
     ],
     [
      "2026-12-31",
+     43
+    ],
+    [
+     "2027-01-01",
      43
     ]
    ],
@@ -962,6 +944,10 @@
     [
      "2026-12-31",
      44
+    ],
+    [
+     "2027-01-01",
+     44
     ]
    ],
    "sg": null,
@@ -1081,6 +1067,10 @@
     ],
     [
      "2026-12-31",
+     44
+    ],
+    [
+     "2027-01-01",
      44
     ]
    ],
@@ -1284,6 +1274,10 @@
     [
      "2026-12-31",
      22
+    ],
+    [
+     "2027-01-01",
+     22
     ]
    ],
    "sg": 19017443,
@@ -1348,6 +1342,10 @@
     [
      "2026-12-31",
      12
+    ],
+    [
+     "2027-01-01",
+     12
     ]
    ],
    "sg": null,
@@ -1403,7 +1401,6 @@
  "misses": {
   "tm-rZ7HnEZ1AfuYF0": "2026-12-30",
   "tm-rZ7HnEZ1Af83qf": "2026-12-30",
-  "tm-vvG17Z_CTNmdDP": "2026-12-30",
   "tm-vv177Z_KGknM09Yr": "2026-12-30",
   "tm-k7vGF_KBmAa9o": "2026-12-30",
   "tm-1AdZZ_KGklJMams": "2026-12-30",
@@ -1413,7 +1410,7 @@
   "tm-rZ7HnEZ1A4eZvd": "2026-12-30",
   "tm-rZ7HnEZ1Af89G0": "2026-12-30",
   "tm-rZ7HnEZ1A4e3AK": "2026-12-30",
-  "tm-rZ7HnEZ1A4AAPN": "2026-12-29"
+  "tm-rZ7HnEZ1A4AAPN": "2027-01-01"
  },
  "drops": []
 }
