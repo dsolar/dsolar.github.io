@@ -8,6 +8,12 @@
 --   am     { 'YYYY-MM-DD': { order, picks: [{ p, t, n, u, at }], cap: { member: player } } }   a morning draft a day
 --   bingo  { 'YYYY-MM-DD': { member: [square ids tapped] } }      bfirst { 'YYYY-MM-DD': { member: when that card first had a line } }
 --   am.lines { player: { pts, reb, ast, stl, blk, tov } }: a drafted player's final box score, kept once his game is over
+--   props  { 'YYYY-MM-DD': { member: { prop id: option index } } }: that day's prop sheet (fantasy-kit/seedline-more-core.js
+--          propsFor), answered until the day's first tip
+--   house  [{ id 'h1', t, at, gone }]: the owner's own bingo squares; a reworded or dropped one stays, marked gone, so a
+--          day's cards never change once it starts
+--   wheel  [penalties]: the last-place wheel          spin { i, n, at, by, loser, what }  spins [the last 20]
+--   linked [pool ids]: the group's other March Madness pools that count in the trip table
 --   seq    bumps on every change, which sends a realtime nudge on topic mm:<pool> ("sl", { seq })
 -- Lots are the Calcutta's (mm_cal_lots): 64 first-round slots, an Opening Round pair being one, four on every seed line.
 -- A practice draft can run on the college hub's projected field; it clears itself when the real field comes out.
@@ -35,7 +41,7 @@ create or replace function mm_sl_fresh(s jsonb, p_season int) returns jsonb lang
 begin
   s := mm_sl_default() || coalesce(s, '{}'::jsonb);
   if s ->> 'field' = 'proj' and mm_cal_real(p_season) then
-    s := (s - 'order' - 'picks' - 'am' - 'bingo' - 'bfirst' - 'field') || jsonb_build_object('state', 'setup', 'cleared', true);
+    s := (s - 'order' - 'picks' - 'am' - 'bingo' - 'bfirst' - 'field' - 'props' - 'spin' - 'spins') || jsonb_build_object('state', 'setup', 'cleared', true);
   end if;
   return s;
 end $$;
@@ -50,7 +56,8 @@ end $$;
 
 /* Everything a member or the owner does. p_do:
    state                               the room's state, nothing changes
-   settings { end, dir, size }          owner: dir only before the draft; size only before the first morning draft
+   settings { end, dir, size, house, wheel, linked }  owner: dir only before the draft; size only before the first morning
+                                        draft; house [{ id, t }] up to 12; wheel [text] up to 16; linked [pool ids] up to 6
    start                                owner: shuffle the order and open the draft (2 or 4 members)
    pick { lot, for }                    whoever is up; the owner can pick for whoever is up
    undo | reset                         owner: take back the last pick | clear the whole draft
@@ -60,12 +67,14 @@ end $$;
    cap { day, player, for }             name your captain, until his game (or your current captain's) tips
    mark { day, sq, on }                 tap a bingo square on your own card
    mlines { day, lines: { player: line } }  keep drafted players' final box scores (any member; the owner can correct one)
-   bingo { day, u }                     a card that has a line: keeps the first time it was seen (any member, for anyone) */
+   bingo { day, u }                     a card that has a line: keeps the first time it was seen (any member, for anyone)
+   prop { day, q, a, for }              your answer to one of the day's props, until its first tip
+   spin { loser }                       spin the last-place wheel: the server picks the spot */
 CREATE OR REPLACE FUNCTION public.mm_sl(p_pool text, p_do text, p_args jsonb DEFAULT '{}'::jsonb)
  RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
 AS $function$
 declare uid uuid := auth.uid(); p mm_pools; s jsonb; ar jsonb := coalesce(p_args, '{}'::jsonb); lots jsonb; k text; n int; m int; up text; who text;
-  ln int; d text; am jsonb; sz int; tp timestamptz; ordr jsonb; v jsonb; boss boolean;
+  ln int; d text; am jsonb; sz int; tp timestamptz; ordr jsonb; v jsonb; boss boolean; hs jsonb; tx text;
 begin
   if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
   if p_do = 'state' then
@@ -107,6 +116,45 @@ begin
       if exists (select 1 from jsonb_object_keys(coalesce(s -> 'am', '{}'::jsonb))) then return jsonb_build_object('error', 'A morning draft already ran, so the size is set.'); end if;
       s := s || jsonb_build_object('size', sz);
     end if;
+    if ar ? 'house' then
+      if jsonb_typeof(ar -> 'house') <> 'array' or jsonb_array_length(ar -> 'house') > 12 then return jsonb_build_object('error', 'Up to 12 house squares.'); end if;
+      v := '[]'::jsonb;
+      for hs in select x from jsonb_array_elements(ar -> 'house') x loop
+        k := hs ->> 'id'; tx := left(trim(regexp_replace(coalesce(hs ->> 't', ''), '\s+', ' ', 'g')), 60);
+        if coalesce(k, '') !~ '^h[0-9]{1,3}$' then return jsonb_build_object('error', 'A house square needs an id like h1.'); end if;
+        if length(tx) < 2 then continue; end if;
+        if exists (select 1 from jsonb_array_elements(v) y where y ->> 'id' = k) then return jsonb_build_object('error', 'Two house squares share an id.'); end if;
+        if exists (select 1 from jsonb_array_elements(coalesce(s -> 'house', '[]'::jsonb)) y where y ->> 'id' = k and y ->> 't' <> tx) then
+          return jsonb_build_object('error', 'A reworded house square needs a new id.');
+        end if;
+        v := v || jsonb_build_array(jsonb_build_object('id', k, 't', tx, 'at', coalesce((select y -> 'at' from jsonb_array_elements(coalesce(s -> 'house', '[]'::jsonb)) y where y ->> 'id' = k and not y ? 'gone'), to_jsonb(now()))));
+      end loop;
+      -- a square dropped from the list stays, marked gone, so the cards of a day it was on don't change
+      for hs in select x from jsonb_array_elements(coalesce(s -> 'house', '[]'::jsonb)) x loop
+        if exists (select 1 from jsonb_array_elements(v) y where y ->> 'id' = hs ->> 'id') then continue; end if;
+        v := v || jsonb_build_array(case when hs ? 'gone' then hs else hs || jsonb_build_object('gone', now()) end);
+      end loop;
+      if jsonb_array_length(v) > 40 then return jsonb_build_object('error', 'That''s a lot of house squares. Reuse some.'); end if;
+      s := s || jsonb_build_object('house', v);
+    end if;
+    if ar ? 'wheel' then
+      if jsonb_typeof(ar -> 'wheel') <> 'array' or jsonb_array_length(ar -> 'wheel') > 16 then return jsonb_build_object('error', 'Up to 16 spots on the wheel.'); end if;
+      select coalesce(jsonb_agg(left(trim(regexp_replace(x, '\s+', ' ', 'g')), 50)) filter (where length(trim(x)) >= 2), '[]'::jsonb) into v from jsonb_array_elements_text(ar -> 'wheel') x;
+      s := s || jsonb_build_object('wheel', v);
+    end if;
+    if ar ? 'linked' then
+      if jsonb_typeof(ar -> 'linked') <> 'array' or jsonb_array_length(ar -> 'linked') > 6 then return jsonb_build_object('error', 'Link up to 6 pools.'); end if;
+      v := '[]'::jsonb;
+      for k in select upper(trim(x)) from jsonb_array_elements_text(ar -> 'linked') x loop
+        if k = p.id or v ? k then continue; end if;
+        if not exists (select 1 from mm_pools q where q.id = k and q.kind in ('bracket', 'survivor', 'five', 'calcutta', 'bracketology') and q.season = p.season
+                         and exists (select 1 from mm_members mm where mm.pool = q.id and mm.user_id = uid)) then
+          return jsonb_build_object('error', 'Link March Madness pools from this season that you''re in.');
+        end if;
+        v := v || to_jsonb(k);
+      end loop;
+      s := s || jsonb_build_object('linked', v);
+    end if;
 
   elsif p_do = 'start' then
     if not boss then return jsonb_build_object('error', 'Only the pool''s owner starts the draft.'); end if;
@@ -145,7 +193,18 @@ begin
     s := (s - 'order' - 'picks' - 'am' - 'bingo' - 'bfirst' - 'field' - 'cleared') || jsonb_build_object('state', 'setup');
     insert into mm_log (pool, actor, target, what) values (p.id, uid, null, 'cleared the Seed Line Draft');
 
-  elsif p_do in ('mstart', 'mpick', 'mundo', 'mreset', 'cap', 'mark', 'mlines', 'bingo') then
+  elsif p_do = 'spin' then
+    n := jsonb_array_length(coalesce(s -> 'wheel', '[]'::jsonb));
+    if n < 2 then return jsonb_build_object('error', 'The wheel needs two spots or more. The owner sets them in Settings.'); end if;
+    if (s -> 'spin' ->> 'at') is not null and (s -> 'spin' ->> 'at')::timestamptz > now() - interval '12 seconds' then return jsonb_build_object('error', 'The wheel is still spinning.'); end if;
+    k := nullif(ar ->> 'loser', '');
+    if k is not null and not coalesce(s -> 'order', '[]'::jsonb) ? k then return jsonb_build_object('error', 'They aren''t in the trip.'); end if;
+    m := floor(random() * n)::int;
+    v := jsonb_build_object('i', m, 'n', n, 'at', now(), 'by', uid, 'loser', k, 'what', s -> 'wheel' ->> m);
+    s := s || jsonb_build_object('spin', v, 'spins', (case when jsonb_array_length(coalesce(s -> 'spins', '[]'::jsonb)) >= 20 then (s -> 'spins') - 0 else coalesce(s -> 'spins', '[]'::jsonb) end) || jsonb_build_array(v));
+    insert into mm_log (pool, actor, target, what) values (p.id, uid, k::uuid, 'spun the wheel for');
+
+  elsif p_do in ('mstart', 'mpick', 'mundo', 'mreset', 'cap', 'mark', 'mlines', 'bingo', 'prop') then
     d := ar ->> 'day';
     if d is null or not exists (select 1 from mm_games where season = p.season and round >= 1 and day::text = d) then return jsonb_build_object('error', 'There are no tournament games that day.'); end if;
     am := s -> 'am' -> d;
@@ -158,6 +217,15 @@ begin
       if coalesce((ar ->> 'on')::boolean, true) then v := v || to_jsonb(k); end if;
       if jsonb_array_length(v) > 25 then return jsonb_build_object('error', 'That card is full.'); end if;
       s := jsonb_set(s, '{bingo}', coalesce(s -> 'bingo', '{}'::jsonb) || jsonb_build_object(d, coalesce(s -> 'bingo' -> d, '{}'::jsonb) || jsonb_build_object(uid::text, v)));
+
+    elsif p_do = 'prop' then
+      k := left(coalesce(ar ->> 'q', ''), 12);
+      if k !~ '^[a-z0-9]+$' then return jsonb_build_object('error', 'That isn''t a prop.'); end if;
+      if coalesce(ar ->> 'a', '') !~ '^[0-9]$' then return jsonb_build_object('error', 'Pick an answer.'); end if;
+      select min(tip) into tp from mm_games where season = p.season and round >= 1 and day::text = d;
+      if tp <= now() then return jsonb_build_object('error', 'The props locked at the day''s first tip.'); end if;
+      s := jsonb_set(s, '{props}', coalesce(s -> 'props', '{}'::jsonb) || jsonb_build_object(d, coalesce(s -> 'props' -> d, '{}'::jsonb)
+        || jsonb_build_object(who, coalesce(s -> 'props' -> d -> who, '{}'::jsonb) || jsonb_build_object(k, (ar ->> 'a')::int))));
 
     elsif p_do = 'bingo' then
       k := ar ->> 'u';

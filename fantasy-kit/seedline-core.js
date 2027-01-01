@@ -147,7 +147,8 @@
   function mmffPts(line) { var t = 0; Object.keys(MMFF).forEach(function (k) { t += (+(line || {})[k] || 0) * MMFF[k]; }); return Math.round(t * 10) / 10; }
 
   // ---------- the trip table ----------
-  var TRIP = { seed: [10, 6, 3, 0], am: [4, 2, 1, 0], bingo: 2 };
+  // (props: each day's sheet 2-1-0-0; squares: 2 a day to whoever's squares paid most; another pool linked in: 6-3-1-0)
+  var TRIP = { seed: [10, 6, 3, 0], am: [4, 2, 1, 0], bingo: 2, props: [2, 1, 0, 0], squares: 2, pool: [6, 3, 1, 0] };
   // points for places: a tie shares the points of the places it covers (two tied for 1st split 10 and 6)
   function placePts(rows, scale) {
     var out = {}, i = 0;
@@ -160,8 +161,10 @@
     return out;
   }
   /* The trip table: { events: [{ key, name, live, pts: { u: points } }], rows: [{ id, name, me, pts, by: { key: points }, place }] }.
-     am: { day: { player: fantasy points } } (live box scores; saved lines win); bingo: { day: { u: lines } } from each card. */
-  function trip(board, lots, am, bingo) {
+     am: { day: { player: fantasy points } } (live box scores; saved lines win); bingo: { day: { u: lines } } from each card;
+     more: the extra games' events, already scored (props, squares, linked pools: seedline.js builds them with topPts and
+     placePts). */
+  function trip(board, lots, am, bingo, more) {
     var sl = slOf(board), games = board.games || [], events = [], names = {};
     (board.members || []).forEach(function (m) { names[m.id] = m; });
     if (sl.state !== "live" && sl.state !== "done") return { events: [], rows: [] };
@@ -187,6 +190,7 @@
       var pts = {}; top.forEach(function (u) { pts[u] = Math.round((TRIP.bingo / top.length) * 10) / 10; });
       events.push({ key: "bingo:" + day, name: day, kind: "bingo", live: !d.games.every(function (g) { return g.final; }), pts: pts });
     });
+    (more || []).forEach(function (e) { if (e && e.pts) events.push(e); });
     var rows = ids.map(function (u) {
       var by = {}, tot = 0;
       events.forEach(function (e) { var v = e.pts[u] || 0; by[e.key] = v; tot += v; });
@@ -197,6 +201,15 @@
     var place = 0;
     rows.forEach(function (r, i) { if (!i || rows[i - 1].pts !== r.pts) place = i + 1; r.place = place; });
     return { events: events, rows: rows, over: S.over && events.every(function (e) { return !e.live; }) };
+  }
+
+  // points to whoever has the most (ties share), as bingo does: { u: points } or {} when nobody has any
+  function topPts(counts, ids, total) {
+    var best = Math.max.apply(null, (ids || []).map(function (u) { return counts[u] || 0; }).concat([0])), out = {};
+    if (!(best > 0)) return out;
+    var top = ids.filter(function (u) { return (counts[u] || 0) === best; });
+    top.forEach(function (u) { out[u] = Math.round((total / top.length) * 10) / 10; });
+    return out;
   }
 
   // ---------- Chaos Bingo ----------
@@ -259,25 +272,28 @@
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function take(list, k, r) { var a = list.slice(), out = []; while (out.length < k && a.length) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out; }
   /* Your card for a day: 25 square ids, "free" in the middle. The same for everyone who looks at it (the pool code, your
-     id and the day pick it). mine: you have Seed Line teams; am: there's a morning draft that day. */
-  function card(pool, uid, day, mine, am) {
+     id and the day pick it). mine: you have Seed Line teams; am: there's a morning draft that day. house: the owner's own
+     squares in play that day ([{ id, t }], FK.slMore.houseOn): up to three of them take honor-system spots. */
+  function card(pool, uid, day, mine, am, house) {
     var r = rng(hash(pool + "|" + uid + "|" + day)), of = function (k) { return SQUARES.filter(function (s) { return s.kind === k; }); };
-    var nAm = am ? 3 : 0, nMine = mine ? 5 : 0, nHand = am ? 7 : 8, nGame = 24 - nAm - nMine - nHand;
-    var ids = take(of("am"), nAm, r).concat(take(of("mine"), nMine, r), take(of("game"), nGame, r), take(of("hand"), nHand, r)).map(function (s) { return s.id; });
+    var nHouse = Math.min(3, (house || []).length), nAm = am ? 3 : 0, nMine = mine ? 5 : 0, nHand = (am ? 7 : 8) - nHouse, nGame = 24 - nAm - nMine - nHand - nHouse;
+    var ids = take(of("am"), nAm, r).concat(take(of("mine"), nMine, r), take(of("game"), nGame, r), take(of("hand"), nHand, r), nHouse ? take(house, nHouse, r) : []).map(function (s) { return s.id; });
     // shuffle, then the free square in the middle
     for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
     ids.splice(12, 0, "free");
     return ids;
   }
   /* The marks on a card: [{ id, t, kind, on, by: "auto" | "hand" | "free", tap (you can tap it) }]. ctx: { games (that
-     day's), sb, mine: { team: true }, lines: [{ cap, final, line }] }; hand: the ids you've tapped. */
-  function marks(ids, ctx, hand) {
-    var tapped = {}; (hand || []).forEach(function (id) { tapped[id] = true; });
+     day's), sb, mine: { team: true }, lines: [{ cap, final, line }] }; hand: the ids you've tapped; house: the owner's
+     squares ([{ id, t }]), tapped like the honor-system ones. */
+  function marks(ids, ctx, hand, house) {
+    var tapped = {}, hs = {}; (hand || []).forEach(function (id) { tapped[id] = true; });
+    (house || []).forEach(function (h) { hs[h.id] = { id: h.id, t: h.t, kind: "house" }; });
     return ids.map(function (id) {
       if (id === "free") return { id: id, t: "Free", kind: "free", on: true, by: "free", tap: false };
-      var s = SQ[id] || { id: id, t: id, kind: "hand" }, auto = false;
+      var s = SQ[id] || hs[id] || { id: id, t: id, kind: "hand" }, auto = false;
       if (s.f) { try { auto = !!s.f(ctx); } catch (e) { auto = false; } }
-      var canTap = s.kind === "hand" || !!s.sb;
+      var canTap = s.kind === "hand" || s.kind === "house" || !!s.sb;
       return { id: id, t: s.t, kind: s.kind, on: auto || (canTap && !!tapped[id]), by: auto ? "auto" : tapped[id] && canTap ? "hand" : null, tap: canTap && !auto };
     });
   }
@@ -309,7 +325,7 @@
   }
 
   var api = { PER_LINE: PER_LINE, LINES: LINES, SLOTS: SLOTS, picker: picker, lineAt: lineAt, winPts: winPts, slOf: slOf, draft: draft, standings: standings, owners: owners,
-    days: days, morningOrder: morningOrder, TRIP: TRIP, placePts: placePts, trip: trip, mmffPts: mmffPts, morning: morning, morningScore: morningScore, SQUARES: SQUARES, card: card, marks: marks, lines: lines, status: status };
+    days: days, morningOrder: morningOrder, TRIP: TRIP, placePts: placePts, topPts: topPts, trip: trip, mmffPts: mmffPts, morning: morning, morningScore: morningScore, SQUARES: SQUARES, card: card, marks: marks, lines: lines, status: status };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.FK = root.FK || {}; root.FK.slCore = api; }
 })(typeof window !== "undefined" ? window : this);

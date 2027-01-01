@@ -1,0 +1,180 @@
+// Opening Weekend's extra games (live odds, close games, the Big TV picker, props, day squares, house squares, the
+// awards): node --test tests/fantasyseedline-more.test.mjs
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+const require = createRequire(import.meta.url);
+const M = require('../fantasy-kit/seedline-more-core.js');
+const K = require('../fantasy-kit/seedline-core.js');
+
+const DAY = '2027-03-18', T0 = Date.parse('2027-03-18T16:15:00Z');
+// a first-round Thursday: 16 games, seeds 1-16 in four regions, tipping every half hour
+function thursday() {
+  const gs = [];
+  ['E', 'W', 'S', 'M'].forEach((r, ri) => {
+    [1, 4, 5, 8].forEach((s, si) => {
+      const n = ri * 4 + si;
+      gs.push({ id: `g${r}${s}`, round: 1, day: DAY, tip: new Date(T0 + n * 30 * 60e3).toISOString(), a: `${r}${s}`, as: s, b: `${r}${17 - s}`, bs: 17 - s, w: null, final: false, ap: null, bp: null });
+    });
+  });
+  return gs;
+}
+const fin = (g, ap, bp, status) => Object.assign(g, { final: true, ap, bp, w: ap > bp ? g.a : g.b, status: status || 'Final' });
+const live = (per, clk, a, b) => ({ st: 'in', per, clk, sc: [a, b], ot: per > 2 });
+
+test('live odds: even and tied is a coin flip, a lead late is nearly safe, the pregame spread fades with time', () => {
+  assert.equal(M.liveProb(0, 0, 2400).toFixed(2), '0.50');
+  assert.ok(M.liveProb(0, 6, 60) > 0.95, 'up 6 with a minute left');
+  assert.ok(M.liveProb(0, -6, 60) < 0.05);
+  assert.ok(M.liveProb(10, 0, 2400) > 0.8, 'a 10-point favorite before the tip');
+  assert.ok(M.liveProb(10, 0, 30) < 0.6, 'the spread barely counts with 30 seconds left');
+  assert.equal(M.liveProb(5, 3, 0), 1, 'the horn: ahead wins');
+  assert.equal(M.liveProb(5, 0, null), null);
+  // seconds left: the first half's clock plus the second half; overtime is its own five minutes
+  assert.equal(M.secsLeft(live(1, 600, 30, 28)), 1800);
+  assert.equal(M.secsLeft(live(2, 90, 60, 58)), 90);
+  assert.equal(M.secsLeft({ st: 'post' }), 0);
+  const g = { a: 'X', b: 'Y', final: true, w: 'Y' };
+  assert.equal(M.gameProb(g, null, 5), 0, 'a final is settled');
+  assert.equal(M.gameProb({ a: 'X', b: 'Y' }, null, null), null);
+  assert.equal(M.clock(live(2, 75, 1, 1)), '2nd 1:15');
+  assert.equal(M.clock(live(3, 300, 1, 1)), 'OT 5:00');
+  assert.equal(M.clock(live(4, 9, 1, 1)), '2OT 0:09');
+});
+
+test('close is the last four minutes within five, or overtime; an upset is a dog 4+ lines worse leading after the half', () => {
+  assert.equal(M.close(live(2, 200, 70, 66)), true);
+  assert.equal(M.close(live(2, 200, 70, 64)), false, 'six is not close');
+  assert.equal(M.close(live(2, 300, 70, 69)), false, 'five minutes left is not late yet');
+  assert.equal(M.close(live(3, 250, 80, 71)), true, 'overtime always is');
+  assert.equal(M.close({ st: 'post', per: 2, clk: 0, sc: [70, 69] }), false, 'over is over');
+  const g = { as: 12, bs: 5 };
+  assert.equal(M.upset(g, live(2, 900, 40, 38)), true);
+  assert.equal(M.upset(g, live(1, 900, 30, 20)), false, 'first half');
+  assert.equal(M.upset({ as: 8, bs: 9 }, live(2, 900, 30, 40)), false, 'an 8-9 game is no upset');
+});
+
+test('the Big TV picker puts the close game with the room\'s teams on it first, and says why', () => {
+  const gs = thursday(), now = T0 + 95 * 60e3;   // four games on
+  const lv = {};
+  lv[gs[0].id] = live(2, 100, 90, 60);  // a 1-16 blowout
+  lv[gs[1].id] = live(2, 150, 61, 60);  // 4-13, close and late
+  lv[gs[2].id] = live(2, 900, 40, 44);  // 5-12: the 12 seed leads
+  lv[gs[3].id] = live(1, 600, 20, 22);  // 8-9
+  const owners = { [gs[1].a]: 'A', [gs[1].b]: 'B', [gs[0].a]: 'A' };
+  const L = M.tvPicks(gs, lv, { owners, winPts: K.winPts, spread: () => 0, name: (u) => ({ A: 'Al', B: 'Bo' })[u], now,
+    am: { [gs[2].b]: [{ u: 'C', cap: true }] }, reach: () => [], sq: (g) => (g.id === gs[1].id ? 'D' : null) });
+  assert.equal(L[0].g.id, gs[1].id, 'the 4-13 game');
+  assert.deepEqual(L[0].reasons.map((r) => r.k), ['close', 'seed', 'sq']);
+  assert.match(L[0].reasons[1].t, /Al vs Bo: 4 or 13 pts/);
+  assert.equal(L[L.length - 1].g.id, gs[0].id, 'the blowout last');
+  const up = L.find((x) => x.g.id === gs[2].id);
+  assert.equal(up.reasons[0].k, 'upset');
+  assert.match(up.reasons.find((r) => r.k === 'am').t, /1 morning player, 1 captain/);
+  // games more than ten minutes from tipping aren't listed; final ones neither
+  assert.equal(L.length, 4);
+  fin(gs[0], 90, 60);
+  assert.equal(M.tvPicks(gs, lv, { now }).some((x) => x.g.id === gs[0].id), false);
+});
+
+test('props: the sheet fits the day, and settles itself, early when it can', () => {
+  const gs = thursday(), sheet = M.propsFor(DAY, gs);
+  const ids = sheet.map((q) => q.id);
+  assert.equal(ids[0], 'first');
+  assert.equal(ids[ids.length - 1], 'night');
+  assert.ok(sheet.length >= 6 && sheet.length <= 8, `${sheet.length} props`);
+  assert.ok(ids.includes('twelve'), 'a first-round day asks about the 12-5 games');
+  assert.ok(ids.includes('ot') && !ids.includes('high'), 'overtime makes the cut, the most points doesn\'t');
+  assert.deepEqual(sheet.find((q) => q.id === 'upsets').opts, ['0 to 2', '3 or 4', '5 or more'], 'a 16-game day');
+  assert.equal(M.propsFor(DAY, gs.slice(0, 1)).length, 0, 'one game is no sheet');
+  const res = (id, lv) => M.propAnswer(sheet.find((q) => q.id === id), gs, lv || {});
+  assert.deepEqual(res('first'), { a: null, done: false });
+  fin(gs[0], 70, 80);                                 // the 16 seed beats the 1
+  assert.deepEqual(res('first'), { a: 1, done: true });
+  assert.deepEqual(res('dd'), { a: 0, done: true }, 'a double-digit seed won: yes, right away');
+  fin(gs[2], 60, 62, 'Final/OT');                     // 12 over 5, in overtime
+  assert.deepEqual(res('ot'), { a: 0, done: true });
+  assert.deepEqual(res('close'), { a: 0, done: true }, 'a two-point game settles "1 or 2" at once');
+  assert.deepEqual(res('upsets'), { a: null, done: false });
+  // a 100-point team settles "the most points" while the game is still on
+  const high = { id: 'high', cuts: [89, 99] };
+  assert.deepEqual(M.propAnswer(high, gs, { [gs[3].id]: live(2, 100, 101, 80) }), { a: 2, done: true });
+  assert.deepEqual(M.propAnswer(high, gs, { [gs[3].id]: live(2, 100, 88, 80) }), { a: null, done: false });
+  // the rest go final: the favorites win by 10
+  gs.forEach((g) => { if (!g.final) fin(g, 75, 65); });
+  assert.deepEqual(res('upsets'), { a: 0, done: true }, 'two upsets: "0 to 2"');
+  assert.deepEqual(res('twelve'), { a: 1, done: true }, 'one 12 seed');
+  assert.deepEqual(res('big'), { a: 0, done: true }, 'the biggest margin was 10');
+  const ans = { A: { first: 1, upsets: 0, close: 0 }, B: { first: 0, upsets: 0 }, C: {} };
+  const S = M.propsScore(sheet, gs, {}, ans, ['A', 'B', 'C', 'D']);
+  assert.equal(S.done, true);
+  assert.deepEqual(S.rows.map((r) => [r.id, r.right, r.place]), [['A', 3, 1], ['B', 1, 2], ['C', 0, 3], ['D', 0, 3]]);
+  assert.deepEqual(K.placePts(S.rows, K.TRIP.props), { A: 2, B: 1, C: 0, D: 0 });
+});
+
+test('day squares: everyone gets 25, the same deal on every phone, and a final pays the better seed\'s digit across', () => {
+  const order = ['A', 'B', 'C', 'D'], D1 = M.sqDeal('TRIP27', DAY, order), D2 = M.sqDeal('TRIP27', DAY, order);
+  assert.deepEqual(D1, D2, 'deterministic');
+  assert.notDeepEqual(M.sqDeal('TRIP27', '2027-03-19', order).owner, D1.owner, 'a new board each day');
+  const count = {}; D1.owner.forEach((u) => { count[u] = (count[u] || 0) + 1; });
+  assert.deepEqual(count, { A: 25, B: 25, C: 25, D: 25 });
+  assert.deepEqual(D1.cols.slice().sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const g = { id: 'x', as: 12, bs: 5, a: 'lo', b: 'hi', final: true, ap: 71, bp: 68 };
+  // the 5 seed (b) is the better seed: its 8 goes across, the 12 seed's 1 down
+  const i = M.sqCell(D1, g, g.ap, g.bp);
+  assert.equal(i, D1.rows.indexOf(1) * 10 + D1.cols.indexOf(8));
+  const H = M.sqHits(D1, [g, { id: 'y', as: 1, bs: 16, a: 'p', b: 'q', final: false }], { y: live(2, 500, 55, 40) });
+  assert.equal(H.hits.length, 1);
+  assert.equal(H.byUser[D1.owner[i]], 1);
+  assert.equal(H.now.length, 1, 'the live game sits on a square too');
+  assert.deepEqual(K.topPts(H.byUser, order, K.TRIP.squares), { [D1.owner[i]]: 2 });
+  assert.deepEqual(K.topPts({}, order, 2), {}, 'nobody paid yet');
+  assert.equal(M.sqDeal('X', DAY, []), null);
+});
+
+test('house squares: on a day\'s cards only if added before its first tip and not dropped until after it', () => {
+  const first = '2027-03-18T16:15:00Z';
+  const house = [
+    { id: 'h1', t: 'Dave orders wings', at: '2027-03-10T00:00:00Z' },
+    { id: 'h2', t: 'Added at lunch', at: '2027-03-18T18:00:00Z' },
+    { id: 'h3', t: 'Dropped Friday', at: '2027-03-10T00:00:00Z', gone: '2027-03-19T12:00:00Z' },
+    { id: 'h4', t: 'Dropped early', at: '2027-03-10T00:00:00Z', gone: '2027-03-17T12:00:00Z' },
+  ];
+  assert.deepEqual(M.houseOn(house, first).map((h) => h.id), ['h1', 'h3']);
+  assert.deepEqual(M.houseOn(house, null).map((h) => h.id), ['h1', 'h2'], 'with no day, the ones still in');
+  // on a card: up to three, in place of tap squares, tapped like them
+  const ids = K.card('TRIP27', 'A', DAY, true, false, M.houseOn(house, first));
+  assert.equal(ids.length, 25);
+  assert.ok(ids.includes('h1') && ids.includes('h3'));
+  const m = K.marks(ids, { games: [], sb: {}, mine: {}, lines: [] }, ['h1'], house);
+  const h1 = m.find((x) => x.id === 'h1');
+  assert.deepEqual([h1.kind, h1.on, h1.tap, h1.t], ['house', true, true, 'Dave orders wings']);
+  assert.equal(m.filter((x) => x.kind === 'hand').length, 8 - 2, 'two tap squares gave way');
+  const none = K.card('TRIP27', 'A', DAY, true, false);
+  assert.equal(none.filter((id) => /^h\d/.test(id)).length, 0);
+});
+
+test('the awards name who earned them and leave out the ones nobody did', () => {
+  const gs = thursday();
+  fin(gs[0], 70, 71);  // E16 beats E1 by 1
+  fin(gs[2], 66, 70);  // E12 over E5
+  fin(gs[1], 80, 60);
+  const owners = { E16: 'A', E1: 'B', E12: 'A', E5: 'C', E4: 'D' };
+  const T = { over: false, rows: [{ id: 'A', pts: 12.5 }, { id: 'B', pts: 4 }] };
+  // A's best pick is the 16 seed, so Cinderella is another of A's teams: the 12
+  const S = { rows: [{ id: 'A', slots: [{ pts: 16, lot: { s: 16, t: ['E16'] } }, { pts: 12, lot: { s: 12, t: ['E12'] } }] }, { id: 'B', slots: [] }] };
+  const mornings = [{ day: DAY, R: { rows: [{ id: 'C', players: [{ cap: true, played: true, pts: 48, pick: { n: 'Big Man' } }, { cap: false, played: true, pts: 30, pick: { n: 'Guard' } }] }] } }];
+  const A = M.awards({ ids: ['A', 'B', 'C', 'D'], S, T, games: gs, owners, mornings, bingo: { [DAY]: { A: 0, B: 2 } }, props: { [DAY]: { rows: [{ id: 'C', right: 4 }, { id: 'A', right: 1 }] } }, squares: { [DAY]: { D: 3 } } });
+  const by = Object.fromEntries(A.map((a) => [a.k, a]));
+  assert.equal(by.champ.u, 'A'); assert.equal(by.champ.t, 'Leading the trip');
+  assert.equal(by.best.u, 'A'); assert.match(by.best.v, /16 seed, 16 points/);
+  assert.equal(by.cinder.u, 'A'); assert.match(by.cinder.v, /12 seed/);
+  assert.equal(by.hunter.u, 'A'); assert.match(by.hunter.v, /2 double-digit wins/);
+  assert.equal(by.beat.u, 'B'); assert.match(by.beat.v, /lost a 1 seed by 1/);
+  assert.equal(by.captain.u, 'C'); assert.equal(by.captain.v, 'Big Man: 48 points, doubled');
+  assert.equal(by.bingo.u, 'B');
+  assert.equal(by.props.u, 'C');
+  assert.equal(by.squares.u, 'D');
+  assert.equal(by.jinx, undefined, 'one loss as the better seed is no jinx');
+});
