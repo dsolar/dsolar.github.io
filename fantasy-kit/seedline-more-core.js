@@ -20,7 +20,11 @@
    FK.slMore.sqDeal(pool, day, order)         a day's 10 by 10 board: column and row digits and each square's owner
    FK.slMore.sqHits(deal, games, live)        which square each final game paid, and the square each live game is on
    FK.slMore.houseOn(house, first)            the house squares in play on a day (added before its first tip)
-   FK.slMore.awards(o)                        the trip recap's awards */
+   FK.slMore.awards(o)                        the trip recap's awards
+   FK.slMore.callResult(c, games)             a live call or side bet settled from the final (or by hand, for a custom one)
+   FK.slMore.callsScore / ledger              the point calls' standings; the money bets' who-owes-who
+   FK.slMore.sweet16 / w2Draft / w2Score      the second-weekend draft: the 16 teams left, the draft, its standings
+   FK.slMore.arrivals(flights, ids)           the trip planner's flights in arrival order, and who can share a ride */
 (function (root) {
   "use strict";
   var SD = 11, GAME = 2400;
@@ -263,8 +267,148 @@
     return out.filter(function (a) { return ids.indexOf(a.u) >= 0 || !ids.length; });
   }
 
+  // ---------- calls and side bets ----------
+  /* A call: { id, by, at, g (game id, or none for a custom one), kind: "side" | "total" | "custom", t and n for a side
+     (t wins by n or more: n 1 is a straight win), ou ("o" | "u") and n (the line) for a total, text for a custom one,
+     stake (0 for a trip point, dollars otherwise), to (the one person a money bet is offered to, or none), takers:
+     [{ u, at }] (everyone on the other side; a money bet has one), res: { w } once someone settles a custom one }.
+     callResult(c, games): { done, w: "by" (the call hit) | "take" (it missed) | "push" } */
+  function callResult(c, games) {
+    if (!c) return { done: false, w: null };
+    if (c.kind === "custom") return c.res && c.res.w ? { done: true, w: c.res.w } : { done: false, w: null };
+    var g = (games || []).filter(function (x) { return String(x.id) === String(c.g); })[0];
+    if (!g || !g.final || g.ap == null || g.bp == null) return { done: false, w: null };
+    if (c.kind === "side") {
+      var m = c.t === g.a ? g.ap - g.bp : c.t === g.b ? g.bp - g.ap : null;
+      return m == null ? { done: true, w: "push" } : { done: true, w: m >= (c.n || 1) ? "by" : "take" };
+    }
+    if (c.kind === "total") {
+      var tot = g.ap + g.bp;
+      return tot === +c.n ? { done: true, w: "push" } : { done: true, w: (c.ou === "o") === tot > +c.n ? "by" : "take" };
+    }
+    return { done: false, w: null };
+  }
+  // a call in words, from the caller's side and from the takers': "Duke by 5+" and "Texas A&M, or Duke by 4 or fewer".
+  // nm(team) names a team; g is the call's game.
+  function callText(c, nm, g) {
+    nm = nm || function (t) { return t; };
+    if (c.kind === "custom") return { by: c.text || "", take: "It doesn't happen" };
+    if (c.kind === "total") { var n = +c.n; return { by: (c.ou === "o" ? "Over " : "Under ") + n, take: (c.ou === "o" ? "Under " : "Over ") + n }; }
+    var t = nm(c.t), other = g ? (c.t === g.a ? g.b : g.a) : null, o = other ? nm(other) : "The other side";
+    return (c.n || 1) <= 1 ? { by: t + " wins", take: o + " wins" } : { by: t + " by " + c.n + "+", take: o + ", or " + t + " by " + (c.n - 1) + " or fewer" };
+  }
+  /* Point calls (stake 0) scored: each taker is a point against the caller, settled at the final; a call nobody took
+     doesn't count. units: { uid: net }, rows: [{ id, units, place }] (everyone in ids), counted, open */
+  function callsScore(calls, games, ids) {
+    var u = {}, counted = 0, open = 0;
+    (ids || []).forEach(function (id) { u[id] = 0; });
+    (calls || []).forEach(function (c) {
+      if (c.void || (c.stake || 0) > 0 || !(c.takers || []).length) return;
+      var r = callResult(c, games);
+      if (!r.done) { open++; return; }
+      if (r.w === "push") return;
+      counted++;
+      var s = r.w === "by" ? 1 : -1;
+      u[c.by] = (u[c.by] || 0) + s * c.takers.length;
+      c.takers.forEach(function (t) { u[t.u] = (u[t.u] || 0) - s; });
+    });
+    var rows = (ids || []).map(function (id) { return { id: id, units: u[id] || 0 }; }).sort(function (a, b) { return b.units - a.units; });
+    var place = 0; rows.forEach(function (r, i) { if (!i || rows[i - 1].units !== r.units) place = i + 1; r.place = place; });
+    return { units: u, rows: rows, counted: counted, open: open };
+  }
+  /* Money bets (stake over 0) settled: net: { uid: dollars up (down below zero) }, settle: the fewest payments that
+     square everyone, biggest first: [{ from, to, amt }], settled and open counts */
+  function ledger(calls, games) {
+    var net = {}, settled = 0, open = 0;
+    (calls || []).forEach(function (c) {
+      var amt = +c.stake || 0;
+      if (c.void || !(amt > 0) || !(c.takers || []).length) return;
+      var r = callResult(c, games);
+      if (!r.done) { open++; return; }
+      if (r.w === "push") return;
+      settled++;
+      var s = r.w === "by" ? 1 : -1, t = c.takers[0].u;
+      net[c.by] = (net[c.by] || 0) + s * amt;
+      net[t] = (net[t] || 0) - s * amt;
+    });
+    var cred = [], debt = [];
+    Object.keys(net).forEach(function (u) { if (net[u] > 0) cred.push({ u: u, v: net[u] }); else if (net[u] < 0) debt.push({ u: u, v: -net[u] }); });
+    var big = function (a, b) { return b.v - a.v || String(a.u).localeCompare(String(b.u)); };
+    cred.sort(big); debt.sort(big);
+    var settle = [], i = 0, j = 0;
+    while (i < debt.length && j < cred.length) {
+      var x = Math.min(debt[i].v, cred[j].v);
+      settle.push({ from: debt[i].u, to: cred[j].u, amt: x });
+      debt[i].v -= x; cred[j].v -= x;
+      if (!debt[i].v) i++;
+      if (!cred[j].v) j++;
+    }
+    return { net: net, settle: settle, settled: settled, open: open };
+  }
+
+  // ---------- the second weekend ----------
+  // a snake through the order, as the Seed Line Draft and the morning drafts go
+  function snake(order, n) { var M = (order || []).length; if (!M) return null; var r = Math.floor(n / M), pos = n % M; return order[r % 2 ? M - 1 - pos : pos]; }
+  function winPts(seed, round) { return round < 1 || !seed ? 0 : round <= 2 ? seed : seed * (round - 1); }
+  // the 16 teams left once every second-round game is final: [{ t, s (seed), r (region) }], best seeds first; null before
+  function sweet16(games) {
+    var r2 = (games || []).filter(function (g) { return g.round === 2; });
+    if (r2.length !== 16 || !r2.every(function (g) { return g.final && g.w; })) return null;
+    return r2.map(function (g) { return { t: g.w, s: g.w === g.a ? g.as : g.bs, r: g.region || "" }; })
+      .sort(function (a, b) { return a.s - b.s || String(a.r).localeCompare(String(b.r)); });
+  }
+  /* The second-weekend draft as it stands: { n, total, per (teams each), done, up, round, byUser: { uid: [teams] },
+     taken: { team: uid }, open: [the teams left] }. w2: { order, picks: [{ t, u }] }; teams: sweet16(). */
+  function w2Draft(w2, teams) {
+    w2 = w2 || {}; teams = teams || [];
+    var order = w2.order || [], M = order.length, per = M ? Math.floor(teams.length / M) : 0, total = per * M, byUser = {}, taken = {};
+    order.forEach(function (u) { byUser[u] = []; });
+    (w2.picks || []).forEach(function (p) { (byUser[p.u] = byUser[p.u] || []).push(p.t); taken[p.t] = p.u; });
+    var n = (w2.picks || []).length, done = total > 0 && n >= total;
+    return { n: n, total: total, per: per, done: done, up: done ? null : snake(order, n), round: Math.floor(n / Math.max(1, M)) + 1,
+      byUser: byUser, taken: taken, open: teams.filter(function (x) { return !taken[x.t]; }) };
+  }
+  /* Its standings: every win from the Sweet 16 on scores the winner's seed x (round - 1), as the Seed Line Draft's do.
+     rows: [{ id, pts, alive, teams: [{ t, s, pts, out }], place }]; done once the title game is final. */
+  function w2Score(w2, teams, games) {
+    var seed = {}, pts = {}, out = {};
+    (teams || []).forEach(function (x) { seed[x.t] = x.s; });
+    var late = (games || []).filter(function (g) { return g.round >= 3; });
+    late.forEach(function (g) {
+      if (!g.final || !g.w) return;
+      pts[g.w] = (pts[g.w] || 0) + winPts(seed[g.w], g.round);
+      out[g.w === g.a ? g.b : g.a] = true;
+    });
+    var D = w2Draft(w2, teams);
+    var rows = ((w2 && w2.order) || []).map(function (u) {
+      var ts = (D.byUser[u] || []).map(function (t) { return { t: t, s: seed[t], pts: pts[t] || 0, out: !!out[t] }; });
+      return { id: u, pts: ts.reduce(function (a, x) { return a + x.pts; }, 0), alive: ts.filter(function (x) { return !x.out; }).length, teams: ts };
+    });
+    rows.sort(function (a, b) { return b.pts - a.pts || b.alive - a.alive; });
+    var place = 0; rows.forEach(function (r, i) { if (!i || rows[i - 1].pts !== r.pts || rows[i - 1].alive !== r.alive) place = i + 1; r.place = place; });
+    return { rows: rows, done: late.some(function (g) { return g.round === 6 && g.final; }) };
+  }
+
+  // ---------- the trip planner ----------
+  /* Everyone's flights in arrival order: [{ u, arr, dep }] (no arrival time last), and the people landing within an
+     hour of each other, who can share a ride: [[uid, uid...]]. flights: { uid: { arr: { at: "2027-03-18T10:40", fl },
+     dep: { ... } } }; times are the trip's local times. */
+  function arrivals(flights, ids) {
+    var list = (ids || Object.keys(flights || {})).map(function (u) { var f = (flights || {})[u] || {}; return { u: u, arr: f.arr || null, dep: f.dep || null }; });
+    var at = function (x) { return x.arr && x.arr.at ? x.arr.at : "~"; };
+    list.sort(function (a, b) { return at(a) < at(b) ? -1 : at(a) > at(b) ? 1 : 0; });
+    var rides = [], cur = null, mins = function (t) { return Date.parse(t + ":00Z") / 60000; };
+    list.forEach(function (x) {
+      if (!x.arr || !x.arr.at) return;
+      if (cur && mins(x.arr.at) - mins(cur.last) <= 60) { cur.who.push(x.u); cur.last = x.arr.at; }
+      else { cur = { who: [x.u], last: x.arr.at }; rides.push(cur); }
+    });
+    return { list: list, rides: rides.filter(function (r) { return r.who.length > 1; }).map(function (r) { return r.who; }) };
+  }
+
   var api = { SD: SD, normCdf: normCdf, secsLeft: secsLeft, liveProb: liveProb, gameProb: gameProb, close: close, upset: upset, clock: clock, tvPicks: tvPicks,
-    propsFor: propsFor, propAnswer: propAnswer, propsScore: propsScore, sqDeal: sqDeal, sqCell: sqCell, sqHits: sqHits, houseOn: houseOn, awards: awards };
+    propsFor: propsFor, propAnswer: propAnswer, propsScore: propsScore, sqDeal: sqDeal, sqCell: sqCell, sqHits: sqHits, houseOn: houseOn, awards: awards,
+    callResult: callResult, callText: callText, callsScore: callsScore, ledger: ledger, sweet16: sweet16, w2Draft: w2Draft, w2Score: w2Score, arrivals: arrivals };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.FK = root.FK || {}; root.FK.slMore = api; }
 })(typeof window !== "undefined" ? window : this);

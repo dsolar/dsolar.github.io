@@ -4,7 +4,8 @@
 // minutes, or overtime: close.mjs), claims each (pool, game) so it goes out once, and pushes it to every member who
 // turned alerts on, on each of their devices (fk_push), signed with the site's VAPID keys (fk_clock_vapid).
 //
-//   ?hello=1   members who just turned alerts on get a push saying so (mm_sl_alerts wakes this when they do)
+//   ?hello=1   members who just turned alerts on get a push saying so (mm_sl_alerts wakes this when they do), and any
+//              other push waiting in mm_sl_note goes out (mm_sl_notify wakes this for each)
 //   ?dry=1     a look at a day's scoreboard (&day=YYYY-MM-DD, today's by default): the games on, which are close and the
 //              push each would be; nothing is claimed or sent
 //
@@ -80,6 +81,8 @@ async function tick(token: string) {
   return { games: games.length, pools: pools.length, close, claimed: claimed.length, pushed };
 }
 
+// the pushes waiting: a hello for each member who just turned alerts on, and every note in mm_sl_note (a bet offered to
+// someone, someone taking a call, a turn in the Sweet 16 draft)
 async function hello(token: string) {
   const r = await rpc("mm_sl_hello_take", { p_token: token });
   if (r && r.error) return { error: r.error };
@@ -88,7 +91,11 @@ async function hello(token: string) {
     pushed += await pushSubs(token, h.push, { title: h.name || "Opening Weekend", body: "Close-game alerts are on: you'll get one when a tournament game is within 5 in the last four minutes, or in overtime.",
       url: `${SITE}?p=${encodeURIComponent(h.pool)}`, tag: `${h.pool}:close:hello` }).catch(() => 0);
   }
-  return { hello: (r.hello || []).length, pushed };
+  const n = await rpc("mm_sl_note_take", { p_token: token }).catch(() => null), notes = (n && n.notes) || [];
+  for (const x of notes) {
+    pushed += await pushSubs(token, x.push, { title: x.title || "Opening Weekend", body: x.body, url: `${SITE}?p=${encodeURIComponent(x.pool)}`, tag: `${x.pool}:note:${x.id}` }).catch(() => 0);
+  }
+  return { hello: (r.hello || []).length, notes: notes.length, pushed };
 }
 
 // a look at one day's scoreboard, every Division I game, without claiming or sending anything

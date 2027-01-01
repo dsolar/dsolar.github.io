@@ -178,3 +178,75 @@ test('the awards name who earned them and leave out the ones nobody did', () => 
   assert.equal(by.squares.u, 'D');
   assert.equal(by.jinx, undefined, 'one loss as the better seed is no jinx');
 });
+
+test('calls settle from the final: a side by a margin, a total, a custom one by hand', () => {
+  const g = { id: 'x', round: 1, a: 'A', b: 'B', final: true, ap: 70, bp: 64, w: 'A' };
+  const side = (t, n) => ({ kind: 'side', g: 'x', t, n });
+  assert.deepEqual(M.callResult(side('A', 6), [g]), { done: true, w: 'by' }, 'A by 6+: won by 6');
+  assert.deepEqual(M.callResult(side('A', 7), [g]), { done: true, w: 'take' });
+  assert.deepEqual(M.callResult(side('B', 1), [g]), { done: true, w: 'take' }, 'B wins: no');
+  assert.deepEqual(M.callResult({ kind: 'total', g: 'x', ou: 'o', n: 133.5 }, [g]), { done: true, w: 'by' });
+  assert.deepEqual(M.callResult({ kind: 'total', g: 'x', ou: 'u', n: 133.5 }, [g]), { done: true, w: 'take' });
+  assert.deepEqual(M.callResult({ kind: 'total', g: 'x', ou: 'o', n: 134 }, [g]), { done: true, w: 'push' }, 'a whole-number line can push');
+  assert.deepEqual(M.callResult(side('A', 3), [{ ...g, final: false }]), { done: false, w: null });
+  assert.deepEqual(M.callResult({ kind: 'custom', text: 'Nick finishes the steak' }, [g]), { done: false, w: null });
+  assert.deepEqual(M.callResult({ kind: 'custom', text: 'x', res: { w: 'take' } }, []), { done: true, w: 'take' });
+  const nm = (t) => ({ A: 'Duke', B: 'Texas A&M' })[t];
+  assert.deepEqual(M.callText(side('A', 5), nm, g), { by: 'Duke by 5+', take: 'Texas A&M, or Duke by 4 or fewer' });
+  assert.deepEqual(M.callText(side('B', 1), nm, g), { by: 'Texas A&M wins', take: 'Duke wins' });
+  assert.deepEqual(M.callText({ kind: 'total', ou: 'u', n: 140.5 }, nm, g), { by: 'Under 140.5', take: 'Over 140.5' });
+});
+
+test('point calls: a point from each taker to the caller, or back; money bets square up in the fewest payments', () => {
+  const g1 = { id: 'g1', final: true, a: 'A', b: 'B', ap: 80, bp: 70, w: 'A' }, g2 = { id: 'g2', final: true, a: 'C', b: 'D', ap: 60, bp: 61, w: 'D' };
+  const calls = [
+    { by: 'n', kind: 'side', g: 'g1', t: 'A', n: 5, stake: 0, takers: [{ u: 'm' }, { u: 'c' }] },   // hits: n +2, m -1, c -1
+    { by: 'm', kind: 'side', g: 'g2', t: 'C', n: 1, stake: 0, takers: [{ u: 'd' }] },                // misses: m -1, d +1
+    { by: 'c', kind: 'total', g: 'g1', ou: 'o', n: 200.5, stake: 0, takers: [] },                    // nobody took it
+    { by: 'd', kind: 'side', g: 'g9', t: 'E', n: 1, stake: 0, takers: [{ u: 'n' }] },                // not played yet
+    { by: 'n', kind: 'side', g: 'g1', t: 'A', n: 1, stake: 20, takers: [{ u: 'm' }] },              // n +20, m -20
+    { by: 'c', kind: 'side', g: 'g2', t: 'D', n: 1, stake: 50, takers: [{ u: 'm' }] },              // c +50, m -50
+    { by: 'd', kind: 'custom', text: 'Steak', stake: 10, takers: [{ u: 'n' }], res: { w: 'take' } }, // n +10, d -10
+    { by: 'd', kind: 'side', g: 'g1', t: 'B', n: 1, stake: 5, takers: [{ u: 'c' }], void: true },  // called off
+  ];
+  const S = M.callsScore(calls, [g1, g2], ['n', 'm', 'c', 'd']);
+  assert.deepEqual(S.units, { n: 2, m: -2, c: -1, d: 1 });
+  assert.deepEqual(S.rows.map((r) => [r.id, r.units, r.place]), [['n', 2, 1], ['d', 1, 2], ['c', -1, 3], ['m', -2, 4]]);
+  assert.equal(S.counted, 2); assert.equal(S.open, 1);
+  assert.deepEqual(K.placePts(S.rows, [4, 2, 1, 0]), { n: 4, d: 2, c: 1, m: 0 });
+  const L = M.ledger(calls, [g1, g2]);
+  assert.deepEqual(L.net, { n: 30, m: -70, c: 50, d: -10 });
+  assert.deepEqual(L.settle, [{ from: 'm', to: 'c', amt: 50 }, { from: 'm', to: 'n', amt: 20 }, { from: 'd', to: 'n', amt: 10 }]);
+  assert.equal(L.settled, 3);
+});
+
+test('the second weekend: the Sweet 16 once the second round is done, a snake draft, seed x round points', () => {
+  const r2 = Array.from({ length: 16 }, (_, i) => ({ id: 'r2' + i, round: 2, region: ['E', 'W', 'S', 'M'][i % 4], a: 'T' + i, as: (i % 8) + 1, b: 'U' + i, bs: 16 - (i % 8), final: true, ap: 70, bp: 60, w: 'T' + i }));
+  assert.equal(M.sweet16(r2.slice(1)), null, 'fifteen games is not the field');
+  assert.equal(M.sweet16(r2.map((g, i) => (i ? g : { ...g, final: false, w: null }))), null, 'a game still on');
+  const teams = M.sweet16(r2);
+  assert.equal(teams.length, 16);
+  assert.deepEqual(teams.slice(0, 2).map((x) => x.s), [1, 1]);
+  const order = ['m', 'c', 'd', 'n'];
+  let w2 = { order, picks: [] };
+  const D0 = M.w2Draft(w2, teams);
+  assert.deepEqual([D0.per, D0.total, D0.up, D0.open.length], [4, 16, 'm', 16]);
+  w2 = { order, picks: teams.slice(0, 5).map((x, i) => ({ t: x.t, u: M.w2Draft({ order, picks: teams.slice(0, i).map((y, j) => ({ t: y.t, u: null })) }, teams).up })) };
+  const D5 = M.w2Draft(w2, teams);
+  assert.equal(D5.up, 'd', 'the snake turns back: m c d n n d ...');
+  assert.equal(D5.round, 2);
+  // the 3-seed wins the Sweet 16 (3 x 2 = 6) and the Elite Eight (3 x 3 = 9); the 1-seed loses its first
+  const three = teams.find((x) => x.s === 3), one = teams.find((x) => x.s === 1);
+  const picks = [{ t: three.t, u: 'm' }, { t: one.t, u: 'c' }];
+  const late = [{ round: 3, final: true, a: three.t, b: 'zz', w: three.t }, { round: 4, final: true, a: three.t, b: 'yy', w: three.t }, { round: 3, final: true, a: one.t, b: 'xx', w: 'xx' }];
+  const W = M.w2Score({ order, picks }, teams, late);
+  assert.deepEqual(W.rows.map((r) => [r.id, r.pts, r.alive, r.place]), [['m', 15, 1, 1], ['c', 0, 0, 2], ['d', 0, 0, 2], ['n', 0, 0, 2]]);
+  assert.equal(W.done, false);
+});
+
+test('flights in arrival order, and who lands within an hour of each other', () => {
+  const f = { a: { arr: { at: '2027-03-18T10:40', fl: 'AA 12' } }, b: { arr: { at: '2027-03-18T11:25', fl: 'B6 9' } }, c: { arr: { at: '2027-03-18T16:00' } }, d: {} };
+  const A = M.arrivals(f, ['d', 'c', 'b', 'a']);
+  assert.deepEqual(A.list.map((x) => x.u), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(A.rides, [['a', 'b']]);
+});

@@ -489,3 +489,254 @@ grant execute on function public.mm_sl_alerts(text, boolean) to authenticated;
 grant execute on function public.mm_sl_close_due(text), public.mm_sl_close_claim(text, jsonb), public.mm_sl_hello_take(text) to anon;
 
 select cron.schedule('mm-close', '* * * * *', $job$ select public.mm_sl_close_tick() $job$);
+
+-- ============================================================================
+-- More for the trip (2027-01-01): live calls and side bets, the trip planner, and the second-weekend (Sweet 16) draft,
+-- each kept in the pool's sl (fantasy-kit/seedline-more-core.js has the rules that score them):
+--   calls  [{ id, by, at, kind: side | total | custom, g, day, t, n, ou, text, stake (0: a trip point; dollars
+--          otherwise), to (who a money bet is offered to), takers: [{ u, at }], res: { w, u, at } (a custom one, settled by
+--          hand) }]
+--   trip   { stay: { name, addr, in, out, note }, plan: [{ id, day, time, what, where, note }], bring: [{ id, what, u,
+--          done }], flights: { member: { arr: { at, fl, note }, dep: { at, fl, note } } } }
+--   w2     { order, picks: [{ t, u, at }], at }: the Sweet 16 drafted in a snake, worst trip finisher first
+-- Everything goes through mm_sl_more(pool, do, args); a push someone should get (a bet offered to them, someone taking
+-- their call, their turn in the Sweet 16 draft) waits in mm_sl_note for the mm-close function, which sends it at once.
+--   call { kind, g, t, n, ou, text, stake, to }   take { id }   cancel { id }   settle { id, w: by | take | push }
+--   stay { name, addr, in, out, note }   plan { add: { day, time, what, where, note } } or { rm }
+--   bring { add } or { claim, on } or { done, on } or { rm }   flight { arr: { at, fl, note }, dep: { ... }, for }
+--   w2start { order }   w2pick { team, for }   w2undo   w2reset
+-- ============================================================================
+create table if not exists public.mm_sl_note (
+  id bigserial primary key,
+  pool text not null,
+  user_id uuid not null,
+  title text not null,
+  body text not null,
+  at timestamptz not null default now()
+);
+alter table public.mm_sl_note enable row level security;   -- no policies: only the functions below touch it
+
+create or replace function public.mm_sl_notify(p_pool text, p_user uuid, p_title text, p_body text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_user is null or not exists (select 1 from fk_push where user_id = p_user) then return; end if;
+  insert into mm_sl_note (pool, user_id, title, body) values (p_pool, p_user, left(p_title, 80), left(p_body, 200));
+  perform mm_sl_close_wake('hello');
+end $$;
+
+create or replace function public.mm_sl_note_take(p_token text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare out jsonb;
+begin
+  if not fk_token_ok(p_token) then return jsonb_build_object('error', 'no'); end if;
+  with d as (delete from mm_sl_note where at <= now() returning *)
+  select coalesce(jsonb_agg(jsonb_build_object('id', d.id, 'pool', d.pool, 'title', d.title, 'body', d.body,
+    'push', (select coalesce(jsonb_agg(f.sub), '[]'::jsonb) from fk_push f where f.user_id = d.user_id))), '[]'::jsonb) into out
+  from d where d.at > now() - interval '30 minutes';
+  return jsonb_build_object('notes', out);
+end $$;
+
+create or replace function public.mm_sl_more(p_pool text, p_do text, p_args jsonb default '{}'::jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); p mm_pools; s jsonb; ar jsonb := coalesce(p_args, '{}'::jsonb); boss boolean; who text; me text;
+  v jsonb; lst jsonb; k text; n int; m int; i int; up text; tx text; tr jsonb; w2 jsonb; per int; g mm_games; amt int; nm text;
+begin
+  if uid is null then return jsonb_build_object('error', 'Sign in first.'); end if;
+  select * into p from mm_pools where id = upper(trim(coalesce(p_pool, ''))) for update;
+  if not found or p.kind <> 'seedline' then return jsonb_build_object('error', 'That isn''t an Opening Weekend pool.'); end if;
+  if not exists (select 1 from mm_members where pool = p.id and user_id = uid) then return jsonb_build_object('error', 'Join this pool first.'); end if;
+  boss := p.owner = uid;
+  me := uid::text;
+  nm := split_part(coalesce(mm_name(p.id, uid), 'Someone'), ' ', 1);
+  s := mm_sl_fresh(p.extra -> 'sl', p.season);
+  who := coalesce(nullif(ar ->> 'for', ''), me);
+  if who <> me and not boss then return jsonb_build_object('error', 'Only the pool''s owner can do that for someone else.'); end if;
+  if who <> me and not exists (select 1 from mm_members where pool = p.id and user_id::text = who) then return jsonb_build_object('error', 'They aren''t in this pool.'); end if;
+  lst := coalesce(s -> 'calls', '[]'::jsonb);
+
+  -- ---------- calls and side bets ----------
+  if p_do = 'call' then
+    k := coalesce(ar ->> 'kind', '');
+    if k not in ('side', 'total', 'custom') then return jsonb_build_object('error', 'Pick what kind of call it is.'); end if;
+    if coalesce(ar ->> 'stake', '0') !~ '^[0-9]{1,4}$' then return jsonb_build_object('error', 'A bet is whole dollars, up to 9999.'); end if;
+    amt := (coalesce(ar ->> 'stake', '0'))::int;
+    if k = 'custom' and amt = 0 then return jsonb_build_object('error', 'A bet on anything else needs a dollar amount.'); end if;
+    v := jsonb_build_object('id', substr(md5(random()::text || clock_timestamp()::text), 1, 8), 'by', me, 'at', now(), 'kind', k, 'stake', amt, 'takers', '[]'::jsonb);
+    if nullif(ar ->> 'to', '') is not null then
+      if amt = 0 then return jsonb_build_object('error', 'A call for a trip point is open to everyone.'); end if;
+      if ar ->> 'to' = me or not exists (select 1 from mm_members where pool = p.id and user_id::text = ar ->> 'to') then return jsonb_build_object('error', 'Offer it to someone else in the pool.'); end if;
+      v := v || jsonb_build_object('to', ar ->> 'to');
+    end if;
+    if k = 'custom' then
+      tx := left(trim(regexp_replace(coalesce(ar ->> 'text', ''), '\s+', ' ', 'g')), 90);
+      if length(tx) < 3 then return jsonb_build_object('error', 'Say what the bet is.'); end if;
+      v := v || jsonb_build_object('text', tx);
+    else
+      select * into g from mm_games where game_id = ar ->> 'g' and season = p.season and round >= 1 and not coalesce(projected, false);
+      if not found then return jsonb_build_object('error', 'That isn''t a tournament game.'); end if;
+      if coalesce(g.final, false) then return jsonb_build_object('error', 'That game is over.'); end if;
+      if k = 'side' then
+        if coalesce(ar ->> 't', '') not in (g.a, g.b) then return jsonb_build_object('error', 'Pick a team in that game.'); end if;
+        if coalesce(ar ->> 'n', '') !~ '^[0-9]{1,2}$' or (ar ->> 'n')::int not between 1 and 40 then return jsonb_build_object('error', 'Pick a margin from 1 to 40.'); end if;
+        v := v || jsonb_build_object('g', g.game_id, 'day', g.day, 't', ar ->> 't', 'n', (ar ->> 'n')::int);
+      else
+        if coalesce(ar ->> 'ou', '') not in ('o', 'u') then return jsonb_build_object('error', 'Over or under?'); end if;
+        if coalesce(ar ->> 'n', '') !~ '^[0-9]{2,3}(\.5)?$' or (ar ->> 'n')::numeric not between 60 and 260 then return jsonb_build_object('error', 'Pick a total from 60 to 260, like 140.5.'); end if;
+        v := v || jsonb_build_object('g', g.game_id, 'day', g.day, 'ou', ar ->> 'ou', 'n', (ar ->> 'n')::numeric);
+      end if;
+    end if;
+    if jsonb_array_length(lst) >= 300 then return jsonb_build_object('error', 'That''s a lot of calls. Call off a few old ones.'); end if;
+    s := s || jsonb_build_object('calls', lst || jsonb_build_array(v));
+    if v ? 'to' then perform mm_sl_notify(p.id, (v ->> 'to')::uuid, p.name, format('%s offered you a $%s bet. Open the pool to take it.', nm, amt)); end if;
+
+  elsif p_do in ('take', 'cancel', 'settle') then
+    select (t.o - 1)::int, t.x into i, v from jsonb_array_elements(lst) with ordinality as t(x, o) where t.x ->> 'id' = ar ->> 'id';
+    if v is null then return jsonb_build_object('error', 'That call is gone.', 'now', now(), 'sl', s); end if;
+    if v ? 'g' then select * into g from mm_games where game_id = v ->> 'g' and season = p.season; end if;
+    if p_do = 'take' then
+      if v ->> 'by' = who then return jsonb_build_object('error', 'That''s your own call.'); end if;
+      if (v ->> 'stake')::int > 0 and jsonb_array_length(v -> 'takers') > 0 then return jsonb_build_object('error', 'Someone already took that bet.', 'now', now(), 'sl', s); end if;
+      if v ? 'to' and v ->> 'to' <> who then return jsonb_build_object('error', 'That bet is for someone else.'); end if;
+      if exists (select 1 from jsonb_array_elements(v -> 'takers') y where y ->> 'u' = who) then return jsonb_build_object('error', 'You''re already on it.'); end if;
+      if v ? 'g' and coalesce(g.final, false) then return jsonb_build_object('error', 'That game is over.'); end if;
+      v := jsonb_set(v, '{takers}', (v -> 'takers') || jsonb_build_array(jsonb_build_object('u', who, 'at', now())));
+      s := jsonb_set(s, array['calls', i::text], v);
+      perform mm_sl_notify(p.id, (v ->> 'by')::uuid, p.name, format('%s took the other side of your %s.', split_part(coalesce(mm_name(p.id, who::uuid), 'Someone'), ' ', 1),
+        case when (v ->> 'stake')::int > 0 then format('$%s bet', v ->> 'stake') else 'call' end));
+    elsif p_do = 'cancel' then
+      if not boss and not (v ->> 'by' = me and jsonb_array_length(v -> 'takers') = 0) then
+        return jsonb_build_object('error', case when v ->> 'by' = me then 'Someone took it, so it stands. The pool''s owner can call it off.' else 'Only whoever made it, or the pool''s owner, can call it off.' end);
+      end if;
+      s := jsonb_set(s, '{calls}', lst - i);
+    else
+      if v ->> 'kind' <> 'custom' then return jsonb_build_object('error', 'That one settles itself at the final.'); end if;
+      if jsonb_array_length(v -> 'takers') = 0 then return jsonb_build_object('error', 'Nobody took it yet.'); end if;
+      if not boss and v ->> 'by' <> me and not exists (select 1 from jsonb_array_elements(v -> 'takers') y where y ->> 'u' = me) then
+        return jsonb_build_object('error', 'Only the two of you, or the pool''s owner, can settle it.');
+      end if;
+      if coalesce(ar ->> 'w', '') not in ('by', 'take', 'push') then return jsonb_build_object('error', 'Who won it?'); end if;
+      v := v || jsonb_build_object('res', jsonb_build_object('w', ar ->> 'w', 'u', me, 'at', now()));
+      s := jsonb_set(s, array['calls', i::text], v);
+    end if;
+
+  -- ---------- the trip planner ----------
+  elsif p_do in ('stay', 'plan', 'bring', 'flight') then
+    tr := coalesce(s -> 'trip', '{}'::jsonb);
+    if p_do = 'stay' then
+      tr := tr || jsonb_build_object('stay', jsonb_strip_nulls(jsonb_build_object(
+        'name', nullif(left(trim(coalesce(ar ->> 'name', '')), 80), ''), 'addr', nullif(left(trim(coalesce(ar ->> 'addr', '')), 140), ''),
+        'in', case when ar ->> 'in' ~ '^\d{4}-\d{2}-\d{2}$' then ar ->> 'in' end, 'out', case when ar ->> 'out' ~ '^\d{4}-\d{2}-\d{2}$' then ar ->> 'out' end,
+        'note', nullif(left(trim(coalesce(ar ->> 'note', '')), 300), ''), 'by', me, 'at', now())));
+    elsif p_do = 'plan' then
+      lst := coalesce(tr -> 'plan', '[]'::jsonb);
+      if ar ? 'rm' then
+        select (t.o - 1)::int into i from jsonb_array_elements(lst) with ordinality as t(x, o) where t.x ->> 'id' = ar ->> 'rm';
+        if i is null then return jsonb_build_object('error', 'That''s already off the schedule.', 'now', now(), 'sl', s); end if;
+        lst := lst - i;
+      else
+        v := coalesce(ar -> 'add', '{}'::jsonb);
+        if coalesce(v ->> 'day', '') !~ '^\d{4}-\d{2}-\d{2}$' then return jsonb_build_object('error', 'Pick a day.'); end if;
+        if length(trim(coalesce(v ->> 'what', ''))) < 2 then return jsonb_build_object('error', 'Say what it is.'); end if;
+        if jsonb_array_length(lst) >= 40 then return jsonb_build_object('error', 'The schedule is full. Take something off first.'); end if;
+        lst := lst || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('id', substr(md5(random()::text || clock_timestamp()::text), 1, 8), 'day', v ->> 'day',
+          'time', case when v ->> 'time' ~ '^\d{2}:\d{2}$' then v ->> 'time' end, 'what', left(trim(v ->> 'what'), 60),
+          'where', nullif(left(trim(coalesce(v ->> 'where', '')), 80), ''), 'note', nullif(left(trim(coalesce(v ->> 'note', '')), 200), ''), 'by', me)));
+      end if;
+      tr := tr || jsonb_build_object('plan', lst);
+    elsif p_do = 'bring' then
+      lst := coalesce(tr -> 'bring', '[]'::jsonb);
+      if ar ? 'add' then
+        tx := left(trim(regexp_replace(coalesce(ar ->> 'add', ''), '\s+', ' ', 'g')), 50);
+        if length(tx) < 2 then return jsonb_build_object('error', 'Say what to bring.'); end if;
+        if jsonb_array_length(lst) >= 40 then return jsonb_build_object('error', 'That list is long enough. Check a few things off.'); end if;
+        lst := lst || jsonb_build_array(jsonb_build_object('id', substr(md5(random()::text || clock_timestamp()::text), 1, 8), 'what', tx, 'by', me));
+      else
+        k := coalesce(ar ->> 'claim', ar ->> 'done', ar ->> 'rm');
+        select (t.o - 1)::int, t.x into i, v from jsonb_array_elements(lst) with ordinality as t(x, o) where t.x ->> 'id' = k;
+        if v is null then return jsonb_build_object('error', 'That''s off the list.', 'now', now(), 'sl', s); end if;
+        if ar ? 'rm' then lst := lst - i;
+        elsif ar ? 'claim' then
+          v := case when coalesce((ar ->> 'on')::boolean, true) then v || jsonb_build_object('u', who) else v - 'u' end;
+          lst := jsonb_set(lst, array[i::text], v);
+        else
+          v := case when coalesce((ar ->> 'on')::boolean, true) then v || jsonb_build_object('done', true) else v - 'done' end;
+          lst := jsonb_set(lst, array[i::text], v);
+        end if;
+      end if;
+      tr := tr || jsonb_build_object('bring', lst);
+    else
+      v := jsonb_build_object();
+      for k in select unnest(array['arr', 'dep']) loop
+        if ar ? k then
+          v := v || jsonb_build_object(k, jsonb_strip_nulls(jsonb_build_object(
+            'at', case when ar -> k ->> 'at' ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$' then ar -> k ->> 'at' end,
+            'fl', nullif(left(trim(coalesce(ar -> k ->> 'fl', '')), 24), ''), 'note', nullif(left(trim(coalesce(ar -> k ->> 'note', '')), 80), ''))));
+        end if;
+      end loop;
+      tr := tr || jsonb_build_object('flights', coalesce(tr -> 'flights', '{}'::jsonb) || jsonb_build_object(who, v));
+    end if;
+    s := s || jsonb_build_object('trip', tr);
+
+  -- ---------- the second weekend ----------
+  elsif p_do in ('w2start', 'w2pick', 'w2undo', 'w2reset') then
+    w2 := s -> 'w2';
+    if p_do = 'w2start' then
+      if not boss then return jsonb_build_object('error', 'Only the pool''s owner starts the Sweet 16 draft.'); end if;
+      if s ->> 'state' <> 'done' then return jsonb_build_object('error', 'Finish the Seed Line Draft first.'); end if;
+      if w2 is not null then return jsonb_build_object('error', 'The Sweet 16 draft already started.', 'now', now(), 'sl', s); end if;
+      if (select count(*) from mm_games where season = p.season and round = 2 and final and coalesce(winner, '') <> '') <> 16 then
+        return jsonb_build_object('error', 'The Sweet 16 isn''t set yet: every second-round game has to be final.');
+      end if;
+      m := jsonb_array_length(coalesce(s -> 'order', '[]'::jsonb));
+      if jsonb_typeof(ar -> 'order') <> 'array' or jsonb_array_length(ar -> 'order') <> m
+         or (select count(distinct x) from jsonb_array_elements_text(ar -> 'order') x) <> m
+         or exists (select 1 from jsonb_array_elements_text(ar -> 'order') x where not (s -> 'order') ? x) then
+        return jsonb_build_object('error', 'The order has to be everyone in the trip, once each.');
+      end if;
+      s := s || jsonb_build_object('w2', jsonb_build_object('order', ar -> 'order', 'picks', '[]'::jsonb, 'at', now()));
+      insert into mm_log (pool, actor, target, what) values (p.id, uid, null, 'started the Sweet 16 draft');
+      perform mm_sl_notify(p.id, (ar -> 'order' ->> 0)::uuid, p.name, 'The Sweet 16 draft is on, and you pick first.');
+    elsif w2 is null then
+      return jsonb_build_object('error', 'The Sweet 16 draft hasn''t started.', 'now', now(), 'sl', s);
+    elsif p_do = 'w2pick' then
+      n := jsonb_array_length(w2 -> 'picks'); m := jsonb_array_length(w2 -> 'order'); per := 16 / m;
+      if n >= per * m then return jsonb_build_object('error', 'The Sweet 16 draft is over.', 'now', now(), 'sl', s); end if;
+      up := mm_sl_picker(w2 -> 'order', n);
+      if up is distinct from who then
+        return jsonb_build_object('error', case when boss then 'Pick for whoever is up.' else format('%s is up, not you.', mm_name(p.id, up::uuid)) end, 'now', now(), 'sl', s);
+      end if;
+      k := coalesce(ar ->> 'team', '');
+      if not exists (select 1 from mm_games where season = p.season and round = 2 and final and winner = k) then return jsonb_build_object('error', 'That team isn''t in the Sweet 16.'); end if;
+      if exists (select 1 from jsonb_array_elements(w2 -> 'picks') x where x ->> 't' = k) then return jsonb_build_object('error', 'That team is taken.', 'now', now(), 'sl', s); end if;
+      if exists (select 1 from mm_games where season = p.season and round >= 3 and k in (a, b) and tip <= now()) then return jsonb_build_object('error', 'That team''s game already tipped.'); end if;
+      w2 := jsonb_set(w2, '{picks}', (w2 -> 'picks') || jsonb_build_array(jsonb_build_object('t', k, 'u', up, 'at', now())));
+      s := s || jsonb_build_object('w2', w2);
+      if who <> me then insert into mm_log (pool, actor, target, what) values (p.id, uid, up::uuid, 'made a Sweet 16 pick for'); end if;
+      if n + 1 < per * m then
+        perform mm_sl_notify(p.id, (mm_sl_picker(w2 -> 'order', n + 1))::uuid, p.name, format('You''re up in the Sweet 16 draft: pick %s of %s.', n + 2, per * m));
+      else
+        insert into mm_log (pool, actor, target, what) values (p.id, uid, null, 'made the last pick of the Sweet 16 draft');
+      end if;
+    elsif p_do = 'w2undo' then
+      if not boss then return jsonb_build_object('error', 'Only the pool''s owner can undo a pick.'); end if;
+      n := jsonb_array_length(w2 -> 'picks');
+      if n = 0 then return jsonb_build_object('error', 'Nothing to undo.'); end if;
+      s := s || jsonb_build_object('w2', jsonb_set(w2, '{picks}', (w2 -> 'picks') - (n - 1)));
+    else
+      if not boss then return jsonb_build_object('error', 'Only the pool''s owner can start the Sweet 16 draft over.'); end if;
+      s := s - 'w2';
+      insert into mm_log (pool, actor, target, what) values (p.id, uid, null, 'cleared the Sweet 16 draft');
+    end if;
+
+  else
+    return jsonb_build_object('error', 'That isn''t something this pool does.');
+  end if;
+  s := mm_sl_save(p.id, s);
+  return jsonb_build_object('ok', true, 'now', now(), 'sl', s);
+end $$;
+
+revoke all on function public.mm_sl_notify(text, uuid, text, text) from public, anon, authenticated;
+revoke all on function public.mm_sl_note_take(text) from public, authenticated;
+grant execute on function public.mm_sl_note_take(text) to anon;
+revoke all on function public.mm_sl_more(text, text, jsonb) from public, anon;
+grant execute on function public.mm_sl_more(text, text, jsonb) to authenticated;
