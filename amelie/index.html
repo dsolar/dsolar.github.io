@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../assets/bar.css">
 <script src="../assets/analytics.js" defer></script>
 <link rel="stylesheet" href="../assets/navigation.css?v=20261224db">
-<script src="../assets/projects.js?v=20261223ax" defer></script>
+<script src="../assets/projects.js?v=20270101am" defer></script>
 <script src="../assets/navigation.js?v=20261224db" defer></script>
 <link rel="manifest" href="/site.webmanifest">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -182,7 +182,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 .modes{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
 
 /* tour */
-.cities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cities{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .city{position:relative;border-radius:18px;overflow:hidden;min-height:170px;border:1px solid var(--line);background:#efe4dc;text-align:left;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
 .city::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(40,20,30,.78))}
 .city>*{position:relative}
@@ -234,7 +234,9 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
   .move b{font-size:.92rem}
   .grid2{grid-template-columns:1fr}
   .cities{grid-template-columns:1fr 1fr}
-  .city{min-height:130px}
+  .city{min-height:150px;padding:42px 12px 12px}
+  .city b{font-size:1.45rem}
+  .city em{top:10px;right:10px;font-size:.66rem}
   .lane{height:58px}
   .cue{font-size:.92rem}.cue img{height:34px;width:34px}
 }
@@ -284,7 +286,7 @@ body.sheet-open{overflow:hidden}
       <div class="title-card">
         <h1 id="t-home">Amélie</h1>
         <p>A ballet world tour</p>
-        <small>Paris · St. Petersburg · London · Milan · New York · Madrid</small>
+        <small>Paris · St. Petersburg · London · Milan · New York · Madrid · Vienna · Copenhagen · Tokyo · Sydney</small>
       </div>
     </div>
     <div class="menu">
@@ -292,7 +294,7 @@ body.sheet-open{overflow:hidden}
       <button data-go="studio"><b>Her dance studio</b><span>Decorate it and practice every move</span></button>
       <button data-go="choreo"><b>Choreograph</b><span>Make your own dance for Amélie to perform</span></button>
       <button data-go="dress"><b>Dressing room</b><span>Tutus, rehearsal clothes and cozy outfits</span></button>
-      <button data-go="tour"><b>World tour</b><span>Six stages, from Paris to Madrid. Collect every stamp</span></button>
+      <button data-go="tour"><b>World tour</b><span>Ten stages, from Paris to Sydney. Collect every stamp</span></button>
       <button data-album><b>Photo album</b><span>Her best poses from the studio and the stage</span></button>
     </div>
     <div class="rank" id="rank"></div>
@@ -609,7 +611,7 @@ var SONGS=[["paris","Swan Lake","Tchaikovsky"],["petersburg","Sugar Plum Fairy",
  ["hungarian","Hungarian Dance No. 5","Brahms",1],["clair","Clair de Lune","Debussy",1],["elise","Für Elise","Beethoven",1],["minute","Minute Waltz","Chopin",1],["arabesque","Arabesque No. 1","Debussy",1],["brahms","Waltz in A-flat","Brahms",1]];
 function songName(id){for(var i=0;i<SONGS.length;i++)if(SONGS[i][0]===id)return SONGS[i][1];return "";}
 /* a song she picked for this stage, or the city's own ballet */
-function songId(){return S.song&&TRACKS[S.song]?S.song:S.city;}
+function songId(){if(S.song&&TRACKS[S.song])return S.song;var c=cityById(S.city);return c.song&&TRACKS[c.song]?c.song:c.id;}
 function songOpts(box,cur,set,after,first){opts(box,(first?[first]:[]).concat(SONGS.map(function(o){return[o[0],o[1]+(o[3]?' <i class="new in">New</i>':'')];})),cur,set,null,after);}
 var bufs={},trackSrc=null;
 function loadTrack(id){ if(bufs[id])return bufs[id]; var c=audio(); if(!c)return Promise.reject("no audio");
@@ -840,9 +842,13 @@ var CITIES=[
  {id:"london",name:"London",venue:"Covent Garden",ballet:"Waltz of the Flowers",bg:"stage-london",ground:.885,lvl:2},
  {id:"milan",name:"Milan",venue:"La Scala",ballet:"Tchaikovsky Waltz, Op. 40",bg:"stage-milan",ground:.87,lvl:3},
  {id:"newyork",name:"New York",venue:"Lincoln Center",ballet:"Giselle",bg:"stage-newyork",ground:.895,lvl:4},
- {id:"madrid",name:"Madrid",venue:"Teatro Real",ballet:"Habanera from Carmen",bg:"stage-madrid",ground:.88,lvl:5}];
+ {id:"madrid",name:"Madrid",venue:"Teatro Real",ballet:"Habanera from Carmen",bg:"stage-madrid",ground:.88,lvl:5},
+ {id:"vienna",name:"Vienna",venue:"Vienna State Opera",ballet:"Hungarian Dance No. 5",song:"hungarian",bg:"stage-vienna",ground:.875,lvl:6},
+ {id:"copenhagen",name:"Copenhagen",venue:"Royal Danish Theatre",ballet:"Für Elise",song:"elise",bg:"stage-copenhagen",ground:.88,lvl:7},
+ {id:"tokyo",name:"Tokyo",venue:"New National Theatre",ballet:"Arabesque No. 1",song:"arabesque",bg:"stage-tokyo",ground:.875,lvl:8},
+ {id:"sydney",name:"Sydney",venue:"Sydney Opera House",ballet:"Minute Waltz",song:"minute",bg:"stage-sydney",ground:.885,lvl:9}];
 function cityById(id){for(var i=0;i<CITIES.length;i++)if(CITIES[i].id===id)return CITIES[i];return CITIES[0];}
-var LEVELS=["Debut","Rising star","Soloist","Principal","Prima","Étoile"];
+var LEVELS=["Debut","Rising star","Soloist","Principal","Prima","Étoile","Guest étoile","Gala night","Premiere","Grand finale"];
 function renderTour(){var box=document.getElementById("cities");box.innerHTML="";
  CITIES.forEach(function(c){var b=document.createElement("button");b.className="city";b.style.backgroundImage="url(img/"+c.bg+".webp)";
   var bq=(S.bq&&S.bq[c.id])||0;b.innerHTML='<em>'+(S.stamps[c.id]?"Stamped ✓ "+"✿".repeat(bq):LEVELS[c.lvl])+'</em><b>'+c.name+'</b><span>'+c.venue+' · '+c.ballet+'</span>';
@@ -860,11 +866,15 @@ var showState=null;
 function renderStage(){if(!showState)stopTrack();var c=cityById(S.city);stageScene.style.backgroundImage="url(img/"+c.bg+".webp)";stageD.ground=c.ground;stageD.cur=null;
  document.getElementById("t-perform").textContent=c.venue;document.getElementById("startShow").textContent="Perform in "+c.name;renderSongs();setMode(showState?"show":"free");}
 function renderSongs(){var c=cityById(S.city);document.getElementById("songBtn").textContent="♪ "+(S.song?songName(S.song):c.ballet);
- opts("stageSongs",[["",c.name+": "+c.ballet]].concat(SONGS.filter(function(o){return o[0]!==c.id;}).map(function(o){return[o[0],o[1]+(o[3]?' <i class="new in">New</i>':'')];})),function(){return S.song===c.id?"":S.song||"";},function(v){S.song=v;},null,function(){endShow();renderSongs();freeDance();});}
+ opts("stageSongs",[["",c.name+": "+c.ballet]].concat(SONGS.filter(function(o){return o[0]!==c.id&&o[0]!==c.song;}).map(function(o){return[o[0],o[1]+(o[3]?' <i class="new in">New</i>':'')];})),function(){return S.song===c.id?"":S.song||"";},function(v){S.song=v;},null,function(){endShow();renderSongs();freeDance();});}
 document.getElementById("songBtn").addEventListener("click",function(){var p=document.getElementById("songPanel"),o=p.classList.toggle("hidden");this.setAttribute("aria-expanded",!o);});
 function cityPlan(c){
- var pool=[["plie","saute","pirouette","arabesque","jete"],["plie","releve","saute","pirouette","attitude","jete"],["plie","arabesque","chat","developpe","releve","jete"],["plie","attitude","fouette","cambre","chat","jete","saute"],["developpe","plie","cambre","attturn","arabesque","jete","releve"],["plie","fouette","tour","attitude","chaine","jete","chat","cambre"]][c.lvl];
- var tr=TRACKS[songId()],gap=[2.7,2.4,2.1,1.85,1.6,1.4][c.lvl],times=[],last=-9;
+ var pool=[["plie","saute","pirouette","arabesque","jete"],["plie","releve","saute","pirouette","attitude","jete"],["plie","arabesque","chat","developpe","releve","jete"],["plie","attitude","fouette","cambre","chat","jete","saute"],["developpe","plie","cambre","attturn","arabesque","jete","releve"],["plie","fouette","tour","attitude","chaine","jete","chat","cambre"],
+  ["plie","attitude","developpe","pirouette","chat","jete","cambre","releve"],
+  ["plie","fouette","attturn","arabesque","tour","chaine","jete","developpe"],
+  ["plie","tour","fouette","cambre","chat","bourree","attitude","jete","saute"],
+  ["plie","fouette","tour","attturn","chaine","jete","chat","cambre","developpe","arabesque"]][c.lvl];
+ var tr=TRACKS[songId()],gap=[2.7,2.4,2.1,1.85,1.6,1.4,1.35,1.3,1.25,1.2][c.lvl],times=[],last=-9;
  tr.b.forEach(function(t){if(t>=3.2&&t<=tr.len-6&&t-last>=gap){times.push(t);last=t;}});
  var seed=7+c.lvl*31;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
  var prev="",seq=times.map(function(){var m;do{m=pool[Math.floor(rnd()*pool.length)];}while(m===prev);prev=m;return m;});
