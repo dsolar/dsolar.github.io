@@ -88,6 +88,50 @@ const board = (k, n, f) => {
   return top.map(([p, o]) => { const x = row(p, f(p, o)); if (M) x.mk = M.has(key(p.n)) ? M.get(key(p.n)) : null; return x; });
 };
 const games = Math.round(Object.values(tg).reduce((a, b) => a + b, 0) / Object.keys(tg).length);
+
+// ---------- All-Star (nba/data/allstar.json: the fan returns, the dates, and the real picks once they're named) ----------
+// Five starters a conference: each player is ranked within the fan vote (50%), the players' vote (25%) and the media's
+// (25%), and the lowest average rank starts (the fan rank breaks ties). Fans: the latest returns, each total moved by
+// 10% either way a sim, players off the list ranked after it by the model. Players and media: the All-NBA score (the
+// value, stat line and winning that picks All-NBA), plus noise, the media's a little tighter than the players'. Seven
+// reserves a conference from the coaches: the best All-NBA scores left, with noise. Scores also drift for the games
+// left before the picks. The hub's own twelve: the top All-NBA scores in each conference, no fans, no noise.
+let AS = null; try { AS = read("nba/data/allstar.json"); } catch (e) { console.error("no allstar.json:", e.message); }
+const EAST = new Set(["ATL", "BOS", "BRK", "CHI", "CHO", "CLE", "DET", "IND", "MIA", "MIL", "NYK", "ORL", "PHI", "TOR", "WAS"]);
+const allstar = (() => {
+  if (!AS) return null;
+  const sc = Awards.score(players), idx = new Map(players.map((p, i) => [p.id, i]));
+  const merit = sc.map(r => r.s.allnba);
+  const ret = (AS.returns || []).at(-1) || null;
+  const left = Math.max(0, (Date.parse((AS.dates || {}).reserves || "2027-01-31") - Date.now()) / 864e5) / 170;   // share of the season left before the picks
+  const drift = .6 * Math.sqrt(left);
+  const out = {};
+  for (const conf of ["east", "west"]) {
+    const pool = players.map((p, i) => i).filter(i => merit[i] != null && (EAST.has(players[i].t) === (conf === "east")) && players[i].mpg >= 20 && players[i].gp >= 8);
+    const fan = new Map(); (ret ? ret[conf] : []).forEach(([n, , v], r) => { const k = key(n); const i = players.findIndex(p => key(p.n) === k); if (i >= 0) fan.set(i, { v, r: r + 1 }); });
+    for (const i of fan.keys()) if (!pool.includes(i)) pool.push(i);
+    const hub = pool.slice().sort((a, b) => merit[b] - merit[a]);
+    const hubRank = new Map(hub.map((i, r) => [i, r + 1]));
+    const cnt = new Map(pool.map(i => [i, { s: 0, a: 0 }]));
+    const N = 3000, g = () => { let u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    const out1 = players[0] && (p => !!(p.inj && /season/i.test(p.inj)));
+    for (let k = 0; k < N; k++) {
+      const m = new Map(pool.map(i => [i, (merit[i] || -9) + drift * g()]));
+      const fanVal = new Map(pool.map(i => [i, fan.has(i) ? fan.get(i).v * Math.exp(.1 * g()) : -1e9 + m.get(i)]));
+      const rank = f => { const o = pool.slice().sort((a, b) => f(b) - f(a)); return new Map(o.map((i, r) => [i, r + 1])); };
+      const rf = rank(i => fanVal.get(i)), rp = rank(i => m.get(i) + .25 * g()), rm = rank(i => m.get(i) + .15 * g());
+      const starters = pool.slice().sort((a, b) => ((2 * rf.get(a) + rp.get(a) + rm.get(a)) - (2 * rf.get(b) + rp.get(b) + rm.get(b))) || rf.get(a) - rf.get(b)).slice(0, 5);
+      const st = new Set(starters);
+      const reserves = pool.filter(i => !st.has(i) && !out1(players[i])).sort((a, b) => (m.get(b) + .15 * g()) - (m.get(a) + .15 * g())).slice(0, 7);
+      for (const i of starters) { cnt.get(i).s++; cnt.get(i).a++; }
+      for (const i of reserves) cnt.get(i).a++;
+    }
+    out[conf] = pool.map(i => { const p = players[i], c = cnt.get(i), f = fan.get(i);
+      return { n: p.n, t: p.t, gp: p.gp, tg: p.tg, ppg: r1(p.ppg), rpg: r1(p.rpg), apg: r1(p.apg), inj: p.inj, start: pc(c.s / N), as: pc(c.a / N), hub: hubRank.get(i) <= 12 ? hubRank.get(i) : null, fan: f ? [f.r, f.v] : null }; })
+      .filter(x => x.as >= .02 || x.hub || (x.fan && x.fan[0] <= 10)).sort((a, b) => b.as - a.as || b.start - a.start);
+  }
+  return { game: AS.game, city: AS.city, dates: AS.dates, returns: ret ? ret.date : null, selected: AS.selected || null, east: out.east, west: out.west };
+})();
 const out = {
   updated: new Date().toISOString().slice(0, 16) + "Z", season: ratings.season, games, sims: 3000,
   weights: Awards.W, fits,
@@ -99,7 +143,8 @@ const out = {
   mip: board("mip", 8, (p, o) => ({ p: pc(o.mip), was: p.prev ? r1(p.prev.ppg) : null })),
   allnba: board("allnba", 24, (p, o) => ({ p: pc(o.allnba), first: pc(o.nba1) })),
   alldef: board("alldef", 16, (p, o) => ({ p: pc(o.alldef) })),
-  allrookie: board("allrookie", 14, (p, o) => ({ p: pc(o.allrookie) }))
+  allrookie: board("allrookie", 14, (p, o) => ({ p: pc(o.allrookie) })),
+  allstar
 };
 fs.writeFileSync(root + "nba/data/awards.json", JSON.stringify(out));
 console.log(`awards.json: ${players.length} players, ${games} games in; MVP ${out.mvp.slice(0, 3).map(x => `${x.n} ${(x.p * 100).toFixed(0)}%`).join(", ")}; ROY ${out.roy.slice(0, 2).map(x => `${x.n} ${(x.p * 100).toFixed(0)}%`).join(", ")}`);

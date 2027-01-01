@@ -1780,6 +1780,56 @@
     return one("mvp", "MVP") + one("allnba", "All-NBA", ", top 15") + one("dpoy", "Defensive Player", "; All-Defense is the top 10") + one("roy", "Rookie of the Year", "; All-Rookie is the top 10") + one("smoy", "Sixth Man", ", among players with more games off the bench than started") + one("mip", "Most Improved", ", among players 29 or younger who played 20+ games and 10+ minutes (and under 22 points) last season") +
       (Object.keys(F).some(function (k) { return F[k].weights; }) ? "Where Kalshi has a race with real money on it, the weights are refit to its prices each day: the combination that best matches the market counts 70%, the original weights 30%. Dynasty Mode votes with these same weights." : "");
   }
+  // ---------- All-Star (AW.allstar: tools/nba_awards.mjs from data/allstar.json's fan returns and, once they're named, the
+  // real rosters). Before the picks: the projected five starters and seven reserves in each conference, with each one's
+  // chance, the next three on the bubble, and the hub's own picks that the vote looks set to pass over. After: the real
+  // rosters, marked against the hub's twelve, and the hub's snubs.
+  function asSection() {
+    var A = AW.allstar; if (!A || !A.east || !A.west) return "";
+    var D = A.dates || {}, S = A.selected || null, today = H.asOf || new Date().toISOString().slice(0, 10);
+    var votes = function (v) { return v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : Math.round(v / 1e3) + "K"; };
+    var sub = function (x) {
+      var bits = [esc(team(x.t) ? team(x.t).short || x.t : x.t || "")];
+      if (x.ppg !== undefined && x.ppg !== "") bits.push(x.ppg + " pts, " + x.rpg + " reb, " + x.apg + " ast");
+      if (x.fan) bits.push("No. " + x.fan[0] + " in fan votes (" + votes(x.fan[1]) + ")");
+      if (x.gp != null && x.tg - x.gp >= 6) bits.push(x.gp + " of " + x.tg + " games");
+      return bits.filter(Boolean).join(" · ");
+    };
+    // the exceptions only: a projected (or named) All-Star the hub wouldn't pick, and a hub pick left on the bubble
+    var mark = function (x, inList) { return inList && !x.hub ? '<span class="as-hub no" title="Not in the hub\'s own twelve for this conference (the best All-NBA scores, no fan vote)">Not a hub pick</span>'
+      : !inList && x.hub ? '<span class="as-hub" title="In the hub\'s own twelve for this conference (the best All-NBA scores, no fan vote)">Hub pick</span>' : "<span></span>"; };
+    var row = function (x, big, inList) { return "<li><span class=\"aw-who\">" + awWho(x) + "<small>" + sub(x) + "</small></span>" + mark(x, inList) + '<span class="aw-p">' + big + "</span></li>"; };
+    var list = function (h, xs, big, out) { return xs.length ? '<h4 class="as-h">' + h + '</h4><ol class="aw-list as-list">' + xs.map(function (x) { return row(x, big(x), !out); }).join("") + "</ol>" : ""; };
+    var named = function (conf, part) { return S && S[part] && S[part][conf] && S[part][conf].length ? S[part][conf] : null; };
+    var col = function (conf, label) {
+      var rows = A[conf] || [], by = {}; rows.forEach(function (x) { by[awKey(x.n)] = x; });
+      var find = function (n) { return by[awKey(n)] || { n: n, t: "" }; };
+      var st = named(conf, "starters"), rs = named(conf, "reserves"), html = "", snubs;
+      if (st) {
+        var picked = st.concat(rs || [], (S.replacements && S.replacements[conf]) || []).map(awKey);
+        html += list("Starters", st.map(find), function () { return "Start"; });
+        var left = rows.filter(function (x) { return picked.indexOf(awKey(x.n)) < 0; }).sort(function (a, b) { return b.as - a.as; });
+        html += rs ? list("Reserves", rs.map(find), function () { return "In"; }) : list("Projected reserves", left.slice(0, 7), function (x) { return awPct(x.as) + "<small>to make it</small>"; });
+        if (!rs) snubs = rows.filter(function (x) { return x.hub && picked.indexOf(awKey(x.n)) < 0 && left.slice(0, 7).indexOf(x) < 0; });
+        if (rs) snubs = rows.filter(function (x) { return x.hub && picked.indexOf(awKey(x.n)) < 0; });
+      } else {
+        var five = rows.slice().sort(function (a, b) { return b.start - a.start; }).slice(0, 5);
+        var rest = rows.filter(function (x) { return five.indexOf(x) < 0; }).sort(function (a, b) { return b.as - a.as; });
+        html += list("Projected starters", five, function (x) { return awPct(x.start) + "<small>to start</small>"; });
+        html += list("Projected reserves", rest.slice(0, 7), function (x) { return awPct(x.as) + "<small>to make it</small>"; });
+        html += list("On the bubble", rest.slice(7, 10), function (x) { return awPct(x.as) + "<small>to make it</small>"; }, true);
+        var twelve = five.concat(rest.slice(0, 7));
+        snubs = rows.filter(function (x) { return x.hub && twelve.indexOf(x) < 0; });
+      }
+      var sn = snubs.length ? '<p class="as-snub"><b>' + (st && rs ? "The hub's snubs" : "Hub picks the vote may pass over") + "</b>: " + snubs.map(function (x) { return esc(x.n) + (st && rs ? "" : " (" + awPct(x.as) + ")"); }).join(", ") + "</p>" : "";
+      return '<div class="as-col"><h3 class="as-conf">' + label + "</h3>" + html + sn + "</div>";
+    };
+    var status = S && named("east", "reserves") ? "The rosters are set: starters named " + fmtShort(D.starters) + ", reserves " + fmtShort(D.reserves) + "."
+      : S && named("east", "starters") ? "Starters named " + fmtShort(D.starters) + ". The coaches' seven reserves a conference come " + fmtShort(D.reserves) + "."
+      : "Fan returns from " + fmtShort(A.returns) + (D.nextReturns && D.nextReturns >= today ? " (the next update is " + fmtShort(D.nextReturns) + ")" : "") + ". Fans vote through " + fmtShort(D.votingEnds) + "; starters are named " + fmtShort(D.starters) + " and reserves " + fmtShort(D.reserves) + ".";
+    var how = '<p class="note">Five starters a conference: each player is ranked in the fan vote (half the weight), the players\' vote and the media\'s (a quarter each), and the best average rank starts. Fans are the latest returns; players and media are read from the hub\'s All-NBA score (impact, the stat line and winning). The coaches\' seven reserves are the best All-NBA scores left. ' + (3000).toLocaleString() + " simulated votes give each chance. Hub picks are the top twelve All-NBA scores in each conference, with no fan vote.</p>";
+    return luSection("All-Star, " + esc(A.city || "Phoenix") + ", " + fmtShort(A.game || "2027-02-21"), status, '<div class="aw-two as-two">' + col("east", "East") + col("west", "West") + "</div>" + how);
+  }
   function awardsPage() {
     var head = '<h2 class="sec">Award races</h2>';
     if (!AW) { view.innerHTML = head + '<p class="loading">Loading the award races…</p>'; get("data/awards.json", true).then(function (d) { AW = d || { none: 1 }; if (state.route === "awards") render(); }); return; }
@@ -1789,6 +1839,9 @@
     var fav = function (k, label) { var x = (AW[k] || [])[0]; if (!x) return null; var p = (awWho(x), AWBY[awKey(x.n)]), tm = team(x.t) || {};
       return { k: label, img: p ? face(p, 44) : "", name: x.n, sub: esc(tm.short || x.t) + (x.mk != null ? " · Kalshi " + awPct(x.mk) : ""), big: awPct(x.p), color: tm.color, p: p ? p.id : null }; };
     html += spot([fav("mvp", "MVP favorite"), fav("roy", "Rookie of the Year"), fav("dpoy", "Defensive Player"), fav("smoy", "Sixth Man"), fav("mip", "Most Improved")]);
+    // All-Star up top until the game is played, at the bottom after
+    var asOn = AW.allstar && (H.asOf || "") <= (AW.allstar.game || "");
+    if (asOn) html += asSection();
     html += luSection("Most Valuable Player", awSub("mvp", ""), awRows(AW.mvp, "mvp", true, 8, function (x) { return " · team on pace for " + x.win + " wins"; }));
     html += luSection("Rookie of the Year", awSub("roy", ""), awRows(AW.roy, "roy", false, 6));
     html += luSection("Defensive Player of the Year", awSub("dpoy", ""), awRows(AW.dpoy, "dpoy", true, 6));
@@ -1796,6 +1849,7 @@
     html += luSection("Most Improved Player", awSub("mip", ""), awRows(AW.mip, "mip", true, 6, function (x) { return x.was != null ? " · " + x.was.toFixed(1) + " pts last season" : ""; }));
     html += luSection("All-NBA", "Chance to make any of the three teams (15 players, no positions)", awTeam(AW.allnba, 20));
     html += '<div class="aw-two">' + luSection("All-Defense", "Two teams of five", awTeam(AW.alldef, 12)) + luSection("All-Rookie", "Two teams of five", awTeam(AW.allrookie, 12)) + "</div>";
+    if (!asOn) html += asSection();
     html += '<details class="panel"><summary><h3 style="display:inline">How the odds work</h3></summary><p class="note">Every award is a weighted score of a few parts, each measured against the league\'s rotation players: <b>value</b> (offensive plus defensive impact per 100 possessions above replacement, times minutes), <b>box</b> (points + .45 rebounds + .8 assists + 1.3 steals and blocks), <b>defense</b> (defensive impact times minutes), <b>stocks</b> (steals, blocks and a little rebounding) and <b>team</b> (projected winning percentage). Value, box and defense are discounted for missed games.</p><p class="note">' + awWeights() + '</p><p class="note">Each simulated finish plays out every player\'s remaining games (at his rate of playing so far, a little lower if he\'s out now), lets each score drift with the share of the season left and adds a little voter disagreement. Under the 65-game rule, a player who has already missed 18 games is out of the MVP, Defensive Player, Most Improved, All-NBA and All-Defense races. Impact comes from the hub\'s ratings; per-game stats, starts and injuries from ESPN box scores; rookies from Draft Lab\'s pool. Updated ' + esc(AW.updated.replace("T", " ").replace("Z", " UTC")) + ".</p>" + (AW.market ? '<p class="note">Market prices are Kalshi\'s public prediction markets: the midpoint of the bid and ask (the last trade when no one is selling), in cents, which reads as a percent chance. A player the market lists but the model doesn\'t rank shows up when his price is 3% or better; a dash means the market has no contract on him. Pulled ' + esc(AW.market.updated.replace("T", " ").replace("Z", " UTC")) + ".</p>" : "") + "</details>";
     view.innerHTML = html;
   }

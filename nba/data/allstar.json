@@ -1,0 +1,223 @@
+{
+ "_about": "NBA All-Star 2027 (Phoenix, Feb. 21), kept by hand for the Awards page (tools/nba_awards.mjs reads it). Five starters per conference by fans (50%), players (25%) and media (25%), each group's ranks averaged; seven reserves per conference by the head coaches; positionless. returns: the NBA's fan-vote updates, newest last, [name, team, votes] in order. selected: fill in when the starters (Jan. 24) and reserves (Jan. 31) are named, as {\"starters\": {\"east\": [names], \"west\": [names]}, \"reserves\": {\"east\": [...], \"west\": [...]}}; injury replacements go in \"replacements\" the same way.",
+ "season": "2026-27",
+ "game": "2027-02-21",
+ "city": "Phoenix",
+ "dates": {
+  "nextReturns": "2027-01-12",
+  "votingEnds": "2027-01-19",
+  "starters": "2027-01-24",
+  "reserves": "2027-01-31"
+ },
+ "returns": [
+  {
+   "date": "2026-12-29",
+   "src": "https://cbssports.com/nba/news/2027-nba-all-star-game-voting-first-round",
+   "west": [
+    [
+     "Victor Wembanyama",
+     "SAS",
+     1257681
+    ],
+    [
+     "Luka Dončić",
+     "LAL",
+     1114127
+    ],
+    [
+     "Stephen Curry",
+     "GSW",
+     1091712
+    ],
+    [
+     "Cooper Flagg",
+     "DAL",
+     878116
+    ],
+    [
+     "Shai Gilgeous-Alexander",
+     "OKC",
+     636068
+    ],
+    [
+     "Anthony Edwards",
+     "MIN",
+     556428
+    ],
+    [
+     "Alperen Sengun",
+     "HOU",
+     518560
+    ],
+    [
+     "Kevin Durant",
+     "HOU",
+     454741
+    ],
+    [
+     "Nikola Jokić",
+     "DEN",
+     373493
+    ],
+    [
+     "Deni Avdija",
+     "POR",
+     370541
+    ],
+    [
+     "Austin Reaves",
+     "LAL",
+     312248
+    ],
+    [
+     "Kyrie Irving",
+     "DAL",
+     198225
+    ],
+    [
+     "Yaxel Lendeborg",
+     "GSW",
+     168719
+    ],
+    [
+     "LaMelo Ball",
+     "MIN",
+     161982
+    ],
+    [
+     "Devin Booker",
+     "PHX",
+     157931
+    ],
+    [
+     "Dylan Harper",
+     "SAS",
+     148611
+    ],
+    [
+     "Stephon Castle",
+     "SAS",
+     125753
+    ],
+    [
+     "Darius Acuff Jr",
+     "SAC",
+     108424
+    ],
+    [
+     "Jamal Murray",
+     "DEN",
+     104883
+    ],
+    [
+     "Ja Morant",
+     "POR",
+     104160
+    ]
+   ],
+   "east": [
+    [
+     "Giannis Antetokounmpo",
+     "MIA",
+     1232560
+    ],
+    [
+     "Jayson Tatum",
+     "BOS",
+     1086735
+    ],
+    [
+     "Scottie Barnes",
+     "TOR",
+     832018
+    ],
+    [
+     "Jalen Brunson",
+     "NYK",
+     622024
+    ],
+    [
+     "LeBron James",
+     "PHI",
+     579527
+    ],
+    [
+     "Tyrese Maxey",
+     "PHI",
+     520164
+    ],
+    [
+     "Cade Cunningham",
+     "DET",
+     517793
+    ],
+    [
+     "Anthony Davis",
+     "WAS",
+     491397
+    ],
+    [
+     "Karl-Anthony Towns",
+     "NYK",
+     379626
+    ],
+    [
+     "Paul George",
+     "BOS",
+     312217
+    ],
+    [
+     "Donovan Mitchell",
+     "CLE",
+     292181
+    ],
+    [
+     "Tyrese Haliburton",
+     "IND",
+     235649
+    ],
+    [
+     "Franz Wagner",
+     "ORL",
+     222178
+    ],
+    [
+     "Jaylen Brown",
+     "PHI",
+     200050
+    ],
+    [
+     "James Harden",
+     "CLE",
+     132030
+    ],
+    [
+     "Bam Adebayo",
+     "MIA",
+     108347
+    ],
+    [
+     "Joel Embiid",
+     "PHI",
+     102827
+    ],
+    [
+     "Klay Thompson",
+     "MIA",
+     102666
+    ],
+    [
+     "Adem Bona",
+     "PHI",
+     97278
+    ],
+    [
+     "Pascal Siakam",
+     "IND",
+     80038
+    ]
+   ]
+  }
+ ],
+ "selected": null
+}
