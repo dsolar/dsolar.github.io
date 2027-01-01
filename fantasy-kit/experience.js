@@ -137,7 +137,10 @@
     const out = (p) => /^(o|out|d|doubtful)\b/i.test(String(p.inj || "").trim());
     const pool = legal.filter((p) => !out(p)).length > wait ? legal.filter((p) => !out(p)) : legal;
     const later = wait == null ? null : pool[Math.min(pool.length - 1, wait)];
-    return { best, fit, later, wait, next };
+    // the best fit for your roster among who should still be there then (the ones ranked at or after that spot)
+    const rest = wait == null ? [] : pool.slice(Math.min(pool.length - 1, wait));
+    const laterFit = rest.length ? rest.reduce((b, p) => (F.worth(D, ctx, team, p) > F.worth(D, ctx, team, b) ? p : b), rest[0]) : null;
+    return { best, fit, later, laterFit, wait, next };
   }
   return { sportWeek, weekLabel, RULE_FIELDS, rulesOf, encode, decode, applyQuery, rankingConfig, mockConflict, fromDraft, targets, reliableSample, draftAdvice };
 });

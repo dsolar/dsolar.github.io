@@ -4280,3 +4280,26 @@ table.t td.act::before,table.t th.act::before,table.t tr.me td.act::before{backg
 .pre-x:hover{color:inherit}
 .pre-go:focus-visible,.pre-x:focus-visible{outline:2px solid var(--accent,#946300);outline-offset:-2px}
 .pre-save{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 18px}
+
+/* ---------- the draft room on a phone, tighter (2027-01-01): the list starts higher ----------
+   A shorter header bar; search and Available share a row, and the stats and sort menus share the next (the sort menu
+   moved up from its own row above the list). A long name shrinks to fit its line (ui.js fitNames), and only a name
+   still too long at 78% wraps, at its hyphen or a space (.pn-wrap), so rows stay one height. */
+@media (max-width:640px){
+  .droom .dr-top{min-height:52px;padding-top:6px;padding-bottom:6px}
+  .droom .dr-left{padding-top:6px}
+  .droom .dr-bar{gap:6px}
+  .droom .dr-bar .dr-sels{display:contents}
+  .droom .dr-bar #fk-seg{order:0;flex:1 1 100%}
+  .droom .dr-bar #fk-q{order:1;flex:1 1 50%;min-width:0;min-height:34px}
+  .droom .dr-bar #fk-show{order:2;flex:0 1 auto;max-width:46%;min-height:34px}
+  .droom .dr-bar .stsel{order:3;display:flex;flex:1 1 40%;min-width:0}
+  .droom .dr-bar .stsel select{flex:1;min-width:0;width:100%!important;min-height:34px}
+  .droom .dr-bar .psort{order:4;display:flex!important;flex:1 1 40%;min-width:0;padding:0}
+  .droom .dr-bar .psort select{flex:1;max-width:none;min-height:34px}
+  .droom #fk-pool table td.nm .pn{white-space:nowrap;display:block;-webkit-line-clamp:none;overflow:hidden;text-overflow:clip}
+  .droom #fk-pool table td.nm .pn.pn-wrap{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .droom #fk-pool table.t.dense td{padding-top:5px;padding-bottom:5px}
+}
+/* a laptop's list: a long name shrinks to fit rather than losing its end to an ellipsis */
+.droom #fk-pool td.nm .pn.pn-wrap{white-space:normal}

@@ -342,6 +342,24 @@
   // on a phone a first name drops to its initial ("J. Gibbs"); a team defense drops its city instead ("Steelers", not
   // "P. Steelers")
   const pnName = (n, team) => { n = String(n || ""); if (team) { const j = n.lastIndexOf(" "); return j > 0 ? `<span class="pn" data-n="${esc(n)}"><span class="fn">${esc(n.slice(0, j))} </span>${esc(n.slice(j + 1))}</span>` : `<span class="pn" data-n="${esc(n)}">${esc(n)}</span>`; } const i = n.indexOf(" "); return i > 0 && !/^[A-Z]\.?$/.test(n.slice(0, i)) ? `<span class="pn" data-n="${esc(n)}"><span class="fn">${esc(n.slice(0, i))}</span><span class="fi" aria-hidden="true">${esc(n[0])}.</span> ${esc(n.slice(i + 1))}</span>` : `<span class="pn" data-n="${esc(n)}">${esc(n)}</span>`; };
+  /* A long list's names on one line each (the draft room's players, a phone's free agents): a name that doesn't fit its
+     cell shrinks to fit, the way a TV graphic fits one, instead of being cut off or split over two lines. One pass reads
+     how far each overflows and the next sets its size, so a list of a hundred names costs two layouts, not one per try
+     (fitNames below, for single names anywhere on the site, steps down a little at a time). Down to 78%; a name still
+     too long wraps at its hyphen or a space instead (class pn-wrap), a little smaller. The list's CSS keeps its names
+     on one line (white-space: nowrap) in a cell of a set width. */
+  function fitLines(root, sel) {
+    if (!root || !root.querySelectorAll) return;
+    const els = [...root.querySelectorAll(sel || "table.t .pname .pn")].filter((e) => e.getClientRects().length);
+    if (!els.length) return;
+    els.forEach((e) => { if (e.style.fontSize) e.style.fontSize = ""; e.classList.remove("pn-wrap"); });
+    const m = els.map((e) => [e.scrollWidth, e.clientWidth, parseFloat(getComputedStyle(e).fontSize) || 14]);
+    // too long even at 78%: it wraps at its hyphen or a space instead (class pn-wrap), a little smaller
+    els.forEach((e, i) => { const [sw, cw, fs] = m[i]; if (!(cw > 0 && sw > cw + 1)) return; const r = (cw - 1) / sw; if (r >= 0.78) e.style.fontSize = (fs * r).toFixed(2) + "px"; else { e.classList.add("pn-wrap"); e.style.fontSize = (fs * 0.92).toFixed(2) + "px"; } });
+    // wrapped, one word can still be too wide (a long last name beside an injury tag): it shrinks until it fits, to 60%
+    const wr = els.filter((e) => e.classList.contains("pn-wrap")), w2 = wr.map((e) => [e.scrollWidth, e.clientWidth, parseFloat(e.style.fontSize) || 13]);
+    wr.forEach((e, i) => { const [sw, cw, fs] = w2[i]; if (cw > 0 && sw > cw + 1) e.style.fontSize = (fs * Math.max(0.65, (cw - 1) / sw)).toFixed(2) + "px"; });
+  }
   const pname = (sport, p, extra = "", opts = {}) => p && p.pick ? pickItem(p, extra) : p ? `<span class="pname${opts.b ? " b" : ""}">${opts.noAv ? "" : playerAv(sport, p, opts.size || "")}<span>${p.inj ? `<span class="pnl">${pnName(p.n, S.positions(p).includes("DEF"))}${injTag(p)}</span>` : pnName(p.n, S.positions(p).includes("DEF"))}<span class="sub">${p.rk ? `<span class="rkt" title="Rookie">R</span> ` : ""}${S.positions(p).join(", ")} ${proTeam(sport, p.t)}${confTag(sport, p)}${extra ? ", " + extra : ""}</span></span></span>` : `<span class="ps">Empty</span>`;
   // a league with a conference limit shows each player's college conference
   const confTag = (sport, p) => { const c = sport && sport.conf && S.confOf ? S.confOf(p) : null; return c ? ` <span class="cft" title="${esc(p.col)}, ${esc(c)}">${esc(S.confShort(c))}</span>` : ""; };
@@ -2072,14 +2090,23 @@
     function draftCoach() {
       const a = draftCoachAdvice(); if (!a) return stealHint();
       const item = (label, p, why) => `<div class="lab-coach-item"><small>${label}</small><div class="lcn"><button type="button" data-player="${esc(p.id)}">${esc(p.n)}</button>${injTag(p)}</div><span>${why}</span></div>`;
+      // your pick isn't up yet (before the draft, or someone else is on the clock): the best player now will likely be
+      // gone, so the suggestion is who should still be there when it comes, and the best fit among them
+      if (a.wait > 0 && a.later) {
+        const at = a.next ? plab(a.next - 1) : "", away = `${a.wait} ${a.wait === 1 ? "pick" : "picks"} away`;
+        const lf = a.laterFit && a.laterFit.id !== a.later.id ? a.laterFit : null;
+        return `<div class="lab-coach${lf ? "" : " one"}" aria-label="Draft guidance">${item(`Likely there at your pick${at ? `, ${esc(at)}` : ""}`, a.later, `${away}. A rank-based estimate: the best player now will likely be gone.`)}${lf ? item("Best fit then", lf, `Fills a spot you still need (${esc(S.positions(lf)[0] || "")}), and should still be there. #${lf.rank} overall`) : ""}</div>` + stealHint();
+      }
       // one suggestion: the best player left when he's also what your roster needs, and only when they differ, both
       const same = a.fit.id === a.best.id, pos = S.positions(a.fit)[0];
       const pick = same ? item("Suggested pick", a.fit, `#${a.best.rank}, the best player left, and he fits your roster`)
         : item("Suggested pick", a.fit, auction() ? `Fits your open spots and your budget. #${a.fit.rank} overall` : `Fills a spot you still need (${esc(pos)}). #${a.fit.rank} overall`) + item("Best player left", a.best, `#${a.best.rank} for this scoring`);
       return `<div class="lab-coach${same ? " one" : ""}" aria-label="Draft guidance">${pick}${a.later && a.wait > 0 ? item("Next-pick watch", a.later, `Likely still there at your next pick, ${a.wait} ${a.wait === 1 ? "pick" : "picks"} away. A rank-based estimate.`) : ""}</div>` + stealHint();
     }
+    let lastSort = "";
     function players() {
       const d = D(), n = now(), mine = me();
+      lastSort = "";
       const c = !auction() && d.phase === "live" ? F.onClock(d, n) : null;
       // entering picks for the room: the buttons draft for whoever is on the clock
       const forTeam = enterAll() && c ? c.team : mine;
@@ -2161,11 +2188,13 @@
       const sortable = cols.filter((c) => c.sort && c.label && !c.raw && !c.gp && !c.fpg && c.k !== "name");
       const SORT_NAME = { rank: "Overall rank", name: "Name", prank: "Position rank", my: "My rank" };
       const sortSel = `<div class="psort show-m"><label for="fk-psort">Sort by</label><select id="fk-psort">${sortable.map((c) => `<option value="${esc(c.k)}"${ui.sort.k === c.k ? " selected" : ""} title="${esc(c.title || "")}">Sort: ${esc(SORT_NAME[c.k] || (/^<|\s{2}/.test(c.label) ? c.title : c.label) || c.title)}</option>`).join("")}</select></div>`;
+      // the phone's sort menu sits in the filter bar, beside the stats menu (render and renderLeft put it there)
+      lastSort = sortSel;
       const roomBar = enterAll() && c && !auction() ? `<div class="rl-bar"><span>${F.inRoom(d, c.team) ? `In-person draft: tap Draft next to a player to enter ${esc(team(c.team).name)}'s pick.` : `<b>${esc(team(c.team).name)}</b> is picking remotely${F.isBot(team(c.team)) ? "; its bot will pick" : ", from their own device"}. If they tell you the pick, you can enter it here.`}</span><button type="button" class="btn xs ghost" data-act="shot">${d.shot && d.shot.k === c.index ? "Stop the shot clock" : "Shot clock"}</button>${F.inRoom(d, c.team) ? `<button type="button" class="btn xs${c.softLeft != null && c.softLeft <= 0 ? " go" : " ghost"}" data-act="bestavail" title="Draft the best player available for ${esc(team(c.team).name)}, as autodraft would">Pick best available</button>` : ""}<button type="button" class="btn xs ghost" data-act="room">Who's in the room</button></div>`
         : inPerson() && !enterAll() && c && !auction() ? `<div class="rl-bar"><span>${c.team === mine ? "You're up. Make your pick here, or tell the commissioner." : `In-person draft: the commissioner enters picks for the teams in the room.`}</span></div>` : "";
       // a page that hosts the room can put its own notice above the list (opts.banner)
       const hostBar = opts.banner ? opts.banner() || "" : "";
-      return draftCoach() + roomBar + fitBar + hostBar + capBar + rlBar + sortSel + table({ cols, rows, sort: ui.sort, dense: true, id: "fk-pool", cls: (ui.sort.k && !["rank", "name", "my"].includes(ui.sort.k) ? "srtd" : "") + (myTurn && !d.packs ? " turn" : ""), limit: ui.limit || POOL_ROWS, step: 100, empty: "No one matches.",
+      return draftCoach() + roomBar + fitBar + hostBar + capBar + rlBar + table({ cols, rows, sort: ui.sort, dense: true, id: "fk-pool", cls: (ui.sort.k && !["rank", "name", "my"].includes(ui.sort.k) ? "srtd" : "") + (myTurn && !d.packs ? " turn" : ""), limit: ui.limit || POOL_ROWS, step: 100, empty: "No one matches.",
         rowAttr: (p) => `data-player="${esc(p.id)}" class="${mine != null && ctx.own[p.id] == null && !F.canAdd(d, ctx, mine, p).ok ? "dim" : ""}"` });
     }
     // a board cell's name: first initial and last name ("J. Smith-Njigba"); a defense by its team
@@ -2392,7 +2421,10 @@
       const open = Object.entries(openSpots(id));
       // the position chips below carry what's still open; this line adds the coach's pick for your roster
       const a = FK.experience && d.phase !== "setup" ? (draftCoachAdvice() || {}) : {};
-      if (a.fit) bits.push(`<span class="pf-fit">Best fit <button type="button" data-player="${esc(a.fit.id)}">${esc(a.fit.n)}</button></span>`);
+      // before your pick comes up, who should still be there for it; on it, the best fit now
+      const soon = a.wait > 0 ? a.laterFit || a.later : null;
+      if (soon) bits.push(`<span class="pf-fit">At your pick <button type="button" data-player="${esc(soon.id)}">${esc(soon.n)}</button></span>`);
+      else if (a.fit) bits.push(`<span class="pf-fit">Best fit <button type="button" data-player="${esc(a.fit.id)}">${esc(a.fit.n)}</button></span>`);
       if (!open.length) bits.push(`<span>Starters set. Bench from here.</span>`);
       return bits.length ? `<div class="pf-now show-m" role="status">${bits.join("")}</div>` : "";
     }
@@ -2557,9 +2589,12 @@
       const k = focusKey(el);
       while (bar.nextSibling) bar.nextSibling.remove();
       bar.insertAdjacentHTML("afterend", phoneNeeds() + posFilter(sport, ui.f.pos, [], D().lineup, needChips(me())) + players());
+      const ps = $(".psort", bar);
+      if (ps && lastSort) ps.outerHTML = lastSort;
       keyboardPlayers(sec);
       refocus(el, k);
       autoMore();
+      fitLines(sec, "#fk-pool td.nm .pn");
     }
     // The list draws its first POOL_ROWS players, then the next batch as you scroll near the end, so each pick
     // redraws a short list (a phone lays out about half the room it used to)
@@ -2578,6 +2613,7 @@
       renderLeft();
       const nl = $("#fk-pool", el);
       if (nl && at) { nl.scrollTop = at[0]; nl.scrollLeft = at[1]; }
+      fitLines($(".dr-left", el), "#fk-pool td.nm .pn");
     }
     function render() {
       const d = D();
@@ -2612,7 +2648,7 @@
       const xm = (attr) => extraM.some(([v]) => v === attr) ? " x-m" : "";
       const moreM = extraM.length ? `<select class="seg-more show-m" aria-label="More views" onchange="var v=this.value.split('=');var b=this.parentNode.querySelector('['+v[0]+'=&quot;'+v[1]+'&quot;]');if(b)b.click();this.selectedIndex=0"><option value="">More</option>${extraM.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join("")}</select>` : "";
       const seg = `<div class="seg" id="fk-seg" role="group" aria-label="View">${lefts.map(([k, n]) => `<button type="button" class="${xm("data-left=" + k).trim()}" data-left="${k}" aria-pressed="${onL(k)}">${esc(n)}</button>`).join("")}${rights.map(([k, n]) => `<button type="button" class="show-m${xm("data-mright=" + k)}" data-mright="${k}" aria-pressed="${onR(k)}">${esc(n)}</button>`).join("")}${moreM}</div>`;
-      const filters = ui.left === "players" ? `${search(ui.f)}<span class="dr-sels"><label class="sr" for="fk-show">Show</label><select id="fk-show" style="width:auto;border-radius:999px;min-height:36px;font-size:13px"><option value="avail"${ui.show === "avail" ? " selected" : ""}>Available</option><option value="healthy"${ui.show === "healthy" ? " selected" : ""}>Available, healthy</option><option value="all"${ui.show === "all" ? " selected" : ""}>All players</option>${d.prospects ? `<option value="pros"${ui.show === "pros" ? " selected" : ""}>Prospects</option>` : ""}</select>${statSeg()}</span>` : "";
+      const filters = ui.left === "players" ? `${search(ui.f)}<span class="dr-sels"><label class="sr" for="fk-show">Show</label><select id="fk-show" style="width:auto;border-radius:999px;min-height:36px;font-size:13px"><option value="avail"${ui.show === "avail" ? " selected" : ""}>Available</option><option value="healthy"${ui.show === "healthy" ? " selected" : ""}>Available, healthy</option><option value="all"${ui.show === "all" ? " selected" : ""}>All players</option>${d.prospects ? `<option value="pros"${ui.show === "pros" ? " selected" : ""}>Prospects</option>` : ""}</select>${statSeg()}${lastSort}</span>` : "";
       const tq = d.phase === "live" && !auction() && me() != null ? F.onClock(d, now()) : null;
       if (tq && tq.trivia && tq.team === me() && !team(me()).auto) {
         const q = tq.trivia;
@@ -2637,6 +2673,7 @@
       // the view switch scrolls sideways on a narrow phone: keep the view you're on in sight
       $$("#fk-seg,#fk-seg2", el).forEach((sg) => { const on = $('[aria-pressed="true"]', sg); if (!on || sg.scrollWidth <= sg.clientWidth) return; const r = on.getBoundingClientRect(), b = sg.getBoundingClientRect(); if (r.left < b.left - 1) sg.scrollLeft -= b.left - r.left + 8; else if (r.right > b.right + 1) sg.scrollLeft += r.right - b.right + 8; });
       ui.lastPick = F.made(d).length;
+      fitLines($(".dr-left", el), "#fk-pool td.nm .pn");
       // on a phone the view switch scrolls: when the view changes, bring its button into sight
       const view = ui.mobileRight ? "r:" + ui.right : "l:" + ui.left;
       if (ui.lastView !== view) $$("#fk-seg,#fk-seg2", el).forEach((sg) => { const on = $('[aria-pressed="true"]', sg); if (on && sg.scrollWidth > sg.clientWidth) sg.scrollLeft = Math.max(0, on.offsetLeft - (sg.clientWidth - on.offsetWidth) / 2); });
@@ -2647,6 +2684,12 @@
       const cl = ui.right === "chat" && $("#fk-rchatl", el);
       if (cl) { const n = opts.chat.posts().length; if (ui.chatN !== n) { cl.scrollTop = cl.scrollHeight; ui.chatN = n; } }
       drawTimer();
+      // your pick is up: an "on deck" toast from a moment ago is old news, paused or not (a trade offer can hold the
+      // draft on your pick, and the code below only runs while it's moving)
+      if (d.phase === "live" && me() != null && !auction()) {
+        const c0 = F.onClock(d, now()), t0 = c0 && c0.team === me() ? $("#fk-toast") : null;
+        if (t0 && !t0.hidden && /on deck/i.test(t0.textContent)) { t0.hidden = true; try { if (t0.matches(":popover-open")) t0.hidePopover(); } catch (e) { /* fine */ } }
+      }
       // say it when you come on the clock (the toast is a live region), chime, and flash the tab if it's in the
       // background; a softer chime when you're on deck. Autodraft stays quiet.
       if (d.phase === "live" && !d.paused && me() != null && !team(me()).auto) {
@@ -3932,7 +3975,7 @@
     if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
   }
   FK.ui = { nextGames, fillNext, leagueBrand, leagueCrest, brandC, statSwitch, setView, setSwitch, setStatSet, statSet, sampleOf, prevStat, hasPrev, pushBox, botSpeed, startIn, faceAv, squarePhoto, profileDialog, statColumns, LINEUP_PRESETS: PRESETS, lineupBuilder, orderLineup, lineupStep, slotDesc, esc, $, $$, store, toast, dialog, dialogOpen, focusKey, refocus, keyboardPlayers, confirm, theme, fmtLeft, money, ord, last, initials, ago,
-    teamAv, SHAPES, GLYPHS, logoSvg, glyphOf, shapeOf, playerAv, pname, teamName, posChip, posChips, colorOf, injTag,
+    teamAv, SHAPES, GLYPHS, logoSvg, glyphOf, shapeOf, playerAv, pname, fitLines, teamName, posChip, posChips, colorOf, injTag,
     proTeam, shell, switcher, route, table, sortRows, nextSort, poolColumns, posFilter, search, passes, groupOf, statCell, label, isPoints,
     groupLabel, playerGroup, slotGroup, contractPanel, capMoney, playerCard, trackColumns, scoreboard, versus, vsTable, standingsTable, feed, txLine, tradeCard, tradeWindow, room, board: myBoard, viewSelect, setView, initView, hasProj, lineOf };
 })(this);
