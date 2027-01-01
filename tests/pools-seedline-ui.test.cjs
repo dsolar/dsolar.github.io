@@ -404,9 +404,11 @@ test("calls and bets, the trip planner, the Sweet 16 draft and settling up", asy
     const tc = tv.app.querySelector("#sl-tv .sl-tv-left .sl-tvc");
     assert.ok(tc, "the calls on the TV");
     const rows = [...tc.querySelectorAll("li")].map((li) => [".sl-tvc-who", ".sl-tvc-what b", ".sl-tvc-what small", ".sl-tvc-p"].map((q) => li.querySelector(q).textContent.replace(/\s+/g, " ").trim()).join(" | "));
-    assert.match(rows[0], /^David \| W2 by 4\+ \| \$15, Offered to Joe \| \d+%to hit$/, "my new call first");
+    assert.match(rows[0], /^David \| W2 by 4\+ \| \$15, offered to Joe \| \d+%to hit$/, "my new call first");
     assert.ok(rows.some((r) => /^Joe \| W2 by 3\+ \| Trip point, David has the other side \| \d+%to hit$/.test(r)), rows.join("\n"));
-    assert.ok(rows.some((r) => /^Joe \| E1 by 5\+ \| Trip point, David has the other side \| Hit$/.test(r)), "today's settled call: Hit");
+    // three rows fit: the two calls still on, then the newest to settle (Ty's custom bet, which I settled for him)
+    assert.equal(rows.length, 3);
+    assert.equal(rows[2], "Ty | Joe naps before tipoff | $10, David has the other side | Hit");
     assert.deepEqual(tv.errs, []);
   } finally { tv.w.close(); }
   // the second weekend: every Round of 32 game final, so the Sweet 16 draft can start
