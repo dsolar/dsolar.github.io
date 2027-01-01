@@ -34,6 +34,30 @@ function server(opts = {}) {
     if (fn === "mm_remind_get") return { remind: false, recap: false };
     if (fn === "mm_pools_mine") return S.mine || [];
     if (fn === "mm_sl_alerts") { S.sl.alerts = (S.sl.alerts || []).filter((u) => u !== "me").concat(a.p_on ? ["me"] : []); S.sl.seq++; return reply(); }
+    if (fn === "mm_sl_more") {
+      const x = a.p_args || {}, sl = S.sl, d = a.p_do, who = x.for || "me", at = new Date().toISOString();
+      sl.calls = sl.calls || [];
+      const c = sl.calls.find((y) => y.id === x.id), tr = (sl.trip = sl.trip || {});
+      if (d === "call") sl.calls.push(Object.assign({ id: "n" + sl.calls.length, by: "me", at, takers: [] }, x, { stake: +x.stake || 0 }));
+      if (d === "take") c.takers.push({ u: who, at });
+      if (d === "cancel") sl.calls = sl.calls.filter((y) => y.id !== x.id);
+      if (d === "settle") c.res = { w: x.w, u: "me", at };
+      if (d === "stay") tr.stay = x;
+      if (d === "plan") tr.plan = x.rm ? (tr.plan || []).filter((p) => p.id !== x.rm) : (tr.plan || []).concat([Object.assign({ id: "p" + (tr.plan || []).length }, x.add)]);
+      if (d === "bring") {
+        tr.bring = tr.bring || [];
+        const it = tr.bring.find((y) => y.id === (x.claim || x.done || x.rm));
+        if (x.add) tr.bring.push({ id: "b" + tr.bring.length, what: x.add, by: "me" });
+        else if (x.rm) tr.bring = tr.bring.filter((y) => y !== it);
+        else if (x.claim) { if (x.on) it.u = who; else delete it.u; }
+        else if (x.done) { if (x.on) it.done = true; else delete it.done; }
+      }
+      if (d === "flight") tr.flights = Object.assign({}, tr.flights, { [who]: { arr: x.arr, dep: x.dep } });
+      if (d === "w2start") sl.w2 = { order: x.order, picks: [], at };
+      if (d === "w2pick") sl.w2.picks.push({ t: x.team, u: x.for || "me", at });
+      sl.seq++;
+      return reply();
+    }
     if (fn !== "mm_sl") return [];
     const x = a.p_args || {}, sl = S.sl;
     if (a.p_do === "start") Object.assign(sl, { state: "live", order: ["me", "jo", "al", "ty"], picks: [] });
@@ -82,7 +106,7 @@ test("the owner starts the draft, picks come from the line on the clock, and the
   const S = server(), { w, errs, app } = await boot(S);
   try {
     assert.deepEqual(errs, []);
-    assert.deepEqual([...app.querySelectorAll(".pl-tabs [data-tab]")].map((b) => b.textContent), ["Draft", "Mornings", "Bingo", "Props", "Squares", "Standings", "Settings"]);
+    assert.deepEqual([...app.querySelectorAll(".pl-tabs [data-tab]")].map((b) => b.textContent), ["Trip", "Draft", "Mornings", "Bingo", "Props", "Squares", "Live", "Standings", "Settings"]);
     assert.match(app.textContent, /starting with the 16 seeds/);
     app.querySelector('[data-sldo="start"]').click(); await pause(80);
     assert.match(app.querySelector(".sl-clock").textContent, /You're on the clock/);
@@ -217,8 +241,8 @@ test("the trip's extra games: props, squares, house squares, live odds and the T
     assert.ok(house.length >= 1 && house.length <= 3, `${house.length} house squares`);
     assert.ok(house.every((x) => x.hasAttribute("data-slsq") && /house/.test(x.textContent)));
     assert.ok(!/Gone one/.test(app.querySelector(".sl-bingo").textContent));
-    // standings: the close game up top, the TV pick, live odds, the trip table with props, squares and the linked pool
-    await tab(app, "standings"); await pause(150);
+    // the Live tab: the close game up top, the TV pick and live odds
+    await tab(app, "live"); await pause(150);
     assert.match(app.querySelector(".sl-close").textContent, /E4 66, 5E5 64/);
     assert.match(app.querySelector(".sl-close").textContent, /2nd 1:58/);
     assert.match(app.querySelector(".sl-tvp").textContent, /Close: 2nd 1:58/);
@@ -231,6 +255,12 @@ test("the trip's extra games: props, squares, house squares, live odds and the T
     assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_alerts").pop()[1], { p_pool: "TRIP27", p_on: true });
     assert.match(app.querySelector(".sl-alerts").textContent, /On for you/);
     assert.match(app.textContent, /This browser can't get them, so this page chimes while it's open/);
+    // a game in its last four minutes takes no calls
+    assert.ok(!app.querySelector('.sl-sweat [data-slcallg="live1"]'), "no calls in the last four minutes");
+    // standings: a game is on, so a line points to the Live tab; then the trip table with props, squares and the linked pool
+    await tab(app, "standings"); await pause(150);
+    assert.match(app.querySelector(".sl-nudge").textContent, /Games are on/);
+    assert.ok(!app.querySelector(".sl-sweat"), "the games list lives on the Live tab now");
     const heads = [...app.querySelectorAll(".sl-trip thead th")].map((x) => x.textContent.replace(/\s*\(\d+\)/, ""));
     assert.deepEqual(heads, ["#", "Entry", "Trip", "Seed Line", "Mornings", "Bingo", "Props", "Squares", "Pools"]);
     const col = (i) => Object.fromEntries([...app.querySelectorAll(".sl-trip tbody tr")].map((r) => [r.querySelector(".nm b").textContent, r.children[i].textContent]));
@@ -272,4 +302,121 @@ test("the trip's extra games: props, squares, house squares, live odds and the T
     assert.match(tv.app.querySelector(".sl-spin-ov").textContent, /Ty is last/);
     assert.deepEqual(tv.errs, []);
   } finally { tv.w.close(); }
+});
+
+test("calls and bets, the trip planner, the Sweet 16 draft and settling up", async () => {
+  const S = server({ done: true });
+  const lots = P.calLots(S.games), order = ["me", "jo", "al", "ty"];
+  S.sl = { state: "live", dir: "up", end: "title", size: 2, seq: 2, order, picks: [] };
+  for (let n = 0; n < 64; n++) { const D = K.draft(S.sl, lots); S.sl.picks.push({ k: D.open[0].k, u: D.up }); }
+  S.sl.state = "done";
+  const PAST = "2026-03-19";
+  S.games.forEach((g) => { g.day = PAST; g.tip = PAST + "T17:00:00Z"; });
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }), ago = (m) => new Date(Date.now() - m * 60e3).toISOString();
+  // today: one final (70-60), one in the first half, one later tonight
+  S.games.push({ id: "fin1", round: 2, region: "East", day: today, tip: ago(200), a: "E1", as: 1, b: "E8", bs: 8, w: "E1", final: true, ap: 70, bp: 60 });
+  S.games.push({ id: "live2", round: 2, region: "West", day: today, tip: ago(20), a: "W2", as: 2, b: "W7", bs: 7, w: null, final: false });
+  S.games.push({ id: "up1", round: 2, region: "South", day: today, tip: new Date(Date.now() + 120 * 60e3).toISOString(), a: "S3", as: 3, b: "S6", bs: 6, w: null, final: false });
+  S.sb = (u) => (u.includes(today.replace(/-/g, "")) ? { events: [{ id: "live2", competitions: [{ status: { period: 1, clock: 600, type: { state: "in" } },
+    competitors: [{ id: "W2", score: "30", linescores: [{ value: 30 }] }, { id: "W7", score: "22", linescores: [{ value: 22 }] }] }] }] } : {});
+  S.sl.calls = [
+    { id: "c1", by: "jo", kind: "side", g: "fin1", t: "E1", n: 5, stake: 0, takers: [{ u: "me" }] },
+    { id: "c2", by: "me", kind: "total", g: "fin1", ou: "o", n: 120.5, stake: 0, takers: [{ u: "al" }, { u: "ty" }] },
+    { id: "c3", by: "al", kind: "side", g: "fin1", t: "E8", n: 1, stake: 20, takers: [{ u: "me" }] },
+    { id: "c4", by: "ty", kind: "custom", text: "Joe naps before tipoff", stake: 10, to: "me", takers: [] },
+    { id: "c5", by: "jo", kind: "side", g: "live2", t: "W2", n: 3, stake: 0, takers: [] }
+  ];
+  S.sl.trip = { flights: { jo: { arr: { at: "2027-03-18T10:40", fl: "AA 12" } }, al: { arr: { at: "2027-03-18T11:15" } } } };
+  const { w, errs, app } = await boot(S);
+  try {
+    await tab(app, "live"); await pause(150);
+    const card = () => app.querySelector(".sl-calls");
+    const open = () => [...card().querySelectorAll(":scope > .sl-cl > .sl-call")];
+    assert.equal(open().length, 2, "the two calls still on");
+    assert.equal(card().querySelectorAll(".sl-cdone .sl-call").length, 3, "three settled");
+    const c5 = open().find((li) => li.querySelector('[data-sltake="c5"]'));
+    assert.match(c5.textContent, /Joe W2 by 3\+/);
+    assert.match(c5.querySelector(".sl-call-p").textContent, /\d+%to hit/, "its live chance");
+    assert.match(card().querySelector(".sl-unitw").textContent, /David \+1.*Joe \+1.*Al -1.*Ty -1/s);
+    assert.match(card().querySelector(".sl-unitw").textContent, /Al pays David \$20/);
+    app.querySelector('[data-sltake="c5"]').click(); await pause(100);
+    assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1], { p_pool: "TRIP27", p_do: "take", p_args: { id: "c5" } });
+    // a money bet offered to me: take it, then settle it between us
+    const t4 = app.querySelector('[data-sltake="c4"]');
+    assert.match(t4.textContent, /Take it for \$10/);
+    t4.click(); await pause(100);
+    app.querySelector('[data-slsettle="c4|by"]').click(); await pause(100);
+    assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1].p_args, { id: "c4", w: "by" });
+    assert.match(card().querySelector(".sl-unitw").textContent, /Al pays David \$10.*Al pays Ty \$10/s);
+    // make a call: the game that's on, a side by 4, $15 to Joe
+    app.querySelector("[data-slcallopen]").click(); await pause(60);
+    const f = () => app.querySelector("#sl-callf");
+    assert.equal(f().elements.g.value, "live2", "starts on the game that's on");
+    assert.ok(![...f().elements.g.options].some((o) => o.value === "fin1"), "a final takes no calls");
+    app.querySelector('[data-slset="call.t|W2"]').click(); await pause(60);
+    const n = f().elements.n; n.value = "4"; n.dispatchEvent(new w.Event("input", { bubbles: true }));
+    assert.match(app.querySelector("#sl-c-prev").textContent, /You: W2 by 4\+\. Whoever takes it: W7, or W2 by 3 or fewer\..*to hit/);
+    app.querySelector('[data-slset="call.money|1"]').click(); await pause(60);
+    f().elements.amt.value = "15"; f().elements.amt.dispatchEvent(new w.Event("input", { bubbles: true }));
+    f().elements.to.value = "jo"; f().elements.to.dispatchEvent(new w.Event("input", { bubbles: true })); await pause(40);
+    f().dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await pause(120);
+    assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1].p_args, { kind: "side", stake: "15", to: "jo", g: "live2", t: "W2", n: "4" });
+    assert.match(card().textContent, /Your call is in\. They get a push to take it\./);
+    assert.ok(!f(), "the form closes");
+    // Call it on tonight's game opens the form on it
+    app.querySelector('.sl-sweat [data-slcallg="up1"]').click(); await pause(80);
+    assert.equal(f().elements.g.value, "up1");
+    // standings: the point calls in the trip table (David and Joe tie for first, Al and Ty for third) and who owes who
+    await tab(app, "standings"); await pause(150);
+    const heads = [...app.querySelectorAll(".sl-trip thead th")].map((x) => x.textContent.replace(/\s*\(\d+\)/, ""));
+    assert.ok(heads.includes("Calls"));
+    const ci = heads.indexOf("Calls"), col = Object.fromEntries([...app.querySelectorAll(".sl-trip tbody tr")].map((r) => [r.querySelector(".nm b").textContent, r.children[ci].textContent]));
+    assert.deepEqual(col, { David: "3", Joe: "3", Al: "0.5", Ty: "0.5" });
+    assert.deepEqual([...app.querySelectorAll(".sl-owe li")].map((li) => [...li.children].map((c) => c.textContent.replace(/\s+/g, " ").trim()).join(" ")), ["Al pays David $10", "Al pays Ty $10"]);
+    assert.ok(app.querySelector("[data-slrecap]"), "the recap image");
+    // the Trip tab: the stay, the schedule, flights (Joe and Al can share a ride) and what to bring
+    await tab(app, "trip"); await pause(80);
+    const sf = app.querySelector("#sl-stayf");
+    sf.elements.name.value = "The house"; sf.elements.addr.value = "1 Main St, Las Vegas";
+    sf.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await pause(100);
+    assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1].p_args, { name: "The house", addr: "1 Main St, Las Vegas", in: "", out: "", note: "" });
+    assert.match(app.querySelector(".sl-stay").textContent, /The house/);
+    assert.match(app.querySelector(".sl-stay a").href, /google\.com\/maps\/search\/\?api=1&query=1%20Main%20St%2C%20Las%20Vegas/);
+    app.querySelector('[data-slopen="plan"]').click(); await pause(60);
+    const pf = app.querySelector("#sl-planf");
+    pf.elements.time.value = "19:30"; pf.elements.what.value = "Dinner";
+    pf.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await pause(100);
+    assert.equal(S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1].p_args.add.what, "Dinner");
+    assert.match(app.querySelector(".sl-pdl").textContent, /7:30 pmDinner/);
+    assert.match(app.querySelector(".sl-rides").textContent, /Joe and Al land within an hour of each other/);
+    const bf = app.querySelector("#sl-bringf");
+    bf.elements.what.value = "Speaker";
+    bf.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await pause(100);
+    app.querySelector('[data-slbring^="claim|"]').click(); await pause(100);
+    assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1].p_args, { claim: "b0", on: true });
+    assert.match(app.querySelector(".sl-bl").textContent, /You've got it/);
+    assert.deepEqual(errs, []);
+  } finally { w.close(); }
+  // the second weekend: every Round of 32 game final, so the Sweet 16 draft can start
+  S.games = S.games.filter((g) => g.round === 1);
+  REG.forEach((r) => { for (let s = 1; s <= 4; s++) S.games.push({ id: `r2${r}${s}`, round: 2, region: r, day: PAST, tip: PAST + "T20:00:00Z", a: `${r[0]}${s}`, as: s, b: `${r[0]}${9 - s}`, bs: 9 - s, w: `${r[0]}${s}`, final: true, ap: 75, bp: 70 }); });
+  REG.forEach((r) => { S.games.push({ id: `r3${r}`, round: 3, region: r, day: "2099-03-26", tip: "2099-03-26T23:00:00Z", a: `${r[0]}1`, as: 1, b: `${r[0]}4`, bs: 4, w: null, final: false }); });
+  const s2 = await boot(S);
+  try {
+    const A = s2.app;
+    assert.match(A.querySelector(".sl-w2").textContent, /16 teams are left/);
+    assert.equal(A.querySelectorAll(".sl-slots li").length >= 16, true);
+    A.querySelector('[data-slw2="start"]').click(); await pause(120);
+    const st0 = S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1];
+    assert.equal(st0.p_do, "w2start"); assert.deepEqual([...st0.p_args.order].sort(), ["al", "jo", "me", "ty"]);
+    const up = st0.p_args.order[0];
+    A.querySelector("[data-slw2arm]").click(); await pause(60);
+    const go = A.querySelector("[data-slw2pick]");
+    if (up !== "me") assert.match(go.textContent, /^Draft for /);
+    go.click(); await pause(120);
+    const pk = S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1];
+    assert.equal(pk.p_do, "w2pick"); assert.equal(pk.p_args.for, up === "me" ? null : up);
+    assert.match(A.querySelector(".sl-w2b").textContent, /1 of 16 drafted/);
+    assert.deepEqual(s2.errs, []);
+  } finally { s2.w.close(); }
 });

@@ -22,6 +22,7 @@
    FK.slMore.houseOn(house, first)            the house squares in play on a day (added before its first tip)
    FK.slMore.awards(o)                        the trip recap's awards
    FK.slMore.callResult(c, games)             a live call or side bet settled from the final (or by hand, for a custom one)
+   FK.slMore.callProb(c, g, x, spread)        the chance a call hits, live as the game goes
    FK.slMore.callsScore / ledger              the point calls' standings; the money bets' who-owes-who
    FK.slMore.sweet16 / w2Draft / w2Score      the second-weekend draft: the 16 teams left, the draft, its standings
    FK.slMore.arrivals(flights, ids)           the trip planner's flights in arrival order, and who can share a ride */
@@ -297,6 +298,34 @@
     var t = nm(c.t), other = g ? (c.t === g.a ? g.b : g.a) : null, o = other ? nm(other) : "The other side";
     return (c.n || 1) <= 1 ? { by: t + " wins", take: o + " wins" } : { by: t + " by " + c.n + "+", take: o + ", or " + t + " by " + (c.n - 1) + " or fewer" };
   }
+  /* The chance a call hits, from the caller's side, as the game goes: a side by the same model as the win odds (the
+     pregame spread fading with the clock, plus the margin), needing the call's margin instead of a win; a total by the
+     scoring so far, its pace pulled toward 140 a game early on (no chance before the tip: there's no line to start
+     from). 1 or 0 once it's settled; null for a custom one, or a push. x is the game's live scoreboard line. */
+  var PACE = 140, TSD = 13;
+  function callProb(c, g, x, spread) {
+    if (!c || !g || c.kind === "custom") return null;
+    var r = callResult(Object.assign({}, c, { g: g.id }), [g]);
+    if (r.done) return r.w === "by" ? 1 : r.w === "take" ? 0 : null;
+    var on = !!(x && x.st === "in" && x.sc), secs = on ? secsLeft(x) : GAME;
+    if (secs == null) return null;
+    var f = Math.max(0, secs) / GAME, p;
+    if (c.kind === "side") {
+      var sign = c.t === g.a ? 1 : c.t === g.b ? -1 : 0;
+      if (!sign || (!on && spread == null)) return null;
+      var mean = (on ? sign * (x.sc[0] - x.sc[1]) : 0) + sign * (spread || 0) * f, need = (c.n || 1) <= 1 ? 0 : c.n - 0.5;
+      if (f <= 0) return mean > need ? 1 : mean < need ? 0 : 0.5;
+      p = normCdf((mean - need) / (SD * Math.sqrt(f)));
+    } else if (c.kind === "total") {
+      if (!on) return null;
+      var pts = x.sc[0] + x.sc[1], gone = x.per <= 2 ? GAME - secs : GAME + 300 * (x.per - 2) - secs, n = +c.n;
+      var tm = pts + ((pts + PACE * 0.25) / (Math.max(0, gone) + GAME * 0.25)) * secs;
+      var over = (tm - (n % 1 ? n : n + 0.5)), under = ((n % 1 ? n : n - 0.5) - tm);
+      if (f <= 0) { var o = pts > n ? 1 : 0, u = pts < n ? 1 : 0; return c.ou === "o" ? o : u; }
+      p = normCdf((c.ou === "o" ? over : under) / (TSD * Math.sqrt(f)));
+    } else return null;
+    return Math.min(0.999, Math.max(0.001, p));
+  }
   /* Point calls (stake 0) scored: each taker is a point against the caller, settled at the final; a call nobody took
      doesn't count. units: { uid: net }, rows: [{ id, units, place }] (everyone in ids), counted, open */
   function callsScore(calls, games, ids) {
@@ -408,7 +437,7 @@
 
   var api = { SD: SD, normCdf: normCdf, secsLeft: secsLeft, liveProb: liveProb, gameProb: gameProb, close: close, upset: upset, clock: clock, tvPicks: tvPicks,
     propsFor: propsFor, propAnswer: propAnswer, propsScore: propsScore, sqDeal: sqDeal, sqCell: sqCell, sqHits: sqHits, houseOn: houseOn, awards: awards,
-    callResult: callResult, callText: callText, callsScore: callsScore, ledger: ledger, sweet16: sweet16, w2Draft: w2Draft, w2Score: w2Score, arrivals: arrivals };
+    callResult: callResult, callText: callText, callProb: callProb, callsScore: callsScore, ledger: ledger, sweet16: sweet16, w2Draft: w2Draft, w2Score: w2Score, arrivals: arrivals };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.FK = root.FK || {}; root.FK.slMore = api; }
 })(typeof window !== "undefined" ? window : this);

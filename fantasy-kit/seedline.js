@@ -24,6 +24,9 @@
     const first = (nm) => String(nm || "").trim().split(/\s+/)[0] || "?";
     const todayET = () => new Date().toLocaleDateString("en-CA", ET);
     const isOwner = (b) => !!b.pool.owner;
+    // a form's draft, kept as it's typed so a redraw doesn't lose it, and a message shown where its action was
+    const fv = (k, d) => { const v = (st.slF || {})[k]; return v == null ? (d == null ? "" : d) : v; };
+    const msgFor = (at) => (st.slMsg && (st.slMsgAt || "") === at ? `<p class="cal-msg sl-msg" role="status">${esc(st.slMsg)}</p>` : "");
 
     // ---------- the server ----------
     async function call(what, args) {
@@ -36,6 +39,13 @@
       const b = st.board;
       if (!b || !b.ok || !r || !r.sl) return;
       b.pool.extra = Object.assign({}, b.pool.extra, { sl: r.sl });
+    }
+    // the calls, the trip planner and the Sweet 16 draft go through mm_sl_more the same way
+    async function more(what, args) {
+      const r = await C.rpc("mm_sl_more", { p_pool: st.code, p_do: what, p_args: args || {} });
+      if (r && r.sl) apply(r);
+      if (r && r.error) throw new Error(r.error);
+      return r;
     }
     async function fetchState() {
       if (!st.code || !st.board || !st.board.ok || st.board.pool.kind !== "seedline" || st.slBusy) return;
@@ -110,12 +120,20 @@
       if (!DATA_TABS.includes(tab)) return;
       // props and squares need only the day's scoreboard
       if (tab === "props" || tab === "squares") { const d = D.find((x) => x.day === pickDay(b, tab)); if (d) await loadSb(d.day, d.games); return; }
+      // the Live tab: its day's scoreboard and box scores (the TV pick weighs morning players and bingo squares)
+      if (tab === "live") {
+        const d = D.find((x) => x.day === pickDay(b, "live"));
+        if (!d) return;
+        if (Object.keys(sl.am || {}).length) await loadPlayers();
+        await Promise.all([loadBox(d.games), loadSb(d.day, d.games)]);
+        return sync(b, [d]);
+      }
       if (Object.keys(sl.am || {}).length || tab === "am") await loadPlayers();
       const now = Date.now(), days = D.filter((d) => (sl.am || {})[d.day] || d.day === pickDay(b, "bingo") || d.day === todayET() || (tab === "standings" && d.round <= 2 && d.first <= now));
       await Promise.all(days.map(async (d) => { await loadBox(d.games); if (tab !== "am") await loadSb(d.day, d.games); }).concat(tab === "standings" ? [loadLinked(b)] : []));
       sync(b, days);
     }
-    const DATA_TABS = ["am", "bingo", "props", "squares", "standings"];
+    const DATA_TABS = ["am", "bingo", "props", "squares", "standings", "live"];
     /* Lock in what the page can see: drafted players' final box score lines once their games are over, and the first
        time each card has a line. Any member's page does it (the server keeps the first and ignores the rest), once each. */
     function sync(b, days) {
@@ -179,7 +197,7 @@
       const sl = slOf(b), lots = lotsOf(b), uid = meId(b), owner = isOwner(b);
       if (!lots.length) return `<div class="pl-note"><b>The field comes out on Selection Sunday, ${esc(ctx.shortDate(ctx.CAL.selection))}.</b> You can run a practice draft once the college hub posts its projected field.</div>`;
       const D = K.draft(sl, lots), M = b.members.length;
-      const msg = st.slMsg ? `<p class="cal-msg sl-msg" role="status">${esc(st.slMsg)}</p>` : "";
+      const msg = msgFor("");
       const tvBtn = `<a class="btn sm ghost" href="?p=${encodeURIComponent(b.pool.id)}&tv=1" target="_blank" rel="noopener">Open the TV view</a>`;
       const practice = b.projected ? `<div class="pl-note"><b>Practice draft.</b> These are the college hub's projected teams. A practice draft clears itself when the real field comes out on Selection Sunday.</div>` : "";
       const cleared = sl.cleared && sl.state === "setup" ? `<div class="pl-note"><b>The real field is out,</b> so the practice draft was cleared. ${owner ? "Start the real one when everyone's ready." : "The owner starts the real one."}</div>` : "";
@@ -197,7 +215,7 @@
       const head = D.done ? `<section class="card sl-clock done"><div class="bd"><h2 class="sl-h">The draft's done</h2><p>${D.total} slots drafted. Every first- and second-round win from here scores its seed.</p><div class="pl-row"><button type="button" class="btn sm go" data-tab="standings">Standings</button>${tvBtn}</div></div></section>`
         : clockCard(b, D, uid, owner, tvBtn);
       const pickable = !D.done && (D.up === uid || owner);
-      return practice + cleared + msg + head + (pickable ? slotList(b, lots, D, true) : "") + board(b, lots, D, false) + (owner ? ownerTools(b, D) : "");
+      return practice + cleared + msg + (D.done ? w2Section(b) : "") + head + (pickable ? slotList(b, lots, D, true) : "") + board(b, lots, D, false) + (owner ? ownerTools(b, D) : "");
     }
     function clockCard(b, D, uid, owner, tvBtn) {
       const mine = D.up === uid, last = (slOf(b).picks || []).slice(-1)[0], lots = lotsOf(b), lastLot = last && lots.find((l) => l.k === last.k);
@@ -257,7 +275,7 @@
       if (sl.state !== "done") return `<div class="pl-note"><b>Morning drafts open once the Seed Line Draft is done.</b> Each one is a quick snake draft of players whose teams play that day, worst in the standings picking first. Five players each, and your captain scores double.</div>`;
       if (!D.length) return `<div class="pl-note">The tournament's days show up here once the games are set.</div>`;
       const day = pickDay(b, "am"), d = D.find((x) => x.day === day), am = (sl.am || {})[day];
-      const msg = st.slMsg ? `<p class="cal-msg sl-msg" role="status">${esc(st.slMsg)}</p>` : "";
+      const msg = msgFor("");
       let body;
       if (!am) {
         const S = K.standings(b, lotsOf(b)), order = K.morningOrder(S), tipped = d.first <= Date.now();
@@ -330,7 +348,7 @@
     function bingoTab(b) {
       const D = K.days(b.games || []).filter((d) => d.round <= 2);
       if (!D.length) return `<div class="pl-note"><b>Bingo cards come with the first-round games.</b> A new card every day of the opening weekend, different for each of you.</div>`;
-      const day = pickDay(b, "bingo"), uid = meId(b), msg = st.slMsg ? `<p class="cal-msg sl-msg" role="status">${esc(st.slMsg)}</p>` : "";
+      const day = pickDay(b, "bingo"), uid = meId(b), msg = msgFor("");
       const mine = cardOf(b, uid, day), inLine = {}; mine.L.cells.forEach((cs) => cs.forEach((i) => { inLine[i] = true; }));
       const grid = `<div class="sl-bingo" role="grid" aria-label="Your bingo card">${mine.m.map((x, i) => `<button type="button" role="gridcell" class="sl-sq ${x.kind}${x.on ? " on" : ""}${x.by === "auto" ? " auto" : ""}${inLine[i] ? " line" : ""}${String(x.t).length > 30 ? " long" : ""}"${x.tap ? ` data-slsq="${esc(day)}|${esc(x.id)}|${x.on ? 0 : 1}"` : " disabled"} aria-pressed="${x.on}">
         <span>${esc(x.t)}</span>${x.by === "auto" ? `<em>auto</em>` : x.kind === "house" ? `<em>house</em>` : x.tap ? `<em>${x.on ? "tapped" : "tap"}</em>` : ""}</button>`).join("")}</div>`;
@@ -353,14 +371,14 @@
       if (!T.rows.length) return "";
       const live = T.events.some((e) => e.live), n = (k) => T.events.filter((e) => e.kind === k).length;
       // a column for each kind of game the trip has played, with how many of it
-      const cols = [["am", "Mornings", "4-2-1-0 a morning"], ["bingo", "Bingo", "2 a day to the winner"], ["props", "Props", "2-1-0-0 a day"], ["squares", "Squares", "2 a day to whoever's squares paid most"], ["pool", "Pools", "6-3-1-0 in each of the group's other pools"]]
+      const cols = [["am", "Mornings", "4-2-1-0 a morning"], ["bingo", "Bingo", "2 a day to the winner"], ["props", "Props", "2-1-0-0 a day"], ["squares", "Squares", "2 a day to whoever's squares paid most"], ["calls", "Calls", "4-2-1-0 on the weekend's point calls"], ["pool", "Pools", "6-3-1-0 in each of the group's other pools"]]
         .filter(([k]) => k === "am" || k === "bingo" || n(k));
       const pools = T.events.filter((e) => e.kind === "pool").map((e) => esc(e.name));
       return `<section class="card sl-trip"><div class="mod-h"><h2>Trip standings</h2><span class="grow"></span><span class="ps">${T.over ? "Final" : live ? "Live: unfinished games count on where everyone is now" : "Every game so far"}</span></div>
         <div class="table-wrap"><table class="t pl-st sl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Trip</th><th class="r" title="10-6-3-0 for where you finish">Seed Line</th>${cols.map(([k, t, tip]) => `<th class="r" title="${tip}">${t}${n(k) ? ` <small>(${n(k)})</small>` : ""}</th>`).join("")}</tr></thead><tbody>
         ${T.rows.map((r) => `<tr class="${r.me ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm">${who(r)}</td><td class="r num"><b class="sl-trip-pts">${pt(r.pts)}</b></td>
           <td class="r num">${pt(r.by.seed || 0)} <small class="ps">${r.seed} pts</small></td>${cols.map(([k]) => `<td class="r num">${pt(sum(r, k))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-        <p class="ps bd">Each game is scored on where you finish: the Seed Line Draft 10, 6, 3, 0; each morning draft 4, 2, 1, 0; each day's bingo 2 to whoever has the most lines (first to a line breaks a tie); each day's props 2, 1; each day's squares 2 to whoever's squares paid most${pools.length ? `; and ${pools.join(", ")} 6, 3, 1, 0 among you` : ""}. A tie shares the points.</p></section>`;
+        <p class="ps bd">Each game is scored on where you finish: the Seed Line Draft 10, 6, 3, 0; each morning draft 4, 2, 1, 0; each day's bingo 2 to whoever has the most lines (first to a line breaks a tie); each day's props 2, 1; each day's squares 2 to whoever's squares paid most${n("calls") ? "; the weekend's point calls 4, 2, 1, 0" : ""}${pools.length ? `; and ${pools.join(", ")} 6, 3, 1, 0 among you` : ""}. A tie shares the points.</p></section>`;
     }
 
     // ---------- standings ----------
@@ -385,12 +403,15 @@
         return `<li><span class="sl-md">${esc(dayName(d.day))}</span>${rows.map((x) => `<span class="${x.n && x.n === rows[0].n ? "win" : ""}${x.m.me ? " me" : ""}">${esc(first(x.m.name))} <b class="num">${x.n}</b></span>`).join("")}</li>`;
       }).join("");
       const E = extras(b), T = tripOf(b, E);
-      return closeBanner(b, today) + tvCard(b, today) + tripTable(b, T) + (today ? sweat(b, today, S) : "") + alertsCard(b) + awardsCard(b, T, E) + wheelCard(b, T) + seed
+      // what's on right now lives on the Live tab; a line here points there while games are on
+      const on = today && today.games.some((g) => !g.final && Date.parse(g.tip) <= Date.now());
+      const nudge = on ? `<button type="button" class="sl-nudge" data-tab="live"><b>Games are on.</b> <span>The Live tab has the scores, each side's chance, the game for the TV, and calls.</span></button>` : "";
+      return nudge + w2Table(b) + tripTable(b, T) + settleCard(b) + awardsCard(b, T, E) + recapBar(b, T) + wheelCard(b, T) + seed
         + (mornings ? `<section class="card sl-days-t"><div class="mod-h"><h2>Morning drafts</h2><span class="grow"></span><span class="ps">Points that day</span></div><ul class="sl-dl">${mornings}</ul></section>` : "")
         + (bingo ? `<section class="card sl-days-t"><div class="mod-h"><h2>Chaos Bingo</h2><span class="grow"></span><span class="ps">Lines that day</span></div><ul class="sl-dl">${bingo}</ul></section>` : "");
     }
     // today's games with whose team is whose: the board to keep on the TV
-    function sweat(b, d, S, tv) {
+    function sweat(b, d, S, tv, calls) {
       const own = K.owners(slOf(b), lotsOf(b)), now = Date.now(), live = liveOf(d.day);
       const tag = (t) => own[t] ? `<span class="sl-own-t" style="--av:${avColor(own[t])}">${esc(first(nameOf(b, own[t])))}</span>` : "";
       const pts = (t, g) => { const l = lotsOf(b).find((x) => x.t.includes(t)); return l ? K.winPts(l.s, g.round) : 0; };
@@ -403,7 +424,7 @@
         const p = g.final ? null : More.gameProb(g, on ? x : null, spreadOf(g)), close = on && More.close(x);
         const side = (t, s, v, q) => `<span class="sl-sw-t${g.w === t ? " w" : g.w ? " l" : ""}">${seedTag(s)}${logo(t, tv ? 30 : 22)}<b>${tv ? short(t) : name(t)}</b>${tag(t)}${q != null ? `<small class="sl-sw-p${q >= 0.5 ? " fav" : ""}" title="Chance to win">${pct(q)}</small>` : ""}<span class="num sl-sw-s">${v != null && (on || g.final) ? v : ""}</span></span>`;
         const clock = on && x && x.st === "in" ? More.clock(x) : g.status || "";
-        return `<li class="${on ? "live" : g.final ? "final" : ""}${close ? " close" : ""}">${side(g.a, g.as, sc[0], p)}${side(g.b, g.bs, sc[1], p == null ? null : 1 - p)}<span class="sl-sw-st">${g.final ? "Final" : on ? `<b>${close ? "Close" : "Live"}</b>${clock ? ` <small>${esc(clock)}</small>` : ""}` : esc(tipTime(g.tip))}${!g.final && own[g.a] && own[g.b] && own[g.a] !== own[g.b] ? `<small>Swing: ${pts(g.a, g)} or ${pts(g.b, g)} pts</small>` : ""}</span></li>`;
+        return `<li class="${on ? "live" : g.final ? "final" : ""}${close ? " close" : ""}">${side(g.a, g.as, sc[0], p)}${side(g.b, g.bs, sc[1], p == null ? null : 1 - p)}<span class="sl-sw-st">${g.final ? "Final" : on ? `<b>${close ? "Close" : "Live"}</b>${clock ? ` <small>${esc(clock)}</small>` : ""}` : esc(tipTime(g.tip))}${!g.final && own[g.a] && own[g.b] && own[g.a] !== own[g.b] ? `<small>Swing: ${pts(g.a, g)} or ${pts(g.b, g)} pts</small>` : ""}${calls && callable(g) ? `<button type="button" class="btn xs ghost sl-callg" data-slcallg="${esc(g.id)}">Call it</button>` : ""}</span></li>`;
       }).join("");
       const done = d.games.length - left.length;
       return `<section class="card sl-sweat${tv ? " tv" : ""}"><div class="mod-h"><h2>${tv ? (list === left && done ? `Still to finish <small>${done} final</small>` : "Today") : `Today: ${esc(dayName(d.day))}`}</h2><span class="grow"></span><span class="ps">Names are whose Seed Line team it is; the percent is each side's chance</span></div><ul>${rows}</ul></section>`;
@@ -471,7 +492,7 @@
       return { d, sheet, ans, S: More.propsScore(sheet, d.games, liveOf(day), ans, tripIds(b)), locked: d.first <= Date.now() };
     }
     function propsTab(b) {
-      const D = opening(b), msg = st.slMsg ? `<p class="cal-msg sl-msg" role="status">${esc(st.slMsg)}</p>` : "";
+      const D = opening(b), msg = msgFor("");
       if (!D.length) return `<div class="pl-note"><b>Props come with the first-round games.</b> Every day of the opening weekend gets a sheet of quick calls that settles itself from the scores.</div>`;
       const day = pickDay(b, "props"), X = propsDay(b, day), uid = meId(b);
       if (!X || !X.sheet.length) return msg + dayBar(b, "props", D) + `<div class="pl-note"><b>That day's sheet comes once its games are set.</b></div>`;
@@ -644,13 +665,19 @@
         const L = linkedRows(id, ids);
         if (L && L.rows.length) more.push({ key: "pool:" + id, name: L.name, kind: "pool", live: L.live, pts: K.placePts(L.rows, K.TRIP.pool) });
       });
+      // the weekend's point calls, all as one event, once one has settled
+      const CS = More.callsScore(slOf(b).calls, b.games || [], ids);
+      if (CS.counted) more.push({ key: "calls:weekend", name: "Calls", kind: "calls", live: CS.open > 0, pts: K.placePts(CS.rows, K.TRIP.calls) });
       return { props, squares, more };
     }
-    function awardsCard(b, T, E, tv) {
+    function awardsOf(b, T, E) {
       const sl = slOf(b), lots = lotsOf(b), S = K.standings(b, lots), all = K.days(b.games || []);
       const mornings = Object.keys(sl.am || {}).sort().map((day) => { const d = all.find((x) => x.day === day); if (!d) return null; const lb = amLines(b, d), stats = {}; Object.keys(lb).forEach((k) => { stats[k] = lb[k].fp; }); return { day, R: K.morningScore(b, day, stats) }; }).filter(Boolean);
       const bingo = {}; opening(b).filter((d) => d.first <= Date.now()).forEach((d) => { const o = {}; tripIds(b).forEach((u) => { o[u] = cardOf(b, u, d.day).L.n; }); bingo[d.day] = o; });
-      const A = More.awards({ ids: tripIds(b), name: (u) => nameOf(b, u), S, T, games: (b.games || []).filter((g) => g.round >= 1), owners: K.owners(sl, lots), mornings, bingo, props: E.props, squares: E.squares });
+      return More.awards({ ids: tripIds(b), name: (u) => nameOf(b, u), S, T, games: (b.games || []).filter((g) => g.round >= 1), owners: K.owners(sl, lots), mornings, bingo, props: E.props, squares: E.squares });
+    }
+    function awardsCard(b, T, E, tv) {
+      const A = awardsOf(b, T, E);
       if (A.length < 2) return "";
       return `<section class="card sl-aw${tv ? " tv" : ""}"><div class="mod-h"><h2>${weekendOver(b) ? "The weekend's awards" : "Awards so far"}</h2></div><ul>${A.map((a) => `<li class="${a.k}"><small>${esc(a.t)}</small><span class="sl-aw-who">${who({ id: a.u, name: nameOf(b, a.u) })}</span><span class="ps">${esc(a.v)}</span></li>`).join("")}</ul></section>`;
     }
@@ -703,10 +730,334 @@
         <p class="sl-spin-res${F.spinning ? " wait" : ""}">${F.spinning ? "&hellip;" : esc(F.sp.what || "")}</p></div>`;
     }
 
+    // ---------- the Live tab: the game for the TV, the day's games as they go, calls and bets ----------
+    function liveTab(b) {
+      const D = K.days(b.games || []);
+      if (!D.length) return `<div class="pl-note"><b>The Live tab fills in once the games are set.</b> It picks the game for the big TV, shows every game's odds as it goes, and keeps the room's calls and side bets.</div>`;
+      const d = D.find((x) => x.day === pickDay(b, "live"));
+      return msgFor("") + dayBar(b, "live", D) + closeBanner(b, d) + tvCard(b, d) + callsCard(b, d) + (d ? sweat(b, d, null, false, true) : "") + alertsCard(b);
+    }
+    // a game takes calls until its last four minutes (or overtime); a custom bet any time until someone takes it
+    const lateOf = (x) => !!(x && (x.st === "post" || (x.st === "in" && (x.per > 2 || (x.per === 2 && (x.clk || 0) <= 240)))));
+    const callable = (g) => !!(g && g.a && g.b && !g.final && !lateOf(liveOf(g.day)[g.id]));
+    const tName = (t) => team(t).ab || team(t).n || "TBD";
+    // a game in one line: seeds, teams, the score once it's on, and the clock, the final or the tip
+    function gameLine(g) {
+      const x = liveOf(g.day)[g.id], on = !g.final && x && x.st === "in" && x.sc, sc = g.final ? [g.ap, g.bp] : on ? x.sc : null;
+      return `<span class="sl-gl">${seedTag(g.as)}${short(g.a)}${sc ? ` <b class="num">${sc[0]}</b>` : ""}<span class="ps">, </span>${seedTag(g.bs)}${short(g.b)}${sc ? ` <b class="num">${sc[1]}</b>` : ""}</span> <small class="ps">${g.final ? "Final" : on ? esc(More.clock(x) || "Live") : esc(tipTime(g.tip))}</small>`;
+    }
+    function callItem(b, c, gById, uid, owner) {
+      const g = c.g ? gById[c.g] : null, T = More.callText(c, tName, g), R = More.callResult(c, b.games || []);
+      const x = g ? liveOf(g.day)[g.id] : null, p = R.done ? null : More.callProb(c, g, x, g ? spreadOf(g) : null);
+      const takers = c.takers || [], mine = c.by === uid, onIt = takers.some((y) => y.u === uid), money = (+c.stake || 0) > 0;
+      const stake = money ? `$${esc(c.stake)}${c.to ? ` with ${esc(first(nameOf(b, c.to)))}` : ""}` : "Trip point";
+      const canTake = !R.done && !mine && !onIt && (!money || (!takers.length && (!c.to || c.to === uid))) && (c.kind === "custom" || callable(g));
+      const canOff = !R.done && ((mine && !takers.length) || owner);
+      const canSettle = c.kind === "custom" && !R.done && takers.length > 0 && (mine || onIt || owner);
+      const side = takers.length ? `${takers.map((y) => esc(first(nameOf(b, y.u)))).join(", ")} ${takers.length === 1 ? "has" : "have"} the other side: ${esc(T.take)}`
+        : money && c.to ? `Offered to ${c.to === uid ? "you" : esc(first(nameOf(b, c.to)))}: ${esc(T.take)}` : `The other side: ${esc(T.take)}`;
+      const res = R.done ? `<span class="sl-res ${R.w}">${R.w === "push" ? "Push" : R.w === "by" ? "Hit" : "Missed"}</span>` : "";
+      const chance = p != null ? `<span class="sl-call-p" title="The chance it hits, as the game stands"><b class="num">${pct(p)}</b><small>to hit</small></span>` : "";
+      const armed = st.slArmOff === c.id;
+      return `<li class="sl-call${R.done ? " done" : ""}${mine ? " mine" : ""}${onIt ? " on" : ""}">
+        <div class="sl-call-m"><p class="sl-call-t"><b>${esc(first(nameOf(b, c.by)))}</b> <span>${esc(T.by)}</span> <span class="sl-chip${money ? " money" : ""}">${stake}</span></p>
+          ${g ? `<p class="sl-call-g">${gameLine(g)}</p>` : ""}<p class="sl-call-w">${side}</p></div>
+        <div class="sl-call-a">${res || chance}
+          ${canTake ? `<button type="button" class="btn xs go" data-sltake="${esc(c.id)}">${money ? `Take it for $${esc(c.stake)}` : "Take it"}</button>` : ""}
+          ${canSettle ? `<span class="sl-settle"><small>Who won it?</small><button type="button" class="btn xs" data-slsettle="${esc(c.id)}|by">It happened</button><button type="button" class="btn xs" data-slsettle="${esc(c.id)}|take">It didn't</button><button type="button" class="btn xs ghost" data-slsettle="${esc(c.id)}|push">Push</button></span>` : ""}
+          ${canOff ? `<button type="button" class="btn xs ghost${armed ? " danger" : ""}" data-sloff="${esc(c.id)}">${armed ? "Tap again: call it off" : "Call it off"}</button>` : ""}</div></li>`;
+    }
+    function callsCard(b, d) {
+      const sl = slOf(b), uid = meId(b), owner = isOwner(b), calls = sl.calls || [], games = b.games || [], gById = {};
+      games.forEach((g) => { gById[g.id] = g; });
+      const live = [], done = [];
+      calls.forEach((c) => { (More.callResult(c, games).done ? done : live).push(c); });
+      const item = (c) => callItem(b, c, gById, uid, owner);
+      const CS = More.callsScore(calls, games, tripIds(b)), L = More.ledger(calls, games);
+      const units = CS.counted ? `<p class="sl-units"><small>Point calls</small>${CS.rows.map((r) => `<span class="${r.id === uid ? "me" : ""}">${esc(first(nameOf(b, r.id)))} <b class="num">${r.units > 0 ? "+" : ""}${r.units}</b></span>`).join("")}</p>` : "";
+      const owe = L.settle.length ? `<p class="sl-units"><small>Money</small>${L.settle.map((s) => `<span class="${s.from === uid || s.to === uid ? "me" : ""}">${esc(first(nameOf(b, s.from)))} pays ${esc(first(nameOf(b, s.to)))} <b class="num">$${s.amt}</b></span>`).join("")}</p>` : "";
+      return `<section class="card sl-calls" id="sl-calls"><div class="mod-h"><h2>Calls and bets</h2><span class="grow"></span><button type="button" class="btn sm${st.slCallOpen ? " ghost" : " go"}" data-slcallopen aria-expanded="${!!st.slCallOpen}">${st.slCallOpen ? "Close" : "Make a call"}</button></div>
+        ${msgFor("calls")}${st.slCallOpen ? callForm(b, d) : ""}
+        ${live.length ? `<ul class="sl-cl">${live.slice().reverse().map(item).join("")}</ul>` : st.slCallOpen ? "" : `<p class="bd ps">No calls on yet. Call a side or the total on any game for a trip point, or bet anyone in the pool on anything for money.</p>`}
+        ${done.length ? `<details class="sl-cdone"${st.slDoneOpen ? " open" : ""}><summary data-slcdone>Settled <small class="ps">${done.length}</small></summary><ul class="sl-cl">${done.slice().reverse().slice(0, 40).map(item).join("")}</ul></details>` : ""}
+        ${units || owe ? `<div class="sl-unitw">${units}${owe}</div>` : ""}</section>`;
+    }
+    // the call the form describes so far, as the server would keep it
+    function draftCall() {
+      const kind = fv("call.kind", "side");
+      return { kind, g: fv("call.g", ""), t: fv("call.t", ""), n: kind === "side" ? Math.max(1, Math.floor(+fv("call.n", "1") || 1)) : fv("call.line", ""), ou: fv("call.ou", "o"), text: fv("call.text", "") };
+    }
+    // the words under the form: what you're calling, what whoever takes it is calling, and the chance as it stands
+    function callPreview(b) {
+      const c = draftCall(), g = (b.games || []).find((x) => x.id === c.g);
+      if (c.kind === "custom") return c.text.trim().length >= 3 ? `You: <b>${esc(c.text.trim())}</b>. Whoever takes it: it doesn't happen. You settle it between you.` : "Say what the bet is, and who settles it is whoever's in it.";
+      if (!g) return "";
+      if (c.kind === "side" && !c.t) return "Pick a side.";
+      if (c.kind === "total" && !/^\d{2,3}(\.5)?$/.test(String(c.n).trim())) return `Set a line, like 140.5.${paceLine(g)}`;
+      const T = More.callText(Object.assign({}, c, { n: c.kind === "total" ? +c.n : c.n }), tName, g), p = More.callProb(Object.assign({}, c, { n: +c.n }), g, liveOf(g.day)[g.id], spreadOf(g));
+      return `You: <b>${esc(T.by)}</b>. Whoever takes it: ${esc(T.take)}.${p != null ? ` About <b>${pct(p)}</b> to hit as it stands.` : ""}${c.kind === "total" ? paceLine(g) : ""}`;
+    }
+    // a live game's scoring pace, to set a total by
+    function paceLine(g) {
+      const x = liveOf(g.day)[g.id];
+      if (!x || x.st !== "in" || !x.sc) return "";
+      const secs = More.secsLeft(x), pts = x.sc[0] + x.sc[1], gone = x.per <= 2 ? 2400 - secs : 2400 + 300 * (x.per - 2) - secs;
+      return gone >= 120 ? ` On pace for about ${Math.round(pts + ((pts + 35) / (gone + 600)) * secs)}.` : "";
+    }
+    function callForm(b, d) {
+      const uid = meId(b), kind = fv("call.kind", "side"), money = kind === "custom" || fv("call.money", "0") === "1";
+      const games = (d ? d.games : []).filter(callable);
+      st.slF = st.slF || {};
+      if (kind !== "custom" && !games.some((g) => g.id === st.slF["call.g"])) {
+        // start on a game that's on, else the next to tip
+        const on = games.find((g) => liveOf(g.day)[g.id] && liveOf(g.day)[g.id].st === "in");
+        st.slF["call.g"] = (on || games[0] || {}).id || "";
+      }
+      const g = games.find((x) => x.id === st.slF["call.g"]);
+      if (g && [g.a, g.b].indexOf(fv("call.t", "")) < 0) st.slF["call.t"] = "";
+      const seg = (key, val, label, dflt) => `<button type="button" data-slset="${key}|${esc(val)}" aria-pressed="${fv(key, dflt) === val}">${label}</button>`;
+      const others = b.members.filter((m) => m.id !== uid);
+      const gameSel = kind === "custom" ? "" : games.length ? `<label class="sl-fl-w">Game<select id="sl-c-g" name="g" data-slf="call.g">${games.map((x) => `<option value="${esc(x.id)}"${x.id === st.slF["call.g"] ? " selected" : ""}>${esc(`${x.as || ""} ${tName(x.a)} vs ${x.bs || ""} ${tName(x.b)}`.trim())}${liveOf(x.day)[x.id] && liveOf(x.day)[x.id].st === "in" && liveOf(x.day)[x.id].sc ? `, ${liveOf(x.day)[x.id].sc.join("-")} ${esc(More.clock(liveOf(x.day)[x.id]))}` : `, ${esc(tipTime(x.tip))}`}</option>`).join("")}</select></label>`
+        : `<p class="ps sl-fl-w">No games left to call ${d && d.day === todayET() ? "today" : "that day"}: calls close in a game's last four minutes. A bet on anything else still works.</p>`;
+      const what = kind === "side" ? (g ? `<div class="sl-fl-w"><span class="sl-fl-l">Side</span><div class="sl-pos">${[g.a, g.b].map((t) => `<button type="button" class="sl-pop${fv("call.t", "") === t ? " mine" : ""}" data-slset="call.t|${esc(t)}" aria-pressed="${fv("call.t", "") === t}">${logo(t, 20)}<span>${short(t)}</span></button>`).join("")}</div></div>
+          <label class="sl-fl-n">Wins by at least<input id="sl-c-n" name="n" data-slf="call.n" data-slprev type="number" min="1" max="40" inputmode="numeric" value="${esc(fv("call.n", "1"))}"></label>` : "")
+        : kind === "total" ? (g ? `<div class="sl-fl-w"><span class="sl-fl-l">Total points</span><div class="seg">${seg("call.ou", "o", "Over", "o")}${seg("call.ou", "u", "Under", "o")}</div></div>
+          <label class="sl-fl-n">Line<input id="sl-c-line" name="line" data-slf="call.line" data-slprev inputmode="decimal" placeholder="140.5" value="${esc(fv("call.line", ""))}" autocomplete="off"></label>` : "")
+        : `<label class="sl-fl-w">The bet<input id="sl-c-text" name="text" data-slf="call.text" data-slprev maxlength="90" placeholder="Nick finishes the 48-ounce steak" value="${esc(fv("call.text", ""))}" autocomplete="off"></label>`;
+      const stake = `${kind === "custom" ? "" : `<div class="sl-fl-w"><span class="sl-fl-l">For</span><div class="seg">${seg("call.money", "0", "A trip point", "0")}${seg("call.money", "1", "Money", "0")}</div></div>`}
+        ${money ? `<label class="sl-fl-n">Dollars<input id="sl-c-amt" name="amt" data-slf="call.amt" type="number" min="1" max="9999" inputmode="numeric" placeholder="20" value="${esc(fv("call.amt", ""))}"></label>
+          <label class="sl-fl-w">Offered to<select id="sl-c-to" name="to" data-slf="call.to"><option value="">Anyone in the pool</option>${others.map((m) => `<option value="${esc(m.id)}"${fv("call.to", "") === m.id ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</select></label>` : ""}`;
+      return `<form id="sl-callf" class="sl-cf bd" autocomplete="off"><div class="seg sl-ck">${seg("call.kind", "side", "A side", "side")}${seg("call.kind", "total", "The total", "side")}${seg("call.kind", "custom", "Anything", "side")}</div>
+        <div class="sl-cf-g">${gameSel}${what}${stake}</div>
+        <p class="sl-cprev" id="sl-c-prev" aria-live="polite">${callPreview(b)}</p>
+        <div class="pl-row"><button class="btn go">Make the call</button><span class="ps">${kind === "custom" ? "Money only, settled by the two of you." : money ? "One person takes a money bet." : "Anyone can take it. Each taker is a trip point one way or the other at the final."}</span></div></form>`;
+    }
+
+    // ---------- the Trip tab: where you're staying, the schedule, flights and what to bring ----------
+    const hm = (t) => { if (!t) return ""; const [h, m] = String(t).split(":").map(Number); return `${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${h < 12 ? "am" : "pm"}`; };
+    const mapUrl = (q) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+    const when = (x) => (x && x.at ? `${dayName(x.at.slice(0, 10))}, ${hm(x.at.slice(11, 16))}` : "");
+    const input = (key, name, attrs, val) => `<input id="sl-f-${key.replace(/\./g, "-")}" name="${name}" data-slf="${key}" value="${esc(fv(key, val || ""))}" ${attrs}>`;
+    function tripTab(b) {
+      const tr = slOf(b).trip || {}, uid = meId(b);
+      return stayCard(b, tr) + planCard(b, tr) + flightsCard(b, tr, uid) + bringCard(b, tr, uid) + `<p class="ps">Everyone in the pool can see the trip plan and change it.</p>`;
+    }
+    function stayCard(b, tr) {
+      const s = tr.stay, edit = st.slEdit === "stay" || !s || !(s.name || s.addr);
+      const view = `<div class="bd sl-stay"><p class="sl-stay-n">${esc(s && s.name ? s.name : "The place")}</p>
+        ${s && s.addr ? `<p><a href="${esc(mapUrl(s.addr))}" target="_blank" rel="noopener">${esc(s.addr)}</a></p>` : ""}
+        ${s && (s.in || s.out) ? `<p class="ps">${s.in ? "Check in " + esc(dayName(s.in)) : ""}${s.in && s.out ? ", check out " : s.out ? "Check out " : ""}${s.out ? esc(dayName(s.out)) : ""}</p>` : ""}
+        ${s && s.note ? `<p class="sl-stay-note">${esc(s.note).replace(/\n/g, "<br>")}</p>` : ""}</div>`;
+      const v = (k) => (s && s[k]) || "";
+      const form = `<form id="sl-stayf" class="sl-f bd">
+        <label class="sl-fl-w">Name${input("stay.name", "name", 'maxlength="80" placeholder="The house off the Strip" autocomplete="off"', v("name"))}</label>
+        <label class="sl-fl-w">Address${input("stay.addr", "addr", 'maxlength="140" placeholder="Street, city" autocomplete="off"', v("addr"))}</label>
+        <label class="sl-fl-n">Check in${input("stay.in", "in", 'type="date"', v("in"))}</label>
+        <label class="sl-fl-n">Check out${input("stay.out", "out", 'type="date"', v("out"))}</label>
+        <label class="sl-fl-w sl-fl-full">Notes<textarea id="sl-f-stay-note" name="note" data-slf="stay.note" rows="3" maxlength="300" placeholder="Parking, the door, who's in which room">${esc(fv("stay.note", v("note")))}</textarea></label>
+        <div class="pl-row sl-fl-full"><button class="btn sm go">Save</button>${s && (s.name || s.addr) ? `<button type="button" class="btn sm ghost" data-sledit="">Cancel</button>` : ""}</div></form>`;
+      return `<section class="card sl-stay-c"><div class="mod-h"><h2>Where you're staying</h2><span class="grow"></span>${!edit ? `<button type="button" class="btn xs ghost" data-sledit="stay">Edit</button>` : ""}</div>${msgFor("stay")}${edit ? form : view}</section>`;
+    }
+    function planCard(b, tr) {
+      const list = (tr.plan || []).slice().sort((x, y) => (x.day + (x.time || "99")).localeCompare(y.day + (y.time || "99"))), byDay = {};
+      list.forEach((p) => { (byDay[p.day] = byDay[p.day] || []).push(p); });
+      const days = Object.keys(byDay).sort(), open = st.slOpenF === "plan";
+      const item = (p) => `<li><span class="sl-pt num">${esc(hm(p.time))}</span><span class="sl-pw"><b>${esc(p.what)}</b>${p.where ? `<a href="${esc(mapUrl(p.where))}" target="_blank" rel="noopener">${esc(p.where)}</a>` : ""}${p.note ? `<small class="ps">${esc(p.note)}</small>` : ""}</span><button type="button" class="btn xs ghost" data-slplanrm="${esc(p.id)}" aria-label="Take ${esc(p.what)} off the schedule">Remove</button></li>`;
+      const dflt = (tr.stay && tr.stay.in) || (opening(b)[0] || {}).day || todayET();
+      const form = `<form id="sl-planf" class="sl-f bd">
+        <label class="sl-fl-n">Day${input("plan.day", "day", 'type="date" required', dflt)}</label>
+        <label class="sl-fl-n">Time${input("plan.time", "time", 'type="time"')}</label>
+        <label class="sl-fl-w">What${input("plan.what", "what", 'maxlength="60" placeholder="Dinner" required autocomplete="off"')}</label>
+        <label class="sl-fl-w">Where${input("plan.where", "where", 'maxlength="80" placeholder="The restaurant, or an address" autocomplete="off"')}</label>
+        <label class="sl-fl-w sl-fl-full">Note${input("plan.note", "note", 'maxlength="200" placeholder="Reservation under Dave, table for 4" autocomplete="off"')}</label>
+        <div class="pl-row sl-fl-full"><button class="btn sm go">Add it</button><button type="button" class="btn sm ghost" data-slopen="plan">Cancel</button></div></form>`;
+      return `<section class="card sl-plan"><div class="mod-h"><h2>The schedule</h2><span class="grow"></span>${open ? "" : `<button type="button" class="btn xs${list.length ? " ghost" : " go"}" data-slopen="plan">Add</button>`}</div>${msgFor("plan")}
+        ${days.length ? `<div class="sl-pdl">${days.map((day) => `<h3>${esc(dayName(day))}</h3><ul>${byDay[day].map(item).join("")}</ul>`).join("")}</div>` : open ? "" : `<p class="bd ps">Nothing on it yet: dinner reservations, tee times, when to leave for the sportsbook.</p>`}${open ? form : ""}</section>`;
+    }
+    function flightsCard(b, tr, uid) {
+      const A = More.arrivals(tr.flights || {}, tripIds(b)), mine = (tr.flights || {})[uid] || {}, open = st.slOpenF === "flight";
+      const leg = (x, label) => `<span class="sl-leg"><small>${label}</small>${x && x.at ? `<b>${esc(when(x))}</b>` : `<span class="ps">Not yet</span>`}${x && (x.fl || x.note) ? `<span class="ps">${esc([x.fl, x.note].filter(Boolean).join(", "))}</span>` : ""}</span>`;
+      const rows = A.list.map((x) => `<li class="${x.u === uid ? "me" : ""}"><span class="sl-fw">${who({ id: x.u, name: nameOf(b, x.u), me: x.u === uid })}</span>${leg(x.arr, "Lands")}${leg(x.dep, "Leaves")}</li>`).join("");
+      const rides = A.rides.map((r) => `<p class="sl-ride"><b>${r.map((u) => esc(first(nameOf(b, u)))).join(", ").replace(/, ([^,]*)$/, " and $1")}</b> land within an hour of each other: share the ride in.</p>`).join("");
+      const at = (k, x) => (x && x.at) || "";
+      const form = `<form id="sl-flightf" class="sl-f bd">
+        <label class="sl-fl-n">You land${input("fl.arr", "arr", 'type="datetime-local"', at("arr", mine.arr))}</label>
+        <label class="sl-fl-n">Flight${input("fl.arrfl", "arrfl", 'maxlength="24" placeholder="AA 1432" autocomplete="off"', (mine.arr || {}).fl)}</label>
+        <label class="sl-fl-n">You leave${input("fl.dep", "dep", 'type="datetime-local"', at("dep", mine.dep))}</label>
+        <label class="sl-fl-n">Flight${input("fl.depfl", "depfl", 'maxlength="24" placeholder="AA 2210" autocomplete="off"', (mine.dep || {}).fl)}</label>
+        <p class="ps sl-fl-full">Local times where you're going.</p>
+        <div class="pl-row sl-fl-full"><button class="btn sm go">Save</button><button type="button" class="btn sm ghost" data-slopen="flight">Cancel</button></div></form>`;
+      return `<section class="card sl-flights"><div class="mod-h"><h2>Flights</h2><span class="grow"></span>${open ? "" : `<button type="button" class="btn xs${mine.arr ? " ghost" : " go"}" data-slopen="flight">${mine.arr || mine.dep ? "Change yours" : "Add yours"}</button>`}</div>${msgFor("flight")}
+        ${open ? form : ""}<ul class="sl-fll">${rows}</ul>${rides ? `<div class="bd sl-rides">${rides}</div>` : ""}</section>`;
+    }
+    function bringCard(b, tr, uid) {
+      const list = (tr.bring || []).slice().sort((x, y) => (x.done ? 1 : 0) - (y.done ? 1 : 0));
+      const item = (x) => `<li class="${x.done ? "done" : ""}"><button type="button" class="sl-chk" data-slbring="done|${esc(x.id)}|${x.done ? 0 : 1}" aria-pressed="${!!x.done}" aria-label="${x.done ? "Packed" : "Not packed yet"}: ${esc(x.what)}"></button>
+        <span class="sl-bw"><span>${esc(x.what)}</span>${x.u ? `<small class="ps">${x.u === uid ? "You've got it" : esc(first(nameOf(b, x.u))) + " has it"}</small>` : ""}</span>
+        ${!x.u ? `<button type="button" class="btn xs" data-slbring="claim|${esc(x.id)}|1">I'll bring it</button>` : x.u === uid ? `<button type="button" class="btn xs ghost" data-slbring="claim|${esc(x.id)}|0">Not me</button>` : ""}
+        <button type="button" class="btn xs ghost" data-slbring="rm|${esc(x.id)}" aria-label="Take ${esc(x.what)} off the list">Remove</button></li>`;
+      return `<section class="card sl-bring"><div class="mod-h"><h2>What to bring</h2><span class="grow"></span><span class="ps">${list.filter((x) => !x.u && !x.done).length ? `${list.filter((x) => !x.u && !x.done).length} nobody's got yet` : ""}</span></div>${msgFor("bring")}
+        ${list.length ? `<ul class="sl-bl">${list.map(item).join("")}</ul>` : ""}
+        <form id="sl-bringf" class="sl-bf bd">${input("bring.what", "what", 'maxlength="50" placeholder="Speaker, cards, the good cooler" aria-label="Something to bring" autocomplete="off"')}<button class="btn sm">Add</button></form></section>`;
+    }
+
+    // ---------- the Sweet 16 draft: the second weekend ----------
+    // a Sweet 16 team's expected points from the college hub's sim, given it's still alive
+    const xW2 = (t, s) => { const r = (st.teams[t] || {}).r; if (!r || !(r[2] > 0)) return null; let x = 0; for (let k = 3; k <= 6; k++) if (r[k] != null) x += (r[k] / r[2]) * K.winPts(s, k); return x; };
+    // a team's next game (from the Sweet 16 on): who and when
+    const nextOf = (b, t) => (b.games || []).filter((g) => g.round >= 3 && (g.a === t || g.b === t)).sort((x, y) => Date.parse(x.tip) - Date.parse(y.tip)).find((g) => !g.final) || null;
+    function w2Section(b) {
+      const sl = slOf(b), teams = More.sweet16(b.games || []), w2 = sl.w2, owner = isOwner(b), uid = meId(b);
+      if (sl.state !== "done") return "";
+      if (!w2) {
+        if (!teams) return weekendOver(b) || !(b.games || []).some((g) => g.round === 2) ? "" : `<div class="pl-note"><b>Then the Sweet 16 draft.</b> Once every Round of 32 game is final, the owner can run a second draft of the 16 teams left, worst in the trip standings picking first.</div>`;
+        const order = tripOf(b).rows.map((r) => r.id).reverse(), per = Math.floor(16 / Math.max(1, order.length));
+        return `<section class="card sl-pre sl-w2"><div class="bd"><h2 class="sl-h">The Sweet 16 draft</h2>
+          <p>The opening weekend's done and 16 teams are left. Draft them in a snake, ${per} each, worst in the trip standings first: ${order.map((u) => esc(first(nameOf(b, u)))).join(", ")}. Every win from here scores its seed times (round - 1), through the title game.</p>
+          ${msgFor("w2")}${owner ? `<div class="pl-row"><button type="button" class="btn go" data-slw2="start">Start the Sweet 16 draft</button></div>` : `<p><b>${esc(nameOf(b, (b.members.find((m) => m.owner) || {}).id))} starts it.</b> You'll get a push when you're up.</p>`}</div></section>` + w2Teams(b, teams, null, false);
+      }
+      const T = teams || [], D = More.w2Draft(w2, T), mine = D.up === uid;
+      if (D.done) return msgFor("w2") + w2Table(b) + (owner ? w2Own(b, D) : "");
+      const last = (w2.picks || []).slice(-1)[0];
+      const clock = `<section class="card sl-clock${mine ? " mine" : ""}"><div class="bd"><div class="sl-clock-top"><span class="sl-pickn">Sweet 16 draft: pick ${D.n + 1} of ${D.total}</span><span class="sl-line">Round ${D.round}</span></div>
+        <p class="sl-up">${mine ? "<b>You're on the clock.</b>" : `<b>${esc(nameOf(b, D.up))}</b> is on the clock.`}</p>
+        ${last ? `<p class="sl-last">${logo(last.t, 22)}<span>Last pick: <b>${esc(nameOf(b, last.u))}</b> took ${seedTag((T.find((x) => x.t === last.t) || {}).s)}${name(last.t)}</span></p>` : ""}</div></section>`;
+      return msgFor("w2") + clock + (mine || owner ? w2Teams(b, D.open, D.up !== uid ? D.up : null, true) : "") + w2Board(b, D, T) + (owner ? w2Own(b, D) : "");
+    }
+    // the teams to pick (or, before the draft, to scout): seed, next game and expected points
+    function w2Teams(b, list, forWho, pick) {
+      const row = (x) => {
+        const g = nextOf(b, x.t), opp = g ? (g.a === x.t ? g.b : g.a) : null, oppS = g ? (g.a === x.t ? g.bs : g.as) : null, ex = xW2(x.t, x.s), armed = pick && st.slW2Arm === x.t;
+        const tipped = g && Date.parse(g.tip) <= Date.now();
+        return `<li class="sl-slot${armed ? " armed" : ""}">${pick ? `<button type="button" class="sl-slot-b" data-slw2arm="${esc(x.t)}"${tipped ? " disabled" : ""}>` : `<div class="sl-slot-b">`}
+          ${seedTag(x.s)}${logo(x.t, 28)}<span class="sl-tn"><b>${name(x.t)}</b><small>${esc(x.r || "")}${opp ? ` &middot; vs ${seedTag(oppS)}${name(opp)}, ${tipped ? "playing" : esc(tipTime(g.tip))}` : ""}</small></span>
+          ${ex != null ? `<span class="sl-x" title="Points the college hub's sim expects this team to score from here"><b class="num">${ex.toFixed(1)}</b><small>exp. pts</small></span>` : ""}${pick ? `</button>` : `</div>`}
+          ${armed ? `<button type="button" class="btn go sm sl-go" data-slw2pick="${esc(x.t)}">${forWho ? `Draft for ${esc(first(nameOf(b, forWho)))}` : "Draft"}</button>` : ""}</li>`;
+      };
+      return `<section class="card sl-slots"><div class="mod-h"><h2>${pick ? "The teams left" : "The Sweet 16"}</h2><span class="grow"></span><span class="ps">${pick ? "Tap one, then Draft" : "Best seeds first"}</span></div><ul>${list.map(row).join("")}</ul></section>`;
+    }
+    function w2Board(b, D, T) {
+      const seed = {}; T.forEach((x) => { seed[x.t] = x.s; });
+      const order = (slOf(b).w2 || {}).order || [], uid = meId(b);
+      return `<section class="card sl-w2b"><div class="mod-h"><h2>The Sweet 16 board</h2><span class="grow"></span><span class="ps">${D.n} of ${D.total} drafted</span></div>
+        <div class="sl-w2cols">${order.map((u) => `<div class="sl-am-col${u === uid ? " me" : ""}${u === D.up ? " up" : ""}"><h3>${who({ id: u, name: nameOf(b, u), me: u === uid })}</h3><ol>
+          ${(D.byUser[u] || []).map((t) => `<li>${seedTag(seed[t])}${logo(t, 20)}<span class="sl-pn"><span>${name(t)}</span></span></li>`).join("")}
+          ${Array.from({ length: Math.max(0, D.per - (D.byUser[u] || []).length) }, () => `<li class="empty"><span class="sl-pn ps">Open</span></li>`).join("")}</ol></div>`).join("")}</div></section>`;
+    }
+    // its standings, once it's drafted (Draft and Standings)
+    function w2Table(b) {
+      const sl = slOf(b);
+      if (!sl.w2) return "";
+      const T = More.sweet16(b.games || []) || [], D = More.w2Draft(sl.w2, T);
+      if (!D.done) return `<div class="pl-note"><b>The Sweet 16 draft is on.</b> ${esc(nameOf(b, D.up))} is up: pick ${D.n + 1} of ${D.total} on the Draft tab.</div>`;
+      const R = More.w2Score(sl.w2, T, b.games || []), uid = meId(b);
+      return `<section class="card sl-w2t"><div class="mod-h"><h2>The Sweet 16 draft</h2><span class="grow"></span><span class="ps">${R.done ? "Final" : "A win scores its seed times (round - 1)"}</span></div>
+        <div class="table-wrap"><table class="t pl-st sl-st"><thead><tr><th class="r">#</th><th>Entry</th><th class="r">Pts</th><th class="r" title="Teams still alive">Alive</th><th>Teams</th></tr></thead><tbody>
+        ${R.rows.map((r) => `<tr class="${r.id === uid ? "me" : ""}"><td class="r num">${r.place}</td><td class="nm">${who({ id: r.id, name: nameOf(b, r.id), me: r.id === uid })}</td><td class="r num"><b>${r.pts}</b></td><td class="r num">${r.alive}</td>
+          <td><span class="sl-tl">${r.teams.map((x) => `<span class="${x.out ? "out" : ""}" title="${x.s} seed${x.pts ? `, ${x.pts} pts` : ""}">${logo(x.t, 18)}</span>`).join("")}</span></td></tr>`).join("")}</tbody></table></div></section>`;
+    }
+    function w2Own(b, D) {
+      return `<details class="card sl-own"><summary class="mod-h"><h2>Sweet 16 owner tools</h2><span class="grow"></span><span class="ps">Only you see this</span></summary><div class="bd pl-row">
+        ${D.n ? `<button type="button" class="btn sm" data-slw2="undo">Take back the last pick</button>` : ""}
+        <button type="button" class="btn sm ghost${st.slArmDo === "w2reset" ? " danger" : ""}" data-slw2="reset">${st.slArmDo === "w2reset" ? "Tap again: clear the Sweet 16 draft" : "Start the Sweet 16 draft over"}</button></div></details>`;
+    }
+
+    // ---------- settling up: the money bets, who owes who ----------
+    function settleCard(b) {
+      const L = More.ledger(slOf(b).calls, b.games || []), uid = meId(b);
+      if (!L.settled && !L.open) return "";
+      const lines = L.settle.map((x) => `<li class="${x.from === uid || x.to === uid ? "me" : ""}"><span><b>${esc(nameOf(b, x.from))}</b> pays <b>${esc(nameOf(b, x.to))}</b></span><b class="num">$${x.amt}</b></li>`).join("");
+      return `<section class="card sl-owe-c"><div class="mod-h"><h2>Settle up</h2><span class="grow"></span><span class="ps">${L.settled} money ${L.settled === 1 ? "bet" : "bets"} settled${L.open ? `, ${L.open} still on` : ""}</span></div>
+        <div class="bd">${lines ? `<ul class="sl-owe">${lines}</ul>` : `<p>${L.settled ? "Everyone's square." : "Nothing's settled yet."}</p>`}<p class="ps">The fewest payments that square everyone up from the money bets on the Live tab.</p></div></section>`;
+    }
+
+    // ---------- the recap image: a 1080 x 1350 card for the group chat ----------
+    const canShareFiles = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] })); } catch (e) { return false; } };
+    function fontsWarm() {
+      if (st.slFonts || !document.fonts || !document.fonts.load) return;
+      st.slFonts = 1;
+      ['800 60px "Barlow Condensed"', '700 30px "Barlow Condensed"', '700 26px "Barlow"', '500 24px "Barlow"'].forEach((f) => { document.fonts.load(f).catch(() => {}); });
+    }
+    function recapBar(b, T) {
+      if (slOf(b).state !== "done" || T.rows.length < 2) return "";
+      fontsWarm();
+      return `<section class="card sl-recap"><div class="bd"><p><b>${T.over ? "The recap" : "The standings so far"}, as an image</b> <span class="ps">For the group chat: ${T.over ? "the champion" : "who's leading"}, the trip standings, the awards${slOf(b).spin ? ", the wheel" : ""}${More.ledger(slOf(b).calls, b.games || []).settle.length ? " and who owes who" : ""}.</span></p>
+        <div class="pl-row">${canShareFiles() ? `<button type="button" class="btn sm go" data-slrecap="share">Share it</button>` : ""}<button type="button" class="btn sm${canShareFiles() ? " ghost" : " go"}" data-slrecap="save">Save the image</button></div>${msgFor("recap")}</div></section>`;
+    }
+    function recapCanvas(b) {
+      const sl = slOf(b), E = extras(b), T = tripOf(b, E), A = awardsOf(b, T, E).filter((a) => a.k !== "champ"), L = More.ledger(sl.calls, b.games || []), sp = sl.spin;
+      const W = 1080, H = 1350, M = 72, cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const x = cv.getContext("2d"), COND = '"Barlow Condensed", "Arial Narrow", sans-serif', BODY = '"Barlow", system-ui, sans-serif';
+      // arena navy, the orange glow from the top corner, the fine lines of the band, and the orange bar across the top
+      x.fillStyle = "#0B1B33"; x.fillRect(0, 0, W, H);
+      let gr = x.createRadialGradient(W * 0.92, 60, 0, W * 0.92, 60, 760);
+      gr.addColorStop(0, "rgba(242,113,28,0.34)"); gr.addColorStop(1, "rgba(242,113,28,0)"); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+      x.fillStyle = "rgba(255,255,255,0.03)"; for (let i = 0; i < W; i += 44) x.fillRect(i, 0, 1, H);
+      gr = x.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, "#F2711C"); gr.addColorStop(1, "#FFB347"); x.fillStyle = gr; x.fillRect(0, 0, W, 14);
+      const text = (t, px, y, o) => {
+        o = o || {};
+        x.font = `${o.w || 800} ${px}px ${o.f || COND}`; x.fillStyle = o.c || "#fff"; x.textAlign = o.a || "left"; x.textBaseline = "alphabetic";
+        const max = o.max || W - M * 2;
+        let s = String(t);
+        if (x.measureText(s).width > max) { while (s.length > 1 && x.measureText(s + "…").width > max) s = s.slice(0, -1); s += "…"; }
+        x.fillText(s, o.x != null ? o.x : o.a === "right" ? W - M : M, y);
+      };
+      const rule = (y) => { x.fillStyle = "rgba(255,255,255,0.16)"; x.fillRect(M, y, W - M * 2, 2); };
+      let y = 118;
+      text(b.pool.name, 62, y); y += 50;
+      text(`Opening Weekend${b.pool.season ? " " + b.pool.season : ""}${T.over ? "" : ", so far"}`, 34, y, { c: "#FFB347", w: 700 }); y += 104;
+      const top = T.rows.filter((r) => r.place === 1), lead = T.rows[0];
+      if (lead) {
+        text(top.length > 1 ? "Tied for the trip" : T.over ? "Trip champion" : "Leading the trip", 32, y, { c: "#FFB347", w: 700 }); y += 124;
+        text(top.map((r) => first(r.name)).join(" and "), 140, y); y += 58;
+        text(`${pt(lead.pts)} trip points, ${lead.seed} in the Seed Line Draft`, 30, y, { c: "rgba(255,255,255,0.74)", w: 500, f: BODY }); y += 58;
+      }
+      rule(y); y += 66;
+      T.rows.slice(0, 8).forEach((r) => {
+        text(String(r.place), 46, y, { c: r.place === 1 ? "#F2711C" : "rgba(255,255,255,0.5)" });
+        text(r.name, 46, y, { x: M + 74, max: W - M * 2 - 280, w: 700 });
+        text(pt(r.pts), 46, y, { a: "right" });
+        y += 64;
+      });
+      y += 4; rule(y); y += 64;
+      const colW = (W - M * 2 - 48) / 2;
+      for (let i = 0; i < A.length && y < H - 250; i += 2) {
+        [A[i], A[i + 1]].forEach((a, j) => {
+          if (!a) return;
+          const x0 = M + j * (colW + 48);
+          text(a.t, 26, y, { x: x0, max: colW, c: "#FFB347", w: 700, f: BODY });
+          text(first(nameOf(b, a.u)), 42, y + 48, { x: x0, max: colW });
+          text(a.v, 24, y + 84, { x: x0, max: colW, c: "rgba(255,255,255,0.64)", w: 500, f: BODY });
+        });
+        y += 132;
+      }
+      const tail = [];
+      if (sp && sp.what) tail.push(`${sp.loser ? first(nameOf(b, sp.loser)) + "'s spin" : "The wheel"}: ${sp.what}`);
+      L.settle.slice(0, 4).forEach((s) => tail.push(`${first(nameOf(b, s.from))} pays ${first(nameOf(b, s.to))} $${s.amt}`));
+      tail.forEach((t) => { if (y > H - 110) return; text(t, 30, y, { w: 600, f: BODY, c: "rgba(255,255,255,0.88)" }); y += 46; });
+      text("davidsolar.dev/pools", 24, H - 54, { w: 600, f: BODY, c: "rgba(255,255,255,0.5)" });
+      return cv;
+    }
+    // drawn, encoded and handed to the share sheet (or saved) inside the tap itself, so the browser allows the share
+    function recapGo(b, how) {
+      const cv = recapCanvas(b), url = cv.toDataURL("image/png"), bin = atob(url.split(",")[1]), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const blob = new Blob([u8], { type: "image/png" }), fname = `${String(b.pool.name || "opening-weekend").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "opening-weekend"}-recap.png`;
+      const save = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); };
+      if (how === "share" && canShareFiles()) {
+        const file = new File([blob], fname, { type: "image/png" });
+        return navigator.share({ files: [file], title: b.pool.name }).then(() => "Shared.").catch((e) => (e && e.name === "AbortError" ? "" : (save(), "Saved the image instead.")));
+      }
+      save();
+      return Promise.resolve("Saved the image.");
+    }
+
     // ---------- the TV view (?tv=1): whatever's live, big ----------
     function tv(b) {
       const sl = slOf(b), lots = lotsOf(b), D = K.draft(sl, lots), days = K.days(b.games || []), t = todayET();
       const openAm = Object.keys(sl.am || {}).sort().reverse().find((d) => !K.morning(sl.am[d], sl.size).done);
+      const S16 = More.sweet16(b.games || []) || [], W2 = sl.w2 ? More.w2Draft(sl.w2, S16) : null;
       let main;
       if (sl.state === "live") {
         const last = (sl.picks || []).slice(-1)[0], ll = last && lots.find((l) => l.k === last.k);
@@ -715,6 +1066,10 @@
       } else if (openAm) {
         const d = days.find((x) => x.day === openAm), X = K.morning(sl.am[openAm], sl.size);
         main = `<div class="sl-tv-top"><div><p class="sl-tv-k">${esc(dayName(openAm))} morning draft &middot; Pick ${X.n + 1} of ${X.total}</p><h1>${esc(nameOf(b, X.up))}</h1><p class="sl-tv-sub">is on the clock</p></div></div>${amBoard(b, d, X)}`;
+      } else if (W2 && !W2.done) {
+        const last = (sl.w2.picks || []).slice(-1)[0], ls = last && S16.find((x) => x.t === last.t);
+        main = `<div class="sl-tv-top"><div><p class="sl-tv-k">Sweet 16 draft &middot; Pick ${W2.n + 1} of ${W2.total}</p><h1>${esc(nameOf(b, W2.up))}</h1><p class="sl-tv-sub">is on the clock</p></div>
+          ${last ? `<div class="sl-tv-last">${logo(last.t, 56)}<p><small>Last pick</small><b>${name(last.t)}</b><span>${esc(nameOf(b, last.u))}${ls ? `, ${ls.s} seed` : ""}</span></p></div>` : ""}</div>${w2Board(b, W2, S16)}`;
       } else if (sl.state === "done") {
         // the trip standings beside the game to watch and today's games still to finish; once the weekend's over,
         // the awards
@@ -729,8 +1084,8 @@
     }
 
     // ---------- tabs, body and settings for pools.js ----------
-    const tabs = () => [["picks", "Draft"], ["am", "Mornings"], ["bingo", "Bingo"], ["props", "Props"], ["squares", "Squares"], ["standings", "Standings"], ["settings", "Settings"]];
-    const TABS = { am: amTab, bingo: bingoTab, props: propsTab, squares: squaresTab, standings: standingsTab };
+    const tabs = () => [["trip", "Trip"], ["picks", "Draft"], ["am", "Mornings"], ["bingo", "Bingo"], ["props", "Props"], ["squares", "Squares"], ["live", "Live"], ["standings", "Standings"], ["settings", "Settings"]];
+    const TABS = { trip: tripTab, am: amTab, bingo: bingoTab, props: propsTab, squares: squaresTab, live: liveTab, standings: standingsTab };
     // a tab's players, box scores and scoreboard: fetched the first time it shows (a tap on a tab draws from the board
     // in hand), then the tab draws again
     function ensure(b) {
@@ -779,7 +1134,10 @@
         <li><b>Props.</b> A sheet of 6 to 8 calls for each day of the opening weekend (upsets, the closest finish, overtime and more), answered before the first tip. They settle themselves from the scores: a point each, and the day's best sheet gets trip points.</li>
         <li><b>Squares.</b> A new 10 by 10 board each day, 25 squares each for four of you, dealt the same on every phone. Every final pays the square where the better seed's last digit meets the worse seed's.</li>
         <li><b>Trip standings.</b> Every game scores on where you finish: the Seed Line Draft 10, 6, 3, 0; each morning draft 4, 2, 1, 0; each day's bingo, props and squares 2 to the winner (props 2, 1). The owner can count the group's other March Madness pools too: 6, 3, 1, 0 among you.</li>
-        <li><b>Live.</b> Today's games show each side's chance to win as they go. The Standings tab picks the game for the big TV, the one the room has the most riding on, and flags close finishes. Turn on close-game alerts there and your phone gets a push when a tournament game is within 5 in the last four minutes, or in overtime, even with the page closed (on an iPhone, once the site is on the Home Screen).</li>
+        <li><b>Live.</b> The Live tab shows every game's score and each side's chance to win as it goes, picks the game for the big TV (the one the room has the most riding on) and flags close finishes. Turn on close-game alerts there and your phone gets a push when a tournament game is within 5 in the last four minutes, or in overtime, even with the page closed (on an iPhone, once the site is on the Home Screen).</li>
+        <li><b>Calls and bets.</b> Call a game on the Live tab as it goes: a side (Duke by 5 or more) or the total. A call for a trip point is open to everyone, and each person who takes the other side is a point one way or the other at the final; the weekend's point calls score 4, 2, 1, 0 in the trip standings. For money, bet one person (or whoever takes it first) on a game or on anything at all, and Standings keeps who owes who. Calls close in a game's last four minutes.</li>
+        <li><b>The trip.</b> The Trip tab keeps where you're staying, the schedule, everyone's flights (and who lands close enough to share a ride) and what to bring. Everyone in the pool can change it.</li>
+        <li><b>The Sweet 16 draft.</b> Once the Round of 32 is done, the owner can run a second draft of the 16 teams left, worst in the trip standings first, on the Draft tab. Every win from there scores its seed times (round - 1).</li>
         <li><b>The wheel.</b> The owner writes the penalties; whoever's last in the trip standings spins, and every screen watches it land.</li>
         <li><b>On the TV.</b> Open the TV view in a browser on the TV: it shows whoever's on the clock, then the standings, the game to watch and today's games, and the awards when the weekend's done.</li></ul>`;
     }
@@ -789,7 +1147,12 @@
       if (st.tv) { const el = document.getElementById("sl-tv"); if (el && st.board) el.innerHTML = tv(st.board); return; }
       const el = document.getElementById("sl-room");
       if (!el || !st.board || !st.board.ok) return;
-      const a = document.activeElement, keep = a && a.id && el.contains(a) ? a.id : null, pos = keep && a.selectionStart;
+      const a = document.activeElement;
+      // someone typing in a form: redrawing would pull the field (and a phone's keyboard) out from under them, so the
+      // redraw waits until they leave it
+      if (a && el.contains(a) && a.dataset && a.dataset.slf != null && a.tagName !== "SELECT") { st.slLater = true; return; }
+      st.slLater = false;
+      const keep = a && a.id && el.contains(a) ? a.id : null, pos = keep && a.selectionStart;
       el.innerHTML = (TABS[st.tab] || draftTab)(st.board);
       if (keep) { const f = document.getElementById(keep); if (f) { f.focus(); try { if (pos != null) f.setSelectionRange(pos, pos); } catch (e) { /* number inputs */ } } }
     }
@@ -824,17 +1187,79 @@
 
     // ---------- taps ----------
     ctx.app.addEventListener("input", (e) => {
+      const k = e.target.dataset && e.target.dataset.slf;
+      if (k) {
+        st.slF = Object.assign({}, st.slF, { [k]: e.target.value });
+        if (e.target.tagName === "SELECT") return redraw();
+        if (e.target.dataset.slprev != null && st.board && st.board.ok) { const pv = document.getElementById("sl-c-prev"); if (pv) pv.innerHTML = callPreview(st.board); }
+        return;
+      }
       if (e.target.id !== "sl-q") return;
       st.slQ = e.target.value; st.slArm = null;
       clearTimeout(st.slQT); st.slQT = setTimeout(redraw, 120);
     });
+    ctx.app.addEventListener("focusout", (e) => {
+      if (!st.slLater || !e.target.dataset || e.target.dataset.slf == null) return;
+      // a beat later, so a tap on a button next to the field lands before the redraw replaces it
+      clearTimeout(st.slLaterT); st.slLaterT = setTimeout(() => { if (st.slLater) redraw(); }, 450);
+    });
     ctx.app.addEventListener("click", async (e) => {
-      const t = e.target.closest("[data-sldo],[data-slarm],[data-slpick],[data-slday],[data-slam],[data-slmpick],[data-slmdo],[data-slcap],[data-slsq],[data-slprop],[data-slspin],[data-slalert]");
+      const t = e.target.closest("[data-sldo],[data-slarm],[data-slpick],[data-slday],[data-slam],[data-slmpick],[data-slmdo],[data-slcap],[data-slsq],[data-slprop],[data-slspin],[data-slalert],[data-slcallopen],[data-slcallg],[data-slset],[data-sltake],[data-sloff],[data-slsettle],[data-slcdone],[data-sledit],[data-slopen],[data-slplanrm],[data-slbring],[data-slw2],[data-slw2arm],[data-slw2pick],[data-slrecap]");
       if (!t || t.disabled || !st.board || !st.board.ok || st.board.pool.kind !== "seedline") return;
       e.preventDefault();
-      st.slMsg = "";
+      st.slMsg = ""; st.slMsgAt = "";
       const b = st.board, sl = slOf(b);
+      const said = (m, at) => { st.slMsg = m; st.slMsgAt = at; };
       try {
+        // the recap first: the share sheet has to open inside the tap, before anything waits
+        if (t.dataset.slrecap) { const m = await recapGo(b, t.dataset.slrecap); if (m) said(m, "recap"); return redraw(); }
+        // calls and bets
+        if (t.dataset.slcallopen != null) { st.slCallOpen = !st.slCallOpen; return redraw(); }
+        if (t.dataset.slcallg) {
+          st.slF = Object.assign({}, st.slF, { "call.g": t.dataset.slcallg });
+          if (fv("call.kind", "side") === "custom") st.slF["call.kind"] = "side";
+          st.slCallOpen = true; redraw();
+          const f = document.getElementById("sl-callf"); if (f && f.scrollIntoView) f.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        if (t.dataset.slset) { const i = t.dataset.slset.indexOf("|"); st.slF = Object.assign({}, st.slF, { [t.dataset.slset.slice(0, i)]: t.dataset.slset.slice(i + 1) }); return redraw(); }
+        if (t.dataset.slcdone != null) { st.slDoneOpen = !st.slDoneOpen; return redraw(); }
+        if (t.dataset.sltake) { t.disabled = true; await more("take", { id: t.dataset.sltake }); said("You're on it.", "calls"); return redraw(); }
+        if (t.dataset.sloff) {
+          const c = (sl.calls || []).find((x) => x.id === t.dataset.sloff);
+          if (c && (c.takers || []).length && st.slArmOff !== c.id) { st.slArmOff = c.id; return redraw(); }
+          st.slArmOff = null; t.disabled = true;
+          await more("cancel", { id: t.dataset.sloff }); said("Called off.", "calls");
+          return redraw();
+        }
+        if (t.dataset.slsettle) { const [id, w] = t.dataset.slsettle.split("|"); t.disabled = true; await more("settle", { id, w }); said(w === "push" ? "Called a push." : "Settled.", "calls"); return redraw(); }
+        // the trip planner
+        if (t.dataset.sledit != null) { st.slEdit = t.dataset.sledit || null; clearF("stay."); return redraw(); }
+        if (t.dataset.slopen != null) { st.slOpenF = st.slOpenF === t.dataset.slopen ? null : t.dataset.slopen; return redraw(); }
+        if (t.dataset.slplanrm) { t.disabled = true; await more("plan", { rm: t.dataset.slplanrm }); return redraw(); }
+        if (t.dataset.slbring) {
+          const [what, id, on] = t.dataset.slbring.split("|");
+          t.disabled = true;
+          await more("bring", what === "rm" ? { rm: id } : { [what]: id, on: on === "1" });
+          return redraw();
+        }
+        // the Sweet 16 draft
+        if (t.dataset.slw2) {
+          const d = t.dataset.slw2;
+          if (d === "reset" && st.slArmDo !== "w2reset") { st.slArmDo = "w2reset"; return redraw(); }
+          st.slArmDo = null; t.disabled = true;
+          if (d === "start") { await more("w2start", { order: tripOf(b).rows.map((r) => r.id).reverse() }); said("The Sweet 16 draft is on.", "w2"); }
+          else { await more("w2" + d, {}); said(d === "undo" ? "Pick taken back." : "The Sweet 16 draft is cleared.", "w2"); }
+          return redraw();
+        }
+        if (t.dataset.slw2arm) { st.slW2Arm = st.slW2Arm === t.dataset.slw2arm ? null : t.dataset.slw2arm; return redraw(); }
+        if (t.dataset.slw2pick) {
+          const W = More.w2Draft(sl.w2, More.sweet16(b.games || []) || []), me = meId(b), tm = t.dataset.slw2pick;
+          t.disabled = true;
+          await more("w2pick", { team: tm, for: W.up !== me ? W.up : null });
+          st.slW2Arm = null; said(`${tName(tm)} is drafted.`, "w2");
+          return redraw();
+        }
         if (t.dataset.slday) { const [k, d] = t.dataset.slday.split("|"); st.slDay = Object.assign({}, st.slDay, { [k]: d }); st.slArm = null; st.slHave = null; await load(b); st.slHave = st.tab + "|" + d; return redraw(); }
         if (t.dataset.slarm) { st.slArm = st.slArm === t.dataset.slarm ? null : t.dataset.slarm; return redraw(); }
         if (t.dataset.slpick) {
@@ -896,10 +1321,68 @@
         await call(d);
         st.slMsg = { start: "The draft is on.", undo: "Pick taken back.", reset: "The draft is cleared." }[d] || "";
         redraw();
-      } catch (x) { st.slMsg = x.message; redraw(); }
+      } catch (x) {
+        // the message goes where the tap was
+        st.slMsg = x.message;
+        st.slMsgAt = t.closest("#sl-calls") ? "calls" : t.dataset.slw2 || t.dataset.slw2pick ? "w2" : t.dataset.slbring ? "bring" : t.dataset.slplanrm ? "plan" : t.dataset.slrecap ? "recap" : "";
+        redraw();
+      }
     });
+    const clearF = (pre) => { const o = Object.assign({}, st.slF); Object.keys(o).forEach((k) => { if (k.indexOf(pre) === 0) delete o[k]; }); st.slF = o; };
+    // the forms on the Live and Trip tabs
+    const FORMS = {
+      "sl-callf": async (f, v) => {
+        const c = draftCall(), money = c.kind === "custom" || fv("call.money", "0") === "1", args = { kind: c.kind, stake: "0" };
+        if (money) {
+          const amt = Math.floor(+v("amt") || 0);
+          if (!(amt >= 1 && amt <= 9999)) throw new Error("Put a dollar amount on it, up to $9,999.");
+          args.stake = String(amt);
+          if (v("to")) args.to = v("to");
+        }
+        if (c.kind === "custom") args.text = v("text");
+        else {
+          if (!c.g) throw new Error("Pick a game.");
+          args.g = c.g;
+          if (c.kind === "side") { if (!c.t) throw new Error("Pick a side."); args.t = c.t; args.n = String(Math.max(1, Math.floor(+v("n") || 1))); }
+          else { args.ou = c.ou; args.n = String(v("line")).trim(); }
+        }
+        await more("call", args);
+        ["call.t", "call.n", "call.line", "call.text", "call.amt", "call.to"].forEach((k) => { if (st.slF) delete st.slF[k]; });
+        st.slCallOpen = false;
+        return ["Your call is in. " + (args.to ? "They get a push to take it." : "Anyone in the pool can take the other side."), "calls"];
+      },
+      "sl-stayf": async (f, v) => { await more("stay", { name: v("name"), addr: v("addr"), in: v("in"), out: v("out"), note: v("note") }); clearF("stay."); st.slEdit = null; return ["Saved.", "stay"]; },
+      "sl-planf": async (f, v) => {
+        await more("plan", { add: { day: v("day"), time: v("time"), what: v("what"), where: v("where"), note: v("note") } });
+        ["plan.time", "plan.what", "plan.where", "plan.note"].forEach((k) => { if (st.slF) delete st.slF[k]; });
+        st.slOpenF = null;
+        return ["On the schedule.", "plan"];
+      },
+      "sl-flightf": async (f, v) => {
+        await more("flight", { arr: { at: v("arr"), fl: v("arrfl") }, dep: { at: v("dep"), fl: v("depfl") } });
+        clearF("fl."); st.slOpenF = null;
+        return ["Saved.", "flight"];
+      },
+      "sl-bringf": async (f, v) => {
+        if (String(v("what")).trim().length < 2) throw new Error("Say what to bring.");
+        await more("bring", { add: v("what") });
+        clearF("bring.");
+        return ["", "bring"];
+      }
+    };
     ctx.app.addEventListener("submit", async (e) => {
       const f = e.target;
+      if (FORMS[f.id] && st.board && st.board.ok) {
+        e.preventDefault();
+        const v = (n) => (f.elements[n] ? f.elements[n].value : ""), btn = f.querySelector("button:not([type])");
+        const at = { "sl-callf": "calls", "sl-stayf": "stay", "sl-planf": "plan", "sl-flightf": "flight", "sl-bringf": "bring" }[f.id];
+        if (btn) btn.disabled = true;
+        try { const [m, where] = await FORMS[f.id](f, v); st.slMsg = m; st.slMsgAt = where; }
+        catch (x) { st.slMsg = x.message; st.slMsgAt = at; }
+        if (document.activeElement && f.contains(document.activeElement)) document.activeElement.blur();
+        if (btn) btn.disabled = false;
+        return redraw();
+      }
       if (f.id !== "sl-set") return;
       e.preventDefault();
       const args = { end: f.elements.end.value }, sl = slOf(st.board);

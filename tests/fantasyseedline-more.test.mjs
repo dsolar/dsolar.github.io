@@ -250,3 +250,37 @@ test('flights in arrival order, and who lands within an hour of each other', () 
   assert.deepEqual(A.list.map((x) => x.u), ['a', 'b', 'c', 'd']);
   assert.deepEqual(A.rides, [['a', 'b']]);
 });
+
+test('a call\'s live chance: a side needs its margin, a total goes by the pace, a settled call is 1 or 0', () => {
+  const g = { id: 'g', a: 'A', b: 'B', as: 4, bs: 13, final: false };
+  const at = (per, clk, a, b) => ({ st: 'in', per, clk, sc: [a, b] });
+  // pregame: A by 1 is the win chance from the spread; A by 10 is less likely, and B's side is the rest
+  const win = M.callProb({ kind: 'side', t: 'A', n: 1 }, g, null, 6), by10 = M.callProb({ kind: 'side', t: 'A', n: 10 }, g, null, 6);
+  assert.ok(Math.abs(win - M.gameProb(g, null, 6)) < 1e-9, 'a straight win matches the win odds');
+  assert.ok(by10 < win && by10 > 0.05);
+  assert.ok(Math.abs(M.callProb({ kind: 'side', t: 'B', n: 1 }, g, null, 6) - (1 - win)) < 1e-9);
+  assert.equal(M.callProb({ kind: 'side', t: 'A', n: 1 }, g, null, null), null, 'no spread and no tip: no chance to give');
+  // up 12 with two minutes left: by 5+ is nearly sure, by 20+ nearly not
+  assert.ok(M.callProb({ kind: 'side', t: 'A', n: 5 }, g, at(2, 120, 70, 58), 0) > 0.97);
+  assert.ok(M.callProb({ kind: 'side', t: 'A', n: 20 }, g, at(2, 120, 70, 58), 0) < 0.02);
+  // a total: 100 points at the half is a 200 pace, so over 140.5 is close to sure, under it close to gone
+  const half = at(2, 1200, 52, 48);
+  assert.ok(M.callProb({ kind: 'total', ou: 'o', n: 140.5 }, g, half, 0) > 0.95);
+  assert.ok(M.callProb({ kind: 'total', ou: 'u', n: 140.5 }, g, half, 0) < 0.05);
+  assert.equal(M.callProb({ kind: 'total', ou: 'o', n: 140.5 }, g, null, 0), null, 'no total before the tip');
+  // a slow first 10 minutes (30 points) is pulled toward 140: over 120.5 still a real chance, not a lock either way
+  const slow = M.callProb({ kind: 'total', ou: 'o', n: 120.5 }, g, at(1, 600, 16, 14), 0);
+  assert.ok(slow > 0.3 && slow < 0.9, String(slow));
+  // settled: 1 or 0, a push or a custom one has none
+  const fin = Object.assign({}, g, { final: true, w: 'A', ap: 70, bp: 60 });
+  assert.equal(M.callProb({ kind: 'side', t: 'A', n: 10 }, fin, null, 0), 1);
+  assert.equal(M.callProb({ kind: 'side', t: 'A', n: 11 }, fin, null, 0), 0);
+  assert.equal(M.callProb({ kind: 'total', ou: 'u', n: 130 }, fin, null, 0), null, 'a push');
+  assert.equal(M.callProb({ kind: 'custom', text: 'x' }, g, null, 0), null);
+});
+
+test('the trip table counts the weekend\'s point calls as one 4-2-1-0 event', () => {
+  assert.deepEqual(K.TRIP.calls, [4, 2, 1, 0]);
+  const rows = [{ id: 'a', place: 1 }, { id: 'b', place: 1 }, { id: 'c', place: 3 }, { id: 'd', place: 3 }];
+  assert.deepEqual(K.placePts(rows, K.TRIP.calls), { a: 3, b: 3, c: 0.5, d: 0.5 });
+});

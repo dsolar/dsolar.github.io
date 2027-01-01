@@ -147,8 +147,9 @@
   function mmffPts(line) { var t = 0; Object.keys(MMFF).forEach(function (k) { t += (+(line || {})[k] || 0) * MMFF[k]; }); return Math.round(t * 10) / 10; }
 
   // ---------- the trip table ----------
-  // (props: each day's sheet 2-1-0-0; squares: 2 a day to whoever's squares paid most; another pool linked in: 6-3-1-0)
-  var TRIP = { seed: [10, 6, 3, 0], am: [4, 2, 1, 0], bingo: 2, props: [2, 1, 0, 0], squares: 2, pool: [6, 3, 1, 0] };
+  // (props: each day's sheet 2-1-0-0; squares: 2 a day to whoever's squares paid most; another pool linked in: 6-3-1-0;
+  // the weekend's point calls, all together: 4-2-1-0)
+  var TRIP = { seed: [10, 6, 3, 0], am: [4, 2, 1, 0], bingo: 2, props: [2, 1, 0, 0], squares: 2, pool: [6, 3, 1, 0], calls: [4, 2, 1, 0] };
   // points for places: a tie shares the points of the places it covers (two tied for 1st split 10 and 6)
   function placePts(rows, scale) {
     var out = {}, i = 0;
