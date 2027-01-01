@@ -337,7 +337,7 @@ test("calls and bets, the trip planner, the Sweet 16 draft and settling up", asy
     const c5 = open().find((li) => li.querySelector('[data-sltake="c5"]'));
     assert.match(c5.textContent, /Joe W2 by 3\+/);
     assert.match(c5.querySelector(".sl-call-p").textContent, /\d+%to hit/, "its live chance");
-    assert.match(card().querySelector(".sl-unitw").textContent, /David \+1.*Joe \+1.*Al -1.*Ty -1/s);
+    assert.match(card().querySelector(".sl-unitw").textContent, /David \+1.*Joe \+1.*Al \u22121.*Ty \u22121/s);
     assert.match(card().querySelector(".sl-unitw").textContent, /Al pays David \$20/);
     app.querySelector('[data-sltake="c5"]').click(); await pause(100);
     assert.deepEqual(S.calls.filter((c) => c[0] === "mm_sl_more").pop()[1], { p_pool: "TRIP27", p_do: "take", p_args: { id: "c5" } });

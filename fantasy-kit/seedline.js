@@ -212,7 +212,7 @@
             : `<p><b>${esc(nameOf(b, (b.members.find((m) => m.owner) || {}).id))} starts the draft.</b> Keep this page open: picks show up live.</p>`}
         </div></section>` + slotList(b, lots, D, false);
       }
-      const head = D.done ? `<section class="card sl-clock done"><div class="bd"><h2 class="sl-h">The draft's done</h2><p>${D.total} slots drafted. Every first- and second-round win from here scores its seed.</p><div class="pl-row"><button type="button" class="btn sm go" data-tab="standings">Standings</button>${tvBtn}</div></div></section>`
+      const head = D.done ? `<section class="card sl-clock done"><div class="bd"><h2 class="sl-h">The draft's done</h2><p>${D.total} slots drafted. ${weekendOver(b) ? (sl.end === "weekend" ? "The Seed Line Draft ended with the Round of 32." : "From the Sweet 16 on, a win scores its seed times (round - 1).") : "Every first- and second-round win from here scores its seed."}</p><div class="pl-row"><button type="button" class="btn sm go" data-tab="standings">Standings</button>${tvBtn}</div></div></section>`
         : clockCard(b, D, uid, owner, tvBtn);
       const pickable = !D.done && (D.up === uid || owner);
       return practice + cleared + msg + (D.done ? w2Section(b) : "") + head + (pickable ? slotList(b, lots, D, true) : "") + board(b, lots, D, false) + (owner ? ownerTools(b, D) : "");
@@ -741,6 +741,8 @@
     const lateOf = (x) => !!(x && (x.st === "post" || (x.st === "in" && (x.per > 2 || (x.per === 2 && (x.clk || 0) <= 240)))));
     const callable = (g) => !!(g && g.a && g.b && !g.final && !lateOf(liveOf(g.day)[g.id]));
     const tName = (t) => team(t).ab || team(t).n || "TBD";
+    const andJoin = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+    const signed = (v) => (v > 0 ? "+" + v : v < 0 ? "\u2212" + -v : "0");
     // a game in one line: seeds, teams, the score once it's on, and the clock, the final or the tip
     function gameLine(g) {
       const x = liveOf(g.day)[g.id], on = !g.final && x && x.st === "in" && x.sc, sc = g.final ? [g.ap, g.bp] : on ? x.sc : null;
@@ -750,12 +752,13 @@
       const g = c.g ? gById[c.g] : null, T = More.callText(c, tName, g), R = More.callResult(c, b.games || []);
       const x = g ? liveOf(g.day)[g.id] : null, p = R.done ? null : More.callProb(c, g, x, g ? spreadOf(g) : null);
       const takers = c.takers || [], mine = c.by === uid, onIt = takers.some((y) => y.u === uid), money = (+c.stake || 0) > 0;
-      const stake = money ? `$${esc(c.stake)}${c.to ? ` with ${esc(first(nameOf(b, c.to)))}` : ""}` : "Trip point";
+      const stake = money ? `$${esc(c.stake)}${c.to ? ` with ${c.to === uid ? "you" : esc(first(nameOf(b, c.to)))}` : ""}` : "Trip point";
       const canTake = !R.done && !mine && !onIt && (!money || (!takers.length && (!c.to || c.to === uid))) && (c.kind === "custom" || callable(g));
-      const canOff = !R.done && ((mine && !takers.length) || owner);
+      const canOff = !R.done && ((mine && !takers.length) || owner), ownOff = mine && !takers.length;
       const canSettle = c.kind === "custom" && !R.done && takers.length > 0 && (mine || onIt || owner);
-      const side = takers.length ? `${takers.map((y) => esc(first(nameOf(b, y.u)))).join(", ")} ${takers.length === 1 ? "has" : "have"} the other side: ${esc(T.take)}`
-        : money && c.to ? `Offered to ${c.to === uid ? "you" : esc(first(nameOf(b, c.to)))}: ${esc(T.take)}` : `The other side: ${esc(T.take)}`;
+      const them = andJoin(takers.map((y) => (y.u === uid ? "you" : esc(first(nameOf(b, y.u))))));
+      const side = takers.length ? `${them.charAt(0).toUpperCase() + them.slice(1)} ${takers.length === 1 && takers[0].u !== uid ? "has" : "have"} the other side: ${esc(T.take)}`
+        : money && c.to ? `Offered to ${c.to === uid ? "you" : esc(first(nameOf(b, c.to)))}. The other side: ${esc(T.take)}` : `The other side: ${esc(T.take)}`;
       const res = R.done ? `<span class="sl-res ${R.w}">${R.w === "push" ? "Push" : R.w === "by" ? "Hit" : "Missed"}</span>` : "";
       const chance = p != null ? `<span class="sl-call-p" title="The chance it hits, as the game stands"><b class="num">${pct(p)}</b><small>to hit</small></span>` : "";
       const armed = st.slArmOff === c.id;
@@ -765,7 +768,7 @@
         <div class="sl-call-a">${res || chance}
           ${canTake ? `<button type="button" class="btn xs go" data-sltake="${esc(c.id)}">${money ? `Take it for $${esc(c.stake)}` : "Take it"}</button>` : ""}
           ${canSettle ? `<span class="sl-settle"><small>Who won it?</small><button type="button" class="btn xs" data-slsettle="${esc(c.id)}|by">It happened</button><button type="button" class="btn xs" data-slsettle="${esc(c.id)}|take">It didn't</button><button type="button" class="btn xs ghost" data-slsettle="${esc(c.id)}|push">Push</button></span>` : ""}
-          ${canOff ? `<button type="button" class="btn xs ghost${armed ? " danger" : ""}" data-sloff="${esc(c.id)}">${armed ? "Tap again: call it off" : "Call it off"}</button>` : ""}</div></li>`;
+          ${canOff ? `<button type="button" class="${ownOff ? "btn xs ghost" : "sl-off"}${armed ? " danger" : ""}" data-sloff="${esc(c.id)}">${armed ? "Tap again: call it off" : "Call it off"}</button>` : ""}</div></li>`;
     }
     function callsCard(b, d) {
       const sl = slOf(b), uid = meId(b), owner = isOwner(b), calls = sl.calls || [], games = b.games || [], gById = {};
@@ -774,7 +777,7 @@
       calls.forEach((c) => { (More.callResult(c, games).done ? done : live).push(c); });
       const item = (c) => callItem(b, c, gById, uid, owner);
       const CS = More.callsScore(calls, games, tripIds(b)), L = More.ledger(calls, games);
-      const units = CS.counted ? `<p class="sl-units"><small>Point calls</small>${CS.rows.map((r) => `<span class="${r.id === uid ? "me" : ""}">${esc(first(nameOf(b, r.id)))} <b class="num">${r.units > 0 ? "+" : ""}${r.units}</b></span>`).join("")}</p>` : "";
+      const units = CS.counted ? `<p class="sl-units"><small>Point calls</small>${CS.rows.map((r) => `<span class="${r.id === uid ? "me" : ""}">${esc(first(nameOf(b, r.id)))} <b class="num">${signed(r.units)}</b></span>`).join("")}</p>` : "";
       const owe = L.settle.length ? `<p class="sl-units"><small>Money</small>${L.settle.map((s) => `<span class="${s.from === uid || s.to === uid ? "me" : ""}">${esc(first(nameOf(b, s.from)))} pays ${esc(first(nameOf(b, s.to)))} <b class="num">$${s.amt}</b></span>`).join("")}</p>` : "";
       return `<section class="card sl-calls" id="sl-calls"><div class="mod-h"><h2>Calls and bets</h2><span class="grow"></span><button type="button" class="btn sm${st.slCallOpen ? " ghost" : " go"}" data-slcallopen aria-expanded="${!!st.slCallOpen}">${st.slCallOpen ? "Close" : "Make a call"}</button></div>
         ${msgFor("calls")}${st.slCallOpen ? callForm(b, d) : ""}
@@ -862,7 +865,7 @@
       const list = (tr.plan || []).slice().sort((x, y) => (x.day + (x.time || "99")).localeCompare(y.day + (y.time || "99"))), byDay = {};
       list.forEach((p) => { (byDay[p.day] = byDay[p.day] || []).push(p); });
       const days = Object.keys(byDay).sort(), open = st.slOpenF === "plan";
-      const item = (p) => `<li><span class="sl-pt num">${esc(hm(p.time))}</span><span class="sl-pw"><b>${esc(p.what)}</b>${p.where ? `<a href="${esc(mapUrl(p.where))}" target="_blank" rel="noopener">${esc(p.where)}</a>` : ""}${p.note ? `<small class="ps">${esc(p.note)}</small>` : ""}</span><button type="button" class="btn xs ghost" data-slplanrm="${esc(p.id)}" aria-label="Take ${esc(p.what)} off the schedule">Remove</button></li>`;
+      const item = (p) => `<li><span class="sl-pt num">${esc(hm(p.time))}</span><span class="sl-pw"><b>${esc(p.what)}</b>${p.where ? `<a href="${esc(mapUrl(p.where))}" target="_blank" rel="noopener">${esc(p.where)}</a>` : ""}${p.note ? `<small class="ps">${esc(p.note)}</small>` : ""}</span><button type="button" class="sl-rm" data-slplanrm="${esc(p.id)}" aria-label="Take ${esc(p.what)} off the schedule" title="Take it off the schedule">&times;</button></li>`;
       const dflt = (tr.stay && tr.stay.in) || (opening(b)[0] || {}).day || todayET();
       const form = `<form id="sl-planf" class="sl-f bd">
         <label class="sl-fl-n">Day${input("plan.day", "day", 'type="date" required', dflt)}</label>
@@ -895,7 +898,7 @@
       const item = (x) => `<li class="${x.done ? "done" : ""}"><button type="button" class="sl-chk" data-slbring="done|${esc(x.id)}|${x.done ? 0 : 1}" aria-pressed="${!!x.done}" aria-label="${x.done ? "Packed" : "Not packed yet"}: ${esc(x.what)}"></button>
         <span class="sl-bw"><span>${esc(x.what)}</span>${x.u ? `<small class="ps">${x.u === uid ? "You've got it" : esc(first(nameOf(b, x.u))) + " has it"}</small>` : ""}</span>
         ${!x.u ? `<button type="button" class="btn xs" data-slbring="claim|${esc(x.id)}|1">I'll bring it</button>` : x.u === uid ? `<button type="button" class="btn xs ghost" data-slbring="claim|${esc(x.id)}|0">Not me</button>` : ""}
-        <button type="button" class="btn xs ghost" data-slbring="rm|${esc(x.id)}" aria-label="Take ${esc(x.what)} off the list">Remove</button></li>`;
+        <button type="button" class="sl-rm" data-slbring="rm|${esc(x.id)}" aria-label="Take ${esc(x.what)} off the list" title="Take it off the list">&times;</button></li>`;
       return `<section class="card sl-bring"><div class="mod-h"><h2>What to bring</h2><span class="grow"></span><span class="ps">${list.filter((x) => !x.u && !x.done).length ? `${list.filter((x) => !x.u && !x.done).length} nobody's got yet` : ""}</span></div>${msgFor("bring")}
         ${list.length ? `<ul class="sl-bl">${list.map(item).join("")}</ul>` : ""}
         <form id="sl-bringf" class="sl-bf bd">${input("bring.what", "what", 'maxlength="50" placeholder="Speaker, cards, the good cooler" aria-label="Something to bring" autocomplete="off"')}<button class="btn sm">Add</button></form></section>`;
@@ -1033,6 +1036,7 @@
         y += 132;
       }
       const tail = [];
+      y += 8;
       if (sp && sp.what) tail.push(`${sp.loser ? first(nameOf(b, sp.loser)) + "'s spin" : "The wheel"}: ${sp.what}`);
       L.settle.slice(0, 4).forEach((s) => tail.push(`${first(nameOf(b, s.from))} pays ${first(nameOf(b, s.to))} $${s.amt}`));
       tail.forEach((t) => { if (y > H - 110) return; text(t, 30, y, { w: 600, f: BODY, c: "rgba(255,255,255,0.88)" }); y += 46; });
