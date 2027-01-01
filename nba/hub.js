@@ -2687,6 +2687,13 @@
       }
       return { ok, blocked };
     };
+    // How many firsts a team could trade in one deal (the deadline page): its tradable firsts, added one at a time while
+    // the Stepien check still passes with all of them gone, latest year first or earliest first, whichever goes further
+    H.firstsAtOnce = c => cache("f1x" + c, () => {
+      const ok = H.firstsStatus(c).ok, run = list => { const out = []; for (const pk of list) if (L.stepienAll(W, c, out.concat(pk).map(x => x.id), []).ok) out.push(pk); return out; };
+      const a = run(ok.slice().sort((x, y) => y.y - x.y)), b = run(ok.slice().sort((x, y) => x.y - y.y));
+      return b.length > a.length ? b : a;
+    });
     // For the badge: "Out for the season", "Out, back about Dec. 15", "Day-to-day"
     H.injuryTag = p => {
       const j = p && p.injury; if (!j) return null;

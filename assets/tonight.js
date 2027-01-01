@@ -29,6 +29,14 @@
     var c = t < 0.5 ? [mx(54, 222, t * 2), mx(97, 222, t * 2), mx(173, 222, t * 2)] : [mx(222, 210, (t - 0.5) * 2), mx(222, 45, (t - 0.5) * 2), mx(222, 73, (t - 0.5) * 2)];
     return "rgb(" + c.join(",") + ")";
   }
+  // The number chip on a matchup bar: navy ink on the bar's own color, or white on that color darkened a little, whichever
+  // reads better. Fixed colors, not the theme's ink, so the chip stays readable in dark mode too (at least 4.8:1 anywhere
+  // on the scale).
+  function chip(c) {
+    var v = c.match(/\d+/g).map(Number), lum = function (a) { return a.map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }).reduce(function (t, x, i) { return t + x * [0.2126, 0.7152, 0.0722][i]; }, 0); };
+    var d = v.map(function (x) { return Math.round(x * 0.82); }), onW = 1.05 / (lum(d) + 0.05), onInk = (lum(v) + 0.05) / (lum([0, 34, 68]) + 0.05);
+    return onW >= onInk ? ["rgb(" + d.join(",") + ")", "#fff"] : [c, "#002244"];
+  }
   // Where the line opened, when it has moved since: Action Network's consensus opener against its number now.
   // an: a game's betting entry (sp: [home spread, ...], tot: [total, ...], op: [home spread, total] at the open);
   // home and away are the two teams' short codes; sport is the hub's ("nba", "nhl", "nfl"). Nothing when there's no
@@ -196,7 +204,7 @@
     return dir > 0 ? p : 100 - p;
   }
   function muSide(cfg, off, def, offT, defT, word) {
-    var bar = function (pc, s) { var c = color(pc), w = Math.max(4, pc); return '<i class="' + s + '"><em style="width:' + w + "%;background:" + c + '"></em><b style="' + (s === "l" ? "right" : "left") + ":calc(" + w + "% - 13px);background:" + c + ";color:" + (pc >= 80 || pc <= 20 ? "#fff" : "var(--ink)") + '">' + pc + "</b></i>"; };
+    var bar = function (pc, s) { var c = color(pc), w = Math.max(4, pc), k = chip(c); return '<i class="' + s + '"><em style="width:' + w + "%;background:" + c + '"></em><b style="' + (s === "l" ? "right" : "left") + ":calc(" + w + "% - 13px);background:" + k[0] + ";color:" + k[1] + '">' + pc + "</b></i>"; };
     var wins = 0, loses = 0, n = 0;
     var rows = cfg.rows.map(function (r) {
       var ov = val(off, r[1]), dv = val(def, r[2]); var op = pct(r[1], ov, r[3]), dp = pct(r[2], dv, -r[3] * (r[5] || 1));

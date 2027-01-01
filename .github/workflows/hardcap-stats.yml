@@ -7,6 +7,8 @@ on:
   schedule:
     - cron: "41 10 * 10-12,1-6 *"
     - cron: "11 21 * 10-12,1-6 *"
+    - cron: "41 14-22/2 4-10 2 *"   # trade deadline week (Feb. 4-10): every two hours, 9:41am-5:41pm ET
+    - cron: "41 14-23 11 2 *"       # deadline day (Feb. 11): every hour
   push:
     branches: [main]
     paths:

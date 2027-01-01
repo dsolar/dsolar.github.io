@@ -1498,3 +1498,33 @@ details.mdl-about[open]>summary{margin-bottom:8px}
 .vmods li.med{box-shadow:inset 0 0 0 2px var(--ink)}
 .vmods li.odd{background:transparent;border:1px dashed var(--rule)}
 .vmods .note{margin:8px 0 0}
+
+/* Trade deadline page */
+.ddl-clock{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 4px}
+.ddl-clock b{font:800 64px/0.9 var(--display);letter-spacing:-0.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.ddl-clock span{font-size:14px;font-weight:600;color:var(--muted);max-width:52ch}
+.ddl-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 18px;align-items:start}
+.ddl-col{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 12px 6px}
+.ddl-col h3{margin:0;font:800 17px/1.2 var(--display)}
+.ddl-col h3 small{font:700 12px/1 inherit;color:var(--faint);margin-left:4px}
+.ddl-col>p{margin:2px 0 8px;font-size:12px;color:var(--muted)}
+.ddl-contend{border-top:4px solid #C8102E}.ddl-middle{border-top:4px solid #8A94A6}.ddl-rebuild{border-top:4px solid #1D5BB8}
+.ddl-col ul{list-style:none;margin:0;padding:0}
+.ddl-col li{display:grid;grid-template-columns:1fr auto;grid-template-areas:"t po" "m m" "s s";gap:2px 8px;padding:9px 0 9px 8px;border-top:1px solid var(--rule);box-shadow:inset 3px 0 0 var(--tc)}
+.ddl-col li:first-child{border-top:0}
+.ddl-t{grid-area:t;display:flex;align-items:center;gap:7px;color:inherit;text-decoration:none;min-width:0}
+.ddl-t b{font-weight:800;font-size:14px}.ddl-t small{color:var(--faint);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums}
+.ddl-t:hover b{text-decoration:underline}
+.ddl-po{grid-area:po;text-align:right;line-height:1}.ddl-po b{font:800 16px/1 var(--display);font-variant-numeric:tabular-nums}.ddl-po small{display:block;font-size:10.5px;color:var(--faint);font-weight:600}
+.ddl-m{grid-area:m;font-size:12.5px;font-weight:600;color:var(--ink)}.ddl-m small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.ddl-s{grid-area:s;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;min-width:0}
+.ddl-s:empty{display:none}
+.ddl-k{font-weight:700;color:var(--faint)}
+.ddl-deals ul{list-style:none;margin:0;padding:0}
+.ddl-deals li a{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--rule);color:inherit;text-decoration:none}
+.ddl-deals li:first-child a{border-top:0}
+.ddl-deals li a:hover .ddl-n{text-decoration:underline}
+.ddl-d{font-size:12px;font-weight:700;color:var(--faint)}.ddl-n{font-weight:600;font-size:14px}
+.ddl-g{display:flex;gap:10px}.ddl-g span{display:flex;align-items:center;gap:4px}.ddl-g b{font:800 14px/1 var(--display);min-width:2ch}
+@media (max-width:900px){.ddl-cols{grid-template-columns:1fr}.ddl-clock b{font-size:52px}}
+@media (max-width:520px){.ddl-deals li a{grid-template-columns:1fr auto;grid-template-areas:"n n" "d g"}.ddl-n{grid-area:n}.ddl-d{grid-area:d}.ddl-g{grid-area:g}}

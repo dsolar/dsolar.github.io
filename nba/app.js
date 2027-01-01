@@ -104,13 +104,13 @@
   }
   new MutationObserver(function () { scrollA11y(view); }).observe(view, { childList: true, subtree: true });
   var subtabs = $("#subtabs");
-  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", record: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", awards: "players", trade: "trades", targets: "trades", deals: "trades", value: "trades", models: "trades", fa: "trades", draft: "draft", picks: "draft" };
+  var GROUP = { tonight: "tonight", game: "tonight", lines: "tonight", record: "tonight", standings: "standings", teams: "teams", team: "teams", style: "teams", contracts: "teams", ratings: "players", rank: "players", track: "players", lineups: "players", awards: "players", deadline: "trades", trade: "trades", targets: "trades", deals: "trades", value: "trades", models: "trades", fa: "trades", draft: "draft", picks: "draft" };
   // Six sections (Dec. 2026: Lines went under Tonight, Free Agents and Contracts under Trades, Rankings became a view
   // of Ratings and Traded picks a view of the lottery page). A page with a twin view shows a switch under its title
   var SUBS = {
     tonight: [["tonight", "Tonight"], ["lines", "Line maker"]],
     players: [["ratings", "Ratings"], ["track", "Tracking"], ["lineups", "Lineups"], ["awards", "Awards"]],
-    trades: [["trade", "Trade Builder", "", "Builder"], ["targets", "Trade Targets", "", "Targets"], ["deals", "Trade Grades", "", "Grades"], ["value", "Contracts"], ["models", "Surplus models", "", "Models"], ["fa", "Free agents", "", "FA"]],
+    trades: [["deadline", "Deadline"], ["trade", "Trade Builder", "", "Builder"], ["targets", "Trade Targets", "", "Targets"], ["deals", "Trade Grades", "", "Grades"], ["value", "Contracts"], ["models", "Surplus models", "", "Models"], ["fa", "Free agents", "", "FA"]],
     draft: [["draft", "Lottery & picks", "", "Picks"], ["", "Big Board", "../draft/#nba", "Board"], ["", "Simulator", "../draft/#nba/mock", "Sim"], ["", "Challenge", "../draft/#nba/challenge"], ["", "Markets", "../draft/#nba/markets"]]
   };
   var SUBALIAS = { rank: "ratings", picks: "draft", game: "tonight", record: "lines" };
@@ -155,7 +155,7 @@
     if ((state.route === "team" || state.route === "style") && state.arg) save("team", state.arg.toUpperCase());
     // the big masthead on Tonight, the landing page; a compact one everywhere else, so the page starts higher
     document.body.classList.toggle("nba-inner", state.route !== "tonight");
-    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, models: modelsPage, trade: tradePage, targets: targetsPage, deals: dealsPage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, record: recordPage, lineups: lineupsPage, awards: awardsPage, style: stylePage, method: methodPage }[state.route] || standings;
+    var fn = { tonight: tonightPage, game: gamePage, lines: linesPage, draft: draftPage, standings: standings, team: teamPage, teams: teamsPage, contracts: contractsPage, picks: picksPage, value: valuePage, models: modelsPage, trade: tradePage, targets: targetsPage, deals: dealsPage, deadline: deadlinePage, fa: faPage, ratings: ratingsPage, rank: rankPage, track: trackPage, record: recordPage, lineups: lineupsPage, awards: awardsPage, style: stylePage, method: methodPage }[state.route] || standings;
     fn();
     yoursSlot();
   }
@@ -305,6 +305,67 @@
       return '<span class="' + (m.k === "now" ? "on" : rk(m.letter) < r0 ? "up" : rk(m.letter) > r0 ? "dn" : "") + '">' + esc(m.name) + " <b>" + esc(m.letter) + "</b></span>"; }).join("") +
       (note ? '<small>' + esc(note) + "</small>" : "") + "</div>";
   }
+  // a deal's window on Trade Grades: its own when it has one, deadline week (Feb. 4-11, 2027) apart from the rest of the season
+  function dealWin(x) { return x.window || (x.date >= "2027-02-04" && x.date <= "2027-02-11" ? "2027 deadline" : "2026-27 season"); }
+  // ---------- Trade deadline: Thursday, Feb. 11, 2027, 3 p.m. ET ----------
+  // Deadline season on one page: the clock, where every team stands (buying, in the middle or selling, by the hub's
+  // playoff odds, the same tiers the Trade Builder weighs deals by), its payroll against the tax lines, the firsts it
+  // could trade in one deal, and this season's trades as they land, graded (data/deals.json: found and graded twice a
+  // day, every two hours in deadline week, every hour on deadline day).
+  var DEADLINE = Date.UTC(2027, 1, 11, 20, 0), dlTimer = null;
+  function dlClock() {
+    var left = DEADLINE - Date.now();
+    if (left <= 0) return '<b>Done</b><span>The deadline passed Thursday, Feb. 11, at 3 p.m. ET. Teams can still sign free agents and waived players.</span>';
+    var d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 36e5), m = Math.floor(left % 36e5 / 6e4);
+    var big = d >= 2 ? d : d >= 1 || h >= 1 ? (d * 24 + h) + ":" + String(m).padStart(2, "0") : m + "m";
+    var unit = d >= 2 ? "days to the trade deadline" : d >= 1 || h >= 1 ? "hours and minutes to the trade deadline" : "to the trade deadline";
+    return "<b>" + big + "</b><span>" + unit + ", Thursday, Feb. 11, at 3 p.m. ET</span>";
+  }
+  function deadlinePage() {
+    if (!DEALS) {
+      view.innerHTML = '<h2 class="sec">Trade deadline</h2><p class="lede">Loading the trades…</p>';
+      get("data/deals.json").then(function (d) { DEALS = d; if (state.route === "deadline") deadlinePage(); }).catch(function () { DEALS = { deals: [] }; if (state.route === "deadline") deadlinePage(); });
+      return;
+    }
+    var M$ = function (x) { return "$" + (Math.abs(x) / 1e6).toFixed(1).replace(/\.0$/, "") + "M"; };
+    var st = {}; H.standings(0).forEach(function (r) { st[r.code] = r; });
+    var SL = {}; H.sellers().forEach(function (x) { SL[x.t] = x; });
+    var line = function (c) {
+      var bi = H.buyerInfo(c), L = bi.lines, pay = bi.pay;
+      if (Math.abs(pay - L.tax) < 5e4) return "Right at the tax line";
+      return pay > L.a2 ? M$(pay - L.a2) + " over the 2nd apron" : pay > L.a1 ? M$(pay - L.a1) + " over the 1st apron" : pay > L.tax ? M$(pay - L.tax) + " over the tax" : M$(L.tax - pay) + " under the tax";
+    };
+    var chipOf = function (c) { var x = SL[c], id = x && (x.chips[0] || x.dumps[0]), p = id && H.W.P[id]; return p ? pname(p, 18) : ""; };
+    var row = function (c) {
+      var r = st[c] || {}, t = team(c), ctx = H.teamCtx(c), f1 = H.firstsAtOnce(c).length, needs = H.teamNeeds(c).top.slice(0, 2).map(function (k) { return H.FIT_NAME[k]; });
+      var side = ctx.tier === "rebuild" || (SL[c] && SL[c].kind === "sell") ? (chipOf(c) ? '<span class="ddl-k">Top chip</span>' + chipOf(c) : "") : needs.length ? '<span class="ddl-k">Needs</span>' + esc(needs.join(", ")) : "";
+      return '<li style="--tc:' + esc(t.color || "#33415c") + '"><a class="ddl-t" href="' + href("targets", ctx.tier === "contend" ? { buy: c } : { sell: c }) + '" title="' + esc(t.name) + ' on Trade Targets">' + logo(c, 22) + "<b>" + esc(t.short || c) + "</b><small>" + t.w + "-" + t.l + "</small></a>" +
+        '<span class="ddl-po"><b>' + Math.round((r.playoffs || 0) * 100) + "%</b><small>playoffs</small></span>" +
+        '<span class="ddl-m">' + esc(line(c)) + (SL[c] && SL[c].kind === "shed" ? ' <span class="pill">Shedding salary</span>' : "") + "<small>" + (f1 ? f1 + (f1 > 1 ? " firsts" : " first") + " it can trade in one deal" : "No first it can trade") + "</small></span>" +
+        '<span class="ddl-s">' + side + "</span></li>";
+    };
+    var by = { contend: [], middle: [], rebuild: [] };
+    H.codes.forEach(function (c) { by[H.teamCtx(c).tier].push(c); });
+    var po = function (c) { return (st[c] || {}).playoffs || 0; };
+    by.contend.sort(function (a, b) { return po(b) - po(a); }); by.middle.sort(function (a, b) { return po(b) - po(a); }); by.rebuild.sort(function (a, b) { return po(a) - po(b); });
+    var col = function (k, h, sub) { return by[k].length ? '<section class="ddl-col ddl-' + k + '"><h3>' + h + " <small>" + by[k].length + "</small></h3><p>" + sub + "</p><ul>" + by[k].map(row).join("") + "</ul></section>" : ""; };
+    // this season's deals, newest first
+    var deals = (DEALS.deals || []).filter(function (x) { return x.graded && (dealWin(x) === "2026-27 season" || dealWin(x) === "2027 deadline"); }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    var nP = 0, n1 = 0; deals.forEach(function (x) { x.moves.forEach(function (m) { if (m.kind === "p") nP++; if (m.kind === "k" && /^\d{4}-1-/.test(m.id)) n1++; }); });
+    var wk = deals.filter(function (x) { return dealWin(x) === "2027 deadline"; }).length;
+    var dealRow = function (x) {
+      return '<li><a href="' + href("deals", { d: x.id }) + '"><span class="ddl-d">' + fmtShort(x.date) + "</span><span class=\"ddl-n\">" + esc(x.title) + '</span><span class="ddl-g">' + x.teams.map(function (c) {
+        var g = x.graded.teams[c]; return '<span title="' + esc(team(c).name) + '">' + logo(c, 18) + "<b>" + esc(g ? g.letter : "") + "</b></span>"; }).join("") + "</span></a></li>";
+    };
+    var html = '<div class="ddl"><h2 class="sec">Trade deadline</h2><div class="ddl-clock" id="ddl-clock">' + dlClock() + "</div>" +
+      '<p class="lede">Where all 30 teams stand going into the deadline, and every trade this season as it lands, graded the day it happens.</p>';
+    html += '<div class="ddl-cols">' + col("contend", "Buying", "65% or better to make the playoffs") + col("middle", "In the middle", "Between 30% and 65%") + col("rebuild", "Selling", "30% or worse") + "</div>";
+    html += '<section class="panel ddl-deals"><h3>This season\'s trades <small>' + (deals.length ? deals.length + " so far, moving " + nP + (nP === 1 ? " player" : " players") + " and " + n1 + (n1 === 1 ? " first" : " firsts") + (wk ? ", " + wk + " in deadline week" : "") + '. <a href="' + href("deals") + '">Trade Grades</a>' : "") + '</small></h3><div class="body">' + (deals.length ? "<ul>" + deals.map(dealRow).join("") + "</ul>" : '<p class="note">None yet.</p>') + "</div></section>";
+    html += '<p class="note">Playoff odds from the hub\'s season simulations; a team\'s column is the tier the Trade Builder weighs deals by. Payroll is this season\'s against the tax and apron lines. Firsts: how many first-round picks it could send in one trade under the Stepien rule (never without a first in back-to-back future drafts), with frozen picks out. Top chip: the player worth most to the contender he fits best. New trades are picked up from the league\'s transaction log twice a day, every two hours from Feb. 4 and every hour on deadline day. ' + howLink() + "</p></div>";
+    view.innerHTML = html;
+    clearInterval(dlTimer);
+    dlTimer = setInterval(function () { var el = document.getElementById("ddl-clock"); if (!el || state.route !== "deadline") { clearInterval(dlTimer); return; } el.innerHTML = dlClock(); }, 30000);
+  }
   function dealsPage() {
     if (!DEALS) {
       view.innerHTML = '<div class="dl"><h2 class="sec">Trade Grades</h2><p class="lede">Loading the trades…</p></div>';
@@ -313,13 +374,13 @@
     }
     var all = (DEALS.deals || []).filter(function (d) { return d.graded; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     // windows of the calendar, newest first: this season, then earlier ones graded against the league as it stood then
-    var WIN = ["2026-27 season", "2026 offseason", "2026 draft", "2026 deadline"];
-    var winOf = function (x) { return x.window || "2026-27 season"; };
+    var WIN = ["2027 deadline", "2026-27 season", "2026 offseason", "2026 draft", "2026 deadline"];
+    var winOf = dealWin;
     var have = WIN.filter(function (w) { return all.some(function (x) { return winOf(x) === w; }); });
     var pick = state.q.d || "", hit = all.filter(function (x) { return x.id === pick; })[0];
     var win = hit ? winOf(hit) : have.indexOf(state.q.w) >= 0 ? state.q.w : have[0];
     // past: graded against the league of its day (the picks as they projected then); that: the season it's about is over
-    var deals = all.filter(function (x) { return winOf(x) === win; }), past = win !== "2026-27 season", that = win === "2026 deadline";
+    var deals = all.filter(function (x) { return winOf(x) === win; }), past = ["2026 offseason", "2026 draft", "2026 deadline"].indexOf(win) >= 0, that = win === "2026 deadline";
     // one trade at a time, picked from a strip of trade icons (the teams' logos and the date); newest first
     var d = hit || deals[0];
     var gl = function (L) { return "g" + L.charAt(0); };

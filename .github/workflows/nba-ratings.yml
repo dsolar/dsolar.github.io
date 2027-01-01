@@ -7,6 +7,8 @@ on:
   schedule:
     - cron: "13 14 * * *"   # 9:13am ET in winter, after DARKO
     - cron: "47 22 * * *"   # 5:47pm ET
+    - cron: "13 15-23/2 4-10 2 *"   # trade deadline week: every two hours, after the NBA data runs, so new trades get graded
+    - cron: "13 15-23 11 2 *"       # deadline day: every hour
   push:
     branches: [main]
     paths:
