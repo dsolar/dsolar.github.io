@@ -21473,6 +21473,507 @@
      }
     }
    }
+  },
+  {
+   "id": "gsw-was-2026-12-31",
+   "date": "2026-12-31",
+   "title": "Wizards trade Anthony Davis to the Warriors",
+   "src": null,
+   "teams": [
+    "GSW",
+    "WAS"
+   ],
+   "moves": [
+    {
+     "kind": "p",
+     "id": "anthony-davis",
+     "from": "WAS",
+     "to": "GSW"
+    },
+    {
+     "kind": "p",
+     "id": "moses-moody",
+     "from": "GSW",
+     "to": "WAS"
+    },
+    {
+     "kind": "p",
+     "id": "kristaps-porzingis",
+     "from": "GSW",
+     "to": "WAS"
+    },
+    {
+     "kind": "p",
+     "id": "draymond-green",
+     "from": "GSW",
+     "to": "WAS"
+    }
+   ],
+   "auto": true,
+   "note": "Found by the hub on its own: the players from the league's transaction log, the picks from changes in the pick ledger. The league lists Wizards getting picks or cash from the Warriors that the pick ledger hadn't caught; cash isn't counted.",
+   "graded": {
+    "at": "2027-01-02",
+    "legal": false,
+    "teams": {
+     "GSW": {
+      "letter": "B-",
+      "total": -16.4,
+      "gross": 69.7,
+      "value": -16.9,
+      "wins": 0,
+      "dw": 2.2,
+      "odds": {
+       "title": [
+        0,
+        0
+       ],
+       "po": [
+        0.295,
+        0.449
+       ]
+      },
+      "tax": 0.4,
+      "line": 0,
+      "tier": "rebuild",
+      "before": "over the first apron",
+      "after": "over the first apron",
+      "adj": 0,
+      "pieces": [
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "anthony-davis",
+        "name": "Anthony Davis",
+        "sal": 58456566,
+        "thru": "through 2027-28 (player option)",
+        "court0": 23899284,
+        "sal0": 34456106,
+        "surplus": -43.1
+       },
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "moses-moody",
+        "name": "Moses Moody",
+        "sal": 12500000,
+        "thru": "through 2027-28",
+        "court0": 7836587,
+        "sal0": 7367886,
+        "surplus": -0.7
+       },
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "kristaps-porzingis",
+        "name": "Kristaps Porzingis",
+        "sal": 19512195,
+        "thru": "through 2027-28 (player option)",
+        "court0": 8110478,
+        "sal0": 11501091,
+        "surplus": -11.4
+       },
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "draymond-green",
+        "name": "Draymond Green",
+        "sal": 27678571,
+        "thru": "expiring",
+        "court0": 4436823,
+        "sal0": 16314605,
+        "surplus": -14.1
+       }
+      ],
+      "years": [
+       {
+        "season": "2026-27",
+        "clears": 1234200,
+        "payBefore": 219763627,
+        "payAfter": 218529427,
+        "taxBefore": 57920415,
+        "taxAfter": 52742995,
+        "lineBefore": "a1",
+        "lineAfter": "a1",
+        "lines": {
+         "cap": 164961000,
+         "tax": 200428000,
+         "a1": 209015000,
+         "a2": 221686000
+        }
+       },
+       {
+        "season": "2027-28",
+        "clears": -28872952,
+        "payBefore": 178650487,
+        "payAfter": 207523439,
+        "taxBefore": 0,
+        "taxAfter": 0,
+        "lineBefore": "cap",
+        "lineAfter": "cap",
+        "lines": {
+         "cap": 176508000,
+         "tax": 214458000,
+         "a1": 223646000,
+         "a2": 237204000
+        }
+       }
+      ],
+      "keys": [
+       "Saves $5.2M tax this season"
+      ],
+      "legal": false,
+      "rotation": {
+       "before": [
+        {
+         "id": "brandin-podziemski",
+         "n": "Brandin Podziemski",
+         "min": 32
+        },
+        {
+         "id": "stephen-curry",
+         "n": "Stephen Curry",
+         "min": 29
+        },
+        {
+         "id": "moses-moody",
+         "n": "Moses Moody",
+         "min": 26
+        },
+        {
+         "id": "kristaps-porzingis",
+         "n": "Kristaps Porzingis",
+         "min": 24
+        },
+        {
+         "id": "de-anthony-melton",
+         "n": "De'Anthony Melton",
+         "min": 23
+        },
+        {
+         "id": "gui-santos",
+         "n": "Gui Santos",
+         "min": 21
+        },
+        {
+         "id": "charles-bassey",
+         "n": "Charles Bassey",
+         "min": 18
+        },
+        {
+         "id": "will-richard",
+         "n": "Will Richard",
+         "min": 18
+        },
+        {
+         "id": "brandon-williams",
+         "n": "Brandon Williams",
+         "min": 18
+        },
+        {
+         "id": "jimmy-butler",
+         "n": "Jimmy Butler",
+         "min": 18
+        },
+        {
+         "id": "gary-payton-ii",
+         "n": "Gary Payton II",
+         "min": 12
+        }
+       ],
+       "after": [
+        {
+         "id": "anthony-davis",
+         "n": "Anthony Davis",
+         "min": 34
+        },
+        {
+         "id": "brandin-podziemski",
+         "n": "Brandin Podziemski",
+         "min": 32
+        },
+        {
+         "id": "stephen-curry",
+         "n": "Stephen Curry",
+         "min": 29
+        },
+        {
+         "id": "de-anthony-melton",
+         "n": "De'Anthony Melton",
+         "min": 23
+        },
+        {
+         "id": "gui-santos",
+         "n": "Gui Santos",
+         "min": 21
+        },
+        {
+         "id": "charles-bassey",
+         "n": "Charles Bassey",
+         "min": 18
+        },
+        {
+         "id": "will-richard",
+         "n": "Will Richard",
+         "min": 18
+        },
+        {
+         "id": "brandon-williams",
+         "n": "Brandon Williams",
+         "min": 18
+        },
+        {
+         "id": "jimmy-butler",
+         "n": "Jimmy Butler",
+         "min": 18
+        }
+       ]
+      },
+      "models": {
+       "track": {
+        "d": -4.4,
+        "dg": 3.5
+       },
+       "marginal": {
+        "d": -2.2,
+        "dg": 2.2
+       },
+       "market": {
+        "d": -15.5,
+        "dg": 7.4
+       },
+       "noh": {
+        "d": 0.9,
+        "dg": -6.5
+       }
+      }
+     },
+     "WAS": {
+      "letter": "B-",
+      "total": -6,
+      "gross": 47,
+      "value": -6,
+      "wins": 0,
+      "dw": 0.5,
+      "odds": {
+       "title": [
+        0,
+        0
+       ],
+       "po": [
+        0,
+        0
+       ]
+      },
+      "tax": 0,
+      "line": 0,
+      "tier": "rebuild",
+      "before": "under the tax",
+      "after": "under the tax",
+      "adj": 0,
+      "pieces": [
+       {
+        "dir": "out",
+        "kind": "p",
+        "id": "anthony-davis",
+        "name": "Anthony Davis",
+        "sal": 58456566,
+        "thru": "through 2027-28 (player option)",
+        "court0": 23899284,
+        "sal0": 34456106,
+        "surplus": -20.5
+       },
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "moses-moody",
+        "name": "Moses Moody",
+        "sal": 12500000,
+        "thru": "through 2027-28",
+        "court0": 7836587,
+        "sal0": 7367886,
+        "surplus": -0.8
+       },
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "kristaps-porzingis",
+        "name": "Kristaps Porzingis",
+        "sal": 19512195,
+        "thru": "through 2027-28 (player option)",
+        "court0": 8110478,
+        "sal0": 11501091,
+        "surplus": -12.5
+       },
+       {
+        "dir": "in",
+        "kind": "p",
+        "id": "draymond-green",
+        "name": "Draymond Green",
+        "sal": 27678571,
+        "thru": "expiring",
+        "court0": 4436823,
+        "sal0": 16314605,
+        "surplus": -13.3
+       }
+      ],
+      "years": [
+       {
+        "season": "2026-27",
+        "clears": -1234200,
+        "payBefore": 194462525,
+        "payAfter": 195696725,
+        "taxBefore": 0,
+        "taxAfter": 0,
+        "lineBefore": "cap",
+        "lineAfter": "cap",
+        "lines": {
+         "cap": 164961000,
+         "tax": 200428000,
+         "a1": 209015000,
+         "a2": 221686000
+        }
+       },
+       {
+        "season": "2027-28",
+        "clears": 28872952,
+        "payBefore": 194353721,
+        "payAfter": 165480769,
+        "taxBefore": 0,
+        "taxAfter": 0,
+        "lineBefore": "cap",
+        "lineAfter": "room",
+        "lines": {
+         "cap": 176508000,
+         "tax": 214458000,
+         "a1": 223646000,
+         "a2": 237204000
+        }
+       }
+      ],
+      "keys": [],
+      "legal": true,
+      "rotation": {
+       "before": [
+        {
+         "id": "trae-young",
+         "n": "Trae Young",
+         "min": 34
+        },
+        {
+         "id": "anthony-davis",
+         "n": "Anthony Davis",
+         "min": 34
+        },
+        {
+         "id": "kyshawn-george",
+         "n": "Kyshawn George",
+         "min": 33
+        },
+        {
+         "id": "alex-sarr",
+         "n": "Alex Sarr",
+         "min": 27
+        },
+        {
+         "id": "bilal-coulibaly",
+         "n": "Bilal Coulibaly",
+         "min": 24
+        },
+        {
+         "id": "aj-dybantsa",
+         "n": "AJ Dybantsa",
+         "min": 22
+        },
+        {
+         "id": "justin-champagnie",
+         "n": "Justin Champagnie",
+         "min": 19
+        },
+        {
+         "id": "deandre-ayton",
+         "n": "Deandre Ayton",
+         "min": 17
+        },
+        {
+         "id": "will-riley",
+         "n": "Will Riley",
+         "min": 16
+        },
+        {
+         "id": "tristan-vukcevic",
+         "n": "Tristan Vukcevic",
+         "min": 14
+        }
+       ],
+       "after": [
+        {
+         "id": "trae-young",
+         "n": "Trae Young",
+         "min": 34
+        },
+        {
+         "id": "kyshawn-george",
+         "n": "Kyshawn George",
+         "min": 33
+        },
+        {
+         "id": "alex-sarr",
+         "n": "Alex Sarr",
+         "min": 27
+        },
+        {
+         "id": "draymond-green",
+         "n": "Draymond Green",
+         "min": 26
+        },
+        {
+         "id": "moses-moody",
+         "n": "Moses Moody",
+         "min": 26
+        },
+        {
+         "id": "bilal-coulibaly",
+         "n": "Bilal Coulibaly",
+         "min": 24
+        },
+        {
+         "id": "kristaps-porzingis",
+         "n": "Kristaps Porzingis",
+         "min": 24
+        },
+        {
+         "id": "justin-champagnie",
+         "n": "Justin Champagnie",
+         "min": 19
+        },
+        {
+         "id": "deandre-ayton",
+         "n": "Deandre Ayton",
+         "min": 17
+        }
+       ]
+      },
+      "models": {
+       "track": {
+        "d": 6,
+        "dg": 5.3
+       },
+       "marginal": {
+        "d": 3.1,
+        "dg": 3.1
+       },
+       "market": {
+        "d": 13,
+        "dg": 6.3
+       },
+       "noh": {
+        "d": -3.1,
+        "dg": -8.1
+       }
+      }
+     }
+    }
+   }
   }
  ]
 }
