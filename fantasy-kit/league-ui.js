@@ -561,7 +561,7 @@
       const w = curWeek(), mid = me();
       const games = gamesVM(w);
       const mine = mid != null && !over() ? findGame(w, mid) : null;
-      const st = standings().map((r) => Object.assign({}, r, { team: T(r.team), me: isMe(r.team), href: teamHref(r.team), cut: !L().divs && r.rank === L().settings.playoffTeams && r.rank < L().teams.length, zone: zones()[r.team], badge: poTag(r.team) + seedTag(r) + zoneTag(zones()[r.team]) }));
+      const st = standings().map((r) => Object.assign({}, r, { team: T(r.team), me: isMe(r.team), href: teamHref(r.team), cut: !L().divs && r.rank === L().settings.playoffTeams && r.rank < L().teams.length, zone: zones()[r.team], badge: poTag(r.team, true) + seedTag(r) + zoneTag(zones()[r.team]) }));
       const recent = L().tx.slice().reverse().filter((x) => x.type !== "draft").slice(0, 7);
       const offers = L().trades.filter((t) => t.status === "pending" && t.to === mid);
       const champ = over() ? championOf() : null;
@@ -995,13 +995,30 @@
       const shown = max ? kinds.slice(0, max) : kinds;
       return `<div class="bdgs">${shown.map(chip).join("")}${max && kinds.length > max ? `<span class="bdg more">+${kinds.length - max}</span>` : ""}</div>`;
     }
-    const poOdds = () => {
+    // The playoff odds simulate the rest of the season, the slowest part of the front page on a phone. This device keeps
+    // its last answer for the league (same week, results and moves), and the front page draws without them the first
+    // time, then adds the Clinched and Out tags a moment later; Standings, which shows the odds, works them out at once.
+    const poKeyOf = () => JSON.stringify([L().week, Object.keys(L().results || {}).length, JSON.stringify(L().results || {}).length, (L().tx || []).length, L().settings.playoffTeams, L().settings.weeks, L().divs ? 1 : 0, L().teams.map((t) => t.name).join("|")]);
+    const poStore = `fk-po:${location.pathname}${location.search}`;
+    let poWait = null;
+    const poRun = (key) => { let v = null; try { v = G.playoffOdds(L(), ctx); } catch (e) { v = null; } poMemo = { key, val: v }; try { localStorage.setItem(poStore, JSON.stringify(poMemo)); } catch (e) { /* private mode, or full */ } return v; };
+    const poOdds = (later) => {
       if (pre() || over()) return null;
-      const key = JSON.stringify([L().week, Object.keys(L().results || {}).length, (L().tx || []).length, L().settings.playoffTeams, L().settings.weeks, L().divs ? 1 : 0]);
-      if (poMemo.key !== key) { let v = null; try { v = G.playoffOdds(L(), ctx); } catch (e) { v = null; } poMemo = { key, val: v }; }
-      return poMemo.val;
+      const key = poKeyOf();
+      if (poMemo.key !== key) { try { const s = JSON.parse(localStorage.getItem(poStore) || "null"); if (s && s.key === key) poMemo = s; } catch (e) { /* nothing saved */ } }
+      if (poMemo.key === key) return poMemo.val;
+      if (!later) return poRun(key);
+      // after the page has painted (the next frame, then the next task)
+      if (!poWait) poWait = (window.requestAnimationFrame || ((f) => setTimeout(f, 16)))(() => setTimeout(() => {
+        poWait = null;
+        if (poMemo.key === poKeyOf()) return;
+        const v = poRun(poKeyOf());
+        // only a page that shows a tag needs drawing again
+        if (v && (Object.values(v.clinched || {}).some(Boolean) || Object.values(v.out || {}).some(Boolean))) render();
+      }, 0));
+      return null;
     };
-    const poTag = (id) => { const o = poOdds(); return !o ? "" : o.clinched[id] ? ` <span class="tag win" title="Clinched a playoff spot">Clinched</span>` : o.out[id] ? ` <span class="tag" title="Can't make the playoffs">Out</span>` : ""; };
+    const poTag = (id, later) => { const o = poOdds(later); return !o ? "" : o.clinched[id] ? ` <span class="tag win" title="Clinched a playoff spot">Clinched</span>` : o.out[id] ? ` <span class="tag" title="Can't make the playoffs">Out</span>` : ""; };
     const poPct = (x, certain) => (certain ? `${Math.round(x * 100)}%` : x >= 0.995 ? "&gt;99%" : x < 0.005 ? "&lt;1%" : `${Math.round(x * 100)}%`);
     const poCol = () => { const o = poOdds(); return o ? [{ k: "po", label: "Playoffs", cls: "r num", html: (r) => { const id = r.team && r.team.id != null ? r.team.id : r.team; return `<b>${poPct(o.odds[id], o.clinched[id] || o.out[id])}</b>`; } }] : null; };
     const seedTag = (r) => (L().divs && r.seed && !over() ? ` <span class="tag${r.divLeader ? " gold" : " info"}" title="${r.divLeader ? "Leads the division" : "Wild card"}">Seed ${r.seed}</span>` : "") + crownTag(r.team);
@@ -3745,8 +3762,9 @@
       // the chat opens at the newest post
       const cl = r.sub === "chat" && $(".chat-card .chat", opts.el); if (cl) cl.scrollTop = cl.scrollHeight;
       U.keyboardPlayers(opts.el);
-      // a phone's player lists: a long name shrinks to fit its narrow column (or wraps to two lines) instead of "J. Champ…"
-      if (U.fitLines && matchMedia("(max-width:600px)").matches) U.fitLines(opts.el, "#fk-players td.nm .pn, table.t.roster td.nm .pn, table.t.mbox td.nm .pn");
+      // a phone's pages: a long name shrinks to fit its narrow column (or wraps to two lines) instead of "J. Champ…"
+      // (every player name and position line, and the team names in tables and atop the draft board)
+      if (U.fitLines && matchMedia("(max-width:600px)").matches) U.fitLines(opts.el, ".pname .pn, .pname .sub, table.t td .ell, .bgrid .h b");
       U.refocus(document, focus);
     }
 

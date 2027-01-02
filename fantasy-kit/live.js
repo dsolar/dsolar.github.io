@@ -513,8 +513,9 @@
     loadPosts();
     loadPast();
     loadFaces();
-    if (catchUp()) push();
-    app.refresh();
+    // the hub has just drawn itself with the league as it is; only a catch-up (a week closing, waivers running) needs
+    // its numbers worked out and the page drawn again (it used to be drawn twice on every load)
+    if (catchUp(app.ctx)) { push(); app.refresh(); }
   }
   // past seasons for the History page, loaded once (a first-season league has none)
   let past = null, pastAsked = false;
@@ -936,7 +937,8 @@
   /* ---------- the season (season.js) ---------- */
   // a season in progress is scored on real box scores; out of season it's simulated
   function beginSeason() { L = Z.begin(D, sport, { name: info.name, season: data.season, now: now(), real: weeks || false }); }
-  const catchUp = () => (L ? Z.catchUp(L, G.context(L, players, sport, hooks()), now()) : false);
+  // (at mount the hub's own numbers, just worked out from this same league, stand in for a fresh set)
+  const catchUp = (ctx0) => (L ? Z.catchUp(L, ctx0 || G.context(L, players, sport, hooks()), now()) : false);
   const events = (b, c) => Z.events(b, c, { name: info.name, url: location.origin + homePath(), seats: info.seats, me: info.me, byId, now: now() });
 
   /* ---------- saving ---------- */

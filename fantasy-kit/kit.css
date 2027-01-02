@@ -4352,3 +4352,5 @@ table.t td.act::before,table.t th.act::before,table.t tr.me td.act::before{backg
 .wi-prev{display:grid;place-items:center;margin-bottom:12px}
 .wi-prev img{display:block;width:auto;max-width:100%;height:auto;max-height:min(62dvh,640px);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .wi-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+/* a league's pages on a phone: a name still too long at 78% wraps to two lines (ui.js fitLines), wherever it sits */
+@media (max-width:600px){#app .pname .pn.pn-wrap,#app .pname .sub.pn-wrap,#app table.t td .ell.pn-wrap,#app .bgrid .h b.pn-wrap{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-overflow:clip;overflow:hidden}}
