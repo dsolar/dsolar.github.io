@@ -22,6 +22,14 @@
     const short = (id) => esc(team(id).ab || team(id).n || "TBD");
     const lotShort = (l) => l.t.length > 1 ? l.t.map(short).join("/") : name(l.t[0]);
     const first = (nm) => String(nm || "").trim().split(/\s+/)[0] || "?";
+    // each member's first name, or first name and last initial where two of them share one (the board's narrow
+    // columns on a phone, and the TV)
+    const shortNames = (b, ids) => {
+      const seen = {}, out = {}, key = (u) => first(nameOf(b, u)).toLowerCase();
+      ids.forEach((u) => { seen[key(u)] = (seen[key(u)] || 0) + 1; });
+      ids.forEach((u) => { const w = String(nameOf(b, u) || "").trim().split(/\s+/); out[u] = seen[key(u)] > 1 && w.length > 1 ? `${w[0]} ${w[w.length - 1][0]}.` : first(nameOf(b, u)); });
+      return out;
+    };
     const todayET = () => new Date().toLocaleDateString("en-CA", ET);
     const isOwner = (b) => !!b.pool.owner;
     // a form's draft, kept as it's typed so a redraw doesn't lose it, and a message shown where its action was
@@ -253,7 +261,8 @@
       const S = K.standings(b, lots), sc = {}; S.rows.forEach((r) => { sc[r.id] = r; r.slots.forEach((x) => { x.lot && (sc[r.id + "|" + x.lot.k] = x); }); });
       const lines = []; for (let i = 0; i < 16; i++) lines.push(sl.dir === "down" ? i + 1 : 16 - i);
       const upCell = D.done ? null : D.up + "|" + D.line;
-      const head = `<tr><th class="sl-sd" aria-label="Seed"></th>${order.map((u) => `<th class="${u === meId(b) ? "me" : ""}${!D.done && u === D.up ? " up" : ""}">${esc(tv ? first(nameOf(b, u)) : nameOf(b, u))}${D.done || S.last ? `<small class="num">${(sc[u] || {}).pts || 0} pts</small>` : ""}</th>`).join("")}</tr>`;
+      const sn = shortNames(b, order);
+      const head = `<tr><th class="sl-sd" aria-label="Seed"></th>${order.map((u) => `<th class="${u === meId(b) ? "me" : ""}${!D.done && u === D.up ? " up" : ""}" title="${esc(nameOf(b, u))}">${tv ? esc(sn[u]) : `<span class="sl-nl">${esc(nameOf(b, u))}</span><span class="sl-ns">${esc(sn[u])}</span>`}${D.done || S.last ? `<small class="num">${(sc[u] || {}).pts || 0} pts</small>` : ""}</th>`).join("")}</tr>`;
       const body = lines.map((s) => `<tr class="${!D.done && s === D.line ? "now" : ""}"><th class="sl-sd">${s}</th>${order.map((u) => {
         const c = cells[u + "|" + s], k = u + "|" + s;
         if (!c) return `<td class="${k === upCell ? "up" : "empty"}">${k === upCell ? `<span class="sl-otc"><b>On the clock</b><i>Up</i></span>` : ""}</td>`;
@@ -588,7 +597,7 @@
         return `<div class="sl-tvp-g${big ? " big" : ""}"><div class="sl-tvp-m">${m}</div>
           <p class="sl-tvp-s">${x.on ? esc(More.clock(x.x) || "Live") : "Tips " + esc(tipTime(g.tip))}${fav ? ` &middot; ${short(fav)} ${pct(x.p >= 0.5 ? x.p : 1 - x.p)} to win` : ""}</p>
           ${x.reasons.length ? `<ul class="sl-tvp-r">${x.reasons.map((r) => `<li class="${r.k}">${esc(r.t)}</li>`).join("")}</ul>` : ""}</div>`; };
-      return `<section class="card sl-tvp${tv ? " tv" : ""}"><div class="mod-h"><h2>Put this on the big TV</h2><span class="grow"></span><span class="ps">What the room has riding on it, and how close it is</span></div>
+      return `<section class="card sl-tvp${tv ? " tv" : ""}"><div class="mod-h"><h2>${tv ? "The game to watch" : "Put this on the big TV"}</h2><span class="grow"></span><span class="ps">What the room has riding on it, and how close it is</span></div>
         <div class="bd">${one(L[0], true)}${L.length > 1 ? `<div class="sl-tvp-more">${L.slice(1).map((x) => one(x, false)).join("")}</div>` : ""}</div></section>`;
     }
 
@@ -779,9 +788,9 @@
       calls.forEach((c) => { (More.callResult(c, games).done ? done : live).push(c); });
       const item = (c) => callItem(b, c, gById, uid, owner);
       const CS = More.callsScore(calls, games, tripIds(b)), L = More.ledger(calls, games);
-      const units = CS.counted ? `<p class="sl-units"><small>Point calls</small>${CS.rows.map((r) => `<span class="${r.id === uid ? "me" : ""}">${esc(first(nameOf(b, r.id)))} <b class="num">${signed(r.units)}</b></span>`).join("")}</p>` : "";
+      const units = CS.counted ? `<p class="sl-units"><small>Point calls</small><span class="sl-un">${CS.rows.map((r) => `<span class="${r.id === uid ? "me" : ""}">${esc(first(nameOf(b, r.id)))} <b class="num">${signed(r.units)}</b></span>`).join("")}</span></p>` : "";
       const up = Object.keys(L.net).filter((u) => L.net[u]).sort((x, y) => L.net[y] - L.net[x]);
-      const owe = up.length ? `<p class="sl-units"><small>Money bets</small>${up.map((u) => `<span class="${u === uid ? "me" : ""}">${esc(first(nameOf(b, u)))} <b class="num">${L.net[u] > 0 ? "+" : ""}${usd(L.net[u] * 100)}</b></span>`).join("")}</p>` : "";
+      const owe = up.length ? `<p class="sl-units"><small>Money bets</small><span class="sl-un">${up.map((u) => `<span class="${u === uid ? "me" : ""}">${esc(first(nameOf(b, u)))} <b class="num">${L.net[u] > 0 ? "+" : ""}${usd(L.net[u] * 100)}</b></span>`).join("")}</span></p>` : "";
       return `<section class="card sl-calls" id="sl-calls"><div class="mod-h"><h2>Calls and bets</h2><span class="grow"></span><button type="button" class="btn sm${st.slCallOpen ? " ghost" : " go"}" data-slcallopen aria-expanded="${!!st.slCallOpen}">${st.slCallOpen ? "Close" : "Make a call"}</button></div>
         ${msgFor("calls")}${st.slCallOpen ? callForm(b, d) : ""}
         ${live.length ? `<ul class="sl-cl">${live.slice().reverse().map(item).join("")}</ul>` : st.slCallOpen ? "" : `<p class="bd ps">No calls on yet. Call a side or the total on any game for a trip point, or bet anyone in the pool on anything for money.</p>`}
@@ -922,7 +931,7 @@
         <span class="sl-bw"><span>${esc(x.what)}</span>${x.u ? `<small class="ps">${x.u === uid ? "You've got it" : esc(first(nameOf(b, x.u))) + " has it"}</small>` : ""}</span>
         ${!x.u ? `<button type="button" class="btn xs" data-slbring="claim|${esc(x.id)}|1">I'll bring it</button>` : x.u === uid ? `<button type="button" class="btn xs ghost" data-slbring="claim|${esc(x.id)}|0">Not me</button>` : ""}
         <button type="button" class="sl-rm" data-slbring="rm|${esc(x.id)}" aria-label="Take ${esc(x.what)} off the list" title="Take it off the list">&times;</button></li>`;
-      return `<section class="card sl-bring"><div class="mod-h"><h2>What to bring</h2><span class="grow"></span><span class="ps">${list.filter((x) => !x.u && !x.done).length ? `${list.filter((x) => !x.u && !x.done).length} nobody's got yet` : ""}</span></div>${msgFor("bring")}
+      return `<section class="card sl-bring"><div class="mod-h"><h2>What to bring</h2><span class="grow"></span><span class="ps">${((n) => (n ? `${n} still ${n === 1 ? "needs" : "need"} someone` : ""))(list.filter((x) => !x.u && !x.done).length)}</span></div>${msgFor("bring")}
         ${list.length ? `<ul class="sl-bl">${list.map(item).join("")}</ul>` : ""}
         <form id="sl-bringf" class="sl-bf bd">${input("bring.what", "what", 'maxlength="50" placeholder="Speaker, cards, the good cooler" aria-label="Something to bring" autocomplete="off"')}<button class="btn sm">Add</button></form></section>`;
     }
@@ -1131,7 +1140,7 @@
         const right = today && today.games.some((g) => !g.final) ? tvCard(b, today, true) + sweat(b, today, S, true)
           : weekendOver(b) ? awardsCard(b, T, E, true) || `<section class="card"><div class="bd"><p>The weekend's done.</p></div></section>`
           : today ? sweat(b, today, S, true) : `<section class="card"><div class="bd"><p>No games today.</p></div></section>`;
-        main = closeBanner(b, today, true) + `<div class="sl-tv-split"><div class="sl-tv-left"><section class="card sl-tv-st"><h2>${T.over ? "Final trip standings" : "Trip standings"}</h2><ol>${T.rows.map((r) => `<li><span class="sl-tv-pl">${r.place}</span>${who(r)}<b class="num">${pt(r.pts)}</b><small>Seed Line ${r.seed}<br>${al[r.id]} alive</small></li>`).join("")}</ol></section>
+        main = closeBanner(b, today, true) + `<div class="sl-tv-split"><div class="sl-tv-left"><section class="card sl-tv-st"><h2>${T.over ? "Final trip standings" : "Trip standings"}</h2><ol>${T.rows.map((r) => `<li><span class="sl-tv-pl">${r.place}</span>${who(Object.assign({}, r, { me: false }))}<b class="num">${pt(r.pts)}</b><small>Seed Line ${r.seed}<br>${al[r.id]} alive</small></li>`).join("")}</ol></section>
           ${tvCalls(b, t)}</div><div class="sl-tv-right">${right}</div></div>`;
       } else main = `<div class="sl-tv-top"><div><p class="sl-tv-k">Seed Line Draft</p><h1>${esc(b.pool.name)}</h1><p class="sl-tv-sub">The draft starts when the owner starts it.</p></div></div>`;
       return `<div class="sl-tv">${main}<p class="sl-tv-foot">${esc(b.pool.name)} &middot; davidsolar.dev/pools</p>${spinOverlay(b)}</div>`;
@@ -1209,6 +1218,8 @@
       st.slLater = false;
       const keep = a && a.id && el.contains(a) ? a.id : null, pos = keep && a.selectionStart;
       el.innerHTML = (TABS[st.tab] || draftTab)(st.board);
+      // a bingo square whose words run past its box (a long line on a narrow phone) steps its type down until they fit
+      el.querySelectorAll(".sl-sq:not(.free)").forEach((q) => { for (const c of ["long", "xlong"]) { if (q.scrollHeight <= q.clientHeight + 1) break; q.classList.add(c); } });
       if (keep) { const f = document.getElementById(keep); if (f) { f.focus(); try { if (pos != null) f.setSelectionRange(pos, pos); } catch (e) { /* number inputs */ } } }
     }
     function wire() {
