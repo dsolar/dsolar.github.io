@@ -59,16 +59,24 @@
   const getJSON = (u) => fetch(u, { cache: "no-cache" }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
   let weeksP = null, weeksReady = null;
   let projP = null, projFileLive = null;   // baseball's projection systems (data/projections-mlb.json), for the rules picker
+  // the projection systems file: loaded up front only when the league picked a system (its players are valued on it);
+  // otherwise only the commissioner's rules picker reads it, so it loads when that opens (120 KB for baseball)
+  const loadProj = () => (projP = projP || getJSON(`data/projections-${info.sport}.json`).catch(() => null).then((x) => (projFileLive = x || null)));
   const loadWeeks = () => (weeksReady = weeksReady || (weeksP || Promise.resolve(null)).then((w) => (weeks = w && data && String(w.season) === String(data.season) ? w : null)));
   async function boot() {
     if (!id) return fatal("This page needs a league link.", `<span class="muted">Open one from My leagues.</span>`);
-    const sk = `fk-sport:${id}`;
-    let guess = null; try { guess = localStorage.getItem(sk); } catch (e) { /* private mode */ }
+    const sk = `fk-sport:${id}`, mk = `fk-mode:${id}`;
+    let guess = null, wasLeague = false; try { guess = localStorage.getItem(sk); wasLeague = localStorage.getItem(mk) === "league"; } catch (e) { /* private mode */ }
+    // the league's pages (league-ui.js, the biggest file) download alongside the league and its players instead of
+    // after them: at once when this was a league last time, or as soon as the league says it is one
+    const uiEarly = () => { if (!U.leagueApp) need("league-ui.js").catch(() => {}); };
+    if (wasLeague) uiEarly();
     const early = Object.hasOwn(S.ALL, guess) ? { k: guess, p: getJSON(`data/${guess}.json`) } : null;
     const v = await C.rpc("fk_view", { p_id: id, p_since: null });
     if (v.error) return fatal(v.error);
     take(v);
-    try { localStorage.setItem(sk, info.sport); } catch (e) { /* private mode */ }
+    if (L) uiEarly();
+    try { localStorage.setItem(sk, info.sport); localStorage.setItem(mk, L ? "league" : "draft"); } catch (e) { /* private mode */ }
     document.title = `${info.name} | Draft Lab`;
     const k = info.sport;
     // a dynasty values players over the next five seasons (value.js), a redraft league this season only
@@ -89,8 +97,7 @@
     const extras = Promise.all([MARKET_SPORTS.has(k) ? getJSON(`data/market-${k}.json`) : null, dyn ? dynastyRanks(k) : null, dyn ? getJSON(`../draft/${k}.json`) : null]);
     // baseball: the projection system this league values players by (sports.js withProjection), if not the default
     const projKey = S.PROJ_SPORTS.has(k) ? (L && L.settings.proj) || (D.season && D.season.proj) || null : null;
-    if (S.PROJ_SPORTS.has(k)) { projP = getJSON(`data/projections-${k}.json`).catch(() => null); projP.then((x) => { projFileLive = x || null; }); }
-    if (projKey && projKey !== "auto") dataP = Promise.all([dataP, projP]).then(([d, x]) => S.withProjection(d, x, projKey));
+    if (projKey && projKey !== "auto") dataP = Promise.all([dataP, loadProj()]).then(([d, x]) => S.withProjection(d, x, projKey));
     data = await dataP;
     if (!data || !Array.isArray(data.players)) return fatal("Couldn't load the players.", `<span class="muted">Reload the page to try again.</span>`);
     sport = S.withScoring(S.attach(Object.assign({}, S[k]), data), D.scoringSpec);   // the league's custom scoring, if it has one
@@ -1994,7 +2001,7 @@
     const kt = e.target.closest("[data-kp-team]");
     if (kt && info.commish) keeperDialog(+kt.dataset.kpTeam);
     const cm = e.target.closest("[data-cm]");
-    if (cm && info.commish) { const k = cm.dataset.cm; if (k === "rules") rulesDialog(); else if (k === "name") nameDialog(); else if (k === "look") lookDialog(); else if (k === "teams") teamsDialog(); else if (k === "dteams") draftTeamsDialog(); else if (k === "plist") listDialog(); else if (k === "move") moveDialog(); else if (k === "delete") deleteDialog(); else if (k === "note") noteDialog(); else if (k === "unnote") { L.notes = []; commishSave({ ok: true }, "The note is down."); } }
+    if (cm && info.commish) { const k = cm.dataset.cm; if (k === "rules") { if (S.PROJ_SPORTS.has(info.sport) && !projFileLive) loadProj().then(rulesDialog); else rulesDialog(); } else if (k === "name") nameDialog(); else if (k === "look") lookDialog(); else if (k === "teams") teamsDialog(); else if (k === "dteams") draftTeamsDialog(); else if (k === "plist") listDialog(); else if (k === "move") moveDialog(); else if (k === "delete") deleteDialog(); else if (k === "note") noteDialog(); else if (k === "unnote") { L.notes = []; commishSave({ ok: true }, "The note is down."); } }
     const rv = e.target.closest("[data-cm-rev]");
     if (rv && info.commish) { const tid = Number(rv.dataset.cmRev); U.confirm("Reverse this trade?", "Every player, pick and FAAB dollar goes back to the team that sent it.", "Reverse the trade", () => commishSave(G.reverseTrade(L, lctx(), tid, now()), "Trade reversed.")); }
     // open trades (an offer waiting, or one in league review) don't carry into the new draft room: say so first

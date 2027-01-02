@@ -2,6 +2,7 @@
 #   - every page at a phone's width and a laptop's: no script errors, no missing files, not blank, no sideways scroll
 #   - the draft room walked through: a quick mock on a phone, an auction on a laptop, TV mode at 1080p
 #   - Sunday Strategist played start to finish
+#   - a league on a phone: the roster's lineup on the first screen, the matchup on a small phone, the week as a picture
 # Screenshots of every page and step are kept with the run for two weeks (Artifacts, at the bottom of the run's page).
 # The site is served from the checkout and calls to the outside are blocked, so nothing here touches the live site,
 # the database or anyone's account. It reports; it doesn't block a merge or a deploy.
@@ -53,6 +54,10 @@ jobs:
       - name: Sunday Strategist, start to finish
         if: always()
         run: node tests/sunday-strategist.e2e.mjs
+
+      - name: A league on a phone
+        if: always()
+        run: node tests/e2e/league-phone.mjs
 
       - name: Keep the screenshots
         if: always()

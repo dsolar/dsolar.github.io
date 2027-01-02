@@ -325,7 +325,7 @@
     function muTag(p, m) {
       // a player who's out won't play the matchup, so no tag
       if (!m || !m.ease || (p.inj && /^(out|o|ir|il|susp|pup|nfi)/i.test(String(p.inj)))) return "";
-      return ` <span class="tag ${m.ease === "easy" ? "win" : "loss"} mu" title="${esc(muTip(p, m))}">${m.ease === "easy" ? "Easy" : "Tough"} matchup</span>`;
+      return ` <span class="tag ${m.ease === "easy" ? "win" : "loss"} mu" title="${esc(muTip(p, m))}">${m.ease === "easy" ? "Easy" : "Tough"}<span class="mu-w"> matchup</span></span>`;
     }
     function gameChip(p, w) {
       const gs = gamesOf(p, w);
@@ -549,7 +549,7 @@
       const leader = standings()[0];
       const head = focus[0] ? `${focus[0].category.label} could decide your week` : game ? `${T(game.a === mid ? game.b : game.a).name} is on the other side` : "The week is taking shape";
       return `<section class="league-pulse"><span class="pulse-k">${esc(L().name)} · ${weekLabel(w)}</span><h2>${esc(head)}</h2>
-        ${rc ? `<p>${recapLede(rc)}</p><div class="row" style="gap:12px;flex-wrap:wrap"><a href="#league/recap/${rc.week}">Read week ${rc.week}'s story &rarr;</a><button type="button" class="btn xs" data-copyrecap="${rc.week}">Copy recap for the group chat</button></div>` : `<p>Your matchup, lineup decisions, and the moves that shape the week.</p>`}
+        ${rc ? `<p>${recapLede(rc)}</p><div class="row" style="gap:12px;flex-wrap:wrap"><a href="#league/recap/${rc.week}">Read week ${rc.week}'s story &rarr;</a><button type="button" class="btn xs" data-copyrecap="${rc.week}">Copy recap for the group chat</button><button type="button" class="btn xs" data-weekimg="${rc.week}">Share as a picture</button></div>` : `<p>Your matchup, lineup decisions, and the moves that shape the week.</p>`}
         <div class="pulse-grid">${q != null ? `<div><span class="pulse-k">Your matchup</span><b>${Math.round(q * 100)}% to win</b><small>Model estimate, updated with the matchup</small></div>` : ""}${focus[0] ? `<div><span class="pulse-k">Closest category</span><b>${esc(focus[0].category.label)}</b><small>${Math.round(focus[0].probability * 100)}% chance to win it</small></div>` : ""}${leader ? `<div><span class="pulse-k">Team to catch</span><b>${esc(T(leader.team).name)}</b><small>${esc(recOf(leader.team))}</small></div>` : ""}</div></section>`;
     }
     function overview() {
@@ -678,6 +678,133 @@
       }).join("");
       return `<div class="card"><div class="mod-h"><h2>Highs and lows</h2><span class="ps">The best and worst in every category, league-wide</span></div><div class="table-wrap"><table class="t hl-t"><thead><tr><th>Cat</th><th>Best</th><th>Worst</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
     }
+    /* ---------- the week as a picture for the group chat (1080 x 1350, drawn on a canvas) ----------
+       The league's band across the top, every result, the week's standouts and the standings after it, like the draft's
+       recap images. Nothing from another site is drawn (crests are the teams' own), so the picture always saves. */
+    const cssVar = (name, fb) => { try { return getComputedStyle(opts.el).getPropertyValue(name).trim() || getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb; } catch (e) { return fb; } };
+    const teamHex = (t) => cssVar(`--t${(t.color || 0) % 12}`, "#2563EB");
+    const crestOf = (t) => new Promise((res) => {
+      const img = new Image();
+      img.onload = () => res(img); img.onerror = () => res(null);
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(U.logoSvg(t).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" ').replace(/var\(--c\)/g, teamHex(t)));
+    });
+    async function weekImage(rc) {
+      const W = 1080, H = 1350, c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const g = c.getContext("2d"), w = rc.week, brand = cssVar("--brand", "#F5B83D");
+      const br = U.leagueBrand(L().name, L().settings.brand), lhex = br.hex || cssVar(`--t${br.color}`, "#2563EB");
+      const COND = '"Barlow Condensed","Arial Narrow",sans-serif', BODY = '"Barlow",system-ui,sans-serif';
+      try { if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load(`900 40px ${COND}`), document.fonts.load(`800 40px ${COND}`), document.fonts.load(`600 20px ${BODY}`)]); } catch (e) { /* the fallback fonts draw fine */ }
+      const fit = (txt, max, weight, size, fam) => { let z = size; g.font = `${weight} ${z}px ${fam}`; while (z > 12 && g.measureText(txt).width > max) { z -= 1; g.font = `${weight} ${z}px ${fam}`; } return z; };
+      const right = (txt, x, y) => g.fillText(txt, x - g.measureText(txt).width, y);
+      const crests = {};
+      for (const t of L().teams) crests[t.id] = await crestOf(t);
+      const crest = (id, x, y, size) => { const im = crests[id]; if (im) g.drawImage(im, x, y, size, size); };
+      const name = (id) => T(id).name;
+      const sc = (x) => (pts() ? fmtS(x) : String(Math.round(x)));
+      // the dark field; the league's band across the top with its stripes
+      g.fillStyle = "#070b12"; g.fillRect(0, 0, W, H);
+      const band = g.createLinearGradient(0, 0, W, 300); band.addColorStop(0, lhex); band.addColorStop(1, "#0b1220");
+      g.fillStyle = band; g.fillRect(0, 0, W, 300);
+      g.save(); g.globalAlpha = 0.07; g.strokeStyle = "#fff"; g.lineWidth = 3;
+      for (let x = -400; x < W + 400; x += 28) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 180, 300); g.stroke(); }
+      g.restore();
+      // a playoff week is named for its round; the final is the championship
+      const rd = w > L().settings.weeks ? G.roundOf(L(), w) : null;
+      const head = `${rd ? (rd.name === "Final" ? "Championship" : rd.name) : weekLabel(w)} recap`.toUpperCase();
+      g.fillStyle = brand; g.font = `800 28px ${COND}`; g.fillText(head, 60, 96);
+      g.fillStyle = "#fff"; fit(L().name.toUpperCase(), 960, 900, 96, COND); g.fillText(L().name.toUpperCase(), 56, 190);
+      const md = (t) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      let sub = L().season ? `${L().season} season` : "";
+      try { const a = G.weekStart(L(), w), b = G.weekStart(L(), w + 1) - 864e5; if (a && b > a) sub += `${sub ? ", " : ""}${md(a)} to ${md(b)}`; } catch (e) { /* no dates */ }
+      g.fillStyle = "rgba(255,255,255,.8)"; g.font = `600 30px ${BODY}`; g.fillText(sub, 60, 248);
+      // the week's standouts, up to four: the champion first in a final
+      const facts = [];
+      const title = rd && rd.name === "Final" ? rc.games.find((m) => (m.kind === "title" || !m.kind) && (m.w === "a" || m.w === "b")) : null;
+      if (title) { const [a, b, x, y] = winLose(title); facts.push(["CHAMPION", name(a), `beat ${name(b)}, ${sc(x)} to ${sc(y)}`, "#F5B83D"]); }
+      if (rc.high && pts()) facts.push(["HIGH SCORE", name(rc.high.team), `${fmtS(rc.high.score)} points`, "#F5B83D"]);
+      if (rc.blowout && rc.blowout.margin > 0 && rc.blowout !== title) { const [a, b] = winLose(rc.blowout); facts.push(["BIGGEST WIN", name(a), `over ${name(b)} by ${byText(rc.blowout.margin)}`, "#3DD68C"]); }
+      if (rc.top && rc.top[0] && ctx.byId[rc.top[0].pid]) facts.push(["PLAYER OF THE WEEK", ctx.byId[rc.top[0].pid].n, `${fmtS(rc.top[0].pts)} for ${name(rc.top[0].team)}`, "#7CC4FF"]);
+      if (rc.close && rc.close !== rc.blowout && rc.close !== title) { const x = rc.close; if (x.w === "a" || x.w === "b") { const [a, b] = winLose(x); facts.push(["CLOSEST", name(a), `edged ${name(b)} by ${byText(x.margin)}`, "#C9A7FF"]); } else facts.push(["CLOSEST", `${name(x.a)} and ${name(x.b)}`, "tied", "#C9A7FF"]); }
+      if (rc.climb) facts.push(["BIGGEST CLIMB", name(rc.climb.team), `${ord(rc.climb.from)} to ${ord(rc.climb.to)}`, "#5BD1D7"]);
+      const hot = (rc.streaks || []).find((x) => x.kind === "W");
+      if (hot) facts.push(["ON A ROLL", name(hot.team), `${hot.n} straight wins`, "#FF9F6B"]);
+      // the layout: results, standouts and standings, sized to fit (a big league keeps two standouts) and centered
+      // under the band
+      const games = rc.games, n = Math.max(1, games.length);
+      const rows = G.standings(L(), Math.min(w, L().settings.weeks)), per = Math.max(1, Math.ceil(rows.length / 2));
+      const LAB = 40, fh = 112, avail = H - 300 - 100, STAND = 36 + LAB;
+      let F4 = facts.slice(0, 4), facH = 0, rowH = 96, sh = 40;
+      const size = () => {
+        const frows = Math.ceil(F4.length / 2); facH = frows ? 24 + frows * (fh + 14) - 14 : 0;
+        rowH = Math.max(52, Math.min(96, Math.floor((avail - LAB - facH - STAND - per * 40) / n)));
+        sh = Math.min(40, Math.floor((avail - LAB - n * rowH - facH - STAND) / per));
+        return sh >= 30;
+      };
+      if (!size() && F4.length > 2) { F4 = F4.slice(0, 2); size(); }
+      sh = Math.max(26, sh);
+      const resH = LAB + n * rowH, used = resH + facH + STAND + per * sh, y0 = 330 + Math.max(0, Math.floor((avail - used) / 2));
+      // every result: the winner bright, the loser dim, the scores in the middle
+      g.fillStyle = brand; g.font = `800 22px ${COND}`; g.fillText("RESULTS", 60, y0 + 24);
+      games.forEach((m, i) => {
+        const y = y0 + LAB + i * rowH, mid = y + rowH / 2, cs = Math.round(rowH * 0.56), tie = m.w !== "a" && m.w !== "b";
+        g.fillStyle = "rgba(255,255,255,.045)"; g.beginPath(); g.roundRect(60, y + 4, 960, rowH - 8, 14); g.fill();
+        const hi = (won) => (tie || won ? "#fff" : "rgba(255,255,255,.5)");
+        crest(m.a, 76, mid - cs / 2, cs); crest(m.b, 1004 - cs, mid - cs / 2, cs);
+        const nz = Math.round(rowH * 0.36), nmax = 300;
+        g.fillStyle = hi(m.w === "a"); fit(name(m.a), nmax, 800, nz, COND); g.fillText(name(m.a), 76 + cs + 16, mid + nz * 0.36);
+        g.fillStyle = hi(m.w === "b"); fit(name(m.b), nmax, 800, nz, COND); right(name(m.b), 1004 - cs - 16, mid + nz * 0.36);
+        const sz = Math.round(rowH * 0.44);
+        g.font = `900 ${sz}px ${COND}`;
+        g.fillStyle = hi(m.w === "a"); right(sc(m.sa), 522, mid + sz * 0.36);
+        g.fillStyle = hi(m.w === "b"); g.fillText(sc(m.sb), 558, mid + sz * 0.36);
+        g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(534, mid - 2, 12, 4);
+      });
+      const fy = y0 + resH + 24;
+      F4.forEach(([lab, big, small, col], i) => {
+        const x = 60 + (i % 2) * 490, y = fy + Math.floor(i / 2) * (fh + 14), wide = F4.length === 1 ? 960 : 470;
+        g.fillStyle = "rgba(255,255,255,.055)"; g.beginPath(); g.roundRect(x, y, wide, fh, 16); g.fill();
+        g.fillStyle = col; g.font = `800 20px ${COND}`; g.fillText(lab, x + 22, y + 34);
+        g.fillStyle = "#fff"; fit(big.toUpperCase(), wide - 44, 900, 38, COND); g.fillText(big.toUpperCase(), x + 22, y + 74);
+        g.fillStyle = "rgba(255,255,255,.7)"; fit(small, wide - 44, 600, 22, BODY); g.fillText(small, x + 22, y + 100);
+      });
+      // the standings after the week, in two columns
+      const sy = fy + facH + STAND - 24;
+      g.fillStyle = brand; g.font = `800 22px ${COND}`; g.fillText(rd ? "REGULAR SEASON STANDINGS" : `STANDINGS AFTER ${weekLabel(w).toUpperCase()}`, 60, sy - 16);
+      rows.forEach((r, i) => {
+        const col = i < per ? 0 : 1, x = 60 + col * 490, y = sy + (i % per) * sh, mid = y + sh / 2, fz = Math.round(sh * 0.56), cz = Math.round(sh * 0.72);
+        g.fillStyle = "rgba(255,255,255,.5)"; g.font = `800 ${fz}px ${COND}`; right(String(r.rank), x + 30, mid + fz * 0.36);
+        crest(r.team, x + 40, mid - cz / 2, cz);
+        const rec = `${r.w}-${r.l}${r.t ? "-" + r.t : ""}`;
+        g.font = `800 ${fz}px ${COND}`; const rw = g.measureText(rec).width;
+        g.fillStyle = "#fff"; fit(name(r.team), 470 - 40 - cz - 12 - rw - 16, 700, fz, BODY); g.fillText(name(r.team), x + 40 + cz + 12, mid + fz * 0.36);
+        g.fillStyle = "rgba(255,255,255,.85)"; g.font = `800 ${fz}px ${COND}`; right(rec, x + 470, mid + fz * 0.36);
+      });
+      // the footer
+      g.fillStyle = "rgba(255,255,255,.45)"; g.font = `700 22px ${COND}`;
+      const foot = "DRAFT LAB · DAVIDSOLAR.DEV"; g.fillText(foot, W - 60 - g.measureText(foot).width, H - 38);
+      return c;
+    }
+    async function weekImageDialog(w) {
+      const rc = recapOf(w); if (!rc) return;
+      const slug = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const file = `${slug(L().name)}-week-${w}.png`;
+      const D = U.dialog(`<h3>${esc(weekLabel(w))} as a picture</h3><p class="ps" style="margin:0 0 10px">Every result, the week's standouts and the standings, sized for a group chat.</p><div class="wi-prev"><p class="ps">Drawing it…</p></div><div class="acts wi-acts"></div>`);
+      const box = D && D.querySelector ? D : document;
+      let url;
+      try { url = (await weekImage(rc)).toDataURL("image/png"); } catch (e) { box.querySelector(".wi-prev").innerHTML = `<p class="ps">Couldn't draw it on this device. Copy the recap as text instead.</p>`; return; }
+      box.querySelector(".wi-prev").innerHTML = `<img src="${url}" alt="${esc(L().name)}, ${esc(weekLabel(w))} recap: results, standouts and standings">`;
+      const acts = box.querySelector(".wi-acts");
+      acts.innerHTML = `<a class="btn" href="${url}" download="${esc(file)}">Save image</a>`;
+      // a phone shares it straight to the group chat
+      try {
+        const f = new File([await (await fetch(url)).blob()], file, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) {
+          acts.insertAdjacentHTML("beforeend", `<button type="button" class="btn go" data-wishare>Share</button>`);
+          acts.querySelector("[data-wishare]").onclick = () => navigator.share({ files: [f], title: `${L().name}, ${weekLabel(w)} recap` }).catch(() => {});
+        }
+      } catch (e) { /* no sharing here: saving still works */ }
+    }
     function recapPage(arg) {
       const last = lastDone();
       if (!recapOn() || last < 1) return `<div class="wrap page"><div class="head"><h1 class="disp">Recap</h1></div><div class="card"><div class="bd"><p class="ps" style="margin:0">The recap is written when the first week is final.</p></div></div></div>`;
@@ -713,7 +840,7 @@
         <div class="head"><h1 class="disp">${weekLabel(w)} recap</h1><span class="ps">${rc.playoff ? esc(kindName(rc.games[0] && rc.games[0].kind, w)) + ". " : ""}${rc.games.length} game${rc.games.length === 1 ? "" : "s"}</span></div>
         <div class="row" style="gap:12px;flex-wrap:wrap"><span class="ps">Story tone on this device</span><div class="seg" role="group" aria-label="Recap tone">${[["straight", "Straight"], ["banter", "Banter"]].map(([k, label]) => `<button type="button" data-story-tone="${k}" aria-pressed="${storyTone() === k}">${label}</button>`).join("")}</div></div>
         ${weeks.length > 1 ? `<div class="chips" role="group" aria-label="Week">${weeks.map((x) => `<button type="button" data-rcweek="${x}" aria-pressed="${x === w}">${weekChip(x)}</button>`).join("")}</div>` : ""}
-        <div class="card rc-lede"><div class="bd"><p>${lede || "Every result from the week."}</p><div class="row" style="flex-wrap:wrap"><button class="btn sm" data-copyrecap="${w}">Copy for the group chat</button>${typeof navigator.share === "function" ? `<button class="btn sm ghost" data-sharerecap="${w}">Share</button>` : ""}</div></div></div>
+        <div class="card rc-lede"><div class="bd"><p>${lede || "Every result from the week."}</p><div class="row" style="flex-wrap:wrap"><button class="btn sm" data-copyrecap="${w}">Copy for the group chat</button>${typeof navigator.share === "function" ? `<button class="btn sm ghost" data-sharerecap="${w}">Share</button>` : ""}<button class="btn sm ghost" data-weekimg="${w}">Share as a picture</button></div></div></div>
         <div class="cols"><div class="stack">
           ${title ? gameCard(title, esc(kindName("title", w))) : gameCard(rc.close, "Game of the week")}${hl}
           ${topCard || stCard || pwCard ? everyCard : ""}
@@ -1741,7 +1868,7 @@
     function teamHead(id, o = {}) {
       const t = T(id), r = standings().find((x) => x.team === id);
       return `<div class="team-h">${teamAv(t, "xl")}<div style="min-width:0"><h1 class="disp">${esc(t.name)}${isMe(id) ? ` <span class="tag you" style="font-size:13px;vertical-align:6px">You</span>` : ""}${G.vampireOf(L()) === id ? ` <span class="tag loss" style="font-size:13px;vertical-align:6px">Vampire</span>` : ""}</h1>
-        <div class="meta">${gl() ? `<span><b>${esc(recOf(id))}</b>${r.alive ? `, ${ord(r.rank)} in points` : ""}</span>` : `<span><b>${r.w}-${r.l}${r.t ? "-" + r.t : ""}</b>, ${ord(r.rank)} place</span>`}<span>${pts() ? `<b>${fmtS(r.pf)}</b> points for` : `<b>${r.pf}</b> categories won`}</span><span>FAAB <b>$${t.faab}</b></span><span>Waiver priority <b>${ord(t.priority + 1)}</b></span>${t.owner && !(isMe(id) && /^you$/i.test(t.owner)) ? `<a href="#league/managers" data-mgr="${id}"${isMe(id) ? ' class="th-me"' : ""} style="display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none">${U.faceAv(faceOf(id), t.owner, "sm")}Manager <b>${esc(t.owner)}</b></a>` : t.owner ? "" : `<span>Bot</span>`}</div>${badgeChips(id)}</div>
+        <div class="meta">${gl() ? `<span><b>${esc(recOf(id))}</b>${r.alive ? `, ${ord(r.rank)} in points` : ""}</span>` : `<span><b>${r.w}-${r.l}${r.t ? "-" + r.t : ""}</b>, ${ord(r.rank)} place</span>`}<span class="m-pf">${pts() ? `<b>${fmtS(r.pf)}</b> points for` : `<b>${r.pf}</b> categories won`}</span><span>FAAB <b>$${t.faab}</b></span><span>Waiver<span class="m-lng"> priority</span> <b>${ord(t.priority + 1)}</b></span>${t.owner && !(isMe(id) && /^you$/i.test(t.owner)) ? `<a href="#league/managers" data-mgr="${id}"${isMe(id) ? ' class="th-me"' : ""} style="display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none">${U.faceAv(faceOf(id), t.owner, "sm")}Manager <b>${esc(t.owner)}</b></a>` : t.owner ? "" : `<span>Bot</span>`}</div>${badgeChips(id)}</div>
         <span class="grow"></span><div class="th-acts">${isMe(id) ? `<button class="btn" data-editteam>Edit team</button>` : ""}${!isMe(id) && canTrade() ? `<button class="btn go" data-trade="${id}">Propose a trade</button>` : ""}
         <label class="sr" for="team-pick">Team</label><select id="team-pick" style="width:auto;border-radius:999px">${o.all ? `<option value="all"${o.all === "on" ? " selected" : ""}>All teams</option>` : ""}${L().teams.map((x) => `<option value="${x.id}"${x.id === id && o.all !== "on" ? " selected" : ""}>${esc(x.name)}${isMe(x.id) ? " (you)" : ""}</option>`).join("")}</select></div></div>`;
     }
@@ -1917,15 +2044,16 @@
           { h: "Rank", title: "Overall rank by value over replacement", cls: "r num hide-s", cell: (p) => `<span class="ps">#${p.rank}</span>` },
         ];
         // games played first: what the rest of the line is out of
-        const gp = { h: "GP", title: view === "proj" ? "Projected games" : "Games played", cls: "r num", cell: (p) => { const col = sport.gamesCol || "g", v = view === "prev" ? U.prevStat(sport, p, { line: grp, col }) : S.stat(sport, p, line({ line: grp }), col); return v == null ? `<span class="ps">-</span>` : String(Math.round(v)); } };
+        const gp = { h: "GP", title: view === "proj" ? "Projected games" : "Games played", cls: "r num hide-s", cell: (p) => { const col = sport.gamesCol || "g", v = view === "prev" ? U.prevStat(sport, p, { line: grp, col }) : S.stat(sport, p, line({ line: grp }), col); return v == null ? `<span class="ps">-</span>` : String(Math.round(v)); } };
         const lead = one ? [] : [gp];
-        if (view === "prev") return lead.concat(cats.map((c) => ({ h: c.label, title: c.title, cls: `r num${c.hide === "s" ? " hide-s" : ""}`, cell: (p) => { const v = U.prevStat(sport, p, c); return v == null ? `<span class="ps">-</span>` : c.fmt(v); } })));
+        const hideS = (c) => (c.hide === "s" || c.col === "gp" || c.col === "g" ? " hide-s" : "");
+        if (view === "prev") return lead.concat(cats.map((c) => ({ h: c.label, title: c.title, cls: `r num${hideS(c)}`, cell: (p) => { const v = U.prevStat(sport, p, c); return v == null ? `<span class="ps">-</span>` : c.fmt(v); } })));
         // a stat that isn't his position's (a receiver's passing yards) is a dash, and a zero is faint, so his own line reads
         const offPos = (p, c) => !!(c.pos && !S.positions(p).some((x) => c.pos.includes(x)));
-        if (view === "recent") return [{ h: "GP", title: "Games played in these weeks", cls: "r num", cell: (p) => { const rp = recentOf(p); const k = Object.keys(rp.l).find((x) => (sport.data.lines[x].cols || []).some((c) => c === "gp" || c === (sport.gamesCol || "g"))); if (!k) return `<span class="ps">0</span>`; const cs = sport.data.lines[k].cols, i = cs.indexOf(cs.includes("gp") ? "gp" : sport.gamesCol || "g"); return String(Math.round(rp.l[k][i] || 0)); } }]
+        if (view === "recent") return [{ h: "GP", title: "Games played in these weeks", cls: "r num hide-s", cell: (p) => { const rp = recentOf(p); const k = Object.keys(rp.l).find((x) => (sport.data.lines[x].cols || []).some((c) => c === "gp" || c === (sport.gamesCol || "g"))); if (!k) return `<span class="ps">0</span>`; const cs = sport.data.lines[k].cols, i = cs.indexOf(cs.includes("gp") ? "gp" : sport.gamesCol || "g"); return String(Math.round(rp.l[k][i] || 0)); } }]
           .concat(pts() ? [{ h: "FPTS", title: "Fantasy points in these weeks", cls: "r num", cell: (p) => { const rp = recentOf(p); return rp.fpts == null ? `<span class="ps">-</span>` : `<b>${rp.fpts.toFixed(1)}</b>`; } }] : [])
           .concat(cats.filter((c) => !(one && (c.col === "gp" || c.col === "g")) && !(pts() && c.fpts)).map((c) => ({ h: c.label, title: c.title, cls: `r num${c.hide === "s" ? " hide-s" : ""}`, cell: (p) => { if (offPos(p, c)) return `<span class="ps">-</span>`; const rp = recentOf(p); if (!rp.recent) return `<span class="ps">-</span>`; const v = U.statCell(sport, rp, c); return v == null ? `<span class="ps">-</span>` : v === 0 && !c.fpts && !c.fpg ? `<span class="zero">${c.fmt(v)}</span>` : c.fmt(v); } })));
-        if (view === "stats" || view === "proj") return lead.concat(cats.map((c) => ({ h: c.label, title: c.title, cls: `r num${c.hide === "s" ? " hide-s" : ""}`, cell: (p) => { if (offPos(p, c)) return `<span class="ps">-</span>`; const v = U.statCell(sport, p, Object.assign({}, c, { line: line(c) })); return v == null ? `<span class="ps">-</span>` : v === 0 && !c.fpts && !c.fpg ? `<span class="zero">${c.fmt(v)}</span>` : c.fmt(v); } })));
+        if (view === "stats" || view === "proj") return lead.concat(cats.map((c) => ({ h: c.label, title: c.title, cls: `r num${hideS(c)}`, cell: (p) => { if (offPos(p, c)) return `<span class="ps">-</span>`; const v = U.statCell(sport, p, Object.assign({}, c, { line: line(c) })); return v == null ? `<span class="ps">-</span>` : v === 0 && !c.fpts && !c.fpg ? `<span class="zero">${c.fmt(v)}</span>` : c.fmt(v); } })));
         if (view === "ranks") {
           // another site's ranks for the season just played (L.ext.ranks: Yahoo's preseason and final ranks, % rostered)
           const ext = (L().ext && L().ext.ranks) || null, xr = (p) => (ext && ext[p.id]) || {}, src = (L().ext && L().ext.source) || "";
@@ -2002,11 +2130,11 @@
       }
       const weeks = [curWeek()].concat(curWeek() < G.totalWeeks(L()) ? [curWeek() + 1] : []);
       const claims = mine ? L().claims.filter((c) => c.team === id && c.status === "open") : [];
-      return `<div class="wrap page">${teamHead(id)}
+      return `<div class="wrap page roster-pg">${teamHead(id)}
         ${hcBar(id)}
         ${G.daily(L()) && !over() ? dayTabs(w, day, today) : ""}
-        <div class="row wk-bar" style="flex-wrap:wrap${pre() ? ";display:none" : ""}">${weeks.length > 1 ? `<div class="seg" role="group" aria-label="Week">${weeks.map((x) => `<button type="button" data-week="${x}" aria-pressed="${x === w}">${weekLabel(x)}${x === L().week ? now() < L().start ? ", upcoming" : ", now" : ""}</button>`).join("")}</div>` : ""}
-          ${game ? `<a class="pill" href="${matchHref(w, game.i)}" style="text-decoration:none">vs ${esc(T(game.a === id ? game.b : game.a).name)}${w === L().week && frac(w) > 0 ? `: ${fmtS(game.a === id ? game.sa : game.sb)} to ${fmtS(game.a === id ? game.sb : game.sa)}` : ""}</a>` : ""}
+        <div class="row wk-bar" style="flex-wrap:wrap${pre() ? ";display:none" : ""}">${weeks.length > 1 ? `<div class="seg" role="group" aria-label="Week">${weeks.map((x) => `<button type="button" data-week="${x}" aria-pressed="${x === w}">${weekLabel(x)}${x === L().week ? `<span class="wk-sfx">${now() < L().start ? ", upcoming" : ", now"}</span>` : ""}</button>`).join("")}</div>` : ""}
+          ${game ? `<a class="pill wk-vs" href="${matchHref(w, game.i)}" style="text-decoration:none"><span class="vs-n">vs ${esc(T(game.a === id ? game.b : game.a).name)}</span>${w === L().week && frac(w) > 0 ? `<span class="vs-s">: ${fmtS(game.a === id ? game.sa : game.sb)} to ${fmtS(game.a === id ? game.sb : game.sa)}</span>` : ""}</a>` : ""}
           ${brow ? `<a class="pill" href="#matchup/${w}" style="text-decoration:none">${fmtS(brow.score)}, ${ord(brow.rank)} of ${L().alive.length}, ${pct(brow.chop)} to be chopped</a>` : ""}
           <span class="grow"></span>${mine && !over() && !bb() ? `<button class="btn sm autost${T(id).autoStart ? " on" : ""}" data-autostart aria-pressed="${!!T(id).autoStart}" title="${G.daily(L()) ? "Each day, starts your players with a game, best first, unless you've set that day yourself" : "Each week, starts your players with games, best first, unless you've set that week yourself"}"><i aria-hidden="true"></i>Auto-start</button>` : ""}${mine && !locked && !moving && hasGames(id, w) ? `<button class="btn sm" data-optimize="active" title="${G.daily(L()) ? "Starts everyone with a game that day" : "Starts everyone with a game this week"}, best first, and sits the rest"><span class="hide-xs">Start active players</span><span class="show-xs">Start active</span></button>` : ""}${mine && !locked && !moving ? `<button class="btn sm" data-optimize><span class="hide-xs">Start my best lineup</span><span class="show-xs">Best lineup</span></button>` : ""}</div>
         ${moving ? `<div class="movebar" role="status"><span>Moving <b>${esc(moving.n)}</b>. Pick a highlighted spot${movingSlot >= 0 ? ", or swap with a bench player" : ""}.</span><span class="grow"></span>${movingSlot >= 0 ? `<button class="btn sm" data-here="BN">To bench</button>` : ""}<button class="btn sm" data-move="">Cancel</button></div>` : ""}
@@ -3618,7 +3746,7 @@
       const cl = r.sub === "chat" && $(".chat-card .chat", opts.el); if (cl) cl.scrollTop = cl.scrollHeight;
       U.keyboardPlayers(opts.el);
       // a phone's player lists: a long name shrinks to fit its narrow column (or wraps to two lines) instead of "J. Champ…"
-      if ($("#fk-players") && U.fitLines && matchMedia("(max-width:600px)").matches) U.fitLines(opts.el, "#fk-players td.nm .pn");
+      if (U.fitLines && matchMedia("(max-width:600px)").matches) U.fitLines(opts.el, "#fk-players td.nm .pn, table.t.roster td.nm .pn, table.t.mbox td.nm .pn");
       U.refocus(document, focus);
     }
 
@@ -3797,7 +3925,7 @@
       if (tone) { stories.set("tone", tone.dataset.storyTone === "banter" ? "banter" : "straight"); render(); return; }
       const mb = e.target.closest("[data-more]");
       if (mb) { ui.plimit = (ui.plimit || 250) + 250; render(); return; }
-      const b = e.target.closest("[data-ctsave],[data-ctinv],[data-ctall],[data-day],[data-tssort],[data-tfmode],[data-tfprop],[data-dview],[data-rview],[data-rspan],[data-prange],[data-pflag],[data-pfopen],[data-txmore],[data-tr-rival],[data-rematch],[data-pyo],[data-ladder],[data-deal],[data-mgr],[data-editprofile],[data-unblock],[data-editteam],[data-toir],[data-activate],[data-totaxi],[data-promote],[data-bite],[data-swapb],[data-add],[data-drop],[data-trade],[data-move],[data-here],[data-optimize],[data-rentsit],[data-week],[data-watch],[data-unclaim],[data-editclaim],[data-cup],[data-cdown],[data-sbweek],[data-mweek],[data-mday],[data-nkind],[data-nmore],[data-trwin],[data-trsl],[data-mbtab],[data-statview],[data-statset],[data-autostart],[data-txf],[data-fpos],[data-tr-accept],[data-tr-reject],[data-tr-counter],[data-tr-cancel],[data-tr-ok],[data-tr-veto],[data-tr-cmveto],[data-copyfinal],[data-rcweek],[data-copyrecap],[data-sharerecap],th[data-sort]");
+      const b = e.target.closest("[data-ctsave],[data-ctinv],[data-ctall],[data-day],[data-tssort],[data-tfmode],[data-tfprop],[data-dview],[data-rview],[data-rspan],[data-prange],[data-pflag],[data-pfopen],[data-txmore],[data-tr-rival],[data-rematch],[data-pyo],[data-ladder],[data-deal],[data-mgr],[data-editprofile],[data-unblock],[data-editteam],[data-toir],[data-activate],[data-totaxi],[data-promote],[data-bite],[data-swapb],[data-add],[data-drop],[data-trade],[data-move],[data-here],[data-optimize],[data-rentsit],[data-week],[data-watch],[data-unclaim],[data-editclaim],[data-cup],[data-cdown],[data-sbweek],[data-mweek],[data-mday],[data-nkind],[data-nmore],[data-trwin],[data-trsl],[data-mbtab],[data-statview],[data-statset],[data-autostart],[data-txf],[data-fpos],[data-tr-accept],[data-tr-reject],[data-tr-counter],[data-tr-cancel],[data-tr-ok],[data-tr-veto],[data-tr-cmveto],[data-copyfinal],[data-rcweek],[data-copyrecap],[data-sharerecap],[data-weekimg],th[data-sort]");
       if (b) {
         e.preventDefault(); e.stopPropagation();
         const d = b.dataset, mid = me();
@@ -3862,6 +3990,7 @@
         else if (d.rcweek) { location.hash = `#league/recap/${d.rcweek}`; }
         else if (d.copyrecap) { const rc = recapOf(+d.copyrecap); if (rc) { const txt = recapText(rc); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => U.toast("Recap copied. Paste it in your group chat."), () => U.dialog(`<h3>Week ${rc.week} recap</h3><textarea rows="14" style="width:100%;font:inherit;font-size:13px" readonly>${esc(txt)}</textarea><div class="acts"><button type="button" class="btn" data-close>Close</button></div>`)); } }
         else if (d.sharerecap) { const rc = recapOf(+d.sharerecap); if (rc) navigator.share({ title: `${L().name}, week ${rc.week} recap`, text: recapText(rc) }).catch(() => {}); }
+        else if (d.weekimg) weekImageDialog(+d.weekimg);
         else if (d.sbweek) { ui.sbWeek = +d.sbweek; location.hash = `#league/scoreboard/${d.sbweek}`; }
         else if (d.mweek) { location.hash = `#matchup/${d.mweek}`; }
         else if (b.hasAttribute("data-autostart")) { const on = !T(mid).autoStart; act(() => G.setAutoStart(L(), mid, on), on ? (G.daily(L()) ? "Auto-start is on: each day your players with a game start, unless you set the lineup yourself." : "Auto-start is on: each week your players with games start, unless you set the lineup yourself.") : "Auto-start is off."); }

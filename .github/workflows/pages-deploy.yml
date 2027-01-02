@@ -11,8 +11,8 @@
 # replaces any still waiting, so the newest commit always goes out (no more "in progress deployment" failures).
 #
 # Whenever the minified code differs from what's live, the minified pages are opened in a real browser first (the
-# Page checks pages and draft room walk). If those fail, the readable source goes out instead, with a warning on the
-# run, so the minifier can never take a page down.
+# Page checks pages, the draft room walk and the league phone walk). If those fail, the readable source goes out
+# instead, with a warning on the run, so the minifier can never take a page down.
 name: Pages deploy
 
 on:
@@ -152,7 +152,8 @@ jobs:
           if [ -z "$chrome" ]; then npx playwright-core install --with-deps chromium; else echo "PW_CHROMIUM=$chrome" >> "$GITHUB_ENV"; fi
           echo "PAGE_SHOTS=$RUNNER_TEMP/shots" >> "$GITHUB_ENV"
 
-      # the pages that load Draft Lab's and Pools' code, on a phone and a laptop, then the draft room walked through
+      # the pages that load Draft Lab's and Pools' code, on a phone and a laptop, then the draft room and a league on a
+      # phone walked through
       - name: Open the minified pages in a browser
         id: checks
         if: steps.min.outputs.same != 'true'
@@ -162,6 +163,7 @@ jobs:
             /fantasy/rankings/ /fantasy/quick/ /fantasy/nba/ /fantasy/rewind/ /fantasy/start-or-sit/ /pools/ \
             /pools/seed-line-draft/ /pools/bowls/ /pools/march-madness/ /31st-franchise/draft/ /my-teams/ /pickem/
           node tests/e2e/draft-room.mjs
+          node tests/e2e/league-phone.mjs
 
       - name: If they failed, publish the readable source instead
         if: steps.checks.outcome == 'failure'
