@@ -190,7 +190,7 @@ test('yoenis: a keeper window that closed with nobody picked starts next season 
   assert.equal(D2.board.filter(Boolean).length, 0, 'nobody is kept');
   // so the commissioner's "Start next season" says so before building that board (live.js keeperGapNote)
   const live = readFileSync(new URL('../fantasy-kit/live.js', import.meta.url), 'utf8');
-  assert.match(live, /trNote \+ kpNote/);
+  assert.match(live, /trNote \+ ltNote \+ kpNote/);
   assert.match(live, /No team has" : `\$\{miss\} of \$\{n\} teams haven't`\} picked keepers/);
   // moving the deadline to March reopens picks, and then every team can keep five under the league's rules
   L.next.due = Date.UTC(2027, 2, 20, 3, 59);
@@ -202,4 +202,23 @@ test('yoenis: a keeper window that closed with nobody picked starts next season 
   const kept = D3.board.map((b, k) => (b ? { ...b, round: Math.floor(k / 16) + 1 } : null)).filter(Boolean);
   assert.equal(kept.length, 80);
   for (const t of L.teams) for (const r of Z.keeperPlan(L, t.id, picks[t.id]).rows) assert.equal(kept.find((b) => b.pid === r.pid).round, r.round, 'each keeper lands where his plan says');
+});
+
+test('yoenis: until the lottery is drawn, next season drafts worst to first (the commissioner is told first), and the draw sets round one', () => {
+  const { L, ctx, sport, team } = league();
+  assert.equal(L.settings.draftOrder, 'lottery');
+  assert.ok(!L.nextOrder && !L.lottery, 'no draw yet');
+  const before = Z.nextDraft(L, ctx, sport, {}, { now: Date.UTC(2027, 2, 20), seed: 0.5 }).round1;
+  assert.equal(before[0], team('Slider Inside'), 'the worst team first');
+  assert.equal(before[15], team('Newton South Loins'), 'the champion last');
+  const live = readFileSync(new URL('../fantasy-kit/live.js', import.meta.url), 'utf8');
+  assert.match(live, /L\.settings\.draftOrder === "lottery" && !L\.nextOrder \? " The draft lottery hasn't been run, so the order goes worst to first/);
+  // the draw: the eight teams that missed the playoffs are drawn for the first eight picks, and the playoff teams keep
+  // reverse order of finish behind them
+  const r = G.draftLottery(L, () => 0.99, Date.UTC(2027, 0, 2));
+  assert.ok(r.ok);
+  const after = Z.nextDraft(L, ctx, sport, {}, { now: Date.UTC(2027, 2, 20), seed: 0.5 }).round1;
+  assert.deepEqual(after, r.order);
+  assert.deepEqual(after.slice(8), before.slice(8), 'playoff teams in reverse order of finish');
+  assert.deepEqual(after.slice(0, 8).sort((a, b) => a - b), before.slice(0, 8).sort((a, b) => a - b), 'the lottery teams, redrawn');
 });
