@@ -1486,6 +1486,7 @@ html{overflow-x:clip}
 .pl-ffm{display:flex;align-items:center;gap:4px}
 .pl-ffm .pl-logo{flex:none}
 .pl-ffm b{font-size:inherit;font-weight:750;color:var(--ink)}
+.pl-ffm b.pl-ffidle{color:var(--loss);font-weight:800}
 .pl-ffs .pl-ffpg{margin-left:auto}
 .pc-line-s .btn{margin-left:10px}
 /* beside a full lineup: the round's games and your starters in each */

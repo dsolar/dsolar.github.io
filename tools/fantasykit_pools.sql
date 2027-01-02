@@ -1223,8 +1223,11 @@ begin
     if pid = any(ids) then return jsonb_build_object('error', 'A player can only fill one spot.'); end if;
     ids := ids || pid;
   end loop;
+  -- used in another round: only where his team had a game that round. One left in a projected Wild Card lineup whose
+  -- team then took the bye (or missed the playoffs) never played for you, so he's still yours to use later
   select substring(slot from 2 for 1) into used from mm_picks
-    where pool = p.id and user_id = uid and slot !~ ('^r' || p_round || ':') and split_part(team, '@', 1) = any(ids) limit 1;
+    where pool = p.id and user_id = uid and slot !~ ('^r' || p_round || ':') and split_part(team, '@', 1) = any(ids)
+      and po_team_kick(p.season, substring(slot from 2 for 1)::int, split_part(team, '@', 2)) is not null limit 1;
   if used is not null then return jsonb_build_object('error', format('You already used one of those players in round %s. Each player plays once.', used)); end if;
   delete from mm_picks where pool = p.id and user_id = uid and slot ~ ('^r' || p_round || ':') and split_part(slot, ':', 2) <> all(locked);
   insert into mm_picks (pool, user_id, slot, team)

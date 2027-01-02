@@ -508,15 +508,18 @@
     (board.picks || []).forEach(function (p) { (by[p.user] = by[p.user] || {})[p.slot] = p.team; });
     var sb = games.filter(function (g) { return g.round === 4; })[0], total = sb && sb.final ? (sb.ap || 0) + (sb.bp || 0) : null;
     var roundOf = function (slot) { return slot === "sb" ? 4 : /cf$/.test(slot) ? 3 : /dv/.test(slot) ? 2 : 1; };
+    // only the picks that still fit the field count, as the page shows them: a bracket filled on the standings before
+    // week 18 loses the picks the final seeds broke (and its owner is told to finish it)
+    var full = (board.field || []).length >= 14;
     var rows = (board.members || []).map(function (m) {
-      var mine = by[m.id] || {}, pts = 0, left = 0, picked = 0;
+      var saved = by[m.id] || {}, mine = full ? bracketPicks(board.field, saved) : saved, pts = 0, left = 0, picked = 0;
       Object.keys(mine).forEach(function (slot) {
         if (slot === "tb" || !mine[slot]) return;
         picked++;
         var r = roundOf(slot), t = mine[slot];
         if (won[r][t]) pts += NFL_PTS[r]; else if (!out[t]) left += NFL_PTS[r];
       });
-      var tb = mine.tb != null && mine.tb !== "" ? Number(mine.tb) : null;
+      var tb = saved.tb != null && saved.tb !== "" ? Number(saved.tb) : null;
       return { id: m.id, name: m.name, me: !!m.me, points: pts, max: pts + left, picked: picked, champ: mine.sb || null, tb: tb, off: tbOff(tb, total) };
     });
     var cmp = function (a, b) { return (b.points - a.points) || (a.off - b.off); };
@@ -588,25 +591,47 @@
   var FF_SLOTS = ["QB", "RB1", "RB2", "WR1", "WR2", "TE", "FLEX", "K", "DEF"];
   var ffSlots = function (slot) { return slot === "FLEX" ? ["RB", "WR", "TE"] : [slot.replace(/\d$/, "")]; };
   var FF_SCORING = { std: 0, half: 1, ppr: 2 };
+  /* The teams playing each playoff round, where that's known for the whole round: every game of the round has both
+     teams (6 Wild Card games, 4 divisional, 2 conference title games, the Super Bowl), or, before the Wild Card games
+     are set, the projected field's 2 to 7 seeds. A round only partly set (a divisional game waiting on Monday night) is
+     left out, so nobody's player is called idle early. */
+  var FF_GAMES = [0, 6, 4, 2, 1];
+  function ffPlaying(board) {
+    var games = board.games || [], out = {};
+    for (var r = 1; r <= 4; r++) {
+      var rg = games.filter(function (g) { return g.round === r && g.a && g.b; });
+      if (rg.length === FF_GAMES[r]) { out[r] = {}; rg.forEach(function (g) { out[r][g.a] = out[r][g.b] = true; }); }
+    }
+    if (!out[1] && !games.some(function (g) { return g.round === 1 && g.a && g.b; })) {
+      var wc = (board.field || []).filter(function (f) { return f.seed >= 2 && f.seed <= 7; });
+      if (wc.length === 12) { out[1] = {}; wc.forEach(function (f) { out[1][f.team] = true; }); }
+    }
+    return out;
+  }
   function nflff(board, stats) {
     stats = stats || {};
     // the pool's scoring: each stat line is [standard, half PPR, PPR]
     var si = FF_SCORING[((board.pool && board.pool.extra) || {}).scoring] != null ? FF_SCORING[board.pool.extra.scoring] : 1;
-    var by = {};
+    var by = {}, tm = {};
     // a pick is "playerId@TEAM": the team says when he locks
-    (board.picks || []).forEach(function (p) { var m = /^r([1-4]):(\w+)$/.exec(p.slot); if (!m || !p.team) return; ((by[p.user] = by[p.user] || {})[m[1]] = by[p.user][m[1]] || {})[m[2]] = String(p.team).split("@")[0]; });
+    (board.picks || []).forEach(function (p) { var m = /^r([1-4]):(\w+)$/.exec(p.slot); if (!m || !p.team) return; var v = String(p.team).split("@"); ((by[p.user] = by[p.user] || {})[m[1]] = by[p.user][m[1]] || {})[m[2]] = v[0]; ((tm[p.user] = tm[p.user] || {})[m[1]] = tm[p.user][m[1]] || {})[m[2]] = v[1] || ""; });
+    var play = ffPlaying(board);
     var rows = (board.members || []).map(function (mb) {
       var mine = by[mb.id] || {}, rounds = {}, total = 0, used = [];
       for (var r = 1; r <= 4; r++) {
-        var lu = mine[r] || {}, pts = 0, scored = !!(stats[r] && stats[r].players), each = {};
+        var lu = mine[r] || {}, pts = 0, scored = !!(stats[r] && stats[r].players), each = {}, idle = [];
         FF_SLOTS.forEach(function (sl) {
           var id = lu[sl]; if (!id) return;
+          // a player whose team has no game this round (the seeds moved after his lineup was saved: a bye, or out of
+          // the playoffs) scores nothing, and hasn't played for you, so he's free for a later round
+          var t = ((tm[mb.id] || {})[r] || {})[sl];
+          if (play[r] && t && !play[r][t]) { idle.push(sl); each[sl] = scored ? 0 : null; return; }
           used.push(id);
           var line = scored ? stats[r].players[id] : null, v = line ? line[si] : 0;
           each[sl] = scored ? v : null; pts += v;
         });
         pts = Math.round(pts * 100) / 100;
-        rounds[r] = { lineup: lu, pts: scored ? pts : null, each: each, set: Object.keys(lu).length };
+        rounds[r] = { lineup: lu, pts: scored ? pts : null, each: each, set: Object.keys(lu).length - idle.length, idle: idle };
         if (scored) total += pts;
       }
       return { id: mb.id, name: mb.name, me: !!mb.me, rounds: rounds, total: Math.round(total * 100) / 100, used: used };
@@ -1081,7 +1106,7 @@
         var fut = rg.map(function (g) { return ms(g.kickoff); }).filter(function (t) { return t > now; });
         if (!rg.length || !fut.length) continue;
         var setN = (meX.rounds[r] || {}).set || 0;
-        if (setN < FF_SLOTS.length) return { text: (setN ? FF_SLOTS.length - setN + " spots open" : "Set your lineup") + (r > 1 ? ". " + standing(X.rows) : ""), tone: "todo", due: Math.min.apply(null, fut) };
+        if (setN < FF_SLOTS.length) return { text: (setN ? FF_SLOTS.length - setN + (FF_SLOTS.length - setN === 1 ? " spot open" : " spots open") : "Set your lineup") + (r > 1 ? ". " + standing(X.rows) : ""), tone: "todo", due: Math.min.apply(null, fut) };
         return { text: r > 1 ? standing(X.rows) : "Lineup set", tone: "ok" };
       }
       if (!games.some(function (g) { return g.a && g.b; })) {
@@ -1318,7 +1343,7 @@
       var t = 0; for (var s in picks) { if (s === "tb" || !picks[s]) continue; var r = roundOf(s); if (w[r][picks[s]]) t += NFL_PTS[r]; } return t;
     };
     var by = {}; (board.picks || []).forEach(function (p) { if (p.team != null && p.slot !== "tb") (by[p.user] = by[p.user] || {})[p.slot] = p.team; });
-    var ents = (opt.members || board.members || []).map(function (m) { return { id: m.id, name: m.name, me: !!m.me, picks: opt.picks && m.me ? opt.picks : by[m.id] || {} }; });
+    var ents = (opt.members || board.members || []).map(function (m) { return { id: m.id, name: m.name, me: !!m.me, picks: bracketPicks(field, opt.picks && m.me ? opt.picks : by[m.id] || {}) }; });
     // the favorites' bracket: the likelier winner of each game, round by round
     var best = {}, fav = function (r, a, b, neutral) { var k = done[r + ":" + [a, b].sort().join("-")]; if (k) return k; var home = neutral ? 0 : seed[a] < seed[b] ? 1.5 : -1.5; return normCdf((str[a] - str[b] + home) / 13.5) >= 0.5 ? a : b; };
     var ch = {};
@@ -1562,7 +1587,7 @@
   function upNextAt(now) { return UP_NEXT.filter(function (x) { return now >= day0(x.from) && now < day0(x.until); }); }
 
   var api = { bkGrade: bkGrade, BK_GRADES: BK_GRADES, bkOdds: bkOdds, mmOdds: mmOdds, nflpoOdds: nflpoOdds, bkUpsets: bkUpsets, PTS: PTS, ROUNDS: ROUNDS, MIN_SEEDS: MIN_SEEDS, days: days, field: field, seedOf: seedOf, survivor: survivor, choices: choices, five: five, fiveCheck: fiveCheck, xPts: xPts, winProb: winProb, CAL_PAY: CAL_PAY, CAL_WINS: CAL_WINS, calPay: calPay, calPayTotal: calPayTotal, calLots: calLots, calValue: calValue, calcutta: calcutta, NFL_LAST: NFL_LAST, nflWeeks: nflWeeks, nfl: nfl, nflChoices: nflChoices, lineProb: lineProb, normCdf: normCdf,
-    bowls: bowls, bowlGames: bowlGames, bowlShort: bowlShort, bowlTitle: bowlTitle, bowlBadge: bowlBadge, bowlsCheck: bowlsCheck, autoRank: autoRank, NFL_PTS: NFL_PTS, bracket: bracket, bracketPicks: bracketPicks, nflpo: nflpo, CFP_PTS: CFP_PTS, cfpRound: cfpRound, cfpBracket: cfpBracket, cfpPicks: cfpPicks, cfpo: cfpo, FF_SLOTS: FF_SLOTS, ffSlots: ffSlots, nflff: nflff, reach: reach, status: status, ord: ord, squares: squares, SQ_PERIODS: SQ_PERIODS, survPlan: survPlan, bowlsOdds: bowlsOdds, survOdds: survOdds, atsOdds: atsOdds, assign: assign, recap: recap,
+    bowls: bowls, bowlGames: bowlGames, bowlShort: bowlShort, bowlTitle: bowlTitle, bowlBadge: bowlBadge, bowlsCheck: bowlsCheck, autoRank: autoRank, NFL_PTS: NFL_PTS, bracket: bracket, bracketPicks: bracketPicks, nflpo: nflpo, CFP_PTS: CFP_PTS, cfpRound: cfpRound, cfpBracket: cfpBracket, cfpPicks: cfpPicks, cfpo: cfpo, FF_SLOTS: FF_SLOTS, ffSlots: ffSlots, nflff: nflff, ffPlaying: ffPlaying, reach: reach, status: status, ord: ord, squares: squares, SQ_PERIODS: SQ_PERIODS, survPlan: survPlan, bowlsOdds: bowlsOdds, survOdds: survOdds, atsOdds: atsOdds, assign: assign, recap: recap,
     MM_PTS: MM_PTS, MM_FF: MM_FF, mmField: mmField, mmSlot: mmSlot, mmFeed: mmFeed, mmSlots: mmSlots, mmPick: mmPick, mmFill: mmFill, mmBracket: mmBracket,
     props: props, propsAnswer: propsAnswer, propsAuto: propsAuto, propsGame: propsGame, propsConf: propsConf,
     OSC_NOMS: OSC_NOMS, oscars: oscars, oscarsWin: oscarsWin,

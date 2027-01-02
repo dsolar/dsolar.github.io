@@ -7,14 +7,14 @@ const src = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const FIELD = [["AFC", ["BUF", "DEN", "JAX", "CIN", "KC", "PIT", "CLE"]], ["NFC", ["SF", "NYG", "CHI", "CAR", "DET", "MIN", "LAR"]]].flatMap(([conf, ts]) => ts.map((team, i) => ({ team, conf, seed: i + 1 })));
 
-async function boot(phone) {
+async function boot(phone, over) {
   const dom = new JSDOM('<!doctype html><body><main><div id="app"></div></main></body>', { url: "https://davidsolar.dev/pools/nfl-playoff-fantasy/?p=FF26", runScripts: "outside-only", pretendToBeVisual: true });
   const w = dom.window;
   w.scrollTo = () => {}; w.matchMedia = (q) => ({ matches: !!phone && /max-width/.test(q), addEventListener() {}, removeEventListener() {} });
   w.fetch = async (u) => { const f = String(u).replace(/[?#].*$/, ""); return /fantasy-kit\/data\/nfl\.json$/.test(f) ? { ok: true, json: async () => JSON.parse(src("fantasy-kit/data/nfl.json")) } : { ok: true, json: async () => ({}) }; };
   const errs = []; w.addEventListener("error", (e) => errs.push(e.message)); w.addEventListener("unhandledrejection", (e) => errs.push(String(e.reason && e.reason.message)));
   const saved = [];
-  const board = () => ({ ok: true, pool: { id: "FF26", name: "Playoff pals", kind: "nflff", season: 2026, owner: true, extra: {} }, games: [], field: FIELD, members: [{ id: "me", name: "David", me: true }, { id: "u2", name: "Mike" }], picks: saved.slice() });
+  const board = () => { const b = { ok: true, pool: { id: "FF26", name: "Playoff pals", kind: "nflff", season: 2026, owner: true, extra: {} }, games: [], field: FIELD, members: [{ id: "me", name: "David", me: true }, { id: "u2", name: "Mike" }], picks: saved.slice() }; return over ? over(b) : b; };
   w.FK = { cloud: { user: () => ({ id: "me", email: "d@x.com" }), lastEmail: () => "", fromLink: async () => null, map: {}, NFL: {}, nflPost: async () => ({}),
     rpc: async (fn, a) => (fn === "mm_board" ? board() : fn === "mm_remind_get" ? { remind: false, recap: false } : { ok: true }) } };
   w.eval(src("fantasy-kit/nav.js")); w.eval(src("fantasy-kit/pools-core.js")); w.eval(src("fantasy-kit/wins-core.js")); w.eval(src("fantasy-kit/pools.js"));
@@ -66,3 +66,22 @@ test("phone: nothing opens by itself (the list is a sheet over the page)", async
   const { w, d, errs } = await boot(true);
   try { assert.ok(!d.querySelector(".pl-ffpick")); assert.deepEqual(errs, []); } finally { w.close(); }
 });
+
+test("the seeds moved: a player saved in a projected Wild Card lineup whose team took the bye reads No game this round, isn't set or used, and the page says to swap him", async () => {
+  // Bo Nix went in while Denver was the projected 2 seed; Denver then won the 1 seed, so it sits out the Wild Card round
+  const moved = FIELD.map((f) => (f.team === "DEN" ? { ...f, seed: 1 } : f.team === "BUF" ? { ...f, seed: 2 } : f));
+  const at = (d) => new Date(Date.now() + d * 864e5).toISOString();
+  const wc = [["CLE", "BUF"], ["PIT", "JAX"], ["KC", "CIN"], ["LAR", "NYG"], ["MIN", "CHI"], ["DET", "CAR"]].map(([a, b], i) => ({ id: "wc" + i, round: 1, a, b, kickoff: at(2 + (i % 3)), final: false }));
+  const { w, d, errs } = await boot(false, (b) => ({ ...b, field: moved, games: wc, picks: [{ user: "me", slot: "r1:QB", team: "11563@DEN" }, { user: "me", slot: "r1:RB1", team: "10219@JAX" }] }));
+  try {
+    const qb = d.querySelector('.pl-ffs[data-ffslot="QB"]');
+    assert.match(qb.textContent, /Bo Nix/);
+    assert.match(qb.querySelector(".pl-ffidle").textContent, /No game this round/);
+    assert.match(d.querySelector(".pl-note.pl-warn").textContent, /The seeds moved\. One of your players has no game this round\. Swap him out/);
+    assert.match(d.querySelector(".pl-save .ps").textContent, /^1 of 9 set/, "only the running back counts");
+    const me = w.FK.pools.nflff({ members: [{ id: "me", me: true }], field: moved, games: wc, picks: [{ user: "me", slot: "r1:QB", team: "11563@DEN" }] }, {}).rows[0];
+    assert.equal(JSON.stringify(me.rounds[1].idle), '["QB"]'); assert.equal(me.used.length, 0, "he never played for you");
+    assert.deepEqual(errs, []);
+  } finally { w.close(); }
+});
+

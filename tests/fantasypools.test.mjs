@@ -263,7 +263,43 @@ test('NFL bracket scoring: 1, 2, 4, 8 a round; points still possible drop when a
   assert.equal(R.champ, 'KC');
 });
 
+test('NFL bracket: picks the final seeds broke stop counting, and the bracket asks to be finished before the lock', () => {
+  const picks = { Awc1: 'KC', Awc2: 'JAX', Awc3: 'CIN', Adv1: 'BUF', Adv2: 'KC', Acf: 'BUF', Nwc1: 'DET', Nwc2: 'NYG', Nwc3: 'CAR', Ndv1: 'SF', Ndv2: 'DET', Ncf: 'SF', sb: 'BUF' };
+  const lock = '2027-01-16T21:30:00Z', now = Date.parse('2027-01-12T12:00:00Z');
+  const board = (f) => ({ pool: { kind: 'nflpo' }, field: f, games: [], lock, members: [{ id: 'a', name: 'Ann', me: true }], picks: Object.entries(picks).map(([slot, team]) => ({ user: 'a', slot, team })) });
+  assert.equal(P.nflpo(board(field), now).rows[0].picked, 13);
+  assert.equal(P.status(board(field), now, null).text, 'Bracket in');
+  // week 18 swaps the AFC's top two seeds: the 2-7 game is now BUF-CLE, so the KC pick there, and all it fed, come off
+  const moved = field.map((f) => (f.team === 'KC' ? { ...f, seed: 1 } : f.team === 'BUF' ? { ...f, seed: 2 } : f));
+  const R = P.nflpo(board(moved), now).rows[0];
+  assert.equal(R.picked, 8); assert.equal(R.champ, null);
+  const st = P.status(board(moved), now, null);
+  assert.deepEqual([st.text, st.tone, st.due], ['Finish your bracket', 'todo', Date.parse(lock)]);   // so the reminder goes out
+  const O = P.nflpoOdds(board(moved), { sims: 200, seed: 1 });
+  assert.ok(O.ready);
+});
+
 // ---------- NFL playoff fantasy ----------
+test('playoff fantasy: a player whose team has no game that round (the seeds moved) scores nothing, is not set, and stays free for later', () => {
+  const moved = field.map((f) => (f.team === 'KC' ? { ...f, seed: 1 } : f.team === 'BUF' ? { ...f, seed: 2 } : f));
+  const wc = [['CLE', 'BUF'], ['PIT', 'JAX'], ['DEN', 'CIN'], ['GB', 'DET'], ['CHI', 'NYG'], ['MIN', 'CAR']].map(([a, b], i) => ({ id: 'w' + i, round: 1, a, b, kickoff: '2027-01-17T18:00:00Z' }));
+  const lineup = { QB: '4046@KC', RB1: '1@JAX', RB2: '2@CIN', WR1: '3@CLE', WR2: '4@PIT', TE: '5@DET', FLEX: '6@NYG', K: '7@CAR', DEF: 'GB@GB' };
+  const picks = Object.entries(lineup).map(([k, team]) => ({ user: 'a', slot: 'r1:' + k, team }));
+  const board = (f, g) => ({ pool: { kind: 'nflff' }, field: f, games: g, members: [{ id: 'a', name: 'Ann', me: true }], picks });
+  const now = Date.parse('2027-01-12T12:00:00Z');
+  // KC's quarterback went in while KC was the projected 2 seed; KC then took the 1 seed and the bye
+  const R = P.nflff(board(moved, wc), { 1: { players: { 4046: [30, 30, 30], 1: [10, 11, 12] } } }).rows[0];
+  assert.deepEqual(R.rounds[1].idle, ['QB']); assert.equal(R.rounds[1].set, 8);
+  assert.ok(!R.used.includes('4046'), 'he never played for you');
+  assert.equal(R.rounds[1].pts, 11, 'nothing from a game he had no part in');
+  assert.equal(P.status(board(moved, wc), now, null).text, '1 spot open');
+  // while the matchups are still projected, the same lineup on a field with KC the 2 seed is whole
+  assert.deepEqual(P.nflff(board(field, []), {}).rows[0].rounds[1].idle, []);
+  assert.equal(P.status(board(field, []), now, null).text, 'Projected lineup set');
+  // and on a projected field where KC has moved to the 1 seed, he's flagged before the Wild Card games are even set
+  assert.deepEqual(P.nflff(board(moved, []), {}).rows[0].rounds[1].idle, ['QB']);
+});
+
 test('playoff fantasy: half-PPR points by round, totals, and every player an entry has used', () => {
   const picks = [{ user: 'a', slot: 'r1:QB', team: '4984@BUF' }, { user: 'a', slot: 'r1:FLEX', team: '9509@KC' }, { user: 'a', slot: 'r2:QB', team: '6904@PHI' },
     { user: 'b', slot: 'r1:QB', team: '6904@PHI' }];
