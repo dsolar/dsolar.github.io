@@ -33,11 +33,16 @@ test("the published snapshot is current-season, complete and internally consiste
   for (const p of P.players) { assert.ok(ids.has(p.teamId)); for (const v of Object.values(p.s || {})) assert.ok(Number.isFinite(v)); }
 });
 test("the browser line matches the line the updater logged", () => {
-  const games = Object.entries(X.lines.games).filter(([, v]) => !v.final).slice(0, 25);
+  // Only lines from the updater's latest run: it refreshes a game's line while the game is between today and nine
+  // days out, so a line logged earlier (a game whose kickoff moved, say) was made with older ratings.
+  const open = Object.entries(X.lines.games).filter(([, v]) => !v.final && v.logged);
+  const last = Math.max(...open.map(([, v]) => Date.parse(v.logged)));
+  const games = open.filter(([, v]) => last - Date.parse(v.logged) < 15 * 60 * 1000).slice(0, 25);
   for (const [id, v] of games) {
     const g = hub.games.find(x => x.id === id); if (!g || g.state !== "pre") continue;
     // Python and JavaScript round halves differently, so allow a tenth of a point.
-    const l = M.line(g.home, g.away, g.neutral, X); assert.ok(Math.abs(l.spread - v.spread) <= 0.11); assert.ok(Math.abs(l.total - v.total) <= 0.11); assert.ok(Math.abs(l.prob - v.prob) <= 0.002);
+    const l = M.line(g.home, g.away, g.neutral, X), at = `${id} (${g.home} v ${g.away}): logged ${v.spread}/${v.total}/${v.prob}, browser ${l && l.spread}/${l && l.total}/${l && l.prob}`;
+    assert.ok(l && Math.abs(l.spread - v.spread) <= 0.11, at); assert.ok(Math.abs(l.total - v.total) <= 0.11, at); assert.ok(Math.abs(l.prob - v.prob) <= 0.002, at);
   }
 });
 test("the simulation fills a 12-team field every season and the odds add up", () => {

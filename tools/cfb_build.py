@@ -186,6 +186,34 @@ def parse_schedule(d, teams, year):
     return out, other
 
 
+def tbd(tid):
+    """ESPN's stand-in for a team that isn't decided yet (a playoff slot): id -2, named TBD."""
+    return str(tid).startswith("-")
+
+
+def merge_schedule(games, add):
+    """Adds one team's schedule. A team's own schedule can still list its playoff opponent as TBD after the bracket
+    fills in, so a real team already on the game (from the other team's schedule) isn't replaced by the stand-in."""
+    for gid, g in add.items():
+        was = games.get(gid)
+        if was:
+            for k in ("home", "away"):
+                if tbd(g[k]) and not tbd(was[k]):
+                    g[k] = was[k]
+        games[gid] = g
+
+
+def apply_board(g, row, known):
+    """Puts the scoreboard's teams and kickoff on a game: a TBD slot gets the team the board shows (one the hub knows),
+    and a moved kickoff moves the game's day."""
+    for k in ("home", "away"):
+        if tbd(g[k]) and row.get(k) and not tbd(row[k]) and row[k] in known:
+            g[k] = row[k]
+    if row.get("at") and row["at"] != g.get("at"):
+        g["at"] = row["at"]
+        g["day"] = dt.datetime.fromisoformat(row["at"].replace("Z", "+00:00")).astimezone(NY).date().isoformat()
+
+
 # ---------- this week's scoreboard (status and the sportsbook line), one request per conference ----------
 def parse_board(d):
     out = {}
@@ -200,7 +228,10 @@ def parse_board(d):
         o = next((x for x in c.get("odds") or [] if x.get("spread") is not None or x.get("overUnder") is not None), None)
         row = {"state": state, "detail": st.get("shortDetail") or st.get("detail"), "tv": ", ".join(dict.fromkeys(n for b in c.get("broadcasts", []) for n in b.get("names", []))) or None,
                "hs": num(h.get("score")) if state in ("in", "post") else None, "as": num(a.get("score")) if state in ("in", "post") else None,
-               "url": href(e.get("links"), "summary")}
+               "url": href(e.get("links"), "summary"),
+               # the board is fresher than the team schedules on who's playing (a filled playoff slot) and when (a moved kickoff)
+               "home": str(h.get("id")) if h.get("id") is not None else None, "away": str(a.get("id")) if a.get("id") is not None else None,
+               "at": e.get("date") if e.get("date") and e.get("timeValid", True) else None}
         if o:
             # ESPN's spread is the home team's line: -7 means the home team is a 7-point favorite.
             row["market"] = {"spread": -num(o.get("spread")) if num(o.get("spread")) is not None else None, "total": num(o.get("overUnder")),
@@ -325,7 +356,7 @@ def main():
     jobs = [(tid, 2) for tid in teams] + ([(tid, 3) for tid in teams] if today.month in (12, 1) or (today.month == 11 and today.day >= 28) else [])
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         for g_, o_ in pool.map(lambda j: sched(*j), jobs):
-            games.update(g_); other.update(o_)
+            merge_schedule(games, g_); other.update(o_)
     if len(sfail) > 20 or len(games) < 400:
         errors.append(f"Schedules: {len(sfail)} failed, {len(games)} games; kept the last good schedule")
         games = {g["id"]: g for g in old.get("games", [])}
@@ -356,6 +387,7 @@ def main():
             for gid, row in rows.items():
                 if gid in games:
                     g = games[gid]
+                    apply_board(g, row, teams.keys() | other.keys())
                     for k in ("state", "hs", "as"):
                         if row.get(k) is not None or k == "state":
                             g[k] = row[k]

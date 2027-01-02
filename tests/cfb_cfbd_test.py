@@ -4,6 +4,8 @@ import pathlib, sys, unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
 import cfbd_pull as C  # noqa: E402
 import cfb_extras as E  # noqa: E402
+import cfb_build as B  # noqa: E402
+from datetime import date  # noqa: E402
 
 
 class Lines(unittest.TestCase):
@@ -46,6 +48,40 @@ class Teams(unittest.TestCase):
         sp = C.parse_sp([{"team": "Georgia", "rating": 27.44, "ranking": 1, "offense": {"rating": 40.1, "ranking": 3}, "defense": {"rating": 12.7, "ranking": 2}}], ids)
         self.assertEqual(sp["61"]["rating"], 27.4)
         self.assertEqual(sp["61"]["defRank"], 2)
+
+
+class PlayoffSlots(unittest.TestCase):
+    """ESPN's team schedules can keep a playoff opponent as TBD (id -2) after the bracket fills in; the 2027 quarterfinals
+    showed Wake Forest v TBD and Georgia v TBD, and the ratings counted TBD as a team."""
+
+    def game(self, home, away, at="2027-01-02T01:00Z"):
+        return {"id": "401874321", "day": "2027-01-01", "at": at, "home": home, "away": away, "neutral": True, "state": "pre"}
+
+    def test_each_schedule_keeps_the_real_team_the_other_one_has(self):
+        for first, second in ((self.game("154", "-2"), self.game("-2", "251")), (self.game("-2", "251"), self.game("154", "-2"))):
+            games = {}
+            B.merge_schedule(games, {"401874321": dict(first)}); B.merge_schedule(games, {"401874321": dict(second)})
+            self.assertEqual((games["401874321"]["home"], games["401874321"]["away"]), ("154", "251"))
+
+    def test_the_scoreboard_fills_the_slot_and_moves_the_kickoff(self):
+        g = self.game("154", "-2")
+        B.apply_board(g, {"home": "154", "away": "251", "at": "2027-01-02T21:00Z"}, {"154", "251"})
+        self.assertEqual(g["away"], "251")
+        self.assertEqual((g["at"], g["day"]), ("2027-01-02T21:00Z", "2027-01-02"))
+        g = self.game("154", "-2")
+        B.apply_board(g, {"home": "154", "away": "999", "at": None}, {"154", "251"})
+        self.assertEqual((g["away"], g["day"]), ("-2", "2027-01-01"), "a team the hub doesn't know, or no kickoff, changes nothing")
+
+    def test_the_scoreboard_row_carries_the_teams_and_kickoff(self):
+        rows = B.parse_board({"events": [{"id": "401874321", "date": "2027-01-02T21:00Z", "competitions": [{"status": {"type": {"state": "pre"}},
+                              "competitors": [{"homeAway": "home", "id": "154"}, {"homeAway": "away", "id": "251"}]}]}]})
+        self.assertEqual((rows["401874321"]["home"], rows["401874321"]["away"], rows["401874321"]["at"]), ("154", "251", "2027-01-02T21:00Z"))
+
+    def test_a_line_logged_against_tbd_is_dropped(self):
+        old = {"games": {"401874320": {"day": "2027-01-01", "home": "57", "away": "-2", "spread": 47.4, "final": [34, 21]},
+                         "401874395": {"day": "2027-01-02", "home": "99", "away": "66", "spread": 15.4}}}
+        log, _ = E.update_lines(old, {"games": []}, {}, 50.0, date(2027, 1, 2))
+        self.assertEqual(list(log["games"]), ["401874395"])
 
 
 if __name__ == "__main__":

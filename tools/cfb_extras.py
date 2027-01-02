@@ -437,7 +437,8 @@ def grade_close(ent):
 
 def update_lines(old, hub, R, base, today, books=None):
     books = books or {}
-    log = dict((old or {}).get("games") or {})
+    # (a line made against ESPN's TBD stand-in, before the hub read the real team, says nothing about the model: dropped)
+    log = {k: v for k, v in ((old or {}).get("games") or {}).items() if not str(v.get("home")).startswith("-") and not str(v.get("away")).startswith("-")}
     for g in hub["games"]:
         if g["home"] not in R or g["away"] not in R:
             continue
@@ -495,6 +496,8 @@ def main():
     hub = read(HUB); pl = read(PLAYERS, {}) or {}
     if not hub:
         raise SystemExit("cfb/data/hub.json is missing; run tools/cfb_build.py first")
+    # a playoff slot ESPN hasn't filled (team id -2, "TBD") isn't a team: no rating, line or result comes from it
+    hub["games"] = [g for g in hub["games"] if not str(g["home"]).startswith("-") and not str(g["away"]).startswith("-")]
     old = read(OUT, {}) or {}
     calibrate_sd(old)
     today = datetime.now(NY).date()
