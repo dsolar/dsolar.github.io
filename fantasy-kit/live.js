@@ -1547,6 +1547,15 @@
       return { t, seat, state, ks: !!ks, rows, why: ks && !plan.ok ? plan.why : "", auto };
     });
   }
+  // Teams that haven't picked keepers, and what happens to them when next season starts (season.js keepersOf): they
+  // keep nobody, or their best values when the league says so (L.next.missed "auto", or picks never opened)
+  function keeperGapNote() {
+    const n = L.teams.length, picked = L.teams.filter((t) => L.next && L.next.picks && L.next.picks[t.id] != null).length, miss = n - picked;
+    if (!miss) return "";
+    const auto = !L.next || L.next.missed !== "none", due = keepDue();
+    const when = due ? new Date(due).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+    return ` ${miss === n ? "No team has" : `${miss} of ${n} teams haven't`} picked keepers${due && keepLocked() ? ` (picks closed ${when})` : ""}, so ${miss === 1 ? "that team keeps" : "they keep"} ${auto ? `${miss === 1 ? "its" : "their"} best values automatically` : "nobody"}.${auto ? "" : " To give them time, move the keeper deadline later first (Deadline, on the Keeper tracker)."}`;
+  }
   function keeperTracker() {
     const k = L.settings.keepers, rs = keeperRows(), due = keepDue(), lock = keepLocked();
     const inN = rs.filter((r) => r.state === "in").length, waiting = rs.filter((r) => r.state === "waiting"), bad = rs.filter((r) => r.why), open = rs.filter((r) => r.state === "open");
@@ -2009,7 +2018,10 @@
     // open trades (an offer waiting, or one in league review) don't carry into the new draft room: say so first
     const openTr = lv && lv.dataset.live === "new-season" && L ? (L.trades || []).filter((t) => t.status === "pending" || t.status === "review").length : 0;
     const trNote = openTr ? ` ${openTr === 1 ? "One trade is" : `${openTr} trades are`} still open (waiting for an answer or in league review) and will be dropped: let ${openTr === 1 ? "it" : "them"} finish first if ${openTr === 1 ? "it moves" : "they move"} draft picks.` : "";
-    if (lv && lv.dataset.live === "new-season") U.confirm(midSeason() ? "Start the redraft?" : "Start next season?", (midSeason() ? "The first half goes into the league's history, and the league opens a new draft room for the second half. You can't undo it." : "This season goes into the league's history, and the league opens a new draft room. You can't undo it.") + trNote, midSeason() ? "Start the redraft" : "Start next season", newSeason);
+    // keepers not picked: say who keeps nobody (or gets their best values automatically) before the board is built,
+    // so a deadline that passed long ago (a window opened to try it, say) can't quietly cost every team its keepers
+    const kpNote = lv && lv.dataset.live === "new-season" && L && L.settings.keepers && !L.settings.dynasty ? keeperGapNote() : "";
+    if (lv && lv.dataset.live === "new-season") U.confirm(midSeason() ? "Start the redraft?" : "Start next season?", (midSeason() ? "The first half goes into the league's history, and the league opens a new draft room for the second half. You can't undo it." : "This season goes into the league's history, and the league opens a new draft room. You can't undo it.") + trNote + kpNote, midSeason() ? "Start the redraft" : "Start next season", newSeason);
     const fr = e.target.closest("#app [data-free]");
     if (fr) { const t = Number(fr.dataset.free); (t === info.me ? (q, b, ok, fn) => U.confirm("Give up your team?", `You stay commissioner with every commissioner tool, but ${esc(teamName(t))} opens up for someone else to claim with the invite link${L ? ", and a bot runs it until then" : ", and a bot drafts it if no one does"}.`, "Give up my team", fn) : U.confirm)(`Free ${teamName(t)}?`, `${esc(info.seats[t])} ${String(info.seats[t]).includes(" & ") ? "lose" : "loses"} the team, and a bot runs it until someone else claims it with the invite link.`, "Free the team", async () => {
       const r = await C.rpc("fk_leave", { p_id: id, p_team: t }).catch((err) => ({ error: err.message }));

@@ -180,3 +180,26 @@ test('yoenis: a day before keepers lock, managers who haven\'t picked get a remi
   assert.match(r.ev.find((e) => e.kind === 'keepers').body, /keep nobody/);
   assert.ok(L.next.locked);
 });
+
+test('yoenis: a keeper window that closed with nobody picked starts next season empty, the commissioner is told first, and a later deadline reopens it', () => {
+  const { L, ctx, sport } = league();
+  // the live league in January 2027: picks opened Nov 13, closed Nov 20 at 11:59 PM ET, nobody picked, and a team that
+  // misses the deadline keeps nobody
+  L.next = { opened: Date.UTC(2026, 10, 13, 16, 43), due: Date.UTC(2026, 10, 21, 4, 59), locked: Date.UTC(2026, 10, 21, 5), reminded: Date.UTC(2026, 10, 20, 5), picks: {}, missed: 'none' };
+  const D2 = Z.nextDraft(L, ctx, sport, L.next.picks, { now: Date.UTC(2027, 0, 2), seed: 0.5 });
+  assert.equal(D2.board.filter(Boolean).length, 0, 'nobody is kept');
+  // so the commissioner's "Start next season" says so before building that board (live.js keeperGapNote)
+  const live = readFileSync(new URL('../fantasy-kit/live.js', import.meta.url), 'utf8');
+  assert.match(live, /trNote \+ kpNote/);
+  assert.match(live, /No team has" : `\$\{miss\} of \$\{n\} teams haven't`\} picked keepers/);
+  // moving the deadline to March reopens picks, and then every team can keep five under the league's rules
+  L.next.due = Date.UTC(2027, 2, 20, 3, 59);
+  Z.catchUp(L, ctx, Date.UTC(2027, 0, 2));
+  assert.ok(!L.next.locked && !L.next.reminded, 'open again');
+  const picks = Object.fromEntries(L.teams.map((t) => [t.id, Z.autoKeepers(L, ctx, t.id)]));
+  assert.ok(L.teams.every((t) => picks[t.id].length === 5 && Z.keeperPlan(L, t.id, picks[t.id]).ok));
+  const D3 = Z.nextDraft(L, ctx, sport, picks, { now: Date.UTC(2027, 2, 20, 12), seed: 0.5 });
+  const kept = D3.board.map((b, k) => (b ? { ...b, round: Math.floor(k / 16) + 1 } : null)).filter(Boolean);
+  assert.equal(kept.length, 80);
+  for (const t of L.teams) for (const r of Z.keeperPlan(L, t.id, picks[t.id]).rows) assert.equal(kept.find((b) => b.pid === r.pid).round, r.round, 'each keeper lands where his plan says');
+});
