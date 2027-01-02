@@ -21478,7 +21478,7 @@
    "id": "gsw-was-2026-12-31",
    "date": "2026-12-31",
    "title": "Wizards trade Anthony Davis to the Warriors",
-   "src": null,
+   "src": "https://www.espn.com/nba/story/_/id/50911368",
    "teams": [
     "GSW",
     "WAS"
@@ -21507,19 +21507,25 @@
      "id": "draymond-green",
      "from": "GSW",
      "to": "WAS"
+    },
+    {
+     "kind": "k",
+     "id": "2032-1-GSW",
+     "from": "GSW",
+     "to": "WAS"
     }
    ],
    "auto": true,
-   "note": "Found by the hub on its own: the players from the league's transaction log, the picks from changes in the pick ledger. The league lists Wizards getting picks or cash from the Warriors that the pick ledger hadn't caught; cash isn't counted.",
+   "note": "Found by the hub on its own: the players from the league's transaction log. Golden State's unprotected 2032 first was added by hand from ESPN's report, since the pick ledger hadn't caught it yet.",
    "graded": {
     "at": "2027-01-02",
-    "legal": false,
+    "legal": true,
     "teams": {
      "GSW": {
-      "letter": "B-",
-      "total": -16.4,
-      "gross": 69.7,
-      "value": -16.9,
+      "letter": "C+",
+      "total": -43.4,
+      "gross": 96.6,
+      "value": -43.8,
       "wins": 0,
       "dw": 2.2,
       "odds": {
@@ -21582,6 +21588,20 @@
         "court0": 4436823,
         "sal0": 16314605,
         "surplus": -14.1
+       },
+       {
+        "dir": "out",
+        "kind": "k",
+        "name": "2032 1st (Warriors)",
+        "sal": null,
+        "thru": null,
+        "surplus": 26.9,
+        "proj": {
+         "mid": 15,
+         "lo": 4,
+         "hi": 27,
+         "conveys": 1
+        }
        }
       ],
       "years": [
@@ -21619,9 +21639,10 @@
        }
       ],
       "keys": [
-       "Saves $5.2M tax this season"
+       "Saves $5.2M tax this season",
+       "Gives up a first"
       ],
-      "legal": false,
+      "legal": true,
       "rotation": {
        "before": [
         {
@@ -21748,10 +21769,10 @@
       }
      },
      "WAS": {
-      "letter": "B-",
-      "total": -6,
-      "gross": 47,
-      "value": -6,
+      "letter": "B+",
+      "total": 20.9,
+      "gross": 74,
+      "value": 20.9,
       "wins": 0,
       "dw": 0.5,
       "odds": {
@@ -21814,6 +21835,20 @@
         "court0": 4436823,
         "sal0": 16314605,
         "surplus": -13.3
+       },
+       {
+        "dir": "in",
+        "kind": "k",
+        "name": "2032 1st (Warriors)",
+        "sal": null,
+        "thru": null,
+        "surplus": 26.9,
+        "proj": {
+         "mid": 15,
+         "lo": 4,
+         "hi": 27,
+         "conveys": 1
+        }
        }
       ],
       "years": [
@@ -21850,7 +21885,9 @@
         }
        }
       ],
-      "keys": [],
+      "keys": [
+       "Gets a first"
+      ],
       "legal": true,
       "rotation": {
        "before": [
@@ -21973,6 +22010,10 @@
       }
      }
     }
+   },
+   "read": {
+    "GSW": "Golden State sends out Green and an unprotected 2032 first to pair Davis with Curry. The salaries nearly cancel, so it stays between the aprons and saves about $5M in tax, but next season's payroll jumps $29M if Davis opts in.",
+    "WAS": "Washington turns Davis, who hadn't signed an extension, into an unprotected Warriors first and Moody, a 24-year-old wing. Green's contract expires, and next season's payroll falls about $29M, enough to open cap room."
    }
   }
  ]
