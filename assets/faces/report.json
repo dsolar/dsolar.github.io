@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01",
+ "built": "2027-01-02",
  "sports": {
   "mlb": {
    "registry": 12389,
@@ -98,8 +98,8 @@
   },
   "nba": {
    "registry": 1193,
-   "shown": 1252,
-   "found": 1161,
+   "shown": 1253,
+   "found": 1162,
    "missing": [
     "Nikola Milutinov"
    ],
@@ -199,7 +199,7 @@
    "fixed": 1
   },
   "nfl": {
-   "registry": 7404,
+   "registry": 7407,
    "shown": 1124,
    "found": 1040,
    "missing": [
@@ -380,7 +380,7 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
+    "Stefan Joksimovic",
     "Swann Penda"
    ],
    "noPhoto": [
@@ -425,7 +425,6 @@
     "Pavle Backo",
     "Petar Bjelica",
     "Ryan Hampton",
-    "Stefan Joksimović",
     "Swann Penda",
     "Tony Bryant"
    ]
